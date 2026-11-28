@@ -3,6 +3,8 @@
 
 #include <functional>
 #include <map>
+#include <memory>
+#include "video_core/renderer_metal/pica_metal_authority_page_filter.h"
 #include <thread>
 #include <vector>
 #include <boost/icl/interval_set.hpp>
@@ -23,7 +25,7 @@ class MetalGuestAuthority {
 public:
     using GuestReader = std::function<bool(PAddr, std::span<u8>)>;
 
-    MetalGuestAuthority() = default;
+    MetalGuestAuthority();
     MetalGuestAuthority(const MetalGuestAuthority&) = delete;
     MetalGuestAuthority& operator=(const MetalGuestAuthority&) = delete;
 
@@ -56,6 +58,7 @@ private:
     using MaterializedIntervals = boost::icl::interval_set<PAddr>;
     std::map<PAddr, Region> regions;
     MaterializedIntervals materialized;
+    std::unique_ptr<MetalAuthorityPageFilter> published_pages;
     const std::thread::id lane = std::this_thread::get_id();
     bool faulted = false;
 };

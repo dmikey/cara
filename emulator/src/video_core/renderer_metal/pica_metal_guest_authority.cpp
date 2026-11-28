@@ -13,6 +13,13 @@
 
 namespace Cara {
 
+MetalGuestAuthority::MetalGuestAuthority() {
+    const auto* value = std::getenv("CARA_METAL_AUTHORITY_PAGE_FILTER");
+    if (value && std::string_view(value) == "1")
+        published_pages = std::make_unique<MetalAuthorityPageFilter>();
+}
+
+
 void MetalGuestAuthority::CheckLane() const {
     if (std::this_thread::get_id() != lane)
         throw std::logic_error("Metal guest authority accessed outside its rasterizer lane");
@@ -150,6 +157,9 @@ void MetalGuestAuthority::Publish(std::span<const MetalGuestWrite> writes) {
             for (const auto& write : writes)
                 Replace(write.begin, write.end, write.writer);
         }
+        if (published_pages)
+            for (const auto& write : writes)
+                published_pages->Published(write.begin, write.end);
     }
     faulted = false;
 }
@@ -172,6 +182,19 @@ std::vector<MetalGuestWrite> MetalGuestAuthority::NativeSegments(PAddr begin, PA
     std::vector<MetalGuestWrite> result;
     if (begin == end)
         return result;
+    // CheckLane/range/fault guards have already run. Every successful producer
+    // is marked before Publish can return; faulted publications cannot be read.
+    // No RAM payload, writer status, or GPU-owned interval is skipped.
+    if (published_pages && published_pages->NeverPublished(begin, end)) {
+        static thread_local bool reported = false;
+        if (!reported && !regions.empty()) {
+            const auto* diagnostics = std::getenv("CARA_NATIVE_DIAGNOSTICS");
+            if (diagnostics && std::string_view(diagnostics) == "1")
+                std::fputs("CARA_METAL_AUTHORITY_EMPTY_PAGE_PROOF active=1\n", stderr);
+            reported = true;
+        }
+        return result;
+    }
 
     static const bool reuse_scan_status = [] {
         const auto* value = std::getenv("CARA_METAL_REUSE_SCAN_STATUS");
