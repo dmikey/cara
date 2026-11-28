@@ -1,0 +1,116 @@
+--- a/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h
+@@ -3,6 +3,8 @@
+ 
+ #include <functional>
+ #include <map>
++#include <memory>
++#include "video_core/renderer_metal/pica_metal_authority_page_filter.h"
+ #include <thread>
+ #include <vector>
+ #include <boost/icl/interval_set.hpp>
+@@ -23,7 +25,7 @@
+ public:
+     using GuestReader = std::function<bool(PAddr, std::span<u8>)>;
+ 
+-    MetalGuestAuthority() = default;
++    MetalGuestAuthority();
+     MetalGuestAuthority(const MetalGuestAuthority&) = delete;
+     MetalGuestAuthority& operator=(const MetalGuestAuthority&) = delete;
+ 
+@@ -56,6 +58,7 @@
+     using MaterializedIntervals = boost::icl::interval_set<PAddr>;
+     std::map<PAddr, Region> regions;
+     MaterializedIntervals materialized;
++    std::unique_ptr<MetalAuthorityPageFilter> published_pages;
+     const std::thread::id lane = std::this_thread::get_id();
+     bool faulted = false;
+ };
+--- a/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp
++++ b/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp
+@@ -12,6 +12,13 @@
+ #include <stdexcept>
+ 
+ namespace Cara {
++
++MetalGuestAuthority::MetalGuestAuthority() {
++    const auto* value = std::getenv("CARA_METAL_AUTHORITY_PAGE_FILTER");
++    if (value && std::string_view(value) == "1")
++        published_pages = std::make_unique<MetalAuthorityPageFilter>();
++}
++
+ 
+ void MetalGuestAuthority::CheckLane() const {
+     if (std::this_thread::get_id() != lane)
+@@ -150,6 +157,9 @@
+             for (const auto& write : writes)
+                 Replace(write.begin, write.end, write.writer);
+         }
++        if (published_pages)
++            for (const auto& write : writes)
++                published_pages->Published(write.begin, write.end);
+     }
+     faulted = false;
+ }
+@@ -172,6 +182,19 @@
+     std::vector<MetalGuestWrite> result;
+     if (begin == end)
+         return result;
++    // CheckLane/range/fault guards have already run. Every successful producer
++    // is marked before Publish can return; faulted publications cannot be read.
++    // No RAM payload, writer status, or GPU-owned interval is skipped.
++    if (published_pages && published_pages->NeverPublished(begin, end)) {
++        static thread_local bool reported = false;
++        if (!reported && !regions.empty()) {
++            const auto* diagnostics = std::getenv("CARA_NATIVE_DIAGNOSTICS");
++            if (diagnostics && std::string_view(diagnostics) == "1")
++                std::fputs("CARA_METAL_AUTHORITY_EMPTY_PAGE_PROOF active=1\n", stderr);
++            reported = true;
++        }
++        return result;
++    }
+ 
+     static const bool reuse_scan_status = [] {
+         const auto* value = std::getenv("CARA_METAL_REUSE_SCAN_STATUS");
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_authority_page_filter.h
+@@ -0,0 +1,39 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <array>
++#include <cstdint>
++#include <limits>
++#include "common/common_types.h"
++
++namespace Cara {
++// Conservative lifetime history, not a RAM version or current-ownership cache.
++// Bits never clear. Only a zero bit proves no GPU publication has touched a page.
++class MetalAuthorityPageFilter {
++public:
++    static_assert(sizeof(PAddr) == 4);
++    void Published(PAddr begin, PAddr end) {
++        if (begin >= end) return;
++        const auto first = begin >> PageShift, last = (end - 1) >> PageShift;
++        const auto first_word = first / WordBits, last_word = last / WordBits;
++        for (auto word = first_word; word <= last_word; ++word) {
++            const auto low = word == first_word ? first % WordBits : 0;
++            const auto high = word == last_word ? last % WordBits : WordBits - 1;
++            words[word] |= (All << low) & (All >> (WordBits - 1 - high));
++        }
++    }
++    bool NeverPublished(PAddr begin, PAddr end) const {
++        if (begin >= end) return false;
++        const auto first = begin >> PageShift, last = (end - 1) >> PageShift;
++        // Multi-word ranges retain the original interval lookup: the hint must
++        // not replace a logarithmic lookup with a long bitmap scan.
++        if (first / WordBits != last / WordBits) return false;
++        const auto mask = (All << (first % WordBits)) &
++                          (All >> (WordBits - 1 - last % WordBits));
++        return (words[first / WordBits] & mask) == 0;
++    }
++private:
++    static constexpr unsigned PageShift = 12, WordBits = 64;
++    static constexpr std::uint64_t All = std::numeric_limits<std::uint64_t>::max();
++    std::array<std::uint64_t, (std::uint64_t{1} << (32 - PageShift)) / WordBits> words{};
++};
++} // namespace Cara

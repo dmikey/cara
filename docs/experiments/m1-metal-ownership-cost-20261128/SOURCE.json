@@ -1,0 +1,27 @@
+{
+  "parent": "3a25a40dd525608a11a88c1797d59c76af5834cd",
+  "files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_writer.h": {
+      "before": "b88a2d50364f039f00637c0df243071eda8ce1cf7c9382d76196055754d383eb",
+      "after": "146dc01957658b8d870d83469964f86b8bd9c5cb3ef6055cf9c008fef7d2a6c7"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h": {
+      "before": "aa25100e2f89e0c419531e757aef00c71bc8746f23b1e1340ccfbf08207d78ed",
+      "after": "e357b9c4bbbf4afe8ff944704f134b6ef89c8fc5e35b5761b6aa5af8930032af"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": {
+      "before": "d2a3246784af1b240dc0ac54c6d16568a34bfa6511ec498f50173b557cfa3fad",
+      "after": "b90301683e20d2203e6368f775c547dae68931fc2a780adfb4d366bbf15cd57f"
+    }
+  },
+  "flags": [
+    "CARA_METAL_REUSE_PUBLICATION_COVERAGE",
+    "CARA_METAL_REPLACE_BOUND_REUSE"
+  ],
+  "default": "bothOFF, private experiment only",
+  "contract": [
+    "Call-local immutable raw-buffer coverage only; generic/texture-only decline; literal nonempty in-range eachstripe; EVERY Status unchanged",
+    "Two-map-bound lookups retain split iterators; exact same splits/erase/successor/joins/materialized subtraction/faultpoison/order; no new allocation/cache/thread/clock/gueststate",
+    "Pacing activity and both row gathers remainON for native comparisons; QoSinherit0; fullwork retained"
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "scope": "Private M1 ownership experiment, no public/default/install change",
+  "local_evidence_root": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex",
+  "receipts": {
+    "ownership-cost-component-1/RESULT.json": {
+      "sha256": "524c16ca88623fb820de930a4d75ddb053657b81ad2daf2ff6fa03e1840e0100",
+      "passed": true
+    },
+    "ownership-cost-build-1/RESULT.json": {
+      "sha256": "f4266bd6330345a188998e9d6d337911a0846c5e745d6c21024141bc3ff05555",
+      "passed": true
+    },
+    "ownership-cost-cpu-1/RESULT.json": {
+      "sha256": "8090fb52230c2d4b7000f65be2e1137e24b3671dd134e7c2af31d64825ec9db6",
+      "passed": true,
+      "scope": "Actual CPU series"
+    },
+    "OWNERSHIP-COST-SELECTION.json": {
+      "sha256": "20f2464559cc27cd4936b03c04a17413a4964e8d5d2f9313891e4527a87c1f4e",
+      "passed": null,
+      "scope": "Postseries selection; not runtime receipt"
+    },
+    "ownership-renderer-matched-1/RESULT.json": {
+      "sha256": "c6c3d401d262feb6f1861e442342e43a1c57841c69f8ca37a60b70d4c9448937",
+      "passed": true,
+      "scope": "Actual result/analysis; see stated scope"
+    },
+    "OWNERSHIP-RENDERER-CLOSED.json": {
+      "sha256": "607cf06f3cf0a4459afe0396750fc8efa1364d81243feafedecb73006648c021",
+      "passed": true,
+      "scope": "Actual result/analysis; see stated scope"
+    },
+    "ownership-parent-compare-1/RESULT.json": {
+      "sha256": "35ef3ef4acf0a0c04b50d0870abf31bc09d15ac96c3f5a377c8fb258eb120ecf",
+      "passed": true,
+      "scope": "Actual result/analysis; see stated scope"
+    },
+    "ownership-current-stack-1/RESULT.json": {
+      "sha256": "ed069c98b4a06e8d490261b0705e23b1ab73825d71dbddad96584b711c8ac10e",
+      "passed": true,
+      "scope": "Actual result/analysis; see stated scope"
+    },
+    "authority-page-filter-component-1/RESULT.json": {
+      "sha256": "470c6ae1adbe763e62c7ba55fe0c7724116c66a15a71a7587df22892cfa6d189",
+      "passed": true,
+      "scope": "Actual result/analysis; see stated scope"
+    },
+    "authority-page-filter-build-1/RESULT.json": {
+      "sha256": "10485597004339f4d18d92fdfadde642fde5fc55b1eab93ea3b3dea6526e61c8",
+      "passed": true,
+      "scope": "Actual result/analysis; see stated scope"
+    },
+    "authority-page-cpu-1/RESULT.json": {
+      "sha256": "f865165b7f3e71efedabaab147720fe611ba29cf4c4989fb1f7362cffcd0afee",
+      "passed": true,
+      "scope": "Actual result/analysis; see stated scope"
+    },
+    "gl-worker-split-1/RESULT.json": {
+      "sha256": "531b2aa11c4657c906da8e67f89c5e756cd5e8cede8ced0d01d98c4dee2795fd",
+      "passed": false,
+      "scope": "Original rejected-before-game observer retained"
+    },
+    "gl-worker-split-1/gl/PROCESS.json": {
+      "sha256": "71553083dc0da1429dc5c4d5091347bb340774bf67de45805fc519a2029c851d",
+      "passed": false,
+      "scope": "Original rejected-before-game observer retained"
+    },
+    "gl-worker-boundary-1/RESULT.json": {
+      "sha256": "f2223db5f0ead64836e38ddbe061c3d122852990801e90840a809f6c1edbebbd",
+      "passed": true,
+      "scope": "Actual result/analysis; see stated scope"
+    },
+    "metal-worker-split-1/RESULT.json": {
+      "sha256": "e0f34154623a73fd8af4444a7c3e4be6fc49fe9fee9ab486c3a140a6ebf1563b",
+      "passed": true,
+      "scope": "Actual result/analysis; see stated scope"
+    },
+    "OWNERSHIP-DEEP-FINDINGS.json": {
+      "sha256": "f863fb73d29ca35011a7a05636bcc63897cf0b1d1e1366a88561087bb8c1b474",
+      "passed": null,
+      "scope": "Actual result/analysis; see stated scope"
+    }
+  },
+  "deep_findings": {
+    "scope": "M1 JIT CLK100; same600ref CPU topology diagnostic, not400vs600 speedup or a statistical win. Current GPU/reference/vertex work unchanged. GL boundary RPC/drain observer disclosed.",
+    "cpu600": {
+      "metal": {
+        "owner_ms": 14.266997015,
+        "process_ms": 18.416893333333334,
+        "work": {
+          "draw_requests": 425412,
+          "command_lists": 7165,
+          "display_transfers": 7164,
+          "texture_copies": 5970,
+          "fills": 9552,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "gl": {
+        "owner_ms": 9.206815208333333,
+        "process_ms": 17.62748,
+        "work": {
+          "draw_requests": 425412,
+          "command_lists": 7165,
+          "display_transfers": 7164,
+          "texture_copies": 5970,
+          "fills": 9552,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    },
+    "actual_gl_worker_cpu600": {
+      "thread_cpu_ns": 9.206764166666666,
+      "process_cpu_ns": 17.627415,
+      "worker_thread_cpu_ns": 7.650803195
+    },
+    "selected_state_work_files_match": true,
+    "same_renderer_4_both_lcds_exact": true,
+    "crossrenderer_top_exact_claim": false,
+    "retained_cache400": {
+      "vertex_upload_hits": [
+        553915,
+        0
+      ],
+      "vertex_upload_misses": [
+        2391,
+        0
+      ],
+      "vertex_cache_compare": [
+        560335,
+        182581672
+      ],
+      "vertex_cache_compare_bytes": [
+        4910284288,
+        0
+      ],
+      "vertex_cache_transport_bytes": [
+        4896768,
+        0
+      ],
+      "vertex_cache_evictions": [
+        2391,
+        0
+      ]
+    },
+    "retained_cache_source": "authority-wall-diagnostic-1/RESULT.json, earlier observer/cohort; counts and matched work, not current CPU attribution",
+    "fresh_current_stack": "ownership-current-stack-1/RESULT.json",
+    "result": "Coverage saves about0.048ms validationCPU beyondOFFcategorydrift; no confirmed global processCPU gain. Boundreuse andpagefilter failnettarget: OFF. Current Metal totalCPU stillaboveGL. GL actualworker carries significantwork outsideemulationowner. Do not merely movewait or addowner+process+worker figures.",
+    "common_400_stats": {
+      "gl": {
+        "mean": 16.604957605,
+        "p50": 16.668021,
+        "p99": 17.1045,
+        "max": 17.953584,
+        "worst_refresh": 2426,
+        "worst_rolling_120": 16.67715625,
+        "worst_rolling_end": 2527,
+        "owner_cpu_ms_per_refresh": 8.9524027075,
+        "process_cpu_ms_per_refresh": 15.9282225,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "metal": {
+        "mean": 16.6641789575,
+        "p50": 16.6611455,
+        "p99": 17.001042,
+        "max": 19.98025,
+        "worst_refresh": 2526,
+        "worst_rolling_120": 16.693222566666666,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 13.610577605,
+        "process_cpu_ms_per_refresh": 17.7247025,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    },
+    "standard400_process_cpu_gap_ms": 1.796479999999999,
+    "warning": "Do not compare600 topology delta with400 standardgap as a speedup. Source proof/candidate phasegain is not global performance proof."
+  }
+}

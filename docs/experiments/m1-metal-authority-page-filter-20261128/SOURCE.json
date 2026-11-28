@@ -1,0 +1,24 @@
+{
+  "parent": "459b6b7fe8d235c6f71fef80fdd774bee29cc14b",
+  "files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h": {
+      "before": "cd48b5931a16b21bf252781eb2f22a9f7bfdbba52ab39e1ec4c756b0404bfff9",
+      "after": "6e59f695580fc5a34b6d54a9164acdb521203920c6a4cfa1900432e459d28c14"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": {
+      "before": "b90301683e20d2203e6368f775c547dae68931fc2a780adfb4d366bbf15cd57f",
+      "after": "cc04687c85aaad2d8a9624590e360ce360a3853279b9fafb46fac5c72f58b1c7"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_authority_page_filter.h": {
+      "before": null,
+      "after": "09c6d23609686781ba4723785fd40548a1d02238b68e824a100c5df88bdc0def"
+    }
+  },
+  "flag": "CARA_METAL_AUTHORITY_PAGE_FILTER=1; defaultOFF;128KiB onlywhenON",
+  "contract": [
+    "Monotonic ever-GPU-published4KiB page history. Invalidate never clears bits; no stale zero after a successful publication; marked before faulted=false; CheckLane+fault guards precede hint. Failed publication poisons all reads.",
+    "Only single-word <=256KiB-aligned-window query can prove empty; partial/shared/written/multi-word queries fall back to unchanged map+allStatus. No currentRAMversion inference: every RAM byte still read by original callback; no CPU vertex/requiredwork omitted.",
+    "Only ownership lookup changes, no guest ticks/CPUclock/cap/queues/GPU shaders; both row/pacing fixes retained. Add allocationonlywhenoptin, no globaldefaults."
+  ],
+  "review": "Bitmap marking remains INSIDE PublicationUpdate CPU scope. Revision1 pre-test staging preserved; no algorithm/compiledfixture/native retry."
+}

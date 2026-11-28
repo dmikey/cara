@@ -1,0 +1,21 @@
+import sys,json,signal
+from pathlib import Path
+sys.dont_write_bytecode=True
+sys.path.insert(0,'/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-m1-jit-metal-current-20261125')
+import build_color as c
+g=c.g;original=g.owned_pids
+def owned(rows,leader):
+ r=original(rows,leader)
+ if leader is not None:r.update(pid for pid,(_,group,_) in rows.items() if group==leader)
+ return r
+g.owned_pids=owned
+root=Path(__file__).resolve().parent;overlay=root/'authority-page-filter-source-v2';out=root/'authority-page-filter-component-1';out.mkdir();r={'passed':False,'scope':'Actual staged Authority.cpp plus pagefilter; 8000 monotonic history/model operations plus original RAM reads/producer failures; defaultOFFvsON. No renderer/GL/nativeplay.','source_gate':json.loads((overlay/'SOURCE.json').read_text())}
+for sig in (signal.SIGTERM,signal.SIGHUP):signal.signal(sig,g.signal_stop)
+try:
+ g.guard.quiet()
+ g.phase('compile',['/usr/bin/clang++','-std=c++20','-O2','-I',overlay/'emulator/src','-I',g.source/'emulator/src','-I',g.source/'emulator/externals/boost',root/'authority_page_filter_component.cpp',overlay/'emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp','-o',out/'component'],60,out)
+ for on in (0,1):
+  name=f'case-{on}';g.phase(name,[out/'component',str(on)],30,out);assert (out/(name+'.log')).read_text().startswith('PASS ')
+ r['passed']=True
+except BaseException as e:r['error']=repr(e);raise
+finally:g.write(out/'RESULT.json',r)
