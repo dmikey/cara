@@ -2,6 +2,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <span>
 #include "common/common_types.h"
 
@@ -19,11 +20,21 @@ struct MetalResidencyStamp {
     bool operator==(const MetalResidencyStamp&) const = default;
 };
 
+// Call-local range proof only. It grants no completion, current ownership, or RAM-version claim.
+struct MetalPublicationCoverage {
+    PAddr begin;
+    PAddr end;
+};
+
 class MetalGuestWriter {
 public:
     virtual ~MetalGuestWriter() = default;
     virtual MetalGuestWriteStatus Status() const = 0;
     virtual bool Covers(PAddr begin, PAddr end) const = 0;
+    // Implement only for immutable contiguous backing. The original whole-extent
+    // Covers check must pass first. Every published stripe still checks Status.
+    // Generic/texture-only writers decline and retain per-range Covers calls.
+    virtual std::optional<MetalPublicationCoverage> PublicationCoverage() const { return {}; }
 
     // Nonzero only for a native texture initialized from a complete certified
     // logical surface. Transfer writers and generic leases make no such claim.

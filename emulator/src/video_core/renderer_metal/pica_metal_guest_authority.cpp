@@ -34,9 +34,36 @@ void MetalGuestAuthority::SplitAt(PAddr position) {
 void MetalGuestAuthority::Replace(PAddr begin, PAddr end, const MetalGuestWriterRef& writer) {
     if (!materialized.empty())
         materialized.subtract(MaterializedIntervals::interval_type::right_open(begin, end));
-    SplitAt(begin);
-    SplitAt(end);
-    const auto next = regions.erase(regions.lower_bound(begin), regions.lower_bound(end));
+    static const bool reuse_bounds = [] {
+        const auto* value = std::getenv("CARA_METAL_REPLACE_BOUND_REUSE");
+        return value && std::string_view(value) == "1";
+    }();
+    auto next = regions.end();
+    if (reuse_bounds) {
+        // Keep the actual split iterators instead of looking up both bounds again.
+        // std::map insertion preserves them; erase returns the same successor.
+        auto first = regions.lower_bound(begin);
+        if (first != regions.begin()) {
+            const auto previous = std::prev(first);
+            if (previous->second.end > begin) {
+                first = regions.emplace_hint(first, begin, previous->second);
+                previous->second.end = begin;
+            }
+        }
+        auto last = regions.lower_bound(end);
+        if (last != regions.begin()) {
+            const auto previous = std::prev(last);
+            if (previous->second.end > end) {
+                last = regions.emplace_hint(last, end, previous->second);
+                previous->second.end = end;
+            }
+        }
+        next = regions.erase(first, last);
+    } else {
+        SplitAt(begin);
+        SplitAt(end);
+        next = regions.erase(regions.lower_bound(begin), regions.lower_bound(end));
+    }
     if (!writer)
         return;
 
@@ -62,10 +89,24 @@ void MetalGuestAuthority::Publish(std::span<const MetalGuestWrite> writes) {
     faulted = true;
     {
         Common::CPUCategoryTiming::Scope cpu(Common::CPUCategoryTiming::Category::PublicationValidate);
+        static const bool reuse_coverage = [] {
+            const auto* value = std::getenv("CARA_METAL_REUSE_PUBLICATION_COVERAGE");
+            return value && std::string_view(value) == "1";
+        }();
+        const MetalGuestWriter* previous = nullptr;
+        std::optional<MetalPublicationCoverage> coverage;
         for (const auto& write : writes) {
-            if (write.begin >= write.end || !write.writer ||
-                !write.writer->Covers(write.begin, write.end) ||
-                write.writer->Status() == MetalGuestWriteStatus::Failed)
+            if (write.begin >= write.end || !write.writer)
+                throw std::runtime_error("Invalid committed Metal guest write");
+            if (reuse_coverage && write.writer.get() != previous) {
+                previous = write.writer.get();
+                coverage = previous->PublicationCoverage();
+            }
+            const bool covered = reuse_coverage && coverage
+                ? write.begin >= coverage->begin && write.end <= coverage->end
+                : write.writer->Covers(write.begin, write.end);
+            // Keep EVERY original completion/failure check, even for a range proof.
+            if (!covered || write.writer->Status() == MetalGuestWriteStatus::Failed)
                 throw std::runtime_error("Invalid committed Metal guest write");
         }
     }

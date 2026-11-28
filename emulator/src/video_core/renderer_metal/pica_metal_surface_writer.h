@@ -193,6 +193,12 @@ public:
                first >= begin && first < last && last <= end;
     }
 
+    std::optional<MetalPublicationCoverage> PublicationCoverage() const override {
+        if (!raw_guest || !Covers(begin, end))
+            return {};
+        return MetalPublicationCoverage{begin, end};
+    }
+
     const MetalGuestExport& Exporter() const { return exporter; }
 
     bool ValidateProducerCompletion() const {
