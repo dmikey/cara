@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "pica_metal_draw.h"
+#include "pica_metal_owned_encoding_batch.h"
 #include "pica_metal_resolution.h"
 
 #include <array>
@@ -149,6 +150,10 @@ private:
     bool scaled_group = false;
     bool faulted = false;
     bool worker_mode = false;
+    bool batched_worker = false;
+    // Eight immutable draws amortize host dispatch while retaining producer overlap.
+    MetalOwnedEncodingBatch<TexturedMetalDraw,8> encoding_batch{32*1024*1024-8*sizeof(TexturedMetalDraw)-128};
+    void FlushEncodingBatch();
     std::unique_ptr<Common::HostRenderQueue> encoder_worker;
     // The following Metal command and upload arena are accessed only on that worker.
     id<MTLCommandBuffer> worker_command = nil;

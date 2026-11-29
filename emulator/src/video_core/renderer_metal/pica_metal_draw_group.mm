@@ -186,6 +186,8 @@ PicaMetalDrawGroup::PicaMetalDrawGroup(id<MTLCommandQueue> owner_queue, NSUInteg
     const auto* option=std::getenv("CARA_METAL_ENCODER_WORKER");
     worker_mode=option && std::string_view(option)=="1" && scale==1;
     if (worker_mode) {
+        const auto* batching=std::getenv("CARA_METAL_ENCODER_BATCHED");
+        batched_worker=batching && std::string_view(batching)=="1";
         // Existing diagnostics use producer-thread-local counters. Refuse this
         // combination rather than silently dropping the worker's CPU/work.
         if (NativeMetalCost::Enabled() || Common::CPUCategoryTiming::DiagnosticEnabled())
@@ -210,6 +212,21 @@ PicaMetalDrawGroup::PicaMetalDrawGroup(id<MTLCommandQueue> owner_queue, NSUInteg
             }});
         std::fputs("CARA_METAL_ENCODER_WORKER active=1\n",stderr);
     }
+}
+
+void PicaMetalDrawGroup::FlushEncodingBatch() {
+    if(encoding_batch.Empty()) return;
+    const auto command=pending.command;
+    const auto bytes=encoding_batch.Bytes();
+    const auto packet=encoding_batch.Take();
+    encoder_worker->Submit([this,command,packet] { @autoreleasepool {
+        for(const auto& draw:*packet) {
+            if(!EncodeGroupedMetalDraw(command,upload,draw))
+                throw std::runtime_error("Metal batched worker draw encoding failed");
+            ++encoded_draws;
+        }
+        worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
+    }},bytes+8*sizeof(TexturedMetalDraw)+128);
 }
 
 std::uint64_t PicaMetalDrawGroup::TakeUploadWaitNs() {
@@ -238,8 +255,10 @@ void PicaMetalDrawGroup::Abort() noexcept {
     if (std::this_thread::get_id() != owner)
         std::terminate(); // Metal encoding and its thread-local packets have one owner.
     faulted = true;
-    if (worker_mode)
+    if (worker_mode) {
+        encoding_batch.Clear();
         StopEncodingWorker();
+    }
     else {
         AbortGroupedMetalDraw(pending.command);
         upload.Cancel();
@@ -412,7 +431,14 @@ PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& d
         const auto command=pending.command;
         const auto* clear=active_depth_clear;
         constexpr std::size_t queue_bytes=32*1024*1024;
-        if (draw.input_owner && draw.input_owner_bytes<=queue_bytes-sizeof(TexturedMetalDraw)-128 && !clear) {
+        if (draw.input_owner && draw.input_owner_bytes<=queue_bytes-sizeof(TexturedMetalDraw)-128 && !clear &&
+            (!batched_worker || encoding_batch.FitsEmpty(draw.input_owner_bytes+sizeof(TexturedMetalDraw)+128))) {
+            const auto charge=draw.input_owner_bytes+sizeof(TexturedMetalDraw)+128;
+            if(batched_worker) {
+                if(!encoding_batch.Fits(charge)) FlushEncodingBatch();
+                encoding_batch.Append(draw,charge);
+                if(encoding_batch.Full()) FlushEncodingBatch();
+            } else {
             auto packet=std::make_shared<TexturedMetalDraw>(draw);
             encoder_worker->Submit([this,command,packet] { @autoreleasepool {
                 if(!EncodeGroupedMetalDraw(command,upload,*packet))
@@ -420,11 +446,13 @@ PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& d
                 ++encoded_draws;
                 worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
             }},draw.input_owner_bytes+sizeof(TexturedMetalDraw)+128);
+            }
             ++async_draws;
             encoded=true;
         } else {
             // Borrowed spans and first-draw depth clears retain a synchronous
             // visibility boundary, but Metal encoding still has one worker owner.
+            FlushEncodingBatch();
             encoded=encoder_worker->Call([this,command,&draw,clear] { @autoreleasepool {
                 ScopedPicaDepthClearEncoding scope(const_cast<PicaDepthClearEncoding*>(clear));
                 const bool ok=EncodeGroupedMetalDraw(command,upload,draw);
@@ -462,6 +490,7 @@ std::optional<PicaMetalDrawTicket> PicaMetalDrawGroup::Commit() {
     if (!HasRecordedDraws()) {
         return std::nullopt;
     }
+    if(worker_mode) FlushEncodingBatch();
     const bool submit_ok=worker_mode ? encoder_worker->Call([this] { @autoreleasepool {
         const bool ok=CloseGroupedMetalDraw(worker_command) && upload.Submit();
         worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
