@@ -478,8 +478,11 @@ void BootGame(const std::string& path) {
             NativeLibrary::ShowMessageDialog(0, "ROM Corrupted, Your ROM is corrupted.");
             break;
 
+        case Core::System::ResultStatus::ErrorLoader_ErrorMissingSeed:
+            NativeLibrary::ShowMessageDialog(0, "This game needs a matching title seed. Add its seed to Cara's system data, or use a complete decrypted dump.");
+            break;
         case Core::System::ResultStatus::ErrorLoader_ErrorEncrypted:
-            NativeLibrary::ShowMessageDialog(0, "ROM Encrypted, Your ROM is encrypted.");
+            NativeLibrary::ShowMessageDialog(0, "Cara could not decrypt this game. A required key or title seed is missing, or the encrypted dump is invalid.");
             break;
 
         case Core::System::ResultStatus::ErrorLoader_ErrorInvalidFormat:

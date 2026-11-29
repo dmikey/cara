@@ -28,6 +28,7 @@
 #include "core/cheats/cheats.h"
 #include "cara/p3d_completion.h"
 #include "core/core.h"
+#include "common/cia_rom.h"
 #include "core/core_timing.h"
 #include "core/custom_tex_cache.h"
 #include "core/file_sys/archive_source_sd_savedata.h"
@@ -367,6 +368,7 @@ System::ResultStatus System::Load(Frontend::EmuWindow& emu_window, const std::st
     app_loader = Loader::GetLoader(filepath);
     if (!app_loader) {
         LOG_CRITICAL(Core, "Failed to obtain loader for {}!", filepath);
+        if (FileUtil::IsEncryptedCia(filepath)) return ResultStatus::ErrorLoader_ErrorEncrypted;
         return ResultStatus::ErrorGetLoader;
     }
     std::pair<std::optional<u32>, Loader::ResultStatus> system_mode =
@@ -379,6 +381,8 @@ System::ResultStatus System::Load(Frontend::EmuWindow& emu_window, const std::st
         switch (system_mode.second) {
         case Loader::ResultStatus::ErrorEncrypted:
             return ResultStatus::ErrorLoader_ErrorEncrypted;
+        case Loader::ResultStatus::ErrorMissingSeed:
+            return ResultStatus::ErrorLoader_ErrorMissingSeed;
         case Loader::ResultStatus::ErrorInvalidFormat:
             return ResultStatus::ErrorLoader_ErrorInvalidFormat;
         default:
@@ -412,6 +416,8 @@ System::ResultStatus System::Load(Frontend::EmuWindow& emu_window, const std::st
         switch (load_result) {
         case Loader::ResultStatus::ErrorEncrypted:
             return ResultStatus::ErrorLoader_ErrorEncrypted;
+        case Loader::ResultStatus::ErrorMissingSeed:
+            return ResultStatus::ErrorLoader_ErrorMissingSeed;
         case Loader::ResultStatus::ErrorInvalidFormat:
             return ResultStatus::ErrorLoader_ErrorInvalidFormat;
         default:

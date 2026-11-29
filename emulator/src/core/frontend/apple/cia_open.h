@@ -5,6 +5,7 @@
 #include "common/file_util.h"
 #include "common/string_util.h"
 #include "core/hle/service/am/am.h"
+#include "core/loader/loader.h"
 
 namespace Frontend::Apple {
 enum class CiaKind { Game, Update, Unsupported };
@@ -21,10 +22,9 @@ inline CiaSelection InspectCia(const std::string& path) {
     if (!id) return {CiaKind::Unsupported, 0, "The CIA is incomplete or invalid. Copy the original package again."};
     switch (*id >> 32) {
     case 0x00040000: {
-        FileUtil::IOFile file;
-        if (file.OpenRom(path)) return {CiaKind::Game, *id, nullptr};
+        if (Loader::GetLoader(path)) return {CiaKind::Game, *id, nullptr};
         if (FileUtil::IsEncryptedCia(path))
-            return {CiaKind::Unsupported, *id, "ENCRYPTED DUMP NOT PLAYABLE"};
+            return {CiaKind::Unsupported, *id, "Cara could not decrypt this game with the available keys. Check the dump and its encryption material."};
         return {CiaKind::Unsupported, *id, "This CIA has invalid or unsupported executable base-game content."};
     }
     case 0x0004000e: return {CiaKind::Update, *id, nullptr};
@@ -36,7 +36,7 @@ inline const char* InstallUpdate(const std::string& path, u64 title) {
     switch (Service::AM::InstallGameUpdate(path, title)) {
     case Service::AM::InstallStatus::Success: return nullptr;
     case Service::AM::InstallStatus::ErrorEncrypted:
-        return "ENCRYPTED DUMP NOT PLAYABLE";
+        return "Cara could not decrypt this game with the available keys. Check the dump and its encryption material.";
     case Service::AM::InstallStatus::ErrorInvalid:
         return "The update has invalid or unsupported game content. Check the original package.";
     default:
