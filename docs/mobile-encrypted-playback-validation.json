@@ -69,12 +69,50 @@
       "scope": "No source algorithm/header change. Original assertion failure retained; no configure/compiler rerun.",
       "only_changed_file": "/private/tmp/cara-mobile-cia-conversion-20261128/emulator/src/common/scm_rev.cpp",
       "all_other_inputs_unchanged": true
+    },
+    "android-ci": {
+      "passed": true,
+      "source_commit": "dee2ef6f04c907bd15605eb24198cc7cf244318a",
+      "run_url": "https://github.com/dmikey/cara/actions/runs/46219309990",
+      "jobs": {
+        "APK (gles32)": {
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dmikey/cara/actions/runs/46219309990/job/141210280270"
+        },
+        "APK (atlas)": {
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dmikey/cara/actions/runs/46219309990/job/141210280385"
+        }
+      }
+    },
+    "real-encrypted-cia-metadata": {
+      "passed": true,
+      "receipt_sha256": "a495c8bc26de0fcb28b6b4eb06131660daf7c6734411bcc371141870e8de4746",
+      "scope": "Real encrypted CIA core metadata/code/RomFS reads only; no guest CPU/GPU execution, plaintext export, ROM copy/full hash, platform install or gameplay proof. Uses genuine current-core previously built libraries and exact matching current-source headers.",
+      "metadata": {
+        "loader_open": true,
+        "metadata_status": 0,
+        "title_status": 0,
+        "title_id": "00040000000be500",
+        "code_status": 0,
+        "code_bytes": 831488,
+        "icon_status": 0,
+        "icon_bytes": 14016,
+        "romfs_status": 0,
+        "romfs_bytes": 6328320,
+        "romfs_sampled_bytes": 635
+      },
+      "source_original_unchanged": "size/mtime plus bounded 64 KiB ciphertext header SHA256 before/after; no full-ROM hash/copy",
+      "fresh_private_sysdata_empty": true,
+      "source_review_sha256": "1a50b329eda0aaa1910892e303dc35e5cc51bbeba83d27249d1b7033a08858a3"
     }
   },
   "limitations": [
-    "No encrypted local retail candidate found; real encrypted retail boot/play unverified.",
+    "Real Shantae encrypted CIA metadata/code/icon/RomFS read PASS with fresh empty sysdata; guest/GPU boot/play remains unverified. Inner NCCH crypto flag not recorded, so actual inner-hash coverage is not claimed.",
     "iPhoneOS changed objects compiled, app not linked/signed/installed.",
-    "Android native/Java build awaits existing CI.",
+    "Android atlas/gles32 native/JNI/Java/package CI passed; physical encrypted-title playback remains unverified.",
     "Public seed database not bundled; seed-encrypted titles require matching user title seed."
   ],
   "ci": [
@@ -107,7 +145,7 @@
     "emulator/src/ios/main.mm": "e9cec77cf9bea87a107a22ead9d67f756af6d9806f27ff1fb256d99d8311dd79",
     "LICENSES/Project_CTR-MIT.txt": "6e0183da4f7ae7b58aa838db92f565a99ce3b1d0bb31adcf06aa30291665cdd8",
     "docs/mobile-encrypted-playback-source.json": "3bafaa82d92ae1c1d0faca67af72ea130633dcf6e5d95fd9d76daa93548db7d9",
-    "docs/mobile-encrypted-playback.md": "03182505d9ed1682e838c47ff4ccf58ea4641e3c1b8f0af6b90025370f9446df",
+    "docs/mobile-encrypted-playback.md": "13f033dd3c024de7ce406c5491e343f38dc0978a83b5e92759e05f06a1071ba3",
     "emulator/src/core/hw/aes/retail_crypto_defaults.h": "5833e81f5e9db706893d61d10116469146aea1282719e30ffab15c4f31284e6d",
     "tests/cia_crypto_stream_test.cpp": "95e750cd24f54b4750ecff97f9345480d49bf166a540e5812dc39fc27e9f5a81",
     "tests/encrypted_playback_core_test.cpp": "e1d56bcd205a0f20eab28b6d60bd00189ca0ff588d8f38859e52f3b9ee501542",
