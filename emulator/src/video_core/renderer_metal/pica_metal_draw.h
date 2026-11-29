@@ -93,6 +93,7 @@ struct TexturedMetalDraw {
     // The producer must not mutate it while an encoder packet retains the lease.
     std::shared_ptr<const void> input_owner;
     std::size_t input_owner_bytes = 0;
+    std::optional<std::uint32_t> encoder_frame;
 };
 
 bool ValidateNativeMetalDrawSnapshot(const TexturedMetalDraw& draw);
@@ -106,8 +107,8 @@ public:
     const TexturedMetalDraw& Get() const { return draw_; }
 private:
     friend class PicaMetalDrawGroup;
-    explicit ValidatedOwnedMetalDraw(TexturedMetalDraw&& draw):draw_(std::move(draw)) {}
-    explicit ValidatedOwnedMetalDraw(const TexturedMetalDraw& draw):draw_(draw) {}
+    explicit ValidatedOwnedMetalDraw(TexturedMetalDraw&& draw, std::uint32_t frame):draw_(std::move(draw)) { draw_.encoder_frame=frame; }
+    explicit ValidatedOwnedMetalDraw(const TexturedMetalDraw& draw, std::uint32_t frame):draw_(draw) { draw_.encoder_frame=frame; }
     TexturedMetalDraw draw_;
 };
 static_assert(sizeof(ValidatedOwnedMetalDraw)==sizeof(TexturedMetalDraw));

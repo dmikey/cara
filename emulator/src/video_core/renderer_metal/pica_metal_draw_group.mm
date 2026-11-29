@@ -15,6 +15,8 @@
 #include "common/host_render_queue.h"
 #include "common/cpu_category_timing.h"
 #include "pica_metal_depth_clear_encoding.hh"
+#include "pica_metal_encoder_frame.h"
+#include "video_core/video_core.h"
 
 namespace Cara {
 bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& arena,
@@ -195,6 +197,7 @@ PicaMetalDrawGroup::PicaMetalDrawGroup(id<MTLCommandQueue> owner_queue, NSUInteg
         encoder_worker=std::make_unique<Common::HostRenderQueue>(128,32*1024*1024,
             [this] {
                 pthread_setname_np("Cara Metal encoder");
+                metal_encoder_requires_frame=true;
                 timespec t{};if(clock_gettime(CLOCK_THREAD_CPUTIME_ID,&t))
                     throw std::runtime_error("Metal worker CPU clock unavailable");
                 worker_cpu_start=std::uint64_t(t.tv_sec)*1000000000ULL+t.tv_nsec;
@@ -207,6 +210,7 @@ PicaMetalDrawGroup::PicaMetalDrawGroup(id<MTLCommandQueue> owner_queue, NSUInteg
                 worker_command=nil;
                 worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
                 ResetNativeMetalUploadCachesForThread();
+                metal_encoder_frame.reset();metal_encoder_requires_frame=false;
                 timespec t{};if(!clock_gettime(CLOCK_THREAD_CPUTIME_ID,&t))
                     worker_cpu_end=std::uint64_t(t.tv_sec)*1000000000ULL+t.tv_nsec;
             }});
@@ -221,6 +225,7 @@ void PicaMetalDrawGroup::FlushEncodingBatch() {
     const auto packet=encoding_batch.Take();
     encoder_worker->Submit([this,command,packet] { @autoreleasepool {
         for(const auto& draw:*packet) {
+            ScopedMetalEncoderFrame frame(draw.Get().encoder_frame);
             if(!EncodeValidatedGroupedMetalDraw(command,upload,draw))
                 throw std::runtime_error("Metal batched worker draw encoding failed");
             ++encoded_draws;
@@ -432,6 +437,8 @@ PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& d
         // Metadata admission stays on the authority lane. A bad snapshot cannot
         // be accepted and then silently discarded by the encoding worker.
         const auto command=pending.command;
+        // Capture on the producer, before any asynchronous handoff.
+        const auto producer_frame=VideoCore::GetCurrentFrame();
         const auto* clear=active_depth_clear;
         constexpr std::size_t queue_bytes=32*1024*1024;
         if (draw.input_owner && draw.input_owner_bytes<=queue_bytes-sizeof(TexturedMetalDraw)-128 && !clear &&
@@ -440,13 +447,15 @@ PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& d
             if(batched_worker) {
                 if(!encoding_batch.Fits(charge)) FlushEncodingBatch();
                 if(transferable)
-                    encoding_batch.Append(ValidatedOwnedMetalDraw(std::move(*transferable)),charge);
+                    encoding_batch.Append(ValidatedOwnedMetalDraw(std::move(*transferable),producer_frame),charge);
                 else
-                    encoding_batch.Append(ValidatedOwnedMetalDraw(draw),charge);
+                    encoding_batch.Append(ValidatedOwnedMetalDraw(draw,producer_frame),charge);
                 if(encoding_batch.Full()) FlushEncodingBatch();
             } else {
             auto packet=std::make_shared<TexturedMetalDraw>(draw);
+            packet->encoder_frame=producer_frame;
             encoder_worker->Submit([this,command,packet] { @autoreleasepool {
+                ScopedMetalEncoderFrame frame(packet->encoder_frame);
                 if(!EncodeGroupedMetalDraw(command,upload,*packet))
                     throw std::runtime_error("Metal worker draw encoding failed");
                 ++encoded_draws;
@@ -459,7 +468,8 @@ PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& d
             // Borrowed spans and first-draw depth clears retain a synchronous
             // visibility boundary, but Metal encoding still has one worker owner.
             FlushEncodingBatch();
-            encoded=encoder_worker->Call([this,command,&draw,clear] { @autoreleasepool {
+            encoded=encoder_worker->Call([this,command,&draw,clear,producer_frame] { @autoreleasepool {
+                ScopedMetalEncoderFrame frame(producer_frame);
                 ScopedPicaDepthClearEncoding scope(const_cast<PicaDepthClearEncoding*>(clear));
                 const bool ok=EncodeGroupedMetalDraw(command,upload,draw);
                 if(ok) ++encoded_draws;

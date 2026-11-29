@@ -9,12 +9,14 @@
 
 #include <algorithm>
 #include <functional>
+#include "pica_metal_encoder_frame.h"
 #include <cstring>
 #include <limits>
 #include <vector>
 #include <string_view>
 #include <memory>
 #include <functional>
+#include "pica_metal_encoder_frame.h"
 #include <unordered_map>
 
 namespace Cara {
@@ -152,7 +154,7 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
                                   : format == MTLPixelFormatRGBA32Uint ? 1 : 2;
     Cache::Hint* ordinal_hint = nullptr;
     if (reuse_ordinal) {
-        const auto frame = VideoCore::GetCurrentFrame();
+        const auto frame = MetalEncoderFrameOr([] { return VideoCore::GetCurrentFrame(); });
         if (cache->cancel_epoch != vertex_ordinal_cancel_epoch) {
             cache->ordinal = {};
             cache->frame.reset();
