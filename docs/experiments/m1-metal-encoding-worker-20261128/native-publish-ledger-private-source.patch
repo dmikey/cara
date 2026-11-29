@@ -1,0 +1,559 @@
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_draw_group.h b/emulator/src/video_core/renderer_metal/pica_metal_draw_group.h
+index 5c99efb..5cc8a7d 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_draw_group.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_draw_group.h
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ #pragma once
++#include "video_core/renderer_metal/pica_metal_native_dependency_proof.h"
+ 
+ #include <atomic>
+ #include <mutex>
+@@ -69,27 +70,55 @@ class MetalSurfaceWriter;
+ class PicaMetalValidationReceipt {
+ public:
+     using Sources = std::vector<std::shared_ptr<const MetalSurfaceWriter>>;
++    // Lane-only proof for the EXACT three closed factory call sites: fresh,
++    // zero-once own-command error buffers AND retained sources admitted through
++    // anonymous DeferredDepthExport/CheckedDepthExporter target+range gates.
++    // Their callable destruction releases native resources only, never reentry.
++    class NativeFactoryValidation {
++        friend class PicaMetalNativeDrawLane;
++        NativeFactoryValidation()=default;
++    public:
++        NativeFactoryValidation(const NativeFactoryValidation&)=default;
++    };
+ 
+     PicaMetalValidationReceipt(id<MTLCommandBuffer> command_,
+                               std::array<id<MTLBuffer>, 2> errors_,
+                               std::shared_ptr<const MetalSurfaceWriter> source_ = {},
+                               Sources more_sources_ = {})
+         : command(command_), errors(errors_), source(std::move(source_)),
+-          more_sources(std::move(more_sources_)), error_count(2) {}
++          more_sources(std::move(more_sources_)), error_count(2),
++          native_sources(SnapshotNativeSources(source,more_sources)) {}
+     PicaMetalValidationReceipt(id<MTLCommandBuffer> command_, id<MTLBuffer> error_,
+                               std::shared_ptr<const MetalSurfaceWriter> source_ = {},
+                               Sources more_sources_ = {})
+         : command(command_), errors{error_, nil}, source(std::move(source_)),
+-          more_sources(std::move(more_sources_)), error_count(1) {}
++          more_sources(std::move(more_sources_)), error_count(1),
++          native_sources(SnapshotNativeSources(source,more_sources)) {}
++    // Only the reviewed closed Lane validation factories may construct this key.
++    PicaMetalValidationReceipt(NativeFactoryValidation,id<MTLCommandBuffer> command_,
++                              std::array<id<MTLBuffer>,2> errors_,
++                              std::shared_ptr<const MetalSurfaceWriter> source_={},Sources more_sources_={})
++        :command(command_),errors(errors_),source(std::move(source_)),more_sources(std::move(more_sources_)),
++         error_count(2),native_sources(SnapshotNativeSources(source,more_sources)),native_factory_validation(true) {}
++    PicaMetalValidationReceipt(NativeFactoryValidation,id<MTLCommandBuffer> command_,id<MTLBuffer> error_,
++                              std::shared_ptr<const MetalSurfaceWriter> source_={},Sources more_sources_={})
++        :command(command_),errors{error_,nil},source(std::move(source_)),more_sources(std::move(more_sources_)),
++         error_count(1),native_sources(SnapshotNativeSources(source,more_sources)),native_factory_validation(true) {}
+     PicaMetalCompletion Poll() const;
+     PicaMetalCompletion Wait() const;
+     id<MTLCommandBuffer> Command() const { return command; }
+ private:
++    friend class PicaMetalSubmissionQueue;
++    static NativeDependencySummary SnapshotNativeSources(
++        const std::shared_ptr<const MetalSurfaceWriter>& source,const Sources& more);
+     const id<MTLCommandBuffer> command;
+     mutable std::array<id<MTLBuffer>, 2> errors;
+     mutable std::shared_ptr<const MetalSurfaceWriter> source;
+     mutable Sources more_sources;
+     const std::size_t error_count;
++    // Small induction summary only; no additional recursively retained graph.
++    const NativeDependencySummary native_sources;
++    const bool native_factory_validation=false;
+     mutable std::atomic<PicaMetalCompletion> checked{PicaMetalCompletion::Pending};
+     mutable std::mutex inspection;
+ };
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm b/emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm
+index 4d5eac4..92b7e32 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm
+@@ -64,6 +64,23 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
+ 
+ } // namespace
+ 
++NativeDependencySummary PicaMetalValidationReceipt::SnapshotNativeSources(
++    const std::shared_ptr<const MetalSurfaceWriter>& source,const Sources& more) {
++    NativeDependencySummary result;
++    if(!NativePublishLedgerEnabled())return result;
++    result.valid=true;
++    const auto add=[&](const auto& writer) {
++        if(!writer)return true;
++        const auto* p=static_cast<const MetalGuestWriter*>(writer.get())->NativePublishProof();
++        if(!p || !p->queue || !p->serial || !p->command)return false;
++        if(result.queue && result.queue!=p->queue)return false;
++        result.queue=p->queue;result.last_serial=std::max(result.last_serial,p->serial);return true;
++    };
++    if(!add(source))result.valid=false;
++    for(const auto& writer:more)if(!add(writer))result.valid=false;
++    return result;
++}
++
+ PicaMetalCompletion PicaMetalValidationReceipt::Poll() const {
+     // Metal Completed/Error are final states. Once every shader-side check
+     // passes, neither the command nor its immutable validation can change.
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp b/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp
+index cc44e65..9932fef 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp
++++ b/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ #include "video_core/renderer_metal/pica_metal_guest_authority.h"
+ #include "common/cpu_category_timing.h"
++#include "common/logging/log.h"
+ 
+ #include <algorithm>
+ #include <array>
+@@ -13,6 +14,12 @@
+ 
+ namespace Cara {
+ 
++MetalGuestAuthority::~MetalGuestAuthority() {
++    if(NativePublishLedgerEnabled())
++        LOG_INFO(Render_OpenGL,"Metal native Publish ledger batches={} original_status_calls_saved={}",
++                 native_publish_batches,native_publish_checks_saved);
++}
++
+ MetalGuestAuthority::MetalGuestAuthority() {
+     const auto* value = std::getenv("CARA_METAL_AUTHORITY_PAGE_FILTER");
+     if (value && std::string_view(value) == "1")
+@@ -100,6 +107,17 @@ void MetalGuestAuthority::Publish(std::span<const MetalGuestWrite> writes) {
+             const auto* value = std::getenv("CARA_METAL_REUSE_PUBLICATION_COVERAGE");
+             return value && std::string_view(value) == "1";
+         }();
++        // Pure whole-batch prescan; no Covers/Status/virtual generic call.
++        std::array<const MetalGuestWriter*,32> native_roots{};
++        std::size_t native_count=0;
++        const bool native_batch=NativePublishLedgerEnabled() &&
++            CollectNativePublishRoots<MetalGuestWriter>(writes.size(),native_roots,native_count,
++                [&](std::size_t i){return writes[i].writer.get();},
++                [](const MetalGuestWriter* writer){return writer->NativePublishProof();}) &&
++            native_count<=writes.size()/2 && writes.size()>2*native_count;
++        if(native_batch)for(std::size_t i=0;i<native_count;++i)
++            if(native_roots[i]->Status()==MetalGuestWriteStatus::Failed)
++                throw std::runtime_error("Invalid sealed native Metal guest write");
+         const MetalGuestWriter* previous = nullptr;
+         std::optional<MetalPublicationCoverage> coverage;
+         for (const auto& write : writes) {
+@@ -112,10 +130,21 @@ void MetalGuestAuthority::Publish(std::span<const MetalGuestWrite> writes) {
+             const bool covered = reuse_coverage && coverage
+                 ? write.begin >= coverage->begin && write.end <= coverage->end
+                 : write.writer->Covers(write.begin, write.end);
+-            // Keep EVERY original completion/failure check, even for a range proof.
+-            if (!covered || write.writer->Status() == MetalGuestWriteStatus::Failed)
++            // Whole sealed native batch amortizes Status between full initial/final
++            // checks. Generic/unsealed batches retain EVERY original Status.
++            if (!covered || (!native_batch && write.writer->Status() == MetalGuestWriteStatus::Failed))
+                 throw std::runtime_error("Invalid committed Metal guest write");
+         }
++        if(native_batch)for(std::size_t i=0;i<native_count;++i)
++            if(native_roots[i]->Status()==MetalGuestWriteStatus::Failed)
++                throw std::runtime_error("Sealed native Metal write failed during publication");
++        if(native_batch) {
++            const auto saved=static_cast<std::uint64_t>(writes.size()-2*native_count);
++            if(native_publish_batches==std::numeric_limits<std::uint64_t>::max() ||
++               saved>std::numeric_limits<std::uint64_t>::max()-native_publish_checks_saved)
++                throw std::runtime_error("Native Publish ledger witness exhausted");
++            ++native_publish_batches;native_publish_checks_saved+=saved;
++        }
+     }
+     {
+         Common::CPUCategoryTiming::Scope cpu(Common::CPUCategoryTiming::Category::PublicationUpdate);
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h b/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h
+index d418ae2..cec0e94 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h
+@@ -26,6 +26,7 @@ public:
+     using GuestReader = std::function<bool(PAddr, std::span<u8>)>;
+ 
+     MetalGuestAuthority();
++    ~MetalGuestAuthority();
+     MetalGuestAuthority(const MetalGuestAuthority&) = delete;
+     MetalGuestAuthority& operator=(const MetalGuestAuthority&) = delete;
+ 
+@@ -47,6 +48,7 @@ public:
+     void RejectSubmittedWrites() noexcept { faulted = true; }
+ 
+ private:
++    std::uint64_t native_publish_batches=0,native_publish_checks_saved=0;
+     struct Region {
+         PAddr end;
+         MetalGuestWriterRef writer;
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_guest_writer.h b/emulator/src/video_core/renderer_metal/pica_metal_guest_writer.h
+index 103733e..f0915ae 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_guest_writer.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_guest_writer.h
+@@ -2,6 +2,7 @@
+ #pragma once
+ 
+ #include <memory>
++#include "video_core/renderer_metal/pica_metal_native_dependency_proof.h"
+ #include <optional>
+ #include <span>
+ #include "common/common_types.h"
+@@ -26,9 +27,20 @@ struct MetalPublicationCoverage {
+     PAddr end;
+ };
+ 
++class PicaMetalSubmissionQueue;
+ class MetalGuestWriter {
+ public:
++    MetalGuestWriter()=default;
++    MetalGuestWriter(const MetalGuestWriter&)=delete;
++    MetalGuestWriter& operator=(const MetalGuestWriter&)=delete;
++    MetalGuestWriter(MetalGuestWriter&&)=delete;
++    MetalGuestWriter& operator=(MetalGuestWriter&&)=delete;
+     virtual ~MetalGuestWriter() = default;
++    // Nonvirtual and self-bound: generic derived classes cannot mint a seal.
++    const NativePublicationProof* NativePublishProof() const noexcept {
++        return native_publish_proof.self==this ? &native_publish_proof : nullptr;
++    }
++
+     virtual MetalGuestWriteStatus Status() const = 0;
+     virtual bool Covers(PAddr begin, PAddr end) const = 0;
+     // Implement only for immutable contiguous backing. The original whole-extent
+@@ -45,6 +57,10 @@ public:
+     // Return false on any failure. This buffer is private scratch and the
+     // implementation never reads/writes guest RAM or calls back into the cache.
+     virtual bool ExportGuestBytes(PAddr begin, PAddr end, std::span<u8> output) const = 0;
++private:
++    friend class PicaMetalSubmissionQueue;
++    // Bound on the owner thread before Authority.Publish; never changed later.
++    mutable NativePublicationProof native_publish_proof;
+ };
+ 
+ using MetalGuestWriterRef = std::shared_ptr<const MetalGuestWriter>;
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_native_dependency_proof.h b/emulator/src/video_core/renderer_metal/pica_metal_native_dependency_proof.h
+new file mode 100644
+index 0000000..78f45ce
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_dependency_proof.h
+@@ -0,0 +1,62 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++// SOURCE PROPOSAL: nonvirtual native Publish provenance, not GPU-read deferral.
++#pragma once
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <cstdlib>
++#include <memory>
++#include <string_view>
++namespace Cara {
++inline bool NativePublishLedgerEnabled() {
++    static const bool enabled=[] {const auto* v=std::getenv("CARA_METAL_NATIVE_PUBLISH_LEDGER");
++        return v && std::string_view(v)=="1";}();
++    return enabled;
++}
++struct NativeDependencySummary {
++    std::shared_ptr<const std::uint8_t> queue;
++    std::uint64_t last_serial=0;
++    bool valid=false;
++};
++struct NativePublicationProof {
++    std::shared_ptr<const std::uint8_t> queue;
++    std::uint64_t serial=0;
++    const void* command=nullptr;
++    const void* self=nullptr;
++    const void* receipt=nullptr; // Exact queue-slot validation identity.
++    const void* predecessors=nullptr; // Actual immutable writer Status graph.
++    const void* validation=nullptr;
++};
++inline bool NativeSummaryFits(const NativeDependencySummary& s,
++    const std::shared_ptr<const std::uint8_t>& queue,std::uint64_t serial,bool strictly_earlier) {
++    return s.valid && ((!s.queue && !s.last_serial) ||
++        (s.queue==queue && (strictly_earlier?s.last_serial<serial:s.last_serial<=serial)));
++}
++// GetProof must be a nonvirtual base operation; it must never call unknown code.
++// Every root is examined before choosing reuse. Any generic or overflow means
++// the ENTIRE original validation loop, not partial reuse around callbacks.
++template<class Writer,class GetWriter,class GetProof,std::size_t Capacity=32>
++bool CollectNativePublishRoots(std::size_t count,
++    std::array<const Writer*,Capacity>& unique,std::size_t& used,GetWriter writer_at,GetProof get_proof) {
++    used=0;std::shared_ptr<const std::uint8_t> queue;
++    std::array<const NativePublicationProof*,Capacity> graphs{};
++    for(std::size_t i=0;i<count;++i) {
++        const auto* writer=writer_at(i);
++        if(!writer)return false;
++        const auto* proof=get_proof(writer);
++        if(!proof||proof->self!=writer||!proof->queue||!proof->serial||!proof->command)return false;
++        if(queue && queue!=proof->queue)return false;queue=proof->queue;
++        bool seen=false;
++        for(std::size_t j=0;j<used;++j) {
++            const auto* other=graphs[j];
++            seen|=proof->serial==other->serial && proof->command==other->command &&
++                proof->predecessors==other->predecessors && proof->validation==other->validation;
++        }
++        if(!seen) {
++            if(used==Capacity)return false;
++            graphs[used]=proof;unique[used++]=writer;
++        }
++    }
++    return used!=0;
++}
++} // namespace Cara
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
+index e29c111..74e29e8 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
+@@ -636,6 +636,7 @@ bool RetireCachedInputsAtRecord() {
+         }
+         {
+             Common::CPUCategoryTiming::Scope cpu(Common::CPUCategoryTiming::Category::PublicationAuthority);
++            submissions.SealNativeWrites(writes);
+             authority.Publish(writes);
+         }
+         {
+@@ -1221,6 +1222,7 @@ bool ValidatePresentationReceipts(const MetalProducerPredecessors& predecessors)
+         const auto published = PrepareBytePublications(
+             completion, buffer, DenseRows(plan->destination), ++byte_generation, before);
+         try {
++            submissions.SealNativeWrites(published.Writes());
+             authority.Publish(published.Writes());
+             InvalidateAttachments({plan->destination.begin, plan->destination.end});
+             InvalidateDecodedTextures(queue, plan->destination.begin, plan->destination.end);
+@@ -2249,7 +2251,7 @@ const ScopedJoinedDepthCheck scope(queue_depth_texture_export &&
+         submissions.Fail("Could not decode native Metal texture");
+     std::shared_ptr<const PicaMetalValidationReceipt> validation;
+     if (joined.producer) {
+-        validation = std::make_shared<PicaMetalValidationReceipt>(command,
++        validation = std::make_shared<PicaMetalValidationReceipt>(PicaMetalValidationReceipt::NativeFactoryValidation{},command,
+             joined.errors, std::move(joined.pending_source), std::move(joined.more_sources));
+     }
+     [command commit];
+@@ -2656,11 +2658,11 @@ const ScopedJoinedDepthCheck scope(queue_depth_texture_export &&
+         std::shared_ptr<const PicaMetalValidationReceipt> validation;
+         if (AsyncCheckedDepthImport()) {
+             if (joined.producer) {
+-                validation = std::make_shared<PicaMetalValidationReceipt>(command,
++                validation = std::make_shared<PicaMetalValidationReceipt>(PicaMetalValidationReceipt::NativeFactoryValidation{},command,
+                     std::array<id<MTLBuffer>, 2>{errors, joined.errors},
+                     std::move(joined.pending_source), std::move(joined.more_sources));
+             } else {
+-                validation = std::make_shared<PicaMetalValidationReceipt>(command, errors);
++                validation = std::make_shared<PicaMetalValidationReceipt>(PicaMetalValidationReceipt::NativeFactoryValidation{},command, errors);
+             }
+             NativeMetalCost::Count(NativeMetalCost::AsyncDepthImports, 1);
+         }
+@@ -2765,6 +2767,7 @@ const ScopedJoinedDepthCheck scope(queue_depth_texture_export &&
+                 const auto writes = published[i].Writes();
+                 {
+                     Common::CPUCategoryTiming::Scope cpu(Common::CPUCategoryTiming::Category::PublicationAuthority);
++                    submissions.SealNativeWrites(writes);
+                     authority.Publish(writes);
+                 }
+                 {
+@@ -2855,6 +2858,7 @@ const ScopedJoinedDepthCheck scope(queue_depth_texture_export &&
+                 writes[size++] = std::move(*color);
+             if (auto depth = make_write(first.depth_stencil, pending->depth))
+                 writes[size++] = std::move(*depth);
++            submissions.SealNativeWrites(std::span{writes}.first(size));
+             authority.Publish(std::span{writes}.first(size));
+         } else {
+             std::vector<MetalGuestWrite> writes;
+@@ -2866,6 +2870,7 @@ const ScopedJoinedDepthCheck scope(queue_depth_texture_export &&
+                 if (auto depth = make_write(draw.depth_stencil, pending->depth))
+                     writes.push_back(std::move(*depth));
+             }
++            submissions.SealNativeWrites(writes);
+             authority.Publish(writes);
+         }
+     } catch (...) {
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h b/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h
+index 0ae8b91..397a164 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h
+@@ -10,6 +10,8 @@
+ 
+ namespace Cara {
+ 
++struct MetalGuestWrite;
++
+ // An OS memory warning is forwarded to the renderer owner at the next window.
+ void SignalNativeMetalMemoryPressure();
+ // Bounded, diagnostic-only command timing coverage.
+@@ -23,6 +25,10 @@ public:
+     static_assert(MaxCapacity == MetalQueuePolicy::MaxSlots);
+     static_assert((MaxCapacity & (MaxCapacity - 1)) == 0);
+     PicaMetalSubmissionQueue(id<MTLCommandQueue> queue, std::function<void()> reject_writes);
++    PicaMetalSubmissionQueue(const PicaMetalSubmissionQueue&)=delete;
++    PicaMetalSubmissionQueue& operator=(const PicaMetalSubmissionQueue&)=delete;
++    PicaMetalSubmissionQueue(PicaMetalSubmissionQueue&&)=delete;
++    PicaMetalSubmissionQueue& operator=(PicaMetalSubmissionQueue&&)=delete;
+     void CheckThread() const;
+     [[noreturn]] void Fail(const char* reason);
+     void RejectWrites();
+@@ -31,7 +37,7 @@ public:
+     std::size_t Limit() const noexcept { return policy.Slots(); }
+     void Reserve();
+     void EndRefresh(std::uint64_t upload_wait_ns);
+-    PicaMetalDrawTicket& Track(const PicaMetalDrawTicket& ticket);
++    const PicaMetalDrawTicket& Track(const PicaMetalDrawTicket& ticket);
+     bool IsTrackedProducer(id<MTLCommandBuffer> command) const;
+     std::shared_ptr<const MetalProducerPredecessors> Predecessors() const;
+     void Drain();
+@@ -39,6 +45,8 @@ public:
+     void Abort() noexcept;
+ 
+ private:
++    friend class PicaMetalNativeDrawLane;
++    void SealNativeWrites(std::span<const MetalGuestWrite> writes) const;
+     const std::thread::id owner;
+     const id<MTLCommandQueue> queue;
+     const std::function<void()> reject_writes;
+@@ -52,6 +60,10 @@ private:
+     std::uint64_t reserve_wait_ns = 0, window_reserve_wait_ns = 0, upload_wait_total_ns = 0;
+     std::uint64_t observed_memory_pressure = 0;
+     std::array<PicaMetalDrawTicket, MaxCapacity> in_flight{};
++    const std::shared_ptr<const std::uint8_t> native_queue_identity =
++        NativePublishLedgerEnabled()?std::make_shared<const std::uint8_t>(0):nullptr;
++    std::array<NativePublicationProof,MaxCapacity> native_commands{};
++    u64 native_last_serial=0;
+     // Shared only with immutable predecessor snapshots from this queue.
+     std::shared_ptr<MetalRetiredPrefix> retired_prefix;
+     std::array<u64, MaxCapacity> serials{};
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm b/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm
+index 767bdf9..ae05dec 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ #include "video_core/renderer_metal/pica_metal_submission_queue.h"
++#include "video_core/renderer_metal/pica_metal_guest_authority.h"
+ #include "video_core/renderer_metal/pica_metal_frame_cost.hh"
+ #include "video_core/renderer_metal/pica_metal_draw_stage_profile.hh"
+ #include "video_core/video_core.h"
+@@ -334,12 +335,13 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
+             Fail("Invalid ordered Metal retirement certificate");
+         wait = false;
+         ticket = {};
++        native_commands[first]={};
+         first = (first + 1) & (MaxCapacity - 1);
+         --count;
+     }
+ }
+ 
+-PicaMetalDrawTicket& PicaMetalSubmissionQueue::Track(const PicaMetalDrawTicket& ticket) {
++const PicaMetalDrawTicket& PicaMetalSubmissionQueue::Track(const PicaMetalDrawTicket& ticket) {
+     try {
+         CheckThread();
+         if (!ticket.command || ticket.command.commandQueue != queue ||
+@@ -365,6 +367,27 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
+                 Fail("Metal retirement serial exhausted");
+             serials[slot] = ++last_serial;
+         }
++        native_commands[slot]={};
++        if(native_queue_identity) {
++            if(native_last_serial==std::numeric_limits<u64>::max())
++                Fail("Native dependency serial exhausted");
++            const auto serial=++native_last_serial;
++            bool closed=true;
++            for(std::size_t i=0;i<count;++i) {
++                const auto k=(first+i)&(MaxCapacity-1);
++                const auto& p=native_commands[k];
++                closed &= p.queue==native_queue_identity && p.serial &&
++                    p.command==(__bridge const void*)in_flight[k].command &&
++                    p.receipt==in_flight[k].validation.get();
++            }
++            if(ticket.validation)
++                closed &= ticket.validation->native_factory_validation && ticket.validation->Command()==ticket.command &&
++                    NativeSummaryFits(ticket.validation->native_sources,native_queue_identity,serial,true);
++            if(closed) {
++                native_commands[slot]={native_queue_identity,serial,
++                    (__bridge const void*)ticket.command,nullptr,ticket.validation.get()};
++            }
++        }
+         auto& submitted = in_flight[slot];
+         submitted = ticket;
+         ++count;
+@@ -408,14 +431,55 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
+         commands[i] = ticket.command;
+         validations[i] = ticket.validation;
+     }
++    std::shared_ptr<MetalProducerPredecessors> result;
+     if (retired_prefix) {
+         const auto last = (first + count - 1) & (MaxCapacity - 1);
+-        return std::make_shared<MetalProducerPredecessors>(std::move(commands),
+-            std::move(validations), count,
+-            MetalProducerPredecessors::QueueCertificate{retired_prefix, serials[last]});
++        result=std::make_shared<MetalProducerPredecessors>(std::move(commands),
++            std::move(validations),count,
++            MetalProducerPredecessors::QueueCertificate{retired_prefix,serials[last]});
++    } else result=std::make_shared<MetalProducerPredecessors>(std::move(commands),
++                                                             std::move(validations),count);
++    if(native_queue_identity) {
++        auto& summary=result->native_summary;summary.valid=true;
++        for(std::size_t i=0;i<count;++i) {
++            const auto& p=native_commands[(first+i)&(MaxCapacity-1)];
++            if(p.queue!=native_queue_identity || !p.serial ||
++               p.command!=(__bridge const void*)result->commands[i] ||
++               p.receipt!=result->validations[i].get())summary.valid=false;
++            summary.queue=native_queue_identity;
++            summary.last_serial=std::max(summary.last_serial,p.serial);
++        }
++    }
++    return result;
++}
++
++void PicaMetalSubmissionQueue::SealNativeWrites(std::span<const MetalGuestWrite> writes) const {
++    if(!native_queue_identity)return;
++    CheckThread();
++    for(const auto& write:writes) {
++        const auto* writer=dynamic_cast<const MetalSurfaceWriter*>(write.writer.get());
++        if(!writer || writer->NativePublishProof())continue;
++        if(!writer->command || writer->command.commandQueue!=queue ||
++           writer->command.status<MTLCommandBufferStatusCommitted)continue;
++        const NativePublicationProof* command=nullptr;
++        for(std::size_t i=0;i<count;++i) {
++            const auto k=(first+i)&(MaxCapacity-1);
++            const auto& p=native_commands[k];
++            if(p.command==(__bridge const void*)writer->command && p.queue==native_queue_identity &&
++               p.command==(__bridge const void*)in_flight[k].command &&
++               p.receipt==in_flight[k].validation.get())command=&p;
++        }
++        if(!command || !command->serial)continue;
++        if(writer->predecessors && !NativeSummaryFits(writer->predecessors->native_summary,
++                native_queue_identity,command->serial,false))continue;
++        if(writer->validation && (!writer->validation->native_factory_validation || writer->validation->Command()!=writer->command ||
++            !NativeSummaryFits(writer->validation->native_sources,native_queue_identity,
++                              command->serial,true)))continue;
++        writer->native_publish_proof=*command;
++        writer->native_publish_proof.self=static_cast<const MetalGuestWriter*>(writer);
++        writer->native_publish_proof.predecessors=writer->predecessors.get();
++        writer->native_publish_proof.validation=writer->validation.get();
+     }
+-    return std::make_shared<MetalProducerPredecessors>(std::move(commands),
+-                                                       std::move(validations), count);
+ }
+ 
+ void PicaMetalSubmissionQueue::Drain() {
+@@ -443,6 +507,7 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
+             [ticket.command waitUntilCompleted];
+         MetalDrawStageProfile::Cancel(ticket.command);
+         ticket = {};
++        native_commands[first]={};
+         first = (first + 1) & (MaxCapacity - 1);
+         --count;
+     }
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h b/emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h
+index 02e56f7..f99224c 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h
+@@ -131,6 +131,7 @@ public:
+         last_serial = certificate.serial;
+     }
+ private:
++    NativeDependencySummary native_summary; // Queue-only exact snapshot provenance.
+     std::shared_ptr<const MetalRetiredPrefix> retired_prefix;
+     u64 last_serial = 0;
+     static bool CacheCompleted() {
+@@ -258,6 +259,7 @@ public:
+     }
+ 
+ private:
++    friend class PicaMetalSubmissionQueue;
+     static bool CacheCompleted() {
+         static const bool enabled = [] {
+             const auto* value = std::getenv("CARA_METAL_CACHE_COMPLETED_WRITERS");

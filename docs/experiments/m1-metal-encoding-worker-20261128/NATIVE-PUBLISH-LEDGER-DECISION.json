@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "decision": "ENABLE_PRIVATE_M1_PRESET_ONLY",
+  "source_revision": "6f6753994b3bb0c88165dd3a3ad777db12377aab",
+  "result_sha256": "6771b500f2a815b2e4356fc909d48c9a10ad78ad73b2e0cc40dacc926dc81510",
+  "independent_review_sha256": "553a41d57d7c6c68eebd479bf1595128d2b98257d24f6d43a42cfd2d157741e2",
+  "correctness_gate": "native-publish-ledger-activation-1/RESULT.json",
+  "cpu_gate": "NATIVE-PUBLISH-LEDGER-CPU-GATE.json",
+  "mean_process_cpu_saved_ms_per_refresh": 0.7866637500000024,
+  "mean_process_cpu_saved_percent": 4.39780440664432,
+  "conservative_margin": 0.535632500000002,
+  "repeat_drift": 0.30893250000000094,
+  "frame_tails": "No material regression within repeats; no tail improvement claim.",
+  "remaining_mean_process_cpu_gap_vs_gl": 0.9356899999999975,
+  "scope_limits": [
+    "OneM1JITscene/preplannedbracket",
+    "No cappedFPS improvement established",
+    "No coldshader/GPUtime/powerclaim",
+    "CrossGLupperprecisiondifferencesretained",
+    "BackgroundsamplesnotexactROI/exclusivedrivercost",
+    "PairednonownerdecompositionincompleteON1",
+    "No crossplatform/FastInterp/universalpromotion",
+    "Do notsumhistoricaldifferentbracketwins"
+  ],
+  "public_apps_main_defaults": "unchanged",
+  "owned_jobs": "all six exit0/groupempty/cleanup empty"
+}

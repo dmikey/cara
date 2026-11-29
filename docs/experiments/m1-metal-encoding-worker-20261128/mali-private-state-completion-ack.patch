@@ -1,0 +1,39 @@
+diff --git a/emulator/src/android/jni/main_android.cpp b/emulator/src/android/jni/main_android.cpp
+index 6a98952..8ecbcde 100644
+--- a/emulator/src/android/jni/main_android.cpp
++++ b/emulator/src/android/jni/main_android.cpp
+@@ -7,6 +7,8 @@
+ #include <array>
+ #include <atomic>
+ #include <chrono>
++#include <cstdlib>
++#include <cstring>
+ #include <condition_variable>
+ #include <exception>
+ #include <stdexcept>
+@@ -95,6 +97,17 @@ static std::mutex s_present_mutex;
+ 
+ static void CompleteStateRequest(const StateRequest& request, const std::string& error,
+                                  const std::array<jlong, Core::SaveStateSlotCount>* slots = nullptr) {
++    // Explicit private diagnostic acknowledgement of the completed core request.
++    // No per-frame callback, timing change, GL call or frontend success inference.
++    const char* trace_state = std::getenv("CARA_TRACE_STATE_COMPLETION");
++    if (trace_state && std::strcmp(trace_state, "1") == 0) {
++        __android_log_print(ANDROID_LOG_INFO, "CaraState",
++            "request=%d operation=%d slot=%u powered=%d frame=%llu result=%s",
++            request.id, static_cast<int>(request.operation), request.slot,
++            int(Core::System::GetInstance().IsPoweredOn()),
++            static_cast<unsigned long long>(VideoCore::GetCurrentFrame()),
++            error.empty() ? "ok" : "error");
++    }
+     JNIEnv* env = JniHelper::GetEnvForThread();
+     jlongArray times = nullptr;
+     if (slots) {
+@@ -292,6 +305,7 @@ void BootGame(const std::string& path) {
+     select_probe("trace_gles_gpu_commands", "CARA_TRACE_GLES_GPU_COMMANDS");
+     select_probe("trace_gles_gpu_lists", "CARA_TRACE_GLES_GPU_LISTS");
+     select_probe("trace_packed_layouts", "CARA_TRACE_PACKED_LAYOUTS");
++    select_probe("trace_state_completion", "CARA_TRACE_STATE_COMPLETION");
+     select_probe("specialize_packed_layouts", "CARA_SPECIALIZE_PACKED_LAYOUTS");
+     const Config::ConfigInfo<int> packed_layout_from{{"Debug","packed_layout_trace_from"},719};
+     const Config::ConfigInfo<int> packed_layout_to{{"Debug","packed_layout_trace_to"},720};

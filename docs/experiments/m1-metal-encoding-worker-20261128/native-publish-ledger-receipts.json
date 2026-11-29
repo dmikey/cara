@@ -1,0 +1,22 @@
+{
+  "NATIVE-PUBLISH-LEDGER-CPU-GATE.json": {
+    "sha256": "38abe29376dc71a066ed31a84d9e2cc74dadc75c923f485067528b88c60214f3",
+    "passed": true,
+    "scope": "Newactualportablehelper/header gate retainedcomponent4, realAuthorityflag0/1+6APInegativecompiles component5. Allownedchildrenexit0/reaped forpositive wrappers, expectedcompilerrejectcodesverified; no Metalcontext/native. IncludesexplicitSYNTHETIC roots/test-TUfriendshim andassert-onlydestructorInfo loggeradapter; notfactoryGPUfaultproof. Priorpreflight/positiveheader/linkfailuresretained, no successfulfixturesrerun.",
+    "revision": null
+  },
+  "native-publish-ledger-build-1/RESULT.json": {
+    "sha256": "ad54bbefcc623f328924899f284ec540571625b393e240b766e9332064fcdca2",
+    "passed": true,
+    "scope": "ONEprivateM1build newdefaultOFF nativewholePublish dependency/statusscope; allotherStatus/GPU/math/guesttiming intact. No native/app/mobile/default changes.",
+    "revision": "6f6753994b3bb0c88165dd3a3ad777db12377aab"
+  },
+  "native-publish-ledger-activation-1/RESULT.json": {
+    "sha256": "c4caca5f2218efb4f3acd790588d0c9f6cc60743c466947d29fe9f6017c056fe",
+    "passed": true,
+    "scope": "ONE actualnativeON correctness/activation gate JITCLK100/all4/SDL/1x/skip0/pacingON/QoS33 normalboot3000, previous3acceptedimportflags1. Only newdefaultOFF NATIVE_PUBLISH_LEDGER1, WAW0/prefix0/realdepthjoin0/RAWobserver0/legacyTLS1. CertifiedwholePublish originalStatusgraphs validatebefore+afterallliteralranges; genericwholefallback. NativeSegments/CPU/export/present/capture/flush/save checksandfullGPUwork unchanged. Exactsourcefrozen+latestsameworkbothLCD/state/work/files gates beforepositiveuint64 batches/saved witness. No CPUgain/GPUtime/coldshaderclaim. Stopfirstfailure/noautoretry, properhostBOTHapps/locks/foreigncompilerquiet, ownedgroupsonly;210snative+boundedcleanup, shutdownsampleinvalidatespass. No userapp/main/default/mobilechanges.",
+    "revision": "6f6753994b3bb0c88165dd3a3ad777db12377aab",
+    "native_batches": 56655,
+    "status_calls_saved": 12062610
+  }
+}

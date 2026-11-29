@@ -1,0 +1,3 @@
+# Archived component evidence
+
+These are the exact retained synthetic positive/helper and actual-authority test sources plus expected compile-rejection probes used for the private native Publish proof. They are not game data or GPU output fixtures. CPU-GATE.json binds production file hashes. The actual-authority test uses a test-only friend shim and a logging adapter; neither is part of the engine. Successful gates are closed and should not be rerun merely because the sources are archived here. Original harness receipts, failed stages and binaries remain in the local results directory referenced by the parent report.

@@ -1,0 +1,119 @@
+{
+  "passed": true,
+  "status": "SAME_FP_SELECTED_LCD_WORK_CORRECTNESS_PASS_NO_QUIET_PERFORMANCE",
+  "source": "c46c9d53ce4ad95c167640949e70c8227a4fc4f2",
+  "apk_sha256": "4a97984e22da3f0c82a1c3429f6345f3fa7c25a40ad635f0fd2666c25c9dc841",
+  "state_fingerprint": "f33694750dca702f837e5dab3683f4f6add487eef5bf38414289aeb8f032e58d",
+  "state_sha256": "e1216184d21dc6aee800fd65eb2f60e88fcae05030fcf36a66d76bf5cbc9b406",
+  "source_ready_sha256": "62f6196a816cdd33c6c4444454bf2123cad67e164f79412343044654f38b6b66",
+  "pair_gate_sha256": "c60041ce4d2cdb7616bcb2e50f657ca1b0a5bc704cae9b62f83173ec376f16d9",
+  "both_screens": {
+    "exact_selected_frames": [
+      121,
+      241,
+      361,
+      481,
+      601,
+      721
+    ],
+    "visual_inspected": [
+      121,
+      721
+    ],
+    "scope": "Top ghost lab/vault cutscene content; lower LCD purple. Bothpanels/composite/guestticks exactall6, not allframes/fullregister/alltimers/VRAM."
+  },
+  "work": "All required observable guestdraw/transfer/staging/LUT/work/UBOwrites/lookup fields pair exact; six explicit CPUfailures/overflows0 endpoints; GLerrors0/ordinaryCPUfallback0. ImmediateCPUvertexroute unqualified. DirectGLqueueRPC NOT_COMPILED notzero.",
+  "activation": {
+    "OFF": {
+      "postload_selected_source_events": 16,
+      "postload_unique_selected_sources": 16,
+      "postload_selected_specialized_sources": 0,
+      "source_hash_algorithm": "ActualAndroidCommon::ComputeHash64 interleavedARMCRC; Pythonreaderverified72retainednativekeys",
+      "scope": "PostnativeLoad actualmanagerrequested/selectedsourcecensus linked bynativehash to fulllearnedVSbytes; notperdraw/independentGLprogrambinding"
+    },
+    "ON": {
+      "postload_selected_source_events": 33,
+      "postload_unique_selected_sources": 33,
+      "postload_selected_specialized_sources": 32,
+      "source_hash_algorithm": "ActualAndroidCommon::ComputeHash64 interleavedARMCRC; Pythonreaderverified72retainednativekeys",
+      "scope": "PostnativeLoad actualmanagerrequested/selectedsourcecensus linked bynativehash to fulllearnedVSbytes; notperdraw/independentGLprogrambinding"
+    }
+  },
+  "archive": {
+    "OFF": [
+      {
+        "entries": 23,
+        "specialized": 0,
+        "bytes": 6469955,
+        "sha256": "f380e529227a01e7beb45d910f2ff6e9d33734a9471f49828bb65a62ce6dff63"
+      }
+    ],
+    "ON": [
+      {
+        "entries": 47,
+        "specialized": 46,
+        "bytes": 10887525,
+        "sha256": "7545fbf5f3a1a414ca254305fe977b0002c1b18e276850f95ebc7df5b3caf079"
+      }
+    ]
+  },
+  "cold_host_cost": {
+    "OFF": {
+      "compile_calls": 42,
+      "compile_us": 2592086,
+      "link_calls": 41,
+      "link_us": 13376179,
+      "scope": "Postload HOST APIspan samples; not wholecoldlatency, GPUtime or gameplaygain"
+    },
+    "ON": {
+      "compile_calls": 55,
+      "compile_us": 7832471,
+      "link_calls": 54,
+      "link_us": 28344230,
+      "scope": "Postload HOST APIspan samples; not wholecoldlatency, GPUtime or gameplaygain"
+    }
+  },
+  "cold_interpretation": "ON constructed more variants and measured larger postload CPUhostcompile/link API spans in this one diagnostic pair. NotcontrolledcoldGPU/privateDrivercache outcome, nor quietwarm performance. Do not promote default or claim speedup.",
+  "cleanup": {
+    "OFF": {
+      "passed": true,
+      "arm": "OFF",
+      "scope": "ONEcorrectedACKdiagnosticcase,notquiettiming.120preflight/420active/30actualcleanup.20scleanupsoftstopreserves10sforownedhardcleanup; noauto-retry/chaining.",
+      "host_pid": 64240,
+      "owned_host_group": 64240,
+      "android_pid": 4385,
+      "core_receipt_status": "PASS",
+      "exit": 0,
+      "reason": null,
+      "elapsed_seconds": 123.043986459,
+      "host_group_empty_after_cleanup": true,
+      "android_absent_after_cleanup": true,
+      "cleanup_seconds": 0.6625858750000049,
+      "preflight_seconds": 1.892637459,
+      "activity_seconds": 120.597077208
+    },
+    "ON": {
+      "passed": true,
+      "arm": "ON",
+      "scope": "ONEcorrectedACKdiagnosticcase,notquiettiming.120preflight/420active/30actualcleanup.20scleanupsoftstopreserves10sforownedhardcleanup; noauto-retry/chaining.",
+      "host_pid": 64740,
+      "owned_host_group": 64740,
+      "android_pid": 7441,
+      "core_receipt_status": "PASS",
+      "exit": 0,
+      "reason": null,
+      "elapsed_seconds": 142.003560459,
+      "host_group_empty_after_cleanup": true,
+      "android_absent_after_cleanup": true,
+      "cleanup_seconds": 0.515061916999997,
+      "preflight_seconds": 1.898827042,
+      "activity_seconds": 139.67390925
+    }
+  },
+  "public_main_defaults": "unchanged; specialization defaultOFF; no publicinstall",
+  "failed_attempts_preserved": [
+    "matched-controls-1/OFF missing nativecompletioncontract; ONabsent",
+    "private-load-ack-repair/INSTALL-348.preflight-elf-name-failure.json no install",
+    "private-load-ack-repair/INSTALL-348.output-label-assertion.json install succeeded, audit-onlyclosed"
+  ]
+}

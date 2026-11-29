@@ -1,0 +1,80 @@
+{
+  "passed": true,
+  "scope": "Independent SOURCE-ONLY revision2 amendment: two declaration/include changes only",
+  "revision": 2,
+  "base": "a4ea85986e6778df452f0c98947e903ffe5b71c5",
+  "production_review_sha256": "9212f218f3f6b54d1c2e76fcbd549b3eeb1758014c028db5f98ba10d722bebec",
+  "preserved_v1_review_sha256": "95c4099b0bb8357199c433e09c04e9380c31651ea3b6b87b62f67e9a15714ac0",
+  "preserved_v1_independent_review_sha256": "37a9f06182adfa1e69a54e83f54631993d23be9909b60e0e3d60bc2321a24a7a",
+  "changed_production_files": [
+    "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h",
+    "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm"
+  ],
+  "proof_logic_changed": false,
+  "fixture_bytes_unchanged": [
+    "publish_proof_fixture.cpp",
+    "negative_base_forge.cpp",
+    "negative_base_copy.cpp",
+    "negative_receipt_key.mm",
+    "negative_queue_binder.mm",
+    "negative_queue_copy.mm",
+    "negative_mutate_ticket.mm"
+  ],
+  "reviewed_files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_native_dependency_proof.h": {
+      "before": null,
+      "after": "08fd1949385419b83b0dbcc36796e69fdf11428357c0c9bb299fe585367ddb84"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_writer.h": {
+      "before": "146dc01957658b8d870d83469964f86b8bd9c5cb3ef6055cf9c008fef7d2a6c7",
+      "after": "0c00b8bebfbaae7bcb12e4179b01a4b0e4b134de2a450d0b17515acb0d232dce"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_draw_group.h": {
+      "before": "f207846aa16468d785a57e167648aebea97348a5774aa5837fb8e45a5887d526",
+      "after": "488d92411657d16dae7cc0537196540b4493f2bd72e37f86e3302e7a11211425"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm": {
+      "before": "3103350baf12eae5c27d58f25177273a9e7b1a0f70e7526274a67048c5d3ed43",
+      "after": "32961fc655b46c51a2770dbf44eb15670b813fa8386414ddf1e0dfacd352b9ed"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h": {
+      "before": "b10a9b36692fd43b06788aa185abf1769ecc75c65c8bcfb447088651a554e25f",
+      "after": "f6362230c5be68de1febea82640c44324115ce97911832026b041afbe86999f7"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h": {
+      "before": "44c2d66125de4a18a079701c942edcd59300c3eb32e465566cd162de975ffa33",
+      "after": "f4beac2524b1575dda1512073a816295dca1919b0052e440b02ee73467681f8c"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm": {
+      "before": "7740bb1c53e016ac9166e581d7151a63d3124ab3fd8899a217453529569d53f3",
+      "after": "d7d3ac24bdd88d0f289dda1cc4f69e662ddc1b1b06415a1f71a69ade01ec52c1"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": {
+      "before": "a707ea6d0b49a4d2206be8532e15d55f166abc90969f6d638393395eb758c435",
+      "after": "d394061afbef8632f67e1f4d4f209c4c9abe478880ca9c4f15033548b4d0d9ff"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": {
+      "before": "cc04687c85aaad2d8a9624590e360ce360a3853279b9fafb46fac5c72f58b1c7",
+      "after": "d0ba3ddd87baa9c6d6d294fb29445d326fa02f424cadac9f1b4fb6fe237596ae"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h": {
+      "before": "6e59f695580fc5a34b6d54a9164acdb521203920c6a4cfa1900432e459d28c14",
+      "after": "92df880588af08a4c47774f18e51841ce5fa8e14a14ae0b1a49f28b0b7e227ea"
+    }
+  },
+  "declared_hash_checks": 40,
+  "all_hashes_match": true,
+  "component_executed": false,
+  "native_executed": false,
+  "production_edited": false,
+  "blocking_source_issues": [],
+  "prior_semantic_review_applies": true,
+  "remaining_gates": [
+    "Actual production helper CPU fixture",
+    "Six intended negative access/copy/const compilation checks",
+    "Engine identity build",
+    "Actual nonzero activation and selected guest/LCD/work/file correctness",
+    "Matched CPU and frame-tail acceptance beyond repeat drift"
+  ],
+  "review_note_sha256": "09063b206394988aca463ae8421fdf85e5f09f50bce9c3520afec212dc9f04c2"
+}

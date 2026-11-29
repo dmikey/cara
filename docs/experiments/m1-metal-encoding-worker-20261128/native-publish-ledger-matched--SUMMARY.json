@@ -1,0 +1,479 @@
+{
+  "passed": true,
+  "revision": "6f6753994b3bb0c88165dd3a3ad777db12377aab",
+  "scope": "One6caseGL/MetalNativeLedgerOFF/ON/ON/OFF/GL samebinary afteractualONfullselectedPASS. EntirecertifiednativePublish only: initial/finalfull originalStatus perexactsealedgraph, EVERYliteralrange retained, generic/unsealed/mixed/metadataoverflow originalwholeloop. Sourceclosure/passkey/source-releasepurity/immutablequeue/ticket proofindependentlyreviewedandCPUgated. AllNativeSegments/CPU/export/presentation/capture/flush/checkpointchecks unchanged. Previous3acceptedimportflags1, WAW0/prefix0/realdepthjoin0/RAWobserver0/legacyTLS1. JITCLK100/all4/SDL1x/skip0/pacingON/QoS33; normalboot3000/score2401..2800, sameROM/inputs/golden/refstates/work/files, crossrendererupperprecisionlimitsretained. Positiveuint64ONwitness fullcasePASSbeforeanynext. Perdraw/category/stack/GPUtimelineoff, task/threadsnapshotsbothrenderers. Useralloweddaemonactivitylogged, properhostBOTHapps/locks/foreigncompilerquiet.210snative+boundedownedcleanup;postRESULTsamplerinvalidates. Stopfirstfailure/noautoretry/variant. No mobile/publicapps/main/defaultchange or coldshader/GPUtime claim.",
+  "source_ready_sha256": "b74bf287048de276e5dadeef67b6a93312d3c022e02877a82cea6d18dc391094",
+  "metrics": {
+    "mean": {
+      "gl": [
+        16.6076897925,
+        16.6076327075
+      ],
+      "off": [
+        16.6644160425,
+        16.6653335425
+      ],
+      "on": [
+        16.6639022925,
+        16.6652805225
+      ],
+      "max_metal_repeat_drift": 0.0013782300000002579,
+      "on_off_margin": -0.0008644800000006114,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 5.70850000016776e-05,
+      "on_vs_gl_margin": -0.05764781500000282,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "p99": {
+      "gl": [
+        17.20225,
+        17.267
+      ],
+      "off": [
+        17.422625,
+        16.819167
+      ],
+      "on": [
+        16.901125,
+        16.796708
+      ],
+      "max_metal_repeat_drift": 0.6034579999999998,
+      "on_off_margin": -0.0819580000000002,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.06475000000000009,
+      "on_vs_gl_margin": 0.301124999999999,
+      "on_below_both_gl_beyond_drift": true
+    },
+    "max": {
+      "gl": [
+        17.893459,
+        17.771834
+      ],
+      "off": [
+        18.712583,
+        18.564459
+      ],
+      "on": [
+        18.4505,
+        18.721708
+      ],
+      "max_metal_repeat_drift": 0.2712079999999979,
+      "on_off_margin": -0.1572490000000002,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.12162500000000165,
+      "on_vs_gl_margin": -0.9498740000000012,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "worst_rolling_120": {
+      "gl": [
+        16.676411108333333,
+        16.6773625
+      ],
+      "off": [
+        16.70545035,
+        16.68366875
+      ],
+      "on": [
+        16.6847882,
+        16.684533333333334
+      ],
+      "max_metal_repeat_drift": 0.021781600000000623,
+      "on_off_margin": -0.00111945000000091,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.0009513916666676892,
+      "on_vs_gl_margin": -0.008377091666666558,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        9.0161178125,
+        9.031683855
+      ],
+      "off": [
+        13.674373227499999,
+        13.5885172925
+      ],
+      "on": [
+        12.972350835,
+        13.06152198
+      ],
+      "max_metal_repeat_drift": 0.0891711449999999,
+      "on_off_margin": 0.5269953125000004,
+      "on_below_both_off_beyond_drift": true,
+      "gl_drift": 0.015566042500001487,
+      "on_vs_gl_margin": -4.045404167500001,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        16.07855,
+        16.2520375
+      ],
+      "off": [
+        17.9842125,
+        17.7910825
+      ],
+      "on": [
+        16.9465175,
+        17.25545
+      ],
+      "max_metal_repeat_drift": 0.30893250000000094,
+      "on_off_margin": 0.535632500000002,
+      "on_below_both_off_beyond_drift": true,
+      "gl_drift": 0.17348750000000024,
+      "on_vs_gl_margin": -1.1768999999999998,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "kernel_cpu_ms": {
+      "gl": [
+        1.849919895,
+        2.0989970825
+      ],
+      "off": [
+        4.1727152075,
+        4.081718645
+      ],
+      "on": [
+        3.7190976025,
+        4.033215415
+      ],
+      "max_metal_repeat_drift": 0.3141178124999997,
+      "on_off_margin": 0.048503229999999675,
+      "on_below_both_off_beyond_drift": false
+    },
+    "instructions_per_refresh": {
+      "gl": [
+        113643656.07,
+        113711193.095
+      ],
+      "off": [
+        132545703.7,
+        132517717.6225
+      ],
+      "on": [
+        125037778.415,
+        124991015.3325
+      ],
+      "max_metal_repeat_drift": 46763.08250001073,
+      "on_off_margin": 7479939.207499996,
+      "on_below_both_off_beyond_drift": true
+    },
+    "nonowner_cpu_ms": {
+      "gl": [
+        7.062362500000001,
+        7.22011
+      ],
+      "off": [
+        4.30984,
+        4.2025625
+      ],
+      "on": [
+        3.3939850000000003,
+        4.193924999999999
+      ],
+      "max_metal_repeat_drift": 0.799939999999999,
+      "on_off_margin": 0.008637500000000742,
+      "on_below_both_off_beyond_drift": false
+    }
+  },
+  "daemon_windows": {
+    "gl-first": {
+      "observed_cpu_seconds": 8.909999999999872,
+      "observed_wall_seconds": 10.879659875000002,
+      "mean_observed_core_equivalents": 0.8189594254204451,
+      "sample_count": 19,
+      "pid_changes_between_samples": 3,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    },
+    "metal-off-1": {
+      "observed_cpu_seconds": 0.45999999999935426,
+      "observed_wall_seconds": 10.39386695799999,
+      "mean_observed_core_equivalents": 0.044256868195267765,
+      "sample_count": 18,
+      "pid_changes_between_samples": 0,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    },
+    "metal-on-1": {
+      "observed_cpu_seconds": 0.4500000000000455,
+      "observed_wall_seconds": 9.712769625000021,
+      "mean_observed_core_equivalents": 0.04633076016152751,
+      "sample_count": 17,
+      "pid_changes_between_samples": 1,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    },
+    "metal-on-2": {
+      "observed_cpu_seconds": 1.8899999999998818,
+      "observed_wall_seconds": 10.352109041999995,
+      "mean_observed_core_equivalents": 0.18257149266220826,
+      "sample_count": 18,
+      "pid_changes_between_samples": 0,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    },
+    "metal-off-2": {
+      "observed_cpu_seconds": 0.5100000000002842,
+      "observed_wall_seconds": 9.768384500000025,
+      "mean_observed_core_equivalents": 0.052209247086893736,
+      "sample_count": 17,
+      "pid_changes_between_samples": 1,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    },
+    "gl-final": {
+      "observed_cpu_seconds": 4.129999999999313,
+      "observed_wall_seconds": 10.256426750000003,
+      "mean_observed_core_equivalents": 0.4026743524492399,
+      "sample_count": 18,
+      "pid_changes_between_samples": 0,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    }
+  },
+  "cases": {
+    "gl-first": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": [],
+      "stats": {
+        "mean": 16.6076897925,
+        "p50": 16.667396,
+        "p99": 17.20225,
+        "max": 17.893459,
+        "worst_refresh": 2452,
+        "worst_rolling_120": 16.676411108333333,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 9.0161178125,
+        "process_cpu_ms_per_refresh": 16.07855,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "batches": null,
+      "saved_status_calls": null
+    },
+    "metal-off-1": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": [],
+      "stats": {
+        "mean": 16.6644160425,
+        "p50": 16.6626045,
+        "p99": 17.422625,
+        "max": 18.712583,
+        "worst_refresh": 2526,
+        "worst_rolling_120": 16.70545035,
+        "worst_rolling_end": 2655,
+        "owner_cpu_ms_per_refresh": 13.674373227499999,
+        "process_cpu_ms_per_refresh": 17.9842125,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "batches": 0,
+      "saved_status_calls": 0
+    },
+    "metal-on-1": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": [],
+      "stats": {
+        "mean": 16.6639022925,
+        "p50": 16.6664375,
+        "p99": 16.901125,
+        "max": 18.4505,
+        "worst_refresh": 2706,
+        "worst_rolling_120": 16.6847882,
+        "worst_rolling_end": 2708,
+        "owner_cpu_ms_per_refresh": 12.972350835,
+        "process_cpu_ms_per_refresh": 16.9465175,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "batches": 56655,
+      "saved_status_calls": 12062610
+    },
+    "metal-on-2": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": [],
+      "stats": {
+        "mean": 16.6652805225,
+        "p50": 16.665958500000002,
+        "p99": 16.796708,
+        "max": 18.721708,
+        "worst_refresh": 2526,
+        "worst_rolling_120": 16.684533333333334,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 13.06152198,
+        "process_cpu_ms_per_refresh": 17.25545,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "batches": 56655,
+      "saved_status_calls": 12062610
+    },
+    "metal-off-2": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": [],
+      "stats": {
+        "mean": 16.6653335425,
+        "p50": 16.6647705,
+        "p99": 16.819167,
+        "max": 18.564459,
+        "worst_refresh": 2526,
+        "worst_rolling_120": 16.68366875,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 13.5885172925,
+        "process_cpu_ms_per_refresh": 17.7910825,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "batches": 0,
+      "saved_status_calls": 0
+    },
+    "gl-final": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": [],
+      "stats": {
+        "mean": 16.6076327075,
+        "p50": 16.666458499999997,
+        "p99": 17.267,
+        "max": 17.771834,
+        "worst_refresh": 2479,
+        "worst_rolling_120": 16.6773625,
+        "worst_rolling_end": 2525,
+        "owner_cpu_ms_per_refresh": 9.031683855,
+        "process_cpu_ms_per_refresh": 16.2520375,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "batches": null,
+      "saved_status_calls": null
+    }
+  },
+  "selected_comparisons": {
+    "gl-first_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-1_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-1_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-1_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-on-1_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-2_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-on-2_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-2_repeat": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-2_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-2_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-off-2_repeat": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "gl-final_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "gl-final_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "work_count_mismatches": 0,
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    }
+  }
+}

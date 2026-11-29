@@ -1,0 +1,149 @@
+{
+  "passed": true,
+  "recommendation": "ENABLE_REVIEWED_PRIVATE_M1_PRESET",
+  "public_default_recommendation": false,
+  "source_revision": "6f6753994b3bb0c88165dd3a3ad777db12377aab",
+  "result_sha256": "6771b500f2a815b2e4356fc909d48c9a10ad78ad73b2e0cc40dacc926dc81510",
+  "arithmetic_recomputed": true,
+  "cpu": {
+    "off": [
+      17.9842125,
+      17.7910825
+    ],
+    "on": [
+      16.9465175,
+      17.25545
+    ],
+    "mean_off": 17.8876475,
+    "mean_on": 17.100983749999997,
+    "mean_savings_ms_per_refresh": 0.7866637500000024,
+    "mean_savings_percent": 4.39780440664432,
+    "conservative_margin": 0.535632500000002,
+    "max_metal_repeat_drift": 0.30893250000000094,
+    "benefit_beyond_drift": true
+  },
+  "owner_cpu": {
+    "gl": [
+      9.0161178125,
+      9.031683855
+    ],
+    "off": [
+      13.674373227499999,
+      13.5885172925
+    ],
+    "on": [
+      12.972350835,
+      13.06152198
+    ],
+    "max_metal_repeat_drift": 0.0891711449999999,
+    "on_off_margin": 0.5269953125000004,
+    "on_below_both_off_beyond_drift": true,
+    "gl_drift": 0.015566042500001487,
+    "on_vs_gl_margin": -4.045404167500001,
+    "on_below_both_gl_beyond_drift": false
+  },
+  "instructions": {
+    "gl": [
+      113643656.07,
+      113711193.095
+    ],
+    "off": [
+      132545703.7,
+      132517717.6225
+    ],
+    "on": [
+      125037778.415,
+      124991015.3325
+    ],
+    "max_metal_repeat_drift": 46763.08250001073,
+    "on_off_margin": 7479939.207499996,
+    "on_below_both_off_beyond_drift": true
+  },
+  "instructions_mean_reduction_percent": 5.672086891501905,
+  "tail_guard": {
+    "mean": {
+      "worst_on_minus_worst_off": -5.301999999929308e-05,
+      "max_metal_repeat_drift": 0.0013782300000002579,
+      "no_material_regression_within_repeat": true
+    },
+    "p99": {
+      "worst_on_minus_worst_off": -0.5214999999999996,
+      "max_metal_repeat_drift": 0.6034579999999998,
+      "no_material_regression_within_repeat": true
+    },
+    "max": {
+      "worst_on_minus_worst_off": 0.009125000000000938,
+      "max_metal_repeat_drift": 0.2712079999999979,
+      "no_material_regression_within_repeat": true
+    },
+    "worst_rolling_120": {
+      "worst_on_minus_worst_off": -0.020662149999999713,
+      "max_metal_repeat_drift": 0.021781600000000623,
+      "no_material_regression_within_repeat": true
+    }
+  },
+  "all_six_native_clean": {
+    "gl-first": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": []
+    },
+    "metal-off-1": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": []
+    },
+    "metal-on-1": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": []
+    },
+    "metal-on-2": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": []
+    },
+    "metal-off-2": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": []
+    },
+    "gl-final": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": []
+    }
+  },
+  "on_activation": {
+    "batches": 56655,
+    "status_calls_saved": 12062610,
+    "both_on": true
+  },
+  "paired_thread_limit": {
+    "on1_gone_thread_ids": [
+      1487571
+    ],
+    "on1_residual_cpu_ms_per_refresh": 0.5801824999999994,
+    "primary_process_includes_unpaired_work": true
+  },
+  "gl_mean_cpu_ms_per_refresh": 16.16529375,
+  "remaining_mean_process_cpu_gap_vs_gl": 0.9356899999999975,
+  "tests_or_native_executed_by_reviewer": false,
+  "scope_limits": [
+    "OneM1JITscene/preplannedbracket",
+    "No cappedFPS improvement established",
+    "No coldshader/GPUtime/powerclaim",
+    "CrossGLupperprecisiondifferencesretained",
+    "BackgroundsamplesnotexactROI/exclusivedrivercost",
+    "PairednonownerdecompositionincompleteON1",
+    "No crossplatform/FastInterp/universalpromotion",
+    "Do notsumhistoricaldifferentbracketwins"
+  ],
+  "review_md_sha256": "230478e4c738d1510dfdfb4c5dc0a2682bc542ea2ae57dca6d1b886a55397afd"
+}
