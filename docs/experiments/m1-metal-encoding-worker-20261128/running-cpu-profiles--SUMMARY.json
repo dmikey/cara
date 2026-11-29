@@ -1,0 +1,250 @@
+{
+  "scope": "Actual running-thread Time Profiler weights in the exact selected 2400..2800 window. Statistical sample contributions, not measured individual CPU durations or GPU time; inclusive symbols overlap. Both selected same-renderer LCDs/state/work/files pass. Raw traces and environment tables excluded. Metal-specific category grouping is not a corresponding GL layer cost.",
+  "profiles": {
+    "metal": {
+      "scope": "Timer-based running-thread CPU sample weights, not measured individual CPU durations or GPU time. Kernel stacks disabled, kernel entry boundary may be visible. Statistical aliasing/unresolved stacks possible. Categories mutually exclusive by documented precedence; inclusive symbol weights NOT additive. No rawenvironment or sourcepaths included.",
+      "sample_count": 7030,
+      "sample_weight_ns": 7030000000,
+      "thread_states": {
+        "Running": 7030
+      },
+      "unresolved_empty_stacks": 0,
+      "exclusive_categories": {
+        "material_preparation_other": 585000000,
+        "guest_jit_and_callbacks_other": 1745000000,
+        "command_submission": 810000000,
+        "vertex_capture_and_equality": 602000000,
+        "authority_and_retirement": 1091000000,
+        "other_or_unattributed": 930000000,
+        "guest_gpu_commands_other": 471000000,
+        "driver_other": 367000000,
+        "draw_preparation_other": 225000000,
+        "resource_creation": 186000000,
+        "render_pass_descriptors": 18000000
+      },
+      "leaf_modules": {
+        "cara-metal-rom": 1579000000,
+        "IOKit": 838000000,
+        "libsystem_platform.dylib": 623000000,
+        "libdispatch.dylib": 57000000,
+        "<unknown>": 1379000000,
+        "libdyld.dylib": 251000000,
+        "libobjc.A.dylib": 560000000,
+        "libsystem_kernel.dylib": 406000000,
+        "libsystem_pthread.dylib": 315000000,
+        "AudioToolbox": 46000000,
+        "AGXMetal13_3": 235000000,
+        "libobjcMsgSend.dylib": 166000000,
+        "Metal": 141000000,
+        "IOGPU": 98000000,
+        "libc++abi.dylib": 10000000,
+        "CoreAudio": 25000000,
+        "libobjcMsgSend2.dylib": 7000000,
+        "libsystem_malloc.dylib": 119000000,
+        "libsystem_blocks.dylib": 9000000,
+        "libSDL3.0.dylib": 8000000,
+        "AudioToolboxCore": 76000000,
+        "CoreFoundation": 38000000,
+        "FramePacing": 16000000,
+        "QuartzCore": 6000000,
+        "libxpc.dylib": 1000000,
+        "AppKit": 3000000,
+        "libsystem_c.dylib": 2000000,
+        "Foundation": 3000000,
+        "HIToolbox": 1000000,
+        "dyld": 1000000,
+        "IOSurface": 2000000,
+        "libobjcMsgSend21.dylib": 5000000,
+        "caulk": 2000000,
+        "libc++.1.dylib": 1000000,
+        "CarbonCore": 1000000
+      },
+      "core_weights": {
+        "CPU 5 (P Core)": 3547000000,
+        "CPU 4 (P Core)": 1613000000,
+        "CPU 6 (P Core)": 1238000000,
+        "CPU 7 (P Core)": 482000000,
+        "CPU 3 (E Core)": 42000000,
+        "CPU 0 (E Core)": 70000000,
+        "CPU 2 (E Core)": 25000000,
+        "CPU 1 (E Core)": 13000000
+      },
+      "categories_percent": {
+        "material_preparation_other": 8.321479374110954,
+        "guest_jit_and_callbacks_other": 24.822190611664297,
+        "command_submission": 11.522048364153628,
+        "vertex_capture_and_equality": 8.563300142247511,
+        "authority_and_retirement": 15.519203413940255,
+        "other_or_unattributed": 13.229018492176387,
+        "guest_gpu_commands_other": 6.699857752489331,
+        "driver_other": 5.220483641536273,
+        "draw_preparation_other": 3.200568990042674,
+        "resource_creation": 2.6458036984352775,
+        "render_pass_descriptors": 0.25604551920341395
+      },
+      "inclusive_selected": [
+        {
+          "symbol": "IOGPUCommandQueueSubmitCommandBuffers",
+          "weight_ns": 784000000
+        },
+        {
+          "symbol": "Cara::MetalSurfaceWriter::Status() const",
+          "weight_ns": 637000000
+        },
+        {
+          "symbol": "Cara::MetalGuestAuthority::Publish(std::__1::span<Cara::MetalGuestWrite const, 18446744073709551615ul>)",
+          "weight_ns": 502000000
+        },
+        {
+          "symbol": "Cara::MetalGuestAuthority::NativeSegments(unsigned int, unsigned int) const",
+          "weight_ns": 224000000
+        },
+        {
+          "symbol": "IOGPUResourceCreate",
+          "weight_ns": 175000000
+        },
+        {
+          "symbol": "Cara::MetalGuestAuthority::ReadIntoScratch(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+          "weight_ns": 172000000
+        }
+      ],
+      "gate": {
+        "passed": true,
+        "source_ready_sha256": "9a54f9fce378d2c0e4500ef201dfcd9f63c9a77441d01978f8047b796773b937",
+        "native_pid": 16876,
+        "native_selected_both_lcd_state_work_files_passed": true,
+        "owner_thread_id": 1082772,
+        "marker_times_ns": {
+          "2400": 11466023500,
+          "2800": 18132259166
+        },
+        "duplicate_model_rows_deduplicated": 2,
+        "roi_sample_count": 7030,
+        "roi_sample_weights_sha256": "f2a3be208789c1390b555727c71cb475c133e78a3bbb8af4b71478fa54bdabdd",
+        "record_waiting_threads": false,
+        "kernel_callstacks": false,
+        "source_runner_sha256": "c55b7dd4c491ebc14c4fb2cd3e3a4bd451a18c2323545f7434c538bcc3fd52b0",
+        "scope": "Ownprocess runningCPU samples aligned byexact2400/2800 markers. Weight is statisticalsample contribution, not individualCPUduration orphysicalGPUtime; no perAPI kernel internals supplied. Native selectedcorrectness/strict task+thread counters andclean groups passed. Rawtoc/environment remainprivate; summaries whitelist safe fields.",
+        "analysis_harness_sha256": {
+          "analyze_cpu_profile_roi.py": "c55b7dd4c491ebc14c4fb2cd3e3a4bd451a18c2323545f7434c538bcc3fd52b0",
+          "analyze_time_profile_samples.py": "f0790699a2fa6e05788b90c91e53072bc695f2a7ded2dc416380db4590208b89"
+        }
+      },
+      "source_receipts_sha256": {
+        "CPU-ROI.json": "f2a3be208789c1390b555727c71cb475c133e78a3bbb8af4b71478fa54bdabdd",
+        "TRACE-GATE.json": "5fa2c70c2c12145fbf200de689dd8493e8ba5b1d2c24e3595dd975b8d0713e65"
+      }
+    },
+    "gl": {
+      "scope": "Timer-based running-thread CPU sample weights, not measured individual CPU durations or GPU time. Kernel stacks disabled, kernel entry boundary may be visible. Statistical aliasing/unresolved stacks possible. Categories mutually exclusive by documented precedence; inclusive symbol weights NOT additive. No rawenvironment or sourcepaths included.",
+      "sample_count": 6494,
+      "sample_weight_ns": 6494000000,
+      "thread_states": {
+        "Running": 6494
+      },
+      "unresolved_empty_stacks": 0,
+      "exclusive_categories": {
+        "other_or_unattributed": 1263000000,
+        "guest_gpu_commands_other": 1810000000,
+        "driver_other": 1183000000,
+        "guest_jit_and_callbacks_other": 1701000000,
+        "command_submission": 476000000,
+        "render_pass_descriptors": 61000000
+      },
+      "leaf_modules": {
+        "CoreFoundation": 29000000,
+        "cara": 1416000000,
+        "libsystem_platform.dylib": 646000000,
+        "AGXMetal13_3": 308000000,
+        "libsystem_pthread.dylib": 153000000,
+        "<unknown>": 1399000000,
+        "libdyld.dylib": 176000000,
+        "GLEngine": 173000000,
+        "libdispatch.dylib": 40000000,
+        "Metal": 209000000,
+        "IOKit": 471000000,
+        "libc++.1.dylib": 20000000,
+        "AppleMetalOpenGLRenderer": 475000000,
+        "libSDL3.0.dylib": 15000000,
+        "IOGPU": 73000000,
+        "libsystem_malloc.dylib": 212000000,
+        "libsystem_kernel.dylib": 258000000,
+        "AudioToolboxCore": 68000000,
+        "libc++abi.dylib": 24000000,
+        "libsystem_blocks.dylib": 14000000,
+        "GLRendererFloat": 4000000,
+        "libobjc.A.dylib": 57000000,
+        "libobjcMsgSend2.dylib": 65000000,
+        "libobjcMsgSend.dylib": 48000000,
+        "libsystem_m.dylib": 16000000,
+        "Foundation": 2000000,
+        "libobjcMsgSend21.dylib": 7000000,
+        "CoreAudio": 10000000,
+        "AudioToolbox": 38000000,
+        "libsystem_darwin.dylib": 7000000,
+        "libGL.dylib": 24000000,
+        "caulk": 1000000,
+        "IOSurface": 6000000,
+        "FramePacing": 1000000,
+        "libsystem_c.dylib": 1000000,
+        "AppKit": 5000000,
+        "libsystem_trace.dylib": 2000000,
+        "HIToolbox": 1000000,
+        "libswiftCore.dylib": 1000000,
+        "libSDL2-2.0.0.dylib": 2000000,
+        "QuartzCore": 6000000,
+        "SkyLight": 2000000,
+        "libCVMSPluginSupport.dylib": 6000000,
+        "libxpc.dylib": 1000000,
+        "libobjcMsgSend1.dylib": 1000000,
+        "OpenGL": 1000000
+      },
+      "core_weights": {
+        "CPU 7 (P Core)": 80000000,
+        "CPU 5 (P Core)": 2999000000,
+        "CPU 6 (P Core)": 231000000,
+        "CPU 4 (P Core)": 3055000000,
+        "CPU 2 (E Core)": 36000000,
+        "CPU 3 (E Core)": 35000000,
+        "CPU 1 (E Core)": 29000000,
+        "CPU 0 (E Core)": 29000000
+      },
+      "categories_percent": {
+        "other_or_unattributed": 19.44872189713582,
+        "guest_gpu_commands_other": 27.871881736987987,
+        "driver_other": 18.216815522020326,
+        "guest_jit_and_callbacks_other": 26.193409300893133,
+        "command_submission": 7.329842931937173,
+        "render_pass_descriptors": 0.9393286110255621
+      },
+      "inclusive_selected": [
+        {
+          "symbol": "IOGPUCommandQueueSubmitCommandBuffers",
+          "weight_ns": 463000000
+        }
+      ],
+      "gate": {
+        "passed": true,
+        "source_ready_sha256": "9a54f9fce378d2c0e4500ef201dfcd9f63c9a77441d01978f8047b796773b937",
+        "native_pid": 17241,
+        "native_selected_both_lcd_state_work_files_passed": true,
+        "owner_thread_id": 1093029,
+        "marker_times_ns": {
+          "2400": 14219001708,
+          "2800": 20862004500
+        },
+        "duplicate_model_rows_deduplicated": 2,
+        "roi_sample_count": 6494,
+        "roi_sample_weights_sha256": "96a95b4c2db1a65c41cdf65bd5b1b22c6fe9f59623c049782c3b2be6cab1bf2b",
+        "record_waiting_threads": false,
+        "kernel_callstacks": false,
+        "source_runner_sha256": "c55b7dd4c491ebc14c4fb2cd3e3a4bd451a18c2323545f7434c538bcc3fd52b0",
+        "scope": "Ownprocess runningCPU samples aligned byexact2400/2800 markers. Weight is statisticalsample contribution, not individualCPUduration orphysicalGPUtime; no perAPI kernel internals supplied. Native selectedcorrectness/strict task+thread counters andclean groups passed. Rawtoc/environment remainprivate; summaries whitelist safe fields."
+      },
+      "source_receipts_sha256": {
+        "CPU-ROI.json": "96a95b4c2db1a65c41cdf65bd5b1b22c6fe9f59623c049782c3b2be6cab1bf2b",
+        "TRACE-GATE.json": "1a367a476ff2bbebf8c9f997c85a4ed8ec1054aae6cfadc793e046b7851d6fbc"
+      }
+    }
+  }
+}

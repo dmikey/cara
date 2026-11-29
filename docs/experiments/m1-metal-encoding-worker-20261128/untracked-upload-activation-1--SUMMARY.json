@@ -1,0 +1,80 @@
+{
+  "passed": true,
+  "revision": "e4155e088dd89e493851d9007a6a8f345ef10995",
+  "scope": "One actual resource-mode activation and correctness replay: private M1 JIT Metal normalboot3000refs/CLK100/all4/SDL/fullGPU/1x/frameSkip0/pacingON. Existing opt-in untracked CPU-written GPU-read uploads only. Actual Metal resource getter checked after each allocation, positive buffer/texture counters required. Completion-leased arena pages and immutable GPU cache retain original lifetimes, exact bytes, reference/quaternion shader work; all GPU-written resources/readbacks keep original tracking. Retained images/worker/binding/dedup OFF. Selected bothLCD/state/work/files exact versus retained Metal, nativeclean/GL0/owncleanup. Stop first failure/preserve/no retry. No installed/public/mobile change.",
+  "activation": {
+    "actual_untracked_buffers": 43443,
+    "actual_untracked_textures": 43435,
+    "scope": "Actual resource hazardTrackingMode verified after allocations; no GPU-written resource tracking or completion checks changed. Diagnostic only, not speed proof."
+  },
+  "comparison": {
+    "state_mismatch_refreshes": 0,
+    "first_state_mismatch": null,
+    "work_count_mismatches": 0,
+    "pixels": {
+      "800": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      },
+      "1600": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      },
+      "2400": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      },
+      "3000": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      }
+    },
+    "guest_sdmc_match": true,
+    "exact_both_lcds_and_work": true
+  },
+  "source_ready_sha256": "0f2795d7009dc19ee361ff0e50a8aed2e514cb064040b084c0ea492758270457",
+  "original_receipt": {
+    "path": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/untracked-upload-activation-1/RESULT.json",
+    "sha256": "a6fe9dd583184d7e2154cbc3852f9999aa613222d48981023cff96c5094233c3"
+  }
+}

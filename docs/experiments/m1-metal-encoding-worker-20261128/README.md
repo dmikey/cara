@@ -59,3 +59,8 @@ Worker source and results are preserved on the private archive/review branches. 
 ## Later measured work and Apple-specific review
 
 See [accounting and prepared packets](ACCOUNTING-AND-PREPARATION.md), [retained vertex CPU images and the GLES gap](APPLE-VERTEX-IMAGE-REUSE.md), and [the pinned Neroli source review](NEROLI-REVIEW.md). These distinguish selected correctness, total process CPU, retired instructions, host scheduling and cold shader costs. No worker, binding-reuse or publication-dedup default is promoted by those investigations.
+
+
+## Exact submission boundary follow-up
+
+See [Metal/OpenGL timing accounting](DRIVER-TIMING-ACCOUNTING.md) for the actual sampler-free thread breakdown, failed System Trace preservation, and the caller attribution that separates color/depth attachment imports from texture decoding. The proven-depth-clear initialization fusion passed selected correctness and exact submission-count closure, then reduced measured total process CPU by 0.37037 ms per refresh (2.08%) beyond repeat drift. It remains enabled only in the private preset. Real-depth import joining and disabled-diagnostic TLS elision did not pass the required total-CPU timing gate and remain off in that preset. Running-thread CPU profiles identify ownership validation and submission as the next leads; their sample weights are not recoverable milliseconds. Public defaults remain unchanged. [Native diagnostic summary](private-import-depth-activation-1--SUMMARY.json) and [caller trace summary](submission-boundary-trace-1--SUMMARY.json).

@@ -1,0 +1,32 @@
+{
+  "source_revision": "3b616f431120e400434c3a43c0258b9e49d98152",
+  "patch_sha256": "387355c04443a352a9f398b6323c0e62cf2b2ef03603245d6c7305c09b711eb6",
+  "private_original_receipts_sha256": {
+    "submission-boundary-source-1/SOURCE.json": "983cc5b022878a0e3f0d31eb4a6a9f79165884ad52812c4c08ca940b9f00b467",
+    "submission-boundary-component-1/RESULT.json": "6cebcb933efa72e938cb9468a1a94acf46cf24ca8ebb17328684823a05cd4b23",
+    "submission-boundary-build-1/RESULT.json": "dae463766f3dc5a21781114242767b9f7c328a43e2274d4aefdd4bd261bc39be",
+    "submission-boundary-trace-1/RESULT.json": "25118279d1403a025db9863bc21e6a4384e875f6af0185bee996f6fbe576473f",
+    "color-import-fusion-source-2/SOURCE.json": "45f366a06d83a5c270f0769e219cdccca26383f521ec6ca95fe6864f9d2c7a42",
+    "color-import-build-1/RESULT.json": "3183dc1c8b0d645305624f673b3b137c37eaa058c066fadf55425a3ee089cd5f",
+    "color-import-activation-1/RESULT.json": "08825c427752bb5e762eef63702d978c694f30f3abdd654d1809684c21eb3325",
+    "private-import-cache-boundary-source-1/SOURCE.json": "329b80ea2161ba805f527ca1d3c275993d74d4e75ac50c8213e03e357dd355cd",
+    "private-import-cache-boundary-build-1/RESULT.json": "44a12c27f01e51d624826b9b1a87f4a4ae02d6db5bf201f1484495e71b435aca",
+    "private-import-cache-activation-1/RESULT.json": "446842795f68b97c1db72d7f14d7d5caf0cf10aab1f567600d8449880a432f10",
+    "private-import-depth-clear-source-1/SOURCE.json": "077a603d7fa087c78229e5eda63b18c9d32e752656a4aa99acb836fc93134f00",
+    "private-import-depth-clear-build-1/RESULT.json": "c1ed02a3695e3b5eee6fb5f1cfeac269a309cdde2a5245af78b37e8ae4a339e9",
+    "private-import-depth-activation-1/RESULT.json": "72abd427b2f787fd9634f1de0debc9b0cf99275fd4924f4ba449c5198c2bc8ad",
+    "PRIVATE-IMPORT-DEPTH-CONTINUATION-REVIEW.json": "b856098b8851bcbec11fbab01192223df0885718bea8637c5bdc1b260ae1cc4c",
+    "PRIVATE-IMPORT-DEPTH-CONTINUE-SOURCE-READY.json": "311df043ad666b7015465b9dae85f1a659eddd917c1817b4812b84adf1739ed7",
+    "PRIVATE-IMPORT-DEPTH-DECISION.json": "b3c751c22a6e7f285fd7ba89c57a3e42745131396240fa156cf2ebc59dba5021",
+    "color-depth-import-join-source-1/SOURCE.json": "f33c7b6641ce34852c00629db3767e882ad745d162d3364f977a6389e94459a0",
+    "color-depth-import-join-build-1/RESULT.json": "6d368c550c21148a2618d75a534dbe43080ec343a995c5e959d8f0089adf180f",
+    "color-depth-import-activation-1/RESULT.json": "0d1503c346b4febce364115367b799ad01441f66c1aa41263b42053db5255063",
+    "color-depth-import-activation-analysis-1/RESULT.json": "43f07a0e797e39d90d8cb4ed9e9c92bd7ae998d00aad654f10d2c764ed46abcc",
+    "color-depth-import-analysis-cpu-1/RESULT.json": "4ee19662cb2edf841dff9b895ddea90ccb0d5de04f73eedda91ca6040bb7e629",
+    "color-depth-import-matched-1/RESULT.json": "682d05b75baa7809b3f9e57318782a3b5e68efd9337d2b6a2929753054174c28",
+    "COLOR-DEPTH-IMPORT-DECISION.json": "0080d8844c029770dcfd0b8b54ab1df6593d67859e01fa8bb60c193c8913263e",
+    "DRIVER-CPU-TIME-SOURCE-REVIEW.json": "c20c591deaab07b471d3dc42f18aad7eb7d7978700f2a39961c6bd6bc87e2b42",
+    "DRIVER-CPU-TIME-READY.json": "57ae9e4d254ebb6657360dd48b4ef670664e4b9678622391afd8b6381200229c"
+  },
+  "scope": "Private source/receipt preservation; no raw traces/ROM/cache/userdata attached. Source readiness is not timing success."
+}

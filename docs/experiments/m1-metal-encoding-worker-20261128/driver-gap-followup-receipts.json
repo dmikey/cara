@@ -1,0 +1,11 @@
+{
+  "scope": "Private original receipts retained; no trace or guest assets published",
+  "sha256": {
+    "copy-decode-activation-1/RESULT.json": "2f1ebd5c0fd89074357126bf5e9d08cfa8e0712f984a0e6f219611bf794c56f1",
+    "copy-decode-component-2/RESULT.json": "6205f518cb96ab2510141ca294b559b89cec19c64e62e0db7ab3aec8b9beea2a",
+    "copy-decode-build-1/RESULT.json": "61b9e1c45324e29e2105d743d07fa26e8ec0ed89e7967351d7102b17191a2b21",
+    "RETAINED-PRIMARY-QUEUE-COMMAND-ACCOUNTING.json": "41c54eb9a5f09ff5afefbeda015b5c706df831333c0593914a386b8162877cf5",
+    "driver-metal-system-trace-1/gl/RESULT.json": "87c2577462ebf7b816c10f66eabcb52d6b82ece7170827933c8d438197820805",
+    "driver-metal-system-trace-1/gl/offline-raw-import-1/RESULT.json": "c2ac6292bd2cd108d14d19a7d8371636b3bade37a66375c2ec0867e62d47bbca"
+  }
+}

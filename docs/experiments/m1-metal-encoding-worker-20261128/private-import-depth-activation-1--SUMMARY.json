@@ -1,0 +1,215 @@
+{
+  "passed": true,
+  "revision": "47e694963c7db76b8bd4476fe13706197c5860d8",
+  "scope": "One ON native diagnostic for exact depth-clear publication boundary; retained previous completednativecontrol reused (closedactivationfailure not promoted). Seed1/rawcachelookup1 held both; new proven-depth-clear boundary0retained vs1fresh. Existing FullDepthFill exactowner/range/status/history mustprove deferredclear before keeping original privatecolor import. Realdepthimports/unknownownership preserve originalstandalone. Originalcolorimport+depthclear+fullreference/actualvertex+allguestwork unchanged. JITCLK100/allcores/timers/SDL/1x/skip0/pacingON/fixedforeground33. FullselectedbothLCD/state/work/files vsfrozen+retainednativecontrol, positivefusion and exacttotalcommand reduction inclmissing endpoints equalsfusedcount, Sampledelta withinmissingbound. No timing/task/category/stack clocks. Stopfirstfailure/noretry. Properhostbothapps/locks/foreignjobs guarded, ownedcleanup; no mobile/app/default changes.",
+  "receipt_sha256": "72abd427b2f787fd9634f1de0debc9b0cf99275fd4924f4ba449c5198c2bc8ad",
+  "comparisons": {
+    "on_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "off_vs_on": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    }
+  },
+  "retained_native_control": {
+    "path": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/private-import-cache-activation-1",
+    "receipt_sha256": "446842795f68b97c1db72d7f14d7d5caf0cf10aab1f567600d8449880a432f10",
+    "activation_failed_preserved": true,
+    "native_selected_correctness_passed": true,
+    "no_native_control_repeat": true
+  },
+  "sample_count_endpoint_uncertainty": {
+    "valid_sample_delta": 14687,
+    "fusion_hits": 14687,
+    "maximum_unknown_endpoint_count": 9,
+    "scope": "Missing GPU timestamps lack producer identity; exact total command closure includes missing rows."
+  },
+  "case_summary": {
+    "off": {
+      "passed": true,
+      "backend": "metal",
+      "pid": 10617,
+      "exit": 0,
+      "group_empty": true,
+      "fusion_hits": 0,
+      "gpu_timeline": {
+        "info": {
+          "retained": 134035,
+          "missing": 4,
+          "dropped": 0,
+          "submission_window": 8,
+          "capacity": 262144,
+          "scope": "Retired tracked command GPU start/end coverage; overlapping command intervals are not exclusive GPU utilization."
+        },
+        "valid_commands_by_producer": {
+          "6": 3000,
+          "4": 34783,
+          "3": 7,
+          "2": 28985,
+          "5": 28245,
+          "1": 39015
+        },
+        "tracked_commands_including_missing": 134039
+      }
+    },
+    "on": {
+      "passed": true,
+      "backend": "metal",
+      "pid": 11292,
+      "exit": 0,
+      "group_empty": true,
+      "fusion_hits": 14687,
+      "gpu_timeline": {
+        "info": {
+          "retained": 119347,
+          "missing": 5,
+          "dropped": 0,
+          "submission_window": 8,
+          "capacity": 262144,
+          "scope": "Retired tracked command GPU start/end coverage; overlapping command intervals are not exclusive GPU utilization."
+        },
+        "valid_commands_by_producer": {
+          "6": 3000,
+          "4": 34782,
+          "3": 7,
+          "2": 28984,
+          "5": 13558,
+          "1": 39016
+        },
+        "roi_valid_commands_by_producer": {
+          "1": 6376,
+          "4": 4782,
+          "2": 3985,
+          "5": 1594,
+          "6": 400
+        },
+        "tracked_commands_including_missing": 119352,
+        "scope": "Primary tracked queue only; missing GPU endpoints are not zero duration, no dropped rows. Counts include Original color import and first draw combined in Draw producer, no complete GPU utilization claim."
+      }
+    }
+  }
+}

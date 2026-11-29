@@ -1,0 +1,16 @@
+{
+  "parent": "bb81b61a78cd1acf1f69a3f11f3adc34f593c0c8",
+  "files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_upload.mm": {
+      "before": "803aedef6c5bd3b3feeea46d187635468e6c692f18076383bb7c8de7c6f52e3f",
+      "after": "55bc611a217c7d83e0c15afe541347493d47b2a7317246394fe1d052f12aa874"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_frame_cost.hh": {
+      "before": "319b5851e014374297e3b6d51cfd3af854a9ccdbc778b789f5c36d44f0a824f4",
+      "after": "0491380591ae6ff34b80a9d219f92ed90d00dc84f900131164340cb6c7d04481"
+    }
+  },
+  "scope": "Allocation-only actual MTLResource hazardTrackingMode checks plus counters. Existing CARA_METAL_UNTRACKED_UPLOAD_SOURCES defaultOFF is the sole future experimental variable. No algorithm/draw/shader/guest clock/queue size change. No new fixture needed for allocation observer: actual API/runtime activation and full replay gates required.",
+  "ownership_review": "Immutable input allocations have CPU-only row memcpy before command commit and shader-read texture usage; immutable cache never overwrites a live allocation. Commands retain texture resources. Arena Copy/Copy2D supply uniforms/layout/stageIn/vertex/index reads only; no GPU-written outputs use these arena ranges. A page is leased to one command, ranges only advance, reuse requires command Completed with error checks; cancellation reuses only NotEnqueued commands. Uniform reuse may read CPU mapped arena bytes, so no write-combined change. All GPU-written attachments/compute outputs and ownership/readback remain tracked. Existing complete byte validation and GPU reference/quaternion work unchanged. Retained vertex-image/worker/binding/dedup flags remainOFF.",
+  "prior_art": "Neroli6069980 mt l_stream_buffer.mm inspected; no code copied. Apple SDK MTLResource.h documents untracked dependency obligations; only CPU-written/GPU-read allocations covered."
+}

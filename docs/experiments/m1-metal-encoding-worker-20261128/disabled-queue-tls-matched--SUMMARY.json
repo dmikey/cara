@@ -1,0 +1,452 @@
+{
+  "passed_closure": true,
+  "performance_accepted": false,
+  "reason": "Total process CPU and frame-tail comparisons do not separate beyond observed repeat drift; no reduction claim. Host scheduling varied substantially. No retry or relaxed threshold.",
+  "revision": "9ba16f7bb80aa8b695e52c5b5d2e3dbb36d13c34",
+  "source_ready_sha256": "71908215ece0d9e49f2823eb5fdfb93dc26738046f50dd3190b25fb3d9f48a7b",
+  "result_sha256": "f1f380010254c09829da9fd390c09bd327d0ccc6b31fdfb27505d6599786962e",
+  "metrics": {
+    "mean": {
+      "gl": [
+        16.8398091675,
+        16.9498978125
+      ],
+      "off": [
+        35.5718796875,
+        20.0678028125
+      ],
+      "on": [
+        19.6035158325,
+        20.702182605
+      ],
+      "max_metal_repeat_drift": 15.504076875000003,
+      "on_off_margin": -0.6343797925000025,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.11008864500000115,
+      "on_vs_gl_margin": -3.8623734375000005,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "p99": {
+      "gl": [
+        34.277917,
+        19.086791
+      ],
+      "off": [
+        57.651917,
+        25.376417
+      ],
+      "on": [
+        39.788667,
+        28.095333
+      ],
+      "max_metal_repeat_drift": 32.275499999999994,
+      "on_off_margin": -14.412249999999997,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 15.191126,
+      "on_vs_gl_margin": -20.701875999999995,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "max": {
+      "gl": [
+        42.63025,
+        137.884792
+      ],
+      "off": [
+        64.801584,
+        26.514292
+      ],
+      "on": [
+        46.769125,
+        32.757583
+      ],
+      "max_metal_repeat_drift": 38.28729200000001,
+      "on_off_margin": -20.254833,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 95.25454200000001,
+      "on_vs_gl_margin": -4.138875000000006,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "worst_rolling_120": {
+      "gl": [
+        17.517680208333335,
+        17.836243058333334
+      ],
+      "off": [
+        42.283914233333334,
+        20.544035066666666
+      ],
+      "on": [
+        22.779576383333332,
+        21.719078816666666
+      ],
+      "max_metal_repeat_drift": 21.739879166666668,
+      "on_off_margin": -2.235541316666666,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.3185628499999993,
+      "on_vs_gl_margin": -5.261896174999997,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        9.83921927,
+        9.397621769999999
+      ],
+      "off": [
+        24.38739948,
+        16.02445677
+      ],
+      "on": [
+        15.3623639575,
+        17.951153644999998
+      ],
+      "max_metal_repeat_drift": 8.362942709999999,
+      "on_off_margin": -1.9266968749999975,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.4415975000000003,
+      "on_vs_gl_margin": -8.553531875,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        18.294095,
+        17.4026825
+      ],
+      "off": [
+        33.2153025,
+        21.2787975
+      ],
+      "on": [
+        20.3401925,
+        24.324255
+      ],
+      "max_metal_repeat_drift": 11.936505,
+      "on_off_margin": -3.0454575000000013,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.8914124999999977,
+      "on_vs_gl_margin": -6.9215725,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "kernel_cpu_ms": {
+      "gl": [
+        2.18329677,
+        2.0567727075
+      ],
+      "off": [
+        8.239731665,
+        4.8481078125
+      ],
+      "on": [
+        4.5869364575,
+        5.8728213525
+      ],
+      "max_metal_repeat_drift": 3.3916238525000004,
+      "on_off_margin": -1.0247135399999996,
+      "on_below_both_off_beyond_drift": false
+    },
+    "instructions_per_refresh": {
+      "gl": [
+        113840305.41,
+        113906465.51
+      ],
+      "off": [
+        137236520.2875,
+        135046962.5375
+      ],
+      "on": [
+        133468944.2375,
+        131622061.5075
+      ],
+      "max_metal_repeat_drift": 2189557.75,
+      "on_off_margin": 1578018.299999997,
+      "on_below_both_off_beyond_drift": false
+    },
+    "nonowner_cpu_ms": {
+      "gl": [
+        8.4546675,
+        8.0052025
+      ],
+      "off": [
+        8.2188275,
+        5.25434
+      ],
+      "on": [
+        4.977834999999999,
+        6.373097500000001
+      ],
+      "max_metal_repeat_drift": 2.9644874999999997,
+      "on_off_margin": -1.118757500000001,
+      "on_below_both_off_beyond_drift": false
+    }
+  },
+  "background_scope": "Observed services occupied about 1.64..1.88 cores outside exact score boundaries. These observations do not prove the cause of any individual slowdown. No services stopped.",
+  "case_count": 6,
+  "all_native_exit_zero_and_groups_empty": true,
+  "all_selected_same_renderer_both_lcd_state_work_files_exact": true,
+  "cross_renderer_upper_lcd_precision_difference_retained": true,
+  "private_policy": "Legacy disabled TLS bookkeeping retained via CARA_METAL_LEGACY_DISABLED_QUEUE_SCOPE=1. The three earlier verified private import flags remain ON; real-depth join OFF. Candidate source retained, no public main/app/default deployment.",
+  "cases": {
+    "gl-first": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 16.8398091675,
+        "p50": 16.609667,
+        "p99": 34.277917,
+        "max": 42.63025,
+        "worst_refresh": 2601,
+        "worst_rolling_120": 17.517680208333335,
+        "worst_rolling_end": 2656,
+        "owner_cpu_ms_per_refresh": 9.83921927,
+        "process_cpu_ms_per_refresh": 18.294095,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "gl": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      }
+    },
+    "metal-off-1": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 35.5718796875,
+        "p50": 34.865271,
+        "p99": 57.651917,
+        "max": 64.801584,
+        "worst_refresh": 2574,
+        "worst_rolling_120": 42.283914233333334,
+        "worst_rolling_end": 2657,
+        "owner_cpu_ms_per_refresh": 24.38739948,
+        "process_cpu_ms_per_refresh": 33.2153025,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      }
+    },
+    "metal-on-1": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 19.6035158325,
+        "p50": 18.1604375,
+        "p99": 39.788667,
+        "max": 46.769125,
+        "worst_refresh": 2409,
+        "worst_rolling_120": 22.779576383333332,
+        "worst_rolling_end": 2520,
+        "owner_cpu_ms_per_refresh": 15.3623639575,
+        "process_cpu_ms_per_refresh": 20.3401925,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      }
+    },
+    "metal-on-2": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 20.702182605,
+        "p50": 20.062896000000002,
+        "p99": 28.095333,
+        "max": 32.757583,
+        "worst_refresh": 2735,
+        "worst_rolling_120": 21.719078816666666,
+        "worst_rolling_end": 2537,
+        "owner_cpu_ms_per_refresh": 17.951153644999998,
+        "process_cpu_ms_per_refresh": 24.324255,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      }
+    },
+    "metal-off-2": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 20.0678028125,
+        "p50": 19.2786665,
+        "p99": 25.376417,
+        "max": 26.514292,
+        "worst_refresh": 2553,
+        "worst_rolling_120": 20.544035066666666,
+        "worst_rolling_end": 2586,
+        "owner_cpu_ms_per_refresh": 16.02445677,
+        "process_cpu_ms_per_refresh": 21.2787975,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      }
+    },
+    "gl-final": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 16.9498978125,
+        "p50": 16.6609795,
+        "p99": 19.086791,
+        "max": 137.884792,
+        "worst_refresh": 2783,
+        "worst_rolling_120": 17.836243058333334,
+        "worst_rolling_end": 2785,
+        "owner_cpu_ms_per_refresh": 9.397621769999999,
+        "process_cpu_ms_per_refresh": 17.4026825,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "gl": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      }
+    }
+  },
+  "daemon_windows": {
+    "gl-first": {
+      "observed_cpu_seconds": 20.659999999997353,
+      "observed_wall_seconds": 11.632527332999999,
+      "mean_observed_core_equivalents": 1.776054283697023,
+      "sample_count": 20,
+      "pid_changes_between_samples": 0,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    },
+    "metal-off-1": {
+      "observed_cpu_seconds": 32.2899999999992,
+      "observed_wall_seconds": 19.700213582999993,
+      "mean_observed_core_equivalents": 1.639068524001353,
+      "sample_count": 30,
+      "pid_changes_between_samples": 1,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    },
+    "metal-on-1": {
+      "observed_cpu_seconds": 21.029999999993294,
+      "observed_wall_seconds": 11.314409000000012,
+      "mean_observed_core_equivalents": 1.8586918680412978,
+      "sample_count": 19,
+      "pid_changes_between_samples": 0,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    },
+    "metal-on-2": {
+      "observed_cpu_seconds": 21.37999999998999,
+      "observed_wall_seconds": 12.249827374999995,
+      "mean_observed_core_equivalents": 1.7453307173636803,
+      "sample_count": 20,
+      "pid_changes_between_samples": 0,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    },
+    "metal-off-2": {
+      "observed_cpu_seconds": 23.940000000004744,
+      "observed_wall_seconds": 12.818023874999994,
+      "mean_observed_core_equivalents": 1.8676825876956602,
+      "sample_count": 21,
+      "pid_changes_between_samples": 1,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    },
+    "gl-final": {
+      "observed_cpu_seconds": 20.78000000000646,
+      "observed_wall_seconds": 11.038060916999996,
+      "mean_observed_core_equivalents": 1.8825770356098197,
+      "sample_count": 19,
+      "pid_changes_between_samples": 0,
+      "scope": "Capture2400 through clean exit, not exact400-refresh ROI; CPU for process lifetimes outside consecutive observations is unsampled."
+    }
+  },
+  "note": "Same-binary control/fix/fix/control bracket with GL endpoints; CPU profiling disabled. Component semantics passed four modes. Original component fixture environment failure and all receipts retained. Source archive includes inactive candidate; this is not accepted default promotion."
+}

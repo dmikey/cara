@@ -1,0 +1,10 @@
+{
+  "revision": "9ba16f7bb80aa8b695e52c5b5d2e3dbb36d13c34",
+  "private_patch_sha256": "cbc3163f157b73ba437c8befe1ec8659a19c0cfc743feba3d908bf1d93971047",
+  "receipts": {
+    "DISABLED-QUEUE-TLS-SOURCE-REVIEW.json": "abc057308342a706b42190af30c896a3c1d5a55d054629b1aa28322ae1dd9e31",
+    "DISABLED-QUEUE-TLS-TIMING-SOURCE-REVIEW.json": "1c7117ffafb9855374b785cf033b6e789d7d429b6716d14e5254dc2bab699f7f",
+    "DISABLED-QUEUE-TLS-SOURCE-READY.json": "71908215ece0d9e49f2823eb5fdfb93dc26738046f50dd3190b25fb3d9f48a7b"
+  },
+  "scope": "Private source archive and safe receipt hashes only. No public app/default deployment. Final TLS performance decision is separate."
+}

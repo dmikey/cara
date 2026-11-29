@@ -1,0 +1,156 @@
+{
+  "passed": true,
+  "revision": "3b616f431120e400434c3a43c0258b9e49d98152",
+  "source_ready_sha256": "b20557f48222b35d75beb6879d6d66f1141deca86c6b071c63968552b9f6bf1b",
+  "result_sha256": "43f07a0e797e39d90d8cb4ed9e9c92bd7ae998d00aad654f10d2c764ed46abcc",
+  "scope": "One fresh ON native diagnostic for disjoint privatecolor+checked realdepthimport command sharing, defaultOFF JOIN_COLOR_DEPTH_IMPORT. Previousthree verifiedprivateflags1; retainedactualpassed47e6949 ONdiagnostic ascontrol, no nativecontrolrepeat. Both original import GPUkernels/sourcebuffers/textures/errorbuffers/transitivevalidation and FIFO/status checks retained. Only1x/workerOFF/originalcheckedasyncdepth/no pendingdraw/copybatch/disjointfullsources; unsupported/clear routes unchanged. Normalboot3000/JITCLK100/allcores/timers/SDL/skip0/pacingON/fixedforeground33. ExactselectedbothLCD/state/work/files vsfrozen+retained, positivejoin, oldclearfusion+asyncdepthimportcounts unchanged/allerrorchecks0failed, exacttotalcommandreductionequalsjoincount inclmissingGPUendpoints and Sampledeltauncertaintybound. DiagnosticnotCPUgain; beforeone freshcorrected timingbracket. Stopfirstfailure/noautoretry, properhostbothapps/locks/foreignjobs and owncleanup; no mobile/apps/default changes.",
+  "original_activation_error_preserved": "KeyError('phases')",
+  "postexit_analysis_only": true,
+  "original_failed_result_sha256": "0d1503c346b4febce364115367b799ad01441f66c1aa41263b42053db5255063",
+  "analysis_review": "Original native execution completed, exactselectedfrozencomparison passed. Checker loop shadowed baseline old with frozenreferenceCASE lacking phases. This analysis uses explicit cases[off], verifies every original remaining count/receipt/pixel/work/file gate on retainedbytes only. No source/build/native/reader repeat; originalfailedreceipt untouched.",
+  "comparisons": {
+    "on_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "off_vs_on": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    }
+  },
+  "command_counts": {
+    "off": 119352,
+    "on": 113665
+  },
+  "joins": 5687,
+  "original_import_fusion": 14687,
+  "checked_depth_passed": 5687,
+  "checked_depth_failed": 0,
+  "sample_count_endpoint_uncertainty": {
+    "valid_sample_delta": 5687,
+    "fusion_hits": 5687,
+    "maximum_unknown_endpoint_count": 7
+  }
+}

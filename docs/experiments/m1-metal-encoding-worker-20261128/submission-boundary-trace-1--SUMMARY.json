@@ -1,0 +1,267 @@
+{
+  "passed": true,
+  "revision": "cdef497525540788dc7389a4bbca1689c5fef691",
+  "source_ready_sha256": "93924b582f7d81e175977b83d97ef383244754cad20cf51caf53254db88fc294",
+  "scope": "One normal-boot Metal diagnostic ONLY: unchanged JITCLK100/allcores/timers/sound/fullreference/actualvertex/1x/skip0/pacingON/fixedforeground33. Bounded caller histogram128/overflow0 plus independent decode precondition mask. No algorithm/copy fusion/worker/untracked resources enabled. Same selected bothLCD/state/work/files versus retained, fullnative encoded draws and copy-flush-to-commit count closure. No quiet CPU claim. Stop firstfailure/no repeat; properhost bothapps/locks/foreignjobs guarded and owned cleanup only. No mobile/apps/default changes.",
+  "comparisons": {
+    "metal_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    }
+  },
+  "boundaries": {
+    "rows": [
+      {
+        "kind": "track",
+        "detail": 6,
+        "line": 2212,
+        "total": 3000,
+        "roi": 400,
+        "caller": "MetalLCD::Receipt Cara::PicaMetalNativeDrawLane::Present(CAMetalLayer *__strong, const Layout::FramebufferLayout &, const MetalLCD::Pipelines &, MetalLCD::Filter, MetalLCD::EdgeMode, const MetalGuestAuthority::GuestReader &, bool, unsigned int, bool)"
+      },
+      {
+        "kind": "track",
+        "detail": 4,
+        "line": 579,
+        "total": 34786,
+        "roi": 4782,
+        "caller": "void Cara::PicaMetalNativeDrawLane::PublishBytes(__strong id<MTLCommandBuffer>, __strong id<MTLBuffer>, const MetalTransfer::Rows &)"
+      },
+      {
+        "kind": "track",
+        "detail": 3,
+        "line": 579,
+        "total": 7,
+        "roi": 0,
+        "caller": "void Cara::PicaMetalNativeDrawLane::PublishBytes(__strong id<MTLCommandBuffer>, __strong id<MTLBuffer>, const MetalTransfer::Rows &)"
+      },
+      {
+        "kind": "track",
+        "detail": 2,
+        "line": 579,
+        "total": 11594,
+        "roi": 1594,
+        "caller": "void Cara::PicaMetalNativeDrawLane::PublishBytes(__strong id<MTLCommandBuffer>, __strong id<MTLBuffer>, const MetalTransfer::Rows &)"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 1106,
+        "total": 5193,
+        "roi": 779,
+        "caller": "void Cara::PicaMetalNativeDrawLane::Fill(MetalTransfer::FillRegisters, const MetalTransfer::Pipelines &)"
+      },
+      {
+        "kind": "track",
+        "detail": 2,
+        "line": 2539,
+        "total": 17391,
+        "roi": 2391,
+        "caller": "void Cara::PicaMetalNativeDrawLane::PublishPending(std::source_location)"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 1216,
+        "total": 5553,
+        "roi": 780,
+        "caller": "auto Cara::PicaMetalNativeDrawLane::CopyTexture(MetalTransfer::TextureCopyRegisters, const MetalTransfer::Pipelines &, const MetalGuestAuthority::GuestReader &)::(anonymous class)::operator()() const"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 1304,
+        "total": 5643,
+        "roi": 779,
+        "caller": "void Cara::PicaMetalNativeDrawLane::TransferDisplay(MetalTransfer::DisplayTransferRegisters, const MetalTransfer::Pipelines &, const PicaMetalTextureDecoder &, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 2825,
+        "total": 979,
+        "roi": 53,
+        "caller": "void Cara::PicaMetalNativeDrawLane::FlushGuest(PAddr, PAddr, const std::function<bool (PAddr, std::span<const u8>)> &)"
+      },
+      {
+        "kind": "track",
+        "detail": 5,
+        "line": 2307,
+        "total": 20379,
+        "roi": 3188,
+        "caller": "PicaMetalNativeAttachment Cara::PicaMetalNativeDrawLane::AcquireTiledColor(MetalTransfer::GuestInterval, u32, u32, MTLPixelFormat, const PicaMetalTextureDecoder &, __strong id<MTLComputePipelineState>, __strong id<MTLComputePipelineState>, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "track",
+        "detail": 5,
+        "line": 2472,
+        "total": 5687,
+        "roi": 797,
+        "caller": "PicaMetalNativeAttachment Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(MetalTransfer::GuestInterval, u32, u32, const PicaMetalDepthImportPipelines &, __strong id<MTLComputePipelineState>, __strong id<MTLComputePipelineState>, const MetalGuestAuthority::GuestReader &, bool)"
+      },
+      {
+        "kind": "decode_entry",
+        "detail": 33,
+        "line": 1867,
+        "total": 2580795,
+        "roi": 408861,
+        "caller": "id<MTLTexture> Cara::PicaMetalNativeDrawLane::DecodeTexture(const PicaMetalTextureDecoder &, MetalTransfer::GuestInterval, u32, u32, u32, u32, bool, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "track",
+        "detail": 5,
+        "line": 2108,
+        "total": 2043,
+        "roi": 0,
+        "caller": "id<MTLTexture> Cara::PicaMetalNativeDrawLane::DecodeTexture(const PicaMetalTextureDecoder &, MetalTransfer::GuestInterval, u32, u32, u32, u32, bool, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 1304,
+        "total": 16844,
+        "roi": 2391,
+        "caller": "void Cara::PicaMetalNativeDrawLane::TransferDisplay(MetalTransfer::DisplayTransferRegisters, const MetalTransfer::Pipelines &, const PicaMetalTextureDecoder &, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 2062,
+        "total": 70,
+        "roi": 0,
+        "caller": "id<MTLTexture> Cara::PicaMetalNativeDrawLane::DecodeTexture(const PicaMetalTextureDecoder &, MetalTransfer::GuestInterval, u32, u32, u32, u32, bool, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "track",
+        "detail": 5,
+        "line": 542,
+        "total": 136,
+        "roi": 0,
+        "caller": "void Cara::PicaMetalNativeDrawLane::SubmitSampledTextureBuild(__strong id<MTLCommandBuffer>)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 448,
+        "total": 16984,
+        "roi": 3188,
+        "caller": "void Cara::PicaMetalNativeDrawLane::Record(const TexturedMetalDraw &, const PicaMetalDrawViews &, const PicaMetalNativeAttachment &, const PicaMetalNativeAttachment &, TexturedMetalDraw *)"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 2731,
+        "total": 22,
+        "roi": 0,
+        "caller": "void Cara::PicaMetalNativeDrawLane::InvalidateGuest(PAddr, PAddr)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 2165,
+        "total": 1,
+        "roi": 0,
+        "caller": "MetalLCD::Receipt Cara::PicaMetalNativeDrawLane::Present(CAMetalLayer *__strong, const Layout::FramebufferLayout &, const MetalLCD::Pipelines &, MetalLCD::Filter, MetalLCD::EdgeMode, const MetalGuestAuthority::GuestReader &, bool, unsigned int, bool)"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 2165,
+        "total": 1,
+        "roi": 0,
+        "caller": "MetalLCD::Receipt Cara::PicaMetalNativeDrawLane::Present(CAMetalLayer *__strong, const Layout::FramebufferLayout &, const MetalLCD::Pipelines &, MetalLCD::Filter, MetalLCD::EdgeMode, const MetalGuestAuthority::GuestReader &, bool, unsigned int, bool)"
+      },
+      {
+        "kind": "decode_entry",
+        "detail": 1,
+        "line": 1867,
+        "total": 3462758,
+        "roi": 656728,
+        "caller": "id<MTLTexture> Cara::PicaMetalNativeDrawLane::DecodeTexture(const PicaMetalTextureDecoder &, MetalTransfer::GuestInterval, u32, u32, u32, u32, bool, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 1908,
+        "total": 1583,
+        "roi": 0,
+        "caller": "id<MTLTexture> Cara::PicaMetalNativeDrawLane::DecodeTexture(const PicaMetalTextureDecoder &, MetalTransfer::GuestInterval, u32, u32, u32, u32, bool, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 1106,
+        "total": 3534,
+        "roi": 797,
+        "caller": "void Cara::PicaMetalNativeDrawLane::Fill(MetalTransfer::FillRegisters, const MetalTransfer::Pipelines &)"
+      }
+    ],
+    "events": 6194983,
+    "roi_events": 1087508,
+    "overflow": 0,
+    "copy_commit_closure": 17391,
+    "scope": "Owner-thread caller counts;2400..2799 ROI; counters not quiet CPU measurements; no ordering or rendering changes"
+  },
+  "receipt_sha256": "25118279d1403a025db9863bc21e6a4384e875f6af0185bee996f6fbe576473f"
+}
