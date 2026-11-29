@@ -1,0 +1,58 @@
+{
+  "passed": true,
+  "source_gate": {
+    "parent": "e3b9ca2db035903d3ab2ffa644fed842fc59f794",
+    "files": {
+      "emulator/src/video_core/renderer_metal/pica_metal_draw.h": {
+        "before": "2dfcd2f328f732fe12264fe094322b065eb8e4a1ac20271c2f1de189c31ffc1e",
+        "after": "5bb74f0fe2f044ad0b410ef77317e3aefccfed4cfde8154649593c6c82a1bdcf"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_draw.mm": {
+        "before": "369a3d643e62c16b34bd7807ea39dcc99dc4967a2a4ff527874c88bfd9d77011",
+        "after": "b90d5ecaa7146d8888efe044614f556bb0a3cc840d5873da048064b8402136bf"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_draw_group.h": {
+        "before": "795d2e870a642607ab00af056b2e5d17f0c927c260ea612af1328ba496496c7c",
+        "after": "044c978df667e9a33cd7c88bb34f61dfa308e9370aa62b0ce0afe71c89c3a3a2"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm": {
+        "before": "2ceb94f976b83a2946a06ebd7dae4eb1ed040663f84f5a092940ef9f45bae222",
+        "after": "93b509c88601ada16e2f4941549d3e8171967c668ed01a7e3e90e14db6c5a46d"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": {
+        "before": "17f0df22b308b698c2cdcaff1a0c4733f9d7685aa7a5b93320c4d7fa867d9300",
+        "after": "35d8b2a5cf47f44514ff0b468190b09dbb5886048d63a110529e2e4af7662a70"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm": {
+        "before": "42f1c88a1ceacf576488f3adc637451d1d598f75ff476443e022864a5c00ee41",
+        "after": "ece2c7408fa374a4bfd8845ca2f5869550c3cdf9b581f6eb0478c36bf51f200b"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_owned_slot_pool.h": {
+        "before": null,
+        "after": "28a7626f736ed738a83aa5a5b95a91dc7e4e5023da9f38ba77b62336810f28bc"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_upload.h": {
+        "before": "4a99521ec5f7fa3912e7f22246d42d0fa99bcb5167b29aef85157acd068e96ea",
+        "after": "0f649716a06eb740919616e08ffc2e7718e68927a2ac05e209125306f16f1628"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_upload.mm": {
+        "before": "4001b27cac0931a8de3d5b83e17f185424dc28e5d38ba64c082486893f1f6f2f",
+        "after": "76e6bb6f6136c9b9bd18d5010b0fe1395014038990b132450b613f4a3e49bfdc"
+      }
+    },
+    "flag": "CARA_METAL_ENCODER_WORKER=1 defaultOFF private1x only",
+    "contract": [
+      "Existing CommonHostRenderQueue bounded128jobs/32MiB declaredCPUinputs, FIFO includesexecuting jobs, no dropping; producerstagingpool64slots/32MiBidle withstrongleasepins, originalpayloadsreadandcopiedonce no extraRAMcopies",
+      "Authority/pendingmetadata/invalidation/notices remainproducerlane. Onlyuploadarena/encoder/commit accessworker. CommitRPCbeforeAuthority.Publish preservesoriginalvisibility/error path; transfer ordering unchanged. Clearandunownedspans synchronousworkerCall;2x originalpath.",
+      "WorkerTLS cleanup/onstop survivespoison, uploadwaitns atomicallyreturned EndRefresh; wholeprocessCPU includesworker; whole-worker CPUcounter+job/backpressure summary. Owner-onlytimerdetailed modes rejected insteadofmissingworker work.",
+      "Existingrejectedvertexprobe proof will be kept1 bothcontrols to cutexactsame-entry failedmemcmp duplicates; alloriginalfreshRAMreads/fullbytevalidation remain. GPUreference/actualvertex/quaternionwork,guestCPU/timers,sound,queues/effects unchanged."
+    ],
+    "review": "Source-only before compilation: original empty-group snapshot validation precedes admission; worker TLS input cache explicitly released within on_stop autorelease pool, before final worker CPU clock. No producer cache or generic queue behavior changed."
+  },
+  "scope": "New actualowned-slot-pool/CommonHostRenderQueue integration only, no rerun of closed genericqueue fixtures; CPU lifetime/order/backpressure/failure semantics, notMetal engine or GPU proof",
+  "inputs_sha256": {
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode_worker_component.cpp": "d90df9e6aa5dbb6b24cbc6661b0ad43403e9deab90d5cf8411c7378d5a6c5863",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode-worker-source-v3/emulator/src/video_core/renderer_metal/pica_metal_owned_slot_pool.h": "28a7626f736ed738a83aa5a5b95a91dc7e4e5023da9f38ba77b62336810f28bc",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/common/host_render_queue.h": "e35ede8debc94eee36850087b5427d8faceb7cdc0d6fbabc85cfcd4f113ef037"
+  }
+}

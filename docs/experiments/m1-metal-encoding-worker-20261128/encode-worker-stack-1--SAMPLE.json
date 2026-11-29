@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/usr/bin/sample",
+    "39184",
+    "2",
+    "1",
+    "-mayDie",
+    "-file",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode-worker-stack-1/current-metal-sample.txt"
+  ],
+  "pid": 39360,
+  "native_pid": 39184,
+  "trigger": "after Metal capture2400",
+  "checks": 37,
+  "exit": 0,
+  "passed": true,
+  "group_empty": true
+}

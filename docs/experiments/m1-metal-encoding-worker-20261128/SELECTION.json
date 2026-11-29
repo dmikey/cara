@@ -1,0 +1,11 @@
+{
+  "correctness_passed": true,
+  "performance_passed": false,
+  "encoder_worker": false,
+  "existing_pacing_and_row_fixes_retained": true,
+  "min_extra_process_cpu_ms_per_refresh": 2.4643549999999976,
+  "serial_process_drift_ms": 0.03777000000000186,
+  "reason": "Per-draw worker lowers owner CPU but raises total CPU beyond repeat drift. Do not promote. Next evidence-backed target is host dispatch/preparation granularity; queue capacity not blocked.",
+  "result_sha256": "f8ea3a097ab79166fc5f072c100d79e4935c83921bcb0c3614f9728176ba4990",
+  "source_revision": "14771018ff807ae057b14c4074be1c06a3b56fb8"
+}

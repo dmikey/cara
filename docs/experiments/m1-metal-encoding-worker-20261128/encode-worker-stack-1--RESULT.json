@@ -1,0 +1,370 @@
+{
+  "passed": true,
+  "revision": "14771018ff807ae057b14c4074be1c06a3b56fb8",
+  "scope": "One distinct worker CPU stack after matched bracket; JIT CLK100/all4/sound/fullwork, same worker flags and ownership proof. Separate from timing runs; all selected bothLCD/state/work/files exact. Identify queue/cache worker overhead, not GPU utilization or performance proof.",
+  "host_before": {
+    "scope": "ps rolling CPU percentage, 100 per logical CPU; not a hardware frequency/utilization counter",
+    "services": [
+      {
+        "pid": 407,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds"
+      },
+      {
+        "pid": 584,
+        "cpu_percent": 0.1,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
+      },
+      {
+        "pid": 586,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/CoreServices/TimeMachine/backupd"
+      },
+      {
+        "pid": 618,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd"
+      },
+      {
+        "pid": 700,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/PrivateFrameworks/iCloudDriveCore.framework/Versions/A/Support/bird"
+      },
+      {
+        "pid": 709,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/PrivateFrameworks/FileProvider.framework/Support/fileproviderd"
+      },
+      {
+        "pid": 710,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd"
+      },
+      {
+        "pid": 741,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/corespotlightd"
+      },
+      {
+        "pid": 780,
+        "cpu_percent": 0.0,
+        "command": "/usr/libexec/spotlightknowledged.updater"
+      },
+      {
+        "pid": 821,
+        "cpu_percent": 0.0,
+        "command": "/usr/libexec/duetexpertd"
+      },
+      {
+        "pid": 977,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
+      },
+      {
+        "pid": 1177,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker"
+      },
+      {
+        "pid": 2127,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/PrivateFrameworks/FileProviderDaemon.framework/XPCServices/FPCKService.xpc/Contents/MacOS/FPCKService"
+      },
+      {
+        "pid": 5196,
+        "cpu_percent": 0.1,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
+      },
+      {
+        "pid": 6587,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker"
+      },
+      {
+        "pid": 31146,
+        "cpu_percent": 185.4,
+        "command": "/usr/libexec/apfsd"
+      },
+      {
+        "pid": 38010,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"
+      }
+    ],
+    "total_cpu_percent": 185.6,
+    "threshold_cpu_percent": 50
+  },
+  "case": {
+    "host_before": {
+      "load_averages_1_5_15min": [
+        7.97021484375,
+        8.95849609375,
+        8.01806640625
+      ],
+      "thermal_exit": 0,
+      "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "thermal_stderr": ""
+    },
+    "backend": "metal",
+    "passed": true,
+    "quiet_checks": 101,
+    "cleanup": [],
+    "pid": 39184,
+    "process_cpu_seconds": 57.937752,
+    "max_rss_bytes": 1358462976,
+    "exit": 0,
+    "group_empty": true,
+    "whole_host_seconds": 55.400022,
+    "host_after": {
+      "load_averages_1_5_15min": [
+        8.24560546875,
+        9.1103515625,
+        8.1474609375
+      ],
+      "thermal_exit": 0,
+      "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "thermal_stderr": ""
+    },
+    "stats": {
+      "mean": 18.740163125,
+      "p50": 16.591104,
+      "p99": 32.9585,
+      "max": 37.276958,
+      "worst_refresh": 2493,
+      "worst_rolling_120": 23.638297916666666,
+      "worst_rolling_end": 2579,
+      "owner_cpu_ms_per_refresh": 13.08993375,
+      "process_cpu_ms_per_refresh": 20.87265,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      }
+    },
+    "panels": {
+      "800": {
+        "width": 400,
+        "height": 480,
+        "scale": 1,
+        "source_sha256": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+        "top": "15f6b2fd0e2ab463e3bd9a810177d5b0a6248254c724645b0214472aac97d770",
+        "bottom": "1de2bbb370ffbf710189ff2e68ab701fc82b1e2bf0c6fd11090497ccf4cb642c",
+        "nonblack_top": 54760,
+        "nonblack_bottom": 76800
+      },
+      "1600": {
+        "width": 400,
+        "height": 480,
+        "scale": 1,
+        "source_sha256": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+        "top": "bfcf68222b537d136d545aad54b9a0257d207a4a96302ace6e8367c5eec6c557",
+        "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+        "nonblack_top": 96000,
+        "nonblack_bottom": 76800
+      },
+      "2400": {
+        "width": 400,
+        "height": 480,
+        "scale": 1,
+        "source_sha256": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+        "top": "cac9f01f62fd7ccf064e4e0ac0a760ff45fd569fb9557a418e34517c4e64e3b8",
+        "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+        "nonblack_top": 90022,
+        "nonblack_bottom": 76800
+      },
+      "3000": {
+        "width": 400,
+        "height": 480,
+        "scale": 1,
+        "source_sha256": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+        "top": "3299d2c3b66536aae9c2822eae76b8554a45becaaf4ff93d4b2fa21601ecfaf8",
+        "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+        "nonblack_top": 94396,
+        "nonblack_bottom": 76800
+      }
+    },
+    "guest_sdmc": {
+      "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001/profile1.sav": "e89ad300b33ce17971a81d51c0573bf9f39dc3e699b322a4bfffbcb6f0490485",
+      "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001.metadata": "62ede31cc4c330b53646e16dc4b23b3a7ce0aab413962ddf4b77de8c7efbc49c"
+    }
+  },
+  "comparison": {
+    "state_mismatch_refreshes": 0,
+    "first_state_mismatch": null,
+    "work_count_mismatches": 0,
+    "pixels": {
+      "800": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      },
+      "1600": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      },
+      "2400": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      },
+      "3000": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      }
+    },
+    "guest_sdmc_match": true,
+    "exact_both_lcds_and_work": true
+  },
+  "sampling": {
+    "argv": [
+      "/usr/bin/sample",
+      "39184",
+      "2",
+      "1",
+      "-mayDie",
+      "-file",
+      "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode-worker-stack-1/current-metal-sample.txt"
+    ],
+    "pid": 39360,
+    "native_pid": 39184,
+    "trigger": "after Metal capture2400",
+    "checks": 37,
+    "exit": 0,
+    "passed": true,
+    "group_empty": true
+  },
+  "host_after": {
+    "scope": "ps rolling CPU percentage, 100 per logical CPU; not a hardware frequency/utilization counter",
+    "services": [
+      {
+        "pid": 407,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds"
+      },
+      {
+        "pid": 584,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
+      },
+      {
+        "pid": 586,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/CoreServices/TimeMachine/backupd"
+      },
+      {
+        "pid": 618,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd"
+      },
+      {
+        "pid": 700,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/PrivateFrameworks/iCloudDriveCore.framework/Versions/A/Support/bird"
+      },
+      {
+        "pid": 709,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/PrivateFrameworks/FileProvider.framework/Support/fileproviderd"
+      },
+      {
+        "pid": 710,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd"
+      },
+      {
+        "pid": 741,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/corespotlightd"
+      },
+      {
+        "pid": 780,
+        "cpu_percent": 79.1,
+        "command": "/usr/libexec/spotlightknowledged.updater"
+      },
+      {
+        "pid": 821,
+        "cpu_percent": 0.0,
+        "command": "/usr/libexec/duetexpertd"
+      },
+      {
+        "pid": 977,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
+      },
+      {
+        "pid": 1177,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker"
+      },
+      {
+        "pid": 2127,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/PrivateFrameworks/FileProviderDaemon.framework/XPCServices/FPCKService.xpc/Contents/MacOS/FPCKService"
+      },
+      {
+        "pid": 5196,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
+      },
+      {
+        "pid": 6587,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker"
+      },
+      {
+        "pid": 31146,
+        "cpu_percent": 196.5,
+        "command": "/usr/libexec/apfsd"
+      },
+      {
+        "pid": 39194,
+        "cpu_percent": 0.0,
+        "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"
+      }
+    ],
+    "total_cpu_percent": 275.6,
+    "threshold_cpu_percent": 50
+  }
+}

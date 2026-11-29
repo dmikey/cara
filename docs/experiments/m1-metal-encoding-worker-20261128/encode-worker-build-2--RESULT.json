@@ -1,0 +1,92 @@
+{
+  "passed": true,
+  "revision": "14771018ff807ae057b14c4074be1c06a3b56fb8",
+  "review": "33a288084a0b527a1692c55a14e4993c5460a7b7558e3135fe01fb5047b24378",
+  "metal": {
+    "source_revision": "14771018ff807ae057b14c4074be1c06a3b56fb8",
+    "tracked_source_modified": false,
+    "renderer": "native_metal",
+    "architecture": "arm64",
+    "platform": "mac",
+    "cpu_jit_enabled": true,
+    "compiler_policy": {
+      "cpu_target": "generic",
+      "lto_requested": false,
+      "lto_configured": false,
+      "compile_units": {
+        "fastinterp": {
+          "output": "src/core/CMakeFiles/core.dir/arm/fastinterp/fastinterp.cpp.o",
+          "flags": "-O3 -DNDEBUG -std=gnu++20 -arch arm64 -isysroot /Volumes/Fast/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk -fvisibility-inlines-hidden -fvisibility=hidden -Wall -Wno-attributes",
+          "lto_mode": null
+        },
+        "metal_bindings": {
+          "output": "src/video_core/CMakeFiles/video_core.dir/renderer_metal/pica_metal_native_bindings.mm.o",
+          "flags": "-O3 -DNDEBUG -std=gnu++2a -arch arm64 -isysroot /Volumes/Fast/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk -Wall -Wno-attributes -fobjc-arc -Wno-invalid-specialization",
+          "lto_mode": null
+        }
+      },
+      "executable_link": {
+        "output": "bin/cara-metal-rom.app/Contents/MacOS/cara-metal-rom",
+        "flags": "-O3 -DNDEBUG -arch arm64 -isysroot /Volumes/Fast/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk",
+        "lto_mode": null
+      },
+      "all_audited_compile_units_lto": false,
+      "fastinterp_pgo": {
+        "mode": "off",
+        "kind": "frontend",
+        "profile_kind_verified": null,
+        "profile_path": null,
+        "profile_sha256": null,
+        "instrumented_compile_unit": null,
+        "generation_runtime_linked": false,
+        "compiler": "/Volumes/Fast/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/c++",
+        "profile_runtime_output": "Set LLVM_PROFILE_FILE to an isolated path, preferably including %p",
+        "scope": "Only fastinterp.cpp; defaults and guest semantics unchanged"
+      }
+    },
+    "shader_jit_enabled": false,
+    "runtime_shader_compilers": {
+      "glslang": "e1b562a8bed273a02f30b59b66a5d499793cede5",
+      "spirv-cross": "1a6169566c73d3da552748fc372fe2bbb856e46e"
+    },
+    "runtime_metal_libraries": {
+      "cara-pica.metallib": "ea3587a03e277b3e5e605c4360c11853e2a2f2f573880e404c9b940ba732569a",
+      "cara-scaled-crop-rgb8.metallib": "d410599515e9fe0f45f38232896c27ffc0fedfe1e2220e8ac5f965496aa3db51"
+    },
+    "binary_sha256": "03610bcbfbccaa7158bd8ab259f1f6d449f2cda61bc43e8555f0977940930f6d",
+    "dynamic_dependencies": [
+      "/System/Library/Frameworks/Metal.framework/Versions/A/Metal",
+      "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore",
+      "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+      "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit",
+      "/System/Library/Frameworks/MultipeerConnectivity.framework/Versions/A/MultipeerConnectivity",
+      "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+      "/usr/lib/libz.1.dylib",
+      "/usr/lib/libbz2.1.0.dylib",
+      "/usr/lib/libiconv.2.dylib",
+      "/usr/lib/libcharset.1.dylib",
+      "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox",
+      "/opt/homebrew/opt/sdl2-compat/lib/libSDL2-2.0.0.dylib",
+      "/System/Library/Frameworks/Cocoa.framework/Versions/A/Cocoa",
+      "/usr/lib/libc++.1.dylib",
+      "/usr/lib/libSystem.B.dylib",
+      "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+      "/usr/lib/libobjc.A.dylib"
+    ]
+  },
+  "gl": {
+    "source_revision": "14771018ff807ae057b14c4074be1c06a3b56fb8",
+    "binary_sha256": "6433da56f793c1f94454abb35d1ab75ad5ebec7b807bdc1747567ee8dc635516",
+    "platform": "mac-sdl",
+    "jit_enabled": true,
+    "shader_jit_enabled": false,
+    "default_cpu": "jit",
+    "forbidden_objects": [],
+    "forbidden_symbols": [],
+    "non_executable_journal_maps": [
+      "gl_host_latency.cpp",
+      "gl_pipeline_capture.cpp"
+    ],
+    "linkage": "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/work/m1-jit-dual/bin/cara:\n\t/System/Library/Frameworks/MultipeerConnectivity.framework/Versions/A/MultipeerConnectivity (compatibility version 1.0.0, current version 180.100.1)\n\t/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.20.133)\n\t/opt/homebrew/opt/libpng/lib/libpng16.16.dylib (compatibility version 75.0.0, current version 75.0.0)\n\t/System/Library/Frameworks/Cocoa.framework/Versions/A/Cocoa (compatibility version 1.0.0, current version 24.0.0)\n\t/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.1.8)\n\t/System/Library/Frameworks/Security.framework/Versions/A/Security (compatibility version 1.0.0, current version 62460.40.78)\n\t/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox (compatibility version 1.0.0, current version 1000.0.0)\n\t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)\n\t/usr/lib/libbz2.1.0.dylib (compatibility version 1.0.0, current version 1.0.8)\n\t/usr/lib/libiconv.2.dylib (compatibility version 7.0.0, current version 7.0.0)\n\t/usr/lib/libcharset.1.dylib (compatibility version 1.0.0, current version 1.0.0)\n\t/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 383.1.0)\n\t/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1223.10.17)\n\t/opt/homebrew/opt/sdl2-compat/lib/libSDL2-2.0.0.dylib (compatibility version 3201.0.0, current version 3201.72.0)\n\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2200.32.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.40.3)\n\t/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.1.8)\n\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)\n"
+  }
+}

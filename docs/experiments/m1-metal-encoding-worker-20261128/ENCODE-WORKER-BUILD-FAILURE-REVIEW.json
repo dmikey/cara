@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "failed_source": "d14b78a",
+  "cause": "New bool committed collides with existing PicaMetalDrawTicket committed in same scope. Rename only the bool and its one guard to submit_ok. Component algorithm unchanged; no fixture rerun. No native run yet.",
+  "file_sha256": "6af65a86b6aefdab7c632857c680af1bb9290fbb7a8c1afb330b429e7d0369ff"
+}
