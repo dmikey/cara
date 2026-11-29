@@ -1,0 +1,8 @@
+{
+  "private_source_parent": "325e95d79a70636f2af013bcbb09104b6d468cea",
+  "private_source_revision": "7d7cde456950900bc4390c1bc77a2f4b360185ac",
+  "patch_sha256": "43b0dd17a3fd81419c8a646c7173c0777db77c28403eca3df2349641c3c5d1e3",
+  "final_source_ready_sha256": "169aba78d581e3d85e5750f63991ed0be561b9c4a18953a9f2e84ad0413d4285",
+  "actual_report_sha256": "081436139292160bd1fe1bd40f17728007068aa235f1e968a0ae2724c288be59",
+  "scope": "Preserved private exact specialization source delta only, not approved performance or public promotion. No captured source bodies/ROM/archive/cache/APK/credentials included."
+}

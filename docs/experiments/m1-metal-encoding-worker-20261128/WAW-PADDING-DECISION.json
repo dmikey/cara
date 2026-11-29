@@ -1,0 +1,192 @@
+{
+  "closed": true,
+  "correctness_passed": true,
+  "performance_accepted": false,
+  "enabled": false,
+  "source_revision": "a4ea85986e6778df452f0c98947e903ffe5b71c5",
+  "activation_joined_pairs": 5553,
+  "matched_joined_pairs": {
+    "gl-first": null,
+    "metal-off-1": 0,
+    "metal-on-1": 5553,
+    "metal-on-2": 5553,
+    "metal-off-2": 0,
+    "gl-final": null
+  },
+  "metrics": {
+    "mean": {
+      "gl": [
+        20.04683479,
+        16.606395835
+      ],
+      "off": [
+        22.800359165,
+        17.204560105
+      ],
+      "on": [
+        28.204312395,
+        19.1936959375
+      ],
+      "max_metal_repeat_drift": 9.0106164575,
+      "on_off_margin": -10.99975229,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 3.4404389549999976,
+      "on_vs_gl_margin": -11.597916559999998,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "p99": {
+      "gl": [
+        51.640541,
+        17.126166
+      ],
+      "off": [
+        29.569917,
+        21.477375
+      ],
+      "on": [
+        42.7045,
+        22.922792
+      ],
+      "max_metal_repeat_drift": 19.781708000000002,
+      "on_off_margin": -21.227125000000004,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 34.514375,
+      "on_vs_gl_margin": -25.578334,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "max": {
+      "gl": [
+        77.759667,
+        17.306291
+      ],
+      "off": [
+        30.935708,
+        25.702584
+      ],
+      "on": [
+        46.933708,
+        23.89525
+      ],
+      "max_metal_repeat_drift": 23.038458000000002,
+      "on_off_margin": -21.231124,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 60.45337599999999,
+      "on_vs_gl_margin": -29.627417,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "worst_rolling_120": {
+      "gl": [
+        21.811228475,
+        16.677288191666666
+      ],
+      "off": [
+        23.078206941666668,
+        17.331216316666666
+      ],
+      "on": [
+        31.4657816,
+        19.553854516666668
+      ],
+      "max_metal_repeat_drift": 11.911927083333332,
+      "on_off_margin": -14.134565283333334,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 5.1339402833333345,
+      "on_vs_gl_margin": -14.788493408333334,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        11.3291875,
+        9.0890925
+      ],
+      "off": [
+        17.87098927,
+        14.52069823
+      ],
+      "on": [
+        18.731555625,
+        15.681572710000001
+      ],
+      "max_metal_repeat_drift": 3.3502910399999983,
+      "on_off_margin": -4.210857394999998,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 2.240095,
+      "on_vs_gl_margin": -9.642463124999999,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        22.0980625,
+        16.398415
+      ],
+      "off": [
+        24.5249475,
+        19.277275
+      ],
+      "on": [
+        25.92594,
+        21.028125
+      ],
+      "max_metal_repeat_drift": 5.2476725,
+      "on_off_margin": -6.648665000000001,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 5.699647500000001,
+      "on_vs_gl_margin": -9.527525,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "kernel_cpu_ms": {
+      "gl": [
+        3.239121875,
+        1.93577927
+      ],
+      "off": [
+        6.1365970825,
+        4.5253084375
+      ],
+      "on": [
+        6.5080046875,
+        5.095669375
+      ],
+      "max_metal_repeat_drift": 1.6112886450000001,
+      "on_off_margin": -1.98269625,
+      "on_below_both_off_beyond_drift": false
+    },
+    "instructions_per_refresh": {
+      "gl": [
+        115925615.2325,
+        113645784.1725
+      ],
+      "off": [
+        135518977.5375,
+        132463525.035
+      ],
+      "on": [
+        137372660.6425,
+        132662265.3225
+      ],
+      "max_metal_repeat_drift": 4710395.320000008,
+      "on_off_margin": -4909135.607500017,
+      "on_below_both_off_beyond_drift": false
+    },
+    "nonowner_cpu_ms": {
+      "gl": [
+        10.768954999999997,
+        7.309297500000001
+      ],
+      "off": [
+        6.1652225,
+        4.7565825
+      ],
+      "on": [
+        6.498889999999999,
+        5.3465525000000005
+      ],
+      "max_metal_repeat_drift": 1.4086399999999992,
+      "on_off_margin": -1.742307499999999,
+      "on_below_both_off_beyond_drift": false
+    }
+  },
+  "reason": "No reduction in total process CPU beyond repeat drift and no frame-tail acceptance. Actual observations worse than adjacent controls; high across-run variation prevents attributing a precise regression. Keep default/private OFF; no automatic repeat or variant sweep. Fewer submissions alone is not a win.",
+  "scope": "Same-source M1JIT CLK100/all4/SDL/1x/skip0/pacingON/QoS33, previous3verifiedimportflags1, one6case bracket, full selectedsame-rendererLCD/state/work/files andcrossrendererworkPASS. Crossrendererupperprecisionlimits remain; noGPUtime/coldshader/globalgainclaim.",
+  "receipt_sha256": "8faa0112e061488b1132027aff31840edce9e9e6d96c8c66a92c9a9d3975ba6e"
+}

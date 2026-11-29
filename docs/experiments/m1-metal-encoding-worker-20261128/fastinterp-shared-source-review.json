@@ -1,0 +1,66 @@
+{
+  "status": "SOURCE_DOC_REVIEW_ONLY_NO_EXPERIMENT_RELEASED",
+  "m1_revision": "a4ea85986e6778df452f0c98947e903ffe5b71c5",
+  "mali_revision": "7d7cde456950900bc4390c1bc77a2f4b360185ac",
+  "source_hashes": {
+    "emulator/src/core/arm/fastinterp/fastinterp.cpp": {
+      "m1_sha256": "5e00798bb6a8f50f73f178e44ec6dee3128808eba98fee9e0422c304769683e4",
+      "mali_sha256": "5e00798bb6a8f50f73f178e44ec6dee3128808eba98fee9e0422c304769683e4"
+    },
+    "emulator/src/core/arm/fastinterp/fastinterp_decode.cpp": {
+      "m1_sha256": "37d0327f6c8b0aaac6af2f61782768402b7bbea61482538cbb85ac9aa2e5ba29",
+      "mali_sha256": "37d0327f6c8b0aaac6af2f61782768402b7bbea61482538cbb85ac9aa2e5ba29"
+    },
+    "emulator/src/core/arm/fastinterp/fastinterp.h": {
+      "m1_sha256": "7c136d6ed8ab934ebab1da515948eab5180c31615e42aede8a45eca88f6934f6",
+      "mali_sha256": "7c136d6ed8ab934ebab1da515948eab5180c31615e42aede8a45eca88f6934f6"
+    },
+    "emulator/src/core/arm/fastinterp/handlers/arm_loadstore.inc": {
+      "m1_sha256": "c0b0a3a16c64928e03e7c17a9e8c931f443c76dc7668bce7140993f1e307d8e1",
+      "mali_sha256": "c0b0a3a16c64928e03e7c17a9e8c931f443c76dc7668bce7140993f1e307d8e1"
+    },
+    "emulator/src/core/arm/fastinterp/handlers/arm_branch.inc": {
+      "m1_sha256": "76517a152ccf13347cb4430df7b9db5ab1cce84641447ccf7a1398c9bd898b94",
+      "mali_sha256": "76517a152ccf13347cb4430df7b9db5ab1cce84641447ccf7a1398c9bd898b94"
+    },
+    "emulator/src/core/arm/fastinterp/handlers/fused.inc": {
+      "m1_sha256": "e288e864fb3d1c1cdd65e56f7fe9d29122e748bf10024802be6e57e9f3204dd7",
+      "mali_sha256": "e288e864fb3d1c1cdd65e56f7fe9d29122e748bf10024802be6e57e9f3204dd7"
+    },
+    "emulator/src/core/arm/fastinterp/handlers/arm_vfp.inc": {
+      "m1_sha256": "732120451e08e21a0e9dfedaf67499330847d8d1b2e6045b638688265cdf0b22",
+      "mali_sha256": "732120451e08e21a0e9dfedaf67499330847d8d1b2e6045b638688265cdf0b22"
+    },
+    "emulator/src/core/arm/fastinterp/fastinterp_types.h": {
+      "m1_sha256": "97d568f0c6f888763a3bc5e8ba8393975dbace7664c089a2ec128b034085a574",
+      "mali_sha256": "97d568f0c6f888763a3bc5e8ba8393975dbace7664c089a2ec128b034085a574"
+    }
+  },
+  "retained_evidence_sha256": {
+    "outputs/cara-fastinterp-next-20261124/REPORT.md": "49c45e4b98ad9344c0e5885f7a0c429b078f4f14db01fe3f18ba0131a7dc7ec4",
+    "outputs/cara-fastinterp-register-sequences/REPORT.md": "c03811ee306ec02034b6aed21833b8e86b620cf3070217a0a25c0a9a74be9ad3",
+    "outputs/cara-fastinterp-vfp-20261124/REPORT.md": "20c8417408d57eb21de666a2b26384de99bd308fb1b4e9e3e3cfec8882b0809d",
+    "outputs/cara-fastinterp-m4-gate/PROFILE.md": "28f8309246ef67be5cb9d3146f855431086b542a5ee1bfb6606e3be785cf70de",
+    "outputs/cara-fastinterp-terminal-fallthrough-20261124/REVIEW.md": "193cbe93d80246eaacd213f74fc2303f18b2118d535579a1d7dd2824c6c8fc7b",
+    "outputs/cara-fastinterp-terminal-fallthrough-20261124/APPLE-ARM64-CODEGEN.md": "fc713599581e9313dd954df77a4731242922d7f4df22536955b07520b7b08d7a",
+    "outputs/cara-apple-fastinterp-profile/REPORT.md": "0ce9573e7b596dd43091383531ce16e96be9d4d7966962416cfa71b74a37b6e3",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/docs/fastinterp-decoded-layout.md": "b3e58cbb089a1b5544255b3661cea1b1c022546fc975f938aa4ca2329a5fca70",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/docs/native-decoded-layout-measurement-20261113.md": "eb314839adc7b952d1527772af89f9ca2cb8c652bb2bb27efa72e8b9c3ee4277",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/work/m1-jit-dual/src/fastinterp_decoded_layout_config.h": "b36b0727f6080482c559dc204862a29afa6faa7e28385b85bc0743568db47803",
+    "/Volumes/Fast/CaraBuild/cara-m4-cache-branch-20261124/GATE-COMPARISON.json": "59c0a644b7393f7c12f7d58dee81d687d9c5d52088405f2eb488d6e3b2fa8dea",
+    "/Volumes/Fast/CaraBuild/cara-m4-cache-branch-20261124/signed-off/RESULT.json": "acef0c7d793176792462eac60c190fbfd6456f731c8f896ae31ba952b92a1ae8",
+    "/Volumes/Fast/CaraBuild/cara-m4-cache-branch-20261124/signed-on/RESULT.json": "6ca39e6f1ab82ec7c9ed416cb89ec3452eb8d56284814980f411e3edfeeb254b",
+    "/Volumes/Fast/CaraBuild/cara-m4-cache-branch-20261124/gate-off-a/PLAN.json": "3f2bcc59aad369daf5daca26192e9b59d33cd060a28df33f103adfb4517fb205",
+    "/Volumes/Fast/CaraBuild/cara-m4-cache-branch-20261124/gate-on/PLAN.json": "64036c7e6a98bcd20bb8a3098975c675536427ff7da2f087351e08a03622ecb5",
+    "/Volumes/Fast/CaraBuild/cara-m4-cache-branch-20261124/gate-off-b/PLAN.json": "e257a8410bfb881f1f917c8bef01c64b161e276940ce6c4f1b26a17a12929174"
+  },
+  "terminal_runtime_plans_match_except_case_label": true,
+  "decision": "No distinct broad production edit justified by retained sample attribution. Do not repeat closed terminal/VFP/forwarding/zerooffset/chaining routes. Existing compact16 physicaliOS validation remains open, not a new implementation or promised speedup.",
+  "no_runtime_actions": [
+    "No compiler",
+    "No emulator",
+    "No mobile access",
+    "No benchmarks",
+    "No production source changes"
+  ]
+}

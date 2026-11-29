@@ -1,0 +1,287 @@
+diff --git a/emulator/src/android/jni/main_android.cpp b/emulator/src/android/jni/main_android.cpp
+index 7d7b8d2..6a98952 100644
+--- a/emulator/src/android/jni/main_android.cpp
++++ b/emulator/src/android/jni/main_android.cpp
+@@ -292,6 +292,7 @@ void BootGame(const std::string& path) {
+     select_probe("trace_gles_gpu_commands", "CARA_TRACE_GLES_GPU_COMMANDS");
+     select_probe("trace_gles_gpu_lists", "CARA_TRACE_GLES_GPU_LISTS");
+     select_probe("trace_packed_layouts", "CARA_TRACE_PACKED_LAYOUTS");
++    select_probe("specialize_packed_layouts", "CARA_SPECIALIZE_PACKED_LAYOUTS");
+     const Config::ConfigInfo<int> packed_layout_from{{"Debug","packed_layout_trace_from"},719};
+     const Config::ConfigInfo<int> packed_layout_to{{"Debug","packed_layout_trace_to"},720};
+     setenv("CARA_PACKED_LAYOUT_TRACE_FROM",std::to_string(Config::Get(packed_layout_from)).c_str(),1);
+diff --git a/emulator/src/video_core/renderer_opengl/gl_packed_layout_registry.h b/emulator/src/video_core/renderer_opengl/gl_packed_layout_registry.h
+new file mode 100644
+index 0000000..baf9b2b
+--- /dev/null
++++ b/emulator/src/video_core/renderer_opengl/gl_packed_layout_registry.h
+@@ -0,0 +1,66 @@
++// Private default-off experiment. Exact identities; no tuple-hash aliases.
++#pragma once
++#include <algorithm>
++#include <map>
++#include <optional>
++#include <vector>
++#include <utility>
++#include <set>
++#include <string>
++#include "video_core/renderer_opengl/gl_packed_vertex.h"
++namespace OpenGL {
++inline constexpr unsigned PackedLayoutPolicyRevision=1;
++inline void WriteExactPackedLayoutKey(std::string& key,const std::string& family,unsigned mode,
++                                      const PackedVertexLayout& layout) {
++    // Scratch must not alias family. Owned registry/cache copies are made only on insertion.
++    key.clear();key.append(family);
++    key.append(reinterpret_cast<const char*>(&mode),sizeof(mode));
++    const auto canonical=CanonicalPackedVertexLayout(layout);
++    key.append(reinterpret_cast<const char*>(canonical.data()),sizeof(canonical));
++}
++inline std::string ExactPackedLayoutKey(const std::string& family,unsigned mode,
++                                       const PackedVertexLayout& layout) {
++    std::string key;WriteExactPackedLayoutKey(key,family,mode,layout);return key;
++}
++// Generation tokens are bounded lookup invalidators, never semantic family identities.
++// Equal reuploaded source bytes resolve to the same immutable exact family record.
++struct PackedSourceFamilies {
++    std::vector<std::string> sources;
++    std::map<std::string,std::size_t> generation_cache;
++    template<class BuildSource> std::optional<std::string> Resolve(
++        const std::string& generation, BuildSource build_source) {
++        std::size_t id;
++        const auto hit=generation_cache.find(generation);
++        if(hit!=generation_cache.end())id=hit->second;
++        else {
++            std::string source=build_source();
++            const auto found=std::find(sources.begin(),sources.end(),source);
++            if(found!=sources.end())id=std::size_t(found-sources.begin());
++            else {
++                if(sources.size()>=MaxSpecializedPackedLayouts)return std::nullopt;
++                id=sources.size();sources.push_back(std::move(source));
++            }
++            if(generation_cache.size()>=MaxSpecializedPackedLayouts)generation_cache.clear();
++            generation_cache.emplace(generation,id);
++        }
++        // Source IDs are owner-local indices into immutable full-byte records, not hashes.
++        return std::string(reinterpret_cast<const char*>(&id),sizeof(id));
++    }
++};
++struct PackedLayoutRegistry {
++    std::set<std::string> admitted;
++    std::map<std::string,std::size_t> families;
++    bool Admit(const std::string& family,unsigned mode,const PackedVertexLayout& layout,
++               std::string& key) {
++        if(family.empty() || (mode!=2 && mode!=3))return false;
++        for(const auto& d:CanonicalPackedVertexLayout(layout))
++            if(d[0]<0 || d[1]<0 || d[2]<0 || d[2]>3 || d[3]>4)return false;
++        WriteExactPackedLayoutKey(key,family,mode,layout);
++        if(admitted.count(key))return true;
++        auto it=families.find(family);
++        const auto count=it==families.end()?0:it->second;
++        if(!CanAdmitPackedVertexLayout(admitted.size(),count))return false;
++        admitted.insert(key);++families[family];return true;
++    }
++};
++}
+diff --git a/emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp b/emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp
+index 1c0c074..a19f11f 100644
+--- a/emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp
++++ b/emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp
+@@ -866,7 +866,8 @@ bool RasterizerOpenGL::SetupVertexShader() {
+         ((prune_unused_quaternion && !fragment_uses_lighting_quaternion) ||
+          (unused_quaternion_policy.enabled && input_mode == 2 && unused_quaternion_fragment_no_read));
+     return shader_program_manager->UseProgrammableVertexShader(
+-        regs, Pica::g_state.vs, input_mode, ios_vertex_input_mask, omit_triangle_quaternion);
++        regs, Pica::g_state.vs, input_mode, ios_vertex_input_mask, omit_triangle_quaternion,
++        (input_mode == 2 || input_mode == 3) ? &ios_packed_layout : nullptr);
+ #else
+     return shader_program_manager->UseProgrammableVertexShader(regs, Pica::g_state.vs);
+ #endif
+diff --git a/emulator/src/video_core/renderer_opengl/gl_shader_manager.cpp b/emulator/src/video_core/renderer_opengl/gl_shader_manager.cpp
+index 4e3ff89..4074c73 100644
+--- a/emulator/src/video_core/renderer_opengl/gl_shader_manager.cpp
++++ b/emulator/src/video_core/renderer_opengl/gl_shader_manager.cpp
+@@ -1,3 +1,4 @@
++#include "video_core/renderer_opengl/gl_packed_layout_registry.h"
+ #include "gl_shader_suffix_sharing.h"
+ #include "gl_native_quaternion_geometry.h"
+ #include "video_core/renderer_opengl/gl_vars.h"
+@@ -414,7 +415,8 @@ public:
+ 
+     bool UseProgrammableVertexShader(const Pica::Regs& regs, Pica::Shader::ShaderSetup& setup,
+                                      unsigned ios_indexed_inputs, u16 selected_input_mask,
+-                                     bool omit_triangle_quaternion) {
++                                     bool omit_triangle_quaternion,
++                                     const PackedVertexLayout* packed_layout) {
+         unused_quaternion_selected = unused_quaternion_policy.enabled && omit_triangle_quaternion;
+         bool result = false;
+         const bool native_geometry = NativeQuaternionGeometry::Selected(native_geometry_enabled,ios_indexed_inputs) &&
+@@ -427,6 +429,8 @@ public:
+             !GLES && !separable && ios_indexed_inputs < 3;
+         const PicaVSConfig key(regs, setup);
+         u64 key_hash = Common::ComputeHash64(&key, sizeof(key));
++        std::optional<PackedVertexLayout> exact_layout;
++
+ #ifdef CARA_IOS_GLES
+         const PicaFixedGSConfig ios_output(regs);
+         const u16 ios_input_mask = IOSVertexInputLayout::MaskFromRegs(regs.vs) & selected_input_mask;
+@@ -441,27 +445,54 @@ public:
+         if(native_geometry) {const u32 option=NativeQuaternionGeometry::SourceOption;key_hash^=Common::ComputeHash64(&option,sizeof(option));}
+         if(native_dispatch) {const u32 option=0x4e494431;key_hash^=Common::ComputeHash64(&option,sizeof(option));}
+         if(native_suffix_sharing) {const u32 option=ShaderSuffixSharing::SourceOption;key_hash^=Common::ComputeHash64(&option,sizeof(option));}
+-        if (failed_ios_vertex_shaders.count(key_hash)) {native_geometry_selected=false;native_dispatch_selected=false;return false;}
++        if(specialize_packed_layouts && GLES && packed_layout &&
++           (ios_indexed_inputs==2 || ios_indexed_inputs==3) && !native_geometry && !native_dispatch) {
++            // Full semantic bytes are interned once per new dirty-generation identity.
++            // Reuploading identical code never consumes another semantic family/layout budget.
++            packed_config_scratch.clear();
++            auto append=[&](const auto& value){packed_config_scratch.append(reinterpret_cast<const char*>(&value),sizeof(value));};
++            append(PackedLayoutPolicyRevision);append(key);append(ios_output);append(ios_input_mask);
++            append(ios_indexed_inputs);append(omit_triangle_quaternion);append(separable);
++            packed_generation_scratch.clear();
++            packed_generation_scratch.append(packed_config_scratch);
++            const auto program_generation=setup.GetProgramCodeIdentity();
++            const auto swizzle_generation=setup.GetSwizzleDataIdentity();
++            packed_generation_scratch.append(reinterpret_cast<const char*>(&program_generation),sizeof(program_generation));
++            packed_generation_scratch.append(reinterpret_cast<const char*>(&swizzle_generation),sizeof(swizzle_generation));
++            const auto family=packed_source_families.Resolve(packed_generation_scratch,[&] {
++                std::string source=packed_config_scratch;
++                source.append(reinterpret_cast<const char*>(setup.program_code.data()),sizeof(setup.program_code));
++                source.append(reinterpret_cast<const char*>(setup.swizzle_data.data()),sizeof(setup.swizzle_data));
++                return source;
++            });
++            if(family && packed_layout_registry.Admit(*family,ios_indexed_inputs,*packed_layout,packed_layout_key_scratch))
++                exact_layout=CanonicalPackedVertexLayout(*packed_layout);
++        }
++        if(exact_layout && failed_packed_layouts.count(packed_layout_key_scratch))
++            return UseProgrammableVertexShader(regs,setup,ios_indexed_inputs,selected_input_mask,
++                                               omit_triangle_quaternion,nullptr);
++        if (!exact_layout && failed_ios_vertex_shaders.count(key_hash)) {native_geometry_selected=false;native_dispatch_selected=false;return false;}
+ #endif
+         const auto iter_ref = shaders_ref.find(key_hash);
+-        if (iter_ref == shaders_ref.end()) {
++        const auto specialized_ref=exact_layout ? packed_layout_refs.find(packed_layout_key_scratch) : packed_layout_refs.end();
++        if (exact_layout ? specialized_ref==packed_layout_refs.end() : iter_ref==shaders_ref.end()) {
+             std::string vs_code = GenerateVertexShader(setup, key, separable
+ #ifdef CARA_IOS_GLES
+                 , &ios_output, ios_input_mask, ios_indexed_inputs, true, native_geometry, native_dispatch,
+-                  native_suffix_sharing, nullptr, omit_triangle_quaternion
++                  native_suffix_sharing, exact_layout ? &*exact_layout : nullptr, omit_triangle_quaternion
+ #endif
+             );
+ #ifdef CARA_IOS_GLES
+             if (unused_quaternion_policy.enabled && omit_triangle_quaternion) {
+                 const auto original = GenerateVertexShader(setup, key, separable, &ios_output,
+                     ios_input_mask, ios_indexed_inputs, true, native_geometry, native_dispatch,
+-                    native_suffix_sharing, nullptr, false);
++                    native_suffix_sharing, exact_layout ? &*exact_layout : nullptr, false);
+                 const bool proof = UnusedQuaternion::VertexDelta(original, vs_code);
+                 if (shader_census) ShaderCensus::Record("unused_quaternion_vertex refresh={} original={:016x} selected={:016x} proof={}",
+                     VideoCore::GetCurrentFrame()+1, Common::ComputeHash64(original.data(),original.size()),
+                     Common::ComputeHash64(vs_code.data(),vs_code.size()), int(proof));
+                 if (!proof) return UseProgrammableVertexShader(regs, setup, ios_indexed_inputs,
+-                                                               selected_input_mask, false);
++                                                               selected_input_mask, false, packed_layout);
+             }
+ #endif
+             if (vs_code.empty()) {
+@@ -482,7 +513,8 @@ public:
+                 const char* force_retry = std::getenv("CARA_GPU_TEST_SHADER_RETRY");
+                 if (force_retry && std::strcmp(force_retry, "1") == 0) {
+                     const auto baseline = GenerateVertexShader(setup, key, separable,
+-                        &ios_output, ios_input_mask, ios_indexed_inputs, false, native_geometry, native_dispatch, native_suffix_sharing);
++                        &ios_output, ios_input_mask, ios_indexed_inputs, false, native_geometry, native_dispatch, native_suffix_sharing,
++                        exact_layout ? &*exact_layout : nullptr, false);
+                     if (baseline != vs_code)
+                         vs_code += "\n#error Cara optional shader retry test\n";
+                 }
+@@ -510,7 +542,8 @@ public:
+ #ifdef CARA_IOS_GLES
+                 if (!current_shaders.vs) {
+                     auto baseline = GenerateVertexShader(setup, key, separable,
+-                        &ios_output, ios_input_mask, ios_indexed_inputs, false, native_geometry, native_dispatch, native_suffix_sharing);
++                        &ios_output, ios_input_mask, ios_indexed_inputs, false, native_geometry, native_dispatch, native_suffix_sharing,
++                        exact_layout ? &*exact_layout : nullptr, false);
+                     if (!baseline.empty() && baseline != vs_code) {
+                         LOG_WARNING(Render_OpenGL,
+                             "Optional vertex optimization failed; retrying baseline GPU shader");
+@@ -521,13 +554,14 @@ public:
+ #endif
+                 if((native_geometry || native_dispatch) && !current_shaders.vs) throw std::runtime_error("Native shader route vertex compilation failed; no CPU fallback");
+                 if (current_shaders.vs) {
+-                    shaders_ref[key_hash] = current_shaders.vs;
++                    if(exact_layout)packed_layout_refs[packed_layout_key_scratch]=current_shaders.vs;
++                    else shaders_ref[key_hash] = current_shaders.vs;
+                     vertex_cache.emplace(current_shaders.vs->GetHash(), std::move(vs_code));
+                     result = true;
+                 }
+             }
+         } else {
+-            current_shaders.vs = iter_ref->second;
++            current_shaders.vs = exact_layout ? specialized_ref->second : iter_ref->second;
+             result = current_shaders.vs->IsValid();
+         }
+ #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+@@ -541,6 +575,11 @@ public:
+         }
+ #endif
+ #ifdef CARA_IOS_GLES
++        if (!result && exact_layout) {
++            failed_packed_layouts.insert(packed_layout_key_scratch);
++            return UseProgrammableVertexShader(regs,setup,ios_indexed_inputs,selected_input_mask,
++                                               omit_triangle_quaternion,nullptr);
++        }
+         if (!result) failed_ios_vertex_shaders.insert(key_hash);
+ #endif
+         return result;
+@@ -920,6 +959,7 @@ public:
+     }
+     void LoadIOSPipelines() {
+         ios_identity = IOSIdentity();
++        ios_identity += "\npacked-layout-specialization-v1=" + std::to_string(int(specialize_packed_layouts));
+         const bool vertex_archive = ios_archive_kind == IOSPipelineCache::ArchiveKind::VertexStages;
+         std::string suffix = UseNativeLUTBuffers() ? ".native-lut" : "";
+         if (vertex_archive) {
+@@ -1503,6 +1543,16 @@ private:
+     OGLShaderStage trivial_geometry_shader;
+     OGLShaderStage native_geometry_shader;
+     std::unordered_map<u64, OGLShaderStage*> shaders_ref;
++    const bool specialize_packed_layouts=[] {const char* p=std::getenv("CARA_SPECIALIZE_PACKED_LAYOUTS");return p&&std::strcmp(p,"1")==0;}();
++    // Owner-thread construction buffers only; never stored or borrowed by async work/recursion.
++    std::string packed_config_scratch;
++    std::string packed_generation_scratch;
++    std::string packed_layout_key_scratch;
++    PackedSourceFamilies packed_source_families;
++    PackedLayoutRegistry packed_layout_registry;
++    std::map<std::string,OGLShaderStage*> packed_layout_refs;
++    std::set<std::string> failed_packed_layouts;
++
+     const bool shader_census = ShaderCensus::Enabled();
+ #ifdef CARA_IOS_GLES
+     IOSPipelineCache::StagePairMemo<IOSStagePair> ios_stage_pairs;
+@@ -1551,9 +1601,10 @@ ShaderProgramManager::~ShaderProgramManager() = default;
+ bool ShaderProgramManager::UseProgrammableVertexShader(const Pica::Regs& regs,
+                                                        Pica::Shader::ShaderSetup& setup,
+                                                        unsigned ios_indexed_inputs, u16 ios_input_mask,
+-                                                       bool omit_triangle_quaternion) {
++                                                       bool omit_triangle_quaternion,
++                                                       const PackedVertexLayout* packed_layout) {
+     return impl->UseProgrammableVertexShader(regs, setup, ios_indexed_inputs, ios_input_mask,
+-                                             omit_triangle_quaternion);
++                                             omit_triangle_quaternion, packed_layout);
+ }
+ 
+ void ShaderProgramManager::UseTrivialVertexShader() {
+diff --git a/emulator/src/video_core/renderer_opengl/gl_shader_manager.h b/emulator/src/video_core/renderer_opengl/gl_shader_manager.h
+index 8b3ef2a..097e577 100644
+--- a/emulator/src/video_core/renderer_opengl/gl_shader_manager.h
++++ b/emulator/src/video_core/renderer_opengl/gl_shader_manager.h
+@@ -126,7 +126,8 @@ public:
+ 
+     bool UseProgrammableVertexShader(const Pica::Regs& regs, Pica::Shader::ShaderSetup& setup,
+                                      unsigned ios_indexed_inputs = false, u16 ios_input_mask = 0xffff,
+-                                     bool omit_triangle_quaternion = false);
++                                     bool omit_triangle_quaternion = false,
++                                     const PackedVertexLayout* packed_layout = nullptr);
+ 
+     void UseTrivialVertexShader();
+ 

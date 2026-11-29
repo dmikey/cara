@@ -1,0 +1,18 @@
+{
+  "stage": "READ ONLY SOURCE/DOCS / NO IMPLEMENTATION OR TESTS",
+  "source_revision": "a4ea85986e6778df452f0c98947e903ffe5b71c5",
+  "candidate_ready": false,
+  "scope": "Future typed GPU-only committed dependency provenance; no check relaxation, no reopened cache flag",
+  "source_sha256": {
+    "emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h": "b10a9b36692fd43b06788aa185abf1769ecc75c65c8bcfb447088651a554e25f",
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_writer.h": "146dc01957658b8d870d83469964f86b8bd9c5cb3ef6055cf9c008fef7d2a6c7",
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": "cc04687c85aaad2d8a9624590e360ce360a3853279b9fafb46fac5c72f58b1c7",
+    "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm": "7740bb1c53e016ac9166e581d7151a63d3124ab3fd8899a217453529569d53f3",
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": "a707ea6d0b49a4d2206be8532e15d55f166abc90969f6d638393395eb758c435",
+    "emulator/src/video_core/renderer_metal/pica_metal_draw_writer.h": "a5e75a7f26e708cdf4fccc97f49370fb9304928fdf20ecd355dd4afe90a162fe",
+    "emulator/src/video_core/renderer_metal/pica_metal_draw_group.h": "f207846aa16468d785a57e167648aebea97348a5774aa5837fb8e45a5887d526",
+    "emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm": "3103350baf12eae5c27d58f25177273a9e7b1a0f70e7526274a67048c5d3ed43",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp": "c6606b63c9d1f00b6bb3dcb9142d14cc784a2b1ceccff116b3f2d6947116bc37"
+  },
+  "review_sha256": "4d241050adb29fca53e5e69bb36c4533ec3e212b9526c0ac95382180d5ec9371"
+}

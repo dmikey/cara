@@ -1,0 +1,162 @@
+{
+  "status": "ACTUAL_ON_INCIDENCE_AND_GENUINE_SEED_PASS_NO_PERFORMANCE_CLAIM",
+  "passed": true,
+  "source": "7d7cde456950900bc4390c1bc77a2f4b360185ac",
+  "source_ready_sha256": "169aba78d581e3d85e5750f63991ed0be561b9c4a18953a9f2e84ad0413d4285",
+  "binary_ready_sha256": "fd31b84f60f13fefb9d278e120b405c2931b0818728f38026018befaedb5c4e1",
+  "runtime": {
+    "passed": true,
+    "scope": "One released normalbootON diagnostic, not timings. Inheritedhashes bound; 420sactivity/30scleanup. No auto retry.",
+    "host_pid": 43788,
+    "android_pid": 31350,
+    "exit": 0,
+    "reason": null,
+    "elapsed_seconds": 203.630520291,
+    "core_receipt_status": "PASS"
+  },
+  "source_incidence": {
+    "passed": true,
+    "scope": "Exact manager-selected/requested source/layout incidence; not independent boundGL/per-link identity, GPUhotness, fullvertexexecution proof, pixelparity or speed. Movingnormalbootlabcutscene notoldsettledGadd.",
+    "metadata": {
+      "schema": 1,
+      "from": 3600,
+      "to": 3601,
+      "last": 3601,
+      "draws": 779,
+      "sources": 39,
+      "source_bytes": 1730887,
+      "max_draws": 2048,
+      "max_sources": 128,
+      "max_source_bytes": 8388608,
+      "overflow": false,
+      "failed": false,
+      "complete": true
+    },
+    "identity_sha256": "55b5005c19ee8403013a7e6a65232f860579ac324ca2a40bb4f958e30ce4e433",
+    "actual_ordinary_canonical_tuples": 13,
+    "prior_actual_tuple_count": 13,
+    "specialized_ordinary_records": 771,
+    "generic_or_ambiguous_eligible_records": 0,
+    "inverse_reference_vs_count": 13,
+    "reference_fs_count": 19,
+    "source_proofs": {
+      "1999213052416150343": {
+        "specialized_sha256": "cc32564871b681179b6bfc380bc8cb32eab01ecdb84c45f5cd1675de4c4313a4",
+        "inverse_sha256": "7c3e08dfa160dc9630bfeabfab9a13916c9de68936496fb6892de30ddfb996da",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "11387141033432689825": {
+        "specialized_sha256": "9fc7e5b6ffa7b3ffa25148289c93928717ee7bf102787c60cbccd1df149a2730",
+        "inverse_sha256": "f2541955c14559b7cf029a2a693772bf7155428a3884424b6a2370f93e0205cb",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "558732478471280922": {
+        "specialized_sha256": "9239f1688e640f55f1f6bc50137015ed4dfc6e957fb35490e8d970e53b513f31",
+        "inverse_sha256": "1410e72e65a4e0c67d40b1f7ef6a4b694bc22d0ce70d9f4412ee92b598db59e0",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "11994204465443573239": {
+        "specialized_sha256": "2d503687a91d021ea6cf237f050d6ece68617438c923e9822c79f9fc9e5b26c7",
+        "inverse_sha256": "77f7478fb8b1d4687c26fb335e262aba4e98b0669fc9d3b480933846b28719b3",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "922952865311754310": {
+        "specialized_sha256": "91b55699e5fdf84db5090a97b0567bfc0df820c4cc5f0bba38f4810c9ac5c70a",
+        "inverse_sha256": "934964484e38a4cc96d568daf458fbd29d0a7383ddc5531d92ff6272d744a0cc",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "14676899082378686365": {
+        "specialized_sha256": "04a380de9803bf4deea963936b830bbe8ed24258f718aae025e99b93de384ed1",
+        "inverse_sha256": "11cd4cfbccf6ef70bb2d01d72719cab55bbf92fcc48975460903edd6ab2465d6",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "10215024041803192602": {
+        "specialized_sha256": "bd8a1604b1a45fbc7c3f878c5eb411e8c8f21fed5b5e2caea1bd6bbfd4587d6e",
+        "inverse_sha256": "1410e72e65a4e0c67d40b1f7ef6a4b694bc22d0ce70d9f4412ee92b598db59e0",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "3202608462973046263": {
+        "specialized_sha256": "b10acb9b952bb0453266633cd2cc0ec3a200863bd812091530138291d85a85c9",
+        "inverse_sha256": "77f7478fb8b1d4687c26fb335e262aba4e98b0669fc9d3b480933846b28719b3",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "41362098836277057": {
+        "specialized_sha256": "e4f0ccab2fa2063d16381e545cd969ac4d5c03c4e8daa89bd5288a52ab080430",
+        "inverse_sha256": "e100293544f5be11721c732d9c0474d5e1be5b291ebb07374b03a2c83c7cfe99",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "6874906805252921393": {
+        "specialized_sha256": "97e5bdf78325a0e120f8372c92b1d9222c3c9b76b1137d463a0ed3d16c276786",
+        "inverse_sha256": "7208e43074f7c166183ea367cf656d789804a18e02bd280729f0f0b2a23eba20",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "1021674983986750828": {
+        "specialized_sha256": "d285e12748bd5ab80dd6a39e43fdf6a7c57ffc02cfb7bdcf733ad487ae0a4767",
+        "inverse_sha256": "68decff03026277179b88505ddf94584be8800e4cd30afbfd37506f1757acfb1",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "4428529246768218827": {
+        "specialized_sha256": "d61349ffd752be7cf94ff94806d58c87dcf0777b719fccd48cb526f4805c576d",
+        "inverse_sha256": "ceea5becb07bb50e44fe4124adf853df46c88c0ece4eb4be4e8f42cbf70c6f66",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "13596917284765741952": {
+        "specialized_sha256": "3cae776ce4084019a270d357939cf0920c9e5791cb9333530dae76126dd9c9d9",
+        "inverse_sha256": "198fead9957420c9dc5c94c01e4a13a1357295bef57ac4b1234cdf957cf2ac5e",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "4985150615462092793": {
+        "specialized_sha256": "e3a5ece8b2d993eaeb5953e1efc6131dd7438424153a8c299409a32395ce75a0",
+        "inverse_sha256": "e100293544f5be11721c732d9c0474d5e1be5b291ebb07374b03a2c83c7cfe99",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "14089948286511399246": {
+        "specialized_sha256": "bf2cd4eb0a5f4a919516f9a512e094dbb71ca5382eed2c1f54f95cd3ebdcd946",
+        "inverse_sha256": "e100293544f5be11721c732d9c0474d5e1be5b291ebb07374b03a2c83c7cfe99",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "7322046149661648124": {
+        "specialized_sha256": "42f6c32991cf9608f6797e73be6325e5de807fdb5f9daa948be05cfb70c12c6b",
+        "inverse_sha256": "0c400a7b656ea2d7657bfbabc7be250738825be4f5f660059da73413bfecf363",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "14743558017416734415": {
+        "specialized_sha256": "db6733a065d113b26b7852491dd1eb4501f4c34affa7542b463de1e23f772139",
+        "inverse_sha256": "0c400a7b656ea2d7657bfbabc7be250738825be4f5f660059da73413bfecf363",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "9713409773735905350": {
+        "specialized_sha256": "cbe5dd5ab483b2c0548cb4a4a4814dfb9bda8c750423256282db9d6ced591141",
+        "inverse_sha256": "934964484e38a4cc96d568daf458fbd29d0a7383ddc5531d92ff6272d744a0cc",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      },
+      "8549194116702098037": {
+        "specialized_sha256": "64c3f90d494dc55a8cce531e7456357f0f27661f184862a5b1195290a79c8be9",
+        "inverse_sha256": "b26f774cce73b3d18d860144960c8289252e992d11196d50fab57e68719137e9",
+        "inverse_exact_retained_original": true,
+        "table_matches_actual_canonical64": true
+      }
+    },
+    "failures": [],
+    "no_retry": "Failure closesqualification; no capincrease/sourcevariant/bootrepeat or timingpermitted."
+  },
+  "scope": "Actual source incidence and genuine seed only. No selected exact cross-policy pixels/work or performance result. OlderFP ordered reference differs; nextsameFP controls NOTreleased."
+}

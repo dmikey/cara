@@ -1,0 +1,214 @@
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_copy_batch_proof.h b/emulator/src/video_core/renderer_metal/pica_metal_copy_batch_proof.h
+new file mode 100644
+index 0000000..4e46189
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_copy_batch_proof.h
+@@ -0,0 +1,31 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <cstdint>
++#include "video_core/renderer_metal/pica_transfer_plan.h"
++namespace Cara::CopyBatchProof {
++using Rows=MetalTransfer::Rows;
++inline bool Valid(const Rows& r) {
++    return r.count && r.width_bytes && r.width_bytes<=r.stride_bytes &&
++        r.footprint.begin<r.footprint.end &&
++        std::uint64_t(r.count-1)*r.stride_bytes+r.width_bytes ==
++            std::uint64_t(r.footprint.end)-r.footprint.begin;
++}
++// Returns a proof only; invalid/unequal-stride shapes retain the old hazard.
++inline bool EqualStridePayloadDisjoint(const Rows& a,const Rows& b) {
++    if(!Valid(a)||!Valid(b)||a.stride_bytes!=b.stride_bytes)return false;
++    const auto& early=a.footprint.begin<=b.footprint.begin?a:b;
++    const auto& late=a.footprint.begin<=b.footprint.begin?b:a;
++    if(early.footprint.end<=late.footprint.begin)return true;
++    // Same phase every row. Any overlap E[i] with L[j] requires i>=j
++    // (width<=stride); translating down j strides gives E[i-j] with L[0].
++    const auto begin=std::uint64_t(late.footprint.begin);
++    const auto end=begin+late.width_bytes;
++    const auto i=(begin-early.footprint.begin)/early.stride_bytes;
++    const auto overlaps=[&](std::uint64_t row) {
++        if(row>=early.count)return false;
++        const auto x=std::uint64_t(early.footprint.begin)+row*early.stride_bytes;
++        return x<end && begin<x+early.width_bytes;
++    };
++    return !overlaps(i)&&!overlaps(i+1);
++}
++} // namespace Cara::CopyBatchProof
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
+index 835723a..e7e4b9b 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
+@@ -1,5 +1,7 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ #pragma once
++#include <cstdlib>
++#include <string_view>
+ 
+ #include "video_core/renderer_metal/pica_metal_submission_boundary_counts.h"
+ #include "video_core/renderer_metal/pica_metal_raw_copy_observer.h"
+@@ -53,9 +55,14 @@ public:
+     // Requires the private Metal transfer build and a destination validated
+     // against the guest physical memory map by the PPF caller.
+     void Fill(MetalTransfer::FillRegisters registers, const MetalTransfer::Pipelines& pipelines);
++    // Internal contract, not runtime certification of arbitrary callbacks.
++    // NativeRasterizerClosed binds its reviewed memcpy reader, MarkPages notice
++    // and lane-produced attachment exporters. Generic callers keep old hazards.
++    enum class TextureCopyCallbacks { Generic, NativeRasterizerClosed };
+     void CopyTexture(MetalTransfer::TextureCopyRegisters registers,
+                      const MetalTransfer::Pipelines& pipelines,
+-                     const MetalGuestAuthority::GuestReader& ram);
++                     const MetalGuestAuthority::GuestReader& ram,
++                     TextureCopyCallbacks callbacks=TextureCopyCallbacks::Generic);
+     void TransferDisplay(MetalTransfer::DisplayTransferRegisters registers,
+                          const MetalTransfer::Pipelines& pipelines,
+                          const PicaMetalTextureDecoder& decoder,
+@@ -128,6 +135,11 @@ private:
+     const id<MTLComputePipelineState> shared_copy_rows;
+     const GuestWriteNotice write_notice;
+     const GuestRamView ram_view;
++    const bool batch_waw_padding = [] {
++        const auto* v=std::getenv("CARA_METAL_BATCH_WAW_PADDING");
++        return v && std::string_view(v)=="1";
++    }(); // Sampled once during lane initialization; public/default OFF.
++    u64 waw_padding_pairs = 0;
+     u64 byte_generation = 0;
+     u64 attachment_generation = 0;
+     std::optional<PicaMetalNativeAttachment> resident_color;
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
+index 797126c..e29c111 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
+@@ -1,3 +1,4 @@
++#include "video_core/renderer_metal/pica_metal_copy_batch_proof.h"
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ #include "common/common_types.h"
+ #include "common/cpu_category_timing.h"
+@@ -340,6 +341,9 @@ void ReportNativeMetalTextureResidency(const std::string& path) {
+       group(queue, upload_page_bytes, scale_library, internal_scale) {}
+ 
+ PicaMetalNativeDrawLane::~PicaMetalNativeDrawLane() {
++    if(batch_waw_padding)
++        LOG_INFO(Render_OpenGL,"Metal WAW padding batching policy=1 joined_pairs={}",waw_padding_pairs);
++
+     if (RawCopyObserver::Enabled()) {
+         LOG_INFO(Render_OpenGL, "Metal RAW copy observer schema=3 complete={} overflow={} saturated={}",
+                  raw_copy_dependency_counts.Complete(), raw_copy_dependency_counts.overflow,
+@@ -1256,7 +1260,7 @@ bool ValidatePresentationReceipts(const MetalProducerPredecessors& predecessors)
+ 
+ void PicaMetalNativeDrawLane::CopyTexture(
+     MetalTransfer::TextureCopyRegisters registers, const MetalTransfer::Pipelines& pipelines,
+-    const MetalGuestAuthority::GuestReader& ram) {
++    const MetalGuestAuthority::GuestReader& ram, TextureCopyCallbacks callbacks) {
+     Common::CPUCategoryTiming::Scope cpu_category(Common::CPUCategoryTiming::Category::MetalCopy);
+     NativeMetalCost::Scope cost(NativeMetalCost::Transfer);
+     NativeMetalCost::Scope kind(NativeMetalCost::TextureCopyHost);
+@@ -1311,11 +1315,34 @@ bool ValidatePresentationReceipts(const MetalProducerPredecessors& predecessors)
+                      buffer.storageMode == MTLStorageModeShared)};
+         }
+     }
+-    // A second copy can consume a committed producer, never the still-open
+-    // batch. Using full footprints is conservative even for padded rows.
++    // Only the closed NativeRasterizer callgraph can opt into the WAW proof.
++    // RAW source dependencies retain the original full-footprint hazard.
++    id<MTLCommandBuffer> waw_command=nil;
++    id<MTLBuffer> waw_old_buffer=nil;
++    MetalTransfer::Rows waw_old_rows{};
++    bool waw_padding=false;
++    if(batch_waw_padding && callbacks==TextureCopyCallbacks::NativeRasterizerClosed &&
++       had_batch && may_batch && defer && texture_copy_batch.count==1 &&
++       !pending && !pending_color_import && !group.HasRecordedDraws() &&
++       !texture_copy_batch.copies[0].destination.footprint.Overlaps(plan->source.footprint) &&
++       texture_copy_batch.copies[0].destination.footprint.Overlaps(destination) &&
++       CopyBatchProof::EqualStridePayloadDisjoint(texture_copy_batch.copies[0].destination,
++                                                  plan->destination)) {
++        const auto old_command=texture_copy_batch.command;
++        const auto old_buffer=texture_copy_batch.copies[0].buffer;
++        if(old_command && old_command.commandQueue==queue && old_command.retainedReferences &&
++           old_command.status==MTLCommandBufferStatusNotEnqueued && old_buffer &&
++           old_buffer.device==queue.device && !old_buffer.heap &&
++           old_buffer.storageMode==MTLStorageModeShared &&
++           old_buffer.hazardTrackingMode==MTLHazardTrackingModeTracked &&
++           old_buffer.length>=texture_copy_batch.copies[0].destination.footprint.Size()) {
++            waw_padding=true;waw_command=old_command;waw_old_buffer=old_buffer;
++            waw_old_rows=texture_copy_batch.copies[0].destination;
++        }
++    }
+     const bool hazard = had_batch &&
+         (texture_copy_batch.copies[0].destination.footprint.Overlaps(plan->source.footprint) ||
+-         texture_copy_batch.copies[0].destination.footprint.Overlaps(destination));
++         (texture_copy_batch.copies[0].destination.footprint.Overlaps(destination) && !waw_padding));
+     if (hazard)
+         NativeMetalCost::Count(NativeMetalCost::TextureCopyBatchHazards, 1);
+     if (had_batch && (!defer || hazard))
+@@ -1329,6 +1356,23 @@ bool ValidatePresentationReceipts(const MetalProducerPredecessors& predecessors)
+     const auto command = defer && HasTextureCopyBatch(this) ? texture_copy_batch.command
+                                                             : [queue commandBuffer];
+     const auto buffer = AllocateBytes(destination);
++    const auto check_waw_batch=[&] {
++        if(!waw_padding)return;
++        const auto& batch=texture_copy_batch;
++        const auto& rows=batch.copies[0].destination;
++        if(batch.owner!=this || batch.count!=1 || batch.command!=waw_command ||
++           batch.copies[0].buffer!=waw_old_buffer || command!=waw_command ||
++           command.commandQueue!=queue || !command.retainedReferences ||
++           command.status!=MTLCommandBufferStatusNotEnqueued || pending || pending_color_import ||
++           group.HasRecordedDraws() || rows.footprint.begin!=waw_old_rows.footprint.begin ||
++           rows.footprint.end!=waw_old_rows.footprint.end || rows.width_bytes!=waw_old_rows.width_bytes ||
++           rows.stride_bytes!=waw_old_rows.stride_bytes || rows.count!=waw_old_rows.count ||
++           !buffer || buffer==waw_old_buffer || buffer.device!=queue.device || buffer.heap ||
++           buffer.storageMode!=MTLStorageModeShared ||
++           buffer.hazardTrackingMode!=MTLHazardTrackingModeTracked || buffer.length<destination.Size())
++            submissions.Fail("Native Metal WAW padding batch changed during resolution");
++    };
++    check_waw_batch();
+     if (raw_copy_observation) {
+         const RawCopyObserver::Destination fresh{buffer.length,
+             reinterpret_cast<std::uintptr_t>((__bridge void*)buffer),
+@@ -1344,6 +1388,7 @@ bool ValidatePresentationReceipts(const MetalProducerPredecessors& predecessors)
+     NativeMetalCost::Scope resolve(NativeMetalCost::CopyResolve);
+     const auto source = ResolveBytes(command, plan->source, 4, ram, ByteUse::TextureCopy, pipelines.copy_rows);
+     resolve.Stop();
++    check_waw_batch(); // No mutation/commit/retry may slip through source callbacks.
+     NativeMetalCost::Scope encode(NativeMetalCost::CopyEncode);
+     if (!buffer || !source ||
+         !MetalTransfer::EncodeTextureCopy(command, pipelines, registers, *source,
+@@ -1365,9 +1410,15 @@ bool ValidatePresentationReceipts(const MetalProducerPredecessors& predecessors)
+             submissions.RejectWrites();
+             throw;
+         }
++        check_waw_batch(); // Includes the closed MarkPages notice above.
+         auto& batch = texture_copy_batch;
+         batch.command = command;
+         batch.copies[batch.count++] = {buffer, plan->destination};
++        if(waw_padding) {
++            if(waw_padding_pairs==std::numeric_limits<u64>::max())
++                submissions.Fail("Native Metal WAW padding witness exhausted");
++            ++waw_padding_pairs;
++        }
+         NativeMetalCost::Count(NativeMetalCost::TextureCopyBatchQueued, 1);
+         if (batch.count == batch.copies.size()) {
+             NativeMetalCost::Count(NativeMetalCost::TextureCopyBatchFull, 1);
+@@ -1857,7 +1908,7 @@ bool ValidatePresentationReceipts(const MetalProducerPredecessors& predecessors)
+ 
+ void PicaMetalNativeDrawLane::CopyTexture(MetalTransfer::TextureCopyRegisters,
+                                          const MetalTransfer::Pipelines&,
+-                                         const MetalGuestAuthority::GuestReader&) {
++                                         const MetalGuestAuthority::GuestReader&, TextureCopyCallbacks) {
+     submissions.CheckThread();
+     submissions.Fail("Native Metal transfer support was not built");
+ }
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_native_renderer.mm b/emulator/src/video_core/renderer_metal/pica_metal_native_renderer.mm
+index df508fc..447c82d 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_renderer.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_renderer.mm
+@@ -229,7 +229,8 @@ bool AccelerateTextureCopy(const GPU::Regs::DisplayTransferConfig& cfg) override
+         lane.CopyTexture({cfg.GetPhysicalInputAddress(), cfg.GetPhysicalOutputAddress(), t.size,
+                          static_cast<u16>(t.input_width.Value()), static_cast<u16>(t.input_gap.Value()),
+                          static_cast<u16>(t.output_width.Value()), static_cast<u16>(t.output_gap.Value())},
+-                         resources.transfer, read);
++                         resources.transfer, read,
++                         PicaMetalNativeDrawLane::TextureCopyCallbacks::NativeRasterizerClosed);
+         return true;
+     }
+ 
