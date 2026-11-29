@@ -1,0 +1,75 @@
+{
+  "scope": "Private retirement-prefix source work. No ON native run and no performance acceptance yet. Original six-case bracket stopped at first Metal OFF-control teardown failure; never resumed. Later one new shutdown-diagnosis OFF run clean exited, no CPU sample, selected correctness exact. Does not replace failed timing control or explain hang.",
+  "revision": "7c19127f01831516db0ef2ca877fa7e63536c9a9",
+  "closed_failed_bracket": {
+    "error": "TimeoutError('Native replay exceeded 210s')",
+    "completed_cases": [
+      "gl-first"
+    ],
+    "off_native_exit": -9,
+    "off_cleanup": [
+      "SIGTERM",
+      "SIGKILL"
+    ],
+    "off_group_empty": true,
+    "off_whole_host_seconds": 213.71255299999996,
+    "terminal_log": "RESULT frames=3000 presented=3000 captured=1 and HOST_LATENCY_ACTIVITY ended=1 observed before hang",
+    "result_sha256": "379dc385b18129c4eda5e4085b87ad6142b83795676bed505568cf6e6e69b0d5"
+  },
+  "shutdown_diagnosis": {
+    "native_clean_exit": true,
+    "whole_host_seconds": 62.576652334,
+    "capture": {
+      "terminal_result_seen": true
+    },
+    "watcher_stopped": true,
+    "selected_correctness_passed": true,
+    "source_result_sha256": "eaafc84386b5705e797d66604d4c13a0bc42fbb9d5f2a438c8d8f6b3fa6f4211"
+  },
+  "cpu_and_build_gates": {
+    "retired-prefix-component-1/RESULT.json": {
+      "passed": true,
+      "sha256": "f75de3b098afa5be994825f0d588d42f27fcc776d349a9bfd3774defeb9b73b1",
+      "scope": "Actual staged predecessor Status header and pure ordered-prefix helper. Receipt boundary and queue factory are fixture doubles, not production queue/receipt execution. No GPU/performance proof."
+    },
+    "retired-prefix-component-2/RESULT.json": {
+      "passed": true,
+      "sha256": "04890db3c4b6a33cb1b48e5ce928c6abbed699fc7abd0dab71e45027fd011353",
+      "scope": "Actual staged predecessor Status header and pure ordered-prefix helper. Receipt boundary and queue factory are fixture doubles, not production queue/receipt execution. No GPU/performance proof."
+    },
+    "retired-prefix-component-3/RESULT.json": {
+      "passed": true,
+      "sha256": "88e7dc0be4ffe73251e8d5e15cf3007b62526abd5177333d026f384efe7bf839",
+      "scope": "Actual staged predecessor Status header and pure ordered-prefix helper. Receipt boundary and queue factory are fixture doubles, not production queue/receipt execution. No GPU/performance proof."
+    },
+    "retired-prefix-passkey-negative-1/RESULT.json": {
+      "passed": true,
+      "sha256": "8bf0a557506ca8599654c076ee6fa87dde983dfdb87917028b68fc887b078966",
+      "scope": "External brace initialization cannot construct the queue-only certificate; positive friend+make_shared compiled in component3."
+    },
+    "retired-prefix-build-1/RESULT.json": {
+      "passed": true,
+      "sha256": "79581e0a0f9838187812db91e9d42a07513da7407c1b50a986633e1d028c1699",
+      "scope": null
+    },
+    "retired-prefix-build-3/RESULT.json": {
+      "passed": true,
+      "sha256": "2a4e75ba563675cd0479b6fda3b73acfc7408813056bb2d955395ee4bad06b80",
+      "scope": null
+    }
+  },
+  "independent_source_review": {
+    "correctness": "No blocking defect found under existing single-owner queue contract. Serial/failure/pending/Abort/queue lifetime/source binding checked. Actual GPU failure integration remains unproved by mock CPU fixture.",
+    "performance_findings": "Original v1 used shared_ptr(new) extra controlblock allocation, prefix-first bypassed existing completed cache and did not Remember success for Wait. Corrected before any ON native. Final private nonaggregate passkey enables make_shared with one object/controlblock allocation; terminal checked first, successful prefix remembered through existing cache.",
+    "unexecuted_source_stage": "source2 + CPU tests preserved; source3 additionally closes external brace-construction access to queue certificate."
+  },
+  "retained_verified_flags": {
+    "color_import_fusion": true,
+    "defer_private_import_cache_lookup": true,
+    "keep_import_for_proven_depth_clear": true,
+    "real_depth_join": false,
+    "legacy_disabled_diagnostic_tls": true,
+    "new_retired_prefix": false
+  },
+  "plan": "Source-only v3 six-case bracket staged. No new ready/release/native while Android observer owns host. All required work, guestCLK100/JIT, sound, pacing, selected screens/state/files/work, task/thread clocks and original drift gates retained. Shutdown sampling can only start after terminal RESULT has remained alive8s, bounded3s/12s/8MiB; any such sample rejects case; independent owned cleanup. Original210s budget unchanged."
+}

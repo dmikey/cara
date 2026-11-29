@@ -1681,6 +1681,44 @@ index bf6fbc5..bb28a48 100644
  };
  
  // Use the same register mapping and triangle order as the packed iOS path.
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_retired_prefix.h b/emulator/src/video_core/renderer_metal/pica_metal_retired_prefix.h
+new file mode 100644
+index 0000000..b04f2e2
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_retired_prefix.h
+@@ -0,0 +1,32 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <atomic>
++#include <cstdint>
++#include <limits>
++
++namespace Cara {
++// One ordered queue lifetime. A prefix advances only after the queue's original
++// ticket Poll/Wait has returned Complete, including its validation receipt.
++// Pending, failed, aborted and merely committed tickets never advance it.
++class MetalRetiredPrefix {
++public:
++    bool RetireNext(std::uint64_t serial) noexcept {
++        const auto previous = complete.load(std::memory_order_relaxed);
++        if (previous == std::numeric_limits<std::uint64_t>::max() ||
++            serial == 0 || serial != previous + 1)
++            return false;
++        complete.store(serial, std::memory_order_release);
++        return true;
++    }
++    bool Covers(std::uint64_t serial) const noexcept {
++        return serial != 0 && serial <= complete.load(std::memory_order_acquire);
++    }
++    bool FirstUse() const noexcept {
++        if (reported.load(std::memory_order_relaxed)) return false;
++        return !reported.exchange(true, std::memory_order_relaxed);
++    }
++private:
++    std::atomic<std::uint64_t> complete{0};
++    mutable std::atomic<bool> reported{false};
++};
++} // namespace Cara
 diff --git a/emulator/src/video_core/renderer_metal/pica_metal_submission_boundary_counts.h b/emulator/src/video_core/renderer_metal/pica_metal_submission_boundary_counts.h
 new file mode 100644
 index 0000000..12064b9
@@ -1722,6 +1760,140 @@ index 0000000..12064b9
 +    }
 +};
 +} // namespace Cara
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h b/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h
+index 90a2eb7..0ae8b91 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h
+@@ -52,6 +52,10 @@ private:
+     std::uint64_t reserve_wait_ns = 0, window_reserve_wait_ns = 0, upload_wait_total_ns = 0;
+     std::uint64_t observed_memory_pressure = 0;
+     std::array<PicaMetalDrawTicket, MaxCapacity> in_flight{};
++    // Shared only with immutable predecessor snapshots from this queue.
++    std::shared_ptr<MetalRetiredPrefix> retired_prefix;
++    std::array<u64, MaxCapacity> serials{};
++    u64 last_serial = 0;
+     std::size_t first = 0;
+     std::size_t count = 0;
+     bool faulted = false;
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm b/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm
+index 4266a59..767bdf9 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm
+@@ -10,6 +10,7 @@
+ #include <cstdlib>
+ #include <fstream>
+ #include <iomanip>
++#include <limits>
+ #include <mach/mach_time.h>
+ #include <stdexcept>
+ #include <string_view>
+@@ -189,6 +190,9 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
+       observed_memory_pressure(memory_pressure_generation.load(std::memory_order_relaxed)) {
+     if (!queue || !reject_writes)
+         throw std::invalid_argument("Metal submissions need a queue and an owning memory fault handler");
++    const auto* reuse = std::getenv("CARA_METAL_REUSE_RETIRED_PREFIX");
++    if (reuse && std::string_view(reuse) == "1")
++        retired_prefix = std::make_shared<MetalRetiredPrefix>();
+     LOG_INFO(Render_OpenGL, "Native Metal submission window={} adaptive={}", Limit(), adaptive);
+     if (QueuePolicyReportEnabled())
+         policy_timings.clear();
+@@ -324,6 +328,10 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
+             }
+             MetalDrawStageProfile::Retire(ticket.command, ticket.count, queue_wait_ns, valid, ns);
+         }
++        // Advance only after original ticket Poll/Wait, failure handling and
++        // validation have succeeded. Abort never reaches this publication.
++        if (retired_prefix && !retired_prefix->RetireNext(serials[first]))
++            Fail("Invalid ordered Metal retirement certificate");
+         wait = false;
+         ticket = {};
+         first = (first + 1) & (MaxCapacity - 1);
+@@ -352,6 +360,11 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
+             queue_profile.producer[slot] = NativeMetalCost::queue_request;
+             queue_profile.submit_refresh[slot] = VideoCore::GetCurrentFrame();
+         }
++        if (retired_prefix) {
++            if (last_serial == std::numeric_limits<u64>::max())
++                Fail("Metal retirement serial exhausted");
++            serials[slot] = ++last_serial;
++        }
+         auto& submitted = in_flight[slot];
+         submitted = ticket;
+         ++count;
+@@ -395,6 +408,12 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
+         commands[i] = ticket.command;
+         validations[i] = ticket.validation;
+     }
++    if (retired_prefix) {
++        const auto last = (first + count - 1) & (MaxCapacity - 1);
++        return std::make_shared<MetalProducerPredecessors>(std::move(commands),
++            std::move(validations), count,
++            MetalProducerPredecessors::QueueCertificate{retired_prefix, serials[last]});
++    }
+     return std::make_shared<MetalProducerPredecessors>(std::move(commands),
+                                                        std::move(validations), count);
+ }
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h b/emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h
+index 71f9494..02e56f7 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h
+@@ -6,6 +6,8 @@
+ #include <array>
+ #include <atomic>
+ #include <cstdlib>
++#include <cstdio>
++#include "video_core/renderer_metal/pica_metal_retired_prefix.h"
+ #include <functional>
+ #include <optional>
+ #include <string_view>
+@@ -52,6 +54,16 @@ struct MetalProducerPredecessors {
+             if (known != MetalGuestWriteStatus::Pending)
+                 return known;
+         }
++        // Only the queue can attach this certificate. Original ticket checks
++        // already passed for every serial in the ordered, immutable snapshot.
++        // A private snapshot/uncommitted predecessor retains the original path.
++        if (count <= commands.size() && retired_prefix && retired_prefix->Covers(last_serial)) {
++            if (retired_prefix->FirstUse())
++                std::fputs("CARA_METAL_RETIRED_PREFIX_REUSED active=1\n", stderr);
++            // Use the existing terminal cache so later Status AND Wait calls
++            // do not revisit either the prefix or its original command array.
++            return Remember(MetalGuestWriteStatus::Complete);
++        }
+         if (count > commands.size())
+             return Remember(MetalGuestWriteStatus::Failed);
+         bool pending = false;
+@@ -97,6 +109,30 @@ struct MetalProducerPredecessors {
+     }
+ 
+ private:
++    friend class PicaMetalSubmissionQueue;
++    // Only this queue can construct the passkey. The public constructor allows
++    // make_shared to keep the object and control block in one allocation.
++    class QueueCertificate {
++        friend class PicaMetalSubmissionQueue;
++        friend struct MetalProducerPredecessors;
++        QueueCertificate(std::shared_ptr<const MetalRetiredPrefix> prefix_, u64 serial_)
++            : prefix(std::move(prefix_)), serial(serial_) {}
++        std::shared_ptr<const MetalRetiredPrefix> prefix;
++        u64 serial;
++    public:
++        QueueCertificate(QueueCertificate&&) = default;
++        QueueCertificate(const QueueCertificate&) = default;
++    };
++public:
++    MetalProducerPredecessors(Commands commands_, Validations validations_, std::size_t count_,
++                              QueueCertificate certificate)
++        : MetalProducerPredecessors(std::move(commands_), std::move(validations_), count_) {
++        retired_prefix = std::move(certificate.prefix);
++        last_serial = certificate.serial;
++    }
++private:
++    std::shared_ptr<const MetalRetiredPrefix> retired_prefix;
++    u64 last_serial = 0;
+     static bool CacheCompleted() {
+         static const bool enabled = [] {
+             const auto* value = std::getenv("CARA_METAL_CACHE_COMPLETED_PREDECESSORS");
 diff --git a/emulator/src/video_core/renderer_metal/pica_metal_uniform_snapshot.h b/emulator/src/video_core/renderer_metal/pica_metal_uniform_snapshot.h
 new file mode 100644
 index 0000000..0c617e8
