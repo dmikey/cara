@@ -1,0 +1,154 @@
+{
+  "base_revision": "292147c7b957c5cdfd3f7e4aa3e0dda017296b98",
+  "branch": "feature/mobile-cia-conversion-20261128",
+  "upstream_revision": "bd34fc356f84fc655aa3b79964027b8f8eeeee99",
+  "gates": {
+    "current-core-build-1/tests.json": {
+      "receipt_sha256": "27dbf82988d89a94d9d0d7be2a1038e1e50744c4c21e4de7089df0334ddbad74",
+      "passed": true,
+      "elapsed_s": 1.7523005839999541,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": [],
+      "checks": 4
+    },
+    "current-core-build-1/RESULT.json": {
+      "receipt_sha256": "195d75293c8c98ae8a99e06e81d5a8f1c648b7a2d973ab581c7b02e12d46ea62",
+      "passed": true,
+      "scope": "Fresh current-source CPU core/common and dependencies, no parent ABI overlay or borrowed Cara binary. Authored test data only; no guest/GPU/device execution."
+    },
+    "current-core-build-1/configure.json": {
+      "receipt_sha256": "cd47ef2296d5af577d09aeed03f563040c29dc396f167a885ed3237261f0dcca",
+      "passed": true,
+      "elapsed_s": 42.098077666,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": [],
+      "checks": 78
+    },
+    "current-core-build-1/build.json": {
+      "receipt_sha256": "6b71db3448f26db8b02d031765efa747c08cfda293a134becc58e8856d1b6af4",
+      "passed": true,
+      "elapsed_s": 284.08482554100004,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": [],
+      "checks": 517
+    },
+    "ios-frontend-compile-1/RESULT.json": {
+      "receipt_sha256": "e00a8b3d0251414c2ec280d3dff97f889444a3e119e9ee646d13cc2ef80635c6",
+      "passed": false,
+      "scope": "Current-source real iPhoneOS SDK compilation of every changed shared core/common object and ios/main.mm with its Apple helper; current-source generated build graph. Not linked/signed/installed app or device launch proof."
+    },
+    "ios-frontend-compile-1/compile-ios-changed.json": {
+      "receipt_sha256": "9662c4ecc1f4b81f7d56829bdb153bfcbf35c17d115c110b2e5becc21bf07590",
+      "passed": true,
+      "elapsed_s": 22.059145875,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": [],
+      "checks": 41
+    },
+    "ios-frontend-compile-1/configure.json": {
+      "receipt_sha256": "9dbd1b3f3a1dc04ae9b43b79e7a25848501b63ad4fb5b1fcdc6b00bba7b37fc4",
+      "passed": true,
+      "elapsed_s": 41.486479083,
+      "exit": 0,
+      "group_empty": true,
+      "cleanup": [],
+      "checks": 77
+    },
+    "ios-frontend-compile-1/COMPILE-PASS.json": {
+      "receipt_sha256": "bf67d6d5c433697679bb177ebe3b59fa334a23efccc6a704dd319ebe43335796",
+      "passed": true,
+      "scope": "Current-source real iPhoneOS SDK compilation of every changed shared core/common object and ios/main.mm with its Apple helper; current-source generated build graph. Not linked/signed/installed app or device launch proof."
+    },
+    "ios-frontend-compile-1/SCM-GENERATION-REVIEW.json": {
+      "receipt_sha256": "50df719ba6987204044369072dda7df29a7629c263a055f8cb004479b8f240a0",
+      "passed": true,
+      "scope": "No source algorithm/header change. Original assertion failure retained; no configure/compiler rerun.",
+      "only_changed_file": "/private/tmp/cara-mobile-cia-conversion-20261128/emulator/src/common/scm_rev.cpp",
+      "all_other_inputs_unchanged": true
+    },
+    "android-ci": {
+      "passed": true,
+      "source_commit": "dee2ef6f04c907bd15605eb24198cc7cf244318a",
+      "run_url": "https://github.com/dmikey/cara/actions/runs/46219309990",
+      "jobs": {
+        "APK (gles32)": {
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dmikey/cara/actions/runs/46219309990/job/141210280270"
+        },
+        "APK (atlas)": {
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dmikey/cara/actions/runs/46219309990/job/141210280385"
+        }
+      }
+    },
+    "real-encrypted-cia-metadata": {
+      "passed": true,
+      "receipt_sha256": "a495c8bc26de0fcb28b6b4eb06131660daf7c6734411bcc371141870e8de4746",
+      "scope": "Real encrypted CIA core metadata/code/RomFS reads only; no guest CPU/GPU execution, plaintext export, ROM copy/full hash, platform install or gameplay proof. Uses genuine current-core previously built libraries and exact matching current-source headers.",
+      "metadata": {
+        "loader_open": true,
+        "metadata_status": 0,
+        "title_status": 0,
+        "title_id": "00040000000be500",
+        "code_status": 0,
+        "code_bytes": 831488,
+        "icon_status": 0,
+        "icon_bytes": 14016,
+        "romfs_status": 0,
+        "romfs_bytes": 6328320,
+        "romfs_sampled_bytes": 635
+      },
+      "source_original_unchanged": "size/mtime plus bounded 64 KiB ciphertext header SHA256 before/after; no full-ROM hash/copy",
+      "fresh_private_sysdata_empty": true,
+      "source_review_sha256": "1a50b329eda0aaa1910892e303dc35e5cc51bbeba83d27249d1b7033a08858a3"
+    }
+  },
+  "limitations": [
+    "Real Shantae encrypted CIA metadata/code/icon/RomFS read PASS with fresh empty sysdata; guest/GPU boot/play remains unverified. Inner NCCH crypto flag not recorded, so actual inner-hash coverage is not claimed.",
+    "iPhoneOS changed objects compiled, app not linked/signed/installed.",
+    "Android atlas/gles32 native/JNI/Java/package CI passed; physical encrypted-title playback remains unverified.",
+    "Public seed database not bundled; seed-encrypted titles require matching user title seed."
+  ],
+  "ci": [
+    ".github/workflows/build.yml native-sdl authored CPU tests",
+    ".github/workflows/android.yml APK(atlas) and APK(gles32)"
+  ],
+  "files": {
+    ".github/workflows/build.yml": "f3f8b3dfbb3a39991712178da59b64be8544f7b137c4252b751b063a0e708f3c",
+    "NOTICE": "c5aee9899fb4a2fb1ca2743831fa825e54eb5b26b7f07a9134784c6e24830350",
+    "emulator/src/CMakeLists.txt": "298e7803525be7156744f2eebfb5f261b6d105cc7af3e9cdad89303b4be5a2cd",
+    "emulator/src/android/app/build.gradle": "3037c4b900247b504d1b0d195ef2f5c6f521f1b02e9689b0bfd3d76f603bd8e7",
+    "emulator/src/android/app/src/main/java/org/cara/emu/NativeLibrary.java": "b0efca922e4a147384066d43bbacffa2bb8f1a1e0bbcc3293add3f2391171977",
+    "emulator/src/android/jni/main_android.cpp": "9b93f457468b92e697219705a1ee1473ecedc8ded4170d6effb0f2ec32b0c828",
+    "emulator/src/common/CMakeLists.txt": "c3ab311017c948bc84a78bed910a3d986730aeb934fca0835624f184576362b7",
+    "emulator/src/common/cia_rom.cpp": "e4b2a5d2b0196e28c695fe78ff7362b04b9b0dd2f16cfcf8b60a577ba5398853",
+    "emulator/src/common/cia_rom.h": "ab7a58eda66cda5623219f5c0111f7233c42d2f4e4ea588287228d039a57735e",
+    "emulator/src/core/CMakeLists.txt": "ead01644b28538054cf6076963e984d310eb50d57f1bfc6dba24518b376445c0",
+    "emulator/src/core/core.cpp": "2181eea44e3ddd8da065ffe2ee02f7d7c1f964d7d0e2e1ed657616455ecdb0db",
+    "emulator/src/core/core.h": "ebaee421861073a9be68a2a8ce18d0e623fac2ff2c7e7e21d59d9135148f5758",
+    "emulator/src/core/file_sys/ncch_container.cpp": "02d652bc425519d0d7b34199a6b5e2fec98615a87f1cfbeb7ed95b40b83e79f5",
+    "emulator/src/core/file_sys/ticket.cpp": "c7635bc597821f07ad738d10baad1b1400a01a1f9500f2fc248b5b946cf89da2",
+    "emulator/src/core/frontend/apple/cia_open.h": "4d4a2d2de17964db385091af50f9a357a01904e0b5b47de5557b69605bfafc5f",
+    "emulator/src/core/frontend/apple/game_open_error.h": "f6d53812250fcf1e2a2497bc935147374038d4b3198ac350c07d0d30867dd62d",
+    "emulator/src/core/hle/service/am/am.cpp": "d565ae1eea27220a7e5e87cd241a5ca728f964518be5c08b4c176c7bd914a823",
+    "emulator/src/core/hw/aes/key.cpp": "4a3d2b37b9e5822a60729caaa53800ae045e21cf7df8ce9dbc7dde4a3a3adc7c",
+    "emulator/src/core/hw/aes/key.h": "44ba02c1e7bb8bcf5fd4837a761583f00407a445c83f34ac5eeca74508e677b3",
+    "emulator/src/core/loader/loader.cpp": "9bf19d72a02865203e91afee8588e26c063f7eb2eae1d96ab0bc846ffdda0811",
+    "emulator/src/core/loader/loader.h": "939fdef1c269a99fbb44085052aa1778986acf2928faba5562221ca0b5c39bbc",
+    "emulator/src/core/loader/ncch.cpp": "503acf4109ceb807016a86a1073abcd288a52c741b208319c8468abe5172e285",
+    "emulator/src/ios/main.mm": "e9cec77cf9bea87a107a22ead9d67f756af6d9806f27ff1fb256d99d8311dd79",
+    "LICENSES/Project_CTR-MIT.txt": "6e0183da4f7ae7b58aa838db92f565a99ce3b1d0bb31adcf06aa30291665cdd8",
+    "docs/mobile-encrypted-playback-source.json": "3bafaa82d92ae1c1d0faca67af72ea130633dcf6e5d95fd9d76daa93548db7d9",
+    "docs/mobile-encrypted-playback.md": "13f033dd3c024de7ce406c5491e343f38dc0978a83b5e92759e05f06a1071ba3",
+    "emulator/src/core/hw/aes/retail_crypto_defaults.h": "5833e81f5e9db706893d61d10116469146aea1282719e30ffab15c4f31284e6d",
+    "tests/cia_crypto_stream_test.cpp": "95e750cd24f54b4750ecff97f9345480d49bf166a540e5812dc39fc27e9f5a81",
+    "tests/encrypted_playback_core_test.cpp": "e1d56bcd205a0f20eab28b6d60bd00189ca0ff588d8f38859e52f3b9ee501542",
+    "tests/encrypted_playback_core_test.py": "0e7ef5618a7f8622c09b735e08cf26651400cdb0a3b75855b3e3275ad86f99ba"
+  }
+}

@@ -40,6 +40,9 @@ android {
         versionName "${getVersion()}"
     }
 
+    // Ship the notices for the shared retail crypto compatibility constants.
+    sourceSets.main.assets.srcDir file('../../../../LICENSES')
+
     // Define build types, which are orthogonal to product flavors.
     buildTypes {
         release {

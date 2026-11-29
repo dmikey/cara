@@ -3,9 +3,12 @@
 // Refer to the license.txt file included.
 
 #include <algorithm>
+#include <condition_variable>
 #include <exception>
+#include <mutex>
 #include <optional>
 #include <sstream>
+#include <thread>
 #include <cryptopp/aes.h>
 #include <cryptopp/modes.h>
 #include <cryptopp/sha.h>
@@ -18,6 +21,7 @@
 #include "core/hle/service/fs/archive.h"
 #include "core/hw/aes/arithmetic128.h"
 #include "core/hw/aes/key.h"
+#include "core/hw/aes/retail_crypto_defaults.h"
 #include "core/hw/rsa/rsa.h"
 
 namespace HW::AES {
@@ -57,6 +61,7 @@ struct KeySlot {
     std::optional<AESKey> x;
     std::optional<AESKey> y;
     std::optional<AESKey> normal;
+    bool normal_override = false;
 
     void SetKeyX(std::optional<AESKey> key) {
         x = key;
@@ -68,11 +73,13 @@ struct KeySlot {
         GenerateNormalKey();
     }
 
-    void SetNormalKey(std::optional<AESKey> key) {
+    void SetNormalKey(std::optional<AESKey> key, bool explicit_override = false) {
         normal = key;
+        normal_override = explicit_override;
     }
 
     void GenerateNormalKey() {
+        normal_override = false;
         if (x && y) {
             normal = Lrot128(Add128(Xor128(Lrot128(*x, 2), *y), generator_constant), 87);
         } else {
@@ -84,11 +91,35 @@ struct KeySlot {
         x.reset();
         y.reset();
         normal.reset();
+        normal_override = false;
     }
 };
 
 std::array<KeySlot, KeySlotID::MaxKeySlotID> key_slots;
 std::array<std::optional<AESKey>, 6> common_key_y_slots;
+std::mutex key_mutex;
+std::condition_variable key_ready;
+bool keys_initialized = false, keys_initializing = false;
+bool explicit_ticket_slot = false;
+std::exception_ptr key_initialization_failure;
+std::thread::id initializing_thread;
+
+// Firmware key discovery reenters NCCH and InitKeys on its own thread. Other
+// threads wait for complete publication, while no mutex is held across file I/O.
+void WaitForInitialization(std::unique_lock<std::mutex>& lock) {
+    key_ready.wait(lock, [] {
+        return !keys_initializing || initializing_thread == std::this_thread::get_id();
+    });
+    if (key_initialization_failure)
+        std::rethrow_exception(key_initialization_failure);
+}
+
+void LoadRetailNcchDefaults() {
+    constexpr std::array<std::size_t, 4> slots{NCCHSecure1, NCCHSecure2, NCCHSecure3, NCCHSecure4};
+    for (std::size_t i = 0; i < slots.size(); ++i)
+        if (!key_slots[slots[i]].x && !key_slots[slots[i]].normal_override)
+            key_slots[slots[i]].SetKeyX(RetailDefaults::NcchKeyX[i]);
+}
 
 enum class FirmwareType : u32 {
     ARM9 = 0,  // uses NDMA
@@ -123,14 +154,6 @@ struct ARM9_Header {
     std::array<u8, 16> hardware_debug_info;
     std::array<u8, 16> enc_key_x_slot_16;
 };
-
-std::string KeyToString(AESKey& key) {
-    std::string s;
-    for (auto pos : key) {
-        s += fmt::format("{:02X}", pos);
-    }
-    return s;
-}
 
 void LoadBootromKeys() {
     constexpr std::array<KeyDesc, 80> keys = {
@@ -184,8 +207,7 @@ void LoadBootromKeys() {
             }
         }
 
-        LOG_DEBUG(HW_AES, "Loaded Slot{:#02x} Key{}: {}", key.slot_id, key.key_type,
-                  KeyToString(new_key));
+        LOG_DEBUG(HW_AES, "Loaded Slot{:#02x} Key{}", key.slot_id, key.key_type);
 
         switch (key.key_type) {
         case 'X':
@@ -289,7 +311,7 @@ void LoadSafeModeNativeFirmKeysOld3DS() {
     constexpr std::size_t SLOT_0x31_KEY_Y_OFFSET = 817672;
     std::memcpy(key.data(), firm_buffer.data() + SLOT_0x31_KEY_Y_OFFSET, sizeof(key));
     key_slots.at(0x31).SetKeyY(key);
-    LOG_DEBUG(HW_AES, "Loaded Slot0x31 KeyY: {}", KeyToString(key));
+    LOG_DEBUG(HW_AES, "Loaded Slot0x31 KeyY");
 
     auto LoadCommonKey = [&firm_buffer](std::size_t key_slot) -> AESKey {
         constexpr std::size_t START_OFFSET = 836533;
@@ -302,7 +324,7 @@ void LoadSafeModeNativeFirmKeysOld3DS() {
     for (std::size_t key_slot{0}; key_slot < 6; ++key_slot) {
         AESKey key = LoadCommonKey(key_slot);
         common_key_y_slots[key_slot] = key;
-        LOG_DEBUG(HW_AES, "Loaded common key{}: {}", key_slot, KeyToString(key));
+        LOG_DEBUG(HW_AES, "Loaded common key{}", key_slot);
     }
 }
 
@@ -408,7 +430,7 @@ void LoadNativeFirmKeysNew3DS() {
     constexpr std::size_t SLOT_0x31_KEY_Y_OFFSET = 517368;
     std::memcpy(key.data(), arm9_binary.data() + SLOT_0x31_KEY_Y_OFFSET, sizeof(key));
     key_slots.at(0x31).SetKeyY(key);
-    LOG_DEBUG(HW_AES, "Loaded Slot0x31 KeyY: {}", KeyToString(key));
+    LOG_DEBUG(HW_AES, "Loaded Slot0x31 KeyY");
 
     auto LoadCommonKey = [&arm9_binary](std::size_t key_slot) -> AESKey {
         constexpr std::size_t START_OFFSET = 541065;
@@ -421,7 +443,7 @@ void LoadNativeFirmKeysNew3DS() {
     for (std::size_t key_slot{0}; key_slot < 6; ++key_slot) {
         AESKey key = LoadCommonKey(key_slot);
         common_key_y_slots[key_slot] = key;
-        LOG_DEBUG(HW_AES, "Loaded common key{}: {}", key_slot, KeyToString(key));
+        LOG_DEBUG(HW_AES, "Loaded common key{}", key_slot);
     }
 }
 
@@ -440,7 +462,7 @@ void LoadPresetKeys() {
         std::vector<std::string> parts;
         Common::SplitString(line, '=', parts);
         if (parts.size() != 2) {
-            LOG_ERROR(HW_AES, "Failed to parse {}", line);
+            LOG_ERROR(HW_AES, "Failed to parse AES key entry");
             continue;
         }
 
@@ -448,8 +470,8 @@ void LoadPresetKeys() {
         AESKey key;
         try {
             key = HexToKey(parts[1]);
-        } catch (const std::logic_error& e) {
-            LOG_ERROR(HW_AES, "Invalid key {}: {}", parts[1], e.what());
+        } catch (const std::logic_error&) {
+            LOG_ERROR(HW_AES, "Invalid AES key value");
             continue;
         }
 
@@ -466,7 +488,7 @@ void LoadPresetKeys() {
         std::size_t slot_id;
         char key_type;
         if (std::sscanf(name.c_str(), "slot0x%zXKey%c", &slot_id, &key_type) != 2) {
-            LOG_ERROR(HW_AES, "Invalid key name {}", name);
+            LOG_ERROR(HW_AES, "Invalid AES key name");
             continue;
         }
 
@@ -475,6 +497,9 @@ void LoadPresetKeys() {
             continue;
         }
 
+        if (slot_id == KeySlotID::TicketCommonKey &&
+            (key_type == 'X' || key_type == 'Y' || key_type == 'N'))
+            explicit_ticket_slot = true;
         switch (key_type) {
         case 'X':
             key_slots.at(slot_id).SetKeyX(key);
@@ -483,7 +508,7 @@ void LoadPresetKeys() {
             key_slots.at(slot_id).SetKeyY(key);
             break;
         case 'N':
-            key_slots.at(slot_id).SetNormalKey(key);
+            key_slots.at(slot_id).SetNormalKey(key, true);
             break;
         default:
             LOG_ERROR(HW_AES, "Invalid key type {}", key_type);
@@ -495,42 +520,115 @@ void LoadPresetKeys() {
 } // namespace
 
 void InitKeys() {
-    static bool initialized = false;
-    if (initialized)
-        return;
-    initialized = true;
-    HW::RSA::InitSlots();
-    LoadBootromKeys();
-    LoadNativeFirmKeysOld3DS();
-    LoadSafeModeNativeFirmKeysOld3DS();
-    LoadNativeFirmKeysNew3DS();
-    LoadPresetKeys();
+    {
+        std::unique_lock lock(key_mutex);
+        WaitForInitialization(lock);
+        if (keys_initialized || keys_initializing)
+            return;
+        keys_initializing = true;
+        initializing_thread = std::this_thread::get_id();
+    }
+    try {
+        HW::RSA::InitSlots();
+        LoadRetailNcchDefaults();
+        LoadBootromKeys();
+        LoadNativeFirmKeysOld3DS();
+        LoadSafeModeNativeFirmKeysOld3DS();
+        LoadNativeFirmKeysNew3DS();
+        LoadPresetKeys(); // User material is loaded last and wins over defaults.
+    } catch (...) {
+        {
+            std::lock_guard lock(key_mutex);
+            key_initialization_failure = std::current_exception();
+            keys_initializing = false;
+            initializing_thread = {};
+        }
+        key_ready.notify_all();
+        throw;
+    }
+    {
+        std::lock_guard lock(key_mutex);
+        keys_initialized = true;
+        keys_initializing = false;
+        initializing_thread = {};
+    }
+    key_ready.notify_all();
 }
 
 void SetKeyX(std::size_t slot_id, const AESKey& key) {
+    std::unique_lock lock(key_mutex);
+    WaitForInitialization(lock);
+    if (slot_id == KeySlotID::TicketCommonKey)
+        explicit_ticket_slot = true;
     key_slots.at(slot_id).SetKeyX(key);
 }
 
 void SetKeyY(std::size_t slot_id, const AESKey& key) {
+    std::unique_lock lock(key_mutex);
+    WaitForInitialization(lock);
+    if (slot_id == KeySlotID::TicketCommonKey)
+        explicit_ticket_slot = true;
     key_slots.at(slot_id).SetKeyY(key);
 }
 
 void SetNormalKey(std::size_t slot_id, const AESKey& key) {
-    key_slots.at(slot_id).SetNormalKey(key);
+    std::unique_lock lock(key_mutex);
+    WaitForInitialization(lock);
+    if (slot_id == KeySlotID::TicketCommonKey)
+        explicit_ticket_slot = true;
+    key_slots.at(slot_id).SetNormalKey(key, true);
 }
 
 bool IsNormalKeyAvailable(std::size_t slot_id) {
+    std::unique_lock lock(key_mutex);
+    WaitForInitialization(lock);
     return key_slots.at(slot_id).normal.has_value();
 }
 
 AESKey GetNormalKey(std::size_t slot_id) {
+    std::unique_lock lock(key_mutex);
+    WaitForInitialization(lock);
     return key_slots.at(slot_id).normal.value_or(AESKey{});
 }
 
 bool SelectCommonKeyIndex(u8 index) {
-    if (index >= common_key_y_slots.size()) return false;
+    std::unique_lock lock(key_mutex);
+    WaitForInitialization(lock);
+    if (index >= common_key_y_slots.size())
+        return false;
     key_slots[KeySlotID::TicketCommonKey].SetKeyY(common_key_y_slots[index]);
     return true;
+}
+
+std::optional<AESKey> DeriveNormalKey(std::size_t slot_id, const AESKey& key_y) {
+    InitKeys();
+    std::unique_lock lock(key_mutex);
+    WaitForInitialization(lock);
+    auto slot = key_slots.at(slot_id);
+    if (slot.normal_override)
+        return slot.normal;
+    slot.SetKeyY(key_y);
+    return slot.normal;
+}
+
+std::optional<AESKey> GetTicketCommonKey(u8 index, bool allow_retail_fallback) {
+    InitKeys();
+    std::unique_lock lock(key_mutex);
+    WaitForInitialization(lock);
+    if (index >= common_key_y_slots.size())
+        return {};
+    if (key_slots[KeySlotID::TicketCommonKey].normal_override)
+        return key_slots[KeySlotID::TicketCommonKey].normal;
+    if (common_key_y_slots[index]) {
+        auto slot = key_slots[KeySlotID::TicketCommonKey];
+        slot.SetKeyY(common_key_y_slots[index]);
+        return slot.normal; // An incomplete explicit override must not be ignored.
+    }
+    if (explicit_ticket_slot)
+        return key_slots[KeySlotID::TicketCommonKey]
+            .normal; // No fallback over a partial X/Y override.
+    return allow_retail_fallback ? std::optional<AESKey>{RetailDefaults::TicketCommonKey[index]}
+                                 : std::nullopt;
 }
 
 } // namespace HW::AES

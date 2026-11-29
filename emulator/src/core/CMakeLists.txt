@@ -490,6 +490,7 @@ add_library(core STATIC
     hw/aes/ccm.h
     hw/aes/key.cpp
     hw/aes/key.h
+    hw/aes/retail_crypto_defaults.h
     hw/gpu.cpp
     hw/gpu.h
     hw/hw.cpp

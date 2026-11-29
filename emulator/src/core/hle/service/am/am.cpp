@@ -401,7 +401,7 @@ InstallStatus InstallCIA(const std::string& path,
 
                 bool executable = false;
                 const auto res = loader->IsExecutable(executable);
-                if (res == Loader::ResultStatus::ErrorEncrypted) {
+                if (res == Loader::ResultStatus::ErrorEncrypted || res == Loader::ResultStatus::ErrorMissingSeed) {
                     return false;
                 }
                 return true;
@@ -451,7 +451,7 @@ InstallStatus InstallGameUpdate(const std::string& path, u64 title) {
     FileSys::NCCHContainer main(GetTitleContentPath(Service::FS::MediaType::SDMC, title));
     const auto status = main.Load();
     if (status != Loader::ResultStatus::Success)
-        return status == Loader::ResultStatus::ErrorEncrypted ? InstallStatus::ErrorEncrypted :
+        return (status == Loader::ResultStatus::ErrorEncrypted || status == Loader::ResultStatus::ErrorMissingSeed) ? InstallStatus::ErrorEncrypted :
                                                                 InstallStatus::ErrorInvalid;
     u64_le program_id;
     if (main.ReadProgramId(program_id) != Loader::ResultStatus::Success ||

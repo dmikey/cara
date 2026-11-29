@@ -12,7 +12,7 @@ are provided under GPL-2.0-or-later as well; see LICENSE. Third-party dependenci
 retain their own licenses inside emulator/externals/. Source revisions are recorded
 in emulator/VENDORED_SOURCE.json.
 
-No game ROMs, Nintendo firmware, keys, game screenshots, signing credentials,
+No game ROMs, Nintendo firmware, console-specific identity material, game screenshots, signing credentials,
 provisioning profiles or signed app packages are included in this repository.
 Cara is not affiliated with Nintendo or the Citra/MMJ developers.
 
@@ -89,3 +89,38 @@ https://github.com/tukaani-project/xz/releases/tag/v5.8.4
 cubeb Android audio build tooling includes sanitizers-cmake by its contributors.
 Its original license is retained in emulator/externals/cubeb/cmake/sanitizers-cmake/.
 The exact revision is recorded in emulator/VENDORED_SOURCE.json.
+
+On-demand encrypted game reads: Cara reuses its existing NCCH/ExeFS/RomFS
+reader and Crypto++ implementation. Public numeric retail compatibility
+constants (four NCCH KeyX values and six ticket common keys) are adapted from
+Project_CTR makerom/src/pki/prod.h, retained in cia3ds-android revision
+bd34fc356f84fc655aa3b79964027b8f8eeeee99. These are not console identity
+credentials. User-provided crypto material takes precedence. No community
+seed database, console firmware, private console keys, ctrtool/makerom
+executable or decryption/export UI is included.
+
+Project_CTR notice (also in LICENSES/Project_CTR-MIT.txt):
+
+MIT License
+
+Copyright (c) 2014 3DSGuy
+Copyright (c) 2014 applestash
+Copyright (c) 2015-2022 Jakcron
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

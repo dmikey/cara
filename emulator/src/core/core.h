@@ -85,7 +85,8 @@ public:
         ErrorVideoCore_ErrorBelowGL33,      ///< Error in the video core due to the user not having
                                             /// OpenGL 3.3 or higher
         ShutdownRequested,                  ///< Emulated program requested a system shutdown
-        ErrorUnknown                        ///< Any other error
+        ErrorUnknown,                       ///< Any other error
+        ErrorLoader_ErrorMissingSeed        ///< Missing or mismatched title seed (appended)
     };
 
     /**

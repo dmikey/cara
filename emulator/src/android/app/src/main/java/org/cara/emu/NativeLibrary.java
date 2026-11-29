@@ -316,7 +316,7 @@ public final class NativeLibrary {
     public static boolean isValidFile(String filename) {
         String name = filename.toLowerCase();
         return (name.endsWith(".cci") || name.endsWith(".3ds") || name.endsWith(".elf") ||
-                name.endsWith(".cxi") || name.endsWith(".app") || name.endsWith(".3dsx"));
+                name.endsWith(".cxi") || name.endsWith(".app") || name.endsWith(".3dsx") || name.endsWith(".cia"));
     }
 
     public static void addNetPlayMessage(int type, String message) {
