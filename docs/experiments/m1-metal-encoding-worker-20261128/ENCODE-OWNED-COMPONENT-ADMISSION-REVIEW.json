@@ -1,0 +1,5 @@
+{
+  "passed": true,
+  "prior_attempt": "encode-owned-component-1",
+  "cause": "Proper-host compiler admission detected the still-owned native Luigi bracket as foreign to the component process. Rejected before compile/component; no fixture or native duplicated, no process killed. All six bracket cases now closed before fresh admission."
+}

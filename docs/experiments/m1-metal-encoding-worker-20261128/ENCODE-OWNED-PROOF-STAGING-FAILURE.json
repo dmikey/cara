@@ -1,0 +1,3 @@
+{
+  "error": "Source-only staging asserted full validation in EncodeDraw, but exact source performs it in UploadDraw. No actual source, compile or native change. Correct wrapper plumbing only immutable snapshot check; retain all dynamic command/retained-reference/device and open-pass checks."
+}

@@ -1,5 +1,7 @@
 # M1 Metal: owned vertex snapshots and asynchronous encoding
 
+**Later source review found a worker-only data race in the versions below:** the input texture ordinal cache read non-atomic VideoCore::g_current_frame from the encoding worker. Passing pixel/work checks did not prove thread safety. Do not enable or promote those archived revisions. The corrected source captures the producer frame in each owned packet and rejects worker calls missing that context; fresh runtime verification is separate. Installed/public apps never enabled this experiment. See FRAME-IDENTITY-FIX.md.
+
 Private source 14771018ff807ae057b14c4074be1c06a3b56fb8, based on e3b9ca2. Public and installed apps remain unchanged. The experiment keeps both checked row gathers, pacing activity and call-local publication coverage ON; page filters, map-bound reuse and UI QoS inheritance remain OFF. JIT, guest CLK100, cap100, 1x, all four timers, SDL sound, full GPU reference/actual vertex and quaternion work, frame skipping OFF.
 
 ## Ownership boundary

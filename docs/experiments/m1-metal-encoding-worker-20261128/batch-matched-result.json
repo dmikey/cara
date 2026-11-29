@@ -1,0 +1,1901 @@
+{
+  "passed": true,
+  "revision": "b58011f856945526125010d94067eef203509b77",
+  "cases": {
+    "gl-first": {
+      "host_before": {
+        "load_averages_1_5_15min": [
+          5.4609375,
+          7.6533203125,
+          7.73388671875
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "backend": "gl",
+      "passed": true,
+      "quiet_checks": 100,
+      "cleanup": [],
+      "pid": 40170,
+      "process_cpu_seconds": 46.477246,
+      "max_rss_bytes": 1658634240,
+      "exit": 0,
+      "group_empty": true,
+      "whole_host_seconds": 58.379403792000005,
+      "host_after": {
+        "load_averages_1_5_15min": [
+          4.8759765625,
+          7.078125,
+          7.51123046875
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "gl_settings": {
+        "guest_cpu_percent": 100,
+        "maximum_speed_percent": 100,
+        "diagnostic_clock": {
+          "requested": false,
+          "requested_percent": null,
+          "baseline_ini_clock_percent": 100,
+          "target_guest_cpu_percent": 100,
+          "actual_guest_cpu_percent": 100,
+          "applications": 0,
+          "last_apply_boundary": "none",
+          "script_only_verified_at_apply": false,
+          "existing_core_clock_api": true,
+          "remainder_reset_on_scale_change": true,
+          "hardware_events_rescheduled_by_native_control": false,
+          "timers": [
+            {
+              "core": 0,
+              "effective_percent": 100
+            },
+            {
+              "core": 1,
+              "effective_percent": 100
+            },
+            {
+              "core": 2,
+              "effective_percent": 100
+            },
+            {
+              "core": 3,
+              "effective_percent": 100
+            }
+          ],
+          "all_active_timers_match_target": true
+        },
+        "presentation": {
+          "requested_integer_scale": 0,
+          "drawable_width": 800,
+          "drawable_height": 960,
+          "top_screen_width": 800,
+          "top_screen_height": 480,
+          "bottom_screen_width": 640,
+          "bottom_screen_height": 480
+        },
+        "use_cpu_jit": true,
+        "use_shader_jit": false,
+        "use_gles": false,
+        "use_hw_renderer": true,
+        "use_hw_shader": true,
+        "use_separable_shader": false,
+        "allow_shadow": false,
+        "shadow_rendering": false,
+        "accurate_max_min": false,
+        "accurate_rcp_rsq": false,
+        "use_compatible_mode": false,
+        "disable_clip_coef": false,
+        "use_linear_filter": false,
+        "bounded_frame_pacing": false,
+        "guest_render_timing": false,
+        "guest_transfer_timing": false,
+        "guest_render_soft_knee": false,
+        "use_frame_limit": true,
+        "vsync_enabled": false,
+        "actual_swap_interval": 0,
+        "use_present_thread": false,
+        "use_shader_cache": true,
+        "custom_textures": false,
+        "async_shader_compile": false,
+        "use_direct_display": false,
+        "use_fence_sync": false,
+        "skip_cpu_write": false,
+        "skip_texture_copy": false,
+        "skip_load_buffer": false,
+        "merge_framebuffer": false,
+        "display_transfer_hack": false,
+        "effective_allow_shadow": false,
+        "accurate_mul": 1,
+        "hw_gs_mode": 0,
+        "force_texture_filter": 0,
+        "resolution_factor": 1,
+        "factor_3d": 0,
+        "frame_limit": 100,
+        "rtc_fixed": true,
+        "rtc_init_epoch": 946684801,
+        "audio_sink": "sdl2",
+        "audio_stretching": false,
+        "gl_version": "4.1 Metal - 91.7",
+        "glsl_version": "4.10",
+        "cpu_environment": {
+          "CARA_CPU_BACKEND": "jit",
+          "CARA_FASTINTERP_ALU_OPERANDS": "1",
+          "CARA_FASTINTERP_TICK_BUCKETS": "1",
+          "CARA_FASTINTERP_CHAIN_BUDGET": "1",
+          "CARA_FASTINTERP_CACHE_WAYS": "8",
+          "CARA_FASTINTERP_CACHE_ENTRIES": "32768",
+          "CARA_FASTINTERP_RAM_BURST": "1",
+          "CARA_FASTINTERP_AL_DISPATCH": "1"
+        },
+        "cores": [
+          {
+            "core": 0,
+            "backend": "non-FastInterp override"
+          },
+          {
+            "core": 1,
+            "backend": "non-FastInterp override"
+          },
+          {
+            "core": 2,
+            "backend": "non-FastInterp override"
+          },
+          {
+            "core": 3,
+            "backend": "non-FastInterp override"
+          }
+        ]
+      },
+      "stats": {
+        "mean": 16.6076221875,
+        "p50": 16.6709995,
+        "p99": 17.115542,
+        "max": 17.963833,
+        "worst_refresh": 2405,
+        "worst_rolling_120": 16.67578125,
+        "worst_rolling_end": 2611,
+        "owner_cpu_ms_per_refresh": 8.918408125,
+        "process_cpu_ms_per_refresh": 15.918125,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "1cbf73df2deca9dfd51cc36a8502747f0865100575f9175523c6719a699fa9ab",
+          "top": "c014cc4b2a2eaf6c4f6aa0138d2456e46a03ee48c79869ca72f26f1e4aaf8957",
+          "bottom": "38f74bc7a7fecdfa542016d641a59c047de804f6a092c3dd1781a60e7df4c06b",
+          "nonblack_top": 56444,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "9858c9d5bbb14f67ce209ce7a0a98f6bc5d497077c306c82df5d1f55b3953cba",
+          "top": "76faf1b7e95d3089398efb3a0bdecbccd00d6b4730e5907fd48b45f55f133d96",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "3d0ae458d234724864c584479c587e65ebb910d77d3e4b31ffc3e97c12261524",
+          "top": "e2f281305e303c87c31b9ffd66cedf3e48bc97b5535d6df48ca83d3ac5ecac88",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90037,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "1a6ab3edef026596b175746fe108c10a23036ee235e2222f81bef3f193d381f2",
+          "top": "77c107142d34d8bf455efc5b2bb33b5b165f1092ad5aa96bf3f35711aa118f6d",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94397,
+          "nonblack_bottom": 76800
+        }
+      },
+      "guest_sdmc": {
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001/profile1.sav": "e89ad300b33ce17971a81d51c0573bf9f39dc3e699b322a4bfffbcb6f0490485",
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001.metadata": "62ede31cc4c330b53646e16dc4b23b3a7ce0aab413962ddf4b77de8c7efbc49c"
+      },
+      "host_qos": {
+        "gl": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      }
+    },
+    "metal-off-1": {
+      "host_before": {
+        "load_averages_1_5_15min": [
+          4.6201171875,
+          6.91064453125,
+          7.443359375
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "backend": "metal",
+      "passed": true,
+      "quiet_checks": 96,
+      "cleanup": [],
+      "pid": 40503,
+      "process_cpu_seconds": 52.614487999999994,
+      "max_rss_bytes": 1280081920,
+      "exit": 0,
+      "group_empty": true,
+      "whole_host_seconds": 56.98589520799999,
+      "host_after": {
+        "load_averages_1_5_15min": [
+          15.51416015625,
+          9.95947265625,
+          8.5634765625
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "stats": {
+        "mean": 16.665068645,
+        "p50": 16.644208,
+        "p99": 18.275667,
+        "max": 21.029417,
+        "worst_refresh": 2461,
+        "worst_rolling_120": 16.73039375,
+        "worst_rolling_end": 2751,
+        "owner_cpu_ms_per_refresh": 13.862739894999999,
+        "process_cpu_ms_per_refresh": 18.1198825,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+          "top": "15f6b2fd0e2ab463e3bd9a810177d5b0a6248254c724645b0214472aac97d770",
+          "bottom": "1de2bbb370ffbf710189ff2e68ab701fc82b1e2bf0c6fd11090497ccf4cb642c",
+          "nonblack_top": 54760,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+          "top": "bfcf68222b537d136d545aad54b9a0257d207a4a96302ace6e8367c5eec6c557",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+          "top": "cac9f01f62fd7ccf064e4e0ac0a760ff45fd569fb9557a418e34517c4e64e3b8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90022,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+          "top": "3299d2c3b66536aae9c2822eae76b8554a45becaaf4ff93d4b2fa21601ecfaf8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94396,
+          "nonblack_bottom": 76800
+        }
+      },
+      "guest_sdmc": {
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001/profile1.sav": "e89ad300b33ce17971a81d51c0573bf9f39dc3e699b322a4bfffbcb6f0490485",
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001.metadata": "62ede31cc4c330b53646e16dc4b23b3a7ce0aab413962ddf4b77de8c7efbc49c"
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 21,
+          "requested": 21,
+          "relative": 0
+        }
+      },
+      "publication_coverage": true,
+      "encoder_worker": false,
+      "replace_bound_reuse": false
+    },
+    "metal-on-1": {
+      "host_before": {
+        "load_averages_1_5_15min": [
+          12.587890625,
+          9.5849609375,
+          8.4541015625
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "backend": "metal",
+      "passed": true,
+      "quiet_checks": 93,
+      "cleanup": [],
+      "pid": 40831,
+      "process_cpu_seconds": 55.382694,
+      "max_rss_bytes": 1358397440,
+      "exit": 0,
+      "group_empty": true,
+      "whole_host_seconds": 54.60176175000001,
+      "host_after": {
+        "load_averages_1_5_15min": [
+          7.48876953125,
+          8.6708984375,
+          8.18359375
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "stats": {
+        "mean": 16.6544721875,
+        "p50": 16.6550625,
+        "p99": 16.934667,
+        "max": 20.363125,
+        "worst_refresh": 2526,
+        "worst_rolling_120": 16.697307291666668,
+        "worst_rolling_end": 2706,
+        "owner_cpu_ms_per_refresh": 12.7692011475,
+        "process_cpu_ms_per_refresh": 19.814035,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+          "top": "15f6b2fd0e2ab463e3bd9a810177d5b0a6248254c724645b0214472aac97d770",
+          "bottom": "1de2bbb370ffbf710189ff2e68ab701fc82b1e2bf0c6fd11090497ccf4cb642c",
+          "nonblack_top": 54760,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+          "top": "bfcf68222b537d136d545aad54b9a0257d207a4a96302ace6e8367c5eec6c557",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+          "top": "cac9f01f62fd7ccf064e4e0ac0a760ff45fd569fb9557a418e34517c4e64e3b8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90022,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+          "top": "3299d2c3b66536aae9c2822eae76b8554a45becaaf4ff93d4b2fa21601ecfaf8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94396,
+          "nonblack_bottom": 76800
+        }
+      },
+      "guest_sdmc": {
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001/profile1.sav": "e89ad300b33ce17971a81d51c0573bf9f39dc3e699b322a4bfffbcb6f0490485",
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001.metadata": "62ede31cc4c330b53646e16dc4b23b3a7ce0aab413962ddf4b77de8c7efbc49c"
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 21,
+          "requested": 21,
+          "relative": 0
+        }
+      },
+      "publication_coverage": true,
+      "encoder_worker": true,
+      "worker_summary": {
+        "async": 1521922,
+        "sync": 14692,
+        "encoded": 1536614,
+        "jobs": 296464,
+        "completed": 296464,
+        "cancelled": 0,
+        "errors": 0,
+        "blocked": 0,
+        "high_jobs": 10,
+        "high_bytes": 33135616,
+        "live_jobs": 0,
+        "worker_cpu_ns": 6542151958
+      },
+      "replace_bound_reuse": false
+    },
+    "metal-on-2": {
+      "host_before": {
+        "load_averages_1_5_15min": [
+          6.419921875,
+          8.37646484375,
+          8.08642578125
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "backend": "metal",
+      "passed": true,
+      "quiet_checks": 95,
+      "cleanup": [],
+      "pid": 41140,
+      "process_cpu_seconds": 57.047703999999996,
+      "max_rss_bytes": 1360052224,
+      "exit": 0,
+      "group_empty": true,
+      "whole_host_seconds": 57.040002125,
+      "host_after": {
+        "load_averages_1_5_15min": [
+          32.2666015625,
+          15.7939453125,
+          10.884765625
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "stats": {
+        "mean": 16.664464895,
+        "p50": 16.6556455,
+        "p99": 16.94875,
+        "max": 20.485208,
+        "worst_refresh": 2706,
+        "worst_rolling_120": 16.699930208333335,
+        "worst_rolling_end": 2706,
+        "owner_cpu_ms_per_refresh": 12.750354895,
+        "process_cpu_ms_per_refresh": 19.850045,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+          "top": "15f6b2fd0e2ab463e3bd9a810177d5b0a6248254c724645b0214472aac97d770",
+          "bottom": "1de2bbb370ffbf710189ff2e68ab701fc82b1e2bf0c6fd11090497ccf4cb642c",
+          "nonblack_top": 54760,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+          "top": "bfcf68222b537d136d545aad54b9a0257d207a4a96302ace6e8367c5eec6c557",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+          "top": "cac9f01f62fd7ccf064e4e0ac0a760ff45fd569fb9557a418e34517c4e64e3b8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90022,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+          "top": "3299d2c3b66536aae9c2822eae76b8554a45becaaf4ff93d4b2fa21601ecfaf8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94396,
+          "nonblack_bottom": 76800
+        }
+      },
+      "guest_sdmc": {
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001/profile1.sav": "e89ad300b33ce17971a81d51c0573bf9f39dc3e699b322a4bfffbcb6f0490485",
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001.metadata": "62ede31cc4c330b53646e16dc4b23b3a7ce0aab413962ddf4b77de8c7efbc49c"
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 21,
+          "requested": 21,
+          "relative": 0
+        }
+      },
+      "publication_coverage": true,
+      "encoder_worker": true,
+      "worker_summary": {
+        "async": 1521922,
+        "sync": 14692,
+        "encoded": 1536614,
+        "jobs": 296464,
+        "completed": 296464,
+        "cancelled": 0,
+        "errors": 0,
+        "blocked": 10,
+        "high_jobs": 10,
+        "high_bytes": 33540608,
+        "live_jobs": 0,
+        "worker_cpu_ns": 6820701000
+      },
+      "replace_bound_reuse": false
+    },
+    "metal-off-2": {
+      "host_before": {
+        "load_averages_1_5_15min": [
+          23.95849609375,
+          14.96484375,
+          10.70068359375
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "backend": "metal",
+      "passed": true,
+      "quiet_checks": 93,
+      "cleanup": [],
+      "pid": 41452,
+      "process_cpu_seconds": 50.583367,
+      "max_rss_bytes": 1310408704,
+      "exit": 0,
+      "group_empty": true,
+      "whole_host_seconds": 54.56505887499998,
+      "host_after": {
+        "load_averages_1_5_15min": [
+          13.0322265625,
+          13.37939453125,
+          10.35546875
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "stats": {
+        "mean": 16.6654772925,
+        "p50": 16.6650205,
+        "p99": 17.206959,
+        "max": 20.666958,
+        "worst_refresh": 2526,
+        "worst_rolling_120": 16.700360416666665,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 13.655568855,
+        "process_cpu_ms_per_refresh": 17.8910625,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+          "top": "15f6b2fd0e2ab463e3bd9a810177d5b0a6248254c724645b0214472aac97d770",
+          "bottom": "1de2bbb370ffbf710189ff2e68ab701fc82b1e2bf0c6fd11090497ccf4cb642c",
+          "nonblack_top": 54760,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+          "top": "bfcf68222b537d136d545aad54b9a0257d207a4a96302ace6e8367c5eec6c557",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+          "top": "cac9f01f62fd7ccf064e4e0ac0a760ff45fd569fb9557a418e34517c4e64e3b8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90022,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+          "top": "3299d2c3b66536aae9c2822eae76b8554a45becaaf4ff93d4b2fa21601ecfaf8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94396,
+          "nonblack_bottom": 76800
+        }
+      },
+      "guest_sdmc": {
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001/profile1.sav": "e89ad300b33ce17971a81d51c0573bf9f39dc3e699b322a4bfffbcb6f0490485",
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001.metadata": "62ede31cc4c330b53646e16dc4b23b3a7ce0aab413962ddf4b77de8c7efbc49c"
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 21,
+          "requested": 21,
+          "relative": 0
+        }
+      },
+      "publication_coverage": true,
+      "encoder_worker": false,
+      "replace_bound_reuse": false
+    },
+    "gl-final": {
+      "host_before": {
+        "load_averages_1_5_15min": [
+          10.68896484375,
+          12.8330078125,
+          10.2294921875
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "backend": "gl",
+      "passed": true,
+      "quiet_checks": 98,
+      "cleanup": [],
+      "pid": 41774,
+      "process_cpu_seconds": 46.752230999999995,
+      "max_rss_bytes": 1659453440,
+      "exit": 0,
+      "group_empty": true,
+      "whole_host_seconds": 57.34161020800002,
+      "host_after": {
+        "load_averages_1_5_15min": [
+          6.740234375,
+          11.37353515625,
+          9.84814453125
+        ],
+        "thermal_exit": 0,
+        "thermal_summary": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "thermal_stderr": ""
+      },
+      "gl_settings": {
+        "guest_cpu_percent": 100,
+        "maximum_speed_percent": 100,
+        "diagnostic_clock": {
+          "requested": false,
+          "requested_percent": null,
+          "baseline_ini_clock_percent": 100,
+          "target_guest_cpu_percent": 100,
+          "actual_guest_cpu_percent": 100,
+          "applications": 0,
+          "last_apply_boundary": "none",
+          "script_only_verified_at_apply": false,
+          "existing_core_clock_api": true,
+          "remainder_reset_on_scale_change": true,
+          "hardware_events_rescheduled_by_native_control": false,
+          "timers": [
+            {
+              "core": 0,
+              "effective_percent": 100
+            },
+            {
+              "core": 1,
+              "effective_percent": 100
+            },
+            {
+              "core": 2,
+              "effective_percent": 100
+            },
+            {
+              "core": 3,
+              "effective_percent": 100
+            }
+          ],
+          "all_active_timers_match_target": true
+        },
+        "presentation": {
+          "requested_integer_scale": 0,
+          "drawable_width": 800,
+          "drawable_height": 960,
+          "top_screen_width": 800,
+          "top_screen_height": 480,
+          "bottom_screen_width": 640,
+          "bottom_screen_height": 480
+        },
+        "use_cpu_jit": true,
+        "use_shader_jit": false,
+        "use_gles": false,
+        "use_hw_renderer": true,
+        "use_hw_shader": true,
+        "use_separable_shader": false,
+        "allow_shadow": false,
+        "shadow_rendering": false,
+        "accurate_max_min": false,
+        "accurate_rcp_rsq": false,
+        "use_compatible_mode": false,
+        "disable_clip_coef": false,
+        "use_linear_filter": false,
+        "bounded_frame_pacing": false,
+        "guest_render_timing": false,
+        "guest_transfer_timing": false,
+        "guest_render_soft_knee": false,
+        "use_frame_limit": true,
+        "vsync_enabled": false,
+        "actual_swap_interval": 0,
+        "use_present_thread": false,
+        "use_shader_cache": true,
+        "custom_textures": false,
+        "async_shader_compile": false,
+        "use_direct_display": false,
+        "use_fence_sync": false,
+        "skip_cpu_write": false,
+        "skip_texture_copy": false,
+        "skip_load_buffer": false,
+        "merge_framebuffer": false,
+        "display_transfer_hack": false,
+        "effective_allow_shadow": false,
+        "accurate_mul": 1,
+        "hw_gs_mode": 0,
+        "force_texture_filter": 0,
+        "resolution_factor": 1,
+        "factor_3d": 0,
+        "frame_limit": 100,
+        "rtc_fixed": true,
+        "rtc_init_epoch": 946684801,
+        "audio_sink": "sdl2",
+        "audio_stretching": false,
+        "gl_version": "4.1 Metal - 91.7",
+        "glsl_version": "4.10",
+        "cpu_environment": {
+          "CARA_CPU_BACKEND": "jit",
+          "CARA_FASTINTERP_ALU_OPERANDS": "1",
+          "CARA_FASTINTERP_TICK_BUCKETS": "1",
+          "CARA_FASTINTERP_CHAIN_BUDGET": "1",
+          "CARA_FASTINTERP_CACHE_WAYS": "8",
+          "CARA_FASTINTERP_CACHE_ENTRIES": "32768",
+          "CARA_FASTINTERP_RAM_BURST": "1",
+          "CARA_FASTINTERP_AL_DISPATCH": "1"
+        },
+        "cores": [
+          {
+            "core": 0,
+            "backend": "non-FastInterp override"
+          },
+          {
+            "core": 1,
+            "backend": "non-FastInterp override"
+          },
+          {
+            "core": 2,
+            "backend": "non-FastInterp override"
+          },
+          {
+            "core": 3,
+            "backend": "non-FastInterp override"
+          }
+        ]
+      },
+      "stats": {
+        "mean": 16.6076057275,
+        "p50": 16.666771,
+        "p99": 17.538333,
+        "max": 17.655167,
+        "worst_refresh": 2406,
+        "worst_rolling_120": 16.676971875,
+        "worst_rolling_end": 2527,
+        "owner_cpu_ms_per_refresh": 8.9896003125,
+        "process_cpu_ms_per_refresh": 16.01051,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "1cbf73df2deca9dfd51cc36a8502747f0865100575f9175523c6719a699fa9ab",
+          "top": "c014cc4b2a2eaf6c4f6aa0138d2456e46a03ee48c79869ca72f26f1e4aaf8957",
+          "bottom": "38f74bc7a7fecdfa542016d641a59c047de804f6a092c3dd1781a60e7df4c06b",
+          "nonblack_top": 56444,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "9858c9d5bbb14f67ce209ce7a0a98f6bc5d497077c306c82df5d1f55b3953cba",
+          "top": "76faf1b7e95d3089398efb3a0bdecbccd00d6b4730e5907fd48b45f55f133d96",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "3d0ae458d234724864c584479c587e65ebb910d77d3e4b31ffc3e97c12261524",
+          "top": "e2f281305e303c87c31b9ffd66cedf3e48bc97b5535d6df48ca83d3ac5ecac88",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90037,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "1a6ab3edef026596b175746fe108c10a23036ee235e2222f81bef3f193d381f2",
+          "top": "77c107142d34d8bf455efc5b2bb33b5b165f1092ad5aa96bf3f35711aa118f6d",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94397,
+          "nonblack_bottom": 76800
+        }
+      },
+      "guest_sdmc": {
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001/profile1.sav": "e89ad300b33ce17971a81d51c0573bf9f39dc3e699b322a4bfffbcb6f0490485",
+        "sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/00055f00/data/00000001.metadata": "62ede31cc4c330b53646e16dc4b23b3a7ce0aab413962ddf4b77de8c7efbc49c"
+      },
+      "host_qos": {
+        "gl": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "gl-first_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-1_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-1_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-1_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-on-1_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-2_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-on-2_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-2_repeat": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-2_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-2_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-off-2_repeat": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "gl-final_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "gl-final_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    }
+  },
+  "metrics": {
+    "mean": {
+      "gl": [
+        16.6076221875,
+        16.6076057275
+      ],
+      "off": [
+        16.665068645,
+        16.6654772925
+      ],
+      "on": [
+        16.6544721875,
+        16.664464895
+      ],
+      "max_metal_repeat_drift": 0.009992707499996811,
+      "coverage_margin": 0.0006037500000033447,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 1.6459999997664454e-05,
+      "on_vs_gl_margin": -0.0568591674999972,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "p99": {
+      "gl": [
+        17.115542,
+        17.538333
+      ],
+      "off": [
+        18.275667,
+        17.206959
+      ],
+      "on": [
+        16.934667,
+        16.94875
+      ],
+      "max_metal_repeat_drift": 1.0687079999999973,
+      "coverage_margin": 0.2582090000000008,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.42279100000000014,
+      "on_vs_gl_margin": 0.16679200000000094,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "max": {
+      "gl": [
+        17.963833,
+        17.655167
+      ],
+      "off": [
+        21.029417,
+        20.666958
+      ],
+      "on": [
+        20.363125,
+        20.485208
+      ],
+      "max_metal_repeat_drift": 0.36245899999999764,
+      "coverage_margin": 0.18175000000000097,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.3086660000000023,
+      "on_vs_gl_margin": -2.8300410000000014,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "worst_rolling_120": {
+      "gl": [
+        16.67578125,
+        16.676971875
+      ],
+      "off": [
+        16.73039375,
+        16.700360416666665
+      ],
+      "on": [
+        16.697307291666668,
+        16.699930208333335
+      ],
+      "max_metal_repeat_drift": 0.030033333333335577,
+      "coverage_margin": 0.0004302083333307394,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.0011906249999995566,
+      "on_vs_gl_margin": -0.024148958333334747,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        8.918408125,
+        8.9896003125
+      ],
+      "off": [
+        13.862739894999999,
+        13.655568855
+      ],
+      "on": [
+        12.7692011475,
+        12.750354895
+      ],
+      "max_metal_repeat_drift": 0.20717103999999864,
+      "coverage_margin": 0.8863677074999998,
+      "on_below_both_off_beyond_drift": true,
+      "gl_drift": 0.07119218750000122,
+      "on_vs_gl_margin": -3.8507930225000013,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        15.918125,
+        16.01051
+      ],
+      "off": [
+        18.1198825,
+        17.8910625
+      ],
+      "on": [
+        19.814035,
+        19.850045
+      ],
+      "max_metal_repeat_drift": 0.2288199999999989,
+      "coverage_margin": -1.9589825000000012,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.09238500000000016,
+      "on_vs_gl_margin": -3.9319200000000016,
+      "on_below_both_gl_beyond_drift": false
+    }
+  },
+  "scope": "One GL/serial/worker/worker/serial/GL bracket, M1 JIT normal boot3000refs score2401..2800 CLK100/all4/sound/1x/fullGPU/frame skip0. Metal pacing and row gathers and coverage remainON, pagefilter/mapreuseOFF. Rejectedprobe exact-entry reuse1 BOTH Metal controls; worker0vs1 only. Bounded128jobs/32MiB, max8 immutable draws per host packet, partial-capacity metadata charged; flush before clear/borrow/commit, no changed GPU or guest work. Verify actual queue jobs drop and encoded counts exact. Commit before authority publication. CPUcategory/detailed timersOFF; commonledger owner+process CPU plus worker lifetime CPU and queue totals. Full selectedstate/work/files/same-renderer bothscreens exact; crossrenderer upper precision differences reported. Apps/locks/compilers monitored; stop first failure/no retry. Background daemons allowed by user.",
+  "source_ready_sha256": "de199a77dbf9440216f8cc33f9dc4d98d3f58cc96d9176f7bb72da1e470065f8"
+}

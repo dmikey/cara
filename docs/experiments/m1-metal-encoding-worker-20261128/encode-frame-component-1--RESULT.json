@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "source_gate": {
+    "parent": "2120d47bd5d5298809943d6ebed1340ed0775ba9",
+    "files": {
+      "emulator/src/video_core/renderer_metal/pica_metal_encoder_frame.h": {
+        "before": null,
+        "after": "8fc5d70a46c3b318561500e20e78d81558651610fc2d8dc3981d3d31b0d365f6"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_draw.h": {
+        "before": "e824a2d580f7a7c2e4f4b0e46ac6e37516389b8529c56d347e7bf275c4580b70",
+        "after": "00c10f1a54dfd94df1510033a8387fc8f19d4cb8c354c966494820694872cdd4"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm": {
+        "before": "43f151c639863547ff982560e6918ffa8215722e112f96ddda6d0f01f1784190",
+        "after": "91b73ab1c0f7bc11a73442b7f11bc812e828cbc5e5602665f5f091879145c34e"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_upload.mm": {
+        "before": "76e6bb6f6136c9b9bd18d5010b0fe1395014038990b132450b613f4a3e49bfdc",
+        "after": "0fe48dc585c2f66c5cbaf85f5ae5ae9393474e80f3627c6d8ae533818538056b"
+      }
+    },
+    "review": "Fix new private worker data race, not guest timing: capture existing VideoCore frame u32 on producer Append and retain exact frame in immutable async packet/typed receipt or sync-call value capture. Worker TLS scope provides frame for ordinal hints; missing context fails closed before any global read. Serial path retains original producer getter. Thread-local cleanup resets context. No host clock, guest ticks, GPU work, cache byte validation or command ordering changed. All worker encoding paths scoped, old perdraw and new batch and sync clear. Existing wrapper metadata budget sizeof adapts; no GPU ABI change."
+  },
+  "scope": "New actualowned-slot-pool/CommonHostRenderQueue integration only, no rerun of closed genericqueue fixtures; CPU lifetime/order/backpressure/failure semantics, notMetal engine or GPU proof",
+  "inputs_sha256": {
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode_frame_component.cpp": "f30c37f2dc2b745e7d53ddb7011ed32c099381b54539869fed9a8d0d1429eecd",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode-frame-source-1/emulator/src/video_core/renderer_metal/pica_metal_encoder_frame.h": "8fc5d70a46c3b318561500e20e78d81558651610fc2d8dc3981d3d31b0d365f6",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/common/host_render_queue.h": "e35ede8debc94eee36850087b5427d8faceb7cdc0d6fbabc85cfcd4f113ef037"
+  }
+}

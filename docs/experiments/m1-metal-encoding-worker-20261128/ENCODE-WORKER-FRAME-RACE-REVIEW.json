@@ -1,0 +1,9 @@
+{
+  "passed": false,
+  "unsafe_worker_source": "2120d47",
+  "issue": "ImmutableVertexTexture reads VideoCore::GetCurrentFrame from worker; g_current_frame is non-atomic owner-thread u32. Serial original access valid, new worker access unsynchronized. Pass captured owner frame with every draw to worker-local scoped context, never global-read on worker. Do not promote previous worker results as thread-safe.",
+  "owned_runner_stop_pids": [
+    42540
+  ],
+  "installed_user_apps_untouched": true
+}

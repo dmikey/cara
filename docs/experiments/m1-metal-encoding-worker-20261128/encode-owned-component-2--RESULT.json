@@ -1,0 +1,48 @@
+{
+  "passed": false,
+  "source_gate": {
+    "parent": "b58011f856945526125010d94067eef203509b77",
+    "files": {
+      "emulator/src/video_core/renderer_metal/pica_metal_draw.h": {
+        "before": "5bb74f0fe2f044ad0b410ef77317e3aefccfed4cfde8154649593c6c82a1bdcf",
+        "after": "e824a2d580f7a7c2e4f4b0e46ac6e37516389b8529c56d347e7bf275c4580b70"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_draw.mm": {
+        "before": "b90d5ecaa7146d8888efe044614f556bb0a3cc840d5873da048064b8402136bf",
+        "after": "d39718487f39cd1dcf10b0d5e8b6277aa7bd6fe1a75f246cd24a3ab8b444cee2"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_owned_encoding_batch.h": {
+        "before": "37a83d0048d37ac4c437b2023848d2fc193e3265c1e60e2f554f1f649002f987",
+        "after": "4a5ad0f73ec1706192c9b9bf41e5cbcc536c08ad3a3fd3692da57136f56b7662"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_draw_group.h": {
+        "before": "8ce8497e65e725cc2c6782e1b6a8616d8e2e2b580908bf40647a004978fee278",
+        "after": "631950dc79ebb142a8a746a68128e8a1372bd4a46f617adeb4035ad7a1071360"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm": {
+        "before": "00eae26d8df5dae885d8b52bcd2cb47d43fa47771df11070dbdb1771ba4027f5",
+        "after": "43f151c639863547ff982560e6918ffa8215722e112f96ddda6d0f01f1784190"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": {
+        "before": "35d8b2a5cf47f44514ff0b468190b09dbb5886048d63a110529e2e4af7662a70",
+        "after": "6c87194ac31cd862ba68b97ef483c65554e6312672e59a34eb3d98232888a94f"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": {
+        "before": "c10bf1a5608d6437a2ec6148247628675c3c99c41c5b0f0cedf1822ed7a7450e",
+        "after": "719d7b337aeba00defbae518940e882a42b4a42e261a1196d6f791108ccdbb6b"
+      },
+      "emulator/src/video_core/renderer_metal/pica_metal_native_renderer.mm": {
+        "before": "9c46af16e6d7859fc9d2a8678b07f19d80b56f2bf0cfcfb0d7573ef9071fa077",
+        "after": "f9c99b43aee66df9787d38b2b87835c6170626f5eb54b3aa1faab6a4043a2ac7"
+      }
+    },
+    "review": "Full producer Valid before any admission/move, plus all attachment/alias/ownership checks unchanged. Private receipt constructor only friendGroup; exact retained snapshot is const on worker. Native callers explicitly transfer only their own draw; mismatch throws. Move occurs only async batched successful admission path after original boundary declines; synchronous clears/borrowed inputs and old APIs retain original encoder validation. No fresh RAM/cache comparisons removed, no guest/GPU work changed. Size/layout unchanged except typed proof wrapper same draw member. Source review preserved original grouped encoder algorithm through one shared implementation: deferred compute/raster admission, original flushes, isolated-blend passes, uniform reuse and GroupDrawPasses remain exact. Only immutable Valid(d) skipped with private token; dynamic command checks always run. Earlier source-only draft attempted a direct encoder call and was rejected before any compile/native execution; draft retained. Wrapper size asserts exact draw size for metadata budget. Moved-from receipt is rejected by its empty owned-input handle before the grouped implementation."
+  },
+  "scope": "New actualowned-slot-pool/CommonHostRenderQueue integration only, no rerun of closed genericqueue fixtures; CPU lifetime/order/backpressure/failure semantics, notMetal engine or GPU proof",
+  "inputs_sha256": {
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode_owned_component.cpp": "9c80650267b984dd41352c66371ddd0ad202a4f2988dd6c907d9527c5de2754e",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode-owned-proof-source-3/emulator/src/video_core/renderer_metal/pica_metal_owned_encoding_batch.h": "4a5ad0f73ec1706192c9b9bf41e5cbcc536c08ad3a3fd3692da57136f56b7662",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/common/host_render_queue.h": "e35ede8debc94eee36850087b5427d8faceb7cdc0d6fbabc85cfcd4f113ef037"
+  },
+  "error": "RuntimeError('compile did not exit successfully with empty group')"
+}

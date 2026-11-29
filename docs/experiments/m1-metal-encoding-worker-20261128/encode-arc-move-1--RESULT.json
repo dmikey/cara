@@ -1,0 +1,5 @@
+{
+  "passed": true,
+  "scope": "Actual TexturedMetalDraw C++ move semantics under same ARC/SDK/flags. NSObject used as opaque retained resource; no GPU/device/renderer execution. Determines whether moving the struct clears Objective-C strong fields, not gameplay timing.",
+  "actual": "ARC_MOVE source_color_live=0 source_cpp_owner_live=0 destination_color_matches=1\n"
+}

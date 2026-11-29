@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "original_grouped_encoder_body_exact_after_only_validation_argument_normalization": true,
+  "original_Valid_function_exact": true,
+  "all_command_status_retained_reference_pair_device_open_pass_checks_retained": true,
+  "scope": "Source-only comparison completed; initial receipt write required normal Fast-volume access, no source/test failure. Receipt private to group, owned snapshots only; clears retain original validation."
+}

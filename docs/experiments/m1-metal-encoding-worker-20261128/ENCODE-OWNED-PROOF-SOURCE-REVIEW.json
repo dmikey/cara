@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "rejected_draft": "encode-owned-proof-source-2",
+  "accepted_source": "encode-owned-proof-source-3",
+  "issue": "Direct encoder wrapper would bypass original deferred/isolated grouped admission. Corrected to common original grouped algorithm with immutable-valid flag plumbing only. No draft compiled or ran."
+}

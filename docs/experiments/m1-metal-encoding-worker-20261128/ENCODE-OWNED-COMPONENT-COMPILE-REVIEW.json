@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "failed": "encode-owned-component-2",
+  "cause": "Empty initializer-list vector assignment instantiated deleted Item assignment. Actual immutable typed packet also intentionally has no assignment. Reset uses vector move assignment; payloads retained in taken packet, no copies.",
+  "fixed_source": "encode-owned-proof-source-4"
+}
