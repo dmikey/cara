@@ -462,7 +462,7 @@ std::optional<PicaMetalDrawTicket> PicaMetalDrawGroup::Commit() {
     if (!HasRecordedDraws()) {
         return std::nullopt;
     }
-    const bool committed=worker_mode ? encoder_worker->Call([this] { @autoreleasepool {
+    const bool submit_ok=worker_mode ? encoder_worker->Call([this] { @autoreleasepool {
         const bool ok=CloseGroupedMetalDraw(worker_command) && upload.Submit();
         worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
         if(ok) worker_command=nil;
@@ -470,7 +470,7 @@ std::optional<PicaMetalDrawTicket> PicaMetalDrawGroup::Commit() {
     }}) : CloseGroupedMetalDraw(pending.command) &&
         (!scaled_group || resolution.Resolve(pending.command)) && upload.Submit();
     if(worker_mode) encoder_worker->Drain();
-    if (!committed) {
+    if (!submit_ok) {
         // The pre-encoded prefix has no valid writer ticket and may not be
         // silently discarded or marked guest-visible.
         faulted = true;
