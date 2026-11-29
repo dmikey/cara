@@ -1,0 +1,17 @@
+{
+  "source_parent": "7c19127f01831516db0ef2ca877fa7e63536c9a9",
+  "source_revision": "38e3337",
+  "patch_sha256": "f91c21eb3826e8fa4f08059495bd8e314a54a64e8fb16e08b5fbd8fd2988c279",
+  "original_receipt_hashes": {
+    "raw-copy-observer-component-2/RESULT.json": "a499ecbe2f654f2c43dce45b8f6be5c3401f6149b1e29d0bc0a34e20829c3669",
+    "raw-copy-observer-component-2-closed/RESULT.json": "8f1599eaba021ef8bc6b017bfedf419c321c771c2206a3ce7a1940c84c78f832",
+    "raw-copy-observer-native-1/RESULT.json": "b756abccc281eb13dee48283215414ec6a23eb63f22f2572bdf5c801c700a757",
+    "raw-copy-observer-correction-native-1/RESULT.json": "8297d589e2141f3d12ba7025c16ee9b5ee89744c0041916f304d640756a61fa8",
+    "raw-copy-observer-component-3/RESULT.json": "fe38fa5dcde854358250a72426212f3d6e59f2b358c7b7613b03642af3a32078",
+    "raw-copy-observer-build-3/RESULT.json": "aae9ad903eca21eed4162ad9b4c9f64e20346f2fc4330b6cd22b45506608faef",
+    "raw-copy-observer-equal-stride-native-1/RESULT.json": "039e279445058ab8202fcae0fcea18aea84263cc21c164a94c1017ab54bbf15a",
+    "RAW-COPY-OBSERVER-EQUAL-STRIDE-READY.json": "aead9aaba5134e06f53c9b900d93d508d9a9d24dc6e3e9348b1255f9bf4e3ae0",
+    "RAW-COPY-OBSERVER-EQUAL-STRIDE-RELEASE.json": "43527193b959c9d26ac798bd8ecac36bb3004e42e955c54657436728f0e36465"
+  },
+  "scope": "Diagnostic only. Preserve failed schemas1/2 and mistaken old marker wrapper plus audit-only closure; sole schema3 native PASS. No optimization, forwarding, public defaults, raw ROM/state/cache/shader bodies/traces attached."
+}

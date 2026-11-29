@@ -1,0 +1,404 @@
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
+index 2938579..835723a 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
+@@ -2,6 +2,7 @@
+ #pragma once
+ 
+ #include "video_core/renderer_metal/pica_metal_submission_boundary_counts.h"
++#include "video_core/renderer_metal/pica_metal_raw_copy_observer.h"
+ 
+ #include "video_core/renderer_metal/pica_metal_depth_import.h"
+ #include "video_core/renderer_metal/pica_metal_draw_writer.h"
+@@ -96,6 +97,7 @@ public:
+ 
+ private:
+     MetalSubmissionBoundaryCounts boundary_counts;
++    RawCopyObserver::Counts raw_copy_dependency_counts;
+     // Not guest-visible authority: initialization of a new private attachment.
+     id<MTLCommandBuffer> pending_color_import = nil;
+     bool reported_color_import_fusion = false;
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
+index b82ed44..797126c 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
+@@ -224,6 +224,16 @@ bool operator()(id<MTLCommandQueue> command_queue, id<MTLResource> resource, u64
+     std::size_t count = 0;
+ };
+ thread_local TextureCopyBatch texture_copy_batch;
++// Diagnostic-only retained identities, alive only for this CopyTexture call.
++// Retaining these objects avoids numeric-address reuse across the ORIGINAL
++// hazard flush; no buffer contents, guest bytes or command encoding are touched.
++struct RawCopyObservationSnapshot {
++    RawCopyObserver::Snapshot facts;
++    std::array<id<MTLBuffer>, RawCopyObserver::MaxTargets> buffers{};
++    id<MTLCommandBuffer> command = nil;
++};
++static_assert(std::tuple_size_v<decltype(TextureCopyBatch::copies)> == RawCopyObserver::MaxTargets);
++
+ 
+ bool HasTextureCopyBatch(const PicaMetalNativeDrawLane* lane) {
+     return texture_copy_batch.count && texture_copy_batch.owner == lane;
+@@ -330,6 +340,30 @@ void ReportNativeMetalTextureResidency(const std::string& path) {
+       group(queue, upload_page_bytes, scale_library, internal_scale) {}
+ 
+ PicaMetalNativeDrawLane::~PicaMetalNativeDrawLane() {
++    if (RawCopyObserver::Enabled()) {
++        LOG_INFO(Render_OpenGL, "Metal RAW copy observer schema=3 complete={} overflow={} saturated={}",
++                 raw_copy_dependency_counts.Complete(), raw_copy_dependency_counts.overflow,
++                 raw_copy_dependency_counts.saturated);
++        for (std::size_t i = 0; i < RawCopyObserver::Counts::Count; ++i)
++            LOG_INFO(Render_OpenGL, "Metal RAW copy field={} total={} roi={}",
++                     RawCopyObserver::Counts::Names[i], raw_copy_dependency_counts.total[i],
++                     raw_copy_dependency_counts.roi[i]);
++        const auto report_bad = [&](std::string_view scope, const RawCopyObserver::BadRows& bad) {
++            LOG_INFO(Render_OpenGL, "Metal RAW copy first_bad scope={} present={} frame={} reasons={} pending_count={} invalid_targets={}",
++                     scope, bad.present, bad.frame, bad.reasons, bad.pending_count,
++                     unsigned(bad.invalid_target_mask));
++            if (!bad.present) return;
++            const auto row = [&](std::string_view role, std::size_t slot, const RawCopyObserver::Rows& r) {
++                LOG_INFO(Render_OpenGL, "Metal RAW copy bad_rows scope={} role={} slot={} begin={} end={} width={} stride={} count={}",
++                         scope, role, slot, r.footprint.begin, r.footprint.end,
++                         r.width_bytes, r.stride_bytes, r.count);
++            };
++            row("source", 0, bad.source); row("destination", 0, bad.destination);
++            for (std::size_t i = 0; i < RawCopyObserver::MaxTargets; ++i) row("target", i, bad.targets[i]);
++        };
++        report_bad("whole", raw_copy_dependency_counts.first_bad_whole);
++        report_bad("roi", raw_copy_dependency_counts.first_bad_roi);
++    }
+     if(TraceSubmissionBoundaries()) {
+         LOG_INFO(Render_OpenGL,"Metal boundary totals events={} roi_events={} rows={} overflow={}",
+                  boundary_counts.events,boundary_counts.roi_events,boundary_counts.used,boundary_counts.overflow);
+@@ -1254,6 +1288,29 @@ bool ValidatePresentationReceipts(const MetalProducerPredecessors& predecessors)
+     const auto destination = plan->destination.footprint;
+     const bool defer = may_batch && destination.begin >= Memory::VRAM_PADDR &&
+                        destination.end <= Memory::VRAM_PADDR_END;
++    std::optional<RawCopyObservationSnapshot> raw_copy_observation;
++    if (RawCopyObserver::Enabled() && had_batch) {
++        raw_copy_observation.emplace();
++        auto& local = *raw_copy_observation;
++        const auto& batch = texture_copy_batch;
++        auto& facts = local.facts;
++        facts.had_batch = had_batch; facts.may_batch = may_batch; facts.defer = defer;
++        facts.owner_matches = batch.owner == this; facts.count = batch.count;
++        local.command = batch.command;
++        facts.command_identity = reinterpret_cast<std::uintptr_t>((__bridge void*)local.command);
++        facts.command_on_queue = local.command && local.command.commandQueue == queue;
++        facts.command_unsubmitted = local.command && local.command.status == MTLCommandBufferStatusNotEnqueued;
++        facts.command_retains_references = local.command && local.command.retainedReferences;
++        for (std::size_t i = 0; i < std::min(batch.count, RawCopyObserver::MaxTargets); ++i) {
++            local.buffers[i] = batch.copies[i].buffer;
++            const auto buffer = local.buffers[i];
++            facts.targets[i] = {batch.copies[i].destination, buffer.length,
++                reinterpret_cast<std::uintptr_t>((__bridge void*)buffer),
++                bool(buffer && buffer.device == queue.device && !buffer.heap &&
++                     buffer.hazardTrackingMode == MTLHazardTrackingModeTracked &&
++                     buffer.storageMode == MTLStorageModeShared)};
++        }
++    }
+     // A second copy can consume a committed producer, never the still-open
+     // batch. Using full footprints is conservative even for padded rows.
+     const bool hazard = had_batch &&
+@@ -1272,6 +1329,17 @@ bool ValidatePresentationReceipts(const MetalProducerPredecessors& predecessors)
+     const auto command = defer && HasTextureCopyBatch(this) ? texture_copy_batch.command
+                                                             : [queue commandBuffer];
+     const auto buffer = AllocateBytes(destination);
++    if (raw_copy_observation) {
++        const RawCopyObserver::Destination fresh{buffer.length,
++            reinterpret_cast<std::uintptr_t>((__bridge void*)buffer),
++            reinterpret_cast<std::uintptr_t>((__bridge void*)command),
++            bool(buffer && buffer.device == queue.device && !buffer.heap &&
++                 buffer.hazardTrackingMode == MTLHazardTrackingModeTracked &&
++                 buffer.storageMode == MTLStorageModeShared)};
++        const auto observation = RawCopyObserver::Analyze(raw_copy_observation->facts,
++            plan->source, plan->destination, fresh);
++        raw_copy_dependency_counts.Record(observation, VideoCore::GetCurrentFrame());
++    }
+     allocate.Stop();
+     NativeMetalCost::Scope resolve(NativeMetalCost::CopyResolve);
+     const auto source = ResolveBytes(command, plan->source, 4, ram, ByteUse::TextureCopy, pipelines.copy_rows);
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_raw_copy_observer.h b/emulator/src/video_core/renderer_metal/pica_metal_raw_copy_observer.h
+new file mode 100644
+index 0000000..9c89140
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_raw_copy_observer.h
+@@ -0,0 +1,278 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++// SOURCE-ONLY diagnostic proposal. No resource forwarding or guest authority.
++#pragma once
++#include <array>
++#include <algorithm>
++#include <cstddef>
++#include <cstdint>
++#include <cstdlib>
++#include <limits>
++#include <string_view>
++#include "video_core/renderer_metal/pica_transfer_plan.h"
++namespace Cara::RawCopyObserver {
++using Rows = MetalTransfer::Rows;
++using Interval = MetalTransfer::GuestInterval;
++enum class Answer : std::uint8_t { No, Yes, Incomplete };
++inline constexpr std::size_t MaxTargets = 2;
++inline constexpr std::size_t MaxWalk = 128;
++inline bool Enabled() {
++    static const bool enabled = [] {
++        const auto* v = std::getenv("CARA_METAL_TRACE_RAW_COPY_ELIGIBILITY");
++        return v && std::string_view(v) == "1";
++    }();
++    return enabled;
++}
++inline bool Valid(const Rows& r) {
++    if (!r.count || !r.width_bytes || r.width_bytes > r.stride_bytes ||
++        r.footprint.begin >= r.footprint.end) return false;
++    const auto bytes = std::uint64_t(r.count - 1) * r.stride_bytes + r.width_bytes;
++    return bytes == std::uint64_t(r.footprint.end) - r.footprint.begin;
++}
++inline bool Intersects(Interval a, Interval b) { return a.begin < b.end && b.begin < a.end; }
++inline Interval Stripe(const Rows& r, std::uint32_t i) {
++    const auto begin = std::uint64_t(r.footprint.begin) + std::uint64_t(i) * r.stride_bytes;
++    return {static_cast<std::uint32_t>(begin), static_cast<std::uint32_t>(begin + r.width_bytes)};
++}
++// Exact payload-row versus one continuous interval, including interval-in-gap.
++inline bool AnyRowIntersects(const Rows& r, Interval interval) {
++    if (!Intersects(r.footprint, interval)) return false;
++    std::uint32_t i = interval.begin <= r.footprint.begin ? 0 :
++        static_cast<std::uint32_t>((std::uint64_t(interval.begin) - r.footprint.begin) / r.stride_bytes);
++    if (i >= r.count) return false;
++    if (Intersects(Stripe(r, i), interval)) return true;
++    return i + 1 < r.count && Intersects(Stripe(r, i + 1), interval);
++}
++inline Answer PayloadOverlap(const Rows& a, const Rows& b) {
++    if (!Valid(a) || !Valid(b)) return Answer::Incomplete;
++    if (!Intersects(a.footprint, b.footprint)) return Answer::No;
++    // Equal-stride rows have an invariant relative phase. If E starts first,
++    // an overlap E[i] with L[j] translates down by j strides to an overlap
++    // E[i-j] with L[0]. Since width<=stride and E.begin<=L.begin, overlap
++    // requires i>=j, so i-j is an existing E row. No later L row can add a
++    // phase or an E row missing at L[0]. Test that single continuous stripe.
++    if (a.stride_bytes == b.stride_bytes) {
++        const auto& earlier = a.footprint.begin <= b.footprint.begin ? a : b;
++        const auto& later = a.footprint.begin <= b.footprint.begin ? b : a;
++        return AnyRowIntersects(earlier, Stripe(later, 0)) ? Answer::Yes : Answer::No;
++    }
++    if (a.count == 1 || a.width_bytes == a.stride_bytes)
++        return AnyRowIntersects(b, a.footprint) ? Answer::Yes : Answer::No;
++    if (b.count == 1 || b.width_bytes == b.stride_bytes)
++        return AnyRowIntersects(a, b.footprint) ? Answer::Yes : Answer::No;
++    std::uint32_t i = 0, j = 0;
++    for (std::size_t work = 0; work < MaxWalk && i < a.count && j < b.count; ++work) {
++        const auto x = Stripe(a, i), y = Stripe(b, j);
++        if (Intersects(x, y)) return Answer::Yes;
++        // Skip only rows whose end is <= the other current row's beginning.
++        // Every skipped row is disjoint from that row AND every later row.
++        // uint64 arithmetic and remaining-count clamp cannot wrap an index.
++        if (x.end <= y.begin) {
++            const auto skip = (std::uint64_t(y.begin) - x.end) / a.stride_bytes + 1;
++            i += static_cast<std::uint32_t>(std::min(skip, std::uint64_t(a.count - i)));
++        } else {
++            const auto skip = (std::uint64_t(x.begin) - y.end) / b.stride_bytes + 1;
++            j += static_cast<std::uint32_t>(std::min(skip, std::uint64_t(b.count - j)));
++        }
++    }
++    return i == a.count || j == b.count ? Answer::No : Answer::Incomplete;
++}
++// Proves every requested byte of EVERY source row was written by this target.
++// A source footprint may cross gaps, but source payload rows may not consume them.
++inline Answer FullSourceRows(const Rows& target, const Rows& source) {
++    if (!Valid(target) || !Valid(source)) return Answer::Incomplete;
++    if (!target.footprint.Contains(source.footprint)) return Answer::No;
++    if (target.count == 1 || target.width_bytes == target.stride_bytes) return Answer::Yes;
++    if (source.width_bytes > target.width_bytes) return Answer::No;
++    const auto covered = [&](std::uint32_t i) {
++        const auto at = std::uint64_t(source.footprint.begin) + std::uint64_t(i) * source.stride_bytes;
++        const auto offset = (at - target.footprint.begin) % target.stride_bytes;
++        return offset <= target.width_bytes && source.width_bytes <= target.width_bytes - offset;
++    };
++    if (source.count == 1 || source.stride_bytes % target.stride_bytes == 0)
++        return covered(0) ? Answer::Yes : Answer::No;
++    for (std::uint32_t i = 0; i < source.count && i < MaxWalk; ++i)
++        if (!covered(i)) return Answer::No;
++    return source.count <= MaxWalk ? Answer::Yes : Answer::Incomplete;
++}
++struct Target {
++    Rows written{};
++    std::uint64_t length = 0;
++    std::uintptr_t identity = 0;
++    bool compatible = false; // real same-device, shared, tracked, nonheap buffer
++};
++struct Snapshot {
++    bool had_batch = false, may_batch = false, defer = false;
++    bool owner_matches = false, command_on_queue = false;
++    bool command_unsubmitted = false, command_retains_references = false;
++    std::uintptr_t command_identity = 0;
++    std::size_t count = 0;
++    std::array<Target, MaxTargets> targets{};
++};
++struct Destination {
++    std::uint64_t length = 0;
++    std::uintptr_t identity = 0, actual_command_identity = 0;
++    bool compatible = false;
++};
++enum class IncompleteReason : std::uint32_t {
++    InvalidSource = 1u << 0, InvalidDestination = 1u << 1,
++    InvalidPendingCount = 1u << 2, InvalidTarget = 1u << 3,
++    RAWBound = 1u << 4, WAWBound = 1u << 5, CoverageBound = 1u << 6,
++    Unspecified = 1u << 7,
++};
++inline constexpr std::uint32_t ReasonBit(IncompleteReason r) { return static_cast<std::uint32_t>(r); }
++// Fixed row metadata only: no GPU handles, buffer identities or payload bytes.
++struct BadRows {
++    bool present = false;
++    std::uint64_t frame = 0;
++    std::uint32_t reasons = 0;
++    std::size_t pending_count = 0;
++    std::uint8_t invalid_target_mask = 0;
++    Rows source{}, destination{};
++    std::array<Rows, MaxTargets> targets{};
++};
++struct Observation {
++    bool incomplete = false, legacy_raw = false, legacy_waw = false;
++    bool legacy_payload_raw = false, legacy_payload_waw = false;
++    bool payload_raw = false, payload_waw = false, footprint_dest_disjoint = true;
++    bool command_adoptable = false, actual_consumer_shared_command = false;
++    bool fresh_destination = false, single_buffer_full_source = false;
++    bool source_geometry_shape = false, future_source_shape = false;
++    bool new_destination_defer = false;
++    std::uint8_t full_source_mask = 0;
++    BadRows bad{};
++};
++inline Observation Analyze(const Snapshot& p, const Rows& source, const Rows& destination,
++                           const Destination& fresh) {
++    Observation o;
++    if (!p.had_batch) return o;
++    const auto mark = [&](IncompleteReason reason) {
++        o.incomplete = true;
++        o.bad.reasons |= ReasonBit(reason);
++    };
++    const auto capture_bad_rows = [&] {
++        if (!o.incomplete) return;
++        o.bad.present = true; o.bad.pending_count = p.count;
++        o.bad.source = source; o.bad.destination = destination;
++        for (std::size_t i = 0; i < MaxTargets; ++i) o.bad.targets[i] = p.targets[i].written;
++    };
++    if (!Valid(source)) mark(IncompleteReason::InvalidSource);
++    if (!Valid(destination)) mark(IncompleteReason::InvalidDestination);
++    if (!p.count || p.count > MaxTargets) mark(IncompleteReason::InvalidPendingCount);
++    if (o.incomplete) { capture_bad_rows(); return o; }
++    // Facts about the old open command are independent of the new destination's
++    // current VRAM-defer policy. A future path might consume then commit now.
++    o.command_adoptable = p.owner_matches && p.command_on_queue &&
++        p.command_unsubmitted && p.command_retains_references && p.command_identity;
++    o.new_destination_defer = p.defer;
++    o.actual_consumer_shared_command = p.command_identity &&
++        p.command_identity == fresh.actual_command_identity;
++    o.fresh_destination = fresh.compatible && fresh.identity &&
++        fresh.length >= std::uint64_t(destination.footprint.end) - destination.footprint.begin;
++    // Match the ORIGINAL hazard predicate, which currently checks slot zero.
++    o.legacy_raw = Intersects(p.targets[0].written.footprint, source.footprint);
++    o.legacy_waw = Intersects(p.targets[0].written.footprint, destination.footprint);
++    for (std::size_t i = 0; i < p.count; ++i) {
++        const auto& t = p.targets[i];
++        if (!Valid(t.written)) {
++            mark(IncompleteReason::InvalidTarget);
++            o.bad.invalid_target_mask |= static_cast<std::uint8_t>(1u << i);
++            continue;
++        }
++        o.footprint_dest_disjoint &= !Intersects(t.written.footprint, destination.footprint);
++        const auto raw = PayloadOverlap(t.written, source);
++        const auto waw = PayloadOverlap(t.written, destination);
++        const auto cover = FullSourceRows(t.written, source);
++        // Input and target Rows were validated above, so Incomplete here
++        // identifies the specific bounded analysis, not an invalid-row guess.
++        if (raw == Answer::Incomplete) mark(IncompleteReason::RAWBound);
++        if (waw == Answer::Incomplete) mark(IncompleteReason::WAWBound);
++        if (cover == Answer::Incomplete) mark(IncompleteReason::CoverageBound);
++        if (i == 0) {
++            o.legacy_payload_raw = raw == Answer::Yes;
++            o.legacy_payload_waw = waw == Answer::Yes;
++        }
++        o.payload_raw |= raw == Answer::Yes;
++        o.payload_waw |= waw == Answer::Yes;
++        o.fresh_destination &= fresh.identity != t.identity;
++        if (cover == Answer::Yes && t.compatible && t.identity &&
++            t.length >= std::uint64_t(t.written.footprint.end) - t.written.footprint.begin)
++            o.full_source_mask |= static_cast<std::uint8_t>(1u << i);
++    }
++    const auto mask = o.full_source_mask;
++    o.single_buffer_full_source = mask && !(mask & (mask - 1));
++    // Counterfactual source-shape proof, NOT forwarding eligibility/activation:
++    // original code still flushes. Current consumer may use a DIFFERENT command.
++    // A future typed same-command resolver and its error/visibility proof are absent.
++    o.source_geometry_shape = !o.incomplete && o.single_buffer_full_source &&
++        o.fresh_destination && o.footprint_dest_disjoint && !o.payload_waw && o.payload_raw;
++    o.future_source_shape = o.command_adoptable && o.source_geometry_shape;
++    capture_bad_rows();
++    return o;
++}
++struct Counts {
++    enum Field : std::size_t { Events, LegacyRAW, LegacyWAW, PayloadRAW, PayloadWAW,
++        RAWOnly, WAWOnly, Both, Neither, PaddingOnlyRAW, PaddingOnlyWAW,
++        FullOneBuffer, MultipleFullBuffers, CommandAdoptable, ActualSharedCommand,
++        FreshDestination, ExactRawSourceGeometry, FutureSourceShape,
++        SourceShapeDeferTrue, SourceShapeDeferFalse, AnalysisIncomplete,
++        InvalidSourceRows, InvalidDestinationRows, InvalidPendingCount, InvalidTargetRows,
++        RAWWalkBound, WAWWalkBound, CoverageWalkBound, UnspecifiedIncomplete, Count };
++    static constexpr std::array<std::string_view, Count> Names{
++        "events", "legacy_first_footprint_raw", "legacy_first_footprint_waw", "payload_raw", "payload_waw",
++        "raw_only", "waw_only", "both", "neither", "padding_only_raw", "padding_only_waw",
++        "full_one_buffer_source", "multiple_full_buffers", "preflush_command_adoptable",
++        "actual_consumer_same_command", "fresh_destination", "exact_full_source_fresh_raw_geometry",
++        "future_source_shape_only", "future_shape_defer_true", "future_shape_defer_false",
++        "analysis_incomplete", "incomplete_invalid_source", "incomplete_invalid_destination",
++        "incomplete_invalid_pending_count", "incomplete_invalid_target", "incomplete_raw_bound",
++        "incomplete_waw_bound", "incomplete_coverage_bound", "incomplete_unspecified"};
++    std::array<std::uint64_t, Count> total{}, roi{};
++    bool overflow = false, saturated = false;
++    BadRows first_bad_whole{}, first_bad_roi{};
++    void Add(Field field, bool in_roi) noexcept {
++        const auto max = std::numeric_limits<std::uint64_t>::max();
++        if (total[field] == max || (in_roi && roi[field] == max)) {
++            overflow = true; saturated = true; return;
++        }
++        ++total[field]; if (in_roi) ++roi[field];
++    }
++    void Record(const Observation& o, std::uint64_t frame) noexcept {
++        const bool in_roi = frame >= 2400 && frame < 2800;
++        Add(Events, in_roi);
++        if (o.incomplete) {
++            Add(AnalysisIncomplete, in_roi); // Analysis limits are not uint64 saturation.
++            const auto reasons = o.bad.reasons ? o.bad.reasons : ReasonBit(IncompleteReason::Unspecified);
++            constexpr std::array<Field, 8> fields{InvalidSourceRows, InvalidDestinationRows,
++                InvalidPendingCount, InvalidTargetRows, RAWWalkBound, WAWWalkBound,
++                CoverageWalkBound, UnspecifiedIncomplete};
++            for (std::size_t i = 0; i < fields.size(); ++i)
++                if (reasons & (1u << i)) Add(fields[i], in_roi);
++            const auto capture = [&](BadRows& slot) {
++                if (slot.present) return;
++                slot = o.bad; slot.present = true; slot.frame = frame; slot.reasons = reasons;
++            };
++            capture(first_bad_whole);
++            if (in_roi) capture(first_bad_roi);
++            return;
++        }
++        if (o.legacy_raw) Add(LegacyRAW, in_roi);
++        if (o.legacy_waw) Add(LegacyWAW, in_roi);
++        if (o.payload_raw) Add(PayloadRAW, in_roi);
++        if (o.payload_waw) Add(PayloadWAW, in_roi);
++        Add(o.payload_raw ? (o.payload_waw ? Both : RAWOnly) : (o.payload_waw ? WAWOnly : Neither), in_roi);
++        if (o.legacy_raw && !o.legacy_payload_raw) Add(PaddingOnlyRAW, in_roi);
++        if (o.legacy_waw && !o.legacy_payload_waw) Add(PaddingOnlyWAW, in_roi);
++        if (o.single_buffer_full_source) Add(FullOneBuffer, in_roi);
++        if (o.full_source_mask && !o.single_buffer_full_source) Add(MultipleFullBuffers, in_roi);
++        if (o.command_adoptable) Add(CommandAdoptable, in_roi);
++        if (o.actual_consumer_shared_command) Add(ActualSharedCommand, in_roi);
++        if (o.fresh_destination) Add(FreshDestination, in_roi);
++        if (o.source_geometry_shape) Add(ExactRawSourceGeometry, in_roi);
++        if (o.future_source_shape) {
++            Add(FutureSourceShape, in_roi);
++            Add(o.new_destination_defer ? SourceShapeDeferTrue : SourceShapeDeferFalse, in_roi);
++        }
++    }
++    bool Complete() const noexcept { return !overflow && total[AnalysisIncomplete] == 0; }
++};
++} // namespace Cara::RawCopyObserver

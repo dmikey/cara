@@ -1,0 +1,526 @@
+{
+  "passed_closure": true,
+  "performance_accepted": false,
+  "revision": "7c19127f01831516db0ef2ca877fa7e63536c9a9",
+  "source_ready_sha256": "e44fe6d02aba80562494c1af69cfd99460fd6adb117f01bfdba22cfed64c4676",
+  "result_sha256": "9a99c6da79fd9cd8d5b83bb10312f16f483a33e92ff8e0836e7d730b7b369621",
+  "case_count": 6,
+  "all_native_clean_exit_zero": true,
+  "all_selected_same_renderer_both_lcd_state_work_files_exact": true,
+  "new_prefix_actual_ON_witnesses": [
+    1,
+    1
+  ],
+  "metrics": {
+    "mean": {
+      "gl": [
+        16.60526521,
+        16.6077314575
+      ],
+      "off": [
+        16.6650570825,
+        16.664491355
+      ],
+      "on": [
+        16.6653365625,
+        16.6646276025
+      ],
+      "max_metal_repeat_drift": 0.0007089599999972052,
+      "on_off_margin": -0.0008452074999993897,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.002466247500002794,
+      "on_vs_gl_margin": -0.06007135249999962,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "p99": {
+      "gl": [
+        17.6465,
+        17.573875
+      ],
+      "off": [
+        16.834,
+        17.359458
+      ],
+      "on": [
+        16.845583,
+        16.822459
+      ],
+      "max_metal_repeat_drift": 0.5254580000000004,
+      "on_off_margin": -0.011583000000001675,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.07262499999999861,
+      "on_vs_gl_margin": 0.7282919999999997,
+      "on_below_both_gl_beyond_drift": true
+    },
+    "max": {
+      "gl": [
+        17.859375,
+        18.188166
+      ],
+      "off": [
+        18.455083,
+        18.484375
+      ],
+      "on": [
+        18.744458,
+        18.647625
+      ],
+      "max_metal_repeat_drift": 0.09683300000000017,
+      "on_off_margin": -0.28937500000000327,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.32879099999999895,
+      "on_vs_gl_margin": -0.8850830000000016,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "worst_rolling_120": {
+      "gl": [
+        16.677188191666666,
+        16.676986808333332
+      ],
+      "off": [
+        16.682949308333335,
+        16.710032291666668
+      ],
+      "on": [
+        16.684579858333333,
+        16.684339233333333
+      ],
+      "max_metal_repeat_drift": 0.027082983333333033,
+      "on_off_margin": -0.00163054999999801,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.0002013833333336379,
+      "on_vs_gl_margin": -0.007593050000000545,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        9.489828227499999,
+        9.0439785425
+      ],
+      "off": [
+        13.53333,
+        13.80544052
+      ],
+      "on": [
+        13.584515105000001,
+        13.505418852499998
+      ],
+      "max_metal_repeat_drift": 0.27211052,
+      "on_off_margin": -0.05118510500000184,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.4458496849999989,
+      "on_vs_gl_margin": -4.540536562500002,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        17.0999175,
+        16.19956
+      ],
+      "off": [
+        17.5063375,
+        17.8631525
+      ],
+      "on": [
+        17.563735,
+        17.5099175
+      ],
+      "max_metal_repeat_drift": 0.356815000000001,
+      "on_off_margin": -0.057397500000000434,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.9003574999999984,
+      "on_vs_gl_margin": -1.3641749999999995,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "kernel_cpu_ms": {
+      "gl": [
+        1.9414809375,
+        1.8364294775
+      ],
+      "off": [
+        3.727144375,
+        3.805253125
+      ],
+      "on": [
+        3.7511965625,
+        3.7663914575
+      ],
+      "max_metal_repeat_drift": 0.07810875000000017,
+      "on_off_margin": -0.0392470825000002,
+      "on_below_both_off_beyond_drift": false
+    },
+    "instructions_per_refresh": {
+      "gl": [
+        113629175.8475,
+        113596774.385
+      ],
+      "off": [
+        132678731.495,
+        132492725.6625
+      ],
+      "on": [
+        132754850.6675,
+        132658076.095
+      ],
+      "max_metal_repeat_drift": 186005.83250001073,
+      "on_off_margin": -262125.00500001013,
+      "on_below_both_off_beyond_drift": false
+    },
+    "nonowner_cpu_ms": {
+      "gl": [
+        7.610099999999998,
+        7.155355
+      ],
+      "off": [
+        3.972995,
+        4.0577125
+      ],
+      "on": [
+        3.9792150000000004,
+        4.004485
+      ],
+      "max_metal_repeat_drift": 0.0847175,
+      "on_off_margin": -0.031489999999999796,
+      "on_below_both_off_beyond_drift": false
+    }
+  },
+  "reason": "Mean CPU reduction does not separate beyond repeat drift; closest ON/OFF separation is negative. Instructions do not improve. No further variants/retries from this bracket. Keep feature OFF.",
+  "prior_failure": "Original source1 OFF-control timeout preserved; shutdown-only source1 diagnosis and all source3 cases clean do not explain/erase that failure. No shutdown sampler activated in this bracket.",
+  "scope": "JIT CLK100, all4timers,SDL/fulloriginalGPU/reference+actual,1x,skip0/pacingON/fixedQoS33, previous3verifiedflagsON,legacyTLS1,realdepthjoin0. Source3 fixes allocation/cache issues before firstON. No installed/public/main/default change.",
+  "cases": {
+    "gl-first": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 16.60526521,
+        "p50": 16.663146,
+        "p99": 17.6465,
+        "max": 17.859375,
+        "worst_refresh": 2406,
+        "worst_rolling_120": 16.677188191666666,
+        "worst_rolling_end": 2644,
+        "owner_cpu_ms_per_refresh": 9.489828227499999,
+        "process_cpu_ms_per_refresh": 17.0999175,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "gl": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "full_replay_stats": {
+        "mean": 19.59829197233333,
+        "p50": 16.664188,
+        "p99": 42.405958,
+        "max": 2843.25,
+        "worst_refresh": 516,
+        "worst_rolling_120": 54.79507639166667,
+        "worst_rolling_end": 603,
+        "owner_cpu_ms_per_refresh": 7.881240472333333,
+        "process_cpu_ms_per_refresh": 16.799110666666667,
+        "work": {
+          "draw_requests": 1561684,
+          "command_lists": 32542,
+          "display_transfers": 34786,
+          "texture_copies": 28985,
+          "fills": 46260,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    },
+    "metal-off-1": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 16.6650570825,
+        "p50": 16.664521,
+        "p99": 16.834,
+        "max": 18.455083,
+        "worst_refresh": 2706,
+        "worst_rolling_120": 16.682949308333335,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 13.53333,
+        "process_cpu_ms_per_refresh": 17.5063375,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "full_replay_stats": {
+        "mean": 17.829974569333334,
+        "p50": 16.665,
+        "p99": 22.48525,
+        "max": 1108.443541,
+        "worst_refresh": 516,
+        "worst_rolling_120": 33.0263625,
+        "worst_rolling_end": 634,
+        "owner_cpu_ms_per_refresh": 13.248934305666667,
+        "process_cpu_ms_per_refresh": 17.37515366666667,
+        "work": {
+          "draw_requests": 1561684,
+          "command_lists": 32542,
+          "display_transfers": 34786,
+          "texture_copies": 28985,
+          "fills": 46260,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    },
+    "metal-on-1": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 16.6653365625,
+        "p50": 16.6655835,
+        "p99": 16.845583,
+        "max": 18.744458,
+        "worst_refresh": 2526,
+        "worst_rolling_120": 16.684579858333333,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 13.584515105000001,
+        "process_cpu_ms_per_refresh": 17.563735,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "full_replay_stats": {
+        "mean": 17.776353472333334,
+        "p50": 16.670333,
+        "p99": 25.12725,
+        "max": 1025.342166,
+        "worst_refresh": 516,
+        "worst_rolling_120": 31.855017366666665,
+        "worst_rolling_end": 634,
+        "owner_cpu_ms_per_refresh": 12.830582236,
+        "process_cpu_ms_per_refresh": 16.715792333333333,
+        "work": {
+          "draw_requests": 1561684,
+          "command_lists": 32542,
+          "display_transfers": 34786,
+          "texture_copies": 28985,
+          "fills": 46260,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    },
+    "metal-on-2": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 16.6646276025,
+        "p50": 16.6669585,
+        "p99": 16.822459,
+        "max": 18.647625,
+        "worst_refresh": 2526,
+        "worst_rolling_120": 16.684339233333333,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 13.505418852499998,
+        "process_cpu_ms_per_refresh": 17.5099175,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "full_replay_stats": {
+        "mean": 17.741484347,
+        "p50": 16.666063,
+        "p99": 24.603417,
+        "max": 1023.3885,
+        "worst_refresh": 516,
+        "worst_rolling_120": 31.740823608333333,
+        "worst_rolling_end": 634,
+        "owner_cpu_ms_per_refresh": 12.775911347333333,
+        "process_cpu_ms_per_refresh": 16.604340666666666,
+        "work": {
+          "draw_requests": 1561684,
+          "command_lists": 32542,
+          "display_transfers": 34786,
+          "texture_copies": 28985,
+          "fills": 46260,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    },
+    "metal-off-2": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 16.664491355,
+        "p50": 16.659395500000002,
+        "p99": 17.359458,
+        "max": 18.484375,
+        "worst_refresh": 2706,
+        "worst_rolling_120": 16.710032291666668,
+        "worst_rolling_end": 2723,
+        "owner_cpu_ms_per_refresh": 13.80544052,
+        "process_cpu_ms_per_refresh": 17.8631525,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "full_replay_stats": {
+        "mean": 17.903983930666666,
+        "p50": 16.667334,
+        "p99": 26.439375,
+        "max": 1102.383708,
+        "worst_refresh": 516,
+        "worst_rolling_120": 32.840558675000004,
+        "worst_rolling_end": 634,
+        "owner_cpu_ms_per_refresh": 13.169747791666666,
+        "process_cpu_ms_per_refresh": 17.137059333333333,
+        "work": {
+          "draw_requests": 1561684,
+          "command_lists": 32542,
+          "display_transfers": 34786,
+          "texture_copies": 28985,
+          "fills": 46260,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    },
+    "gl-final": {
+      "passed": true,
+      "exit": 0,
+      "group_empty": true,
+      "stats": {
+        "mean": 16.6077314575,
+        "p50": 16.6660835,
+        "p99": 17.573875,
+        "max": 18.188166,
+        "worst_refresh": 2770,
+        "worst_rolling_120": 16.676986808333332,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 9.0439785425,
+        "process_cpu_ms_per_refresh": 16.19956,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "gl": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "full_replay_stats": {
+        "mean": 18.793558639,
+        "p50": 16.665166499999998,
+        "p99": 39.794583,
+        "max": 1918.470541,
+        "worst_refresh": 516,
+        "worst_rolling_120": 39.16520764166667,
+        "worst_rolling_end": 546,
+        "owner_cpu_ms_per_refresh": 7.396559541666667,
+        "process_cpu_ms_per_refresh": 15.497135,
+        "work": {
+          "draw_requests": 1561684,
+          "command_lists": 32542,
+          "display_transfers": 34786,
+          "texture_copies": 28985,
+          "fills": 46260,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    }
+  },
+  "mean_process_cpu_off": 17.684745,
+  "mean_process_cpu_on": 17.53682625
+}

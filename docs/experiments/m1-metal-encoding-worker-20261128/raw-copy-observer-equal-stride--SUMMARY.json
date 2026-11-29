@@ -1,0 +1,271 @@
+{
+  "passed": true,
+  "source_revision": "38e3337767b4292560b566d84fe489851c3d8025",
+  "scope": "ONE native counter-only JITCLK100/1x/skip0/fullGPU/SDL/all4timers/pacingON/fixedQoS33 normalboot3000. New defaultOFF RAW/WAW observer1; previous3verifiedimportflags1, all closed candidates0, legacyTLS1. No GPUoperation/order/guestbytes/authority/notices changes. Fixed29uint64 schema3fields/reasons+firstbad metadata; arithmeticprefixjumps+exactequalstrideO1proof/unequalstride128boundunchanged, exact payload vs padding and full-source-one-buffer geometry, source-shape+defer subsets are NOT forwarding eligibility. Any incomplete/overflow/coverage mismatch or native forcedexit STOP/preserve; no retry. Same selected bothLCD/state/work/files vs frozen+latestcleancontrol before count interpretation. No performance comparison or drivercache/coldshader claim. Shutdown sample onlypostterminal and invalidates closure. Original210s native+boundedownedcleanup, properhostallinstalledCara/locks/foreignjobs monitor. No mobile/app/default changes. Originalschema1and2native selectedPASS/metadataFAIL stayfailed. This is ONE reviewed diagnosticrepair afterindependentequalstridephasebyte-setoracle and retainedfirstbad416rowgeometry; no oldnative/control/fixtures rerun. Counts do not exclude the existing immediateCPUshader route; originalGPUwork unchanged.",
+  "raw_headers": [
+    [
+      "3",
+      "true",
+      "false",
+      "false"
+    ]
+  ],
+  "counts": {
+    "events": {
+      "total": 5553,
+      "roi": 780
+    },
+    "legacy_first_footprint_raw": {
+      "total": 0,
+      "roi": 0
+    },
+    "legacy_first_footprint_waw": {
+      "total": 5553,
+      "roi": 780
+    },
+    "payload_raw": {
+      "total": 0,
+      "roi": 0
+    },
+    "payload_waw": {
+      "total": 0,
+      "roi": 0
+    },
+    "raw_only": {
+      "total": 0,
+      "roi": 0
+    },
+    "waw_only": {
+      "total": 0,
+      "roi": 0
+    },
+    "both": {
+      "total": 0,
+      "roi": 0
+    },
+    "neither": {
+      "total": 5553,
+      "roi": 780
+    },
+    "padding_only_raw": {
+      "total": 0,
+      "roi": 0
+    },
+    "padding_only_waw": {
+      "total": 5553,
+      "roi": 780
+    },
+    "full_one_buffer_source": {
+      "total": 0,
+      "roi": 0
+    },
+    "multiple_full_buffers": {
+      "total": 0,
+      "roi": 0
+    },
+    "preflush_command_adoptable": {
+      "total": 5553,
+      "roi": 780
+    },
+    "actual_consumer_same_command": {
+      "total": 0,
+      "roi": 0
+    },
+    "fresh_destination": {
+      "total": 5553,
+      "roi": 780
+    },
+    "exact_full_source_fresh_raw_geometry": {
+      "total": 0,
+      "roi": 0
+    },
+    "future_source_shape_only": {
+      "total": 0,
+      "roi": 0
+    },
+    "future_shape_defer_true": {
+      "total": 0,
+      "roi": 0
+    },
+    "future_shape_defer_false": {
+      "total": 0,
+      "roi": 0
+    },
+    "analysis_incomplete": {
+      "total": 0,
+      "roi": 0
+    },
+    "incomplete_invalid_source": {
+      "total": 0,
+      "roi": 0
+    },
+    "incomplete_invalid_destination": {
+      "total": 0,
+      "roi": 0
+    },
+    "incomplete_invalid_pending_count": {
+      "total": 0,
+      "roi": 0
+    },
+    "incomplete_invalid_target": {
+      "total": 0,
+      "roi": 0
+    },
+    "incomplete_raw_bound": {
+      "total": 0,
+      "roi": 0
+    },
+    "incomplete_waw_bound": {
+      "total": 0,
+      "roi": 0
+    },
+    "incomplete_coverage_bound": {
+      "total": 0,
+      "roi": 0
+    },
+    "incomplete_unspecified": {
+      "total": 0,
+      "roi": 0
+    }
+  },
+  "native": {
+    "passed": true,
+    "exit": 0,
+    "group_empty": true,
+    "cleanup": [],
+    "quiet_checks": 103
+  },
+  "selected_comparisons": {
+    "frozen": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "latest_same_work": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    }
+  },
+  "interpretation": "Observed pending-copy pairs ONLY: all5553whole/780ROI are padding-onlyWAW, full-footprintRAW0/payloadRAW0/payloadWAW0, no incompleteness/overflow/saturation. Diagnostic unchanged GPU submissions. This identifies conservative boundaries, not actual safe batching eligibility or CPU savings."
+}
