@@ -221,7 +221,7 @@ void PicaMetalDrawGroup::FlushEncodingBatch() {
     const auto packet=encoding_batch.Take();
     encoder_worker->Submit([this,command,packet] { @autoreleasepool {
         for(const auto& draw:*packet) {
-            if(!EncodeGroupedMetalDraw(command,upload,draw))
+            if(!EncodeValidatedGroupedMetalDraw(command,upload,draw))
                 throw std::runtime_error("Metal batched worker draw encoding failed");
             ++encoded_draws;
         }
@@ -274,7 +274,10 @@ void PicaMetalDrawGroup::Abort() noexcept {
 }
 
 PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& draw,
-                                                     const PicaMetalDrawViews& views) {
+                                                     const PicaMetalDrawViews& views,
+                                                     TexturedMetalDraw* transferable) {
+    if(transferable && transferable!=&draw)
+        throw std::logic_error("Metal transfer does not own the validated draw");
     if (!queue || faulted || (!worker_mode && upload.Failed())) {
         return Result::Fault;
     }
@@ -436,7 +439,10 @@ PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& d
             const auto charge=draw.input_owner_bytes+sizeof(TexturedMetalDraw)+128;
             if(batched_worker) {
                 if(!encoding_batch.Fits(charge)) FlushEncodingBatch();
-                encoding_batch.Append(draw,charge);
+                if(transferable)
+                    encoding_batch.Append(ValidatedOwnedMetalDraw(std::move(*transferable)),charge);
+                else
+                    encoding_batch.Append(ValidatedOwnedMetalDraw(draw),charge);
                 if(encoding_batch.Full()) FlushEncodingBatch();
             } else {
             auto packet=std::make_shared<TexturedMetalDraw>(draw);

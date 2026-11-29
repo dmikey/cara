@@ -133,7 +133,8 @@ public:
 
     // For BoundaryRequired, commit the admitted prefix before reconsidering
     // the current draw. If moving to GL, first complete the verified handoff.
-    Result Append(const TexturedMetalDraw& draw, const PicaMetalDrawViews& views);
+    Result Append(const TexturedMetalDraw& draw, const PicaMetalDrawViews& views,
+                  TexturedMetalDraw* transferable = nullptr);
     std::optional<PicaMetalDrawTicket> Commit();
     std::uint64_t TakeUploadWaitNs();
     bool UsesEncoderWorker() const { return worker_mode; }
@@ -152,7 +153,7 @@ private:
     bool worker_mode = false;
     bool batched_worker = false;
     // Eight immutable draws amortize host dispatch while retaining producer overlap.
-    MetalOwnedEncodingBatch<TexturedMetalDraw,8> encoding_batch{32*1024*1024-8*sizeof(TexturedMetalDraw)-128};
+    MetalOwnedEncodingBatch<ValidatedOwnedMetalDraw,8> encoding_batch{32*1024*1024-8*sizeof(TexturedMetalDraw)-128};
     void FlushEncodingBatch();
     std::unique_ptr<Common::HostRenderQueue> encoder_worker;
     // The following Metal command and upload arena are accessed only on that worker.

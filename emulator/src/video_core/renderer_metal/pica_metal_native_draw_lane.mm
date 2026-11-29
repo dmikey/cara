@@ -341,7 +341,7 @@ void PicaMetalNativeDrawLane::Abort() noexcept {
 
 void PicaMetalNativeDrawLane::Record(const TexturedMetalDraw& draw, const PicaMetalDrawViews& views,
                                     const PicaMetalNativeAttachment& color,
-                                    const PicaMetalNativeAttachment& depth) {
+                                    const PicaMetalNativeAttachment& depth, TexturedMetalDraw* transferable) {
     Common::CPUCategoryTiming::Scope cpu_category(Common::CPUCategoryTiming::Category::MetalRecord);
     NativeMetalCost::Scope cost(NativeMetalCost::Record);
     submissions.CheckThread();
@@ -387,9 +387,9 @@ void PicaMetalNativeDrawLane::Record(const TexturedMetalDraw& draw, const PicaMe
             clear.emplace(PicaDepthClearEncoding{queue, depth.view.texture, deferred->clear_word});
         const auto result = [&] {
             if (!clear)
-                return group.Append(draw, views);
+                return group.Append(draw, views, transferable);
             ScopedPicaDepthClearEncoding scope(&*clear);
-            return group.Append(draw, views);
+            return group.Append(draw, views, transferable);
         }();
         if (clear && result == PicaMetalDrawGroup::Result::Recorded) {
             if (!clear->encoded)

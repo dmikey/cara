@@ -39,7 +39,8 @@ public:
     void FlushGuest(PAddr begin, PAddr end,
                     const std::function<bool(PAddr, std::span<const u8>)>& write);
     void Record(const TexturedMetalDraw& draw, const PicaMetalDrawViews& views,
-                const PicaMetalNativeAttachment& color, const PicaMetalNativeAttachment& depth);
+                const PicaMetalNativeAttachment& color, const PicaMetalNativeAttachment& depth,
+                TexturedMetalDraw* transferable = nullptr);
     // Caller supplies shader bindings for the same selected PICA input mask.
     void RecordPica(const Pica::State& state, bool is_indexed, u16 selected_inputs,
                     TexturedMetalDraw draw, const PicaMetalDrawViews& views,

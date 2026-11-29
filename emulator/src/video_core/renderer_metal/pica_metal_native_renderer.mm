@@ -81,7 +81,7 @@ public:
             }
             if (!draw)
                 throw std::runtime_error("Gate Metal catalog cannot bind this live PICA draw");
-            lane.Record(draw->draw, draw->views, draw->color, draw->depth);
+            lane.Record(draw->draw, draw->views, draw->color, draw->depth, &draw->draw);
             return true;
         }, true);
         RegisterNativeMetalTextureCopyBatch(lane);
@@ -125,7 +125,7 @@ public:
         auto draw = bindings.Prepare(lane, Pica::g_state, false, read, vertices);
         if (!draw)
             throw std::runtime_error("Gate Metal catalog cannot bind this PICA output stream");
-        lane.Record(draw->draw, draw->views, draw->color, draw->depth);
+        lane.Record(draw->draw, draw->views, draw->color, draw->depth, &draw->draw);
         vertices.clear();
     }
 

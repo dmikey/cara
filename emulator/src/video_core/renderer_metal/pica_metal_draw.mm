@@ -369,9 +369,9 @@ struct DrawUploads {
 
 std::optional<DrawUploads> UploadDraw(id<MTLCommandBuffer> commands, PicaMetalUploadArena& arena,
                                      const TexturedMetalDraw& d, bool grouped,
-                                     UniformUploads* deferred_uniforms = nullptr) {
+                                     UniformUploads* deferred_uniforms = nullptr, bool snapshot_validated = false) {
     std::optional<Common::CPUCategoryTiming::Scope> draw_cpu(std::in_place, Common::CPUCategoryTiming::Category::DrawValidation);
-    if (!commands || commands.status!=MTLCommandBufferStatusNotEnqueued || !Valid(d) ||
+    if (!commands || commands.status!=MTLCommandBufferStatusNotEnqueued || (!snapshot_validated && !Valid(d)) ||
         (d.vertex_mode == PicaMetalVertexMode::PairIndexed &&
          (!commands.retainedReferences || commands.device != d.pair_indices->element_buffer.device))) {
         LOG_ERROR(Render_OpenGL, "Native Metal encoder validation command={} lut={} material={} "
@@ -622,10 +622,10 @@ bool EncodeUploadedDraw(id<MTLCommandBuffer> commands, PicaMetalUploadArena& are
 }
 
 bool EncodeDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& arena,
-                const TexturedMetalDraw& draw, bool grouped) {
+                const TexturedMetalDraw& draw, bool grouped, bool snapshot_validated = false) {
     Common::CPUCategoryTiming::Scope cpu_category(Common::CPUCategoryTiming::Category::MetalEncode);
     NativeMetalCost::Scope cost(NativeMetalCost::Encode);
-    const auto data = UploadDraw(command, arena, draw, grouped);
+    const auto data = UploadDraw(command, arena, draw, grouped, nullptr, snapshot_validated);
     return data && EncodeUploadedDraw(command, arena, draw, *data, grouped, true);
 }
 
@@ -1008,6 +1008,7 @@ void AppendNativeMetalDeferredAdmissionProfile(std::ostream& out, bool json) {
 
 bool ValidateNativeMetalDrawSnapshot(const TexturedMetalDraw& draw) { return Valid(draw); }
 
+
 bool EncodeTexturedMetalDraw(id<MTLCommandBuffer> commands, PicaMetalUploadArena& arena,
                             const TexturedMetalDraw& draw) {
     return EncodeDraw(commands, arena, draw, false);
@@ -1035,8 +1036,8 @@ void AbortGroupedMetalDraw(id<MTLCommandBuffer> command) noexcept {
     MetalDrawStageProfile::Cancel(command);
 }
 
-bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& arena,
-                           const TexturedMetalDraw& draw) {
+static bool EncodeGroupedMetalDrawImpl(id<MTLCommandBuffer> command, PicaMetalUploadArena& arena,
+                           const TexturedMetalDraw& draw, bool snapshot_validated) {
     const bool transform_admitted = CanDeferDraw(command, draw);
     if (transform_admitted || CanDeferRasterOnly(command, draw)) {
         if (deferred.command && (deferred.command != command || deferred.arena != &arena))
@@ -1053,7 +1054,7 @@ bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& 
         if (deferred.draws.empty())
             deferred.uniforms = {};
         auto* uniforms = ReuseDeferredUniformUploads() ? &deferred.uniforms : nullptr;
-        auto data = UploadDraw(command, arena, draw, false, uniforms);
+        auto data = UploadDraw(command, arena, draw, false, uniforms, snapshot_validated);
         if (!data)
             return false;
         auto snapshot = draw;
@@ -1077,12 +1078,21 @@ bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& 
         return false;
     const bool grouped = NativeMetalCost::GroupDrawPasses();
     if (grouped && IsolatedBlend(draw)) {
-        if (!CloseNativeColorPass(command) || !EncodeDraw(command, arena, draw, false))
+        if (!CloseNativeColorPass(command) || !EncodeDraw(command, arena, draw, false, snapshot_validated))
             return false;
         NativeMetalCost::Count(NativeMetalCost::IsolatedBlendDraws, 1);
         return true;
     }
-    return EncodeDraw(command, arena, draw, grouped);
+    return EncodeDraw(command, arena, draw, grouped, snapshot_validated);
+}
+
+bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& arena,
+                           const TexturedMetalDraw& draw) {
+    return EncodeGroupedMetalDrawImpl(command,arena,draw,false);
+}
+bool EncodeValidatedGroupedMetalDraw(id<MTLCommandBuffer> command,
+    PicaMetalUploadArena& arena, const ValidatedOwnedMetalDraw& draw) {
+    return draw.Get().input_owner && EncodeGroupedMetalDrawImpl(command,arena,draw.Get(),true);
 }
 
 } // namespace Cara

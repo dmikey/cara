@@ -4,6 +4,7 @@
 #include "pica_metal_upload.h"
 #include "pica_metal_batch_program.h"
 #include <memory>
+#include <utility>
 #include <bit>
 #include "pica_metal_dual_material.h"
 
@@ -95,6 +96,24 @@ struct TexturedMetalDraw {
 };
 
 bool ValidateNativeMetalDrawSnapshot(const TexturedMetalDraw& draw);
+
+// Only the draw group constructs this, after the full snapshot validator passes.
+// It owns the retained snapshot; workers cannot forge a validation boolean.
+class ValidatedOwnedMetalDraw {
+public:
+    ValidatedOwnedMetalDraw(const ValidatedOwnedMetalDraw&) = default;
+    ValidatedOwnedMetalDraw(ValidatedOwnedMetalDraw&&) = default;
+    const TexturedMetalDraw& Get() const { return draw_; }
+private:
+    friend class PicaMetalDrawGroup;
+    explicit ValidatedOwnedMetalDraw(TexturedMetalDraw&& draw):draw_(std::move(draw)) {}
+    explicit ValidatedOwnedMetalDraw(const TexturedMetalDraw& draw):draw_(draw) {}
+    TexturedMetalDraw draw_;
+};
+static_assert(sizeof(ValidatedOwnedMetalDraw)==sizeof(TexturedMetalDraw));
+bool EncodeValidatedGroupedMetalDraw(id<MTLCommandBuffer> command,
+    PicaMetalUploadArena& arena, const ValidatedOwnedMetalDraw& draw);
+
 
 // Requires an uncommitted command and an acquired upload lease. The caller
 // commits exactly once via its arena. No texture ownership is inferred here.
