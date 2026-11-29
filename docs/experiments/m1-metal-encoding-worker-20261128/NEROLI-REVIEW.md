@@ -1,0 +1,22 @@
+# Neroli: source review for Cara Apple Metal work
+
+Reviewed upstream `JMillz269/Neroli` at `6069980c730046f74131d10eb4e0f2cd450a8899` on 2026-11-28. This is source inspection, not an upstream build or speed/compatibility comparison. Eight exact source hashes are recorded in NEROLI-SOURCE.json; retained read-only copies are in `/private/tmp/cara-neroli-review-20261128/`. No Neroli code has been imported. Renderer files carry GPL-3.0-or-later notices; check attribution/licensing before any code import.
+
+| Technique | Actual implementation | Cara assessment |
+| --- | --- | --- |
+| Direct PICA-to-MSL | `mtl_pipeline_cache.mm:569` invokes `MSL::GenerateVertexShader`; fragment generation is also direct. | Strong architectural lead for first-use translation cost: avoids Cara's GLSL/parser/intermediate translation route. Requires complete semantic/ABI tests, not a drop-in source swap. Does not explain a warm interval with zero shader builds. |
+| Draw-constant boolean specialization | `mtl_pipeline_cache.mm:542–560` determines tested booleans, masks values and includes them in the exact vertex cache key; generator substitutes the tested uniform values. | Generalized exact-state specialization is more reusable than a title/PC override. Audit control-flow and reference-program uses, include all relevant values in cache identity, and measure extra variants/cold build cost. No new Cara implementation or gain yet. |
+| Completion-tracked streaming | `mtl_stream_buffer.mm` uses shared write-combined CPU upload buffers, region watches and scheduler ticks; wrap waits only for overlapping previous ranges. Readback remains cached/tracked; optional untracked upload buffers rely on explicit lifetime tracking. | Relevant to reducing upload/driver bookkeeping. Cara already has completion-leased pages and immutable cache snapshots; compare actual lifetime/alias contracts rather than increase queue capacity blindly. CPU images that are compared must not become write-combined by assumption. |
+| Encoder-local state reuse | `mtl_rasterizer.mm:762–777` caches PICA uniform bytes and updates buffer offsets for software vertices. | Cara has measured related binding/uniform reuse variants. Existing CPU timings were inconclusive; do not call this entirely missing or rerun unchanged experiments. |
+| Native pipeline archives | `mtl_pipeline_cache.mm:633–670` attempts archive lookup with fail-on-miss, builds outside the archive mutex and excludes problematic depth/no-color archive entries. | Compare archive coverage, failure isolation and exact pipeline keys with Cara's existing archive path. Warm archive support does not prove cold first-play speed. |
+| Triangle quaternion correction | `msl_shader_gen.cpp:176–208` reconstructs corner quaternions using fragment derivatives and perspective barycentric coordinates; native indexed vertex reuse uses this when supported. | Interesting GPU-work alternative, but floating-point reconstruction/determinant degeneracy and near-zero dot sign decisions need adversarial proof. It does not preserve Cara's full original reference evaluation as written. No adoption or exact equivalence claim. |
+
+## Choices excluded from a correctness-preserving timing comparison
+
+The actual async pipeline path can return nil, and `mtl_rasterizer.mm:553–573` counts/skips those draws; small draws instead wait. Therefore its async smoothness claims are not automatically comparable to Cara's full-work runs. Failed/untranslatable hardware shaders can return to a CPU path. Optional fast lighting stores half-precision LUT values/differences (`mtl_rasterizer.mm:960–1000`), and fast-math/half-interpolant options also exist. Their availability is not evidence that all are enabled, but each must be controlled in any comparison. Cara's current private experiment continues full GPU vertex/reference/quaternion work and does not use those shortcuts.
+
+## Priority
+
+Finish the source-bound retained CPU-image experiment currently running. Then use measured scopes to choose between generalized exact-state vertex specialization, direct MSL translation for cold hitches, and narrowly proven upload lifetime tracking. Do not conflate CPU bookkeeping savings, shader compilation, GPU vertex time and presentation smoothness.
+
+Source: https://github.com/JMillz269/Neroli/tree/6069980c730046f74131d10eb4e0f2cd450a8899/src/video_core/renderer_metal and adjacent `shader/generator/msl_shader_*.cpp`.

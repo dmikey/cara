@@ -55,3 +55,7 @@ The queue is frequently empty in this observation and recorded zero capacity blo
 The duplicate-failed-probe flag was set identically in all four Metal timing controls, but its one-time activation message did not occur in those logs. No measured repeat-probe saving is claimed for this scene. Large hit-side equality checks still require fresh bytes absent a complete RAM-write ownership/version contract. Do not skip them based only on addresses, missed invalidations or high cache hit rate.
 
 Worker source and results are preserved on the private archive/review branches. No public default, installed app, GPU kernel, guest setting, mobile device, service or volume was changed. All owned runtime/compiler/sampler jobs closed. Runtime performance acceptance: FAIL; selected correctness acceptance: PASS; worker remains defaultOFF.
+
+## Later measured work and Apple-specific review
+
+See [accounting and prepared packets](ACCOUNTING-AND-PREPARATION.md), [retained vertex CPU images and the GLES gap](APPLE-VERTEX-IMAGE-REUSE.md), and [the pinned Neroli source review](NEROLI-REVIEW.md). These distinguish selected correctness, total process CPU, retired instructions, host scheduling and cold shader costs. No worker, binding-reuse or publication-dedup default is promoted by those investigations.

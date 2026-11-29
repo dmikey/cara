@@ -1,0 +1,1768 @@
+{
+  "passed": true,
+  "revision": "3c7c549cf11e286e6c16f36aa933f6bff50ce70a",
+  "scope": "One source-frozen six-case GL/MetalDedup0/1/1/0/GL comparison, original normalboot3000refs/score2401..2800/JITCLK100/all4/sound/1x/skip0/fullGPU/pacing1. Every Metal case foreground QoS33 matching GL33; private preset remains unchanged and this is not a QoS promotion. Only dedup flag varies within Metal. Preceding same-binary actual diagnostic activated725926 whole-replay and231130 ROI elisions while1536614 native GPU draws and exact selected bothLCD/state/work/files remained. Existing group fast path onlywhen every color and depth publication exact same bytes/generation with fixed command/resource/exporter/predecessors/validation, same original eligibility/validation. No shader/vertex/quaternion work skipped and no ownership readiness faked. Perdraw profilerOFF, only exact-boundary own-task PMU/CPU reads same allcases, strict interpreterclosure. No compile/lib calls in preceding instrumented late ROI, but no drivercold/warm universalclaim. Allnative cleanreap/groupempty/GL0 and same-renderer bothscreens/state/work/files gates before nextcase. Record eachCPU/instructions/P fraction/tails/drift, no netgain unless bothON support beyond controls. Apps/locks/compiler quiet properhost enforced; daemons permitted and notstopped; no mobile/publicapp/default change. Do not compare timings directly with earlier QoS21 series.",
+  "metrics": {
+    "mean": {
+      "gl": [
+        16.6063703125,
+        16.6074240625
+      ],
+      "off": [
+        18.4682644775,
+        18.44319177
+      ],
+      "on": [
+        18.4502802075,
+        18.7589440625
+      ],
+      "max_metal_repeat_drift": 0.30866385499999893,
+      "qos_margin": -0.3157522925000009,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.0010537500000005195,
+      "on_vs_gl_margin": -2.1525737499999984,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "p99": {
+      "gl": [
+        17.32825,
+        17.895292
+      ],
+      "off": [
+        22.075083,
+        21.65825
+      ],
+      "on": [
+        21.697417,
+        27.473292
+      ],
+      "max_metal_repeat_drift": 5.775874999999999,
+      "qos_margin": -5.815042000000002,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.5670420000000007,
+      "on_vs_gl_margin": -10.145042,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "max": {
+      "gl": [
+        17.489334,
+        18.080208
+      ],
+      "off": [
+        22.81725,
+        22.3665
+      ],
+      "on": [
+        22.084667,
+        33.222958
+      ],
+      "max_metal_repeat_drift": 11.138290999999999,
+      "qos_margin": -10.856458,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.5908739999999995,
+      "on_vs_gl_margin": -15.733623999999999,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "worst_rolling_120": {
+      "gl": [
+        16.67984965833333,
+        16.684506941666665
+      ],
+      "off": [
+        18.752610758333333,
+        18.639134025
+      ],
+      "on": [
+        18.620319441666666,
+        19.579197566666668
+      ],
+      "max_metal_repeat_drift": 0.9588781250000018,
+      "qos_margin": -0.9400635416666674,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.004657283333333595,
+      "on_vs_gl_margin": -2.899347908333336,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        9.1468638525,
+        9.02784552
+      ],
+      "off": [
+        15.2409508325,
+        15.11386323
+      ],
+      "on": [
+        14.958466875,
+        15.5223221875
+      ],
+      "max_metal_repeat_drift": 0.5638553125000012,
+      "qos_margin": -0.4084589575000006,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.1190183324999996,
+      "on_vs_gl_margin": -6.494476667500001,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        16.393865,
+        16.16066
+      ],
+      "off": [
+        20.1515975,
+        19.988855
+      ],
+      "on": [
+        19.8537375,
+        20.7043925
+      ],
+      "max_metal_repeat_drift": 0.8506549999999997,
+      "qos_margin": -0.7155374999999999,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.23320500000000166,
+      "on_vs_gl_margin": -4.543732500000001,
+      "on_below_both_gl_beyond_drift": false
+    }
+  },
+  "comparisons": {
+    "gl-first_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-1_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-1_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-1_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-on-1_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-2_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-on-2_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-2_repeat": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-2_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-2_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-off-2_repeat": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "gl-final_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "gl-final_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    }
+  },
+  "source_ready_sha256": "8d4301c2e86f617fd668c6f5eb3449bcc3b54a262d44a81ae485343ea22ab0ec",
+  "cases": {
+    "gl-first": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 16.6063703125,
+        "p50": 16.6673125,
+        "p99": 17.32825,
+        "max": 17.489334,
+        "worst_refresh": 2706,
+        "worst_rolling_120": 16.67984965833333,
+        "worst_rolling_end": 2645,
+        "owner_cpu_ms_per_refresh": 9.1468638525,
+        "process_cpu_ms_per_refresh": 16.393865,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "task_counters": {
+        "raw_rows": [
+          {
+            "refresh": 0,
+            "pid": 63727,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 394231625,
+            "process_cpu_ns": 432621000,
+            "user_ticks": 6111221,
+            "system_ticks": 4271800,
+            "user_p_ticks": 6055941,
+            "system_p_ticks": 4240602,
+            "instructions": 2277752635,
+            "cycles": 1329890983,
+            "p_instructions": 2274396839,
+            "p_cycles": 1324002325,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 56
+          },
+          {
+            "refresh": 2400,
+            "pid": 63727,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 17145139500,
+            "process_cpu_ns": 36440166000,
+            "user_ticks": 763778306,
+            "system_ticks": 110786114,
+            "user_p_ticks": 755628499,
+            "system_p_ticks": 108823568,
+            "instructions": 228444629431,
+            "cycles": 103467838484,
+            "p_instructions": 228112805741,
+            "p_cycles": 102906969964,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 5892
+          },
+          {
+            "refresh": 2800,
+            "pid": 63727,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 20803885041,
+            "process_cpu_ns": 42997712000,
+            "user_ticks": 902954787,
+            "system_ticks": 128990437,
+            "user_p_ticks": 893627785,
+            "system_p_ticks": 126686780,
+            "instructions": 273688792830,
+            "cycles": 121883776133,
+            "p_instructions": 273306082095,
+            "p_cycles": 121236526373,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 6754
+          }
+        ],
+        "roi": {
+          "first": 2400,
+          "last": 2800,
+          "refreshes": 400,
+          "delta": {
+            "owner_cpu_ns": 3658745541,
+            "process_cpu_ns": 6557546000,
+            "user_ticks": 139176481,
+            "system_ticks": 18204323,
+            "user_p_ticks": 137999286,
+            "system_p_ticks": 17863212,
+            "instructions": 45244163399,
+            "cycles": 18415937649,
+            "p_instructions": 45193276354,
+            "p_cycles": 18329556409,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 862
+          },
+          "user_cpu_ms_per_refresh": 14.4975501025,
+          "system_cpu_ms_per_refresh": 1.896283645,
+          "task_cpu_ms_per_refresh": 16.39383375,
+          "owner_cpu_ms_per_refresh": 9.1468638525,
+          "ledger_process_cpu_ms_per_refresh": 16.393865,
+          "raw_task_to_process_clock_ratio": 0.9999980937991133,
+          "p_cpu_fraction": 0.9903526607984542,
+          "system_cpu_fraction": 0.11567054264127409,
+          "instructions_per_refresh": 113110408.4975,
+          "cycles_per_refresh": 46039844.1225,
+          "cycles_per_instruction": 0.4070345491106381,
+          "package_idle_wakeups_per_refresh": 0.0,
+          "interrupt_wakeups_per_refresh": 2.155
+        },
+        "scope": "Task-wide CPU counters at exact existing replay boundaries, all native threads; two ROI reads add a small diagnostic cost. CPI does not identify cache/branch causes; P-level task time does not place a specific thread; no GPU utilization or clock-frequency inference."
+      },
+      "host_qos": {
+        "gl": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      }
+    },
+    "metal-off-1": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 18.4682644775,
+        "p50": 18.199271,
+        "p99": 22.075083,
+        "max": 22.81725,
+        "worst_refresh": 2710,
+        "worst_rolling_120": 18.752610758333333,
+        "worst_rolling_end": 2781,
+        "owner_cpu_ms_per_refresh": 15.2409508325,
+        "process_cpu_ms_per_refresh": 20.1515975,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "task_counters": {
+        "raw_rows": [
+          {
+            "refresh": 0,
+            "pid": 64051,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 251583583,
+            "process_cpu_ns": 420163000,
+            "user_ticks": 5946308,
+            "system_ticks": 4137804,
+            "user_p_ticks": 5848686,
+            "system_p_ticks": 4052647,
+            "instructions": 2177328367,
+            "cycles": 1284797618,
+            "p_instructions": 2165932366,
+            "p_cycles": 1269324081,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 38
+          },
+          {
+            "refresh": 2400,
+            "pid": 64051,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 32360504250,
+            "process_cpu_ns": 42909058000,
+            "user_ticks": 794932799,
+            "system_ticks": 234884755,
+            "user_p_ticks": 778670733,
+            "system_p_ticks": 216552687,
+            "instructions": 281843197195,
+            "cycles": 125723078574,
+            "p_instructions": 279928374752,
+            "p_cycles": 122938206862,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 3719
+          },
+          {
+            "refresh": 2800,
+            "pid": 64051,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 38456884583,
+            "process_cpu_ns": 50969697000,
+            "user_ticks": 945016554,
+            "system_ticks": 278256449,
+            "user_p_ticks": 926235355,
+            "system_p_ticks": 256572365,
+            "instructions": 336300760639,
+            "cycles": 149764729980,
+            "p_instructions": 334099487354,
+            "p_cycles": 146503010419,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 4245
+          }
+        ],
+        "roi": {
+          "first": 2400,
+          "last": 2800,
+          "refreshes": 400,
+          "delta": {
+            "owner_cpu_ns": 6096380333,
+            "process_cpu_ns": 8060639000,
+            "user_ticks": 150083755,
+            "system_ticks": 43371694,
+            "user_p_ticks": 147564622,
+            "system_p_ticks": 40019678,
+            "instructions": 54457563444,
+            "cycles": 24041651406,
+            "p_instructions": 54171112602,
+            "p_cycles": 23564803557,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 526
+          },
+          "user_cpu_ms_per_refresh": 15.6337244775,
+          "system_cpu_ms_per_refresh": 4.51788479,
+          "task_cpu_ms_per_refresh": 20.15160927,
+          "owner_cpu_ms_per_refresh": 15.2409508325,
+          "ledger_process_cpu_ms_per_refresh": 20.1515975,
+          "raw_task_to_process_clock_ratio": 1.0000005840728012,
+          "p_cpu_fraction": 0.9696511572542988,
+          "system_cpu_fraction": 0.2241947395340619,
+          "instructions_per_refresh": 136143908.61,
+          "cycles_per_refresh": 60104128.515,
+          "cycles_per_instruction": 0.44147497400838726,
+          "package_idle_wakeups_per_refresh": 0.0,
+          "interrupt_wakeups_per_refresh": 1.315
+        },
+        "scope": "Task-wide CPU counters at exact existing replay boundaries, all native threads; two ROI reads add a small diagnostic cost. CPI does not identify cache/branch causes; P-level task time does not place a specific thread; no GPU utilization or clock-frequency inference."
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "dedup_draw_publications": false
+    },
+    "metal-on-1": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 18.4502802075,
+        "p50": 18.2041045,
+        "p99": 21.697417,
+        "max": 22.084667,
+        "worst_refresh": 2497,
+        "worst_rolling_120": 18.620319441666666,
+        "worst_rolling_end": 2521,
+        "owner_cpu_ms_per_refresh": 14.958466875,
+        "process_cpu_ms_per_refresh": 19.8537375,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "task_counters": {
+        "raw_rows": [
+          {
+            "refresh": 0,
+            "pid": 64367,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 246601333,
+            "process_cpu_ns": 420493000,
+            "user_ticks": 6121482,
+            "system_ticks": 3970569,
+            "user_p_ticks": 5750031,
+            "system_p_ticks": 3834336,
+            "instructions": 2139456132,
+            "cycles": 1273312726,
+            "p_instructions": 2084269822,
+            "p_cycles": 1230239184,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 40
+          },
+          {
+            "refresh": 2400,
+            "pid": 64367,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 32019179750,
+            "process_cpu_ns": 42559476000,
+            "user_ticks": 787328203,
+            "system_ticks": 234099557,
+            "user_p_ticks": 769235765,
+            "system_p_ticks": 215016492,
+            "instructions": 279472507629,
+            "cycles": 125491076524,
+            "p_instructions": 277253036271,
+            "p_cycles": 122484715261,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 4132
+          },
+          {
+            "refresh": 2800,
+            "pid": 64367,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 38002566500,
+            "process_cpu_ns": 50500971000,
+            "user_ticks": 934921698,
+            "system_ticks": 277101870,
+            "user_p_ticks": 914696279,
+            "system_p_ticks": 254943958,
+            "instructions": 332932018388,
+            "cycles": 149230918392,
+            "p_instructions": 330469178222,
+            "p_cycles": 145806644764,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 4625
+          }
+        ],
+        "roi": {
+          "first": 2400,
+          "last": 2800,
+          "refreshes": 400,
+          "delta": {
+            "owner_cpu_ns": 5983386750,
+            "process_cpu_ns": 7941495000,
+            "user_ticks": 147593495,
+            "system_ticks": 43002313,
+            "user_p_ticks": 145460514,
+            "system_p_ticks": 39927466,
+            "instructions": 53459510759,
+            "cycles": 23739841868,
+            "p_instructions": 53216141951,
+            "p_cycles": 23321929503,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 493
+          },
+          "user_cpu_ms_per_refresh": 15.374322395,
+          "system_cpu_ms_per_refresh": 4.4794076025,
+          "task_cpu_ms_per_refresh": 19.85373,
+          "owner_cpu_ms_per_refresh": 14.958466875,
+          "ledger_process_cpu_ms_per_refresh": 19.8537375,
+          "raw_task_to_process_clock_ratio": 0.9999996222373747,
+          "p_cpu_fraction": 0.9726760622143379,
+          "system_cpu_fraction": 0.2256204554089668,
+          "instructions_per_refresh": 133648776.8975,
+          "cycles_per_refresh": 59349604.67,
+          "cycles_per_instruction": 0.44407143894416123,
+          "package_idle_wakeups_per_refresh": 0.0,
+          "interrupt_wakeups_per_refresh": 1.2325
+        },
+        "scope": "Task-wide CPU counters at exact existing replay boundaries, all native threads; two ROI reads add a small diagnostic cost. CPI does not identify cache/branch causes; P-level task time does not place a specific thread; no GPU utilization or clock-frequency inference."
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "dedup_draw_publications": true
+    },
+    "metal-on-2": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 18.7589440625,
+        "p50": 18.287646,
+        "p99": 27.473292,
+        "max": 33.222958,
+        "worst_refresh": 2641,
+        "worst_rolling_120": 19.579197566666668,
+        "worst_rolling_end": 2705,
+        "owner_cpu_ms_per_refresh": 15.5223221875,
+        "process_cpu_ms_per_refresh": 20.7043925,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "task_counters": {
+        "raw_rows": [
+          {
+            "refresh": 0,
+            "pid": 64746,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 245226083,
+            "process_cpu_ns": 409653000,
+            "user_ticks": 5927820,
+            "system_ticks": 3904124,
+            "user_p_ticks": 5807882,
+            "system_p_ticks": 3843819,
+            "instructions": 2157046431,
+            "cycles": 1252331279,
+            "p_instructions": 2147278024,
+            "p_cycles": 1237251360,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 38
+          },
+          {
+            "refresh": 2400,
+            "pid": 64746,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 32367776916,
+            "process_cpu_ns": 43076426000,
+            "user_ticks": 795242104,
+            "system_ticks": 238592481,
+            "user_p_ticks": 775759653,
+            "system_p_ticks": 218022921,
+            "instructions": 279745433822,
+            "cycles": 126165287433,
+            "p_instructions": 277379717014,
+            "p_cycles": 122903194464,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 3920
+          },
+          {
+            "refresh": 2800,
+            "pid": 64746,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 38576705791,
+            "process_cpu_ns": 51358183000,
+            "user_ticks": 948216311,
+            "system_ticks": 284380211,
+            "user_p_ticks": 922488724,
+            "system_p_ticks": 258453038,
+            "instructions": 333040733790,
+            "cycles": 150627372413,
+            "p_instructions": 329897804023,
+            "p_cycles": 146393581883,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 4446
+          }
+        ],
+        "roi": {
+          "first": 2400,
+          "last": 2800,
+          "refreshes": 400,
+          "delta": {
+            "owner_cpu_ns": 6208928875,
+            "process_cpu_ns": 8281757000,
+            "user_ticks": 152974207,
+            "system_ticks": 45787730,
+            "user_p_ticks": 146729071,
+            "system_p_ticks": 40430117,
+            "instructions": 53295299968,
+            "cycles": 24462084980,
+            "p_instructions": 52518087009,
+            "p_cycles": 23490387419,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 526
+          },
+          "user_cpu_ms_per_refresh": 15.9348132275,
+          "system_cpu_ms_per_refresh": 4.7695552075,
+          "task_cpu_ms_per_refresh": 20.7043684375,
+          "owner_cpu_ms_per_refresh": 15.5223221875,
+          "ledger_process_cpu_ms_per_refresh": 20.7043925,
+          "raw_task_to_process_clock_ratio": 0.9999988378070016,
+          "p_cpu_fraction": 0.9416248947100974,
+          "system_cpu_fraction": 0.23036467993366355,
+          "instructions_per_refresh": 133238249.92,
+          "cycles_per_refresh": 61155212.45,
+          "cycles_per_instruction": 0.45899141190100673,
+          "package_idle_wakeups_per_refresh": 0.0,
+          "interrupt_wakeups_per_refresh": 1.315
+        },
+        "scope": "Task-wide CPU counters at exact existing replay boundaries, all native threads; two ROI reads add a small diagnostic cost. CPI does not identify cache/branch causes; P-level task time does not place a specific thread; no GPU utilization or clock-frequency inference."
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "dedup_draw_publications": true
+    },
+    "metal-off-2": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 18.44319177,
+        "p50": 18.1795625,
+        "p99": 21.65825,
+        "max": 22.3665,
+        "worst_refresh": 2515,
+        "worst_rolling_120": 18.639134025,
+        "worst_rolling_end": 2798,
+        "owner_cpu_ms_per_refresh": 15.11386323,
+        "process_cpu_ms_per_refresh": 19.988855,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "task_counters": {
+        "raw_rows": [
+          {
+            "refresh": 0,
+            "pid": 65091,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 248655666,
+            "process_cpu_ns": 414041000,
+            "user_ticks": 5937220,
+            "system_ticks": 4000022,
+            "user_p_ticks": 5810775,
+            "system_p_ticks": 3886180,
+            "instructions": 2158963287,
+            "cycles": 1263263482,
+            "p_instructions": 2142167984,
+            "p_cycles": 1243392702,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 38
+          },
+          {
+            "refresh": 2400,
+            "pid": 65091,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 32222819458,
+            "process_cpu_ns": 42715751000,
+            "user_ticks": 791702798,
+            "system_ticks": 233475486,
+            "user_p_ticks": 776478764,
+            "system_p_ticks": 216056529,
+            "instructions": 280929603441,
+            "cycles": 125173160497,
+            "p_instructions": 279149110116,
+            "p_cycles": 122561535312,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 3813
+          },
+          {
+            "refresh": 2800,
+            "pid": 65091,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 38268364750,
+            "process_cpu_ns": 50711293000,
+            "user_ticks": 940653306,
+            "system_ticks": 276417857,
+            "user_p_ticks": 923237368,
+            "system_p_ticks": 255833436,
+            "instructions": 335313359563,
+            "cycles": 149092941295,
+            "p_instructions": 333283273690,
+            "p_cycles": 146051264252,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 4223
+          }
+        ],
+        "roi": {
+          "first": 2400,
+          "last": 2800,
+          "refreshes": 400,
+          "delta": {
+            "owner_cpu_ns": 6045545292,
+            "process_cpu_ns": 7995542000,
+            "user_ticks": 148950508,
+            "system_ticks": 42942371,
+            "user_p_ticks": 146758604,
+            "system_p_ticks": 39776907,
+            "instructions": 54383756122,
+            "cycles": 23919780798,
+            "p_instructions": 54134163574,
+            "p_cycles": 23489728940,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 410
+          },
+          "user_cpu_ms_per_refresh": 15.515677915,
+          "system_cpu_ms_per_refresh": 4.473163645,
+          "task_cpu_ms_per_refresh": 19.9888415625,
+          "owner_cpu_ms_per_refresh": 15.11386323,
+          "ledger_process_cpu_ms_per_refresh": 19.988855,
+          "raw_task_to_process_clock_ratio": 0.9999993277503889,
+          "p_cpu_fraction": 0.9720814653054426,
+          "system_cpu_fraction": 0.22378303574256134,
+          "instructions_per_refresh": 135959390.305,
+          "cycles_per_refresh": 59799451.995,
+          "cycles_per_instruction": 0.43983318740140626,
+          "package_idle_wakeups_per_refresh": 0.0,
+          "interrupt_wakeups_per_refresh": 1.025
+        },
+        "scope": "Task-wide CPU counters at exact existing replay boundaries, all native threads; two ROI reads add a small diagnostic cost. CPI does not identify cache/branch causes; P-level task time does not place a specific thread; no GPU utilization or clock-frequency inference."
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "dedup_draw_publications": false
+    },
+    "gl-final": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 16.6074240625,
+        "p50": 16.6638125,
+        "p99": 17.895292,
+        "max": 18.080208,
+        "worst_refresh": 2489,
+        "worst_rolling_120": 16.684506941666665,
+        "worst_rolling_end": 2525,
+        "owner_cpu_ms_per_refresh": 9.02784552,
+        "process_cpu_ms_per_refresh": 16.16066,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "task_counters": {
+        "raw_rows": [
+          {
+            "refresh": 0,
+            "pid": 65405,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 387423458,
+            "process_cpu_ns": 426332000,
+            "user_ticks": 5993820,
+            "system_ticks": 4238320,
+            "user_p_ticks": 5943149,
+            "system_p_ticks": 4198277,
+            "instructions": 2279500255,
+            "cycles": 1305535223,
+            "p_instructions": 2275676371,
+            "p_cycles": 1298502185,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 52
+          },
+          {
+            "refresh": 2400,
+            "pid": 65405,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 17296436208,
+            "process_cpu_ns": 36730468000,
+            "user_ticks": 771269290,
+            "system_ticks": 110262076,
+            "user_p_ticks": 762480619,
+            "system_p_ticks": 108090425,
+            "instructions": 228612184136,
+            "cycles": 103483404635,
+            "p_instructions": 228228316768,
+            "p_cycles": 102815715836,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 5891
+          },
+          {
+            "refresh": 2800,
+            "pid": 65405,
+            "flavor": 6,
+            "timebase_numer": 125,
+            "timebase_denom": 3,
+            "owner_cpu_ns": 20907574416,
+            "process_cpu_ns": 43194732000,
+            "user_ticks": 908608164,
+            "system_ticks": 128065527,
+            "user_p_ticks": 898552137,
+            "system_p_ticks": 125632518,
+            "instructions": 273862717750,
+            "cycles": 121977959820,
+            "p_instructions": 273427354931,
+            "p_cycles": 121221149589,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 6759
+          }
+        ],
+        "roi": {
+          "first": 2400,
+          "last": 2800,
+          "refreshes": 400,
+          "delta": {
+            "owner_cpu_ns": 3611138208,
+            "process_cpu_ns": 6464264000,
+            "user_ticks": 137338874,
+            "system_ticks": 17803451,
+            "user_p_ticks": 136071518,
+            "system_p_ticks": 17542093,
+            "instructions": 45250533614,
+            "cycles": 18494555185,
+            "p_instructions": 45199038163,
+            "p_cycles": 18405433753,
+            "package_idle_wakeups": 0,
+            "interrupt_wakeups": 868
+          },
+          "user_cpu_ms_per_refresh": 14.3061327075,
+          "system_cpu_ms_per_refresh": 1.854526145,
+          "task_cpu_ms_per_refresh": 16.1606588525,
+          "owner_cpu_ms_per_refresh": 9.02784552,
+          "ledger_process_cpu_ms_per_refresh": 16.16066,
+          "raw_task_to_process_clock_ratio": 0.9999999289942366,
+          "p_cpu_fraction": 0.9901463768832909,
+          "system_cpu_fraction": 0.11475560263777147,
+          "instructions_per_refresh": 113126334.035,
+          "cycles_per_refresh": 46236387.9625,
+          "cycles_per_instruction": 0.40871463180443013,
+          "package_idle_wakeups_per_refresh": 0.0,
+          "interrupt_wakeups_per_refresh": 2.17
+        },
+        "scope": "Task-wide CPU counters at exact existing replay boundaries, all native threads; two ROI reads add a small diagnostic cost. CPI does not identify cache/branch causes; P-level task time does not place a specific thread; no GPU utilization or clock-frequency inference."
+      },
+      "host_qos": {
+        "gl": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      }
+    }
+  },
+  "original_receipt": {
+    "path": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/draw-publication-dedup-matched-1/RESULT.json",
+    "sha256": "b2cfea4565a5f5d9694d7c5bb0b5661eb3116a3d20b4d3d375bc21d004d37514",
+    "bytes": 2735724
+  }
+}

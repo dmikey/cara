@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "scope": "New actualowned-slot-pool/CommonHostRenderQueue integration only, no rerun of closed genericqueue fixtures; CPU lifetime/order/backpressure/failure semantics, notMetal engine or GPU proof",
+  "original_receipt": {
+    "path": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode-retired-component-1/RESULT.json",
+    "sha256": "11fbd4bb973fbb754afdb5c9f3fbc6fa9c1376ba2cdf79d30505ba0363624336",
+    "bytes": 2533,
+    "retained_unchanged": true
+  }
+}

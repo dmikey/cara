@@ -1,0 +1,1642 @@
+{
+  "passed": true,
+  "revision": "f06e0e7fc5a22e57bf2336f4cbda37051033df1a",
+  "scope": "One GL/serial/workerQoS0/workerQoS1/workerQoS1/workerQoS0/serial/GL bracket, M1 JIT normal boot3000refs score2401..2800 CLK100/all4/sound/1x/fullGPU/frame skip0. Metal pacing and row gathers and coverage remainON, pagefilter/mapreuseOFF. Rejectedprobe exact-entry reuse1 BOTH Metal controls; worker0vs1 only. Bounded128jobs/32MiB, max8 immutable draws per host packet, partial-capacity metadata charged; flush before clear/borrow/commit, no changed GPU or guest work. Verify actual queue jobs296464 and encoded counts1536614 exact. Typed owned receipt transfers exact native packet after one full original immutable validator on producer; dynamic command checks and original grouped algorithm retained. All fresh RAM/index/vertex-cache bytes still checked. Fix worker global-frame race: producer captured frame retained perdraw and scoped in worker; missing frame fails closed before global getter. No guest clock or hardware timing change. Compact1 only worker: choose first exclusively-owned slot instead of forced64-slot rotation; busy snapshots/byte budget unchanged. Require one-time native compact activation in ALLworkers. WorkerQoS0 vs1 onlybetweenworker cases: require actual before21/readback21vs25; owner/UI QoS remain unchanged, no core binding. Serial/GL endpoints judge netCPU and tails; worker controls identify scheduler contribution. Actual ARC move probe confirmed source Objective-C strong field cleared; no hidden retain-copy assumption used. Old worker results are not thread-safety proof; interrupted third series not reused. Commit before authority publication. CPUcategory/detailed timersOFF; commonledger owner+process CPU plus worker lifetime CPU and queue totals. Full selectedstate/work/files/same-renderer bothscreens exact; crossrenderer upper precision differences reported. Apps/locks/compilers monitored; stop first failure/no retry. Background daemons allowed by user.",
+  "source_ready_sha256": "3a8d22757f04c01708ec81c939a8f1bd5874993de1818406958c7fbc78a271a0",
+  "metrics": {
+    "mean": {
+      "gl": [
+        16.60757677,
+        16.6072641675
+      ],
+      "off": [
+        16.6917021875,
+        16.665518335
+      ],
+      "on": [
+        16.6644852075,
+        16.66473771
+      ],
+      "max_metal_repeat_drift": 0.02618385249999733,
+      "coverage_margin": 0.0007806250000008674,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.0003126025000028676,
+      "on_vs_gl_margin": -0.05747354250000214,
+      "on_below_both_gl_beyond_drift": false,
+      "worker_qos0": [
+        16.6658314575,
+        16.66523802
+      ],
+      "qos_margin": 0.0005003099999996152,
+      "qos0_drift": 0.0005934375000009595,
+      "qos_on_below_both_qos0_beyond_drift": false
+    },
+    "p99": {
+      "gl": [
+        17.202417,
+        17.904958
+      ],
+      "off": [
+        18.30275,
+        16.971167
+      ],
+      "on": [
+        16.970125,
+        16.963042
+      ],
+      "max_metal_repeat_drift": 1.3315829999999984,
+      "coverage_margin": 0.0010420000000017637,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.7025410000000001,
+      "on_vs_gl_margin": 0.23229200000000105,
+      "on_below_both_gl_beyond_drift": false,
+      "worker_qos0": [
+        17.016125,
+        16.95175
+      ],
+      "qos_margin": -0.01837499999999892,
+      "qos0_drift": 0.0643749999999983,
+      "qos_on_below_both_qos0_beyond_drift": false
+    },
+    "max": {
+      "gl": [
+        17.610083,
+        18.0565
+      ],
+      "off": [
+        34.778292,
+        20.348667
+      ],
+      "on": [
+        20.807625,
+        20.4255
+      ],
+      "max_metal_repeat_drift": 14.429625000000001,
+      "coverage_margin": -0.45895800000000264,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.4464170000000003,
+      "on_vs_gl_margin": -3.197542000000002,
+      "on_below_both_gl_beyond_drift": false,
+      "worker_qos0": [
+        20.775583,
+        20.333875
+      ],
+      "qos_margin": -0.47375000000000256,
+      "qos0_drift": 0.441708000000002,
+      "qos_on_below_both_qos0_beyond_drift": false
+    },
+    "worst_rolling_120": {
+      "gl": [
+        16.677267708333332,
+        16.6781375
+      ],
+      "off": [
+        16.9040007,
+        16.699171525
+      ],
+      "on": [
+        16.700913191666668,
+        16.69927291666667
+      ],
+      "max_metal_repeat_drift": 0.20482917500000042,
+      "coverage_margin": -0.0017416666666676406,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.0008697916666662309,
+      "on_vs_gl_margin": -0.02364548333333616,
+      "on_below_both_gl_beyond_drift": false,
+      "worker_qos0": [
+        16.700385416666666,
+        16.697136116666666
+      ],
+      "qos_margin": -0.003777075000002128,
+      "qos0_drift": 0.0032493000000002326,
+      "qos_on_below_both_qos0_beyond_drift": false
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        8.943603647500002,
+        8.978496772500002
+      ],
+      "off": [
+        13.806433125,
+        13.639738022500001
+      ],
+      "on": [
+        12.5450753125,
+        12.53927375
+      ],
+      "max_metal_repeat_drift": 0.16669510249999853,
+      "coverage_margin": 1.0946627100000015,
+      "on_below_both_off_beyond_drift": true,
+      "gl_drift": 0.03489312499999997,
+      "on_vs_gl_margin": -3.6014716649999983,
+      "on_below_both_gl_beyond_drift": false,
+      "worker_qos0": [
+        12.53317198,
+        12.4962053125
+      ],
+      "qos_margin": -0.04886999999999908,
+      "qos0_drift": 0.03696666749999977,
+      "qos_on_below_both_qos0_beyond_drift": false
+    },
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        15.939615,
+        15.99684
+      ],
+      "off": [
+        18.0532925,
+        17.810155
+      ],
+      "on": [
+        19.3220475,
+        19.323185
+      ],
+      "max_metal_repeat_drift": 0.24313749999999956,
+      "coverage_margin": -1.513029999999997,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.05722500000000075,
+      "on_vs_gl_margin": -3.383569999999999,
+      "on_below_both_gl_beyond_drift": false,
+      "worker_qos0": [
+        19.37388,
+        19.3216225
+      ],
+      "qos_margin": -0.001562499999998579,
+      "qos0_drift": 0.052257499999999624,
+      "qos_on_below_both_qos0_beyond_drift": false
+    }
+  },
+  "comparisons": {
+    "gl-first_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-1_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-1_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-q0-1_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-q0-1_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-1_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-on-1_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-2_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-on-2_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-on-2_repeat": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-q0-2_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-q0-2_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-q0-2_repeat": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-2_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "metal-off-2_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.09774305555555556,
+            "rgb_max_error": 1,
+            "different_channels": 28150
+          },
+          "bottom": {
+            "exact": false,
+            "rgb_mae": 0.00015625,
+            "rgb_max_error": 4,
+            "different_channels": 9
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.11735416666666666,
+            "rgb_max_error": 3,
+            "different_channels": 33551
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.12199652777777778,
+            "rgb_max_error": 65,
+            "different_channels": 28453
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": false,
+            "rgb_mae": 0.30310763888888886,
+            "rgb_max_error": 58,
+            "different_channels": 54165
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": false
+    },
+    "metal-off-2_repeat": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "gl-final_vs_retained": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "gl-final_vs_gl": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    }
+  },
+  "cases": {
+    "gl-first": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 16.60757677,
+        "p50": 16.6681245,
+        "p99": 17.202417,
+        "max": 17.610083,
+        "worst_refresh": 2706,
+        "worst_rolling_120": 16.677267708333332,
+        "worst_rolling_end": 2633,
+        "owner_cpu_ms_per_refresh": 8.943603647500002,
+        "process_cpu_ms_per_refresh": 15.939615,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    },
+    "metal-off-1": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 16.6917021875,
+        "p50": 16.646625,
+        "p99": 18.30275,
+        "max": 34.778292,
+        "worst_refresh": 2759,
+        "worst_rolling_120": 16.9040007,
+        "worst_rolling_end": 2760,
+        "owner_cpu_ms_per_refresh": 13.806433125,
+        "process_cpu_ms_per_refresh": 18.0532925,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    },
+    "metal-q0-1": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 16.6658314575,
+        "p50": 16.6601255,
+        "p99": 17.016125,
+        "max": 20.775583,
+        "worst_refresh": 2526,
+        "worst_rolling_120": 16.700385416666666,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 12.53317198,
+        "process_cpu_ms_per_refresh": 19.37388,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "worker_summary": {
+        "async": 1521922,
+        "sync": 14692,
+        "encoded": 1536614,
+        "jobs": 296464,
+        "completed": 296464,
+        "cancelled": 0,
+        "errors": 0,
+        "blocked": 0,
+        "high_jobs": 10,
+        "high_bytes": 22185472,
+        "live_jobs": 0,
+        "worker_cpu_ns": 6231404250
+      },
+      "encoder_qos": {
+        "enabled": false,
+        "before": 21,
+        "requested": 21,
+        "effective": 21,
+        "relative": 0
+      }
+    },
+    "metal-on-1": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 16.6644852075,
+        "p50": 16.6610415,
+        "p99": 16.970125,
+        "max": 20.807625,
+        "worst_refresh": 2526,
+        "worst_rolling_120": 16.700913191666668,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 12.5450753125,
+        "process_cpu_ms_per_refresh": 19.3220475,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "worker_summary": {
+        "async": 1521922,
+        "sync": 14692,
+        "encoded": 1536614,
+        "jobs": 296464,
+        "completed": 296464,
+        "cancelled": 0,
+        "errors": 0,
+        "blocked": 0,
+        "high_jobs": 10,
+        "high_bytes": 20351104,
+        "live_jobs": 0,
+        "worker_cpu_ns": 6050164375
+      },
+      "encoder_qos": {
+        "enabled": true,
+        "before": 21,
+        "requested": 25,
+        "effective": 25,
+        "relative": 0
+      }
+    },
+    "metal-on-2": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 16.66473771,
+        "p50": 16.660833500000003,
+        "p99": 16.963042,
+        "max": 20.4255,
+        "worst_refresh": 2706,
+        "worst_rolling_120": 16.69927291666667,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 12.53927375,
+        "process_cpu_ms_per_refresh": 19.323185,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "worker_summary": {
+        "async": 1521922,
+        "sync": 14692,
+        "encoded": 1536614,
+        "jobs": 296464,
+        "completed": 296464,
+        "cancelled": 0,
+        "errors": 0,
+        "blocked": 0,
+        "high_jobs": 10,
+        "high_bytes": 19718584,
+        "live_jobs": 0,
+        "worker_cpu_ns": 6057476959
+      },
+      "encoder_qos": {
+        "enabled": true,
+        "before": 21,
+        "requested": 25,
+        "effective": 25,
+        "relative": 0
+      }
+    },
+    "metal-q0-2": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 16.66523802,
+        "p50": 16.659271,
+        "p99": 16.95175,
+        "max": 20.333875,
+        "worst_refresh": 2706,
+        "worst_rolling_120": 16.697136116666666,
+        "worst_rolling_end": 2706,
+        "owner_cpu_ms_per_refresh": 12.4962053125,
+        "process_cpu_ms_per_refresh": 19.3216225,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "worker_summary": {
+        "async": 1521922,
+        "sync": 14692,
+        "encoded": 1536614,
+        "jobs": 296464,
+        "completed": 296464,
+        "cancelled": 0,
+        "errors": 0,
+        "blocked": 0,
+        "high_jobs": 10,
+        "high_bytes": 21693952,
+        "live_jobs": 0,
+        "worker_cpu_ns": 6212463417
+      },
+      "encoder_qos": {
+        "enabled": false,
+        "before": 21,
+        "requested": 21,
+        "effective": 21,
+        "relative": 0
+      }
+    },
+    "metal-off-2": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 16.665518335,
+        "p50": 16.658104,
+        "p99": 16.971167,
+        "max": 20.348667,
+        "worst_refresh": 2526,
+        "worst_rolling_120": 16.699171525,
+        "worst_rolling_end": 2526,
+        "owner_cpu_ms_per_refresh": 13.639738022500001,
+        "process_cpu_ms_per_refresh": 17.810155,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    },
+    "gl-final": {
+      "passed": true,
+      "exit": 0,
+      "cleanup": [],
+      "group_empty": true,
+      "stats": {
+        "mean": 16.6072641675,
+        "p50": 16.668521,
+        "p99": 17.904958,
+        "max": 18.0565,
+        "worst_refresh": 2541,
+        "worst_rolling_120": 16.6781375,
+        "worst_rolling_end": 2660,
+        "owner_cpu_ms_per_refresh": 8.978496772500002,
+        "process_cpu_ms_per_refresh": 15.99684,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      }
+    }
+  },
+  "original_receipt": {
+    "path": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode-qos-renderer-matched-1/RESULT.json",
+    "sha256": "e0afcf48016ea671849661de3ac20f005140b5da79808eccc0c1753b2d795135",
+    "bytes": 3585502,
+    "retained_unchanged": true
+  }
+}

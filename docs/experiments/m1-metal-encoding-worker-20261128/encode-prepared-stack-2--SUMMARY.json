@@ -1,0 +1,115 @@
+{
+  "passed": true,
+  "revision": "e67e44322bdfdfc1c363e9dc30328ac8caf43e21",
+  "scope": "One distinct worker CPU stack after matched bracket; JIT CLK100/all4/sound/fullwork, same worker flags and ownership proof. Separate from timing runs; all selected bothLCD/state/work/files exact. Identify queue/cache worker overhead, not GPU utilization or performance proof.",
+  "rusage_unit_check": {
+    "ratio_to_process_cpu_ns": 1.0010282641665518,
+    "cpu_ns": 14506000,
+    "raw_ticks": 348502,
+    "numer": 125,
+    "denom": 3,
+    "sdk_sha256": "1067178025c5fd88c9a1b8206a07c2695ef94dd471fe2783f06c512995382961",
+    "v6_size": 464,
+    "scope": "One lightweight parent CPU-only Mach-time interpretation check, no compiler/native/GPU/closedfixture rerun."
+  },
+  "sampling": {
+    "usage_before": {
+      "ri_user_time": 769175524,
+      "ri_system_time": 242847036,
+      "ri_user_ptime": 760969097,
+      "ri_system_ptime": 239465404,
+      "ri_instructions": 290216883923,
+      "ri_cycles": 120177978177,
+      "ri_pinstructions": 289675953867,
+      "ri_pcycles": 119421148224,
+      "ri_energy_nj": 96419281999,
+      "ri_penergy_nj": 96370973621,
+      "uuid": "a447899cf1bf3c559bb96a45496df01b",
+      "monotonic_s": 44.317061291
+    },
+    "argv": [
+      "/usr/bin/sample",
+      "54090",
+      "2",
+      "1",
+      "-mayDie",
+      "-file",
+      "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode-prepared-stack-2/current-metal-sample.txt"
+    ],
+    "pid": 54262,
+    "native_pid": 54090,
+    "trigger": "after Metal capture2400",
+    "checks": 37,
+    "usage_after": {
+      "ri_user_time": 836283045,
+      "ri_system_time": 264607876,
+      "ri_user_ptime": 827398922,
+      "ri_system_ptime": 260741779,
+      "ri_instructions": 315831251236,
+      "ri_cycles": 131228473048,
+      "ri_pinstructions": 315246317818,
+      "ri_pcycles": 130403007201,
+      "ri_energy_nj": 105856577962,
+      "ri_penergy_nj": 105804285019,
+      "uuid": "a447899cf1bf3c559bb96a45496df01b",
+      "monotonic_s": 48.317729791
+    },
+    "process_cpu_split": {
+      "raw_delta": {
+        "ri_user_time": 67107521,
+        "ri_system_time": 21760840,
+        "ri_user_ptime": 66429825,
+        "ri_system_ptime": 21276375,
+        "ri_instructions": 25614367313,
+        "ri_cycles": 11050494871,
+        "ri_pinstructions": 25570363951,
+        "ri_pcycles": 10981858977,
+        "ri_energy_nj": 9437295963,
+        "ri_penergy_nj": 9433311398
+      },
+      "user_ns": 2796146708,
+      "system_ns": 906701666,
+      "system_fraction": 0.2448659989338251,
+      "p_cpu_ns": 3654425000,
+      "p_cpu_fraction": 0.9869226689539841,
+      "cpi": 0.43141783421648555,
+      "observed_wall_s": 4.000668499999996,
+      "scope": "Whole native process after2400 through sampler exit including symbolication; not exact2s stack window or400ref ROI. P-level task counters cannot attribute a specific thread. No GPU utilization, CPU frequency, cache-miss or branch-mispredict inference."
+    },
+    "exit": 0,
+    "passed": true,
+    "group_empty": true
+  },
+  "case": {
+    "passed": true,
+    "exit": 0,
+    "cleanup": [],
+    "group_empty": true,
+    "stats": {
+      "mean": 18.7969297925,
+      "p50": 16.6398965,
+      "p99": 33.928417,
+      "max": 44.000042,
+      "worst_refresh": 2488,
+      "worst_rolling_120": 23.7754118,
+      "worst_rolling_end": 2573,
+      "owner_cpu_ms_per_refresh": 13.149190625,
+      "process_cpu_ms_per_refresh": 19.330725,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      }
+    }
+  },
+  "original_receipt": {
+    "path": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode-prepared-stack-2/RESULT.json",
+    "sha256": "30cd218180beb142e02845c5894c43f86c8e2a24d89edbc7adc618992f09b54d",
+    "bytes": 14871,
+    "retained_unchanged": true
+  }
+}

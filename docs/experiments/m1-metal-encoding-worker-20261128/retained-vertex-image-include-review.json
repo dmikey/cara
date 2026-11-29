@@ -1,0 +1,22 @@
+{
+  "scope": "Build failed before runtime: video_core.h relies on common integer typedefs. Explicit common_types.h before video_core.h; no executable algorithm/helper change. Original source/build receipt retained. No helper rerun required.",
+  "before_sha256": "08fc8709b61ef756dd720cc12f15ae18d709752173aeb380a0c40e395c22753f",
+  "after_sha256": "84ff998de5848a39efb32080b9141570a441e17ea69a3b40f67d71f7e2534f6c",
+  "failed_receipt": "retained-vertex-image-build-1/RESULT.json",
+  "file": "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+  "before": [
+    "// SPDX-License-Identifier: GPL-2.0-or-later",
+    "#include \"video_core/video_core.h\"",
+    "#include \"common/cpu_category_timing.h\"",
+    "#include \"video_core/renderer_metal/pica_metal_native_draw_lane.h\"",
+    "#include \"video_core/renderer_metal/pica_metal_striped_source.hh\""
+  ],
+  "after": [
+    "// SPDX-License-Identifier: GPL-2.0-or-later",
+    "#include \"common/common_types.h\"",
+    "#include \"common/cpu_category_timing.h\"",
+    "#include \"video_core/video_core.h\"",
+    "#include \"video_core/renderer_metal/pica_metal_native_draw_lane.h\"",
+    "#include \"video_core/renderer_metal/pica_metal_striped_source.hh\""
+  ]
+}

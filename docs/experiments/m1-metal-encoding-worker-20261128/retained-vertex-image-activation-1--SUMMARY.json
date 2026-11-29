@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "revision": "bb81b61a78cd1acf1f69a3f11f3adc34f593c0c8",
+  "scope": "One source-bound M1 native shadow verification: JIT CLK100/all4/SDL/fullGPU/native Metal/normalboot3000refs/pacingON/frameSkip0. Private retained vertex CPU images compared against full current RAM/constants/padding; each hit ALSO runs original full capture and memcmp exact image. Original GPU reference/quaternion/shaders/draw work preserved. No worker/binding/dedup. Same-renderer selected bothLCD/state/work/files exact versus retained. Require positive activation, no diagnostic timing claims. First failure stops/preserves, no auto retry. Original apps/data untouched; properhost app/helper/lock/foreignjob guards, own groups only cleanup.",
+  "activation": {
+    "hits": 1389190,
+    "probes": 1575935,
+    "reused_bytes": 20316254208,
+    "original_capture_shadow_verified": true,
+    "scope": "Every successful reuse also performed the full original capture and byte equality check; diagnostic only, no performance claim."
+  },
+  "comparison": {
+    "state_mismatch_refreshes": 0,
+    "first_state_mismatch": null,
+    "work_count_mismatches": 0,
+    "pixels": {
+      "800": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      },
+      "1600": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      },
+      "2400": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      },
+      "3000": {
+        "top": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      }
+    },
+    "guest_sdmc_match": true,
+    "exact_both_lcds_and_work": true
+  },
+  "source_ready_sha256": "7ed19163296cb82c45ef8312693e69a976d20f96b6f6766cf471b8449b0b5093",
+  "original_receipt": {
+    "path": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/retained-vertex-image-activation-1/RESULT.json",
+    "sha256": "03f045416f844a272a7d2096d43cccc9aca3907ce9cb04719dfed936682b2e11"
+  }
+}

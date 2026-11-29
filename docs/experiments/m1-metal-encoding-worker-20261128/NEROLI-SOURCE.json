@@ -1,0 +1,37 @@
+{
+  "revision": "6069980c730046f74131d10eb4e0f2cd450a8899",
+  "files": {
+    "src/video_core/renderer_metal/mtl_rasterizer.mm": {
+      "sha256": "1bcb55c4c4d9dac0eb30519fbd6dcbed5de0083e62ec40875cd6a05c2d5c22e3",
+      "bytes": 54748
+    },
+    "src/video_core/renderer_metal/mtl_pipeline_cache.mm": {
+      "sha256": "d0c8495461b8356d2419fc212d221d828d1f346c0b3b45ebde60ebe12ef1cfef",
+      "bytes": 54863
+    },
+    "src/video_core/renderer_metal/mtl_scheduler.mm": {
+      "sha256": "ad75f4aaa3e252b7ca6b6eacf6c9085bce4e684c003234b69080bccb936faabc",
+      "bytes": 66973
+    },
+    "src/video_core/renderer_metal/mtl_stream_buffer.mm": {
+      "sha256": "54b7e7d8aea522ea5d60fdaacc157ce019dcca574040e1528307f9fc7c58e3b5",
+      "bytes": 3692
+    },
+    "src/video_core/renderer_metal/mtl_stream_buffer.h": {
+      "sha256": "c5d9e44d0cb6887a653a7c30e892283ef6e7fe9d716eb37cd03d849da58fcd8e",
+      "bytes": 2118
+    },
+    "src/video_core/renderer_metal/mtl_texture_runtime.mm": {
+      "sha256": "90890cc13ff50f9626db7c9d52a51589762b00a1e349c2da13e36dd2e9bddc11",
+      "bytes": 68938
+    },
+    "src/video_core/shader/generator/msl_shader_decompiler.cpp": {
+      "sha256": "0354814d2a92800313699c88d97bb9eddaa98b6c6099c77eb56b216472e7d283",
+      "bytes": 39701
+    },
+    "src/video_core/shader/generator/msl_shader_gen.cpp": {
+      "sha256": "b7cf3f5996626d3f18ebdf15cc5a6cd400693573037c995e9a7abef8b316fc86",
+      "bytes": 107742
+    }
+  }
+}

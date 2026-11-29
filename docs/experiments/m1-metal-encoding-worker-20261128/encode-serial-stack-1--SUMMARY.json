@@ -1,0 +1,115 @@
+{
+  "passed": true,
+  "revision": "e67e44322bdfdfc1c363e9dc30328ac8caf43e21",
+  "scope": "One matched same-build serial Metal CPU stack after prepared-worker profile; JIT CLK100/all4/sound/fullwork, same worker flags and ownership proof. Separate from timing runs; all selected bothLCD/state/work/files exact. Compare current serial/worker CPU hot code and Mach-converted user/kernel/P-level counters, not GPU utilization or performance proof.",
+  "rusage_unit_check": {
+    "ratio_to_process_cpu_ns": 1.000896554230881,
+    "cpu_ns": 13756000,
+    "raw_ticks": 330440,
+    "numer": 125,
+    "denom": 3,
+    "sdk_sha256": "1067178025c5fd88c9a1b8206a07c2695ef94dd471fe2783f06c512995382961",
+    "v6_size": 464,
+    "scope": "One lightweight parent CPU-only Mach-time interpretation check, no compiler/native/GPU/closedfixture rerun."
+  },
+  "sampling": {
+    "usage_before": {
+      "ri_user_time": 729694327,
+      "ri_system_time": 220272202,
+      "ri_user_ptime": 722998880,
+      "ri_system_ptime": 217830910,
+      "ri_instructions": 279664217117,
+      "ri_cycles": 112923575407,
+      "ri_pinstructions": 279307875174,
+      "ri_pcycles": 112453474174,
+      "ri_energy_nj": 92390192498,
+      "ri_penergy_nj": 92363930198,
+      "uuid": "a447899cf1bf3c559bb96a45496df01b",
+      "monotonic_s": 44.064021708
+    },
+    "argv": [
+      "/usr/bin/sample",
+      "54335",
+      "2",
+      "1",
+      "-mayDie",
+      "-file",
+      "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode-serial-stack-1/current-metal-sample.txt"
+    ],
+    "pid": 54503,
+    "native_pid": 54335,
+    "trigger": "after Metal capture2400",
+    "checks": 34,
+    "usage_after": {
+      "ri_user_time": 789413996,
+      "ri_system_time": 238991849,
+      "ri_user_ptime": 781819174,
+      "ri_system_ptime": 235938959,
+      "ri_instructions": 302455212273,
+      "ri_cycles": 122691571455,
+      "ri_pinstructions": 302023550957,
+      "ri_pcycles": 122120410447,
+      "ri_energy_nj": 100782009575,
+      "ri_penergy_nj": 100748766964,
+      "uuid": "a447899cf1bf3c559bb96a45496df01b",
+      "monotonic_s": 47.724267291
+    },
+    "process_cpu_split": {
+      "raw_delta": {
+        "ri_user_time": 59719669,
+        "ri_system_time": 18719647,
+        "ri_user_ptime": 58820294,
+        "ri_system_ptime": 18108049,
+        "ri_instructions": 22790995156,
+        "ri_cycles": 9767996048,
+        "ri_pinstructions": 22715675783,
+        "ri_pcycles": 9666936273,
+        "ri_energy_nj": 8391817077,
+        "ri_penergy_nj": 8384836766
+      },
+      "user_ns": 2488319541,
+      "system_ns": 779985291,
+      "system_fraction": 0.2386513287754427,
+      "p_cpu_ns": 3205347625,
+      "p_cpu_fraction": 0.9807370455829011,
+      "cpi": 0.4285901506774907,
+      "observed_wall_s": 3.6602455829999982,
+      "scope": "Whole native process after2400 through sampler exit including symbolication; not exact2s stack window or400ref ROI. P-level task counters cannot attribute a specific thread. No GPU utilization, CPU frequency, cache-miss or branch-mispredict inference."
+    },
+    "exit": 0,
+    "passed": true,
+    "group_empty": true
+  },
+  "case": {
+    "passed": true,
+    "exit": 0,
+    "cleanup": [],
+    "group_empty": true,
+    "stats": {
+      "mean": 18.4537141675,
+      "p50": 16.680145500000002,
+      "p99": 30.516166,
+      "max": 34.365417,
+      "worst_refresh": 2483,
+      "worst_rolling_120": 22.621372916666665,
+      "worst_rolling_end": 2538,
+      "owner_cpu_ms_per_refresh": 13.805423125,
+      "process_cpu_ms_per_refresh": 18.1343575,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      }
+    }
+  },
+  "original_receipt": {
+    "path": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/encode-serial-stack-1/RESULT.json",
+    "sha256": "b5df6dfd4decfd2f578c7a5737167b93507abc797175059b873171e4d22e8cf7",
+    "bytes": 15001,
+    "retained_unchanged": true
+  }
+}

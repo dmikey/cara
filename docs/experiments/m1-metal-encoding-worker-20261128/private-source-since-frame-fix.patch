@@ -1,0 +1,1289 @@
+diff --git a/emulator/src/cara/native_mac/native_replay_ledger.h b/emulator/src/cara/native_mac/native_replay_ledger.h
+index cae6644..706f9b4 100644
+--- a/emulator/src/cara/native_mac/native_replay_ledger.h
++++ b/emulator/src/cara/native_mac/native_replay_ledger.h
+@@ -12,6 +12,7 @@
+ #include <stdexcept>
+ #include <string>
+ #include <vector>
++#include "native_replay_task_counters.h"
+ 
+ #include "common/guest_replay_counts.h"
+ #include "common/cpu_category_timing.h"
+@@ -100,7 +101,8 @@ class Ledger {
+         return std::uint64_t(t.tv_sec) * 1000000000ULL + std::uint64_t(t.tv_nsec);
+     }
+ public:
+-    Ledger(Core::System& core, std::uint32_t frame) : enabled(Common::GuestReplayCounts::Enabled()) {
++    Ledger(Core::System& core, std::uint32_t frame) : enabled(Common::GuestReplayCounts::Enabled()),
++        task_counters(enabled && Flag("CARA_NATIVE_REPLAY_TASK_COUNTERS")) {
+         if (!enabled)
+             return;
+         if (frame != 0 || core.GetNumCores() != 4 || !Flag("CARA_NATIVE_SCRIPT_ONLY_INPUT"))
+@@ -136,6 +138,7 @@ public:
+         for (std::uint32_t i = 0; i < 4; ++i)
+             row.pcs[i] = core.GetCore(i).GetPC();
+         rows.push_back(row);
++        task_counters.Observe(frame,row.owner_cpu_ns,row.process_cpu_ns);
+         last = now;
+         if (breakdown && (frame==2400 || frame==2600 || frame==2800)) {
+             namespace CPUProfile=Common::CPUCategoryTiming;
+@@ -164,6 +167,7 @@ public:
+         out.close();
+         if (!out)
+             throw std::runtime_error("Could not retain native replay ledger");
++        task_counters.Write(directory);
+         if (breakdown) {
+             if (categories.size()!=3 || Common::CPUCategoryTiming::explicit_window)
+                 throw std::runtime_error("Incomplete private CPU category window");
+@@ -181,6 +185,7 @@ public:
+     }
+ private:
+     bool enabled = false;
++    TaskCounterLog task_counters;
+     Clock::time_point last{};
+     std::vector<Row> rows;
+     bool breakdown=false;
+diff --git a/emulator/src/cara/native_mac/native_replay_task_counters.h b/emulator/src/cara/native_mac/native_replay_task_counters.h
+new file mode 100644
+index 0000000..f81887b
+--- /dev/null
++++ b/emulator/src/cara/native_mac/native_replay_task_counters.h
+@@ -0,0 +1,63 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <array>
++#include <cstdint>
++#include <cstddef>
++#include <fstream>
++#include <stdexcept>
++#include <string>
++#include <vector>
++#include <libproc.h>
++#include <sys/resource.h>
++#include <unistd.h>
++#include <mach/mach_time.h>
++namespace Cara::NativeReplay {
++// Private observation only: SDK task-wide counters, never guest ticks. Raw CPU
++// times are Mach ticks. The offline reader must use this process's timebase.
++class TaskCounterLog {
++    struct Sample {
++        std::uint32_t frame;
++        std::uint64_t owner_ns,process_ns;
++        std::array<std::uint64_t,10> values;
++    };
++public:
++    explicit TaskCounterLog(bool enabled):enabled_(enabled) {
++        if(!enabled_)return;
++        static_assert(sizeof(rusage_info_v6)==464);
++        static_assert(offsetof(rusage_info_v6,ri_user_time)==16);
++        if(mach_timebase_info(&timebase_)!=KERN_SUCCESS || !timebase_.numer || !timebase_.denom)
++            throw std::runtime_error("Private task counter timebase unavailable");
++        samples_.reserve(3);
++    }
++    void Observe(std::uint32_t frame,std::uint64_t owner_ns,std::uint64_t process_ns) {
++        if(!enabled_ || (frame!=0 && frame!=2400 && frame!=2800))return;
++        constexpr std::array<std::uint32_t,3> expected{0,2400,2800};
++        if(samples_.size()>=expected.size() || frame!=expected[samples_.size()])
++            throw std::runtime_error("Private task counter boundary mismatch");
++        rusage_info_v6 value{};
++        if(proc_pid_rusage(getpid(),RUSAGE_INFO_V6,reinterpret_cast<rusage_info_t*>(&value)))
++            throw std::runtime_error("Private task v6 counters unavailable");
++        samples_.push_back({frame,owner_ns,process_ns,{value.ri_user_time,value.ri_system_time,
++            value.ri_user_ptime,value.ri_system_ptime,value.ri_instructions,value.ri_cycles,
++            value.ri_pinstructions,value.ri_pcycles,value.ri_pkg_idle_wkups,value.ri_interrupt_wkups}});
++    }
++    void Write(const std::string& directory) const {
++        if(!enabled_)return;
++        if(samples_.size()!=3)throw std::runtime_error("Incomplete private task counter window");
++        std::ofstream out(directory+"native-replay-task-counters.csv");
++        out<<"refresh,pid,flavor,timebase_numer,timebase_denom,owner_cpu_ns,process_cpu_ns,"
++             "user_ticks,system_ticks,user_p_ticks,system_p_ticks,instructions,cycles,p_instructions,p_cycles,package_idle_wakeups,interrupt_wakeups\n";
++        for(const auto& sample:samples_) {
++            out<<sample.frame<<','<<getpid()<<",6,"<<timebase_.numer<<','<<timebase_.denom<<','
++               <<sample.owner_ns<<','<<sample.process_ns;
++            for(const auto value:sample.values)out<<','<<value;
++            out<<'\n';
++        }
++        out.close();if(!out)throw std::runtime_error("Could not retain private task counters");
++    }
++private:
++    const bool enabled_;
++    mach_timebase_info_data_t timebase_{};
++    std::vector<Sample> samples_;
++};
++} // namespace Cara::NativeReplay
+diff --git a/emulator/src/common/host_render_queue.h b/emulator/src/common/host_render_queue.h
+index 8b261a0..d67934b 100644
+--- a/emulator/src/common/host_render_queue.h
++++ b/emulator/src/common/host_render_queue.h
+@@ -106,6 +106,26 @@ public:
+         return future.get();
+     }
+ 
++    // The result is acknowledged only after this job and all earlier FIFO jobs
++    // have retired, queue-owned input captures are destroyed, and first-error
++    // state is published. Unlike Call()+Drain(), it needs one completion wake.
++    // A worker cannot synchronously wait for its own job's retirement.
++    template<class F> void CallRetired(F&& function, std::size_t bytes=0) {
++        AssertNotWorker("CallRetired");
++        using Fn=std::decay_t<F>;
++        static_assert(std::is_void_v<std::invoke_result_t<Fn&>>);
++        auto promise=std::make_shared<std::promise<void>>();
++        auto future=promise->get_future();
++        auto fn=std::make_shared<Fn>(std::forward<F>(function));
++        Job job;job.bytes=bytes;job.complete_on_retire=true;
++        job.run=[fn=std::move(fn)] { std::invoke(*fn); };
++        job.cancel=[promise](std::exception_ptr error) {
++            if(error)promise->set_exception(error);else promise->set_value();
++        };
++        Enqueue(std::move(job));
++        future.get();
++    }
++
+     void Drain() {
+         AssertNotWorker("Drain");
+         std::unique_lock<std::mutex> lock(mutex_);
+@@ -176,6 +196,7 @@ private:
+         std::function<void(std::exception_ptr)> cancel;
+         std::size_t bytes = 0;
+         std::uint64_t sequence = 0, epoch = 0;
++        bool complete_on_retire = false;
+     };
+ 
+     void AssertNotWorker(const char* operation) const {
+@@ -252,6 +273,9 @@ private:
+             PoisonLocked(error, cancelled);
+             first = failure_;
+         }
++        // Canceled queued input captures must be released before an awaited
++        // retired fence can report its terminal error.
++        for(auto& job:cancelled) job.run={};
+         for (auto& job : cancelled)
+             if (job.cancel) job.cancel(first);
+         cancelled.clear();
+@@ -292,7 +316,9 @@ private:
+                 try { job.run(); } catch (...) { error = std::current_exception(); }
+                 // Destroy owned input captures before releasing their byte charge.
+                 job.run = {};
+-                job.cancel = {};
++                std::function<void(std::exception_ptr)> completion;
++                if(job.complete_on_retire) completion=std::move(job.cancel);
++                else job.cancel = {};
+                 std::deque<Job> cancelled;
+                 std::exception_ptr first;
+                 {
+@@ -312,9 +338,15 @@ private:
+                         first = failure_;
+                     }
+                 }
++                for(auto& pending:cancelled) pending.run={};
+                 for (auto& pending : cancelled)
+                     if (pending.cancel) pending.cancel(first);
+                 cancelled.clear();
++                if(completion) {
++                    try { completion(first); }
++                    catch(...) { PublishFailure(std::current_exception()); }
++                    completion={};
++                }
+                 space_.notify_all();
+                 retired_.notify_all();
+             }
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_capture_raw_indices.hh b/emulator/src/video_core/renderer_metal/pica_metal_capture_raw_indices.hh
+index 2d22aa0..d263d73 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_capture_raw_indices.hh
++++ b/emulator/src/video_core/renderer_metal/pica_metal_capture_raw_indices.hh
+@@ -6,6 +6,7 @@
+ #include <cstring>
+ #include <limits>
+ #include <memory>
++#include <stdexcept>
+ #include "common/hash.h"
+ #include "pica_metal_frame_cost.hh"
+ #include "pica_metal_packed_inputs.h"
+@@ -25,7 +26,8 @@ inline thread_local u64 raw_read_plan_misses = 0;
+ // expands each triangle slot and rebases its index at the existing fetch.
+ inline std::optional<PicaMetalPackedInputs> CaptureMetalRawIndices(
+     const Pica::State& state, bool indexed, u16 selected_inputs,
+-    const MetalGuestAuthority::GuestReader& read, PicaMetalPackedInputs* staging = nullptr) {
++    const MetalGuestAuthority::GuestReader& read, PicaMetalPackedInputs* staging = nullptr,
++    const MetalVertexImageReuse& try_reuse = {}) {
+     const auto& regs = state.regs;
+     const auto& pipe = regs.pipeline;
+     using Topology = Pica::PipelineRegs::TriangleTopology;
+@@ -375,7 +377,21 @@ inline std::optional<PicaMetalPackedInputs> CaptureMetalRawIndices(
+     }
+     result.layout = selected.layout;
+     constexpr auto row_bytes = OpenGL::IOS_VERTEX_INPUT_WIDTH * sizeof(Constants::value_type);
+-    result.vertices.resize(((selected.buffer_bytes + row_bytes - 1) / row_bytes) * row_bytes);
++    const auto total_bytes=((selected.buffer_bytes+row_bytes-1)/row_bytes)*row_bytes;
++    MetalVertexImage retained_image;
++    if(staging && try_reuse) {
++        std::array<MetalVertexRamRange,16> ranges{};std::size_t count=0;
++        for(const auto& range:selected.ranges) {
++            if(count==ranges.size())return std::nullopt;
++            ranges[count++]={static_cast<u32>((relative?base:0)+range.begin),range.destination,range.end-range.begin};
++        }
++        retained_image=try_reuse(std::as_bytes(std::span(&constants,1)),std::span(ranges).first(count),total_bytes);
++        if(retained_image && retained_image.bytes.size()!=total_bytes)retained_image={};
++        static const bool verify=[] {const auto* value=std::getenv("CARA_METAL_VERIFY_RETAINED_VERTEX_IMAGES");
++            return value && std::string_view(value)=="1";}();
++        if(retained_image && !verify) {result.retained_vertex_image=std::move(retained_image);return result;}
++    }
++    result.vertices.resize(total_bytes);
+     std::memcpy(result.vertices.data(), constants.data(), sizeof(constants));
+     std::size_t written = sizeof(constants);
+     for (const auto& range : selected.ranges) {
+@@ -389,6 +405,11 @@ inline std::optional<PicaMetalPackedInputs> CaptureMetalRawIndices(
+     }
+     if (staging)
+         std::fill(result.vertices.begin() + written, result.vertices.end(), u8{});
++    if(retained_image) {
++        if(std::memcmp(retained_image.bytes.data(),result.vertices.data(),total_bytes)!=0)
++            throw std::runtime_error("Metal retained vertex image differs from full original capture");
++        result.retained_vertex_image=std::move(retained_image);
++    }
+     return result;
+ }
+ 
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_draw.h b/emulator/src/video_core/renderer_metal/pica_metal_draw.h
+index c8c58bd..eca3de0 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_draw.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_draw.h
+@@ -5,6 +5,7 @@
+ #include "pica_metal_batch_program.h"
+ #include <memory>
+ #include <utility>
++#include "pica_metal_uniform_snapshot.h"
+ #include <bit>
+ #include "pica_metal_dual_material.h"
+ 
+@@ -98,6 +99,19 @@ struct TexturedMetalDraw {
+ 
+ bool ValidateNativeMetalDrawSnapshot(const TexturedMetalDraw& draw);
+ 
++// Produced only by the group from fully validated current captured inputs.
++class PreparedMetalDrawInputs {
++public:
++    id<MTLTexture> Vertices() const { return vertices_; }
++    id<MTLTexture> Indices() const { return indices_; }
++private:
++    friend class PicaMetalDrawGroup;
++    PreparedMetalDrawInputs()=default;
++    id<MTLTexture> vertices_=nil,indices_=nil;
++    MetalUniformSnapshot uniforms_;
++    std::size_t charge_=0;
++};
++
+ // Only the draw group constructs this, after the full snapshot validator passes.
+ // It owns the retained snapshot; workers cannot forge a validation boolean.
+ class ValidatedOwnedMetalDraw {
+@@ -105,13 +119,15 @@ public:
+     ValidatedOwnedMetalDraw(const ValidatedOwnedMetalDraw&) = default;
+     ValidatedOwnedMetalDraw(ValidatedOwnedMetalDraw&&) = default;
+     const TexturedMetalDraw& Get() const { return draw_; }
++    const PreparedMetalDrawInputs* Prepared() const { return prepared_.get(); }
+ private:
+     friend class PicaMetalDrawGroup;
+     explicit ValidatedOwnedMetalDraw(TexturedMetalDraw&& draw, std::uint32_t frame):draw_(std::move(draw)) { draw_.encoder_frame=frame; }
+     explicit ValidatedOwnedMetalDraw(const TexturedMetalDraw& draw, std::uint32_t frame):draw_(draw) { draw_.encoder_frame=frame; }
+     TexturedMetalDraw draw_;
++    std::shared_ptr<const PreparedMetalDrawInputs> prepared_;
+ };
+-static_assert(sizeof(ValidatedOwnedMetalDraw)==sizeof(TexturedMetalDraw));
++
+ bool EncodeValidatedGroupedMetalDraw(id<MTLCommandBuffer> command,
+     PicaMetalUploadArena& arena, const ValidatedOwnedMetalDraw& draw);
+ 
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_draw.mm b/emulator/src/video_core/renderer_metal/pica_metal_draw.mm
+index 27f6906..83b8f64 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_draw.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_draw.mm
+@@ -1,4 +1,5 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
++#include "pica_metal_encoder_buffer_bindings.h"
+ #include "common/cpu_category_timing.h"
+ #include "pica_metal_pair_indices.h"
+ #include "pica_metal_draw.h"
+@@ -241,6 +242,12 @@ bool ReuseSamplerBindings() {
+     NSUInteger offset = 0;
+ };
+ 
++bool ReuseVertexBufferBindings() {
++    static const bool enabled=[] {const auto* v=std::getenv("CARA_METAL_REUSE_VERTEX_BUFFER_BINDINGS");
++        return v && std::string_view(v)=="1";}();
++    return enabled;
++}
++
+ struct OpenDrawPass {
+     id<MTLCommandBuffer> command;
+     id<MTLRenderCommandEncoder> encoder;
+@@ -251,6 +258,7 @@ bool ReuseSamplerBindings() {
+     std::optional<RasterStateSnapshot> raster;
+     std::optional<std::array<FragmentBufferBinding, 16>> fragment_buffers;
+     std::optional<SamplerBindings> samplers;
++    std::optional<MetalEncoderBufferBindings> vertex_buffers;
+ };
+ 
+ // A Metal command admits one contiguous native draw group on its owning lane.
+@@ -339,7 +347,10 @@ void ClearStaleBindings(OpenDrawPass& pass, const TexturedMetalDraw& d,
+     };
+     const auto encoder = pass.encoder;
+     clear(pass.bound.vertex_buffers, current.vertex_buffers,
+-          [&](unsigned i) { [encoder setVertexBuffer:nil offset:0 atIndex:i]; });
++          [&](unsigned i) {
++              [encoder setVertexBuffer:nil offset:0 atIndex:i];
++              if(pass.vertex_buffers)pass.vertex_buffers->Clear(i);
++          });
+     clear(pass.bound.vertex_textures, current.vertex_textures,
+           [&](unsigned i) { [encoder setVertexTexture:nil atIndex:i]; });
+     clear(pass.bound.vertex_samplers, current.vertex_samplers,
+@@ -369,7 +380,8 @@ void ClearStaleBindings(OpenDrawPass& pass, const TexturedMetalDraw& d,
+ 
+ std::optional<DrawUploads> UploadDraw(id<MTLCommandBuffer> commands, PicaMetalUploadArena& arena,
+                                      const TexturedMetalDraw& d, bool grouped,
+-                                     UniformUploads* deferred_uniforms = nullptr, bool snapshot_validated = false) {
++                                     UniformUploads* deferred_uniforms = nullptr, bool snapshot_validated = false,
++                                     const PreparedMetalDrawInputs* prepared = nullptr) {
+     std::optional<Common::CPUCategoryTiming::Scope> draw_cpu(std::in_place, Common::CPUCategoryTiming::Category::DrawValidation);
+     if (!commands || commands.status!=MTLCommandBufferStatusNotEnqueued || (!snapshot_validated && !Valid(d)) ||
+         (d.vertex_mode == PicaMetalVertexMode::PairIndexed &&
+@@ -381,6 +393,10 @@ void ClearStaleBindings(OpenDrawPass& pass, const TexturedMetalDraw& d,
+                   d.common_uniform.size(), d.light_uniform.size());
+         return std::nullopt;
+     }
++    if(prepared && (!snapshot_validated || d.vertex_mode!=MetalRawIndexMode ||
++        !commands.retainedReferences || !prepared->Vertices() || !prepared->Indices() ||
++        prepared->Vertices().device!=commands.device || prepared->Indices().device!=commands.device))
++        return std::nullopt;
+     const bool stage_in = d.vertex_mode == PicaMetalVertexMode::StageIn;
+     const bool raw_indices = d.vertex_mode == MetalRawIndexMode;
+     const bool paired = d.vertex_mode == PicaMetalVertexMode::PairIndexed;
+@@ -406,7 +422,9 @@ void ClearStaleBindings(OpenDrawPass& pass, const TexturedMetalDraw& d,
+         std::nullopt;
+     draw_cpu.emplace(Common::CPUCategoryTiming::Category::DrawVertexUpload);
+     id<MTLTexture> vertices = nil, indices = nil;
+-    if (!stage_in) {
++    if (!stage_in && prepared) {
++        vertices=prepared->Vertices();indices=prepared->Indices();
++    } else if (!stage_in) {
+         const auto format = packed ? MTLPixelFormatRGBA32Uint : MTLPixelFormatRGBA32Float;
+         vertices = arena.Copy2D(d.packed_vertices, format, row_width,
+                                 d.packed_vertices.size() / vertex_row_bytes, vertex_row_bytes);
+@@ -483,6 +501,8 @@ bool EncodeUploadedDraw(id<MTLCommandBuffer> commands, PicaMetalUploadArena& are
+             open_pass.emplace(OpenDrawPass{commands, encoder, d.color, d.depth_stencil, {}});
+             if (ReuseSamplerBindings() && commands.retainedReferences)
+                 open_pass->samplers.emplace();
++            if(ReuseVertexBufferBindings() && commands.retainedReferences)
++                open_pass->vertex_buffers.emplace();
+             if (ReuseFragmentBufferBindings() && commands.retainedReferences)
+                 open_pass->fragment_buffers.emplace();
+             if (reuse_uniforms) {
+@@ -546,26 +566,41 @@ bool EncodeUploadedDraw(id<MTLCommandBuffer> commands, PicaMetalUploadArena& are
+         if (vertex) [encoder setVertexSamplerState:sampler atIndex:slot];
+         else [encoder setFragmentSamplerState:sampler atIndex:slot];
+     };
++    auto* vertex_buffers=grouped && open_pass->vertex_buffers ? &*open_pass->vertex_buffers : nullptr;
++    const auto bind_vertex_buffer=[&](NSUInteger slot,__unsafe_unretained id<MTLBuffer> buffer,NSUInteger offset) {
++        if(vertex_buffers) {
++            using Action=MetalEncoderBufferBindings::Action;
++            const auto action=vertex_buffers->Bind(slot,(__bridge const void*)buffer,offset);
++            if(action!=Action::Buffer) {
++                static thread_local bool reported=false;
++                if(!reported) { LOG_INFO(Render_OpenGL,"Metal reused encoder-local vertex buffer binding");reported=true; }
++                if(action==Action::Offset)[encoder setVertexBufferOffset:offset atIndex:slot];
++                return;
++            }
++        }
++        [encoder setVertexBuffer:buffer offset:offset atIndex:slot];
++    };
+     if (d.simd_reference) {
+         const auto token=simd_draw_tokens.Next();
+         if (!token) throw std::runtime_error("Metal SIMD draw token exhausted");
+         [encoder setVertexBytes:&*token length:sizeof(*token) atIndex:3];
++        if(vertex_buffers)vertex_buffers->Clear(3);
+         NativeMetalCost::Count(NativeMetalCost::SimdReferenceDraws, 1);
+     }
+     if (computed) {
+-        [encoder setVertexBuffer:computed offset:output_offset atIndex:3];
++        bind_vertex_buffer(3,computed,output_offset);
+         if (d.batched_vertex->gathers_unique_vertices) {
+-            [encoder setVertexBuffer:layout->buffer offset:layout->offset atIndex:0];
++            bind_vertex_buffer(0,layout->buffer,layout->offset);
+             [encoder setVertexTexture:indices atIndex:1];
+         }
+     } else if (stage_in) {
+-        [encoder setVertexBuffer:common->buffer offset:common->offset atIndex:0];
+-        [encoder setVertexBuffer:stream->buffer offset:stream->offset atIndex:1];
++        bind_vertex_buffer(0,common->buffer,common->offset);
++        bind_vertex_buffer(1,stream->buffer,stream->offset);
+     } else {
+         if (packed)
+-            [encoder setVertexBuffer:layout->buffer offset:layout->offset atIndex:0];
+-        [encoder setVertexBuffer:vs->buffer offset:vs->offset atIndex:packed ? 1 : 0];
+-        [encoder setVertexBuffer:common->buffer offset:common->offset atIndex:packed ? 2 : 1];
++            bind_vertex_buffer(0,layout->buffer,layout->offset);
++        bind_vertex_buffer(packed ? 1 : 0,vs->buffer,vs->offset);
++        bind_vertex_buffer(packed ? 2 : 1,common->buffer,common->offset);
+         [encoder setVertexTexture:vertices atIndex:packed ? 0 : 1];
+         [encoder setVertexTexture:indices atIndex:packed ? 1 : 0];
+         bind_sampler(true, 0, d.texel_fetch_sampler);
+@@ -622,10 +657,11 @@ bool EncodeUploadedDraw(id<MTLCommandBuffer> commands, PicaMetalUploadArena& are
+ }
+ 
+ bool EncodeDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& arena,
+-                const TexturedMetalDraw& draw, bool grouped, bool snapshot_validated = false) {
++                const TexturedMetalDraw& draw, bool grouped, bool snapshot_validated = false,
++                const PreparedMetalDrawInputs* prepared = nullptr) {
+     Common::CPUCategoryTiming::Scope cpu_category(Common::CPUCategoryTiming::Category::MetalEncode);
+     NativeMetalCost::Scope cost(NativeMetalCost::Encode);
+-    const auto data = UploadDraw(command, arena, draw, grouped, nullptr, snapshot_validated);
++    const auto data = UploadDraw(command, arena, draw, grouped, nullptr, snapshot_validated, prepared);
+     return data && EncodeUploadedDraw(command, arena, draw, *data, grouped, true);
+ }
+ 
+@@ -1037,7 +1073,8 @@ void AbortGroupedMetalDraw(id<MTLCommandBuffer> command) noexcept {
+ }
+ 
+ static bool EncodeGroupedMetalDrawImpl(id<MTLCommandBuffer> command, PicaMetalUploadArena& arena,
+-                           const TexturedMetalDraw& draw, bool snapshot_validated) {
++                           const TexturedMetalDraw& draw, bool snapshot_validated,
++                           const PreparedMetalDrawInputs* prepared = nullptr) {
+     const bool transform_admitted = CanDeferDraw(command, draw);
+     if (transform_admitted || CanDeferRasterOnly(command, draw)) {
+         if (deferred.command && (deferred.command != command || deferred.arena != &arena))
+@@ -1054,7 +1091,7 @@ static bool EncodeGroupedMetalDrawImpl(id<MTLCommandBuffer> command, PicaMetalUp
+         if (deferred.draws.empty())
+             deferred.uniforms = {};
+         auto* uniforms = ReuseDeferredUniformUploads() ? &deferred.uniforms : nullptr;
+-        auto data = UploadDraw(command, arena, draw, false, uniforms, snapshot_validated);
++        auto data = UploadDraw(command, arena, draw, false, uniforms, snapshot_validated, prepared);
+         if (!data)
+             return false;
+         auto snapshot = draw;
+@@ -1078,12 +1115,12 @@ static bool EncodeGroupedMetalDrawImpl(id<MTLCommandBuffer> command, PicaMetalUp
+         return false;
+     const bool grouped = NativeMetalCost::GroupDrawPasses();
+     if (grouped && IsolatedBlend(draw)) {
+-        if (!CloseNativeColorPass(command) || !EncodeDraw(command, arena, draw, false, snapshot_validated))
++        if (!CloseNativeColorPass(command) || !EncodeDraw(command, arena, draw, false, snapshot_validated, prepared))
+             return false;
+         NativeMetalCost::Count(NativeMetalCost::IsolatedBlendDraws, 1);
+         return true;
+     }
+-    return EncodeDraw(command, arena, draw, grouped, snapshot_validated);
++    return EncodeDraw(command, arena, draw, grouped, snapshot_validated, prepared);
+ }
+ 
+ bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& arena,
+@@ -1092,7 +1129,7 @@ bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena&
+ }
+ bool EncodeValidatedGroupedMetalDraw(id<MTLCommandBuffer> command,
+     PicaMetalUploadArena& arena, const ValidatedOwnedMetalDraw& draw) {
+-    return draw.Get().input_owner && EncodeGroupedMetalDrawImpl(command,arena,draw.Get(),true);
++    return draw.Get().input_owner && EncodeGroupedMetalDrawImpl(command,arena,draw.Get(),true,draw.Prepared());
+ }
+ 
+ } // namespace Cara
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_draw_group.h b/emulator/src/video_core/renderer_metal/pica_metal_draw_group.h
+index da16592..5c99efb 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_draw_group.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_draw_group.h
+@@ -138,6 +138,7 @@ public:
+     std::optional<PicaMetalDrawTicket> Commit();
+     std::uint64_t TakeUploadWaitNs();
+     bool UsesEncoderWorker() const { return worker_mode; }
++    bool UsesPreparedInputPackets() const { return prepare_inputs; }
+     bool HasRecordedDraws() const { return pending.count != 0; }
+ 
+ private:
+@@ -152,8 +153,12 @@ private:
+     bool faulted = false;
+     bool worker_mode = false;
+     bool batched_worker = false;
++    bool prepare_inputs = false;
++    bool retired_fence = false;
++    std::uint64_t prepared_draws = 0;
++    std::shared_ptr<const PreparedMetalDrawInputs> PrepareInputPacket(const TexturedMetalDraw& draw);
+     // Eight immutable draws amortize host dispatch while retaining producer overlap.
+-    MetalOwnedEncodingBatch<ValidatedOwnedMetalDraw,8> encoding_batch{32*1024*1024-8*sizeof(TexturedMetalDraw)-128};
++    MetalOwnedEncodingBatch<ValidatedOwnedMetalDraw,8> encoding_batch{32*1024*1024-8*sizeof(ValidatedOwnedMetalDraw)-128};
+     void FlushEncodingBatch();
+     std::unique_ptr<Common::HostRenderQueue> encoder_worker;
+     // The following Metal command and upload arena are accessed only on that worker.
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm b/emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm
+index 7e72720..492f753 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm
+@@ -16,7 +16,10 @@
+ #include "common/cpu_category_timing.h"
+ #include "pica_metal_depth_clear_encoding.hh"
+ #include "pica_metal_encoder_frame.h"
++#include "pica_metal_encoder_qos.h"
+ #include "video_core/video_core.h"
++#include "pica_metal_raw_index_format.hh"
++#include <limits>
+ 
+ namespace Cara {
+ bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& arena,
+@@ -190,6 +193,12 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
+     if (worker_mode) {
+         const auto* batching=std::getenv("CARA_METAL_ENCODER_BATCHED");
+         batched_worker=batching && std::string_view(batching)=="1";
++        const auto* prepared_flag=std::getenv("CARA_METAL_ENCODER_PREPARE_INPUTS");
++        prepare_inputs=batched_worker && prepared_flag && std::string_view(prepared_flag)=="1";
++        if(prepare_inputs)std::fputs("CARA_METAL_ENCODER_PREPARE_INPUTS active=1\n",stderr);
++        const auto* retired_flag=std::getenv("CARA_METAL_ENCODER_RETIRED_FENCE");
++        retired_fence=retired_flag && std::string_view(retired_flag)=="1";
++        if(retired_fence)std::fputs("CARA_METAL_ENCODER_RETIRED_FENCE active=1\n",stderr);
+         // Existing diagnostics use producer-thread-local counters. Refuse this
+         // combination rather than silently dropping the worker's CPU/work.
+         if (NativeMetalCost::Enabled() || Common::CPUCategoryTiming::DiagnosticEnabled())
+@@ -198,6 +207,11 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
+             [this] {
+                 pthread_setname_np("Cara Metal encoder");
+                 metal_encoder_requires_frame=true;
++                const auto* qos_flag=std::getenv("CARA_METAL_ENCODER_WORKER_QOS");
++                const bool qos_enabled=qos_flag && std::string_view(qos_flag)=="1";
++                const auto qos=ApplyMetalEncoderQos(qos_enabled);
++                std::fprintf(stderr,"CARA_METAL_ENCODER_QOS enabled=%d before=%u requested=%u effective=%u relative=%d\n",
++                    int(qos_enabled),unsigned(qos.before),unsigned(qos.requested),unsigned(qos.effective),qos.relative);
+                 timespec t{};if(clock_gettime(CLOCK_THREAD_CPUTIME_ID,&t))
+                     throw std::runtime_error("Metal worker CPU clock unavailable");
+                 worker_cpu_start=std::uint64_t(t.tv_sec)*1000000000ULL+t.tv_nsec;
+@@ -218,6 +232,31 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
+     }
+ }
+ 
++std::shared_ptr<const PreparedMetalDrawInputs> PicaMetalDrawGroup::PrepareInputPacket(const TexturedMetalDraw& draw) {
++    if(!prepare_inputs || draw.vertex_mode!=MetalRawIndexMode ||
++       !pending.command.retainedReferences || !NativeMetalCost::ReuseDrawInputs())return {};
++    auto result=std::shared_ptr<PreparedMetalDrawInputs>(new PreparedMetalDrawInputs);
++    if(!result->uniforms_.Capture({draw.common_uniform,draw.light_uniform,draw.vs_uniform,draw.layout_uniform}))
++        return {};
++    result->vertices_=ResolveNativeMetalImmutableInput(queue.device,draw.packed_vertices,
++        MTLPixelFormatRGBA32Uint,128,draw.packed_vertices.size_bytes()/2048,2048);
++    result->indices_=ResolveNativeMetalImmutableInput(queue.device,draw.expanded_indices,
++        MTLPixelFormatR16Uint,MetalRawIndexRow,
++        draw.expanded_indices.size_bytes()/(MetalRawIndexRow*sizeof(std::uint16_t)),
++        MetalRawIndexRow*sizeof(std::uint16_t),draw.raw_index_proof?&*draw.raw_index_proof:nullptr);
++    if(!result->vertices_ || !result->indices_)return {};
++    const auto vertex_buffer=result->vertices_.buffer,index_buffer=result->indices_.buffer;
++    if(!vertex_buffer || !index_buffer)return {};
++    const auto vertex_bytes=vertex_buffer.length,index_bytes=index_buffer.length;
++    constexpr auto max=std::numeric_limits<std::size_t>::max();
++    if(vertex_bytes>max-sizeof(PreparedMetalDrawInputs) ||
++       index_bytes>max-sizeof(PreparedMetalDrawInputs)-vertex_bytes)return {};
++    // Charge actual retained linear GPU allocations including row alignment,
++    // plus the owned CPU uniform snapshot and resource metadata.
++    result->charge_=sizeof(PreparedMetalDrawInputs)+vertex_bytes+index_bytes;
++    return result;
++}
++
+ void PicaMetalDrawGroup::FlushEncodingBatch() {
+     if(encoding_batch.Empty()) return;
+     const auto command=pending.command;
+@@ -231,7 +270,7 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
+             ++encoded_draws;
+         }
+         worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
+-    }},bytes+8*sizeof(TexturedMetalDraw)+128);
++    }},bytes+8*sizeof(ValidatedOwnedMetalDraw)+128);
+ }
+ 
+ std::uint64_t PicaMetalDrawGroup::TakeUploadWaitNs() {
+@@ -244,9 +283,9 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
+     try { encoder_worker->Stop(); } catch (...) { faulted=true; }
+     const auto stats=encoder_worker->GetStats();
+     if(const auto* d=std::getenv("CARA_NATIVE_DIAGNOSTICS");d && std::string_view(d)=="1")
+-        std::fprintf(stderr,"CARA_METAL_ENCODER_WORKER_SUMMARY async=%llu sync=%llu encoded=%llu jobs=%llu completed=%llu cancelled=%llu errors=%llu blocked=%llu high_jobs=%zu high_bytes=%zu live_jobs=%zu worker_cpu_ns=%llu\n",
++        std::fprintf(stderr,"CARA_METAL_ENCODER_WORKER_SUMMARY async=%llu sync=%llu encoded=%llu prepared=%llu jobs=%llu completed=%llu cancelled=%llu errors=%llu blocked=%llu high_jobs=%zu high_bytes=%zu live_jobs=%zu worker_cpu_ns=%llu\n",
+             (unsigned long long)async_draws,(unsigned long long)synchronous_draws,
+-            (unsigned long long)encoded_draws,(unsigned long long)stats.submissions,
++            (unsigned long long)encoded_draws,(unsigned long long)prepared_draws,(unsigned long long)stats.submissions,
+             (unsigned long long)stats.completions,(unsigned long long)stats.cancelled,
+             (unsigned long long)stats.errors,(unsigned long long)stats.blocked_submissions,
+             stats.high_water_jobs,stats.high_water_bytes,stats.live_jobs,
+@@ -442,14 +481,28 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
+         const auto* clear=active_depth_clear;
+         constexpr std::size_t queue_bytes=32*1024*1024;
+         if (draw.input_owner && draw.input_owner_bytes<=queue_bytes-sizeof(TexturedMetalDraw)-128 && !clear &&
+-            (!batched_worker || encoding_batch.FitsEmpty(draw.input_owner_bytes+sizeof(TexturedMetalDraw)+128))) {
+-            const auto charge=draw.input_owner_bytes+sizeof(TexturedMetalDraw)+128;
++            (!batched_worker || encoding_batch.FitsEmpty(draw.input_owner_bytes+sizeof(ValidatedOwnedMetalDraw)+128))) {
++            auto prepared=prepare_inputs?PrepareInputPacket(draw):nullptr;
++            const auto charge=(prepared?prepared->charge_:draw.input_owner_bytes)+sizeof(ValidatedOwnedMetalDraw)+128;
+             if(batched_worker) {
+-                if(!encoding_batch.Fits(charge)) FlushEncodingBatch();
+-                if(transferable)
+-                    encoding_batch.Append(ValidatedOwnedMetalDraw(std::move(*transferable),producer_frame),charge);
+-                else
+-                    encoding_batch.Append(ValidatedOwnedMetalDraw(draw,producer_frame),charge);
++                // If conservative resource charge exceeds the batch budget,
++                // preserve the original owned packet instead of dropping work.
++                if(prepared && !encoding_batch.FitsEmpty(charge)) prepared.reset();
++                const auto actual_charge=(prepared?prepared->charge_:draw.input_owner_bytes)+sizeof(ValidatedOwnedMetalDraw)+128;
++                if(!encoding_batch.Fits(actual_charge)) FlushEncodingBatch();
++                auto packet=transferable?ValidatedOwnedMetalDraw(std::move(*transferable),producer_frame):
++                    ValidatedOwnedMetalDraw(draw,producer_frame);
++                if(prepared) {
++                    auto& owned=packet.draw_;
++                    owned.common_uniform=prepared->uniforms_.View(0);
++                    owned.light_uniform=prepared->uniforms_.View(1);
++                    owned.vs_uniform=prepared->uniforms_.View(2);
++                    owned.layout_uniform=prepared->uniforms_.View(3);
++                    owned.packed_vertices={};owned.expanded_indices={};owned.raw_index_proof.reset();
++                    owned.input_owner=prepared;owned.input_owner_bytes=prepared->charge_;
++                    packet.prepared_=prepared;++prepared_draws;
++                }
++                encoding_batch.Append(std::move(packet),actual_charge);
+                 if(encoding_batch.Full()) FlushEncodingBatch();
+             } else {
+             auto packet=std::make_shared<TexturedMetalDraw>(draw);
+@@ -468,6 +521,15 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
+             // Borrowed spans and first-draw depth clears retain a synchronous
+             // visibility boundary, but Metal encoding still has one worker owner.
+             FlushEncodingBatch();
++            if(retired_fence) {
++                encoder_worker->CallRetired([this,command,&draw,clear,producer_frame,&encoded] { @autoreleasepool {
++                    ScopedMetalEncoderFrame frame(producer_frame);
++                    ScopedPicaDepthClearEncoding scope(const_cast<PicaDepthClearEncoding*>(clear));
++                    encoded=EncodeGroupedMetalDraw(command,upload,draw);
++                    if(encoded) ++encoded_draws;
++                    worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
++                }});
++            } else {
+             encoded=encoder_worker->Call([this,command,&draw,clear,producer_frame] { @autoreleasepool {
+                 ScopedMetalEncoderFrame frame(producer_frame);
+                 ScopedPicaDepthClearEncoding scope(const_cast<PicaDepthClearEncoding*>(clear));
+@@ -476,6 +538,7 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
+                 worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
+                 return ok;
+             }});
++            }
+             ++synchronous_draws;
+         }
+     } else encoded=encode();
+@@ -507,7 +570,17 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
+         return std::nullopt;
+     }
+     if(worker_mode) FlushEncodingBatch();
+-    const bool submit_ok=worker_mode ? encoder_worker->Call([this] { @autoreleasepool {
++    bool submit_ok=false;
++    if(worker_mode && retired_fence) {
++        encoder_worker->CallRetired([this,&submit_ok] { @autoreleasepool {
++            submit_ok=CloseGroupedMetalDraw(worker_command) && upload.Submit();
++            worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
++            if(submit_ok) worker_command=nil;
++        }});
++        // This is the only producer and its last queued job. CallRetired has
++        // already released every prior input and published any worker failure.
++    } else {
++    submit_ok=worker_mode ? encoder_worker->Call([this] { @autoreleasepool {
+         const bool ok=CloseGroupedMetalDraw(worker_command) && upload.Submit();
+         worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
+         if(ok) worker_command=nil;
+@@ -515,6 +588,7 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
+     }}) : CloseGroupedMetalDraw(pending.command) &&
+         (!scaled_group || resolution.Resolve(pending.command)) && upload.Submit();
+     if(worker_mode) encoder_worker->Drain();
++    }
+     if (!submit_ok) {
+         // The pre-encoded prefix has no valid writer ticket and may not be
+         // silently discarded or marked guest-visible.
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_encoder_buffer_bindings.h b/emulator/src/video_core/renderer_metal/pica_metal_encoder_buffer_bindings.h
+new file mode 100644
+index 0000000..68d047b
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_encoder_buffer_bindings.h
+@@ -0,0 +1,29 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <array>
++#include <cstddef>
++#include <stdexcept>
++namespace Cara {
++// Metadata for ONE live encoder whose command retains all encoded resources.
++// No ownership, readiness, byte equality or guest address is inferred here.
++// Every external unbind/setBytes must invalidate the corresponding entry.
++class MetalEncoderBufferBindings {
++public:
++    enum class Action { Buffer, Offset, Unchanged };
++    Action Bind(std::size_t slot,const void* buffer,std::size_t offset) {
++        if(slot>=entries_.size() || !buffer)
++            throw std::logic_error("Invalid retained Metal vertex binding");
++        auto& e=entries_[slot];
++        if(e.buffer!=buffer) {e={buffer,offset};return Action::Buffer;}
++        if(e.offset!=offset) {e.offset=offset;return Action::Offset;}
++        return Action::Unchanged;
++    }
++    void Clear(std::size_t slot) {
++        if(slot>=entries_.size())throw std::logic_error("Invalid Metal vertex unbind");
++        entries_[slot]={};
++    }
++private:
++    struct Entry {const void* buffer=nullptr;std::size_t offset=0;};
++    std::array<Entry,16> entries_{};
++};
++} // namespace Cara
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_encoder_qos.h b/emulator/src/video_core/renderer_metal/pica_metal_encoder_qos.h
+new file mode 100644
+index 0000000..095dd8b
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_encoder_qos.h
+@@ -0,0 +1,19 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <pthread.h>
++#include <pthread/qos.h>
++#include <stdexcept>
++namespace Cara {
++struct MetalEncoderQos { qos_class_t before,requested,effective;int relative; };
++inline MetalEncoderQos ApplyMetalEncoderQos(bool enabled) {
++    qos_class_t before=QOS_CLASS_UNSPECIFIED;int relative=0;
++    if(pthread_get_qos_class_np(pthread_self(),&before,&relative))
++        throw std::runtime_error("Metal worker QoS read failed");
++    if(enabled && pthread_set_qos_class_self_np(QOS_CLASS_USER_INITIATED,0))
++        throw std::runtime_error("Metal worker QoS request failed");
++    qos_class_t requested=QOS_CLASS_UNSPECIFIED;
++    if(pthread_get_qos_class_np(pthread_self(),&requested,&relative))
++        throw std::runtime_error("Metal worker QoS readback failed");
++    return {before,requested,qos_class_self(),relative};
++}
++} // namespace Cara
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_frame_cost.hh b/emulator/src/video_core/renderer_metal/pica_metal_frame_cost.hh
+index 8690ffe..013cee4 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_frame_cost.hh
++++ b/emulator/src/video_core/renderer_metal/pica_metal_frame_cost.hh
+@@ -57,7 +57,7 @@ enum Phase : std::size_t {
+     SimdReferenceRequests, SimdReferenceCompiled, SimdReferenceRejected, SimdReferenceFallbacks, SimdReferenceDraws, DisplayCropRgb8Candidates, DisplayCrop565Candidates, DisplayCropOwnerHits, DisplayCropOwnerMisses, DisplayCropFused, DisplayCropSourceBytesAvoided, DisplayRgb8RetileCandidates, DisplayRgb8RetileOwnerHits, DisplayLinearBufferOnly, DisplayLinearTextureBytesAvoided, LinearTextureAlignmentQueries, LinearTextureAlignmentHits, ShaderIdentityFullChecks, ShaderIdentityComparedBytes, ShaderIdentityFastHits, ShaderIdentityValidationFailures, AsyncDepthImports, AsyncDepthChecksPassed, AsyncDepthChecksFailed, QueuedPendingDepthExports,
+     PicaListToFirstShaderTranslation, PicaFirstShaderWithin100us, PicaFirstShaderWithin1ms,
+     PicaFirstShaderWithin5ms, PicaFirstShaderAfter5ms,
+-    RuntimeVertexSpirvMslHit, GeneralFragmentDraws, VertexUploadToDraw, VertexAnyUploadToDraw, VertexUploadUnobserved, VertexFallbackDraws, RuntimeLinkedVertexHit, IndexSnapshotProofHits, IndexSnapshotProofBytes, ResolveCopyPlans, ResolveCopyCommands, ResolveCopyPayloadBytes, ResolveAdjacentCopyPairs, ResolveSameBufferPairs, ResolveSingleSourcePlans, ResolveTwoSourcePlans, ResolveManySourcePlans, ResolveTwoSourceCopies, ResolveRowGatherPlans, ResolveRowGatherCopies, ResolveRowGatherDispatches, ResolveSharedRowGatherPlans, PhaseCount
++    RuntimeVertexSpirvMslHit, GeneralFragmentDraws, VertexUploadToDraw, VertexAnyUploadToDraw, VertexUploadUnobserved, VertexFallbackDraws, RuntimeLinkedVertexHit, IndexSnapshotProofHits, IndexSnapshotProofBytes, ResolveCopyPlans, ResolveCopyCommands, ResolveCopyPayloadBytes, ResolveAdjacentCopyPairs, ResolveSameBufferPairs, ResolveSingleSourcePlans, ResolveTwoSourcePlans, ResolveManySourcePlans, ResolveTwoSourceCopies, ResolveRowGatherPlans, ResolveRowGatherCopies, ResolveRowGatherDispatches, ResolveSharedRowGatherPlans, RetainedVertexImageProbes, RetainedVertexImageHits, RetainedVertexImageBytes, PhaseCount
+ };
+ inline constexpr std::array<const char*, PhaseCount> names{
+     "color_acquire", "depth_acquire", "lut_refresh", "record_total", "encode_total",
+@@ -120,7 +120,7 @@ inline constexpr std::array<const char*, PhaseCount> names{
+     "pica_list_to_first_shader_translation", "pica_first_shader_within_100us",
+     "pica_first_shader_within_1ms", "pica_first_shader_within_5ms", "pica_first_shader_after_5ms",
+     "runtime_vertex_spirv_msl_hit", "general_fragment_draws",
+-    "vertex_upload_to_draw", "vertex_any_upload_to_draw", "vertex_upload_unobserved", "vertex_fallback_draws", "runtime_linked_vertex_hit", "index_snapshot_proof_hits", "index_snapshot_proof_bytes", "resolve_copy_plans", "resolve_copy_commands", "resolve_copy_payload_bytes", "resolve_adjacent_copy_pairs", "resolve_same_buffer_pairs", "resolve_single_source_plans", "resolve_two_source_plans", "resolve_many_source_plans", "resolve_two_source_copies", "resolve_row_gather_plans", "resolve_row_gather_copies", "resolve_row_gather_dispatches", "resolve_shared_row_gather_plans"};
++    "vertex_upload_to_draw", "vertex_any_upload_to_draw", "vertex_upload_unobserved", "vertex_fallback_draws", "runtime_linked_vertex_hit", "index_snapshot_proof_hits", "index_snapshot_proof_bytes", "resolve_copy_plans", "resolve_copy_commands", "resolve_copy_payload_bytes", "resolve_adjacent_copy_pairs", "resolve_same_buffer_pairs", "resolve_single_source_plans", "resolve_two_source_plans", "resolve_many_source_plans", "resolve_two_source_copies", "resolve_row_gather_plans", "resolve_row_gather_copies", "resolve_row_gather_dispatches", "resolve_shared_row_gather_plans", "retained_vertex_image_probes", "retained_vertex_image_hits", "retained_vertex_image_bytes"};
+ struct Span { std::uint64_t calls{}, ns{}; };
+ inline thread_local std::array<Span, PhaseCount> spans{};
+ inline bool Enabled() {
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_input_texture_shape.h b/emulator/src/video_core/renderer_metal/pica_metal_input_texture_shape.h
+new file mode 100644
+index 0000000..77dc4a5
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_input_texture_shape.h
+@@ -0,0 +1,19 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <cstddef>
++#include <limits>
++#include <optional>
++namespace Cara {
++inline std::optional<std::size_t> MetalImmutableInputRowBytes(std::size_t source_bytes,
++    std::size_t texel_bytes,std::size_t width,std::size_t height,
++    std::size_t source_row_bytes,std::size_t alignment) {
++    constexpr auto max=std::numeric_limits<std::size_t>::max();
++    if(!width||!height||!alignment||(alignment&(alignment-1))||(texel_bytes!=2&&texel_bytes!=16)||
++       width>max/texel_bytes||source_row_bytes<width*texel_bytes||
++       height>max/source_row_bytes||source_bytes!=height*source_row_bytes)return {};
++    const auto bytes=width*texel_bytes;
++    if(bytes>max-alignment+1)return {};
++    const auto row=(bytes+alignment-1)&~(alignment-1);if(height>max/row)return {};
++    return row;
++}
++} // namespace Cara
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm b/emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm
+index dfddb3f..1c1dde5 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm
+@@ -1046,6 +1046,14 @@ bool AllowVertexFallbackOnThisRefresh() {
+             return lane.ReadGuest(address, bytes, ram);
+         };
+         const bool use_raw_indices = UseMetalRawIndices();
++        static const bool retain_images=[] {const auto* value=std::getenv("CARA_METAL_RETAIN_VERTEX_IMAGES");
++            return value && std::string_view(value)=="1";}();
++        MetalVertexImageReuse reuse_image;
++        if(retain_images && use_raw_indices && !lane.UsesEncoderWorker())
++            reuse_image=[&lane](std::span<const std::byte> constants,
++                std::span<const MetalVertexRamRange> ranges,std::size_t bytes) {
++                return lane.TryReuseVertexImage(constants,ranges,bytes);
++            };
+         static const bool reuse_staging = [] {
+             const char* value = std::getenv("CARA_METAL_REUSE_VERTEX_STAGING");
+             return value && std::string_view(value) == "1";
+@@ -1054,8 +1062,17 @@ bool AllowVertexFallbackOnThisRefresh() {
+             // An outstanding draw owns its binding storage. Reentrant or
+             // deferred consumers get a distinct object until that lease ends.
+             thread_local std::shared_ptr<BindingStorage> retained;
+-            if(lane.UsesEncoderWorker()) {
+-                thread_local StoragePool pool(32*1024*1024);
++            if(lane.UsesEncoderWorker() && !lane.UsesPreparedInputPackets()) {
++                static const bool compact=[] { const auto* v=std::getenv("CARA_METAL_ENCODER_COMPACT_POOL");
++                    return v && std::string_view(v)=="1"; }();
++                thread_local StoragePool pool(32*1024*1024,compact);
++                if(compact) {
++                    static thread_local bool reported_compact=false;
++                    if(!reported_compact) {
++                        LOG_INFO(Render_OpenGL,"Metal compact owned input pool active");
++                        reported_compact=true;
++                    }
++                }
+                 storage_pool=&pool;storage_lease=pool.Acquire();storage=storage_lease.value;
+             } else {
+                 if (!retained) retained=std::make_shared<BindingStorage>();
+@@ -1074,7 +1091,7 @@ bool AllowVertexFallbackOnThisRefresh() {
+         }
+         vertex_inputs = Measure(3, [&] {
+             auto* staging = storage ? &*storage->vertex_inputs : nullptr;
+-            return use_raw_indices ? CaptureMetalRawIndices(state, indexed, mask, visible, staging)
++            return use_raw_indices ? CaptureMetalRawIndices(state, indexed, mask, visible, staging, reuse_image)
+                                    : CapturePicaMetalPackedInputs(state, indexed, mask, visible);
+         });
+         if (vertex_inputs) {
+@@ -1466,7 +1483,7 @@ bool AllowVertexFallbackOnThisRefresh() {
+             elements |= static_cast<std::int32_t>((mode << 3) | (first << 7));
+             out.draw.unique_source_vertices = vertices.unique_dense_vertices;
+         }
+-        out.draw.packed_vertices = std::as_bytes(std::span(vertices.vertices));
++        out.draw.packed_vertices = std::as_bytes(vertices.VertexBytes());
+         out.draw.expanded_indices = std::as_bytes(std::span(vertices.indices));
+         if (pica.vertex_mode == Mode::PairIndexed)
+             vertices.layout = OpenGL::CanonicalPackedVertexLayout(vertices.layout);
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
+index d2ee237..7b3f8b5 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
+@@ -81,7 +81,10 @@ public:
+     void SubmitSampledTextureBuild(id<MTLCommandBuffer> command);
+     void PublishPending();
+     bool ReadGuest(PAddr begin, std::span<u8> scratch, const MetalGuestAuthority::GuestReader& ram);
++    MetalVertexImage TryReuseVertexImage(std::span<const std::byte> constants,
++        std::span<const MetalVertexRamRange> ranges,std::size_t bytes);
+     bool UsesEncoderWorker() const { return group.UsesEncoderWorker(); }
++    bool UsesPreparedInputPackets() const { return group.UsesPreparedInputPackets(); }
+     void InvalidateGuest(PAddr begin, PAddr end);
+     // Owner-thread metadata proof only; never waits for GPU completion. Both
+     // this FCRAM page and its successor must be free of watch dependencies.
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
+index 3dd555f..ec9b7f6 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
+@@ -1,5 +1,7 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
++#include "common/common_types.h"
+ #include "common/cpu_category_timing.h"
++#include "video_core/video_core.h"
+ #include "video_core/renderer_metal/pica_metal_native_draw_lane.h"
+ #include "video_core/renderer_metal/pica_metal_striped_source.hh"
+ #include "video_core/renderer_metal/exporter-adapter/pica_metal_queued_color_export.hh"
+@@ -2545,6 +2547,42 @@ const ScopedJoinedDepthCheck scope(queue_depth_texture_export &&
+     pending.reset();
+ }
+ 
++MetalVertexImage PicaMetalNativeDrawLane::TryReuseVertexImage(std::span<const std::byte> constants,
++    std::span<const MetalVertexRamRange> ranges,std::size_t bytes) {
++    submissions.CheckThread();
++    if(group.UsesEncoderWorker() || !ram_view || ranges.empty() || HasTextureCopyBatch(this))return {};
++    for(const auto& range:ranges) {
++        if(!range.bytes || range.bytes>std::numeric_limits<PAddr>::max()-range.begin)return {};
++        const auto end=range.begin+range.bytes;
++        if(pending && (OverlapsAttachment(range.begin,end,pending->color) ||
++                       OverlapsAttachment(range.begin,end,pending->depth)))return {};
++    }
++    struct Context {
++        PicaMetalNativeDrawLane* lane;
++        std::span<const std::byte> constants;
++        std::span<const MetalVertexRamRange> ranges;
++        std::size_t bytes;
++    } context{this,constants,ranges,bytes};
++    return TryReuseNativeMetalVertexImage(queue.device,bytes,VideoCore::GetCurrentFrame(),
++        [&context](std::span<const std::byte> image) {
++            auto& lane=*context.lane;
++            try {
++                return MatchMetalVertexImage(image,context.constants,context.ranges,context.bytes,
++                    [&lane](PAddr address,std::span<const std::byte> expected) {
++                        // Preserve submission failure/retirement checks. GPU-owned
++                        // bytes use the original coherent reader, never this path.
++                        lane.submissions.Retire(false);
++                        if(!lane.authority.NativeSegments(address,address+expected.size()).empty())return false;
++                        std::span<const u8> view;
++                        try {view=lane.ram_view(address,expected.size());}
++                        catch(...) {return false;} // unavailable RAM view: original capture fallback
++                        if(!view.data() || view.size()!=expected.size())return false;
++                        return std::memcmp(view.data(),expected.data(),expected.size())==0;
++                    });
++            } catch(...) {lane.submissions.RejectWrites();throw;}
++        });
++}
++
+ bool PicaMetalNativeDrawLane::ReadGuest(PAddr begin, std::span<u8> scratch,
+                                       const MetalGuestAuthority::GuestReader& ram) {
+     NativeMetalCost::Scope cost(NativeMetalCost::VertexRead);
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_owned_slot_pool.h b/emulator/src/video_core/renderer_metal/pica_metal_owned_slot_pool.h
+index 4141be3..6539455 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_owned_slot_pool.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_owned_slot_pool.h
+@@ -13,10 +13,10 @@ public:
+     static_assert(Count > 0);
+     static constexpr std::size_t Unpooled = Count;
+     struct Lease { std::shared_ptr<T> value; std::size_t slot; };
+-    explicit MetalOwnedSlotPool(std::size_t budget) : budget_(budget) {}
++    explicit MetalOwnedSlotPool(std::size_t budget, bool compact=false) : budget_(budget), compact_(compact) {}
+     Lease Acquire() {
+         for (std::size_t n=0;n<Count;++n) {
+-            const auto i=(next_+n)%Count;
++            const auto i=compact_ ? n : (next_+n)%Count;
+             auto& e=slots_[i];
+             if (e.value && e.value.use_count()!=1) continue;
+             if (!e.value) e.value=std::make_shared<T>();
+@@ -48,5 +48,6 @@ private:
+     struct Slot { std::shared_ptr<T> value; std::size_t bytes=0; };
+     std::array<Slot,Count> slots_{};
+     std::size_t budget_,retained_=0,next_=0;
++    const bool compact_;
+ };
+ } // namespace Cara
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_packed_inputs.h b/emulator/src/video_core/renderer_metal/pica_metal_packed_inputs.h
+index bf6fbc5..bb28a48 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_packed_inputs.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_packed_inputs.h
+@@ -4,6 +4,7 @@
+ #include <array>
+ #include <optional>
+ #include <vector>
++#include "pica_metal_vertex_image.h"
+ #include "pica_metal_index_snapshot_lease.h"
+ #include "video_core/renderer_metal/pica_metal_guest_authority.h"
+ 
+@@ -20,6 +21,12 @@ struct PicaMetalPackedInputs {
+     u32 vertex_count = 0;
+     u32 unique_dense_vertices = 0;
+     MetalVerifiedIndexRead verified_index_snapshot{};
++    MetalVertexImage retained_vertex_image{};
++    std::span<const u8> VertexBytes() const {
++        if(retained_vertex_image.owner)
++            return {reinterpret_cast<const u8*>(retained_vertex_image.bytes.data()),retained_vertex_image.bytes.size()};
++        return vertices;
++    }
+ };
+ 
+ // Use the same register mapping and triangle order as the packed iOS path.
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_uniform_snapshot.h b/emulator/src/video_core/renderer_metal/pica_metal_uniform_snapshot.h
+new file mode 100644
+index 0000000..0c617e8
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_uniform_snapshot.h
+@@ -0,0 +1,25 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <array>
++#include <cstddef>
++#include <cstring>
++#include <span>
++namespace Cara {
++class MetalUniformSnapshot {
++public:
++    static constexpr std::array<std::size_t,4> Sizes{288,1040,1856,256};
++    bool Capture(const std::array<std::span<const std::byte>,4>& source) {
++        for(std::size_t i=0;i<4;++i)if(source[i].size()!=Sizes[i])return false;
++        std::size_t at=0;
++        for(std::size_t i=0;i<4;++i){std::memcpy(bytes_.data()+at,source[i].data(),Sizes[i]);at+=Sizes[i];}
++        return true;
++    }
++    std::span<const std::byte> View(std::size_t i) const {
++        if(i>=4)return {};
++        std::size_t at=0;for(std::size_t n=0;n<i;++n)at+=Sizes[n];
++        return {bytes_.data()+at,Sizes[i]};
++    }
++private:
++    std::array<std::byte,3440> bytes_{};
++};
++} // namespace Cara
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_upload.h b/emulator/src/video_core/renderer_metal/pica_metal_upload.h
+index 1ae5915..ae01284 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_upload.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_upload.h
+@@ -9,13 +9,26 @@
+ #include <optional>
+ #include <span>
+ #include "pica_metal_index_snapshot_proof.h"
++#include "pica_metal_vertex_image.h"
+ 
+ namespace Cara {
+ 
+ // Release worker-local snapshot textures while its autorelease pool is live.
+ void ResetNativeMetalUploadCachesForThread() noexcept;
++// Pure immutable input-cache resolution; no arena/command, no guest RAM access.
++// Only exact captured bytes can return a resident or newly copied texture.
++id<MTLTexture> ResolveNativeMetalImmutableInput(id<MTLDevice> device,
++    std::span<const std::byte> source, MTLPixelFormat format, NSUInteger width,
++    NSUInteger height, NSUInteger source_row_bytes, const MetalIndexUploadProof* proof=nullptr);
+ 
+ 
++
++// Snapshot candidate only: caller compares every current RAM/constant/padding
++// byte while its lane is paused. Pins immutable CPU data before any callback;
++// it never returns or retains a guest RAM pointer. No ordinal position consumed.
++MetalVertexImage TryReuseNativeMetalVertexImage(id<MTLDevice> device, std::size_t bytes,
++    std::uint32_t frame, const std::function<bool(std::span<const std::byte>)>& matches_current);
++
+ // One page is leased to one uncommitted render/transfer command buffer. A page
+ // cannot be used by another submission until Metal has completed that buffer.
+ // All access, including completion polling, is on the renderer owner thread.
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_upload.mm b/emulator/src/video_core/renderer_metal/pica_metal_upload.mm
+index da1f88a..0ccbff7 100644
+--- a/emulator/src/video_core/renderer_metal/pica_metal_upload.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_upload.mm
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ #include "pica_metal_upload.h"
++#include "pica_metal_input_texture_shape.h"
+ #include "video_core/renderer_metal/pica_metal_frame_cost.hh"
+ #include "common/common_types.h"
+ #include "common/cpu_category_timing.h"
+@@ -93,42 +94,50 @@ NSUInteger LinearTextureAlignment(id<MTLDevice> device, MTLPixelFormat format) {
+ 
+ thread_local std::function<void()> reset_vertex_input_cache;
+ 
++struct ImmutableInputEntry {
++    id<MTLTexture> texture;
++    std::vector<std::byte> data;
++    MTLPixelFormat format;
++    NSUInteger width, height, source_pitch, allocation;
++    std::uint64_t use;
++    std::size_t hash;
++    std::uint64_t identity;
++    ImmutableInputEntry* older = nullptr;
++    ImmutableInputEntry* newer = nullptr;
++    std::optional<MetalIndexImageKey> index_image_key{};
++    std::shared_ptr<const std::vector<std::byte>> shared_data;
++    std::span<const std::byte> Bytes() const {
++        return shared_data ? std::span<const std::byte>(*shared_data) : std::span<const std::byte>(data);
++    }
++};
++struct ImmutableInputCache {
++    struct Hint { std::size_t hash{}; std::uint64_t identity{}; };
++    id<MTLDevice> device;
++    std::unordered_multimap<std::size_t, ImmutableInputEntry> entries;
++    // References survive unordered-map rehash. Erasing their entry must
++    // clear the hints first; a device change replaces the whole cache.
++    std::array<ImmutableInputEntry*, 3> recent{};
++    // No resource ownership and no raw node pointers. An evicted identity
++    // cannot match a newly allocated node, even if its address is recycled.
++    std::array<std::array<Hint, 1024>, 3> ordinal{};
++    std::array<std::size_t, 3> ordinal_next{};
++    std::optional<std::uint32_t> frame;
++    std::uint64_t cancel_epoch = 0, next_identity = 0;
++    NSUInteger used = 0;
++    std::uint64_t time = 0;
++    ImmutableInputEntry* oldest = nullptr;
++    ImmutableInputEntry* newest = nullptr;
++};
++thread_local std::unique_ptr<ImmutableInputCache> immutable_input_cache;
++
+ // Input textures are snapshots, independent of the command's arena page.
+ // Equality covers every consumed source byte before a texture can be reused.
+ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std::byte> source,
+                                     MTLPixelFormat format, NSUInteger width, NSUInteger height,
+                                     NSUInteger source_pitch, NSUInteger pitch,
+                                     const MetalIndexUploadProof* proof) {
+-    struct Entry {
+-        id<MTLTexture> texture;
+-        std::vector<std::byte> data;
+-        MTLPixelFormat format;
+-        NSUInteger width, height, source_pitch, allocation;
+-        std::uint64_t use;
+-        std::size_t hash;
+-        std::uint64_t identity;
+-        Entry* older = nullptr;
+-        Entry* newer = nullptr;
+-        std::optional<MetalIndexImageKey> index_image_key{};
+-    };
+-    struct Cache {
+-        struct Hint { std::size_t hash{}; std::uint64_t identity{}; };
+-        id<MTLDevice> device;
+-        std::unordered_multimap<std::size_t, Entry> entries;
+-        // References survive unordered-map rehash. Erasing their entry must
+-        // clear the hints first; a device change replaces the whole cache.
+-        std::array<Entry*, 3> recent{};
+-        // No resource ownership and no raw node pointers. An evicted identity
+-        // cannot match a newly allocated node, even if its address is recycled.
+-        std::array<std::array<Hint, 1024>, 3> ordinal{};
+-        std::array<std::size_t, 3> ordinal_next{};
+-        std::optional<std::uint32_t> frame;
+-        std::uint64_t cancel_epoch = 0, next_identity = 0;
+-        NSUInteger used = 0;
+-        std::uint64_t time = 0;
+-        Entry* oldest = nullptr;
+-        Entry* newest = nullptr;
+-    };
++    using Entry=ImmutableInputEntry;
++    using Cache=ImmutableInputCache;
+     constexpr NSUInteger budget = 24 * 1024 * 1024;
+     const NSUInteger allocation = height * pitch;
+     // Check each term before adding: a malformed oversized request must not
+@@ -136,8 +145,8 @@ NSUInteger LinearTextureAlignment(id<MTLDevice> device, MTLPixelFormat format) {
+     if (allocation > budget || source.size_bytes() > budget - allocation)
+         return nil;
+     const NSUInteger cost = allocation + source.size_bytes();
+-    thread_local std::unique_ptr<Cache> cache;
+-    if (!reset_vertex_input_cache) reset_vertex_input_cache=[] { cache.reset(); };
++    auto& cache=immutable_input_cache;
++    if (!reset_vertex_input_cache) reset_vertex_input_cache=[] { immutable_input_cache.reset(); };
+     if (!cache || cache->device != device) {
+         cache = std::make_unique<Cache>();
+         cache->device = device;
+@@ -194,7 +203,7 @@ NSUInteger LinearTextureAlignment(id<MTLDevice> device, MTLPixelFormat format) {
+     };
+     const auto matches_shape = [&](const Entry& entry) {
+         return entry.format == format && entry.width == width && entry.height == height &&
+-               entry.source_pitch == source_pitch && entry.data.size() == source.size();
++               entry.source_pitch == source_pitch && entry.Bytes().size() == source.size();
+     };
+     const auto image_key = format == MTLPixelFormatR16Uint && proof ?
+         proof->KeyFor(source) : std::nullopt;
+@@ -204,7 +213,7 @@ NSUInteger LinearTextureAlignment(id<MTLDevice> device, MTLPixelFormat format) {
+                 const auto* value = std::getenv("CARA_METAL_VERIFY_INDEX_SNAPSHOT_PROOF");
+                 return value && std::string_view(value) == "1";
+             }();
+-            if (verify && std::memcmp(entry.data.data(),source.data(),source.size()) != 0)
++            if (verify && std::memcmp(entry.Bytes().data(),source.data(),source.size()) != 0)
+                 throw std::runtime_error("Metal index snapshot ownership proof mismatch");
+             NativeMetalCost::Count(NativeMetalCost::IndexSnapshotProofHits, 1);
+             NativeMetalCost::Count(NativeMetalCost::IndexSnapshotProofBytes, source.size_bytes());
+@@ -217,7 +226,10 @@ NSUInteger LinearTextureAlignment(id<MTLDevice> device, MTLPixelFormat format) {
+         }
+         NativeMetalCost::Scope cost(NativeMetalCost::VertexCacheCompare);
+         NativeMetalCost::Count(NativeMetalCost::VertexCacheCompareBytes, source.size_bytes());
+-        const bool equal = std::memcmp(entry.data.data(), source.data(), source.size()) == 0;
++        // An aliased immutable CPU image is exact equality. Its current RAM
++        // bytes were checked synchronously before the owner was returned.
++        const bool equal = entry.Bytes().data()==source.data() ||
++            std::memcmp(entry.Bytes().data(), source.data(), source.size()) == 0;
+         if (equal && image_key) entry.index_image_key = *image_key;
+         return equal;
+     };
+@@ -374,6 +386,62 @@ NSUInteger LinearTextureAlignment(id<MTLDevice> device, MTLPixelFormat format) {
+ 
+ } // namespace
+ 
++MetalVertexImage TryReuseNativeMetalVertexImage(id<MTLDevice> device,std::size_t bytes,
++    std::uint32_t frame,const std::function<bool(std::span<const std::byte>)>& matches_current) {
++    auto& cache=immutable_input_cache;
++    if(!device || !cache || cache->device!=device || !matches_current || !bytes || bytes%2048)return {};
++    static const bool ordinal=[] {const auto* v=std::getenv("CARA_METAL_VERTEX_TEXTURE_ORDINAL_LOOKUP");return v&&std::string_view(v)=="1";}();
++    static const bool recent=[] {const auto* v=std::getenv("CARA_METAL_VERTEX_TEXTURE_RECENT_LOOKUP");return v&&std::string_view(v)=="1";}();
++    std::array<std::shared_ptr<const std::vector<std::byte>>,2> candidates{};std::size_t count=0;
++    const auto pin=[&](ImmutableInputEntry& e) {
++        if(e.format!=MTLPixelFormatRGBA32Uint || e.width!=128 || e.height!=bytes/2048 ||
++           e.source_pitch!=2048 || e.Bytes().size()!=bytes)return;
++        if(!e.shared_data) {
++            try {PinMetalVertexCPUImage(e.data,e.shared_data);}
++            catch(const std::bad_alloc&) {return;} // no image move occurred; original capture remains available
++        }
++        if(!count || candidates[0]!=e.shared_data)candidates[count++]=e.shared_data;
++    };
++    if(ordinal && cache->cancel_epoch==vertex_ordinal_cancel_epoch &&
++       (!cache->frame || frame>=*cache->frame)) {
++        const auto next=cache->frame && frame==*cache->frame ? cache->ordinal_next[1] : 0;
++        if(next<cache->ordinal[1].size()) {
++            const auto hint=cache->ordinal[1][next];
++            if(hint.identity) {
++                const auto bucket=cache->entries.equal_range(hint.hash);
++                for(auto it=bucket.first;it!=bucket.second;++it)if(it->second.identity==hint.identity){pin(it->second);break;}
++            }
++        }
++    }
++    if(recent && cache->recent[1])pin(*cache->recent[1]);
++    // Candidate CPU images are independent of cache-node lifetime. No node,
++    // iterator or borrowed RAM view is accessed after invoking the callback.
++    for(std::size_t i=0;i<count;++i) {
++      NativeMetalCost::Count(NativeMetalCost::RetainedVertexImageProbes,1);
++      if(matches_current(*candidates[i])) {
++        NativeMetalCost::Count(NativeMetalCost::RetainedVertexImageHits,1);
++        NativeMetalCost::Count(NativeMetalCost::RetainedVertexImageBytes,bytes);
++        static thread_local bool reported=false;
++        if(!reported){LOG_INFO(Render_OpenGL,"Metal reused immutable vertex image after full live-RAM comparison");reported=true;}
++        return {candidates[i],std::span<const std::byte>(*candidates[i])};
++      }
++    }
++    return {};
++}
++
++id<MTLTexture> ResolveNativeMetalImmutableInput(id<MTLDevice> device,
++    std::span<const std::byte> source, MTLPixelFormat format, NSUInteger width,
++    NSUInteger height, NSUInteger source_row_bytes, const MetalIndexUploadProof* proof) {
++    if(!device || !NativeMetalCost::ReuseDrawInputs())return nil;
++    const NSUInteger texel_bytes=format==MTLPixelFormatRGBA32Uint?16:
++        format==MTLPixelFormatR16Uint?2:0;
++    if(!texel_bytes)return nil;
++    const auto row=MetalImmutableInputRowBytes(source.size_bytes(),texel_bytes,width,height,
++        source_row_bytes,LinearTextureAlignment(device,format));
++    if(!row)return nil;
++    return ImmutableVertexTexture(device,source,format,width,height,source_row_bytes,*row,proof);
++}
++
+ void ResetNativeMetalUploadCachesForThread() noexcept {
+     if (reset_vertex_input_cache) reset_vertex_input_cache();
+     reset_vertex_input_cache={};
+diff --git a/emulator/src/video_core/renderer_metal/pica_metal_vertex_image.h b/emulator/src/video_core/renderer_metal/pica_metal_vertex_image.h
+new file mode 100644
+index 0000000..eb5f506
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_vertex_image.h
+@@ -0,0 +1,49 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <algorithm>
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++#include <functional>
++#include <memory>
++#include <span>
++#include <vector>
++#include <utility>
++namespace Cara {
++// The payload allocation is moved, never copied; independent ownership pins
++// bytes if their cache node is erased before the draw consumes the snapshot.
++inline std::shared_ptr<const std::vector<std::byte>> PinMetalVertexCPUImage(
++    std::vector<std::byte>& owned,std::shared_ptr<const std::vector<std::byte>>& pinned) {
++    if(!pinned)pinned=std::make_shared<const std::vector<std::byte>>(std::move(owned));
++    return pinned;
++}
++
++struct MetalVertexImage {
++    // This owns an immutable CPU cache image, NEVER guest RAM or an arena page.
++    std::shared_ptr<const void> owner;
++    std::span<const std::byte> bytes;
++    explicit operator bool() const {return owner && bytes.data() && !bytes.empty();}
++};
++struct MetalVertexRamRange {std::uint32_t begin;std::size_t destination,bytes;};
++using MetalVertexImageReuse=std::function<MetalVertexImage(std::span<const std::byte>,
++    std::span<const MetalVertexRamRange>,std::size_t)>;
++// The RAM callback compares this exact subspan synchronously, before requesting
++// another RAM view. No RAM view survives a callback. The complete original image,
++// including constants and zero padding, must agree; holes/overlaps reject.
++template<class CompareRam> bool MatchMetalVertexImage(std::span<const std::byte> image,
++    std::span<const std::byte> constants,std::span<const MetalVertexRamRange> ranges,
++    std::size_t total,CompareRam&& compare_ram) {
++    if(!total || constants.empty() || image.size()!=total || constants.size()>total ||
++       std::memcmp(image.data(),constants.data(),constants.size())!=0)return false;
++    std::size_t position=constants.size();
++    const auto zero=[](std::span<const std::byte> part){return std::all_of(part.begin(),part.end(),
++        [](std::byte value){return value==std::byte{};});};
++    for(const auto& range:ranges) {
++        if(!range.bytes || range.destination<position || range.destination>total ||
++           range.bytes>total-range.destination || !zero(image.subspan(position,range.destination-position)))return false;
++        if(!compare_ram(range.begin,image.subspan(range.destination,range.bytes)))return false;
++        position=range.destination+range.bytes;
++    }
++    return !ranges.empty() && zero(image.subspan(position));
++}
++} // namespace Cara

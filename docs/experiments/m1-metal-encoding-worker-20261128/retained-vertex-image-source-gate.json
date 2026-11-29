@@ -1,0 +1,43 @@
+{
+  "parent": "3c7c549cf11e286e6c16f36aa933f6bff50ce70a",
+  "state": "SOURCE_READY_FOR_NEW_HELPER_CPU_GATE_ONLY_NOT_NATIVE_RELEASED",
+  "files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_vertex_image.h": {
+      "before": null,
+      "after": "0f52e9019b898c9539dbaeddb676529f342662c788b1fe3fb6cb3ba2e6a35173"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_packed_inputs.h": {
+      "before": "948483a9d4a48c2bfcd358e0e496e1a69e3195d93b4611b5f0f54609475b3da4",
+      "after": "e5a2fcebe1dc8f68e3ddda9611ae606e050a9c894e2395acd715ca9f8378fd0e"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_capture_raw_indices.hh": {
+      "before": "016e9fadc0ed04c1702a8740216b28a3c1352d4dc42e16d1fcd8e14eb496c9fe",
+      "after": "3b16237768dca1f7c48e2ca0dcbfc24fadd74f7b9e870473be7e0134c7ba4d7d"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_upload.h": {
+      "before": "6144dd4812a8cb17752892d364c7015af1b884d0fb4d24a5b4fc3451b48e7cd4",
+      "after": "cedc4732d9cbf061b3d8a04b53b754611b504b7ee9ab1724da346353081e05ae"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_upload.mm": {
+      "before": "5e7039553f9c1a6a0fd24bef42d74dcd8e57e9d13362468703b85b4c6dd25956",
+      "after": "803aedef6c5bd3b3feeea46d187635468e6c692f18076383bb7c8de7c6f52e3f"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": {
+      "before": "f88ff276cc21d1e3b4a2e66679d871ad90c8e5cd018f0808e3cb66390cc9db60",
+      "after": "ef75eedeb23d440f6e4e7f4a15257e962b60849901a036859ba15e3aff979134"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": {
+      "before": "719d7b337aeba00defbae518940e882a42b4a42e261a1196d6f791108ccdbb6b",
+      "after": "08fc8709b61ef756dd720cc12f15ae18d709752173aeb380a0c40e395c22753f"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm": {
+      "before": "63961b3c80f0ed36c064f15e3df602a363b95077e7a42c33f6335da849447e95",
+      "after": "c716e441a74ac25a0aa0d0ef012cf124b583139d6578ce42f8a0e6025121534b"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_frame_cost.hh": {
+      "before": "ab4f25d231b16b6b379b9eda7e72e53e151edba71b1587563eb4e22ae8c24721",
+      "after": "319b5851e014374297e3b6d51cfd3af854a9ccdbc778b789f5c36d44f0a824f4"
+    }
+  },
+  "review": "Private retained vertex image flag defaultOFF; serial RAW+staging only. Original index read/scan/read plan/default constants/layout and ALL original GPU shaders/reference/quaternion/draw validation remain. Pending copy batches/attachment aliases or GPU-owned bytes decline to original coherent read. Every RAM range compares current bytes synchronously via existing same PhysicalRef reader callback and original queue failure/retirement checks; no RAM view survives another callback. Full constants+all padding also compared. Only existing immutable cache CPU images retained, pinned before RAM callbacks; callback cannot leave cache-node references live. Cache keeps original mutable vector in control; lazy move to shared const image pins bytes after eviction, same24MiB payload/384entry budgets, no hash/order mutation by borrow probe. Original upload consumes ordinal hint once and receives full CPU span via accessor, retains original GPU immutable cache; pointer equality of identical immutable CPU source is exact bytes equality. Worker excluded so queue accounting not changed by borrowed spans. Source-only original full capture shadow available, activation/avoided-copy counts required later. Pure helper component must pass before first engine build, then one native shadow and matched tests; no native/release yet. No new clock/guest ticks or guest RAM version assumptions. Before compile review addressed RAM-view contract (compare before next callback), cache callback reentrancy lifetime (pin data before callback/no node access after), allocation fallback (pin bad_alloc leaves original vector), zero-size helper guard, source-only initial draft retained."
+}
