@@ -8,6 +8,7 @@
 #include "video_core/video_core.h"
 
 #include <algorithm>
+#include <functional>
 #include <cstring>
 #include <limits>
 #include <vector>
@@ -88,6 +89,8 @@ NSUInteger LinearTextureAlignment(id<MTLDevice> device, MTLPixelFormat format) {
     return alignment;
 }
 
+thread_local std::function<void()> reset_vertex_input_cache;
+
 // Input textures are snapshots, independent of the command's arena page.
 // Equality covers every consumed source byte before a texture can be reused.
 id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std::byte> source,
@@ -132,6 +135,7 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
         return nil;
     const NSUInteger cost = allocation + source.size_bytes();
     thread_local std::unique_ptr<Cache> cache;
+    if (!reset_vertex_input_cache) reset_vertex_input_cache=[] { cache.reset(); };
     if (!cache || cache->device != device) {
         cache = std::make_unique<Cache>();
         cache->device = device;
@@ -367,6 +371,11 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
 }
 
 } // namespace
+
+void ResetNativeMetalUploadCachesForThread() noexcept {
+    if (reset_vertex_input_cache) reset_vertex_input_cache();
+    reset_vertex_input_cache={};
+}
 
 PicaMetalUploadArena::PicaMetalUploadArena(id<MTLDevice> device_, NSUInteger page_bytes_)
     : device(device_), page_bytes(page_bytes_) {}

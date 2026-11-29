@@ -12,6 +12,10 @@
 
 namespace Cara {
 
+// Release worker-local snapshot textures while its autorelease pool is live.
+void ResetNativeMetalUploadCachesForThread() noexcept;
+
+
 // One page is leased to one uncommitted render/transfer command buffer. A page
 // cannot be used by another submission until Metal has completed that buffer.
 // All access, including completion polling, is on the renderer owner thread.

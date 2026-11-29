@@ -1006,6 +1006,8 @@ void AppendNativeMetalDeferredAdmissionProfile(std::ostream& out, bool json) {
     if (json) out << "]}";
 }
 
+bool ValidateNativeMetalDrawSnapshot(const TexturedMetalDraw& draw) { return Valid(draw); }
+
 bool EncodeTexturedMetalDraw(id<MTLCommandBuffer> commands, PicaMetalUploadArena& arena,
                             const TexturedMetalDraw& draw) {
     return EncodeDraw(commands, arena, draw, false);
@@ -1058,6 +1060,8 @@ bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& 
         snapshot.packed_vertices = {};
         snapshot.expanded_indices = {};
         snapshot.raw_index_proof.reset(); // Uploaded inputs own their textures now.
+        snapshot.input_owner.reset(); // Deferred GPU packets retain uploaded resources, not CPU staging.
+        snapshot.input_owner_bytes = 0;
         snapshot.layout_uniform = {};
         snapshot.vs_uniform = {};
         snapshot.common_uniform = {};

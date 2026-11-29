@@ -80,6 +80,7 @@ public:
     void SubmitSampledTextureBuild(id<MTLCommandBuffer> command);
     void PublishPending();
     bool ReadGuest(PAddr begin, std::span<u8> scratch, const MetalGuestAuthority::GuestReader& ram);
+    bool UsesEncoderWorker() const { return group.UsesEncoderWorker(); }
     void InvalidateGuest(PAddr begin, PAddr end);
     // Owner-thread metadata proof only; never waits for GPU completion. Both
     // this FCRAM page and its successor must be free of watch dependencies.

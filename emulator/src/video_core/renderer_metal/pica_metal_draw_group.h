@@ -17,6 +17,8 @@
 #include <utility>
 #include <vector>
 
+namespace Common { class HostRenderQueue; }
+
 namespace Cara {
 
 // Cache addresses, not Metal staging offsets. Ends are exclusive and may be
@@ -132,7 +134,8 @@ public:
     // the current draw. If moving to GL, first complete the verified handoff.
     Result Append(const TexturedMetalDraw& draw, const PicaMetalDrawViews& views);
     std::optional<PicaMetalDrawTicket> Commit();
-    std::uint64_t TakeUploadWaitNs() { return upload.TakeWaitNs(); }
+    std::uint64_t TakeUploadWaitNs();
+    bool UsesEncoderWorker() const { return worker_mode; }
     bool HasRecordedDraws() const { return pending.count != 0; }
 
 private:
@@ -145,6 +148,14 @@ private:
     MetalRasterScale resolution;
     bool scaled_group = false;
     bool faulted = false;
+    bool worker_mode = false;
+    std::unique_ptr<Common::HostRenderQueue> encoder_worker;
+    // The following Metal command and upload arena are accessed only on that worker.
+    id<MTLCommandBuffer> worker_command = nil;
+    std::atomic<std::uint64_t> worker_upload_wait_ns{0};
+    std::uint64_t worker_cpu_start = 0, worker_cpu_end = 0;
+    std::uint64_t async_draws = 0, synchronous_draws = 0, encoded_draws = 0;
+    void StopEncodingWorker() noexcept;
 };
 
 } // namespace Cara

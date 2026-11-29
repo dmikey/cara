@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "common/cpu_category_timing.h"
 #include "video_core/renderer_metal/pica_metal_native_bindings.h"
+#include "pica_metal_owned_slot_pool.h"
 #include "simd_vertex_source.h"
 #include "video_core/renderer_metal/pica_metal_cube_build.hh"
 #include "video_core/renderer_metal/pica_metal_draw_stage_profile.hh"
@@ -1026,6 +1027,9 @@ std::optional<NativePicaDrawBindings> PicaMetalNativeBindings::Prepare(
     bool raw_indices = false;
     std::shared_ptr<const MetalPairIndexPayload> pair_indices;
     std::shared_ptr<BindingStorage> storage;
+    using StoragePool=MetalOwnedSlotPool<BindingStorage,64>;
+    StoragePool* storage_pool=nullptr;
+    StoragePool::Lease storage_lease{};
     using Mode = PicaMetalVertexMode;
     if (stage_in.empty()) {
         if (r.pipeline.use_gs != Pica::PipelineRegs::UseGS::No)
@@ -1050,10 +1054,14 @@ std::optional<NativePicaDrawBindings> PicaMetalNativeBindings::Prepare(
             // An outstanding draw owns its binding storage. Reentrant or
             // deferred consumers get a distinct object until that lease ends.
             thread_local std::shared_ptr<BindingStorage> retained;
-            if (!retained)
-                retained = std::make_shared<BindingStorage>();
-            if (retained.use_count() == 1) {
-                storage = retained;
+            if(lane.UsesEncoderWorker()) {
+                thread_local StoragePool pool(32*1024*1024);
+                storage_pool=&pool;storage_lease=pool.Acquire();storage=storage_lease.value;
+            } else {
+                if (!retained) retained=std::make_shared<BindingStorage>();
+                if (retained.use_count()==1) storage=retained;
+            }
+            if (storage) {
                 if (!storage->vertex_inputs)
                     storage->vertex_inputs.emplace();
                 static thread_local bool reported = false;
@@ -1477,6 +1485,14 @@ std::optional<NativePicaDrawBindings> PicaMetalNativeBindings::Prepare(
                 raw_index_vertices += vertices.vertex_count;
             }
         }
+    }
+    if(lane.UsesEncoderWorker()) {
+        const auto bytes=sizeof(BindingStorage)+storage->stage_in.capacity()*sizeof(PicaMetalStageVertex)+
+            (storage->vertex_inputs ? storage->vertex_inputs->vertices.capacity()+
+                storage->vertex_inputs->indices.capacity()*sizeof(u16) : 0);
+        if(storage_pool) storage_pool->Account(storage_lease,bytes);
+        out.draw.input_owner=storage;
+        out.draw.input_owner_bytes=bytes;
     }
     out.storage = std::move(storage);
     return out;

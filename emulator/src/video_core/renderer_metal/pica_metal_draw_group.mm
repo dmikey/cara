@@ -7,6 +7,14 @@
 #include "common/logging/log.h"
 
 #include <algorithm>
+#include <cstdlib>
+#include <ctime>
+#include <string_view>
+#include <cstdio>
+#include <pthread.h>
+#include "common/host_render_queue.h"
+#include "common/cpu_category_timing.h"
+#include "pica_metal_depth_clear_encoding.hh"
 
 namespace Cara {
 bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& arena,
@@ -174,7 +182,55 @@ PicaMetalCompletion PicaMetalDrawTicket::WaitUntilGuestRead() const {
 
 PicaMetalDrawGroup::PicaMetalDrawGroup(id<MTLCommandQueue> owner_queue, NSUInteger upload_page_bytes,
                                      id<MTLLibrary> library, unsigned scale)
-    : queue(owner_queue), upload(owner_queue.device, upload_page_bytes), resolution(library, scale) {}
+    : queue(owner_queue), upload(owner_queue.device, upload_page_bytes), resolution(library, scale) {
+    const auto* option=std::getenv("CARA_METAL_ENCODER_WORKER");
+    worker_mode=option && std::string_view(option)=="1" && scale==1;
+    if (worker_mode) {
+        // Existing diagnostics use producer-thread-local counters. Refuse this
+        // combination rather than silently dropping the worker's CPU/work.
+        if (NativeMetalCost::Enabled() || Common::CPUCategoryTiming::DiagnosticEnabled())
+            throw std::runtime_error("Metal encoder worker requires common ledger/process CPU, not owner-only detailed counters");
+        encoder_worker=std::make_unique<Common::HostRenderQueue>(128,32*1024*1024,
+            [this] {
+                pthread_setname_np("Cara Metal encoder");
+                timespec t{};if(clock_gettime(CLOCK_THREAD_CPUTIME_ID,&t))
+                    throw std::runtime_error("Metal worker CPU clock unavailable");
+                worker_cpu_start=std::uint64_t(t.tv_sec)*1000000000ULL+t.tv_nsec;
+            },[this] { @autoreleasepool {
+                AbortGroupedMetalDraw(worker_command);
+                upload.Cancel();
+                if(worker_command.status>=MTLCommandBufferStatusCommitted &&
+                   worker_command.status<MTLCommandBufferStatusCompleted)
+                    [worker_command waitUntilCompleted];
+                worker_command=nil;
+                worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
+                ResetNativeMetalUploadCachesForThread();
+                timespec t{};if(!clock_gettime(CLOCK_THREAD_CPUTIME_ID,&t))
+                    worker_cpu_end=std::uint64_t(t.tv_sec)*1000000000ULL+t.tv_nsec;
+            }});
+        std::fputs("CARA_METAL_ENCODER_WORKER active=1\n",stderr);
+    }
+}
+
+std::uint64_t PicaMetalDrawGroup::TakeUploadWaitNs() {
+    return worker_mode ? worker_upload_wait_ns.exchange(0,std::memory_order_acq_rel)
+                       : upload.TakeWaitNs();
+}
+
+void PicaMetalDrawGroup::StopEncodingWorker() noexcept {
+    if (!encoder_worker) return;
+    try { encoder_worker->Stop(); } catch (...) { faulted=true; }
+    const auto stats=encoder_worker->GetStats();
+    if(const auto* d=std::getenv("CARA_NATIVE_DIAGNOSTICS");d && std::string_view(d)=="1")
+        std::fprintf(stderr,"CARA_METAL_ENCODER_WORKER_SUMMARY async=%llu sync=%llu encoded=%llu jobs=%llu completed=%llu cancelled=%llu errors=%llu blocked=%llu high_jobs=%zu high_bytes=%zu live_jobs=%zu worker_cpu_ns=%llu\n",
+            (unsigned long long)async_draws,(unsigned long long)synchronous_draws,
+            (unsigned long long)encoded_draws,(unsigned long long)stats.submissions,
+            (unsigned long long)stats.completions,(unsigned long long)stats.cancelled,
+            (unsigned long long)stats.errors,(unsigned long long)stats.blocked_submissions,
+            stats.high_water_jobs,stats.high_water_bytes,stats.live_jobs,
+            (unsigned long long)(worker_cpu_end>=worker_cpu_start?worker_cpu_end-worker_cpu_start:0));
+    encoder_worker.reset();
+}
 
 PicaMetalDrawGroup::~PicaMetalDrawGroup() { Abort(); }
 
@@ -182,8 +238,12 @@ void PicaMetalDrawGroup::Abort() noexcept {
     if (std::this_thread::get_id() != owner)
         std::terminate(); // Metal encoding and its thread-local packets have one owner.
     faulted = true;
-    AbortGroupedMetalDraw(pending.command);
-    upload.Cancel();
+    if (worker_mode)
+        StopEncodingWorker();
+    else {
+        AbortGroupedMetalDraw(pending.command);
+        upload.Cancel();
+    }
     // A failed commit may already have submitted the prefix. Do not release its
     // local backing before completion, and never publish its rejected writes.
     if (pending.command.status >= MTLCommandBufferStatusCommitted &&
@@ -196,7 +256,7 @@ void PicaMetalDrawGroup::Abort() noexcept {
 
 PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& draw,
                                                      const PicaMetalDrawViews& views) {
-    if (!queue || faulted || upload.Failed()) {
+    if (!queue || faulted || (!worker_mode && upload.Failed())) {
         return Result::Fault;
     }
     const auto boundary = HasRecordedDraws() ? Result::BoundaryRequired : Result::Unsupported;
@@ -290,6 +350,7 @@ PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& d
         Overlaps(views.color.authoritative_bytes, views.depth_stencil.authoritative_bytes)) {
         return decline("attachment coverage or alias");
     }
+    if (worker_mode && !ValidateNativeMetalDrawSnapshot(draw)) return decline("worker draw snapshot");
     if (HasRecordedDraws()) {
         if (pending.count == NativeMetalCost::DrawGroupLimit()) {
             NativeMetalCost::Count(NativeMetalCost::DrawBoundaryCapacity, 1);
@@ -305,7 +366,14 @@ PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& d
             pending.extended_publications =
                 std::make_shared<std::vector<PicaMetalDrawPublication>>(limit);
         pending.command = [queue commandBuffer];
-        if (!upload.Begin(pending.command)) {
+        if (worker_mode) {
+            const auto command=pending.command;
+            encoder_worker->Submit([this,command] { @autoreleasepool {
+                worker_command=command;
+                if(!upload.Begin(command)) throw std::runtime_error("Metal worker upload admission failed");
+                worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
+            }});
+        } else if (!upload.Begin(pending.command)) {
             pending.command = nil;
             LOG_ERROR(Render_OpenGL, "Native Metal upload arena failed admission (fault={})",
                       upload.Failed());
@@ -337,14 +405,46 @@ PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& d
         scaled.common_uniform = std::as_bytes(std::span(&common, 1));
         return EncodeGroupedMetalDraw(pending.command, upload, scaled);
     };
-    if (!encode()) {
+    bool encoded=false;
+    if (worker_mode) {
+        // Metadata admission stays on the authority lane. A bad snapshot cannot
+        // be accepted and then silently discarded by the encoding worker.
+        const auto command=pending.command;
+        const auto* clear=active_depth_clear;
+        constexpr std::size_t queue_bytes=32*1024*1024;
+        if (draw.input_owner && draw.input_owner_bytes<=queue_bytes-sizeof(TexturedMetalDraw)-128 && !clear) {
+            auto packet=std::make_shared<TexturedMetalDraw>(draw);
+            encoder_worker->Submit([this,command,packet] { @autoreleasepool {
+                if(!EncodeGroupedMetalDraw(command,upload,*packet))
+                    throw std::runtime_error("Metal worker draw encoding failed");
+                ++encoded_draws;
+                worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
+            }},draw.input_owner_bytes+sizeof(TexturedMetalDraw)+128);
+            ++async_draws;
+            encoded=true;
+        } else {
+            // Borrowed spans and first-draw depth clears retain a synchronous
+            // visibility boundary, but Metal encoding still has one worker owner.
+            encoded=encoder_worker->Call([this,command,&draw,clear] { @autoreleasepool {
+                ScopedPicaDepthClearEncoding scope(const_cast<PicaDepthClearEncoding*>(clear));
+                const bool ok=EncodeGroupedMetalDraw(command,upload,draw);
+                if(ok) ++encoded_draws;
+                worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
+                return ok;
+            }});
+            ++synchronous_draws;
+        }
+    } else encoded=encode();
+    if (!encoded) {
         // The shared encoder returns false before encoding any draw. Its
         // consumed upload ranges may be dropped with an empty command; bytes
         // leased to an already recorded prefix must survive through commit.
         if (!HasRecordedDraws()) {
             resolution.Invalidate();
-            AbortGroupedMetalDraw(pending.command);
-            upload.Cancel();
+            if(worker_mode) encoder_worker->Call([this] { @autoreleasepool {
+                AbortGroupedMetalDraw(worker_command);upload.Cancel();worker_command=nil;
+            }});
+            else { AbortGroupedMetalDraw(pending.command);upload.Cancel(); }
             pending.command = nil;
             color = {};
             depth_stencil = {};
@@ -362,8 +462,15 @@ std::optional<PicaMetalDrawTicket> PicaMetalDrawGroup::Commit() {
     if (!HasRecordedDraws()) {
         return std::nullopt;
     }
-    if (!CloseGroupedMetalDraw(pending.command) ||
-        (scaled_group && !resolution.Resolve(pending.command)) || !upload.Submit()) {
+    const bool committed=worker_mode ? encoder_worker->Call([this] { @autoreleasepool {
+        const bool ok=CloseGroupedMetalDraw(worker_command) && upload.Submit();
+        worker_upload_wait_ns.fetch_add(upload.TakeWaitNs(),std::memory_order_relaxed);
+        if(ok) worker_command=nil;
+        return ok;
+    }}) : CloseGroupedMetalDraw(pending.command) &&
+        (!scaled_group || resolution.Resolve(pending.command)) && upload.Submit();
+    if(worker_mode) encoder_worker->Drain();
+    if (!committed) {
         // The pre-encoded prefix has no valid writer ticket and may not be
         // silently discarded or marked guest-visible.
         faulted = true;

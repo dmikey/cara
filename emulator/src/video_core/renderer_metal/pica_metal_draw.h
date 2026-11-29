@@ -88,7 +88,13 @@ struct TexturedMetalDraw {
     bool simd_reference = false;
     std::shared_ptr<const MetalPairIndexPayload> pair_indices;
     std::optional<MetalIndexUploadProof> raw_index_proof{};
+    // Native bindings set this only after all spans refer to this owned storage.
+    // The producer must not mutate it while an encoder packet retains the lease.
+    std::shared_ptr<const void> input_owner;
+    std::size_t input_owner_bytes = 0;
 };
+
+bool ValidateNativeMetalDrawSnapshot(const TexturedMetalDraw& draw);
 
 // Requires an uncommitted command and an acquired upload lease. The caller
 // commits exactly once via its arena. No texture ownership is inferred here.
