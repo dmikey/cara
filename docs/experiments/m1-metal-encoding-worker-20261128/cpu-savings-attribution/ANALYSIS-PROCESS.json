@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "pid": 86918,
+  "exit": 0,
+  "group_empty": true,
+  "cleanup": [],
+  "timeout_s": 15,
+  "elapsed_s": 1.1957217500000001,
+  "checks": 3
+}

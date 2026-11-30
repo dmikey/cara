@@ -1,0 +1,5 @@
+{
+  "passed": true,
+  "scope": "New bounded offline interpretation of retained counters and CPU stacks only. No native/profiler/build/device work.",
+  "script_sha256": "c4c41ed8695e7f9cee1b70c50fbcfd0ebac958009ee58bced0a2ca0698570537"
+}

@@ -1,0 +1,3404 @@
+{
+  "passed": true,
+  "kind": "RETAINED_COUNTER_AND_STACK_ANALYSIS_ONLY",
+  "original_result_sha256": "6e5107ca46fd370486f139a848e304355a874a48022b696ea05fc03b6e46bb17",
+  "cases": {
+    "gl-first": {
+      "process_ms": 16.318085,
+      "owner_ms": 9.079437395,
+      "nonowner_including_exited_ms": 7.238647605000001,
+      "user_ms": 14.2512327075,
+      "system_ms": 2.0668508325,
+      "owner_thread_user_ms": 8.8415575,
+      "owner_thread_system_ms": 0.237875,
+      "approximate_nonowner_system_ms": 1.8289758325,
+      "audio_live_ms": 0.1931275,
+      "instructions": 113828759.6175,
+      "cycles": 45654040.7925,
+      "p_cpu_fraction": 0.9905904493661116,
+      "live_threads": [
+        {
+          "tid": 1651052,
+          "name": "unnamed",
+          "owner": true,
+          "user_ms": 8.8415575,
+          "system_ms": 0.237875,
+          "total_ms": 9.079432500000001
+        },
+        {
+          "tid": 1651144,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 4.875705,
+          "system_ms": 1.5843975,
+          "total_ms": 6.4601025
+        },
+        {
+          "tid": 1651262,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.12055,
+          "system_ms": 0.06229,
+          "total_ms": 0.18284
+        },
+        {
+          "tid": 1651117,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1186075,
+          "system_ms": 0.0620225,
+          "total_ms": 0.18063
+        },
+        {
+          "tid": 1651183,
+          "name": "com.apple.audio.IOThread.client",
+          "owner": false,
+          "user_ms": 0.09487,
+          "system_ms": 0.01812,
+          "total_ms": 0.11299
+        },
+        {
+          "tid": 1651099,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0737875,
+          "system_ms": 0.0385875,
+          "total_ms": 0.112375
+        },
+        {
+          "tid": 1651138,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0676025,
+          "system_ms": 0.03751,
+          "total_ms": 0.1051125
+        },
+        {
+          "tid": 1651181,
+          "name": "SDLAudioP23",
+          "owner": false,
+          "user_ms": 0.0407025,
+          "system_ms": 0.0091125,
+          "total_ms": 0.049815000000000005
+        },
+        {
+          "tid": 1651182,
+          "name": "AQConverterThread",
+          "owner": false,
+          "user_ms": 0.0158475,
+          "system_ms": 0.014475,
+          "total_ms": 0.030322500000000002
+        },
+        {
+          "tid": 1651140,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.001325,
+          "system_ms": 0.0006325,
+          "total_ms": 0.0019575
+        },
+        {
+          "tid": 1651231,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0003825,
+          "system_ms": 0.0007975,
+          "total_ms": 0.00118
+        },
+        {
+          "tid": 1651098,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 9.75e-05,
+          "system_ms": 0.0005,
+          "total_ms": 0.0005975
+        },
+        {
+          "tid": 1651129,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 3e-05,
+          "system_ms": 0.000525,
+          "total_ms": 0.0005549999999999999
+        },
+        {
+          "tid": 1651097,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1651123,
+          "name": "com.apple.NSEventThread",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1651137,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1651219,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1651220,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1651486,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        }
+      ],
+      "gone_tids": [],
+      "born_tids": [],
+      "process_minus_live_threads_ms": 0.00017499999999870397,
+      "residual_scope": "Includes exited/new/unavailable lifetimes and sequential snapshot skew; not assigned to a named worker."
+    },
+    "metal-off-1": {
+      "process_ms": 17.114365,
+      "owner_ms": 13.0820960425,
+      "nonowner_including_exited_ms": 4.0322689574999995,
+      "user_ms": 13.29843729,
+      "system_ms": 3.81592729,
+      "owner_thread_user_ms": 12.36567,
+      "owner_thread_system_ms": 0.71645,
+      "approximate_nonowner_system_ms": 3.09947729,
+      "audio_live_ms": 0.1982175,
+      "instructions": 125047592.835,
+      "cycles": 50550107.95,
+      "p_cpu_fraction": 0.9923605414311443,
+      "live_threads": [
+        {
+          "tid": 1652792,
+          "name": "unnamed",
+          "owner": true,
+          "user_ms": 12.36567,
+          "system_ms": 0.71645,
+          "total_ms": 13.08212
+        },
+        {
+          "tid": 1652786,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1789225,
+          "system_ms": 0.8134225,
+          "total_ms": 0.992345
+        },
+        {
+          "tid": 1652787,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.17102,
+          "system_ms": 0.7700525,
+          "total_ms": 0.9410725
+        },
+        {
+          "tid": 1652771,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.169315,
+          "system_ms": 0.77044,
+          "total_ms": 0.939755
+        },
+        {
+          "tid": 1652770,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.138755,
+          "system_ms": 0.63995,
+          "total_ms": 0.778705
+        },
+        {
+          "tid": 1652672,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1027125,
+          "system_ms": 0.0178175,
+          "total_ms": 0.12053
+        },
+        {
+          "tid": 1652799,
+          "name": "com.apple.audio.IOThread.client",
+          "owner": false,
+          "user_ms": 0.101915,
+          "system_ms": 0.0150175,
+          "total_ms": 0.11693250000000001
+        },
+        {
+          "tid": 1652788,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0107675,
+          "system_ms": 0.0490475,
+          "total_ms": 0.059815
+        },
+        {
+          "tid": 1652796,
+          "name": "SDLAudioP23",
+          "owner": false,
+          "user_ms": 0.042225,
+          "system_ms": 0.0089525,
+          "total_ms": 0.0511775
+        },
+        {
+          "tid": 1652798,
+          "name": "AQConverterThread",
+          "owner": false,
+          "user_ms": 0.0166425,
+          "system_ms": 0.013465,
+          "total_ms": 0.030107500000000002
+        },
+        {
+          "tid": 1652839,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.00046,
+          "system_ms": 0.000835,
+          "total_ms": 0.0012950000000000001
+        },
+        {
+          "tid": 1652791,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 3e-05,
+          "system_ms": 0.0005025,
+          "total_ms": 0.0005325
+        },
+        {
+          "tid": 1652677,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1652678,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1652707,
+          "name": "com.apple.NSEventThread",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1652829,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1652830,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        }
+      ],
+      "gone_tids": [],
+      "born_tids": [],
+      "process_minus_live_threads_ms": -2.250000000003638e-05,
+      "residual_scope": "Includes exited/new/unavailable lifetimes and sequential snapshot skew; not assigned to a named worker."
+    },
+    "metal-on-1": {
+      "process_ms": 16.975485,
+      "owner_ms": 12.8833291675,
+      "nonowner_including_exited_ms": 4.0921558325,
+      "user_ms": 13.0930194775,
+      "system_ms": 3.88246479,
+      "owner_thread_user_ms": 12.147265,
+      "owner_thread_system_ms": 0.7360825,
+      "approximate_nonowner_system_ms": 3.14638229,
+      "audio_live_ms": 0.2029525,
+      "instructions": 121958081.24,
+      "cycles": 49934918.0025,
+      "p_cpu_fraction": 0.9920921377249123,
+      "live_threads": [
+        {
+          "tid": 1654538,
+          "name": "unnamed",
+          "owner": true,
+          "user_ms": 12.147265,
+          "system_ms": 0.7360825,
+          "total_ms": 12.883347500000001
+        },
+        {
+          "tid": 1654533,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1851925,
+          "system_ms": 0.85583,
+          "total_ms": 1.0410225
+        },
+        {
+          "tid": 1654459,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.159825,
+          "system_ms": 0.7183775,
+          "total_ms": 0.8782025
+        },
+        {
+          "tid": 1654442,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1348125,
+          "system_ms": 0.6174025,
+          "total_ms": 0.752215
+        },
+        {
+          "tid": 1654460,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1274125,
+          "system_ms": 0.5733675,
+          "total_ms": 0.7007800000000001
+        },
+        {
+          "tid": 1654532,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0702575,
+          "system_ms": 0.323255,
+          "total_ms": 0.39351250000000004
+        },
+        {
+          "tid": 1654433,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.10348,
+          "system_ms": 0.0181325,
+          "total_ms": 0.1216125
+        },
+        {
+          "tid": 1654545,
+          "name": "com.apple.audio.IOThread.client",
+          "owner": false,
+          "user_ms": 0.1036775,
+          "system_ms": 0.0161825,
+          "total_ms": 0.11986000000000001
+        },
+        {
+          "tid": 1654541,
+          "name": "SDLAudioP23",
+          "owner": false,
+          "user_ms": 0.0438825,
+          "system_ms": 0.00905,
+          "total_ms": 0.0529325
+        },
+        {
+          "tid": 1654542,
+          "name": "AQConverterThread",
+          "owner": false,
+          "user_ms": 0.01672,
+          "system_ms": 0.01344,
+          "total_ms": 0.03016
+        },
+        {
+          "tid": 1654592,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0004575,
+          "system_ms": 0.000815,
+          "total_ms": 0.0012725
+        },
+        {
+          "tid": 1654537,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 3.25e-05,
+          "system_ms": 0.00055,
+          "total_ms": 0.0005825
+        },
+        {
+          "tid": 1654439,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1654440,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1654464,
+          "name": "com.apple.NSEventThread",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1654582,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1654583,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        }
+      ],
+      "gone_tids": [],
+      "born_tids": [],
+      "process_minus_live_threads_ms": -1.5000000001208491e-05,
+      "residual_scope": "Includes exited/new/unavailable lifetimes and sequential snapshot skew; not assigned to a named worker."
+    },
+    "metal-on-2": {
+      "process_ms": 17.2128125,
+      "owner_ms": 12.9100083325,
+      "nonowner_including_exited_ms": 4.302804167499998,
+      "user_ms": 13.0488845825,
+      "system_ms": 4.1639332275,
+      "owner_thread_user_ms": 12.1229025,
+      "owner_thread_system_ms": 0.7871475,
+      "approximate_nonowner_system_ms": 3.3767857275,
+      "audio_live_ms": 0.19346999999999998,
+      "instructions": 121849837.8275,
+      "cycles": 50528923.9675,
+      "p_cpu_fraction": 0.9925653999211138,
+      "live_threads": [
+        {
+          "tid": 1656400,
+          "name": "unnamed",
+          "owner": true,
+          "user_ms": 12.1229025,
+          "system_ms": 0.7871475,
+          "total_ms": 12.91005
+        },
+        {
+          "tid": 1656312,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.17746,
+          "system_ms": 0.865795,
+          "total_ms": 1.043255
+        },
+        {
+          "tid": 1656327,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1712425,
+          "system_ms": 0.8357425,
+          "total_ms": 1.006985
+        },
+        {
+          "tid": 1656398,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.14568,
+          "system_ms": 0.7299275,
+          "total_ms": 0.8756075
+        },
+        {
+          "tid": 1656396,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0903625,
+          "system_ms": 0.443845,
+          "total_ms": 0.5342075
+        },
+        {
+          "tid": 1656313,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.02622,
+          "system_ms": 0.12921,
+          "total_ms": 0.15542999999999998
+        },
+        {
+          "tid": 1656304,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1023125,
+          "system_ms": 0.018055,
+          "total_ms": 0.1203675
+        },
+        {
+          "tid": 1656429,
+          "name": "com.apple.audio.IOThread.client",
+          "owner": false,
+          "user_ms": 0.0923175,
+          "system_ms": 0.01952,
+          "total_ms": 0.11183749999999999
+        },
+        {
+          "tid": 1656421,
+          "name": "SDLAudioP23",
+          "owner": false,
+          "user_ms": 0.0419875,
+          "system_ms": 0.009625,
+          "total_ms": 0.0516125
+        },
+        {
+          "tid": 1656427,
+          "name": "AQConverterThread",
+          "owner": false,
+          "user_ms": 0.016075,
+          "system_ms": 0.013945,
+          "total_ms": 0.030019999999999998
+        },
+        {
+          "tid": 1656473,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0005025,
+          "system_ms": 0.0008725,
+          "total_ms": 0.001375
+        },
+        {
+          "tid": 1656399,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 4.25e-05,
+          "system_ms": 0.0004575,
+          "total_ms": 0.0005
+        },
+        {
+          "tid": 1656310,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1656311,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1656332,
+          "name": "com.apple.NSEventThread",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1656460,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1656461,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        }
+      ],
+      "gone_tids": [
+        1656325
+      ],
+      "born_tids": [],
+      "process_minus_live_threads_ms": 0.3715649999999968,
+      "residual_scope": "Includes exited/new/unavailable lifetimes and sequential snapshot skew; not assigned to a named worker."
+    },
+    "metal-off-2": {
+      "process_ms": 17.4727625,
+      "owner_ms": 13.172601145,
+      "nonowner_including_exited_ms": 4.300161355000002,
+      "user_ms": 13.319841875,
+      "system_ms": 4.15292479,
+      "owner_thread_user_ms": 12.387325,
+      "owner_thread_system_ms": 0.7853325,
+      "approximate_nonowner_system_ms": 3.36759229,
+      "audio_live_ms": 0.20235,
+      "instructions": 125095722.3925,
+      "cycles": 51496545.865,
+      "p_cpu_fraction": 0.9919096896980635,
+      "live_threads": [
+        {
+          "tid": 1658035,
+          "name": "unnamed",
+          "owner": true,
+          "user_ms": 12.387325,
+          "system_ms": 0.7853325,
+          "total_ms": 13.1726575
+        },
+        {
+          "tid": 1657937,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1647925,
+          "system_ms": 0.824695,
+          "total_ms": 0.9894875
+        },
+        {
+          "tid": 1657958,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.15873,
+          "system_ms": 0.7878125,
+          "total_ms": 0.9465425000000001
+        },
+        {
+          "tid": 1658030,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.12779,
+          "system_ms": 0.6284425,
+          "total_ms": 0.7562325
+        },
+        {
+          "tid": 1658029,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1272,
+          "system_ms": 0.6160825,
+          "total_ms": 0.7432825
+        },
+        {
+          "tid": 1658017,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0941375,
+          "system_ms": 0.4465475,
+          "total_ms": 0.540685
+        },
+        {
+          "tid": 1658040,
+          "name": "com.apple.audio.IOThread.client",
+          "owner": false,
+          "user_ms": 0.100285,
+          "system_ms": 0.0204725,
+          "total_ms": 0.1207575
+        },
+        {
+          "tid": 1657929,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1011525,
+          "system_ms": 0.01841,
+          "total_ms": 0.1195625
+        },
+        {
+          "tid": 1658038,
+          "name": "SDLAudioP23",
+          "owner": false,
+          "user_ms": 0.04158,
+          "system_ms": 0.00965,
+          "total_ms": 0.05123
+        },
+        {
+          "tid": 1658039,
+          "name": "AQConverterThread",
+          "owner": false,
+          "user_ms": 0.0163225,
+          "system_ms": 0.01404,
+          "total_ms": 0.0303625
+        },
+        {
+          "tid": 1658089,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0004925,
+          "system_ms": 0.0010025,
+          "total_ms": 0.0014949999999999998
+        },
+        {
+          "tid": 1658034,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 3e-05,
+          "system_ms": 0.0004875,
+          "total_ms": 0.0005175
+        },
+        {
+          "tid": 1657935,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1657936,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1657961,
+          "name": "com.apple.NSEventThread",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1658031,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1658079,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1658080,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        }
+      ],
+      "gone_tids": [],
+      "born_tids": [],
+      "process_minus_live_threads_ms": -4.99999999945544e-05,
+      "residual_scope": "Includes exited/new/unavailable lifetimes and sequential snapshot skew; not assigned to a named worker."
+    },
+    "gl-final": {
+      "process_ms": 16.2302525,
+      "owner_ms": 8.971253855,
+      "nonowner_including_exited_ms": 7.258998644999998,
+      "user_ms": 14.0385794775,
+      "system_ms": 2.1916720825,
+      "owner_thread_user_ms": 8.73211,
+      "owner_thread_system_ms": 0.239195,
+      "approximate_nonowner_system_ms": 1.9524770824999997,
+      "audio_live_ms": 0.17936249999999998,
+      "instructions": 113609874.91,
+      "cycles": 45389740.5025,
+      "p_cpu_fraction": 0.9935068782147843,
+      "live_threads": [
+        {
+          "tid": 1659522,
+          "name": "unnamed",
+          "owner": true,
+          "user_ms": 8.73211,
+          "system_ms": 0.239195,
+          "total_ms": 8.971305000000001
+        },
+        {
+          "tid": 1659572,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 4.80064,
+          "system_ms": 1.7024875,
+          "total_ms": 6.5031275
+        },
+        {
+          "tid": 1659531,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1302275,
+          "system_ms": 0.071185,
+          "total_ms": 0.2014125
+        },
+        {
+          "tid": 1659551,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.1057875,
+          "system_ms": 0.05901,
+          "total_ms": 0.1647975
+        },
+        {
+          "tid": 1659567,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0924925,
+          "system_ms": 0.05136,
+          "total_ms": 0.1438525
+        },
+        {
+          "tid": 1659606,
+          "name": "com.apple.audio.IOThread.client",
+          "owner": false,
+          "user_ms": 0.0807975,
+          "system_ms": 0.020645,
+          "total_ms": 0.10144249999999999
+        },
+        {
+          "tid": 1659564,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0412525,
+          "system_ms": 0.0228775,
+          "total_ms": 0.06412999999999999
+        },
+        {
+          "tid": 1659604,
+          "name": "SDLAudioP23",
+          "owner": false,
+          "user_ms": 0.03892,
+          "system_ms": 0.0091275,
+          "total_ms": 0.04804750000000001
+        },
+        {
+          "tid": 1659605,
+          "name": "AQConverterThread",
+          "owner": false,
+          "user_ms": 0.0158975,
+          "system_ms": 0.013975,
+          "total_ms": 0.029872499999999996
+        },
+        {
+          "tid": 1659639,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.000335,
+          "system_ms": 0.00072,
+          "total_ms": 0.001055
+        },
+        {
+          "tid": 1659529,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 8.25e-05,
+          "system_ms": 0.00056,
+          "total_ms": 0.0006425
+        },
+        {
+          "tid": 1659555,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 4e-05,
+          "system_ms": 0.0005775,
+          "total_ms": 0.0006175
+        },
+        {
+          "tid": 1659528,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1659549,
+          "name": "com.apple.NSEventThread",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1659565,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1659566,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1659632,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1659633,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        },
+        {
+          "tid": 1659659,
+          "name": "unnamed",
+          "owner": false,
+          "user_ms": 0.0,
+          "system_ms": 0.0,
+          "total_ms": 0.0
+        }
+      ],
+      "gone_tids": [],
+      "born_tids": [],
+      "process_minus_live_threads_ms": -5.000000000521254e-05,
+      "residual_scope": "Includes exited/new/unavailable lifetimes and sequential snapshot skew; not assigned to a named worker."
+    }
+  },
+  "means": {
+    "off": {
+      "process_ms": 17.29356375,
+      "owner_ms": 13.12734859375,
+      "nonowner_including_exited_ms": 4.166215156250001,
+      "user_ms": 13.3091395825,
+      "system_ms": 3.98442604,
+      "owner_thread_user_ms": 12.3764975,
+      "owner_thread_system_ms": 0.75089125,
+      "approximate_nonowner_system_ms": 3.23353479,
+      "audio_live_ms": 0.20028374999999998,
+      "instructions": 125071657.61375,
+      "cycles": 51023326.9075,
+      "p_cpu_fraction": 0.9921351155646039
+    },
+    "on": {
+      "process_ms": 17.09414875,
+      "owner_ms": 12.89666875,
+      "nonowner_including_exited_ms": 4.197479999999999,
+      "user_ms": 13.07095203,
+      "system_ms": 4.02319900875,
+      "owner_thread_user_ms": 12.13508375,
+      "owner_thread_system_ms": 0.7616149999999999,
+      "approximate_nonowner_system_ms": 3.26158400875,
+      "audio_live_ms": 0.19821125,
+      "instructions": 121903959.53375,
+      "cycles": 50231920.985,
+      "p_cpu_fraction": 0.9923287688230131
+    },
+    "gl": {
+      "process_ms": 16.27416875,
+      "owner_ms": 9.025345625,
+      "nonowner_including_exited_ms": 7.2488231249999995,
+      "user_ms": 14.144906092500001,
+      "system_ms": 2.1292614575,
+      "owner_thread_user_ms": 8.78683375,
+      "owner_thread_system_ms": 0.238535,
+      "approximate_nonowner_system_ms": 1.8907264575,
+      "audio_live_ms": 0.186245,
+      "instructions": 113719317.26375,
+      "cycles": 45521890.64749999,
+      "p_cpu_fraction": 0.992048663790448
+    }
+  },
+  "on_minus_off": {
+    "process_ms": -0.1994150000000019,
+    "owner_ms": -0.23067984374999995,
+    "nonowner_including_exited_ms": 0.03126484374999805,
+    "user_ms": -0.23818755249999946,
+    "system_ms": 0.038772968750000025,
+    "owner_thread_user_ms": -0.24141374999999954,
+    "owner_thread_system_ms": 0.01072374999999992,
+    "approximate_nonowner_system_ms": 0.02804921874999966,
+    "audio_live_ms": -0.002072499999999977,
+    "instructions": -3167698.079999998,
+    "cycles": -791405.9224999994,
+    "p_cpu_fraction": 0.0001936532584092543
+  },
+  "metal_on_minus_gl": {
+    "process_ms": 0.8199799999999975,
+    "owner_ms": 3.871323125,
+    "nonowner_including_exited_ms": -3.0513431250000007,
+    "user_ms": -1.0739540625000004,
+    "system_ms": 1.8939375512499996,
+    "owner_thread_user_ms": 3.34825,
+    "owner_thread_system_ms": 0.52308,
+    "approximate_nonowner_system_ms": 1.3708575512499999,
+    "audio_live_ms": 0.011966250000000012,
+    "instructions": 8184642.269999996,
+    "cycles": 4710030.337500006,
+    "p_cpu_fraction": 0.00028010503256514774
+  },
+  "original_acceptance_unchanged": {
+    "gl": [
+      16.318085,
+      16.2302525
+    ],
+    "off": [
+      17.114365,
+      17.4727625
+    ],
+    "on": [
+      16.975485,
+      17.2128125
+    ],
+    "max_metal_repeat_drift": 0.35839750000000237,
+    "on_off_margin": -0.09844749999999891,
+    "on_below_both_off_beyond_drift": false,
+    "gl_drift": 0.08783250000000109,
+    "on_vs_gl_margin": -0.9825599999999994,
+    "on_below_both_gl_beyond_drift": false
+  },
+  "profiles": {
+    "metal": {
+      "source_revision": "6f6753994b3bb0c88165dd3a3ad777db12377aab",
+      "xml_sha256": "4f02f32a9a733c3af3bb5fe2b9733b959b726d54c298454e9b13f5ff16aeb292",
+      "roi_summary_sha256": "24af2495994f9255a37ef7f627b4415d9a0e7fb2e2b4be6e062d9bf5f7868d10",
+      "selected_samples": 7885,
+      "threads": [
+        {
+          "tid": 1530965,
+          "owner": true,
+          "running_samples": 5892,
+          "sample_weight_ns": 5892000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 33000000,
+          "measured_thread_counters": {
+            "tid": 1530965,
+            "name": "unnamed",
+            "owner": true,
+            "user_ms": 13.8044275,
+            "system_ms": 0.9541775,
+            "total_ms": 14.758605
+          },
+          "top_leaves": [
+            {
+              "symbol": "_platform_memcmp",
+              "weight_ns": 374000000
+            },
+            {
+              "symbol": "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+              "weight_ns": 279000000
+            },
+            {
+              "symbol": "_tlv_get_addr",
+              "weight_ns": 257000000
+            },
+            {
+              "symbol": "_platform_memmove",
+              "weight_ns": 245000000
+            },
+            {
+              "symbol": "mach_msg2_trap",
+              "weight_ns": 224000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+                "0x12d88cbaf",
+                "ARM_Dynarmic::Run()",
+                "Kernel::KernelSystem::Run(ARM_Interface*)",
+                "Core::System::RunLoop()",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)",
+                "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_4>>(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 258000000
+            },
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, Cara::MetalIndexUploadProof const*)::$_9::operator()(Cara::(anonymous namespace)::ImmutableInputEntry&) const",
+                "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, Cara::MetalIndexUploadProof const*)",
+                "Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::MetalIndexUploadProof const*)",
+                "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*, bool, Cara::PreparedMetalDrawInputs const*)",
+                "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, bool, Cara::PreparedMetalDrawInputs const*)",
+                "Cara::EncodeGroupedMetalDrawImpl(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::PreparedMetalDrawInputs const*)",
+                "Cara::PicaMetalDrawGroup::Append(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::TexturedMetalDraw*)",
+                "Cara::PicaMetalNativeDrawLane::Record(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::PicaMetalNativeAttachment const&, Cara::PicaMetalNativeAttachment const&, Cara::TexturedMetalDraw*)",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                "VideoCore::RasterizerInterface::DispatchNativePicaDraw(bool, bool)",
+                "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+                "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+                "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+                "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)",
+                "Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                "Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                "Kernel::SVC::SendSyncRequest(unsigned int)",
+                "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()",
+                "Kernel::SVC::CallSVC(unsigned int)",
+                "Kernel::SVCContext::CallSVC(unsigned int)",
+                "0x12dd0039f",
+                "ARM_Dynarmic::Run()",
+                "Kernel::KernelSystem::Run(ARM_Interface*)",
+                "Core::System::RunLoop()",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)",
+                "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_4>>(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 239000000
+            },
+            {
+              "symbols": [
+                "_platform_memmove",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>), bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)>::operator()(unsigned int&&, std::__1::span<unsigned char, 18446744073709551615ul>&&)",
+                "Cara::MetalGuestAuthority::ReadIntoScratch(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                "Cara::PicaMetalNativeDrawLane::ReadGuest(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<Cara::MetalVertexImage (std::__1::span<std::byte const, 18446744073709551615ul>, std::__1::span<Cara::MetalVertexRamRange const, 18446744073709551615ul>, unsigned long)> const&)",
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_3>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_3&&)",
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                "VideoCore::RasterizerInterface::DispatchNativePicaDraw(bool, bool)",
+                "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+                "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+                "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+                "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)",
+                "Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                "Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                "Kernel::SVC::SendSyncRequest(unsigned int)",
+                "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()",
+                "Kernel::SVC::CallSVC(unsigned int)",
+                "Kernel::SVCContext::CallSVC(unsigned int)",
+                "0x12dd0039f",
+                "ARM_Dynarmic::Run()",
+                "Kernel::KernelSystem::Run(ARM_Interface*)",
+                "Core::System::RunLoop()",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)",
+                "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_4>>(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 167000000
+            }
+          ]
+        },
+        {
+          "tid": 1530852,
+          "owner": false,
+          "running_samples": 433,
+          "sample_weight_ns": 433000000,
+          "submission_sample_weight_ns": 234000000,
+          "iokit_boundary_sample_weight_ns": 231000000,
+          "measured_thread_counters": {
+            "tid": 1530852,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.198795,
+            "system_ms": 0.8723175,
+            "total_ms": 1.0711125
+          },
+          "top_leaves": [
+            {
+              "symbol": "iokit_user_client_trap",
+              "weight_ns": 231000000
+            },
+            {
+              "symbol": "start_wqthread",
+              "weight_ns": 98000000
+            },
+            {
+              "symbol": "kevent_id",
+              "weight_ns": 14000000
+            },
+            {
+              "symbol": "_xzm_free_main",
+              "weight_ns": 7000000
+            },
+            {
+              "symbol": "mach_msg2_trap",
+              "weight_ns": 4000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "iokit_user_client_trap",
+                "IOGPUCommandQueueSubmitCommandBuffers",
+                "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+                "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+                "_dispatch_client_callout",
+                "_dispatch_continuation_pop",
+                "_dispatch_source_latch_and_call",
+                "_dispatch_source_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 218000000
+            },
+            {
+              "symbols": [
+                "start_wqthread",
+                "qos_class_main"
+              ],
+              "weight_ns": 98000000
+            },
+            {
+              "symbols": [
+                "kevent_id",
+                "_dispatch_kq_poll",
+                "_dispatch_event_loop_poke",
+                "FPMTLMetricsDispatchQueueAsync",
+                "-[FPMTLMetricsServiceInternal metalCommandBufferScheduled:kernelStartTimeInSec:kernelEndTimeInSec:]",
+                "+[FPCAMetalLayerState commandBufferScheduled:kernelStartTime:kernelEndTime:]",
+                "-[_MTLCommandBuffer didScheduleWithStartTime:endTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 9000000
+            }
+          ]
+        },
+        {
+          "tid": 1530861,
+          "owner": false,
+          "running_samples": 413,
+          "sample_weight_ns": 413000000,
+          "submission_sample_weight_ns": 238000000,
+          "iokit_boundary_sample_weight_ns": 238000000,
+          "measured_thread_counters": {
+            "tid": 1530861,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.209585,
+            "system_ms": 0.9203775,
+            "total_ms": 1.1299625
+          },
+          "top_leaves": [
+            {
+              "symbol": "iokit_user_client_trap",
+              "weight_ns": 238000000
+            },
+            {
+              "symbol": "start_wqthread",
+              "weight_ns": 79000000
+            },
+            {
+              "symbol": "kevent_id",
+              "weight_ns": 9000000
+            },
+            {
+              "symbol": "_platform_memset",
+              "weight_ns": 6000000
+            },
+            {
+              "symbol": "objc_msgSend",
+              "weight_ns": 5000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "iokit_user_client_trap",
+                "IOGPUCommandQueueSubmitCommandBuffers",
+                "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+                "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+                "_dispatch_client_callout",
+                "_dispatch_continuation_pop",
+                "_dispatch_source_latch_and_call",
+                "_dispatch_source_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 227000000
+            },
+            {
+              "symbols": [
+                "start_wqthread",
+                "qos_class_main"
+              ],
+              "weight_ns": 79000000
+            },
+            {
+              "symbols": [
+                "iokit_user_client_trap",
+                "ioGPUResourceFinalize",
+                "_CFRelease",
+                "-[IOGPUMetalResource dealloc]",
+                "-[IOGPUMetalTexture dealloc]",
+                "-[AGXTexture dealloc]",
+                "-[AGXG13GFamilyTexture dealloc]",
+                "MTLResourceListChunkFreeEntries(MTLResourceListChunk*)",
+                "-[MTLResourceList releaseAllObjectsAndReset]",
+                "IOGPUMetalCommandBufferStorageReset",
+                "IOGPUMetalCommandBufferStorageDealloc",
+                "-[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 6000000
+            }
+          ]
+        },
+        {
+          "tid": 1530950,
+          "owner": false,
+          "running_samples": 358,
+          "sample_weight_ns": 358000000,
+          "submission_sample_weight_ns": 205000000,
+          "iokit_boundary_sample_weight_ns": 206000000,
+          "measured_thread_counters": {
+            "tid": 1530950,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.16937,
+            "system_ms": 0.7732075,
+            "total_ms": 0.9425775000000001
+          },
+          "top_leaves": [
+            {
+              "symbol": "iokit_user_client_trap",
+              "weight_ns": 206000000
+            },
+            {
+              "symbol": "start_wqthread",
+              "weight_ns": 77000000
+            },
+            {
+              "symbol": "kevent_id",
+              "weight_ns": 8000000
+            },
+            {
+              "symbol": "_platform_memset",
+              "weight_ns": 4000000
+            },
+            {
+              "symbol": "objc_msgSend",
+              "weight_ns": 4000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "iokit_user_client_trap",
+                "IOGPUCommandQueueSubmitCommandBuffers",
+                "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+                "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+                "_dispatch_client_callout",
+                "_dispatch_continuation_pop",
+                "_dispatch_source_latch_and_call",
+                "_dispatch_source_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 201000000
+            },
+            {
+              "symbols": [
+                "start_wqthread",
+                "qos_class_main"
+              ],
+              "weight_ns": 77000000
+            },
+            {
+              "symbols": [
+                "_platform_memset",
+                "-[MTLResourceList releaseAllObjectsAndReset]",
+                "IOGPUMetalCommandBufferStorageReset",
+                "IOGPUMetalCommandBufferStorageDealloc",
+                "-[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 4000000
+            }
+          ]
+        },
+        {
+          "tid": 1530851,
+          "owner": false,
+          "running_samples": 340,
+          "sample_weight_ns": 340000000,
+          "submission_sample_weight_ns": 194000000,
+          "iokit_boundary_sample_weight_ns": 194000000,
+          "measured_thread_counters": {
+            "tid": 1530851,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.1637925,
+            "system_ms": 0.71446,
+            "total_ms": 0.8782525
+          },
+          "top_leaves": [
+            {
+              "symbol": "iokit_user_client_trap",
+              "weight_ns": 194000000
+            },
+            {
+              "symbol": "start_wqthread",
+              "weight_ns": 71000000
+            },
+            {
+              "symbol": "kevent_id",
+              "weight_ns": 16000000
+            },
+            {
+              "symbol": "_platform_memset",
+              "weight_ns": 4000000
+            },
+            {
+              "symbol": "objc_release",
+              "weight_ns": 3000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "iokit_user_client_trap",
+                "IOGPUCommandQueueSubmitCommandBuffers",
+                "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+                "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+                "_dispatch_client_callout",
+                "_dispatch_continuation_pop",
+                "_dispatch_source_latch_and_call",
+                "_dispatch_source_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 185000000
+            },
+            {
+              "symbols": [
+                "start_wqthread",
+                "qos_class_main"
+              ],
+              "weight_ns": 71000000
+            },
+            {
+              "symbols": [
+                "kevent_id",
+                "_dispatch_kq_poll",
+                "_dispatch_event_loop_poke",
+                "FPMTLMetricsDispatchQueueAsync",
+                "-[FPMTLMetricsServiceInternal metalCommandBufferScheduled:kernelStartTimeInSec:kernelEndTimeInSec:]",
+                "+[FPCAMetalLayerState commandBufferScheduled:kernelStartTime:kernelEndTime:]",
+                "-[_MTLCommandBuffer didScheduleWithStartTime:endTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 9000000
+            }
+          ]
+        },
+        {
+          "tid": 1530862,
+          "owner": false,
+          "running_samples": 285,
+          "sample_weight_ns": 285000000,
+          "submission_sample_weight_ns": 161000000,
+          "iokit_boundary_sample_weight_ns": 159000000,
+          "measured_thread_counters": {
+            "tid": 1530862,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.1357575,
+            "system_ms": 0.5943125,
+            "total_ms": 0.73007
+          },
+          "top_leaves": [
+            {
+              "symbol": "iokit_user_client_trap",
+              "weight_ns": 159000000
+            },
+            {
+              "symbol": "start_wqthread",
+              "weight_ns": 60000000
+            },
+            {
+              "symbol": "kevent_id",
+              "weight_ns": 8000000
+            },
+            {
+              "symbol": "_dispatch_lane_serial_drain",
+              "weight_ns": 5000000
+            },
+            {
+              "symbol": "_platform_memset",
+              "weight_ns": 3000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "iokit_user_client_trap",
+                "IOGPUCommandQueueSubmitCommandBuffers",
+                "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+                "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+                "_dispatch_client_callout",
+                "_dispatch_continuation_pop",
+                "_dispatch_source_latch_and_call",
+                "_dispatch_source_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 151000000
+            },
+            {
+              "symbols": [
+                "start_wqthread",
+                "qos_class_main"
+              ],
+              "weight_ns": 60000000
+            },
+            {
+              "symbols": [
+                "iokit_user_client_trap",
+                "ioGPUResourceFinalize",
+                "_CFRelease",
+                "-[IOGPUMetalResource dealloc]",
+                "-[IOGPUMetalBuffer dealloc]",
+                "-[AGXBuffer dealloc]",
+                "-[AGXG13GFamilyBuffer dealloc]",
+                "MTLResourceListChunkFreeEntries(MTLResourceListChunk*)",
+                "-[MTLResourceList releaseAllObjectsAndReset]",
+                "IOGPUMetalCommandBufferStorageReset",
+                "IOGPUMetalCommandBufferStorageDealloc",
+                "-[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 6000000
+            }
+          ]
+        },
+        {
+          "tid": 1530837,
+          "owner": false,
+          "running_samples": 115,
+          "sample_weight_ns": 115000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1530837,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.16668,
+            "system_ms": 0.039215,
+            "total_ms": 0.205895
+          },
+          "top_leaves": [
+            {
+              "symbol": "__kdebug_trace64",
+              "weight_ns": 9000000
+            },
+            {
+              "symbol": "mach_msg2_trap",
+              "weight_ns": 4000000
+            },
+            {
+              "symbol": "__workq_kernreturn",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "-[NSConcretePointerArray count]",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "-[__NSSetM getObjects:count:]",
+              "weight_ns": 3000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "__workq_kernreturn",
+                "_pthread_workqueue_addthreads",
+                "_dispatch_root_queue_poke_slow",
+                "dispatch_channel_cancel",
+                "__CFRunLoopRun",
+                "_CFRunLoopRunSpecificWithOptions",
+                "RunCurrentEventLoopInMode",
+                "ReceiveNextEventCommon",
+                "_BlockUntilNextEventMatchingListInMode",
+                "_DPSBlockUntilNextEventMatchingListInMode",
+                "_DPSNextEvent",
+                "-[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:]",
+                "-[NSApplication(NSEventRouting) nextEventMatchingMask:untilDate:inMode:dequeue:]",
+                "Cocoa_PumpEventsUntilDate",
+                "Cocoa_WaitEventTimeout",
+                "SDL_WaitEventTimeout_Device",
+                "SDL_WaitEventTimeoutNS",
+                "SDL_WaitEventTimeout_REAL",
+                "(anonymous namespace)::RunHostUi(SDL_Window*, NSWindow*, CAMetalLayer*, (anonymous namespace)::HostEvents&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, unsigned int)",
+                "main",
+                "start"
+              ],
+              "weight_ns": 3000000
+            },
+            {
+              "symbols": [
+                "-[NSConcretePointerArray count]",
+                "-[NSApplication _copyWindows]",
+                "-[NSApplication windows]",
+                "+[_NSGestureEnvironmentBase enumerateActiveGestureRecognizers:]",
+                "+[_NSGestureEnvironmentBase activeGestureRecognizers]",
+                "-[_NSGestureExclusiveViewManager exemptAllActiveGestureRecognizersFromExclusivity]",
+                "-[NSApplication(NSEventRouting) nextEventMatchingMask:untilDate:inMode:dequeue:]",
+                "Cocoa_PumpEventsUntilDate",
+                "Cocoa_PumpEvents",
+                "SDL_PumpEventsInternal",
+                "SDL_WaitEventTimeoutNS",
+                "SDL_WaitEventTimeout_REAL",
+                "(anonymous namespace)::RunHostUi(SDL_Window*, NSWindow*, CAMetalLayer*, (anonymous namespace)::HostEvents&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, unsigned int)",
+                "main",
+                "start"
+              ],
+              "weight_ns": 3000000
+            },
+            {
+              "symbols": [
+                "-[__NSSetM getObjects:count:]",
+                "-[NSMutableSet unionSet:]",
+                "-[_NSGestureExclusiveViewManager exemptAllActiveGestureRecognizersFromExclusivity]",
+                "-[NSApplication(NSEventRouting) nextEventMatchingMask:untilDate:inMode:dequeue:]",
+                "Cocoa_PumpEventsUntilDate",
+                "Cocoa_PumpEvents",
+                "SDL_PumpEventsInternal",
+                "SDL_WaitEventTimeoutNS",
+                "SDL_WaitEventTimeout_REAL",
+                "(anonymous namespace)::RunHostUi(SDL_Window*, NSWindow*, CAMetalLayer*, (anonymous namespace)::HostEvents&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, unsigned int)",
+                "main",
+                "start"
+              ],
+              "weight_ns": 3000000
+            }
+          ]
+        },
+        {
+          "tid": 1530978,
+          "owner": false,
+          "running_samples": 27,
+          "sample_weight_ns": 27000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1530978,
+            "name": "SDLAudioP23",
+            "owner": false,
+            "user_ms": 0.0597775,
+            "system_ms": 0.013275,
+            "total_ms": 0.07305249999999999
+          },
+          "top_leaves": [
+            {
+              "symbol": "mach_msg2_trap",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "__kdebug_trace64",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "ResampleFrame_Generic_NEON",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "_CFRunLoopRunSpecificWithOptions",
+              "weight_ns": 2000000
+            },
+            {
+              "symbol": "pthread_mutex_lock",
+              "weight_ns": 2000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "mach_msg2_trap",
+                "mach_msg2_internal",
+                "mach_msg_overwrite",
+                "mach_msg",
+                "__CFRunLoopServiceMachPort",
+                "__CFRunLoopRun",
+                "_CFRunLoopRunSpecificWithOptions",
+                "AudioQueueThreadEntry",
+                "SDL_RunThread",
+                "RunThread",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 3000000
+            },
+            {
+              "symbols": [
+                "ResampleFrame_Generic_NEON",
+                "SDL_ResampleAudio",
+                "SDL_GetAudioStreamDataAdjustGain",
+                "SDL_PlaybackAudioThreadIterate",
+                "PlaybackBufferReadyCallback",
+                "AQ::API::Queue::CallOutputCallback(AudioQueueBuffer*)",
+                "AQ::API::Queue::FetchAndDeliverPendingCallbacks()",
+                "(anonymous namespace)::RunLoopSourcePerform(void*)",
+                "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+                "__CFRunLoopDoSource0",
+                "__CFRunLoopDoSources0",
+                "__CFRunLoopRun",
+                "_CFRunLoopRunSpecificWithOptions",
+                "AudioQueueThreadEntry",
+                "SDL_RunThread",
+                "RunThread",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 3000000
+            },
+            {
+              "symbols": [
+                "_CFRunLoopRunSpecificWithOptions",
+                "AudioQueueThreadEntry",
+                "SDL_RunThread",
+                "RunThread",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 2000000
+            }
+          ]
+        },
+        {
+          "tid": 1530990,
+          "owner": false,
+          "running_samples": 14,
+          "sample_weight_ns": 14000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1530990,
+            "name": "com.apple.audio.IOThread.client",
+            "owner": false,
+            "user_ms": 0.1292575,
+            "system_ms": 0.02121,
+            "total_ms": 0.1504675
+          },
+          "top_leaves": [
+            {
+              "symbol": "StereoMultiCoefsSRC_Neon",
+              "weight_ns": 7000000
+            },
+            {
+              "symbol": "caulk::concurrent::guarded_lookup_hash_table<unsigned int, CA::OpaqueObject::Root*, (caulk::concurrent::guarded_lookup_hash_table_options)0, CA::OpaqueObject::(anonymous namespace)::OpaqueObjectIdentityHash>::table_impl::findSlotForKey(unsigned int)",
+              "weight_ns": 1000000
+            },
+            {
+              "symbol": "MEOutputStreamClient::IO_PerformOutput(int, AudioBufferList&, AudioTimeStamp const&)",
+              "weight_ns": 1000000
+            },
+            {
+              "symbol": "0x12ba80e3c",
+              "weight_ns": 1000000
+            },
+            {
+              "symbol": "AudioCapturerManager::IsEnabled(TapPoint)",
+              "weight_ns": 1000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "StereoMultiCoefsSRC_Neon",
+                "Resampler2::ConvertSIMD_SmallIntegerRatio(float*, float*, unsigned int, unsigned int)",
+                "Resampler2::PushConvert(float const*, float const*, float*, float*, unsigned int&, unsigned int&, unsigned int, unsigned int, unsigned int)",
+                "0x12ba6129c",
+                "0x12baafd90",
+                "0x12bab62f4",
+                "0x12bab74bc",
+                "AudioUnitRender",
+                "XAudioUnit::Render(unsigned int*, AudioTimeStamp const*, unsigned int, unsigned int, AudioBufferList*)",
+                "MESubmixGraph::render(int, AudioBufferList&, AudioTimeStamp const&)",
+                "MEOutputStreamClient::IO_PerformOutput(int, AudioBufferList&, AudioTimeStamp const&)",
+                "AQMEIO_HAL::IOProc(AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*)",
+                "AQMEIO_HAL::_IOProc(unsigned int, AudioTimeStamp const*, AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*, void*)",
+                "HALC_ProxyIOContext::IOWorkLoop()",
+                "invocation function for block in HALC_ProxyIOContext::HALC_ProxyIOContext(unsigned int, unsigned int)",
+                "HALC_IOThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 7000000
+            },
+            {
+              "symbols": [
+                "caulk::concurrent::guarded_lookup_hash_table<unsigned int, CA::OpaqueObject::Root*, (caulk::concurrent::guarded_lookup_hash_table_options)0, CA::OpaqueObject::(anonymous namespace)::OpaqueObjectIdentityHash>::table_impl::findSlotForKey(unsigned int)",
+                "CA::OpaqueObject::BaseLookup::BaseLookup(unsigned int)",
+                "CA::OpaqueObject::Lookup<AudioConverterAPI>::Lookup(OpaqueAudioConverter*)",
+                "with_resolved_rt(OpaqueAudioConverter*, caulk::rt_function_ref<int (AudioConverterAPI*)>)",
+                "AudioConverterConvertComplexBuffer",
+                "AQMEIO_HAL::IOProc(AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*)",
+                "AQMEIO_HAL::_IOProc(unsigned int, AudioTimeStamp const*, AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*, void*)",
+                "HALC_ProxyIOContext::IOWorkLoop()",
+                "invocation function for block in HALC_ProxyIOContext::HALC_ProxyIOContext(unsigned int, unsigned int)",
+                "HALC_IOThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 1000000
+            },
+            {
+              "symbols": [
+                "MEOutputStreamClient::IO_PerformOutput(int, AudioBufferList&, AudioTimeStamp const&)",
+                "AQMEIO_HAL::IOProc(AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*)",
+                "AQMEIO_HAL::_IOProc(unsigned int, AudioTimeStamp const*, AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*, void*)",
+                "HALC_ProxyIOContext::IOWorkLoop()",
+                "invocation function for block in HALC_ProxyIOContext::HALC_ProxyIOContext(unsigned int, unsigned int)",
+                "HALC_IOThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 1000000
+            }
+          ]
+        },
+        {
+          "tid": 1530985,
+          "owner": false,
+          "running_samples": 7,
+          "sample_weight_ns": 7000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1530985,
+            "name": "AQConverterThread",
+            "owner": false,
+            "user_ms": 0.0239125,
+            "system_ms": 0.0175325,
+            "total_ms": 0.041444999999999996
+          },
+          "top_leaves": [
+            {
+              "symbol": "__psynch_cvwait",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "AudioQueueObject::RunConverter(int, bool)",
+              "weight_ns": 1000000
+            },
+            {
+              "symbol": "CFRetain",
+              "weight_ns": 1000000
+            },
+            {
+              "symbol": "kevent_id",
+              "weight_ns": 1000000
+            },
+            {
+              "symbol": "CADeprecated::CAGuard::Wait()",
+              "weight_ns": 1000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "__psynch_cvwait",
+                "_pthread_cond_wait",
+                "CADeprecated::CAGuard::Wait()",
+                "AQConverterManager::AQConverterThread::ConverterThreadEntry(void*)",
+                "CADeprecated::CAPThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 3000000
+            },
+            {
+              "symbols": [
+                "AudioQueueObject::RunConverter(int, bool)",
+                "AQConverterManager::AQConverterThread::ConverterThreadEntry(void*)",
+                "CADeprecated::CAPThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 1000000
+            },
+            {
+              "symbols": [
+                "CFRetain",
+                "AQClientCallbackMessageQueue::OutputCallback(unsigned int)",
+                "AudioQueueObject::PerformDeferredBufferCallbacks()",
+                "AudioQueueObject::RunConverter(int, bool)",
+                "AQConverterManager::AQConverterThread::ConverterThreadEntry(void*)",
+                "CADeprecated::CAPThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 1000000
+            }
+          ]
+        },
+        {
+          "tid": 1530868,
+          "owner": false,
+          "running_samples": 1,
+          "sample_weight_ns": 1000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1530868,
+            "name": "com.apple.NSEventThread",
+            "owner": false,
+            "user_ms": 0.0034175,
+            "system_ms": 0.0024875,
+            "total_ms": 0.0059050000000000005
+          },
+          "top_leaves": [
+            {
+              "symbol": "_Block_object_dispose",
+              "weight_ns": 1000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "_Block_object_dispose",
+                "CGSGetKnownConnectionByID(unsigned int)",
+                "CGSConnectionByID",
+                "event_datagram_handler(unsigned int, CGSDatagramType, void*, unsigned long, void*)",
+                "CGSSnarfAndDispatchDatagrams",
+                "SLSGetNextEventRecordInternal",
+                "SLEventCreateNextEvent",
+                "PullEventsFromWindowServerOnConnection(unsigned int, unsigned char, __CFMachPortBoost*)",
+                "MessageHandler(__CFMachPort*, void*, long, void*)",
+                "__CFMachPortPerform",
+                "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__",
+                "__CFRunLoopDoSource1",
+                "__CFRunLoopRun",
+                "_CFRunLoopRunSpecificWithOptions",
+                "_NSEventThread",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 1000000
+            }
+          ]
+        }
+      ],
+      "counter_case": {
+        "process_ms": 19.9899475,
+        "owner_ms": 14.75860771,
+        "nonowner_including_exited_ms": 5.23133979,
+        "user_ms": 15.0654440625,
+        "system_ms": 4.9245209375,
+        "owner_thread_user_ms": 13.8044275,
+        "owner_thread_system_ms": 0.9541775,
+        "approximate_nonowner_system_ms": 3.9703434374999995,
+        "audio_live_ms": 0.264965,
+        "instructions": 128121380.705,
+        "cycles": 59604542.9075,
+        "p_cpu_fraction": 0.9630564271039661,
+        "live_threads": [
+          {
+            "tid": 1530965,
+            "name": "unnamed",
+            "owner": true,
+            "user_ms": 13.8044275,
+            "system_ms": 0.9541775,
+            "total_ms": 14.758605
+          },
+          {
+            "tid": 1530861,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.209585,
+            "system_ms": 0.9203775,
+            "total_ms": 1.1299625
+          },
+          {
+            "tid": 1530852,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.198795,
+            "system_ms": 0.8723175,
+            "total_ms": 1.0711125
+          },
+          {
+            "tid": 1530950,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.16937,
+            "system_ms": 0.7732075,
+            "total_ms": 0.9425775000000001
+          },
+          {
+            "tid": 1530851,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.1637925,
+            "system_ms": 0.71446,
+            "total_ms": 0.8782525
+          },
+          {
+            "tid": 1530862,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.1357575,
+            "system_ms": 0.5943125,
+            "total_ms": 0.73007
+          },
+          {
+            "tid": 1530837,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.16668,
+            "system_ms": 0.039215,
+            "total_ms": 0.205895
+          },
+          {
+            "tid": 1530990,
+            "name": "com.apple.audio.IOThread.client",
+            "owner": false,
+            "user_ms": 0.1292575,
+            "system_ms": 0.02121,
+            "total_ms": 0.1504675
+          },
+          {
+            "tid": 1530978,
+            "name": "SDLAudioP23",
+            "owner": false,
+            "user_ms": 0.0597775,
+            "system_ms": 0.013275,
+            "total_ms": 0.07305249999999999
+          },
+          {
+            "tid": 1530985,
+            "name": "AQConverterThread",
+            "owner": false,
+            "user_ms": 0.0239125,
+            "system_ms": 0.0175325,
+            "total_ms": 0.041444999999999996
+          },
+          {
+            "tid": 1530868,
+            "name": "com.apple.NSEventThread",
+            "owner": false,
+            "user_ms": 0.0034175,
+            "system_ms": 0.0024875,
+            "total_ms": 0.0059050000000000005
+          },
+          {
+            "tid": 1531026,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.00062,
+            "system_ms": 0.0011175,
+            "total_ms": 0.0017375
+          },
+          {
+            "tid": 1530964,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 4.75e-05,
+            "system_ms": 0.000845,
+            "total_ms": 0.0008925000000000001
+          },
+          {
+            "tid": 1530849,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.0,
+            "system_ms": 0.0,
+            "total_ms": 0.0
+          },
+          {
+            "tid": 1530850,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.0,
+            "system_ms": 0.0,
+            "total_ms": 0.0
+          },
+          {
+            "tid": 1530863,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.0,
+            "system_ms": 0.0,
+            "total_ms": 0.0
+          },
+          {
+            "tid": 1531011,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.0,
+            "system_ms": 0.0,
+            "total_ms": 0.0
+          },
+          {
+            "tid": 1531012,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.0,
+            "system_ms": 0.0,
+            "total_ms": 0.0
+          }
+        ],
+        "gone_tids": [],
+        "born_tids": [],
+        "process_minus_live_threads_ms": -2.7500000001623448e-05,
+        "residual_scope": "Includes exited/new/unavailable lifetimes and sequential snapshot skew; not assigned to a named worker."
+      },
+      "limits": "Older6f retained diagnostic. Its process-local IDs cannot be matched to8ff quiet-run IDs. Kernel internals and waiting threads were not sampled. Sample weights are not measured API/kernel durations."
+    },
+    "gl": {
+      "source_revision": "6f6753994b3bb0c88165dd3a3ad777db12377aab",
+      "xml_sha256": "458224e4227b0024ca7b9555b835b810bdb303c4f1007b414fd6aa4b50c7c477",
+      "roi_summary_sha256": "cd527ef07dde7a76c9790f6975e279dcffcda964df8c794a8395603b881eab76",
+      "selected_samples": 6653,
+      "threads": [
+        {
+          "tid": 1535061,
+          "owner": true,
+          "running_samples": 3590,
+          "sample_weight_ns": 3590000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1535061,
+            "name": "unnamed",
+            "owner": true,
+            "user_ms": 8.8664025,
+            "system_ms": 0.2384125,
+            "total_ms": 9.104815
+          },
+          "top_leaves": [
+            {
+              "symbol": "_platform_memcmp",
+              "weight_ns": 266000000
+            },
+            {
+              "symbol": "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+              "weight_ns": 207000000
+            },
+            {
+              "symbol": "_platform_memmove",
+              "weight_ns": 147000000
+            },
+            {
+              "symbol": "_tlv_get_addr",
+              "weight_ns": 143000000
+            },
+            {
+              "symbol": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+              "weight_ns": 128000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::FindWithIndexIdentity<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_8>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_8, OpenGL::IndexPayloadReuse::Identity, bool)::'lambda'(unsigned long, bool)::operator()(unsigned long, bool) const",
+                "OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::FindWithIndexIdentity<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_8>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_8, OpenGL::IndexPayloadReuse::Identity, bool)",
+                "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+                "OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+                "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+                "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+                "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+                "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+                "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)",
+                "Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                "Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                "Kernel::SVC::SendSyncRequest(unsigned int)",
+                "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()",
+                "Kernel::SVC::CallSVC(unsigned int)",
+                "Kernel::SVCContext::CallSVC(unsigned int)",
+                "0x12853439f",
+                "ARM_Dynarmic::Run()",
+                "Kernel::KernelSystem::Run(ARM_Interface*)",
+                "Core::System::RunLoop()",
+                "RunNativeMain(int, char**)",
+                "main",
+                "start"
+              ],
+              "weight_ns": 209000000
+            },
+            {
+              "symbols": [
+                "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+                "0x1280c0baf",
+                "ARM_Dynarmic::Run()",
+                "Kernel::KernelSystem::Run(ARM_Interface*)",
+                "Core::System::RunLoop()",
+                "RunNativeMain(int, char**)",
+                "main",
+                "start"
+              ],
+              "weight_ns": 191000000
+            },
+            {
+              "symbols": [
+                "_platform_memmove",
+                "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)",
+                "OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool)",
+                "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+                "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+                "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+                "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+                "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)",
+                "Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                "Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                "Kernel::SVC::SendSyncRequest(unsigned int)",
+                "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()",
+                "Kernel::SVC::CallSVC(unsigned int)",
+                "Kernel::SVCContext::CallSVC(unsigned int)",
+                "0x12853439f",
+                "ARM_Dynarmic::Run()",
+                "Kernel::KernelSystem::Run(ARM_Interface*)",
+                "Core::System::RunLoop()",
+                "RunNativeMain(int, char**)",
+                "main",
+                "start"
+              ],
+              "weight_ns": 135000000
+            }
+          ]
+        },
+        {
+          "tid": 1535134,
+          "owner": false,
+          "running_samples": 2600,
+          "sample_weight_ns": 2600000000,
+          "submission_sample_weight_ns": 518000000,
+          "iokit_boundary_sample_weight_ns": 508000000,
+          "measured_thread_counters": {
+            "tid": 1535134,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 4.8398,
+            "system_ms": 1.56703,
+            "total_ms": 6.40683
+          },
+          "top_leaves": [
+            {
+              "symbol": "iokit_user_client_trap",
+              "weight_ns": 508000000
+            },
+            {
+              "symbol": "objc_msgSend",
+              "weight_ns": 103000000
+            },
+            {
+              "symbol": "<deduplicated_symbol>",
+              "weight_ns": 87000000
+            },
+            {
+              "symbol": "-[_MTLDevice supportsFamily:withFamilyArray:count:]",
+              "weight_ns": 82000000
+            },
+            {
+              "symbol": "__psynch_cvwait",
+              "weight_ns": 70000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "iokit_user_client_trap",
+                "IOGPUCommandQueueSubmitCommandBuffers",
+                "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+                "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+                "__40-[_MTLCommandQueue submitCommandBuffer:]_block_invoke",
+                "_dispatch_client_callout",
+                "_dispatch_lane_barrier_sync_invoke_and_complete",
+                "-[_MTLCommandQueue submitCommandBuffer:]",
+                "GLDContextRec::flushContext(bool)",
+                "gldBlitFramebufferData",
+                "gleBlitFramebuffer",
+                "glBlitFramebufferEXT_Exec",
+                "glBlitFramebuffer",
+                "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)",
+                "std::__1::__function::__func<OpenGL::CommandQueue::(anonymous namespace)::TransactionVoid(OpenGL::DriverTransactions::Kind, std::__1::function<void ()> const&)::$_0, bool ()>::operator()()",
+                "std::__1::__function::__func<std::__1::__invoke_result_impl<void, __decay(OpenGL::CommandQueue::(anonymous namespace)::TransactionBool(OpenGL::DriverTransactions::Kind, std::__1::function<bool ()> const&)::$_4)&>::type Common::HostRenderQueue::Call<OpenGL::CommandQueue::(anonymous namespace)::TransactionBool(OpenGL::DriverTransactions::Kind, std::__1::function<bool ()> const&)::$_4>(OpenGL::CommandQueue::(anonymous namespace)::TransactionBool(OpenGL::DriverTransactions::Kind, std::__1::function<bool ()> const&)::$_4&&, unsigned long)::'lambda'(), void ()>::operator()()",
+                "Common::HostRenderQueue::WorkerMain()",
+                "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, Common::HostRenderQueue::HostRenderQueue(unsigned long, unsigned long, std::__1::function<void ()>, std::__1::function<void ()>)::'lambda'()>>(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 341000000
+            },
+            {
+              "symbols": [
+                "iokit_user_client_trap",
+                "IOGPUCommandQueueSubmitCommandBuffers",
+                "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+                "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+                "__40-[_MTLCommandQueue submitCommandBuffer:]_block_invoke",
+                "_dispatch_client_callout",
+                "_dispatch_lane_barrier_sync_invoke_and_complete",
+                "-[_MTLCommandQueue submitCommandBuffer:]",
+                "GLDContextRec::flushContext(bool)",
+                "GLDContextRec::endRenderPass(RenderPassEndReason)",
+                "gldUpdateDrawFramebuffer",
+                "gleUpdateDrawFramebufferState",
+                "gleDoDrawDispatchCoreGL3",
+                "glDrawArrays_ACC_GL3Exec",
+                "std::__1::__function::__func<OpenGL::CommandQueue::Flush()::$_0, void ()>::operator()()",
+                "Common::HostRenderQueue::WorkerMain()",
+                "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, Common::HostRenderQueue::HostRenderQueue(unsigned long, unsigned long, std::__1::function<void ()>, std::__1::function<void ()>)::'lambda'()>>(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 147000000
+            },
+            {
+              "symbols": [
+                "__psynch_cvwait",
+                "_pthread_cond_wait",
+                "std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&)",
+                "Common::HostRenderQueue::WorkerMain()",
+                "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, Common::HostRenderQueue::HostRenderQueue(unsigned long, unsigned long, std::__1::function<void ()>, std::__1::function<void ()>)::'lambda'()>>(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 70000000
+            }
+          ]
+        },
+        {
+          "tid": 1535171,
+          "owner": false,
+          "running_samples": 196,
+          "sample_weight_ns": 196000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1535171,
+            "name": "com.apple.audio.IOThread.client",
+            "owner": false,
+            "user_ms": 0.1119125,
+            "system_ms": 0.0234,
+            "total_ms": 0.1353125
+          },
+          "top_leaves": [
+            {
+              "symbol": "StereoMultiCoefsSRC_Neon",
+              "weight_ns": 60000000
+            },
+            {
+              "symbol": "__psynch_cvsignal",
+              "weight_ns": 26000000
+            },
+            {
+              "symbol": "ScheduledSlicePlayer2::Render(XAudioTimeStamp const&, int, AudioBufferList&, bool)",
+              "weight_ns": 9000000
+            },
+            {
+              "symbol": "_platform_memmove",
+              "weight_ns": 8000000
+            },
+            {
+              "symbol": "StereoDeinterleave32_Portable",
+              "weight_ns": 6000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "StereoMultiCoefsSRC_Neon",
+                "Resampler2::ConvertSIMD_SmallIntegerRatio(float*, float*, unsigned int, unsigned int)",
+                "Resampler2::PushConvert(float const*, float const*, float*, float*, unsigned int&, unsigned int&, unsigned int, unsigned int, unsigned int)",
+                "0x12347929c",
+                "0x1234c7d90",
+                "0x1234ce2f4",
+                "0x1234cf4bc",
+                "AudioUnitRender",
+                "XAudioUnit::Render(unsigned int*, AudioTimeStamp const*, unsigned int, unsigned int, AudioBufferList*)",
+                "MESubmixGraph::render(int, AudioBufferList&, AudioTimeStamp const&)",
+                "MEOutputStreamClient::IO_PerformOutput(int, AudioBufferList&, AudioTimeStamp const&)",
+                "AQMEIO_HAL::IOProc(AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*)",
+                "AQMEIO_HAL::_IOProc(unsigned int, AudioTimeStamp const*, AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*, void*)",
+                "HALC_ProxyIOContext::IOWorkLoop()",
+                "invocation function for block in HALC_ProxyIOContext::HALC_ProxyIOContext(unsigned int, unsigned int)",
+                "HALC_IOThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 60000000
+            },
+            {
+              "symbols": [
+                "__psynch_cvsignal",
+                "pthread_cond_signal",
+                "CADeprecated::CAGuard::Notify()",
+                "AudioQueueObject::PlaySliceComplete(void*, ScheduledSlicePlayer::XScheduledAudioSliceBase*)",
+                "ScheduledSlicePlayer2::BufferComplete(caulk::sync_guard<ScheduledSlicePlayer2::RenderGuarded, caulk::pooled_semaphore_mutex>&, ScheduledSlicePlayer2::XScheduledAudioSlice*, long long)",
+                "ScheduledSlicePlayer2::Render(XAudioTimeStamp const&, int, AudioBufferList&, bool)",
+                "AudioQueueObject::DequeueOutput(XAudioTimeStamp const&, unsigned int, AudioBufferList&, bool)",
+                "MEMixerChannel::MixInputProc(void*, unsigned int*, AudioTimeStamp const*, unsigned int, unsigned int, AudioBufferList*)",
+                "0x123477f48",
+                "0x123479a68",
+                "0x12347929c",
+                "0x1234c7d90",
+                "0x1234ce2f4",
+                "0x1234cf4bc",
+                "AudioUnitRender",
+                "XAudioUnit::Render(unsigned int*, AudioTimeStamp const*, unsigned int, unsigned int, AudioBufferList*)",
+                "MESubmixGraph::render(int, AudioBufferList&, AudioTimeStamp const&)",
+                "MEOutputStreamClient::IO_PerformOutput(int, AudioBufferList&, AudioTimeStamp const&)",
+                "AQMEIO_HAL::IOProc(AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*)",
+                "AQMEIO_HAL::_IOProc(unsigned int, AudioTimeStamp const*, AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*, void*)",
+                "HALC_ProxyIOContext::IOWorkLoop()",
+                "invocation function for block in HALC_ProxyIOContext::HALC_ProxyIOContext(unsigned int, unsigned int)",
+                "HALC_IOThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 26000000
+            },
+            {
+              "symbols": [
+                "_platform_memmove",
+                "Resampler2::PushConvert(float const*, float const*, float*, float*, unsigned int&, unsigned int&, unsigned int, unsigned int, unsigned int)",
+                "0x12347929c",
+                "0x1234c7d90",
+                "0x1234ce2f4",
+                "0x1234cf4bc",
+                "AudioUnitRender",
+                "XAudioUnit::Render(unsigned int*, AudioTimeStamp const*, unsigned int, unsigned int, AudioBufferList*)",
+                "MESubmixGraph::render(int, AudioBufferList&, AudioTimeStamp const&)",
+                "MEOutputStreamClient::IO_PerformOutput(int, AudioBufferList&, AudioTimeStamp const&)",
+                "AQMEIO_HAL::IOProc(AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*)",
+                "AQMEIO_HAL::_IOProc(unsigned int, AudioTimeStamp const*, AudioBufferList const*, AudioTimeStamp const*, AudioBufferList*, AudioTimeStamp const*, void*)",
+                "HALC_ProxyIOContext::IOWorkLoop()",
+                "invocation function for block in HALC_ProxyIOContext::HALC_ProxyIOContext(unsigned int, unsigned int)",
+                "HALC_IOThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 8000000
+            }
+          ]
+        },
+        {
+          "tid": 1535106,
+          "owner": false,
+          "running_samples": 81,
+          "sample_weight_ns": 81000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1535106,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.1177925,
+            "system_ms": 0.06594,
+            "total_ms": 0.1837325
+          },
+          "top_leaves": [
+            {
+              "symbol": "start_wqthread",
+              "weight_ns": 20000000
+            },
+            {
+              "symbol": "_free",
+              "weight_ns": 6000000
+            },
+            {
+              "symbol": "_xzm_free_main",
+              "weight_ns": 4000000
+            },
+            {
+              "symbol": "bool objc::DenseMapBase<objc::DenseMap<DisguisedPtr<objc_object const>, unsigned long, (anonymous namespace)::RefcountMapValuePurgeable, objc::DenseMapInfo<DisguisedPtr<objc_object const>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>>, DisguisedPtr<objc_object const>, unsigned long, (anonymous namespace)::RefcountMapValuePurgeable, objc::DenseMapInfo<DisguisedPtr<objc_object const>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>>::LookupBucketFor<DisguisedPtr<objc_object const>>(DisguisedPtr<objc_object const> const&, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>*&)",
+              "weight_ns": 4000000
+            },
+            {
+              "symbol": "bool objc::DenseMapBase<objc::DenseMap<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>, DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>::LookupBucketFor<DisguisedPtr<objc_object>>(DisguisedPtr<objc_object> const&, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>> const*&) const",
+              "weight_ns": 4000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "start_wqthread",
+                "qos_class_main"
+              ],
+              "weight_ns": 20000000
+            },
+            {
+              "symbols": [
+                "bool objc::DenseMapBase<objc::DenseMap<DisguisedPtr<objc_object const>, unsigned long, (anonymous namespace)::RefcountMapValuePurgeable, objc::DenseMapInfo<DisguisedPtr<objc_object const>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>>, DisguisedPtr<objc_object const>, unsigned long, (anonymous namespace)::RefcountMapValuePurgeable, objc::DenseMapInfo<DisguisedPtr<objc_object const>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>>::LookupBucketFor<DisguisedPtr<objc_object const>>(DisguisedPtr<objc_object const> const&, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>*&)",
+                "objc::DenseMapBase<objc::DenseMap<DisguisedPtr<objc_object const>, unsigned long, (anonymous namespace)::RefcountMapValuePurgeable, objc::DenseMapInfo<DisguisedPtr<objc_object const>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>>, DisguisedPtr<objc_object const>, unsigned long, (anonymous namespace)::RefcountMapValuePurgeable, objc::DenseMapInfo<DisguisedPtr<objc_object const>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>>::find(DisguisedPtr<objc_object const> const&)",
+                "objc_object::sidetable_clearDeallocating()",
+                "objc_destructInstance_nonnull_realized(objc_object*)",
+                "objc_destructInstance",
+                "_Block_release",
+                "MTLDispatchListApply",
+                "-[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 4000000
+            },
+            {
+              "symbols": [
+                "GLRResourceList::makeResourcesNotBusyAndReset()",
+                "invocation function for block in GLDContextRec::flushContextInternal()",
+                "MTLDispatchListApply",
+                "-[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 4000000
+            }
+          ]
+        },
+        {
+          "tid": 1535072,
+          "owner": false,
+          "running_samples": 60,
+          "sample_weight_ns": 60000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1535072,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.1007025,
+            "system_ms": 0.0558275,
+            "total_ms": 0.15653
+          },
+          "top_leaves": [
+            {
+              "symbol": "start_wqthread",
+              "weight_ns": 15000000
+            },
+            {
+              "symbol": "mach_absolute_time",
+              "weight_ns": 6000000
+            },
+            {
+              "symbol": "_xzm_free_main",
+              "weight_ns": 6000000
+            },
+            {
+              "symbol": "GLDObject::release() const",
+              "weight_ns": 5000000
+            },
+            {
+              "symbol": "mach_msg2_trap",
+              "weight_ns": 3000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "start_wqthread",
+                "qos_class_main"
+              ],
+              "weight_ns": 15000000
+            },
+            {
+              "symbols": [
+                "mach_absolute_time",
+                "IOGPUMetalPooledResourceRelease",
+                "_iogpuMetalCommandBufferStorageReleaseCurrentResources(IOGPUMetalCommandBufferStorage*)",
+                "IOGPUMetalCommandBufferStorageReset",
+                "IOGPUMetalCommandBufferStorageDealloc",
+                "-[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 5000000
+            },
+            {
+              "symbols": [
+                "GLDObject::release() const",
+                "GLRResourceList::makeResourcesNotBusyAndReset()",
+                "invocation function for block in GLDContextRec::flushContextInternal()",
+                "MTLDispatchListApply",
+                "-[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 5000000
+            }
+          ]
+        },
+        {
+          "tid": 1535087,
+          "owner": false,
+          "running_samples": 47,
+          "sample_weight_ns": 47000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1535087,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.0921575,
+            "system_ms": 0.052725,
+            "total_ms": 0.1448825
+          },
+          "top_leaves": [
+            {
+              "symbol": "start_wqthread",
+              "weight_ns": 14000000
+            },
+            {
+              "symbol": "GLDObject::release() const",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "_free",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "bool objc::DenseMapBase<objc::DenseMap<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>, DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>::LookupBucketFor<DisguisedPtr<objc_object>>(DisguisedPtr<objc_object> const&, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>> const*&) const",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "mach_msg2_trap",
+              "weight_ns": 2000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "start_wqthread",
+                "qos_class_main"
+              ],
+              "weight_ns": 14000000
+            },
+            {
+              "symbols": [
+                "GLDObject::release() const",
+                "GLRResourceList::makeResourcesNotBusyAndReset()",
+                "invocation function for block in GLDContextRec::flushContextInternal()",
+                "MTLDispatchListApply",
+                "-[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 3000000
+            },
+            {
+              "symbols": [
+                "_free",
+                "<deduplicated_symbol>",
+                "GLRResourceList::makeResourcesNotBusyAndReset()",
+                "invocation function for block in GLDContextRec::flushContextInternal()",
+                "MTLDispatchListApply",
+                "-[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 2000000
+            }
+          ]
+        },
+        {
+          "tid": 1535170,
+          "owner": false,
+          "running_samples": 42,
+          "sample_weight_ns": 42000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1535170,
+            "name": "AQConverterThread",
+            "owner": false,
+            "user_ms": 0.017535,
+            "system_ms": 0.0150925,
+            "total_ms": 0.0326275
+          },
+          "top_leaves": [
+            {
+              "symbol": "kevent_id",
+              "weight_ns": 9000000
+            },
+            {
+              "symbol": "__psynch_cvwait",
+              "weight_ns": 9000000
+            },
+            {
+              "symbol": "CADeprecated::CAMutex::Unlock()",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "os_unfair_recursive_lock_trylock",
+              "weight_ns": 2000000
+            },
+            {
+              "symbol": "AudioQueueXPC_Bridge::NotificationsAvailable(unsigned int)",
+              "weight_ns": 2000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "kevent_id",
+                "_dispatch_kq_poll",
+                "_dispatch_event_loop_poke",
+                "AudioQueueXPC_Bridge::NotificationsAvailable(unsigned int)",
+                "AQClientCallbackMessageQueue::CheckPing()",
+                "AQClientCallbackMessageQueue::OutputCallback(unsigned int)",
+                "AudioQueueObject::PerformDeferredBufferCallbacks()",
+                "AudioQueueObject::RunConverter(int, bool)",
+                "AQConverterManager::AQConverterThread::ConverterThreadEntry(void*)",
+                "CADeprecated::CAPThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 9000000
+            },
+            {
+              "symbols": [
+                "__psynch_cvwait",
+                "_pthread_cond_wait",
+                "CADeprecated::CAGuard::Wait()",
+                "AQConverterManager::AQConverterThread::ConverterThreadEntry(void*)",
+                "CADeprecated::CAPThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 9000000
+            },
+            {
+              "symbols": [
+                "CADeprecated::CAMutex::Unlock()",
+                "AQConverterManager::AQConverterThread::ConverterThreadEntry(void*)",
+                "CADeprecated::CAPThread::Entry(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 3000000
+            }
+          ]
+        },
+        {
+          "tid": 1535105,
+          "owner": false,
+          "running_samples": 32,
+          "sample_weight_ns": 32000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1535105,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.07086,
+            "system_ms": 0.0406925,
+            "total_ms": 0.1115525
+          },
+          "top_leaves": [
+            {
+              "symbol": "start_wqthread",
+              "weight_ns": 12000000
+            },
+            {
+              "symbol": "GLDObject::release() const",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "_xzm_free_main",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "_free",
+              "weight_ns": 3000000
+            },
+            {
+              "symbol": "objc_release",
+              "weight_ns": 2000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "start_wqthread",
+                "qos_class_main"
+              ],
+              "weight_ns": 12000000
+            },
+            {
+              "symbols": [
+                "GLDObject::release() const",
+                "GLRResourceList::makeResourcesNotBusyAndReset()",
+                "invocation function for block in GLDContextRec::flushContextInternal()",
+                "MTLDispatchListApply",
+                "-[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 3000000
+            },
+            {
+              "symbols": [
+                "_xzm_free_main",
+                "<deduplicated_symbol>",
+                "GLRResourceList::makeResourcesNotBusyAndReset()",
+                "invocation function for block in GLDContextRec::flushContextInternal()",
+                "MTLDispatchListApply",
+                "-[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                "-[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                "_dispatch_client_callout4",
+                "_dispatch_mach_msg_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_mach_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_lane_serial_drain",
+                "_dispatch_lane_invoke",
+                "_dispatch_root_queue_drain_deferred_wlh",
+                "_dispatch_workloop_worker_thread",
+                "_pthread_wqthread",
+                "start_wqthread"
+              ],
+              "weight_ns": 2000000
+            }
+          ]
+        },
+        {
+          "tid": 1535169,
+          "owner": false,
+          "running_samples": 3,
+          "sample_weight_ns": 3000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1535169,
+            "name": "SDLAudioP23",
+            "owner": false,
+            "user_ms": 0.044725,
+            "system_ms": 0.01044,
+            "total_ms": 0.055165
+          },
+          "top_leaves": [
+            {
+              "symbol": "os_unfair_lock_unlock",
+              "weight_ns": 1000000
+            },
+            {
+              "symbol": "SDL_Convert_S16_to_F32_NEON",
+              "weight_ns": 1000000
+            },
+            {
+              "symbol": "AudioQueueXPC_Bridge::GetPendingCallbackMessages(unsigned int)",
+              "weight_ns": 1000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "os_unfair_lock_unlock",
+                "AQ::API::Queue::FetchAndDeliverPendingCallbacks()",
+                "(anonymous namespace)::RunLoopSourcePerform(void*)",
+                "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+                "__CFRunLoopDoSource0",
+                "__CFRunLoopDoSources0",
+                "__CFRunLoopRun",
+                "_CFRunLoopRunSpecificWithOptions",
+                "AudioQueueThreadEntry",
+                "SDL_RunThread",
+                "RunThread",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 1000000
+            },
+            {
+              "symbols": [
+                "SDL_Convert_S16_to_F32_NEON",
+                "ConvertAudio",
+                "SDL_ReadFromAudioQueue",
+                "SDL_GetAudioStreamDataAdjustGain",
+                "SDL_PlaybackAudioThreadIterate",
+                "PlaybackBufferReadyCallback",
+                "AQ::API::Queue::CallOutputCallback(AudioQueueBuffer*)",
+                "AQ::API::Queue::FetchAndDeliverPendingCallbacks()",
+                "(anonymous namespace)::RunLoopSourcePerform(void*)",
+                "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+                "__CFRunLoopDoSource0",
+                "__CFRunLoopDoSources0",
+                "__CFRunLoopRun",
+                "_CFRunLoopRunSpecificWithOptions",
+                "AudioQueueThreadEntry",
+                "SDL_RunThread",
+                "RunThread",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 1000000
+            },
+            {
+              "symbols": [
+                "AudioQueueXPC_Bridge::GetPendingCallbackMessages(unsigned int)",
+                "AQ::API::Queue::FetchAndDeliverPendingCallbacks()",
+                "(anonymous namespace)::RunLoopSourcePerform(void*)",
+                "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+                "__CFRunLoopDoSource0",
+                "__CFRunLoopDoSources0",
+                "__CFRunLoopRun",
+                "_CFRunLoopRunSpecificWithOptions",
+                "AudioQueueThreadEntry",
+                "SDL_RunThread",
+                "RunThread",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 1000000
+            }
+          ]
+        },
+        {
+          "tid": 1535192,
+          "owner": false,
+          "running_samples": 1,
+          "sample_weight_ns": 1000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1535192,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.00041,
+            "system_ms": 0.000785,
+            "total_ms": 0.0011949999999999999
+          },
+          "top_leaves": [
+            {
+              "symbol": "InputCommon::MotionEmuDevice::MotionEmuThread()",
+              "weight_ns": 1000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "InputCommon::MotionEmuDevice::MotionEmuThread()",
+                "InputCommon::MotionEmuDevice::MotionEmuThread()",
+                "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, void (InputCommon::MotionEmuDevice::*)(), InputCommon::MotionEmuDevice*>>(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 1000000
+            }
+          ]
+        },
+        {
+          "tid": 1535070,
+          "owner": false,
+          "running_samples": 1,
+          "sample_weight_ns": 1000000,
+          "submission_sample_weight_ns": 0,
+          "iokit_boundary_sample_weight_ns": 0,
+          "measured_thread_counters": {
+            "tid": 1535070,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 9e-05,
+            "system_ms": 0.000505,
+            "total_ms": 0.000595
+          },
+          "top_leaves": [
+            {
+              "symbol": "_platform_memchr",
+              "weight_ns": 1000000
+            }
+          ],
+          "top_stacks": [
+            {
+              "symbols": [
+                "_platform_memchr",
+                "void fmt::v6::internal::parse_format_string<false, char, fmt::v6::format_handler<fmt::v6::arg_formatter<fmt::v6::buffer_range<char>>, char, fmt::v6::basic_format_context<std::__1::back_insert_iterator<fmt::v6::internal::buffer<char>>, char>>&>(fmt::v6::basic_string_view<char>, fmt::v6::format_handler<fmt::v6::arg_formatter<fmt::v6::buffer_range<char>>, char, fmt::v6::basic_format_context<std::__1::back_insert_iterator<fmt::v6::internal::buffer<char>>, char>>&)",
+                "std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> fmt::v6::internal::vformat<char>(fmt::v6::basic_string_view<char>, fmt::v6::basic_format_args<fmt::v6::basic_format_context<std::__1::back_insert_iterator<fmt::v6::internal::buffer<char>>, char>>)",
+                "Log::PrintMessage(Log::Entry const&)",
+                "Log::PrintColoredMessage(Log::Entry const&)",
+                "Log::Impl::Impl()::'lambda'()::operator()() const",
+                "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, Log::Impl::Impl()::'lambda'()>>(void*)",
+                "_pthread_start",
+                "thread_start"
+              ],
+              "weight_ns": 1000000
+            }
+          ]
+        }
+      ],
+      "counter_case": {
+        "process_ms": 16.34202,
+        "owner_ms": 9.1047640625,
+        "nonowner_including_exited_ms": 7.237255937500002,
+        "user_ms": 14.26675552,
+        "system_ms": 2.0752695825,
+        "owner_thread_user_ms": 8.8664025,
+        "owner_thread_system_ms": 0.2384125,
+        "approximate_nonowner_system_ms": 1.8368570825,
+        "audio_live_ms": 0.223105,
+        "instructions": 114083433.53,
+        "cycles": 46704510.095,
+        "p_cpu_fraction": 0.9912927139327598,
+        "live_threads": [
+          {
+            "tid": 1535061,
+            "name": "unnamed",
+            "owner": true,
+            "user_ms": 8.8664025,
+            "system_ms": 0.2384125,
+            "total_ms": 9.104815
+          },
+          {
+            "tid": 1535134,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 4.8398,
+            "system_ms": 1.56703,
+            "total_ms": 6.40683
+          },
+          {
+            "tid": 1535106,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.1177925,
+            "system_ms": 0.06594,
+            "total_ms": 0.1837325
+          },
+          {
+            "tid": 1535072,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.1007025,
+            "system_ms": 0.0558275,
+            "total_ms": 0.15653
+          },
+          {
+            "tid": 1535087,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.0921575,
+            "system_ms": 0.052725,
+            "total_ms": 0.1448825
+          },
+          {
+            "tid": 1535171,
+            "name": "com.apple.audio.IOThread.client",
+            "owner": false,
+            "user_ms": 0.1119125,
+            "system_ms": 0.0234,
+            "total_ms": 0.1353125
+          },
+          {
+            "tid": 1535105,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.07086,
+            "system_ms": 0.0406925,
+            "total_ms": 0.1115525
+          },
+          {
+            "tid": 1535169,
+            "name": "SDLAudioP23",
+            "owner": false,
+            "user_ms": 0.044725,
+            "system_ms": 0.01044,
+            "total_ms": 0.055165
+          },
+          {
+            "tid": 1535170,
+            "name": "AQConverterThread",
+            "owner": false,
+            "user_ms": 0.017535,
+            "system_ms": 0.0150925,
+            "total_ms": 0.0326275
+          },
+          {
+            "tid": 1535131,
+            "name": "CVDisplayLink",
+            "owner": false,
+            "user_ms": 0.00425,
+            "system_ms": 0.003785,
+            "total_ms": 0.008035
+          },
+          {
+            "tid": 1535192,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.00041,
+            "system_ms": 0.000785,
+            "total_ms": 0.0011949999999999999
+          },
+          {
+            "tid": 1535093,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 3e-05,
+            "system_ms": 0.000585,
+            "total_ms": 0.000615
+          },
+          {
+            "tid": 1535070,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 9e-05,
+            "system_ms": 0.000505,
+            "total_ms": 0.000595
+          },
+          {
+            "tid": 1535088,
+            "name": "com.apple.NSEventThread",
+            "owner": false,
+            "user_ms": 3.75e-05,
+            "system_ms": 6.75e-05,
+            "total_ms": 0.000105
+          },
+          {
+            "tid": 1535069,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.0,
+            "system_ms": 0.0,
+            "total_ms": 0.0
+          },
+          {
+            "tid": 1535071,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.0,
+            "system_ms": 0.0,
+            "total_ms": 0.0
+          },
+          {
+            "tid": 1535184,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.0,
+            "system_ms": 0.0,
+            "total_ms": 0.0
+          },
+          {
+            "tid": 1535185,
+            "name": "unnamed",
+            "owner": false,
+            "user_ms": 0.0,
+            "system_ms": 0.0,
+            "total_ms": 0.0
+          }
+        ],
+        "gone_tids": [],
+        "born_tids": [],
+        "process_minus_live_threads_ms": 2.7500000001623448e-05,
+        "residual_scope": "Includes exited/new/unavailable lifetimes and sequential snapshot skew; not assigned to a named worker."
+      },
+      "limits": "Older6f retained diagnostic. Its process-local IDs cannot be matched to8ff quiet-run IDs. Kernel internals and waiting threads were not sampled. Sample weights are not measured API/kernel durations."
+    }
+  },
+  "conclusions": [
+    "Most owner CPU saving appears in total process mean; only the nonowner difference offsets it. The strict beyond-repeat-drift gate still fails.",
+    "Task user/system counters locate the larger Metal/OpenGL gap in extra kernel CPU, offset by lower task user CPU; this does not identify kernel internals.",
+    "The older retained running stacks can identify IOGPU submission worker roles within that same recording only. They cannot causally assign the newer ON/OFF kernel delta.",
+    "The vanished ON2 thread stays charged to process CPU; do not discard it or mistake live-thread subtotal for full nonowner CPU."
+  ],
+  "limits": "No new native run, profiler, counters, hooks, compiler, cache change, API timing or default promotion. User/system and thread snapshots are sequential, so fine splits carry small read skew. No claim of moving or eliminating GPU waits."
+}

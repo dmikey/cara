@@ -79,3 +79,7 @@ See [Metal/OpenGL timing accounting](DRIVER-TIMING-ACCOUNTING.md) for the actual
 ## Current ordered submission evidence
 
 The [current ordered-boundary diagnostic](ordered-boundary-observer/README.md) passed the full selected M1 lab replay gates and traced 194 submissions across five VideoCore frames. Repeated queue polling is now visible, but the proposed initial/final check hoist is unsafe while commands are pending. No CPU gain or new batching policy is claimed. The first header compile failure, reviewed include repair, actual CPU/build/native gates and retained counterexample are preserved.
+
+## Reconciling the M1 owner and process CPU savings
+
+The [retained counter and worker-stack analysis](cpu-savings-attribution/REPORT.md) shows most of the descriptive mean saving survives: owner CPU falls0.231ms/ref and process CPU falls0.199ms/ref. Only0.031ms is offset elsewhere; promotion still fails the original repeat-drift rule. The supplementary accounting includes exited threads, unlike the paired-live nonowner subtotal. In the retained OFF controls Metal has1.855ms/ref more kernel CPU than OpenGL, offset by0.836ms less user CPU. Earlier running stacks identify IOGPU submission workers, without exposing kernel internals or establishing per-API durations. No native/profiler experiment or default change was made for this analysis.

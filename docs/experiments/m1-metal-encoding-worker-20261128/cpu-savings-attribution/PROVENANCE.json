@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "analysis_sha256": "adff2eafc4fd268d73c86c20e97a7e6d1108f0f63e663bc2162f442bffa920c8",
+  "analysis_process_receipt_sha256": "d665769e1bffaa971741fe6c0bcd3835bb6fc1e6f3f587233651c4811fed327d",
+  "analysis_source_sha256": "c4c41ed8695e7f9cee1b70c50fbcfd0ebac958009ee58bced0a2ca0698570537",
+  "process_closed": true,
+  "new_native_or_profiler": false,
+  "acceptance_changed": false,
+  "setting_enabled": false
+}
