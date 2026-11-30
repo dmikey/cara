@@ -1,0 +1,215 @@
+{
+  "passed": true,
+  "review_status": "CLOSED_RESULT_ACCEPTANCE_REVIEW_COMPLETE",
+  "recommendation": "KEEP_TRANSFER_HEAPS_PRIVATE_DEFAULT_OFF",
+  "performance_gate_passed": false,
+  "operational_correctness_gate_passed": true,
+  "source_revision": "43eb10a7197b6db5d8dc27d24dac385cbeb49387",
+  "result_sha256": "0df1bb7c46abd126c1e43d8d7cca75433b11fd99315ea8c11ea199fcc291ba79",
+  "source_ready_sha256": "8d32e376a1ef1f1cb05d19b0c78d8b0916c9662050151b5d339bdd71183d8f21",
+  "timing_source_review_sha256": "8f6f8a7232823a37fb94a4666d1aa68a17a899cc09e44accd7f1c28cfb4bf7e4",
+  "scripts_sha256": {
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/matched_transfer_heaps.py": "c982180b8c2b3785735471785929844fa70a2a7b7b145302570ed50a20783e84",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/run_reviewed_transfer_heaps.py": "a2b978c49810e51464d35bc9886b2e50c39e4adfb0d7218335badb168e49ea28",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/prepare_transfer_heaps_ready.py": "244e6f93ab73edf0ea93dc6149c79b7c7d1d411b3a11d4075883af2a915489cc"
+  },
+  "engine_source_hashes": {
+    "emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm": "c716e441a74ac25a0aa0d0ef012cf124b583139d6578ce42f8a0e6025121534b",
+    "emulator/src/video_core/renderer_metal/pica_metal_draw.h": "dbdf29e4e0a65024d247fde7b96d3f3768cd29dfb46f52f0ae3fbac8f16856ea",
+    "emulator/src/video_core/renderer_metal/pica_metal_encoder_frame.h": "8fc5d70a46c3b318561500e20e78d81558651610fc2d8dc3981d3d31b0d365f6",
+    "emulator/src/video_core/renderer_metal/pica_metal_draw_group.h": "488d92411657d16dae7cc0537196540b4493f2bd72e37f86e3302e7a11211425",
+    "emulator/src/video_core/renderer_metal/pica_metal_owned_encoding_batch.h": "99af2fbaba49570dde9a6e877332705d449f06790edfc97b96f0b81871c8ad00",
+    "emulator/src/cara/native_mac/native_replay_thread_cpu.h": "fe8b596f08ab3d760433083f8dc0a4901427a70dc3562269bd32e2c839d0b689",
+    "emulator/src/video_core/renderer_metal/pica_metal_frame_cost.hh": "5c6ef41c5aecae1b87805a866f8270194219641df3ae72af250ab8f9e7a72de5",
+    "emulator/src/common/host_render_queue.h": "8dd81082c07897293b3513070a701e19d3ece3c0fa355e6dc2e87442529494e2",
+    "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h": "f4beac2524b1575dda1512073a816295dca1919b0052e440b02ee73467681f8c",
+    "emulator/src/video_core/renderer_metal/pica_metal_transfers.mm": "6ecae4141b54d55d5a0bfffa4a15ed8d9710445120f1c7472d3cf0373bb77a19",
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_writer.h": "0c00b8bebfbaae7bcb12e4179b01a4b0e4b134de2a450d0b17515acb0d232dce",
+    "emulator/src/video_core/renderer_metal/pica_metal_native_renderer.mm": "e535c75ce2c65f33f0827c34be3227a53471403698458a3cd6502a04cc924f0b",
+    "emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h": "f6362230c5be68de1febea82640c44324115ce97911832026b041afbe86999f7",
+    "emulator/src/video_core/renderer_metal/pica_metal_encoder_buffer_bindings.h": "9b6192d868fa79bddbb2e5bf496ac8426b5f366b4bb350b43cc29f04854aa0a8",
+    "emulator/src/cara/native_mac/native_replay_profile_window.h": "8a0af13fd82975eb23796e7fca2c90e45d0d2fcd1da996598f85f62ca4edd2f5",
+    "emulator/src/video_core/renderer_metal/pica_metal_depth_clear_encoding.hh": "cc39b1e822b1c00247c2c624ae9ea116d060d6d5e17bd4a9ee2907c48bfe045f",
+    "emulator/src/cara/native_mac/metal_rom.mm": "8222e58b55e0b0d9a7cf13322a6b77640c7a5010fa2eb8cce6ff9e295bb5c1f8",
+    "emulator/src/core/perf_stats.cpp": "b6486e3c4ed77b82069ffffef050330b9b0dc85d1627e919f2b1427f6fad9534",
+    "emulator/src/video_core/renderer_metal/pica_metal_uniform_snapshot.h": "c6361f09df46848a7ac84545077a183935631d4a811d210acf2e5b852332eeff",
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": "6d519c7ded7e919e5af38b3848d8ff1b99fde23dec74e3c9276edef077450d13",
+    "emulator/src/cara/native_mac/native_replay_task_counters.h": "c8c4c087a54ed93462d961c93183f7bc23224ac18c379360533ca6655287f421",
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": "d0f039362cd8f4c96abea590171332aa59d0121222e6aa7785617c16ab4b72f5",
+    "emulator/src/common/cpu_category_tracker.h": "fbb1ef285ff5d0c7062b658f0d16fc530d6e846e56524b5bb8334323632b8d38",
+    "emulator/src/core/perf_stats.h": "f5b6b2e269de1facc1dcfe7734821e4c03faf0191a77f9473843ab0ac386fe1f",
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": "d0ba3ddd87baa9c6d6d294fb29445d326fa02f424cadac9f1b4fb6fe237596ae",
+    "emulator/src/video_core/renderer_metal/pica_metal_copy_row_runs.hh": "424cb47b9dfae23d670ccd5b61ce49942c9a64ed110c007d77eaecc226e96b29",
+    "emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm": "32961fc655b46c51a2770dbf44eb15670b813fa8386414ddf1e0dfacd352b9ed",
+    "emulator/src/video_core/renderer_metal/pica_metal_input_texture_shape.h": "307840cadd00222a5003368eb6299009f6285e32545e1c2096d7014e06eaf756",
+    "emulator/src/video_core/renderer_opengl/renderer_opengl.cpp": "fd2660c4135978fe50c1c7e931aa15e85aa9656c6456d97681141377cb1300f0",
+    "tools/mac_runtime.json": "2c85afd2a6e5b122e6e4b2368bbf8da2dc513f29a32381e93987a5edbd6caf43",
+    "emulator/src/video_core/renderer_metal/pica_metal_upload.h": "cedc4732d9cbf061b3d8a04b53b754611b504b7ee9ab1724da346353081e05ae",
+    "emulator/src/video_core/renderer_metal/pica_metal_draw.mm": "86dda78f7b7236baac5e7d142a9449018f3db1ebb919f8969850dc4f1cabc311",
+    "emulator/src/common/apple_metal_policy.h": "fdbcff446ad5521da064c17c4a33dbfff72dd2a8c4151175be757a55e53e89c6",
+    "emulator/src/video_core/renderer_metal/pica_metal_transfers.h": "7d5947ab5ebffe9263ae827074e85b31d752b561b1c0b017ae638f66c7772650",
+    "emulator/src/cara/native_mac/main.cpp": "fa4e408b69106fa612dc485b1070194c22971522953a7cfdb742a5f3e39bb6f0",
+    "emulator/src/video_core/renderer_metal/pica_metal_upload.mm": "55bc611a217c7d83e0c15afe541347493d47b2a7317246394fe1d052f12aa874",
+    "emulator/src/video_core/renderer_metal/pica_metal_owned_slot_pool.h": "9545a9a58e136ae4b15cfaeea4b287d30628d03cde058399c2b26ac025628560",
+    "emulator/src/video_core/renderer_metal/pica_metal_draw_writer.h": "a5e75a7f26e708cdf4fccc97f49370fb9304928fdf20ecd355dd4afe90a162fe",
+    "emulator/src/video_core/renderer_metal/pica_metal_retired_prefix.h": "0d880aac37e606da28df7f1c3bdbd4bd83f0bd9a365470c3f686506040c0ac00",
+    "emulator/src/cara/native_mac/native_replay_ledger.h": "f01e0cd825e6cb3504f00e0cc01557c2cc10bfe422882b9690baa66ad4f1095c",
+    "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm": "d7d3ac24bdd88d0f289dda1cc4f69e662ddc1b1b06415a1f71a69ade01ec52c1",
+    "emulator/src/video_core/renderer_metal/pica_metal_native_dependency_proof.h": "08fd1949385419b83b0dbcc36796e69fdf11428357c0c9bb299fe585367ddb84",
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h": "92df880588af08a4c47774f18e51841ce5fa8e14a14ae0b1a49f28b0b7e227ea",
+    "emulator/src/video_core/renderer_metal/exporter-adapter/pica_metal_visibility_export.mm": "9551cdc97a8d8bc60b5c52fa31c8df83d74ddef8f6292df5f9f71db05787a361",
+    "emulator/src/video_core/renderer_metal/pica_metal_transfer_heap.h": "9b3d01e0dbf7fb5cb62d4e6ed1cfdc189c59562c6430ac9574b2ea968390dcec",
+    "emulator/src/video_core/renderer_metal/pica_metal_transfer_allocation_census.h": "435e3ff7e6d45aa9c1c05d16076e83b15e99227ff8e1f70f3d878918c16217f7"
+  },
+  "metrics_recomputed": {
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        16.1803625,
+        16.412275
+      ],
+      "off": [
+        17.42761,
+        17.5152725
+      ],
+      "on": [
+        16.794375,
+        28.2500975
+      ],
+      "on_off_margin": -10.822487499999998,
+      "max_repeat_drift": 11.4557225,
+      "benefit_beyond_drift": false
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        9.055793125,
+        9.163969167500001
+      ],
+      "off": [
+        13.169260730000001,
+        13.2900025
+      ],
+      "on": [
+        12.9793888525,
+        20.5258791675
+      ],
+      "on_off_margin": -7.3566184375,
+      "max_repeat_drift": 7.546490315000002,
+      "benefit_beyond_drift": false
+    },
+    "mean": {
+      "gl": [
+        16.60767104,
+        16.606346355
+      ],
+      "off": [
+        16.663119895,
+        16.6646166675
+      ],
+      "on": [
+        16.6659614575,
+        34.408882395
+      ],
+      "on_off_margin": -17.745762499999998,
+      "max_repeat_drift": 17.7429209375,
+      "benefit_beyond_drift": false
+    },
+    "p99": {
+      "gl": [
+        17.69975,
+        17.222041
+      ],
+      "off": [
+        17.01575,
+        17.030667
+      ],
+      "on": [
+        16.812791,
+        61.646375
+      ],
+      "on_off_margin": -44.630624999999995,
+      "max_repeat_drift": 44.833584,
+      "benefit_beyond_drift": false
+    },
+    "max": {
+      "gl": [
+        17.986833,
+        17.403084
+      ],
+      "off": [
+        18.660875,
+        17.65125
+      ],
+      "on": [
+        18.554375,
+        65.087334
+      ],
+      "on_off_margin": -47.436083999999994,
+      "max_repeat_drift": 46.532959,
+      "benefit_beyond_drift": false
+    },
+    "worst_rolling_120": {
+      "gl": [
+        16.677479516666665,
+        16.67708715
+      ],
+      "off": [
+        16.683527775,
+        16.681360766666668
+      ],
+      "on": [
+        16.684817016666667,
+        37.94781076666667
+      ],
+      "on_off_margin": -21.266450000000003,
+      "max_repeat_drift": 21.262993750000003,
+      "benefit_beyond_drift": false
+    }
+  },
+  "mean_cpu": {
+    "off": 17.471441249999998,
+    "on": 22.52223625,
+    "on_minus_off": 5.050795000000001,
+    "percent_increase": 28.908862913642007
+  },
+  "all_six_clean": true,
+  "same_renderer_selected_parity": true,
+  "on_activation": {
+    "metal-on-1": {
+      "created": 1,
+      "buffers": 84574,
+      "requested_bytes": 18444738000,
+      "direct_requests": 0,
+      "direct_requested_bytes": 0,
+      "declines": 0,
+      "saturated": false,
+      "roi_scope": "EVERYguard-passing AllocateBytesrequest fromheap; unchangedpositiveROIcopy/displaywork entailsactualROIrequests; no percallcensus orclock."
+    },
+    "metal-on-2": {
+      "created": 1,
+      "buffers": 84574,
+      "requested_bytes": 18444738000,
+      "direct_requests": 0,
+      "direct_requested_bytes": 0,
+      "declines": 0,
+      "saturated": false,
+      "roi_scope": "EVERYguard-passing AllocateBytesrequest fromheap; unchangedpositiveROIcopy/displaywork entailsactualROIrequests; no percallcensus orclock."
+    }
+  },
+  "findings": [
+    "RESULT passed=true means all correctness/work/identity/activation/cleanup gates completed, NOT performance acceptance. Both ON runs count; no discard or retry.",
+    "ON1 CPU16.794375 is below OFF17.42761/17.5152725, but ON2 CPU28.2500975 is above both. Conservative margin -10.8224875ms/ref fails positive beyond drift11.4557225; ownerCPU/instructions/kernel/nonowner acceptance also fail.",
+    "ON2 has material observed frame slowdown: mean34.408882395, p99 61.646375, worst65.087334, worst rolling120 37.947810767ms. These remain in record even though ONrepeat drift becomes large; large drift is uncertainty, not permission to bless regression.",
+    "ON2 P-core fraction .798473 vs about .991 on OFF/ON1; CPI .620111 vs .404048 ON1. This establishes changed observed CPU execution placement/cost, not that heap policy caused it, not GPU utilization or thermal proof.",
+    "Daemon observations higher/mixed with PIDchanges; they cover capture2400 through exit, not exactROI. They cannot quantitatively subtract slowdown or justify discarding ON2. No causal attribution to daemon/thermal/heap without separate new evidence.",
+    "All six endpoint thread rows have no born/gone/unavailable thread; task/process CPU reconciles within tiny residuals. This bracket does not have previousledgerON1 lostthread caveat.",
+    "Both ON wholeprocess witness84574 buffers/18444738000requestedbytes from one16MiBheap, direct0/declines0/saturationfalse confirms positive authorization. Requested byte sum is allocation traffic, NOT simultaneous GPU memory footprint/residentmemory or saved transfer bytes.",
+    "Selected same-renderer bothLCD/state/work/files exact; crossGL upperprecision differences remain, while gueststate/work/files match. Closed component/source/correctness evidence retained, no universalcompatibility claim.",
+    "Accepted native Publish ledger remains separate fixedON policy. This result does not revoke its independently qualified benefit or permit adding historical gains across brackets."
+  ],
+  "limits": [
+    "One M1 JIT scene, fixed100guestCPU/skip0. No FastInterp/mobile/GPUtime/power/coldshader benefit established.",
+    "Keep heap feature off in private preset and public defaults; preserve implementation/component/parity receipts as unpromoted candidate.",
+    "No native repetition, service manipulation, engine/source mutation or tests by independent reviewer."
+  ],
+  "reviewer_executed_tests_build_native": false
+}

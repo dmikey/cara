@@ -1,0 +1,64 @@
+{
+  "decision": "KEEP_PRIVATE_HEAPS_OFF",
+  "correctness_passed": true,
+  "performance_accepted": false,
+  "source_revision": "43eb10a7197b6db5d8dc27d24dac385cbeb49387",
+  "source_ready_sha256": "8d32e376a1ef1f1cb05d19b0c78d8b0916c9662050151b5d339bdd71183d8f21",
+  "result_sha256": "0df1bb7c46abd126c1e43d8d7cca75433b11fd99315ea8c11ea199fcc291ba79",
+  "reason": "Both ON repeats must pass beyond drift; ON2 CPU and tails regress substantially. Do not discard ON2 or infer the cause from core residency alone. No retry.",
+  "cases": {
+    "gl-first": {
+      "process_cpu_ms_per_refresh": 16.1803625,
+      "p99_ms": 17.69975,
+      "worst_ms": 17.986833,
+      "worst_refresh": 2519,
+      "p_cpu_fraction": 0.9927425546694265,
+      "peak_rss_bytes": 1012170752
+    },
+    "metal-off-1": {
+      "process_cpu_ms_per_refresh": 17.42761,
+      "p99_ms": 17.01575,
+      "worst_ms": 18.660875,
+      "worst_refresh": 2526,
+      "p_cpu_fraction": 0.991416791901485,
+      "peak_rss_bytes": 804274176
+    },
+    "metal-on-1": {
+      "process_cpu_ms_per_refresh": 16.794375,
+      "p99_ms": 16.812791,
+      "worst_ms": 18.554375,
+      "worst_refresh": 2526,
+      "p_cpu_fraction": 0.9914763072383362,
+      "peak_rss_bytes": 942407680
+    },
+    "metal-on-2": {
+      "process_cpu_ms_per_refresh": 28.2500975,
+      "p99_ms": 61.646375,
+      "worst_ms": 65.087334,
+      "worst_refresh": 2466,
+      "p_cpu_fraction": 0.7984731813206123,
+      "peak_rss_bytes": 1176010752
+    },
+    "metal-off-2": {
+      "process_cpu_ms_per_refresh": 17.5152725,
+      "p99_ms": 17.030667,
+      "worst_ms": 17.65125,
+      "worst_refresh": 2526,
+      "p_cpu_fraction": 0.9906365513416228,
+      "peak_rss_bytes": 1063583744
+    },
+    "gl-final": {
+      "process_cpu_ms_per_refresh": 16.412275,
+      "p99_ms": 17.222041,
+      "worst_ms": 17.403084,
+      "worst_refresh": 2632,
+      "p_cpu_fraction": 0.9912137072485873,
+      "peak_rss_bytes": 1497989120
+    }
+  },
+  "scope": "Same-renderer selected both LCD/state/work/files exact; existing Metal/OpenGL pixel differences retained. Whole-process RSS is not heap residency. P-core fraction is task-wide, not thread placement or a causal explanation.",
+  "public_apps_main_defaults": "unchanged",
+  "existing_accepted_private_fixes": "Remain ON; no sum of historical gains.",
+  "owned_jobs": "All six native cases exit0/groupempty; timing wrapper exit0.",
+  "independent_review_sha256": "25290626060b9447f6389cbbb492e7dae2432cd384bf999bd29c868bc8cf413c"
+}

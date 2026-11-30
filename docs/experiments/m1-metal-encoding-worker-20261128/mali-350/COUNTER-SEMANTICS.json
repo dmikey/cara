@@ -1,0 +1,27 @@
+{
+  "status": "EXACT_VENDOR_SEMANTICS_CORRECTION_NO_RUNTIME",
+  "source": "https://arm-software.github.io/libGPUCounters/mali-g57_counter_reference.html",
+  "applies_to": "Mali-G57 / Valhall with Job Manager",
+  "MaliTilerPosShadWaitCy": {
+    "vendor_label": "Position shading active",
+    "meaning": "Outstanding position request being processed by shader core",
+    "not_proven": [
+      "FIFO full",
+      "request queue full",
+      "vertex starvation"
+    ]
+  },
+  "not_collected": [
+    "MaliTilerPosShadFIFOFullCy",
+    "MaliTilerPosShadStallCy"
+  ],
+  "MaliFragQueueWaitIssueCy": {
+    "vendor_label": "Fragment queue job issue stalls",
+    "meaning": "Queued fragment work cannot issue because processor resources busy",
+    "not_proven": [
+      "DRAM saturation",
+      "ALU saturation"
+    ]
+  },
+  "receipt_policy": "Raw counters/gates unchanged; corrected labels prospectively, no repeated profile."
+}

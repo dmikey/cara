@@ -1,0 +1,28 @@
+{
+  "status": "ACTUAL_PRIVATE350_COUNTER_BASELINE_PASS_NO_GAIN_CLAIM",
+  "target": "RG Slide / Unisoc T820 / Mali-G57",
+  "profile": "JIT/GLES1x/Performance/fixedCLK100/soundON/frameSkipOFF/UBO,state,layout,packedON/specializationOFF",
+  "source": "c2a565856abf8d59d3ed863d76a954d293ad7b2b",
+  "apk_sha256": "5ddca2b79a51a356b333c24c1f0c66a805020eb6185af1ec8048cabc41dffc73",
+  "state_fingerprint": "f33694750dca702f837e5dab3683f4f6add487eef5bf38414289aeb8f032e58d",
+  "original_seed_sha256": "e1216184d21dc6aee800fd65eb2f60e88fcae05030fcf36a66d76bf5cbc9b406",
+  "checks": "All6 postuniqueLoadACK exactbothLCD/ticks/requiredwork/guestfiles/state; GL0/ordinaryCPUfallback0. NotallCPUregisters/timers/VRAMproof.",
+  "hardware_scope": "28fresh conservativeacquisitionenvelopes contained CPUphase121to241; GPUdevicewide includescompositor/stalledwork; noGPUfence/livefreq/busy/bussaturationclaim.",
+  "counter_semantics": "MaliTilerPosShadWaitCy=position-shading outstanding activity, NOTFIFO-full/backpressure. FragmentWaitIssue=queuedfragmentjob unableissue because processorresources busy.",
+  "gain_scope": "No matchedquietperformance comparison; old348vs350diff cannotclaimgain.",
+  "jobs": "Nativeexit0/allownedhostgroupsclosed/privateAndroidabsent; no more runtime released",
+  "artifacts": {
+    "phase-clock-probe/SOURCE.patch": "3b904ce4e88067f10723b6de5571eef3d377218d9103ceb9fb899c66b031700e",
+    "phase-clock-probe/BINARY-READY.json": "c5c5aea0783c1aae24d60ad67a38d411ab0358af86d51189bc67fe90e31fcb1d",
+    "phase-clock-probe/PROVISION.json": "3b57f30d91de257dbec42a69882a9fd84701c49c54e8234d7e1b7a6276257a05",
+    "fresh-counter-source/SOURCE-READY.json": "e6f23864903a56d6e9283ec65368b72dab2cd45eac71fa8b79ee1562f249e044",
+    "fresh-counter-source/RELEASE.json": "3791d93f0909785aa16e5bf03a1862ea45f9872a0a36be9905845984479f4616",
+    "fresh-counter-source/HOST-CLOCK-CONTRACT.json": "dedb0e25157583212d9f07870eaa2162f783e0ea129b4dd9e189918ac3fde972",
+    "FRESH-COUNTER-INDEPENDENT-REVIEW.host-clock-v2.json": "95c14c506b8db097b209cef789962ed0768df90f53b432803cb425c027653a3d",
+    "physical-counter-1/OFF-GATE.json": "635cbf0d2fa87a339f974ac35f6ce274bbc6c6c5551e3b4049a675cd8ddd6397",
+    "physical-counter-1/HARDWARE-GATE.json": "4a178d5a3c39e881f9371f19c52418c9e571e7cd6d7feb97c92df81d90181c2b",
+    "physical-counter-1/OFF-SUPERVISOR.json": "68e0a10d173eb638820449eedc002da77f0ffb3d4a1a78fc5b614a249f90258a",
+    "FRESH-350-PHASES.json": "59497b1af2d97c428bb90e84a525560aa4d1f729098836a5f858b72ab4560de8",
+    "COUNTER-SEMANTICS.json": "a9094cac45e8b61f1d717612c37bfc65def0f0933c520382a4d0a11fd4c716b4"
+  }
+}

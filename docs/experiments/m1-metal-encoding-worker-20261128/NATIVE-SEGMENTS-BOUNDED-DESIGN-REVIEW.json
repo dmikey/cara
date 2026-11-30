@@ -1,0 +1,35 @@
+{
+  "status": "SOURCE_ONLY_BOUNDED_DESIGN_PROVABLE_WITH_REQUIREMENTS_NOT_IMPLEMENTATION_APPROVAL",
+  "source_revision": "43eb10a7197b6db5d8dc27d24dac385cbeb49387",
+  "source_hashes": {
+    "pica_metal_guest_authority.cpp": "d0ba3ddd87baa9c6d6d294fb29445d326fa02f424cadac9f1b4fb6fe237596ae",
+    "pica_metal_guest_authority.h": "92df880588af08a4c47774f18e51841ce5fa8e14a14ae0b1a49f28b0b7e227ea",
+    "pica_metal_guest_writer.h": "0c00b8bebfbaae7bcb12e4179b01a4b0e4b134de2a450d0b17515acb0d232dce",
+    "pica_metal_native_dependency_proof.h": "08fd1949385419b83b0dbcc36796e69fdf11428357c0c9bb299fe585367ddb84",
+    "pica_metal_surface_writer.h": "f6362230c5be68de1febea82640c44324115ce97911832026b041afbe86999f7",
+    "pica_metal_native_draw_lane.mm": "d0f039362cd8f4c96abea590171332aa59d0121222e6aa7785617c16ab4b72f5"
+  },
+  "scope": "A distinct one-operation NativeSegments whole-snapshot optimization only. No old generic scan/rawproof flag, no GPUreadlease, no crosscallstatuscache, no CPU/export/presentvalidation removal. Current heap/timingsource unchanged.",
+  "proof_outline": [
+    "Preserve CheckLane/fault/range/empty/published-page guards exactly. Purely collect all intersecting map pieces in original clipped order and retain exact original writer refs; do not invoke virtual Covers/Status/PublicationCoverage to decide eligibility.",
+    "Inspect each root via self-bound nonvirtual NativePublishProof and accepted graph grouping; all roots sealed, same committed native issuer queue, exactself/command/serial/predecessor/receipt graph, metadata<=32graphs. Any generic/unsealed/mixed/overflow chooses entire old original loop; never partial shortcut around callbacks.",
+    "Only eligible whole snapshots may run original full Status once per exactgraph initially, every original literal Covers(first,last) and range check on every piece, then original full Status once per exactgraph BEFORE any result return. Require count>2graph_count to avoid extra status work when measuring candidate.",
+    "All admitted roots are actual final native SurfaceWriter implementations; Covers does no user callback, map updates or exporter invocation. Sealed dependency/receipt graph is immutable, committed, failure-absorbing, success terminal; original native Poll destructor purity excludes callback/reentry. Thus failure an original middle Status could observe cannot disappear before final sweep.",
+    "Strong map/snapshot writer refs survive sweeps. Native Status may clear only already-certified native source captures; no arbitrary destructor callback. Do not attach proof to changed generic sources or repurpose heap/error buffers.",
+    "No result is externally visible until final full sweep succeeds; preserve exact piece order, begin/end, refs and gaps. Avoid materialized-state updates or writer/resource readiness changes. Snapshot invalid on fault or map mutation; no callback may occur between acquisition and final sweep."
+  ],
+  "counterexamples_and_boundaries": [
+    "Generic allwriterStatus amortization is unsafe: a Covers callback or destruction side effect can set an error for one middle stripe then clear it before final Status; full prescan must reject ALL mixed/generic snapshots before ANY Status. Old flag remains closed.",
+    "A successful NativeSegments call establishes no current Complete status or consumerqueue submission membership after return. A producer may fail immediately later, or be Pending/untracked on targetqueue; using returned snapshot to skip ResolveBytes.raw Complete OR IsTrackedProducer loses required validation. All queue/device/rawresource/range checks remain.",
+    "A call-local Pending value cannot authorize another function/call. No new cached read lease or serial-prefix completion inference follows from this proof.",
+    "Seal must be rechecked for each exact writer; representative graph grouping never lets another resource skip its Covers/ranges. Different writer/self sharing raw pointer without correct graph is not eligible.",
+    "If implementation introduces a callback, exporter invocation, mutable alias/lifetime graph, receipt/error storage reset or externallyvisible partial result between sweeps, proof fails; keep original path."
+  ],
+  "possible_narrower_first_scope": "All initial statuses Complete can be required as an even narrower candidate; because native graph completion is absorbing this is simpler, but unknown coverage and no gain predicted. Pending case is only operation-local and requires same whole-snapshot proof; never extends into raw lookup.",
+  "required_future_source_tests": [
+    "Author new clearly scoped source+negative fixtures before any compiler/native run; do not rerun oldclosedfixtures by default. Test generic/mixed/overflow wholefallback and literal Covers counts, self/queue/graph mismatch, pending->failed final sweep, committedancestorerror, receipt/destructor reentry rejected by seal, exact order/gap/clipping and no escaped result on failure.",
+    "Prove statuswork positive on actual retained workload before native measurement; counters diagnostic and bounded, no arbitrary scan/update cap.",
+    "Use full samework/state/files/bothLCD parity and totalCPU/frame tails/queues, not sampled weights as milliseconds or expected speedup."
+  ],
+  "reviewer_execution": "Read-only source/design and smallhashes only. No engine/draft edits, fixture/compiler/native/device/heavybinary tools."
+}

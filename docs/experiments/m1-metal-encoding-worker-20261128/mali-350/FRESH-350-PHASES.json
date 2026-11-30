@@ -1,0 +1,591 @@
+{
+  "status": "ACTUAL_INSTRUMENTED_BASELINE_NO_PERFORMANCE_COMPARISON",
+  "source_log_sha256": "3ac69f878090dcf276167d6cc198c077586c13bbd4e42fee1c49055eec55ec79",
+  "case_gate_sha256": "635cbf0d2fa87a339f974ac35f6ce274bbc6c6c5551e3b4049a675cd8ddd6397",
+  "hardware_gate_sha256": "4a178d5a3c39e881f9371f19c52418c9e571e7cd6d7feb97c92df81d90181c2b",
+  "scope": "Post unique actualLoadACK only; current350 JNI changes two CLOCK_MONOTONIC reads per120-refreshsnapshot; originalGLESrenderer/math/core unchanged. No optimization timing claim. Nested elapsed fields not additive to exclusive CPU categories.1/64mixed FrameTiming samples, clock/counter overhead retained.",
+  "windows": {
+    "121": {
+      "cpu": {
+        "other_ms": "89.43",
+        "execution_ms": "1156.02",
+        "svc_ms": "276.32",
+        "gpu_command_ms": "4427.97",
+        "dsp_ms": "10.08",
+        "failures": "0",
+        "overflows": "0"
+      },
+      "draw_sample": {
+        "submit": {
+          "phase": "submit",
+          "samples": "877",
+          "sample_cpu_ms": "11.62",
+          "sample_wall_ms": "12.22",
+          "failures": "0"
+        },
+        "uniform_upload": {
+          "phase": "uniform_upload",
+          "samples": "877",
+          "sample_cpu_ms": "3.30",
+          "sample_wall_ms": "4.38",
+          "failures": "0"
+        },
+        "stream_map": {
+          "phase": "stream_map",
+          "samples": "877",
+          "sample_cpu_ms": "0.46",
+          "sample_wall_ms": "0.78",
+          "failures": "0"
+        },
+        "stream_unmap": {
+          "phase": "stream_unmap",
+          "samples": "877",
+          "sample_cpu_ms": "0.27",
+          "sample_wall_ms": "0.58",
+          "failures": "0"
+        },
+        "vertex_subimage": {
+          "phase": "vertex_subimage",
+          "samples": "122",
+          "sample_cpu_ms": "1.28",
+          "sample_wall_ms": "1.47",
+          "failures": "0"
+        }
+      },
+      "reuse": {
+        "prep_ms": "306.15",
+        "draw_ms": "3861.89",
+        "index_hits": "55761",
+        "index_misses": "369",
+        "index_bytes": "1596060",
+        "reused_upload_bytes": "886921728",
+        "vertex_upload_bytes": "35554048",
+        "index_upload_bytes": "3171072",
+        "packed_draws": "55935",
+        "indexed_direct": "19550",
+        "indexed_lit": "0",
+        "indexed_lit_vertices": "0",
+        "indexed_lit_ids": "0",
+        "indexed_fallbacks": "0",
+        "cpu_vertex_draws": "0",
+        "native_elements": "0",
+        "native_indices_saved": "0",
+        "runtime_tev_selections": "0",
+        "shader_compiles": "49",
+        "uniform_ms": "81.39",
+        "state_apply_ms": "212.65",
+        "deferred_lut_syncs": "0",
+        "persistent_uniform_writes": "56130",
+        "persistent_uniform_waits": "0",
+        "draw_fbo_hits": "0",
+        "draw_fbo_builds": "0"
+      },
+      "window": {
+        "clock": "100",
+        "p50_ms": "33.02",
+        "p99_ms": "78.08",
+        "worst_ms": "180.61",
+        "worst_frame": "2",
+        "draws": "56130",
+        "upload_ms": "136.27",
+        "submit_ms": "729.00",
+        "download_ms": "0.00",
+        "compile_ms": "1392.18",
+        "lut_ms": "6.43",
+        "waits_ms": "0.72"
+      },
+      "derived": {
+        "graphics_CPU_ms_per_refresh": 36.899750000000004,
+        "JIT_execution_CPU_ms_per_refresh": 9.6335,
+        "submit_elapsed_ms_per_refresh": 6.075,
+        "sampled_submit_CPU_over_wall_percent": 95.0900163666121,
+        "observed_shader_compiles": 49
+      }
+    },
+    "241": {
+      "cpu": {
+        "other_ms": "74.64",
+        "execution_ms": "651.84",
+        "svc_ms": "263.20",
+        "gpu_command_ms": "2767.46",
+        "dsp_ms": "9.87",
+        "failures": "0",
+        "overflows": "0"
+      },
+      "draw_sample": {
+        "submit": {
+          "phase": "submit",
+          "samples": "866",
+          "sample_cpu_ms": "11.44",
+          "sample_wall_ms": "12.15",
+          "failures": "0"
+        },
+        "uniform_upload": {
+          "phase": "uniform_upload",
+          "samples": "866",
+          "sample_cpu_ms": "3.03",
+          "sample_wall_ms": "4.06",
+          "failures": "0"
+        },
+        "stream_map": {
+          "phase": "stream_map",
+          "samples": "866",
+          "sample_cpu_ms": "0.30",
+          "sample_wall_ms": "0.61",
+          "failures": "0"
+        },
+        "stream_unmap": {
+          "phase": "stream_unmap",
+          "samples": "866",
+          "sample_cpu_ms": "0.26",
+          "sample_wall_ms": "0.59",
+          "failures": "0"
+        },
+        "vertex_subimage": {
+          "phase": "vertex_subimage",
+          "samples": "81",
+          "sample_cpu_ms": "0.89",
+          "sample_wall_ms": "1.00",
+          "failures": "0"
+        }
+      },
+      "reuse": {
+        "prep_ms": "272.67",
+        "draw_ms": "2292.07",
+        "index_hits": "55234",
+        "index_misses": "162",
+        "index_bytes": "1615076",
+        "reused_upload_bytes": "904812800",
+        "vertex_upload_bytes": "11309824",
+        "index_upload_bytes": "260864",
+        "packed_draws": "55342",
+        "indexed_direct": "19102",
+        "indexed_lit": "0",
+        "indexed_lit_vertices": "0",
+        "indexed_lit_ids": "0",
+        "indexed_fallbacks": "0",
+        "cpu_vertex_draws": "0",
+        "native_elements": "0",
+        "native_indices_saved": "0",
+        "runtime_tev_selections": "0",
+        "shader_compiles": "0",
+        "uniform_ms": "79.29",
+        "state_apply_ms": "192.36",
+        "deferred_lut_syncs": "0",
+        "persistent_uniform_writes": "55396",
+        "persistent_uniform_waits": "0",
+        "draw_fbo_hits": "0",
+        "draw_fbo_builds": "0"
+      },
+      "window": {
+        "clock": "100",
+        "p50_ms": "32.68",
+        "p99_ms": "40.29",
+        "worst_ms": "45.29",
+        "worst_frame": "241",
+        "draws": "55396",
+        "upload_ms": "63.20",
+        "submit_ms": "703.36",
+        "download_ms": "0.00",
+        "compile_ms": "0.00",
+        "lut_ms": "5.91",
+        "waits_ms": "0.75"
+      },
+      "derived": {
+        "graphics_CPU_ms_per_refresh": 23.062166666666666,
+        "JIT_execution_CPU_ms_per_refresh": 5.432,
+        "submit_elapsed_ms_per_refresh": 5.8613333333333335,
+        "sampled_submit_CPU_over_wall_percent": 94.15637860082305,
+        "observed_shader_compiles": 0
+      }
+    },
+    "361": {
+      "cpu": {
+        "other_ms": "70.82",
+        "execution_ms": "646.32",
+        "svc_ms": "255.48",
+        "gpu_command_ms": "2717.27",
+        "dsp_ms": "9.20",
+        "failures": "0",
+        "overflows": "0"
+      },
+      "draw_sample": {
+        "submit": {
+          "phase": "submit",
+          "samples": "872",
+          "sample_cpu_ms": "11.59",
+          "sample_wall_ms": "12.08",
+          "failures": "0"
+        },
+        "uniform_upload": {
+          "phase": "uniform_upload",
+          "samples": "872",
+          "sample_cpu_ms": "2.99",
+          "sample_wall_ms": "4.04",
+          "failures": "0"
+        },
+        "stream_map": {
+          "phase": "stream_map",
+          "samples": "872",
+          "sample_cpu_ms": "0.30",
+          "sample_wall_ms": "0.60",
+          "failures": "0"
+        },
+        "stream_unmap": {
+          "phase": "stream_unmap",
+          "samples": "872",
+          "sample_cpu_ms": "0.27",
+          "sample_wall_ms": "0.58",
+          "failures": "0"
+        },
+        "vertex_subimage": {
+          "phase": "vertex_subimage",
+          "samples": "88",
+          "sample_cpu_ms": "0.99",
+          "sample_wall_ms": "1.13",
+          "failures": "0"
+        }
+      },
+      "reuse": {
+        "prep_ms": "271.80",
+        "draw_ms": "2125.61",
+        "index_hits": "55639",
+        "index_misses": "226",
+        "index_bytes": "1758620",
+        "reused_upload_bytes": "905848576",
+        "vertex_upload_bytes": "11469312",
+        "index_upload_bytes": "250368",
+        "packed_draws": "55809",
+        "indexed_direct": "19601",
+        "indexed_lit": "0",
+        "indexed_lit_vertices": "0",
+        "indexed_lit_ids": "0",
+        "indexed_fallbacks": "0",
+        "cpu_vertex_draws": "0",
+        "native_elements": "0",
+        "native_indices_saved": "0",
+        "runtime_tev_selections": "0",
+        "shader_compiles": "0",
+        "uniform_ms": "77.06",
+        "state_apply_ms": "175.04",
+        "deferred_lut_syncs": "0",
+        "persistent_uniform_writes": "55865",
+        "persistent_uniform_waits": "0",
+        "draw_fbo_hits": "0",
+        "draw_fbo_builds": "0"
+      },
+      "window": {
+        "clock": "100",
+        "p50_ms": "31.00",
+        "p99_ms": "38.35",
+        "worst_ms": "43.11",
+        "worst_frame": "300",
+        "draws": "55865",
+        "upload_ms": "61.67",
+        "submit_ms": "702.96",
+        "download_ms": "0.00",
+        "compile_ms": "0.00",
+        "lut_ms": "5.82",
+        "waits_ms": "0.56"
+      },
+      "derived": {
+        "graphics_CPU_ms_per_refresh": 22.643916666666666,
+        "JIT_execution_CPU_ms_per_refresh": 5.386,
+        "submit_elapsed_ms_per_refresh": 5.8580000000000005,
+        "sampled_submit_CPU_over_wall_percent": 95.94370860927152,
+        "observed_shader_compiles": 0
+      }
+    },
+    "481": {
+      "cpu": {
+        "other_ms": "73.70",
+        "execution_ms": "674.53",
+        "svc_ms": "303.10",
+        "gpu_command_ms": "3207.57",
+        "dsp_ms": "9.39",
+        "failures": "0",
+        "overflows": "0"
+      },
+      "draw_sample": {
+        "submit": {
+          "phase": "submit",
+          "samples": "717",
+          "sample_cpu_ms": "9.76",
+          "sample_wall_ms": "10.22",
+          "failures": "0"
+        },
+        "uniform_upload": {
+          "phase": "uniform_upload",
+          "samples": "717",
+          "sample_cpu_ms": "2.55",
+          "sample_wall_ms": "3.39",
+          "failures": "0"
+        },
+        "stream_map": {
+          "phase": "stream_map",
+          "samples": "717",
+          "sample_cpu_ms": "0.25",
+          "sample_wall_ms": "0.50",
+          "failures": "0"
+        },
+        "stream_unmap": {
+          "phase": "stream_unmap",
+          "samples": "717",
+          "sample_cpu_ms": "0.23",
+          "sample_wall_ms": "0.48",
+          "failures": "0"
+        },
+        "vertex_subimage": {
+          "phase": "vertex_subimage",
+          "samples": "80",
+          "sample_cpu_ms": "1.01",
+          "sample_wall_ms": "1.15",
+          "failures": "0"
+        }
+      },
+      "reuse": {
+        "prep_ms": "232.07",
+        "draw_ms": "2707.59",
+        "index_hits": "45344",
+        "index_misses": "487",
+        "index_bytes": "1977876",
+        "reused_upload_bytes": "694085632",
+        "vertex_upload_bytes": "15715328",
+        "index_upload_bytes": "930816",
+        "packed_draws": "45639",
+        "indexed_direct": "13763",
+        "indexed_lit": "0",
+        "indexed_lit_vertices": "0",
+        "indexed_lit_ids": "0",
+        "indexed_fallbacks": "0",
+        "cpu_vertex_draws": "0",
+        "native_elements": "0",
+        "native_indices_saved": "0",
+        "runtime_tev_selections": "0",
+        "shader_compiles": "18",
+        "uniform_ms": "65.46",
+        "state_apply_ms": "179.65",
+        "deferred_lut_syncs": "0",
+        "persistent_uniform_writes": "45831",
+        "persistent_uniform_waits": "0",
+        "draw_fbo_hits": "0",
+        "draw_fbo_builds": "0"
+      },
+      "window": {
+        "clock": "100",
+        "p50_ms": "31.19",
+        "p99_ms": "41.81",
+        "worst_ms": "881.43",
+        "worst_frame": "431",
+        "draws": "45831",
+        "upload_ms": "66.22",
+        "submit_ms": "609.62",
+        "download_ms": "0.00",
+        "compile_ms": "836.72",
+        "lut_ms": "5.65",
+        "waits_ms": "0.52"
+      },
+      "derived": {
+        "graphics_CPU_ms_per_refresh": 26.729750000000003,
+        "JIT_execution_CPU_ms_per_refresh": 5.621083333333333,
+        "submit_elapsed_ms_per_refresh": 5.080166666666667,
+        "sampled_submit_CPU_over_wall_percent": 95.49902152641879,
+        "observed_shader_compiles": 18
+      }
+    },
+    "601": {
+      "cpu": {
+        "other_ms": "79.59",
+        "execution_ms": "705.39",
+        "svc_ms": "375.55",
+        "gpu_command_ms": "1910.26",
+        "dsp_ms": "9.90",
+        "failures": "0",
+        "overflows": "0"
+      },
+      "draw_sample": {
+        "submit": {
+          "phase": "submit",
+          "samples": "505",
+          "sample_cpu_ms": "8.45",
+          "sample_wall_ms": "8.75",
+          "failures": "0"
+        },
+        "uniform_upload": {
+          "phase": "uniform_upload",
+          "samples": "505",
+          "sample_cpu_ms": "1.83",
+          "sample_wall_ms": "2.40",
+          "failures": "0"
+        },
+        "stream_map": {
+          "phase": "stream_map",
+          "samples": "505",
+          "sample_cpu_ms": "0.18",
+          "sample_wall_ms": "0.35",
+          "failures": "0"
+        },
+        "stream_unmap": {
+          "phase": "stream_unmap",
+          "samples": "505",
+          "sample_cpu_ms": "0.15",
+          "sample_wall_ms": "0.33",
+          "failures": "0"
+        },
+        "vertex_subimage": {
+          "phase": "vertex_subimage",
+          "samples": "35",
+          "sample_cpu_ms": "0.43",
+          "sample_wall_ms": "0.50",
+          "failures": "0"
+        }
+      },
+      "reuse": {
+        "prep_ms": "175.71",
+        "draw_ms": "1541.03",
+        "index_hits": "31837",
+        "index_misses": "514",
+        "index_bytes": "2033196",
+        "reused_upload_bytes": "432288768",
+        "vertex_upload_bytes": "4974080",
+        "index_upload_bytes": "361984",
+        "packed_draws": "31977",
+        "indexed_direct": "5797",
+        "indexed_lit": "0",
+        "indexed_lit_vertices": "0",
+        "indexed_lit_ids": "0",
+        "indexed_fallbacks": "0",
+        "cpu_vertex_draws": "0",
+        "native_elements": "0",
+        "native_indices_saved": "0",
+        "runtime_tev_selections": "0",
+        "shader_compiles": "0",
+        "uniform_ms": "52.28",
+        "state_apply_ms": "197.33",
+        "deferred_lut_syncs": "0",
+        "persistent_uniform_writes": "32351",
+        "persistent_uniform_waits": "0",
+        "draw_fbo_hits": "0",
+        "draw_fbo_builds": "0"
+      },
+      "window": {
+        "clock": "100",
+        "p50_ms": "31.80",
+        "p99_ms": "34.81",
+        "worst_ms": "35.13",
+        "worst_frame": "600",
+        "draws": "32351",
+        "upload_ms": "38.04",
+        "submit_ms": "512.55",
+        "download_ms": "0.00",
+        "compile_ms": "0.00",
+        "lut_ms": "5.18",
+        "waits_ms": "0.55"
+      },
+      "derived": {
+        "graphics_CPU_ms_per_refresh": 15.918833333333334,
+        "JIT_execution_CPU_ms_per_refresh": 5.8782499999999995,
+        "submit_elapsed_ms_per_refresh": 4.271249999999999,
+        "sampled_submit_CPU_over_wall_percent": 96.57142857142856,
+        "observed_shader_compiles": 0
+      }
+    },
+    "721": {
+      "cpu": {
+        "other_ms": "81.26",
+        "execution_ms": "706.17",
+        "svc_ms": "383.64",
+        "gpu_command_ms": "2002.70",
+        "dsp_ms": "10.03",
+        "failures": "0",
+        "overflows": "0"
+      },
+      "draw_sample": {
+        "submit": {
+          "phase": "submit",
+          "samples": "515",
+          "sample_cpu_ms": "8.36",
+          "sample_wall_ms": "8.73",
+          "failures": "0"
+        },
+        "uniform_upload": {
+          "phase": "uniform_upload",
+          "samples": "515",
+          "sample_cpu_ms": "1.91",
+          "sample_wall_ms": "2.48",
+          "failures": "0"
+        },
+        "stream_map": {
+          "phase": "stream_map",
+          "samples": "515",
+          "sample_cpu_ms": "0.18",
+          "sample_wall_ms": "0.36",
+          "failures": "0"
+        },
+        "stream_unmap": {
+          "phase": "stream_unmap",
+          "samples": "515",
+          "sample_cpu_ms": "0.16",
+          "sample_wall_ms": "0.34",
+          "failures": "0"
+        },
+        "vertex_subimage": {
+          "phase": "vertex_subimage",
+          "samples": "37",
+          "sample_cpu_ms": "0.57",
+          "sample_wall_ms": "0.63",
+          "failures": "0"
+        }
+      },
+      "reuse": {
+        "prep_ms": "172.44",
+        "draw_ms": "1622.10",
+        "index_hits": "32515",
+        "index_misses": "456",
+        "index_bytes": "2135564",
+        "reused_upload_bytes": "438467584",
+        "vertex_upload_bytes": "6775040",
+        "index_upload_bytes": "710912",
+        "packed_draws": "32735",
+        "indexed_direct": "6135",
+        "indexed_lit": "0",
+        "indexed_lit_vertices": "0",
+        "indexed_lit_ids": "0",
+        "indexed_fallbacks": "0",
+        "cpu_vertex_draws": "0",
+        "native_elements": "0",
+        "native_indices_saved": "0",
+        "runtime_tev_selections": "0",
+        "shader_compiles": "4",
+        "uniform_ms": "53.79",
+        "state_apply_ms": "199.16",
+        "deferred_lut_syncs": "0",
+        "persistent_uniform_writes": "32971",
+        "persistent_uniform_waits": "0",
+        "draw_fbo_hits": "0",
+        "draw_fbo_builds": "0"
+      },
+      "window": {
+        "clock": "100",
+        "p50_ms": "31.66",
+        "p99_ms": "42.90",
+        "worst_ms": "95.00",
+        "worst_frame": "697",
+        "draws": "32971",
+        "upload_ms": "51.48",
+        "submit_ms": "513.36",
+        "download_ms": "0.00",
+        "compile_ms": "51.11",
+        "lut_ms": "6.33",
+        "waits_ms": "0.60"
+      },
+      "derived": {
+        "graphics_CPU_ms_per_refresh": 16.68916666666667,
+        "JIT_execution_CPU_ms_per_refresh": 5.8847499999999995,
+        "submit_elapsed_ms_per_refresh": 4.2780000000000005,
+        "sampled_submit_CPU_over_wall_percent": 95.76174112256587,
+        "observed_shader_compiles": 4
+      }
+    }
+  }
+}
