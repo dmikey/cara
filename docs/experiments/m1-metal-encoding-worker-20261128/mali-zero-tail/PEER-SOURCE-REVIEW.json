@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "status": "INDEPENDENT_SOURCE_V3_PASS_CPU_AND_NATIVE_UNRUN",
+  "source_review_sha256": "f1cce14a47fac43a6890cd4447fba832687bf46022e0b090fdab4a098fe8537a",
+  "overlay": {
+    "emulator/src/android/jni/main_android.cpp": "901fd214b4cbd8f1a7dbd2bf27d982fead61190c855b21e957fc31285146c73c",
+    "emulator/src/video_core/renderer_opengl/gl_owned_zero_tail.h": "08f3b4684dfa78073b625620d3c0b126c5a3befb7bcf579fce715d8af909206c",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp": "938d92526128e6dbd2a613289b3927a75530292d80f7ee97b532a53514ca6c02",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer.h": "de17b58b3e22aed1a743113324d48b96faab5398665a8a72361f64eb4a93f159",
+    "emulator/src/video_core/renderer_opengl/gl_shared_vertex_shadow.h": "d5ab850914e91d2dff1a4a5cdfe076163c8c3637557237eae9f5cacf13f565d9",
+    "emulator/src/video_core/renderer_opengl/gl_vertex_upload_order_reuse.h": "f617b6166660a3f6f7827d6ac60974627996bfdfb1259f655a91757648c4076f"
+  },
+  "fixtures": {
+    "oracle.cpp": "fc5120cc7d6af7f7d8ed338b6825a9f759822f75ceb712b3c164d0671d807826",
+    "negative-forge.cpp": "704d55c6bd77842bc1dee9d804bb93d2f9571e27c43283ed2ce587ddec45e253",
+    "negative-resident.cpp": "5c892f26dd73bf3ac7f590e5783de75bf8cbb2bb69ed6a1555ab6145789d9be3"
+  },
+  "runner_sha256": "ca3c864715024fdfc651ea73dda211368b37b3fc82a9458a4125f663962f7ea0",
+  "source_guard_sha256": "f5b6f2415996cb1d50f6065f28031cdd6b4d919ada2d4245dc9d9ea5ca43a78e",
+  "review": [
+    "Private owned current certificate binds exact pointer/logical size/drawgeneration; minted after ALL original materialization+verification, max(constants and validated destination ends). Unknown/invalid/unsupported mode uses original full comparator.",
+    "Immutable current draw generation captured before callbacks; nested preparation replaces proof with another generation and cannot revive old current proof.",
+    "Resident certificate encapsulated inside byte Shadow; assign revokes before exceptions, COW immutable lease, clear and move/swap preserve only corresponding bytes. No numeric GPU handle authority or changed live guest reads.",
+    "Certified zero-suffix equality trims only prefix=max ends; original optional edge checks preserved. Legacy Find, index identity sibling and direct final comparison covered; input-self/lease/worker/direct/lit/feedback modes decline current certificate. Index/resource/GL/tail operations unchanged.",
+    "Checked saturation counters and sticky raw witness avoid silent wrapping; actual helper fixture covers UINT64 edges without changing comparison outcomes. Diagnostic runtime must reject saturated1.",
+    "Independent full byte oracle and private API negative fixtures staged; synthetic friend owner explicitly does not prove actual Rasterizer runtime provenance. Positive ordinary+sanitized compile precedes privacy failures.",
+    "CPU runner own new session group, SIGTERM/HUP interruption cleanup, remaining descendants verification, first-failure report, total30s activity accounting plus bounded cleanup; source-only not execution."
+  ],
+  "conditions": [
+    "Parent exclusive host window and freeze SOURCE-READY binding exact peer/runner before one CPU gate.",
+    "New actual engine fingerprint/genuine seed and separately reviewed device correctness plan required before any game test; no e121 relabel.",
+    "No speed claim from avoided bytes or historic small result. All original materialization/concurrency semantics remain unchanged; no claim baseline snapshot is atomic."
+  ],
+  "scope": "Read-only source/hash review and this artifact only; no compiler, test fixture, engine mutation, device or native job.",
+  "prior_v2_peer_sha256": "ec14d7d082a84e903a61d1c46d773a4ab4b306e6a3769c5c0fc3d7912fa33eda",
+  "v3_review": [
+    "Exact previousv2 diff adds only defaultOFF trace flag/JNI mapping, conditional diagnostic writes/rawlog and separate quiet fixture invocations. Byte proof/query/prefix comparison/edge filter/index decisions are unchanged.",
+    "All current and resident proof/Shadow/rasterizer header bytes remain identical; full original guest reads/materialization/GL calls and original error checks retained.",
+    "Trace0/verify0 process must execute10000 independent oracle comparisons with all cumulative diagnostics unchanged; trace1/verify1 process retains actualshortened verification/saturation negatives. Sanitized siblings cover both.",
+    "CPUgate2 fixed include/ownedgroup/signal cleanup remains; first missing-header failure is preserved. No fixture has been executed by this reviewer."
+  ],
+  "required_runtime_configuration": "Correctness trace1 verify1 with positive nonsaturated witness; scored timing trace0 verify0 equally acrossOFF/ON. Do not infer activation from absent quiet counters. Freeze actual binary/newfingerprint/new genuine seed before any device game proof."
+}

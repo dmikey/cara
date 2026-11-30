@@ -1,0 +1,123 @@
+{
+  "passed": true,
+  "status": "INDEPENDENT_RETAINED_RESULT_REVIEW_CLOSED_NOT_ADOPTED",
+  "timing_result_sha256": "735905f6af039d8286b72fdc0fe0d37785a76e81156ead9a28ab929da4e6f35a",
+  "source_ready_sha256": "73daa752de5fcc152463be9fd2d1607ee1d6a2c1af7d959b40b6c281ff4e945d",
+  "source_peer_sha256": "4dec4bca2bc1c32391db9c5fa8676ef2fde9361d6261042fc970394f1cecf895",
+  "case_artifact_bindings": {
+    "O1": {
+      "logcat.txt": "b9f8fa081d8f8c9c875eec3e5c835a6220a6f079a8865f755473a1e119912637",
+      "profile.ini": "8b367823d97d7fbd07ced2428b7e14f27f13a287e00cdd5442c2c72931e9d538",
+      "RECEIPT.json": "23891651b27274e2d1ca1ee91d96ba2241e24f05d427576383ac96f56ce5680f",
+      "GUEST-FILES-AFTER.json": "57e0f8cb4f12a6f4e352243c5cc7aec771a4822c348d1c509229344cf949281b",
+      "STATE-AFTER.json": "f105070ab5a7bd559a2fa4ac7901d597ff0e5f7d87b2fa4cbbe4dfb0125a7f5f",
+      "gate_sha256": "e0f534ba79caf1098ca54783736d6cf597935601f3ced3cbf9489dbe130c61ab",
+      "supervisor_sha256": "3aae9e1dfd123d6f4bd4094e21d8e345af3f8af4b396224d55e587db2c744014"
+    },
+    "N1": {
+      "logcat.txt": "6fe8d5604e742c3a0c1efaefbe3b4e0ff79bb99322e1710887c2d7402d88aae9",
+      "profile.ini": "cf3f9d2f70633a4ff571e716e7a032bcd8da91d40aba4271b4291dfdb52437f1",
+      "RECEIPT.json": "0bbf98978ab12e2b6d2748d3bc33253f3711f02b5e27e4ec5c3d0dffdd4a58ee",
+      "GUEST-FILES-AFTER.json": "a4b382db572c7adf9cb67658992ee0b02115806658ae3f42f3f6c8514c5aeb77",
+      "STATE-AFTER.json": "b2d875e91d5ba674f0c8305b7f8f3364c7789c7964fd80cf36614146bb13373f",
+      "gate_sha256": "0ff6c755ccb7f9238b29028dea0075f191c4008bef3819c5eaa32e9554040c29",
+      "supervisor_sha256": "b5ec04dcb4bab1a254d5f841b6185d631863a600f488aabcc06cc529672bc1e7"
+    },
+    "N2": {
+      "logcat.txt": "005746e349cca713f59abbb898afe9bba8abd5ec9f11f4d85110df4e7bdc423b",
+      "profile.ini": "cf3f9d2f70633a4ff571e716e7a032bcd8da91d40aba4271b4291dfdb52437f1",
+      "RECEIPT.json": "b1106e6ffbd8052f6b3807e1fa50960b80f7b486d96bf944968e5f68978524e6",
+      "GUEST-FILES-AFTER.json": "fedd8d143a1f00947696d2b2c0b0d0b5b48f985c645c4dea49238805f7e4ca11",
+      "STATE-AFTER.json": "313f2d15a087e8a2922c16c362142ed9602cf02c1c64f33a258f7169ccabf9dc",
+      "gate_sha256": "c1c2fe806efebe39a59fff5e04f46c054d7e9d5ed886d55e28bc44761a922362",
+      "supervisor_sha256": "1a391603a7322dc9320d073e41cd735e658e68febf70aa9aec783a45dc473383"
+    },
+    "O2": {
+      "logcat.txt": "35635373e1d81fee3c7143ffdded1a80c04b563c90290a3004dc7bb7d9088b26",
+      "profile.ini": "8b367823d97d7fbd07ced2428b7e14f27f13a287e00cdd5442c2c72931e9d538",
+      "RECEIPT.json": "d62a0ec6a309b456bb2f721301cc9c5fde581567bf6120327a45b1f430ef7eed",
+      "GUEST-FILES-AFTER.json": "cd0c9a45d0f4adc942bc773d2210992386bf83e28940b4104c29d3c552b482ec",
+      "STATE-AFTER.json": "e1c2d2558a6103565a7bfbbba37e8d0c71961d389a1f40419b90954fc2e88980",
+      "gate_sha256": "b36ea95ce09a85df8f57e266ee572cbf2eb9be1ed4bc0186152eb6c67e2e9427",
+      "supervisor_sha256": "ae1861d093245bac43e7a8af79d901bd6fe19eb5f9c7b7d074e099b68b550c55"
+    }
+  },
+  "retained_correctness": "Allfourcase/supervisorgates PASS cleanownedexit. Two actualcanonicalrawRGBA+metadatafiles percase rehashed againstgate and qualifieddiagnosticOFF; allsixworkvectors exact and originala72sameFPseed/cachebound. Selectedcaptures are not continuouspixel/allCPUregister/VRAMproof.",
+  "primary": {
+    "OFF": [
+      29.34697222222222,
+      29.78972222222222
+    ],
+    "ON": [
+      29.230694444444445,
+      30.725527777777778
+    ],
+    "OFF_mean": 29.568347222222222,
+    "ON_mean": 29.97811111111111,
+    "saved_OFFminusON": -0.4097638888888895,
+    "OFF_repeat_spread": 0.4427500000000002,
+    "ON_repeat_spread": 1.4948333333333323,
+    "margin_minOFF_minus_maxON": -1.3785555555555575,
+    "max_repeat_spread": 1.4948333333333323,
+    "both_ON_below_OFF_mean": false
+  },
+  "assessment": "Declaredstrictprimaryfails. RetainN2: O1/N1/N2/O2 emulationthreadCPU29.34697/29.23069/30.72553/29.78972ms perrefresh. ONmean is0.40976ms higher; margin -1.37856ms vs required >1.49483ms. This is a failedadoptiontest, not proof of generalcausalregression or hardwarethermal diagnosis.",
+  "guard_findings": {
+    "graphics_cpu_OFF_mean": 20.80523611111111,
+    "graphics_cpu_ON_mean": 20.868583333333333,
+    "primary_submit_OFF_mean": 5.387583333333334,
+    "primary_submit_ON_mean": 5.431902777777778,
+    "primary_explicit_wait_OFF_mean": 0.0049722222222222225,
+    "primary_explicit_wait_ON_mean": 0.005333333333333333,
+    "UBO_wait_events_all": 0,
+    "primary_largest_block_p99_OFF": [
+      42.26,
+      43.72
+    ],
+    "primary_largest_block_p99_ON": [
+      38.05,
+      40.69
+    ],
+    "primary_worst_OFF": [
+      48.61,
+      48.46
+    ],
+    "primary_worst_ON": [
+      48.11,
+      50.36
+    ],
+    "full_CPU_ON_minus_OFF_mean": 0.3900250000000014,
+    "full_largest_block_p99_OFF": [
+      51.51,
+      52.56
+    ],
+    "full_largest_block_p99_ON": [
+      53.17,
+      54.84
+    ],
+    "full_worst_OFF": [
+      88.18,
+      88.94
+    ],
+    "full_worst_ON": [
+      85.5,
+      93.06
+    ]
+  },
+  "shader_phases": "Everycaseprimaryfixed241/361/601=0observedcompiles. Outside121/481/721 each49/18/4. Cache f380 retains23VS-onlystages; no fragmentcoverage/coldimprovementclaim. Block481 fullworst atrefresh387 inallfour; primaryworstrefresh122 inallfour.",
+  "scope_limits": [
+    "ExistingexclusiveCPUcategories measureemulationthread, notwholeprocess/energy; nestedsubmit/prep/waits overlap andcannotbesummed. Tinyexplicitwaitdifferences are belowmillisecondscale andnot saturationevidence.",
+    "Primaryblockp99 improved inthese samples butworst/fullintervalp99 didnot; neitherglobalp99 norrolling120 computed. Do notcherry-pickN1 ordiscardN2.",
+    "Capture121 directCPU before counterreset; GPUresource/pacing/cacheeffects maycarry; capture721 remainsfullguard. GLESdebugOFF preventsglobalGLerrorcoverageclaim; explicitcapturechecks andpriorfullcorrectnesspair separate.",
+    "Reviewer previouslymissedstalephaseclockguard; failedtiming1 preserved, recipe2 sourcefixed andpeerbound. Thisreview checksretainedfiles/arithmetic only, not anindependentreplay."
+  ],
+  "disposition": "Keepcandidateprivate/defaultOFF; closequartet, noautoretry/reweight/windowchange. Correctnessactivation proof retained separately; no mainline/performancewin.",
+  "review_execution": "Read-only source/artifact/hash/arithmetic only. No compiler, device, native, parserrerun or independenttimingmeasurement.",
+  "supplementary_bindings": {
+    "physical-timing-2/EXCLUDED-PHASE-GUARDS.json": "54700d7899179bbbc221563a88e828074090b54b440a819e98ee11bbc59633fc",
+    "physical-timing-2/FINAL-PRESERVATION.json": "6d5082b6b12e25b00c6148a20aad0f05d4dcb2c3ce2b835aa6958b1b0cb118e9",
+    "SANITIZED-FINAL-INDEX.json": "c8aa961092d4563e2bd7c3ebe3e6b21b4db53d191b5f6e53d3c49e5621919015"
+  },
+  "excluded_phase_review": "Supplement adds prospectively required121/481/721 no-shift guards omitted from frozen secondaryguardloop, without rewriting timingresult/repeatingnative. All18 sourcevalues independently checked against retainedcases (rounding1e-10). These phases also do not support adoption; primaryalreadyfailed. Tinywait guard differences nearreportprecision are not a materialcausalGPUwait diagnosis.",
+  "preservation_review": "Actualretainedfinalpreservationreceipt passed/private+testprofileabsent/publicAPK/e121/a72 unchanged; eachboundedsupervisor alreadyclosedownedgroups. Reviewer did not query device independently."
+}

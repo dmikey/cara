@@ -1,0 +1,465 @@
+diff --git a/emulator/src/android/jni/main_android.cpp b/emulator/src/android/jni/main_android.cpp
+index 93243c0..509afcb 100644
+--- a/emulator/src/android/jni/main_android.cpp
++++ b/emulator/src/android/jni/main_android.cpp
+@@ -384,6 +384,12 @@ void BootGame(const std::string& path) {
+     const Config::ConfigInfo<bool> resident_uploads{{"Debug", "resident_vertex_uploads"}, true};
+     const Config::ConfigInfo<bool> prepared_indices{{"Debug", "prepared_vertex_indices"}, true};
+     const Config::ConfigInfo<bool> index_identity{{"Debug", "vertex_index_identity_reuse"}, false};
++    const Config::ConfigInfo<bool> zero_tail_compare{{"Debug", "packed_zero_tail_compare"}, false};
++    const Config::ConfigInfo<bool> zero_tail_verify{{"Debug", "packed_zero_tail_verify"}, false};
++    const Config::ConfigInfo<bool> zero_tail_trace{{"Debug", "trace_packed_zero_tail"}, false};
++    setenv("CARA_PACKED_ZERO_TAIL_COMPARE", Config::Get(zero_tail_compare) ? "1" : "0", 1);
++    setenv("CARA_PACKED_ZERO_TAIL_VERIFY", Config::Get(zero_tail_verify) ? "1" : "0", 1);
++    setenv("CARA_PACKED_ZERO_TAIL_TRACE", Config::Get(zero_tail_trace) ? "1" : "0", 1);
+     const Config::ConfigInfo<bool> clear_padding_only{{"Debug", "packed_vertex_padding_only"}, false};
+     const Config::ConfigInfo<bool> indexed_draws{{"Debug", "atlas_indexed_draws"}, false};
+     const Config::ConfigInfo<bool> async_indexed{{"Debug", "atlas_async_indexed_shaders"}, true};
+diff --git a/emulator/src/video_core/renderer_opengl/gl_owned_zero_tail.h b/emulator/src/video_core/renderer_opengl/gl_owned_zero_tail.h
+new file mode 100644
+index 0000000..d443a33
+--- /dev/null
++++ b/emulator/src/video_core/renderer_opengl/gl_owned_zero_tail.h
+@@ -0,0 +1,35 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <cstddef>
++#include <cstdint>
++namespace OpenGL {
++class RasterizerOpenGL;
++class SharedVertexShadow;
++// Source authority is the renderer after ALL original materialization writes.
++// No public raw offset constructor: arbitrary bytes cannot acquire this proof.
++class OwnedZeroTailProof {
++public:
++    OwnedZeroTailProof() = default;
++    OwnedZeroTailProof(const OwnedZeroTailProof&) = delete;
++    OwnedZeroTailProof& operator=(const OwnedZeroTailProof&) = delete;
++    bool Query(const void* data, std::size_t size, std::uint64_t generation,
++               std::size_t& begin) const noexcept {
++        if (!valid || !data || data != bytes || size != logical_size ||
++            !generation || generation != draw_generation || zero_begin > size) return false;
++        begin = zero_begin;
++        return true;
++    }
++private:
++    friend class RasterizerOpenGL;
++    void Reset() noexcept { valid = false; }
++    void Bind(const void* data, std::size_t size, std::size_t begin,
++              std::uint64_t generation) noexcept {
++        valid = data && size && begin <= size && generation;
++        bytes = data; logical_size = size; zero_begin = begin; draw_generation = generation;
++    }
++    const void* bytes = nullptr;
++    std::size_t logical_size = 0, zero_begin = 0;
++    std::uint64_t draw_generation = 0;
++    bool valid = false;
++};
++} // namespace OpenGL
+diff --git a/emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp b/emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp
+index a19f11f..74f0e07 100644
+--- a/emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp
++++ b/emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp
+@@ -583,6 +583,16 @@ RasterizerOpenGL::~RasterizerOpenGL() {
+ #endif
+ }
+ 
++#ifdef CARA_IOS_GLES
++static bool PackedZeroTailCompareEnabled() {
++    static const bool enabled = [] {
++        const char* v = std::getenv("CARA_PACKED_ZERO_TAIL_COMPARE");
++        return v && std::strcmp(v, "1") == 0;
++    }();
++    return enabled;
++}
++#endif
++
+ void RasterizerOpenGL::SyncEntireState() {
+     FlushSoftwareBatch(SoftwareBatching::Reason::ExplicitVisibility);
+ #ifdef CARA_ANDROID_GLES_ATLAS
+@@ -590,7 +600,12 @@ void RasterizerOpenGL::SyncEntireState() {
+ #endif
+ #ifdef CARA_IOS_GLES
+     packed_staging_bytes = 0;
++    packed_zero_tail_proof.Reset();
+     ios_packed_snapshot_lease.reset();
++    if (PackedZeroTailCompareEnabled())
++        for (auto& bank : ios_vertex_frame_uploads)
++            for (auto& pool : bank.sizes)
++                for (auto& entry : pool) entry.input_shadow.InvalidateZeroTail();
+     if (IndexPayloadReuse::Enabled()) {
+         ios_vertex_index_cache.ResetIdentities();
+         for (auto& bank : ios_vertex_frame_uploads)
+@@ -916,7 +931,7 @@ bool RasterizerOpenGL::AccelerateDrawBatch(bool is_indexed) {
+     if (regs.pipeline.use_gs != Pica::PipelineRegs::UseGS::No) return reject("geometry shader");
+ #ifdef CARA_IOS_GLES
+     if (PackedPoolObserver::Enabled()) packed_pool_observation = {};
+-    SCOPE_EXIT({ packed_staging_bytes = 0; ios_packed_snapshot_lease.reset(); if (PackedPoolObserver::Enabled()) FinishPackedPoolObservation(); });
++    SCOPE_EXIT({ packed_staging_bytes = 0; packed_zero_tail_proof.Reset(); ios_packed_snapshot_lease.reset(); if (PackedPoolObserver::Enabled()) FinishPackedPoolObservation(); });
+     if (!PrepareIOSVertices(is_indexed)) return reject("vertex input preparation");
+     static const bool direct_reuse=[] { const char* v=std::getenv("CARA_GPU_VERTEX_REUSE"); return v && std::strcmp(v,"1")==0; }();
+     // Quaternion orientation is irrelevant only when fragment lighting is disabled.
+@@ -1044,6 +1059,13 @@ void RasterizerOpenGL::FinishPackedPoolObservation() {
+ }
+ 
+ bool RasterizerOpenGL::PrepareIOSPackedVertices(const IOSVertexInputLayout& layout) {
++    packed_zero_tail_proof.Reset();
++    if (PackedZeroTailCompareEnabled() && !packed_zero_tail_exhausted) {
++        if (packed_zero_tail_generation == std::numeric_limits<std::uint64_t>::max()) {
++            packed_zero_tail_exhausted = true;
++            packed_zero_tail_generation = 0;
++        } else ++packed_zero_tail_generation;
++    }
+     const auto& pipeline = Pica::g_state.regs.pipeline;
+     const auto& triangles = IOSTriangles();
+     u32 first, last;
+@@ -1344,12 +1366,29 @@ bool RasterizerOpenGL::PrepareIOSPackedVertices(const IOSVertexInputLayout& layo
+         }
+         ++Common::FrameTiming::counters.packed_verified_draws;
+     }
++    // ALL original source reads, clears, default/range writes and verification
++    // completed. Certify only this owned materialized representation.
++    if (PackedZeroTailCompareEnabled() && !packed_zero_tail_exhausted &&
++        !CommandQueue::Enabled() && !ios_packed_snapshot_lease && materialized) {
++        const auto logical = IOSVertexInputBytes();
++        std::size_t end = sizeof(constants);
++        bool valid = end <= logical;
++        for (const auto& range : ranges) {
++            const auto length = range.end-range.begin;
++            if (range.end < range.begin || range.destination > logical ||
++                length > logical-range.destination) { valid = false; break; }
++            end = std::max(end, static_cast<std::size_t>(range.destination)+static_cast<std::size_t>(length));
++        }
++        if (valid) packed_zero_tail_proof.Bind(materialized, logical, end,
++                                               packed_zero_tail_generation);
++    }
+     return true;
+ }
+ 
+ bool RasterizerOpenGL::PrepareIOSVertices(bool is_indexed) {
+     if(NativeNearestBorrowEnabled()){++native_borrow_input_epoch;native_borrow_prepared=false;}
+     packed_staging_bytes = 0;
++    packed_zero_tail_proof.Reset();
+     ios_packed_snapshot_lease.reset();
+     Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::VertexPrepare);
+     constexpr u32 MAX_VERTICES = IOS_MAX_EXPANDED_VERTICES;
+@@ -1458,6 +1497,7 @@ bool RasterizerOpenGL::PrepareIOSVertices(bool is_indexed) {
+     // Packed verification/preparation may fail after capture; decoded fallback
+     // must use its own newly materialized input, never the abandoned lease.
+     packed_staging_bytes = 0;
++    packed_zero_tail_proof.Reset();
+     ios_packed_snapshot_lease.reset();
+     if (ios_indexed_vertex_inputs) {
+         ios_vertex_source_map.BeginDraw();
+@@ -1563,6 +1603,7 @@ static GLenum GetCurrentPrimitiveMode() {
+ 
+ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
+ #ifdef CARA_IOS_GLES
++    const auto zero_tail_draw_generation = packed_zero_tail_generation;
+ #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+     if ((ios_direct_vertex_reuse || ios_lit_pair_vertex_reuse) &&
+         !shader_program_manager->TryApplyAsyncIndexed(state)) {
+@@ -1653,6 +1694,12 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
+         return value && std::strcmp(value, "1") == 0;
+     }();
+     const bool input_self_equal = self_equal_enabled && bool(ios_packed_snapshot_lease);
++    // Raw packed materialization only. No worker, lease, feedback or alternate
++    // vertex representation borrows a zero-suffix certificate.
++    const OwnedZeroTailProof* zero_tail = PackedZeroTailCompareEnabled() && raw_inputs &&
++        !CommandQueue::Enabled() && !ios_packed_snapshot_lease && !input_self_equal &&
++        !ios_feedback_vertex_reuse && !ios_direct_vertex_reuse && !ios_lit_pair_vertex_reuse
++            ? &packed_zero_tail_proof : nullptr;
+     static const bool order_reuse_enabled = [] {
+         const char* value = std::getenv("CARA_VERTEX_UPLOAD_ORDER_REUSE");
+         return value && std::strcmp(value, "1") == 0;
+@@ -1725,11 +1772,12 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
+                 const auto match = IndexPayloadReuse::Enabled() ?
+                     IOSVertexUploadOrderReuse::FindWithIndexIdentity(pool, ordinal, 32, input_data,
+                         input_bytes, input_indices.data(), input_indices.size() * sizeof(u16), eligible,
+-                        current_index_identity, input_self_equal) : input_self_equal ?
++                        current_index_identity, input_self_equal, zero_tail, zero_tail_draw_generation) : input_self_equal ?
+                     IOSVertexUploadOrderReuse::FindWithInputSelfEquality(pool, ordinal, 32, input_data,
+                         input_bytes, input_indices.data(), input_indices.size() * sizeof(u16), eligible) :
+                     IOSVertexUploadOrderReuse::Find(pool, ordinal, 32, input_data,
+-                        input_bytes, input_indices.data(), input_indices.size() * sizeof(u16), eligible);
++                        input_bytes, input_indices.data(), input_indices.size() * sizeof(u16), eligible,
++                        zero_tail, zero_tail_draw_generation);
+                 order_reuse_checked = true;
+                 order_reuse_input = match.input_equal;
+                 order_reuse_index = match.index_equal;
+@@ -1812,7 +1860,9 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
+         reuse_input=order_reuse_checked ? order_reuse_input : input_self_equal ?
+             IOSVertexUploadOrderReuse::EqualInputSelf(selected_upload->input_shadow,input_data,input_bytes,
+                                                      input_full_comparisons,false) :
+-            matches(selected_upload->input_shadow,input_data,input_bytes);
++            IOSVertexUploadOrderReuse::EqualOwnedInput(selected_upload->input_shadow,
++                input_data,input_bytes,input_full_comparisons,false,
++                zero_tail,zero_tail_draw_generation);
+         reuse_index=order_reuse_checked ? order_reuse_index : IndexPayloadReuse::Enabled() ?
+             IOSVertexUploadOrderReuse::EqualIndexIdentity(selected_upload->index_shadow,
+                 input_indices.data(),index_bytes,current_index_identity,input_full_comparisons,false) :
+@@ -1850,6 +1900,7 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
+     // so the driver can discard its old contents once earlier draws finish.
+     // Exact cache hits keep sampling the resident image.
+     if (!reuse_input) {
++        if (selected_upload) selected_upload->input_shadow.InvalidateZeroTail();
+         Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::VertexUpload);
+         if (orphan_upload || replace_vertex_images) {
+             Common::FrameTiming::Scope orphan_timing(Common::FrameTiming::Phase::VertexOrphanUpload);
+@@ -1917,7 +1968,10 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
+         Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::VertexReuseCheck);
+         if (!reuse_input && !published_input_shadow) {
+             const auto* data=reinterpret_cast<const u8*>(input_data);
+-            selected_upload->input_shadow.assign(data,data+input_bytes);
++            if (zero_tail)
++                selected_upload->input_shadow.AssignMaterializedZeroTail(data,data+input_bytes,
++                    *zero_tail,zero_tail_draw_generation);
++            else selected_upload->input_shadow.assign(data,data+input_bytes);
+         }
+         if (!reuse_index) {
+             const auto* data=reinterpret_cast<const u8*>(input_indices.data());
+@@ -2123,6 +2177,21 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
+             }
+         }
+     }
++#ifdef CARA_ANDROID_GLES_ATLAS
++    if (PackedZeroTailCompareEnabled() && IOSVertexUploadOrderReuse::ZeroTailDiagnosticsEnabled()) {
++        static unsigned last_zero_tail_frame = ~0u, zero_tail_logs = 0;
++        if (zero_tail_logs < 64 && frame % 120 == 0 && frame != last_zero_tail_frame) {
++            last_zero_tail_frame = frame; ++zero_tail_logs;
++            const auto& c = IOSVertexUploadOrderReuse::zero_tail_counters;
++            __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
++                "owned_zero_tail frame=%u shortened=%llu avoided_bytes=%llu verified=%llu edge_rejects=%llu saturated=%u",
++                frame, static_cast<unsigned long long>(c.shortened),
++                static_cast<unsigned long long>(c.avoided_bytes),
++                static_cast<unsigned long long>(c.verified),
++                static_cast<unsigned long long>(c.edge_rejects), unsigned(c.saturated));
++        }
++    }
++#endif
+     ++Common::FrameTiming::counters.gpu_vertex_draws;
+     Common::FrameTiming::counters.gpu_vertices += triangles.size();
+     Common::FrameTiming::counters.gpu_input_records += ios_vertex_input_records;
+diff --git a/emulator/src/video_core/renderer_opengl/gl_rasterizer.h b/emulator/src/video_core/renderer_opengl/gl_rasterizer.h
+index ebd5034..66bf941 100644
+--- a/emulator/src/video_core/renderer_opengl/gl_rasterizer.h
++++ b/emulator/src/video_core/renderer_opengl/gl_rasterizer.h
+@@ -389,6 +389,9 @@ private:
+     std::unique_ptr<u8[]> packed_staging;
+     size_t packed_staging_capacity = 0;
+     size_t packed_staging_bytes = 0;
++    OwnedZeroTailProof packed_zero_tail_proof;
++    std::uint64_t packed_zero_tail_generation = 0;
++    bool packed_zero_tail_exhausted = false;
+     // Immutable CPU snapshot only; never reserves a GPU upload-pool owner.
+     std::shared_ptr<const std::vector<u8>> ios_packed_snapshot_lease;
+     const u8* IOSVertexInputData() const {
+diff --git a/emulator/src/video_core/renderer_opengl/gl_shared_vertex_shadow.h b/emulator/src/video_core/renderer_opengl/gl_shared_vertex_shadow.h
+index 0532016..a4b112b 100644
+--- a/emulator/src/video_core/renderer_opengl/gl_shared_vertex_shadow.h
++++ b/emulator/src/video_core/renderer_opengl/gl_shared_vertex_shadow.h
+@@ -10,6 +10,7 @@
+ #include <utility>
+ #include <vector>
+ #include "common/common_types.h"
++#include "gl_owned_zero_tail.h"
+ 
+ namespace OpenGL {
+ 
+@@ -26,13 +27,17 @@ public:
+     SharedVertexShadow(const SharedVertexShadow&) = delete;
+     SharedVertexShadow& operator=(const SharedVertexShadow&) = delete;
+     SharedVertexShadow(SharedVertexShadow&& other) noexcept
+-        : inline_buffer(std::move(other.inline_buffer)), shared_buffer(std::move(other.shared_buffer)) {
++        : inline_buffer(std::move(other.inline_buffer)), shared_buffer(std::move(other.shared_buffer)),
++          zero_begin(other.zero_begin), zero_valid(other.zero_valid) {
++        other.zero_valid = false;
+         other.inline_buffer.clear();
+     }
+     SharedVertexShadow& operator=(SharedVertexShadow&& other) noexcept {
+         if (this != &other) {
+             inline_buffer = std::move(other.inline_buffer);
+             shared_buffer = std::move(other.shared_buffer);
++            zero_begin = other.zero_begin; zero_valid = other.zero_valid;
++            other.zero_valid = false;
+             other.inline_buffer.clear();
+         }
+         return *this;
+@@ -44,6 +49,7 @@ public:
+ 
+     template <typename Iterator>
+     void assign(Iterator first, Iterator last) {
++        zero_valid = false; // Every assignment attempt revokes prior byte authority.
+         if constexpr (std::is_pointer_v<Iterator> &&
+                       std::is_same_v<std::remove_cv_t<std::remove_pointer_t<Iterator>>, u8>) {
+             AssignBytes(first, last);
+@@ -56,6 +62,7 @@ public:
+     }
+ 
+     void clear() noexcept {
++        zero_valid = false;
+         // Releasing an owner never changes bytes retained by a lease.
+         shared_buffer.reset();
+         inline_buffer.clear();
+@@ -85,10 +92,28 @@ public:
+     void swap(SharedVertexShadow& other) noexcept {
+         inline_buffer.swap(other.inline_buffer);
+         shared_buffer.swap(other.shared_buffer);
++        std::swap(zero_begin, other.zero_begin); std::swap(zero_valid, other.zero_valid);
+     }
+     friend void swap(SharedVertexShadow& a, SharedVertexShadow& b) noexcept { a.swap(b); }
+ 
++// Read-only certificate belongs to these encapsulated bytes, never a GPU name.
++    bool ZeroTail(std::size_t& begin) const noexcept {
++        if (!zero_valid || zero_begin > size()) return false;
++        begin = zero_begin; return true;
++    }
++
+ private:
++    friend class RasterizerOpenGL;
++    void InvalidateZeroTail() noexcept { zero_valid = false; }
++    void AssignMaterializedZeroTail(const u8* first, const u8* last,
++                                    const OwnedZeroTailProof& proof,
++                                    std::uint64_t generation) {
++        assign(first, last); // Original full owned copy; failures retain no certificate.
++        std::size_t begin = 0;
++        if (proof.Query(first, static_cast<std::size_t>(last-first), generation, begin)) {
++            zero_begin = begin; zero_valid = true;
++        }
++    }
+     const Buffer& ReadBuffer() const noexcept { return shared_buffer ? *shared_buffer : inline_buffer; }
+     void Replace(Buffer& replacement) noexcept {
+         shared_buffer.reset();
+@@ -126,6 +151,8 @@ private:
+ 
+     Buffer inline_buffer;
+     Lease shared_buffer;
++    std::size_t zero_begin = 0;
++    bool zero_valid = false;
+ };
+ static_assert(std::is_nothrow_move_constructible_v<SharedVertexShadow::Buffer>);
+ static_assert(std::is_nothrow_move_assignable_v<SharedVertexShadow::Buffer>);
+diff --git a/emulator/src/video_core/renderer_opengl/gl_vertex_upload_order_reuse.h b/emulator/src/video_core/renderer_opengl/gl_vertex_upload_order_reuse.h
+index ed9a0c5..54df95f 100644
+--- a/emulator/src/video_core/renderer_opengl/gl_vertex_upload_order_reuse.h
++++ b/emulator/src/video_core/renderer_opengl/gl_vertex_upload_order_reuse.h
+@@ -5,6 +5,10 @@
+ #include <cstdint>
+ #include <cstring>
+ #include <vector>
++#include <cstdlib>
++#include <stdexcept>
++#include <limits>
++#include "gl_owned_zero_tail.h"
+ #include "gl_index_payload_reuse.h"
+ 
+ namespace OpenGL::IOSVertexUploadOrderReuse {
+@@ -37,13 +41,76 @@ inline bool EqualInputSelf(const Shadow& shadow, const void* bytes, std::size_t
+     if (shadow.data() == bytes) return true;
+     return Equal(shadow, bytes, size, full_comparisons, filter_edges);
+ }
++struct ZeroTailCounters {
++    std::uint64_t shortened = 0, avoided_bytes = 0, verified = 0, edge_rejects = 0;
++    bool saturated = false;
++};
++inline thread_local ZeroTailCounters zero_tail_counters;
++inline bool ZeroTailDiagnosticsEnabled() {
++    static const bool enabled = [] {
++        const char* v = std::getenv("CARA_PACKED_ZERO_TAIL_TRACE");
++        return v && std::strcmp(v, "1") == 0;
++    }();
++    return enabled;
++}
++inline void AddZeroTailCounter(std::uint64_t& value, std::uint64_t amount) noexcept {
++    if (amount > std::numeric_limits<std::uint64_t>::max()-value) {
++        value = std::numeric_limits<std::uint64_t>::max();
++        zero_tail_counters.saturated = true;
++    } else value += amount;
++}
++// Only already-owned CPU spans participate. Preserve original edge rejection,
++// index comparisons and full fallback; this never reads live guest memory.
++template <typename Shadow>
++inline bool EqualOwnedInput(const Shadow& shadow, const void* bytes, std::size_t size,
++                            std::size_t& full, bool filter_edges,
++                            const OwnedZeroTailProof* proof, std::uint64_t generation) {
++    if constexpr (requires(std::size_t& begin) { shadow.ZeroTail(begin); }) {
++        std::size_t current = 0, previous = 0;
++        if (proof && proof->Query(bytes, size, generation, current) &&
++            shadow.ZeroTail(previous) && shadow.size() == size && size &&
++            previous <= size && current <= size) {
++            const bool record = ZeroTailDiagnosticsEnabled();
++            const auto* input = static_cast<const std::uint8_t*>(bytes);
++            if (filter_edges) {
++                const auto edge = std::min<std::size_t>(16, size);
++                if (std::memcmp(shadow.data(), input, edge) ||
++                    std::memcmp(shadow.data()+size-edge, input+size-edge, edge)) {
++                    if (record) AddZeroTailCounter(zero_tail_counters.edge_rejects, 1);
++                    return false;
++                }
++            }
++            const auto prefix = std::max(current, previous);
++            if (prefix < size) {
++                ++full;
++                if (record) {
++                    AddZeroTailCounter(zero_tail_counters.shortened, 1);
++                    AddZeroTailCounter(zero_tail_counters.avoided_bytes, size-prefix);
++                }
++                const bool equal = std::memcmp(shadow.data(), input, prefix) == 0;
++                static const bool verify = [] {
++                    const auto* v = std::getenv("CARA_PACKED_ZERO_TAIL_VERIFY");
++                    return v && std::strcmp(v, "1") == 0;
++                }();
++                if (verify) {
++                    if (record) AddZeroTailCounter(zero_tail_counters.verified, 1);
++                    if (equal != (std::memcmp(shadow.data(), input, size) == 0))
++                        throw std::runtime_error("Owned zero-tail comparison disagreed with full bytes");
++                }
++                return equal;
++            }
++        }
++    }
++    return Equal(shadow, bytes, size, full, filter_edges);
++}
+ // Read-only bounded search. Caller owns class/format partitioning and supplies
+ // eligibility (matching extent and live resources). Prefix [0, first) is never
+ // inspected or selected. A successful alternate requires BOTH exact payloads.
+ template <typename Entry, typename Eligible>
+ Result Find(const std::vector<Entry>& pool, std::size_t first, std::size_t lookahead,
+             const void* input, std::size_t input_size, const void* index,
+-            std::size_t index_size, Eligible eligible) {
++            std::size_t index_size, Eligible eligible,
++            const OwnedZeroTailProof* proof = nullptr, std::uint64_t generation = 0) {
+     Result result; result.selected = first;
+     if (first >= pool.size()) return result;
+     const auto compare = [&](std::size_t position, bool both) {
+@@ -52,8 +119,8 @@ Result Find(const std::vector<Entry>& pool, std::size_t first, std::size_t looka
+         // The ordinal entry is usually an exact hit. Compare it directly as the
+         // original upload-reuse path did; edge filters only help the search of
+         // alternates, where mismatches are expected.
+-        const bool a = Equal(pool[position].input_shadow, input, input_size,
+-                             result.full_comparisons, both);
++        const bool a = EqualOwnedInput(pool[position].input_shadow, input, input_size,
++                             result.full_comparisons, both, proof, generation);
+         // The initial entry needs both booleans even if input differs, because
+         // unchanged indices must still skip their original upload on a miss.
+         const bool b = (!both || a) && Equal(pool[position].index_shadow, index, index_size,
+@@ -110,7 +177,8 @@ inline bool EqualIndexIdentity(const IndexPayloadReuse::Shadow& shadow, const vo
+ template <typename Entry, typename Eligible>
+ Result FindWithIndexIdentity(const std::vector<Entry>& pool, std::size_t first, std::size_t lookahead,
+             const void* input, std::size_t input_size, const void* index, std::size_t index_size,
+-            Eligible eligible, IndexPayloadReuse::Identity current, bool input_self_equal = false) {
++            Eligible eligible, IndexPayloadReuse::Identity current, bool input_self_equal = false,
++            const OwnedZeroTailProof* proof = nullptr, std::uint64_t generation = 0) {
+     Result result; result.selected = first;
+     if (first >= pool.size()) return result;
+     const auto compare = [&](std::size_t position, bool both) {
+@@ -118,7 +186,8 @@ Result FindWithIndexIdentity(const std::vector<Entry>& pool, std::size_t first,
+         ++result.candidates;
+         const bool a = input_self_equal ?
+             EqualInputSelf(pool[position].input_shadow, input, input_size, result.full_comparisons, both) :
+-            Equal(pool[position].input_shadow, input, input_size, result.full_comparisons, both);
++            EqualOwnedInput(pool[position].input_shadow, input, input_size,
++                            result.full_comparisons, both, proof, generation);
+         const bool b = (!both || a) && EqualIndexIdentity(pool[position].index_shadow, index,
+             index_size, current, result.full_comparisons, both);
+         if (position == first) { result.input_equal = a; result.index_equal = b; }

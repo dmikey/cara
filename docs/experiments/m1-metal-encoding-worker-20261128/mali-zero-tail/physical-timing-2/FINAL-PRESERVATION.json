@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "private_absent": true,
+  "test_profile_absent": true,
+  "public_apk_unchanged": true,
+  "original_incompatible_seed_unchanged": true,
+  "genuine_new_seed_unchanged": true,
+  "scope": "Read-onlyfinaldevicepreservationcheck; nopublic/data/defaultmutation;allfourhostgroupsclosedperboundedsupervisors"
+}

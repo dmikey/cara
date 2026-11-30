@@ -1,0 +1,16 @@
+{
+  "status": "CLOSED_NOT_ADOPTED",
+  "files_sha256": {
+    "FINAL-REPORT.md": "42fb65d02e117e588e03aba6dcddf1547208d34f8bfe64201f34e09067e70566",
+    "SANITIZED-FINAL-INDEX.json": "c8aa961092d4563e2bd7c3ebe3e6b21b4db53d191b5f6e53d3c49e5621919015",
+    "SANITIZED-CORRECTNESS-SUMMARY.json": "dbd1414db2a60026e15d16edea8bfefb600913ba2e0b9674f9c7f69648bdd2af",
+    "QUIET-TIMING-FINAL-INDEPENDENT-REVIEW.json": "8e010151489bf11db1d0ce45c72b0ee71e7217a585b7d78da4b2308832a3a5e2",
+    "SOURCE.patch": "e91cd1090456c176aa2ca6f807c595d7c96b3102af64c83d7e508caae0902f59",
+    "physical-timing-2/TIMING-RESULT.json": "735905f6af039d8286b72fdc0fe0d37785a76e81156ead9a28ab929da4e6f35a",
+    "physical-timing-2/EXCLUDED-PHASE-GUARDS.json": "54700d7899179bbbc221563a88e828074090b54b440a819e98ee11bbc59633fc",
+    "physical-timing-2/FINAL-PRESERVATION.json": "6d5082b6b12e25b00c6148a20aad0f05d4dcb2c3ce2b835aa6958b1b0cb118e9"
+  },
+  "publication": "Onlysanitizedreport/index/sourcepatch+proofhelpers, not rawROM/state/cache/shader/media/log/environment/APKdata. Existingrecipe/buildrawreceipts hash-onlyreferences.",
+  "host_device_window": "CLEAR allownedjobsclosed/privateprocessabsent; publicunchanged",
+  "no_further_runtime_scheduled": true
+}

@@ -1,0 +1,1702 @@
+{
+  "passed": true,
+  "schedule": [
+    "O1",
+    "N1",
+    "N2",
+    "O2"
+  ],
+  "source_ready_sha256": "73daa752de5fcc152463be9fd2d1607ee1d6a2c1af7d959b40b6c281ff4e945d",
+  "primary_definition": "SUMexclusivecategorizedemulationthreadCPU(other+execution+svc+gpu_command+dsp) /360 fixedrefreshes in blocks122..241,242..361,482..601. NotwholeprocessCPU; nooffloadintroduced. No metric substitution/droppedrepeat.",
+  "primary": {
+    "OFF": [
+      29.34697222222222,
+      29.78972222222222
+    ],
+    "ON": [
+      29.230694444444445,
+      30.725527777777778
+    ],
+    "OFF_mean": 29.568347222222222,
+    "ON_mean": 29.97811111111111,
+    "saved_OFFminusON": -0.4097638888888895,
+    "OFF_repeat_spread": 0.4427500000000002,
+    "ON_repeat_spread": 1.4948333333333323,
+    "margin_minOFF_minus_maxON": -1.3785555555555575,
+    "max_repeat_spread": 1.4948333333333323,
+    "both_ON_below_OFF_mean": false
+  },
+  "primary_beyond_control_drift": false,
+  "no_shift_guards": {
+    "primary.totalCPU": {
+      "OFF": [
+        29.34697222222222,
+        29.78972222222222
+      ],
+      "ON": [
+        29.230694444444445,
+        30.725527777777778
+      ],
+      "OFF_mean": 29.568347222222222,
+      "ON_mean": 29.97811111111111,
+      "saved_OFFminusON": -0.4097638888888895,
+      "OFF_repeat_spread": 0.4427500000000002,
+      "ON_repeat_spread": 1.4948333333333323,
+      "no_regression_beyond_OFF_spread": false
+    },
+    "primary.submit": {
+      "OFF": [
+        5.367638888888889,
+        5.407527777777778
+      ],
+      "ON": [
+        5.289583333333334,
+        5.574222222222223
+      ],
+      "OFF_mean": 5.387583333333334,
+      "ON_mean": 5.431902777777778,
+      "saved_OFFminusON": -0.04431944444444458,
+      "OFF_repeat_spread": 0.039888888888889085,
+      "ON_repeat_spread": 0.2846388888888889,
+      "no_regression_beyond_OFF_spread": false
+    },
+    "primary.explicitGPUwait": {
+      "OFF": [
+        0.0049722222222222225,
+        0.0049722222222222225
+      ],
+      "ON": [
+        0.005388888888888888,
+        0.005277777777777778
+      ],
+      "OFF_mean": 0.0049722222222222225,
+      "ON_mean": 0.005333333333333333,
+      "saved_OFFminusON": -0.00036111111111111066,
+      "OFF_repeat_spread": 0.0,
+      "ON_repeat_spread": 0.00011111111111111044,
+      "no_regression_beyond_OFF_spread": false
+    },
+    "primary.uniformWaitCount": {
+      "OFF": [
+        0,
+        0
+      ],
+      "ON": [
+        0,
+        0
+      ],
+      "OFF_mean": 0.0,
+      "ON_mean": 0.0,
+      "saved_OFFminusON": 0.0,
+      "OFF_repeat_spread": 0,
+      "ON_repeat_spread": 0,
+      "no_regression_beyond_OFF_spread": true
+    },
+    "primary.blockP99": {
+      "OFF": [
+        42.26,
+        43.72
+      ],
+      "ON": [
+        38.05,
+        40.69
+      ],
+      "OFF_mean": 42.989999999999995,
+      "ON_mean": 39.37,
+      "saved_OFFminusON": 3.6199999999999974,
+      "OFF_repeat_spread": 1.4600000000000009,
+      "ON_repeat_spread": 2.6400000000000006,
+      "no_regression_beyond_OFF_spread": true
+    },
+    "primary.worst": {
+      "OFF": [
+        48.61,
+        48.46
+      ],
+      "ON": [
+        48.11,
+        50.36
+      ],
+      "OFF_mean": 48.535,
+      "ON_mean": 49.235,
+      "saved_OFFminusON": -0.7000000000000028,
+      "OFF_repeat_spread": 0.14999999999999858,
+      "ON_repeat_spread": 2.25,
+      "no_regression_beyond_OFF_spread": false
+    },
+    "full122through721.totalCPU": {
+      "OFF": [
+        28.723766666666663,
+        29.148349999999997
+      ],
+      "ON": [
+        28.629316666666664,
+        30.022849999999995
+      ],
+      "OFF_mean": 28.936058333333328,
+      "ON_mean": 29.32608333333333,
+      "saved_OFFminusON": -0.3900250000000014,
+      "OFF_repeat_spread": 0.4245833333333344,
+      "ON_repeat_spread": 1.3935333333333304,
+      "no_regression_beyond_OFF_spread": false
+    },
+    "full122through721.submit": {
+      "OFF": [
+        5.1232500000000005,
+        5.156833333333334
+      ],
+      "ON": [
+        5.054983333333333,
+        5.301550000000001
+      ],
+      "OFF_mean": 5.140041666666667,
+      "ON_mean": 5.1782666666666675,
+      "saved_OFFminusON": -0.03822500000000062,
+      "OFF_repeat_spread": 0.03358333333333352,
+      "ON_repeat_spread": 0.24656666666666727,
+      "no_regression_beyond_OFF_spread": false
+    },
+    "full122through721.explicitGPUwait": {
+      "OFF": [
+        0.004833333333333334,
+        0.0048
+      ],
+      "ON": [
+        0.005016666666666667,
+        0.005033333333333333
+      ],
+      "OFF_mean": 0.004816666666666667,
+      "ON_mean": 0.005025,
+      "saved_OFFminusON": -0.00020833333333333294,
+      "OFF_repeat_spread": 3.3333333333334e-05,
+      "ON_repeat_spread": 1.6666666666666566e-05,
+      "no_regression_beyond_OFF_spread": false
+    },
+    "full122through721.uniformWaitCount": {
+      "OFF": [
+        0,
+        0
+      ],
+      "ON": [
+        0,
+        0
+      ],
+      "OFF_mean": 0.0,
+      "ON_mean": 0.0,
+      "saved_OFFminusON": 0.0,
+      "OFF_repeat_spread": 0,
+      "ON_repeat_spread": 0,
+      "no_regression_beyond_OFF_spread": true
+    },
+    "full122through721.blockP99": {
+      "OFF": [
+        51.51,
+        52.56
+      ],
+      "ON": [
+        53.17,
+        54.84
+      ],
+      "OFF_mean": 52.035,
+      "ON_mean": 54.005,
+      "saved_OFFminusON": -1.970000000000006,
+      "OFF_repeat_spread": 1.0500000000000043,
+      "ON_repeat_spread": 1.6700000000000017,
+      "no_regression_beyond_OFF_spread": false
+    },
+    "full122through721.worst": {
+      "OFF": [
+        88.18,
+        88.94
+      ],
+      "ON": [
+        85.5,
+        93.06
+      ],
+      "OFF_mean": 88.56,
+      "ON_mean": 89.28,
+      "saved_OFFminusON": -0.7199999999999989,
+      "OFF_repeat_spread": 0.7599999999999909,
+      "ON_repeat_spread": 7.560000000000002,
+      "no_regression_beyond_OFF_spread": false
+    }
+  },
+  "candidate_accepted": false,
+  "default_enabled": false,
+  "cases": {
+    "O1": {
+      "primary": {
+        "refreshes": 360,
+        "cpu_ms_per_refresh": {
+          "other_ms": 0.5723333333333334,
+          "execution_ms": 5.612166666666667,
+          "svc_ms": 2.467833333333333,
+          "gpu_command_ms": 20.613611111111112,
+          "dsp_ms": 0.08102777777777778
+        },
+        "total_emulation_thread_cpu_ms_per_refresh": 29.34697222222222,
+        "nested_wall_ms_per_refresh": {
+          "upload_ms": 0.4454166666666666,
+          "submit_ms": 5.367638888888889,
+          "download_ms": 0.0,
+          "compile_ms": 0.0,
+          "lut_ms": 0.061277777777777785,
+          "waits_ms": 0.0049722222222222225
+        },
+        "nested_reuse_wall_ms_per_refresh": {
+          "prep_ms": 2.0201944444444444,
+          "draw_ms": 16.678444444444445,
+          "uniform_ms": 0.5866944444444444,
+          "state_apply_ms": 1.5941944444444447
+        },
+        "uniform_wait_events": 0,
+        "per120block_tails": {
+          "241": {
+            "p50_ms": 32.55,
+            "p99_ms": 42.26,
+            "worst_ms": 48.61,
+            "worst_frame": 122
+          },
+          "361": {
+            "p50_ms": 30.8,
+            "p99_ms": 37.59,
+            "worst_ms": 37.69,
+            "worst_frame": 299
+          },
+          "601": {
+            "p50_ms": 32.01,
+            "p99_ms": 35.14,
+            "worst_ms": 36.02,
+            "worst_frame": 600
+          }
+        },
+        "largest_block_p99_ms": 42.26,
+        "worst_ms": 48.61,
+        "worst_frame": 122,
+        "observed_shader_compile_calls": 0,
+        "sampled_driver_calls": {
+          "submit": {
+            "samples": 2251,
+            "sample_cpu_ms": 31.89,
+            "sample_wall_ms": 33.41
+          },
+          "uniform_upload": {
+            "samples": 2251,
+            "sample_cpu_ms": 7.9399999999999995,
+            "sample_wall_ms": 11.0
+          },
+          "stream_map": {
+            "samples": 2251,
+            "sample_cpu_ms": 0.83,
+            "sample_wall_ms": 1.67
+          },
+          "stream_unmap": {
+            "samples": 2251,
+            "sample_cpu_ms": 0.68,
+            "sample_wall_ms": 1.48
+          },
+          "vertex_subimage": {
+            "samples": 199,
+            "sample_cpu_ms": 2.5,
+            "sample_wall_ms": 2.8600000000000003
+          }
+        }
+      },
+      "full122through721": {
+        "refreshes": 600,
+        "cpu_ms_per_refresh": {
+          "other_ms": 0.5936,
+          "execution_ms": 5.66215,
+          "svc_ms": 2.6155833333333334,
+          "gpu_command_ms": 19.77143333333333,
+          "dsp_ms": 0.08099999999999999
+        },
+        "total_emulation_thread_cpu_ms_per_refresh": 28.723766666666663,
+        "nested_wall_ms_per_refresh": {
+          "upload_ms": 0.498,
+          "submit_ms": 5.1232500000000005,
+          "download_ms": 0.0,
+          "compile_ms": 0.05803333333333333,
+          "lut_ms": 0.06165,
+          "waits_ms": 0.004833333333333334
+        },
+        "nested_reuse_wall_ms_per_refresh": {
+          "prep_ms": 1.9027666666666665,
+          "draw_ms": 15.938316666666669,
+          "uniform_ms": 0.5564833333333333,
+          "state_apply_ms": 1.5976000000000001
+        },
+        "uniform_wait_events": 0,
+        "per120block_tails": {
+          "241": {
+            "p50_ms": 32.55,
+            "p99_ms": 42.26,
+            "worst_ms": 48.61,
+            "worst_frame": 122
+          },
+          "361": {
+            "p50_ms": 30.8,
+            "p99_ms": 37.59,
+            "worst_ms": 37.69,
+            "worst_frame": 299
+          },
+          "481": {
+            "p50_ms": 30.9,
+            "p99_ms": 51.51,
+            "worst_ms": 88.18,
+            "worst_frame": 387
+          },
+          "601": {
+            "p50_ms": 32.01,
+            "p99_ms": 35.14,
+            "worst_ms": 36.02,
+            "worst_frame": 600
+          },
+          "721": {
+            "p50_ms": 31.64,
+            "p99_ms": 44.19,
+            "worst_ms": 66.36,
+            "worst_frame": 701
+          }
+        },
+        "largest_block_p99_ms": 51.51,
+        "worst_ms": 88.18,
+        "worst_frame": 387,
+        "observed_shader_compile_calls": 22,
+        "sampled_driver_calls": {
+          "submit": {
+            "samples": 3505,
+            "sample_cpu_ms": 50.67,
+            "sample_wall_ms": 53.07
+          },
+          "uniform_upload": {
+            "samples": 3505,
+            "sample_cpu_ms": 12.55,
+            "sample_wall_ms": 17.31
+          },
+          "stream_map": {
+            "samples": 3505,
+            "sample_cpu_ms": 1.37,
+            "sample_wall_ms": 2.67
+          },
+          "stream_unmap": {
+            "samples": 3505,
+            "sample_cpu_ms": 1.06,
+            "sample_wall_ms": 2.3
+          },
+          "vertex_subimage": {
+            "samples": 320,
+            "sample_cpu_ms": 4.07,
+            "sample_wall_ms": 4.65
+          }
+        }
+      },
+      "outside_primary_phases": {
+        "121": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.7095,
+            "execution_ms": 9.453,
+            "svc_ms": 2.2521666666666667,
+            "gpu_command_ms": 25.274083333333333,
+            "dsp_ms": 0.08858333333333333
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 37.77733333333333,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 0.9646666666666667,
+            "submit_ms": 5.978416666666666,
+            "download_ms": 0.0,
+            "compile_ms": 0.111,
+            "lut_ms": 0.07041666666666666,
+            "waits_ms": 0.005583333333333333
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 2.576,
+            "draw_ms": 20.330750000000002,
+            "uniform_ms": 0.6908333333333334,
+            "state_apply_ms": 1.7233333333333334
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "121": {
+              "p50_ms": 32.92,
+              "p99_ms": 68.85,
+              "worst_ms": 76.98,
+              "worst_frame": 2
+            }
+          },
+          "largest_block_p99_ms": 68.85,
+          "worst_ms": 76.98,
+          "worst_frame": 2,
+          "observed_shader_compile_calls": 49,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 877,
+              "sample_cpu_ms": 11.72,
+              "sample_wall_ms": 12.33
+            },
+            "uniform_upload": {
+              "samples": 877,
+              "sample_cpu_ms": 3.11,
+              "sample_wall_ms": 4.28
+            },
+            "stream_map": {
+              "samples": 877,
+              "sample_cpu_ms": 0.31,
+              "sample_wall_ms": 0.63
+            },
+            "stream_unmap": {
+              "samples": 877,
+              "sample_cpu_ms": 0.27,
+              "sample_wall_ms": 0.58
+            },
+            "vertex_subimage": {
+              "samples": 124,
+              "sample_cpu_ms": 1.32,
+              "sample_wall_ms": 1.52
+            }
+          }
+        },
+        "481": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.5579166666666667,
+            "execution_ms": 5.5482499999999995,
+            "svc_ms": 2.4829166666666667,
+            "gpu_command_ms": 20.394333333333336,
+            "dsp_ms": 0.07841666666666666
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 29.061833333333336,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 0.7260833333333333,
+            "submit_ms": 5.174916666666666,
+            "download_ms": 0.0,
+            "compile_ms": 0.06016666666666667,
+            "lut_ms": 0.06166666666666667,
+            "waits_ms": 0.004416666666666667
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 1.9865833333333331,
+            "draw_ms": 16.192083333333333,
+            "uniform_ms": 0.5635833333333333,
+            "state_apply_ms": 1.5151666666666666
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "481": {
+              "p50_ms": 30.9,
+              "p99_ms": 51.51,
+              "worst_ms": 88.18,
+              "worst_frame": 387
+            }
+          },
+          "largest_block_p99_ms": 51.51,
+          "worst_ms": 88.18,
+          "worst_frame": 387,
+          "observed_shader_compile_calls": 18,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 733,
+              "sample_cpu_ms": 10.03,
+              "sample_wall_ms": 10.53
+            },
+            "uniform_upload": {
+              "samples": 733,
+              "sample_cpu_ms": 2.56,
+              "sample_wall_ms": 3.53
+            },
+            "stream_map": {
+              "samples": 733,
+              "sample_cpu_ms": 0.26,
+              "sample_wall_ms": 0.52
+            },
+            "stream_unmap": {
+              "samples": 733,
+              "sample_cpu_ms": 0.22,
+              "sample_wall_ms": 0.48
+            },
+            "vertex_subimage": {
+              "samples": 87,
+              "sample_cpu_ms": 0.99,
+              "sample_wall_ms": 1.14
+            }
+          }
+        },
+        "721": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.6930833333333334,
+            "execution_ms": 5.926,
+            "svc_ms": 3.1915,
+            "gpu_command_ms": 16.622,
+            "dsp_ms": 0.08349999999999999
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 26.516083333333334,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 0.4276666666666667,
+            "submit_ms": 4.338416666666666,
+            "download_ms": 0.0,
+            "compile_ms": 0.23,
+            "lut_ms": 0.06275,
+            "waits_ms": 0.004833333333333333
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 1.4666666666666666,
+            "draw_ms": 13.464166666666667,
+            "uniform_ms": 0.45875,
+            "state_apply_ms": 1.69025
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "721": {
+              "p50_ms": 31.64,
+              "p99_ms": 44.19,
+              "worst_ms": 66.36,
+              "worst_frame": 701
+            }
+          },
+          "largest_block_p99_ms": 44.19,
+          "worst_ms": 66.36,
+          "worst_frame": 701,
+          "observed_shader_compile_calls": 4,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 521,
+              "sample_cpu_ms": 8.75,
+              "sample_wall_ms": 9.13
+            },
+            "uniform_upload": {
+              "samples": 521,
+              "sample_cpu_ms": 2.05,
+              "sample_wall_ms": 2.78
+            },
+            "stream_map": {
+              "samples": 521,
+              "sample_cpu_ms": 0.28,
+              "sample_wall_ms": 0.48
+            },
+            "stream_unmap": {
+              "samples": 521,
+              "sample_cpu_ms": 0.16,
+              "sample_wall_ms": 0.34
+            },
+            "vertex_subimage": {
+              "samples": 34,
+              "sample_cpu_ms": 0.58,
+              "sample_wall_ms": 0.65
+            }
+          }
+        }
+      },
+      "gate_sha256": "e0f534ba79caf1098ca54783736d6cf597935601f3ced3cbf9489dbe130c61ab"
+    },
+    "N1": {
+      "primary": {
+        "refreshes": 360,
+        "cpu_ms_per_refresh": {
+          "other_ms": 0.5786666666666667,
+          "execution_ms": 5.734583333333333,
+          "svc_ms": 2.5429444444444447,
+          "gpu_command_ms": 20.290944444444445,
+          "dsp_ms": 0.08355555555555555
+        },
+        "total_emulation_thread_cpu_ms_per_refresh": 29.230694444444445,
+        "nested_wall_ms_per_refresh": {
+          "upload_ms": 0.4294444444444444,
+          "submit_ms": 5.289583333333334,
+          "download_ms": 0.0,
+          "compile_ms": 0.0,
+          "lut_ms": 0.059416666666666666,
+          "waits_ms": 0.005388888888888888
+        },
+        "nested_reuse_wall_ms_per_refresh": {
+          "prep_ms": 2.0050833333333333,
+          "draw_ms": 16.484277777777777,
+          "uniform_ms": 0.5691666666666667,
+          "state_apply_ms": 1.7078055555555558
+        },
+        "uniform_wait_events": 0,
+        "per120block_tails": {
+          "241": {
+            "p50_ms": 32.74,
+            "p99_ms": 37.36,
+            "worst_ms": 48.11,
+            "worst_frame": 122
+          },
+          "361": {
+            "p50_ms": 30.78,
+            "p99_ms": 38.05,
+            "worst_ms": 38.12,
+            "worst_frame": 300
+          },
+          "601": {
+            "p50_ms": 31.89,
+            "p99_ms": 35.2,
+            "worst_ms": 36.11,
+            "worst_frame": 584
+          }
+        },
+        "largest_block_p99_ms": 38.05,
+        "worst_ms": 48.11,
+        "worst_frame": 122,
+        "observed_shader_compile_calls": 0,
+        "sampled_driver_calls": {
+          "submit": {
+            "samples": 2252,
+            "sample_cpu_ms": 30.81,
+            "sample_wall_ms": 32.17
+          },
+          "uniform_upload": {
+            "samples": 2252,
+            "sample_cpu_ms": 7.789999999999999,
+            "sample_wall_ms": 10.63
+          },
+          "stream_map": {
+            "samples": 2252,
+            "sample_cpu_ms": 0.8,
+            "sample_wall_ms": 1.6099999999999999
+          },
+          "stream_unmap": {
+            "samples": 2252,
+            "sample_cpu_ms": 0.68,
+            "sample_wall_ms": 1.4600000000000002
+          },
+          "vertex_subimage": {
+            "samples": 197,
+            "sample_cpu_ms": 2.2300000000000004,
+            "sample_wall_ms": 2.6
+          }
+        }
+      },
+      "full122through721": {
+        "refreshes": 600,
+        "cpu_ms_per_refresh": {
+          "other_ms": 0.59675,
+          "execution_ms": 5.783683333333332,
+          "svc_ms": 2.6839833333333334,
+          "gpu_command_ms": 19.481683333333333,
+          "dsp_ms": 0.08321666666666667
+        },
+        "total_emulation_thread_cpu_ms_per_refresh": 28.629316666666664,
+        "nested_wall_ms_per_refresh": {
+          "upload_ms": 0.4773833333333333,
+          "submit_ms": 5.054983333333333,
+          "download_ms": 0.0,
+          "compile_ms": 0.05706666666666667,
+          "lut_ms": 0.06068333333333334,
+          "waits_ms": 0.005016666666666667
+        },
+        "nested_reuse_wall_ms_per_refresh": {
+          "prep_ms": 1.8868833333333335,
+          "draw_ms": 15.75245,
+          "uniform_ms": 0.5396500000000001,
+          "state_apply_ms": 1.6727500000000002
+        },
+        "uniform_wait_events": 0,
+        "per120block_tails": {
+          "241": {
+            "p50_ms": 32.74,
+            "p99_ms": 37.36,
+            "worst_ms": 48.11,
+            "worst_frame": 122
+          },
+          "361": {
+            "p50_ms": 30.78,
+            "p99_ms": 38.05,
+            "worst_ms": 38.12,
+            "worst_frame": 300
+          },
+          "481": {
+            "p50_ms": 30.99,
+            "p99_ms": 53.17,
+            "worst_ms": 85.5,
+            "worst_frame": 387
+          },
+          "601": {
+            "p50_ms": 31.89,
+            "p99_ms": 35.2,
+            "worst_ms": 36.11,
+            "worst_frame": 584
+          },
+          "721": {
+            "p50_ms": 31.75,
+            "p99_ms": 42.94,
+            "worst_ms": 64.1,
+            "worst_frame": 701
+          }
+        },
+        "largest_block_p99_ms": 53.17,
+        "worst_ms": 85.5,
+        "worst_frame": 387,
+        "observed_shader_compile_calls": 22,
+        "sampled_driver_calls": {
+          "submit": {
+            "samples": 3505,
+            "sample_cpu_ms": 49.67999999999999,
+            "sample_wall_ms": 51.93
+          },
+          "uniform_upload": {
+            "samples": 3505,
+            "sample_cpu_ms": 12.229999999999999,
+            "sample_wall_ms": 16.62
+          },
+          "stream_map": {
+            "samples": 3505,
+            "sample_cpu_ms": 1.22,
+            "sample_wall_ms": 2.48
+          },
+          "stream_unmap": {
+            "samples": 3505,
+            "sample_cpu_ms": 1.06,
+            "sample_wall_ms": 2.27
+          },
+          "vertex_subimage": {
+            "samples": 320,
+            "sample_cpu_ms": 3.6800000000000006,
+            "sample_wall_ms": 4.25
+          }
+        }
+      },
+      "outside_primary_phases": {
+        "121": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.71975,
+            "execution_ms": 9.49325,
+            "svc_ms": 2.2872500000000002,
+            "gpu_command_ms": 24.9625,
+            "dsp_ms": 0.08766666666666666
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 37.55041666666666,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 0.9349166666666666,
+            "submit_ms": 5.89825,
+            "download_ms": 0.0,
+            "compile_ms": 0.11191666666666666,
+            "lut_ms": 0.06899999999999999,
+            "waits_ms": 0.006
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 2.5693333333333332,
+            "draw_ms": 20.401583333333335,
+            "uniform_ms": 0.6645833333333333,
+            "state_apply_ms": 1.7939166666666668
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "121": {
+              "p50_ms": 33.19,
+              "p99_ms": 68.37,
+              "worst_ms": 75.93,
+              "worst_frame": 2
+            }
+          },
+          "largest_block_p99_ms": 68.37,
+          "worst_ms": 75.93,
+          "worst_frame": 2,
+          "observed_shader_compile_calls": 49,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 877,
+              "sample_cpu_ms": 11.24,
+              "sample_wall_ms": 11.82
+            },
+            "uniform_upload": {
+              "samples": 877,
+              "sample_cpu_ms": 3.23,
+              "sample_wall_ms": 4.42
+            },
+            "stream_map": {
+              "samples": 877,
+              "sample_cpu_ms": 0.47,
+              "sample_wall_ms": 0.8
+            },
+            "stream_unmap": {
+              "samples": 877,
+              "sample_cpu_ms": 0.28,
+              "sample_wall_ms": 0.59
+            },
+            "vertex_subimage": {
+              "samples": 125,
+              "sample_cpu_ms": 1.44,
+              "sample_wall_ms": 1.66
+            }
+          }
+        },
+        "481": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.5582499999999999,
+            "execution_ms": 5.701499999999999,
+            "svc_ms": 2.521,
+            "gpu_command_ms": 20.113833333333332,
+            "dsp_ms": 0.08166666666666668
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 28.976249999999997,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 0.6854166666666667,
+            "submit_ms": 5.10525,
+            "download_ms": 0.0,
+            "compile_ms": 0.06183333333333333,
+            "lut_ms": 0.06383333333333334,
+            "waits_ms": 0.00425
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 1.9758333333333333,
+            "draw_ms": 15.95025,
+            "uniform_ms": 0.5465,
+            "state_apply_ms": 1.5359166666666666
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "481": {
+              "p50_ms": 30.99,
+              "p99_ms": 53.17,
+              "worst_ms": 85.5,
+              "worst_frame": 387
+            }
+          },
+          "largest_block_p99_ms": 53.17,
+          "worst_ms": 85.5,
+          "worst_frame": 387,
+          "observed_shader_compile_calls": 18,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 731,
+              "sample_cpu_ms": 10.15,
+              "sample_wall_ms": 10.62
+            },
+            "uniform_upload": {
+              "samples": 731,
+              "sample_cpu_ms": 2.51,
+              "sample_wall_ms": 3.43
+            },
+            "stream_map": {
+              "samples": 731,
+              "sample_cpu_ms": 0.24,
+              "sample_wall_ms": 0.5
+            },
+            "stream_unmap": {
+              "samples": 731,
+              "sample_cpu_ms": 0.22,
+              "sample_wall_ms": 0.47
+            },
+            "vertex_subimage": {
+              "samples": 87,
+              "sample_cpu_ms": 0.87,
+              "sample_wall_ms": 1.01
+            }
+          }
+        },
+        "721": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.6895,
+            "execution_ms": 6.013166666666667,
+            "svc_ms": 3.2700833333333335,
+            "gpu_command_ms": 16.42175,
+            "dsp_ms": 0.08375
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 26.47825,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 0.4131666666666666,
+            "submit_ms": 4.300916666666667,
+            "download_ms": 0.0,
+            "compile_ms": 0.2235,
+            "lut_ms": 0.06133333333333334,
+            "waits_ms": 0.004666666666666667
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 1.4433333333333331,
+            "draw_ms": 13.359166666666665,
+            "uniform_ms": 0.44425000000000003,
+            "state_apply_ms": 1.7044166666666667
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "721": {
+              "p50_ms": 31.75,
+              "p99_ms": 42.94,
+              "worst_ms": 64.1,
+              "worst_frame": 701
+            }
+          },
+          "largest_block_p99_ms": 42.94,
+          "worst_ms": 64.1,
+          "worst_frame": 701,
+          "observed_shader_compile_calls": 4,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 522,
+              "sample_cpu_ms": 8.72,
+              "sample_wall_ms": 9.14
+            },
+            "uniform_upload": {
+              "samples": 522,
+              "sample_cpu_ms": 1.93,
+              "sample_wall_ms": 2.56
+            },
+            "stream_map": {
+              "samples": 522,
+              "sample_cpu_ms": 0.18,
+              "sample_wall_ms": 0.37
+            },
+            "stream_unmap": {
+              "samples": 522,
+              "sample_cpu_ms": 0.16,
+              "sample_wall_ms": 0.34
+            },
+            "vertex_subimage": {
+              "samples": 36,
+              "sample_cpu_ms": 0.58,
+              "sample_wall_ms": 0.64
+            }
+          }
+        }
+      },
+      "gate_sha256": "0ff6c755ccb7f9238b29028dea0075f191c4008bef3819c5eaa32e9554040c29"
+    },
+    "N2": {
+      "primary": {
+        "refreshes": 360,
+        "cpu_ms_per_refresh": {
+          "other_ms": 0.6171666666666666,
+          "execution_ms": 6.025527777777778,
+          "svc_ms": 2.5492500000000002,
+          "gpu_command_ms": 21.44622222222222,
+          "dsp_ms": 0.08736111111111113
+        },
+        "total_emulation_thread_cpu_ms_per_refresh": 30.725527777777778,
+        "nested_wall_ms_per_refresh": {
+          "upload_ms": 0.4445833333333334,
+          "submit_ms": 5.574222222222223,
+          "download_ms": 0.0,
+          "compile_ms": 0.0,
+          "lut_ms": 0.06344444444444444,
+          "waits_ms": 0.005277777777777778
+        },
+        "nested_reuse_wall_ms_per_refresh": {
+          "prep_ms": 2.1182777777777777,
+          "draw_ms": 16.963083333333334,
+          "uniform_ms": 0.5960833333333333,
+          "state_apply_ms": 1.6045833333333333
+        },
+        "uniform_wait_events": 0,
+        "per120block_tails": {
+          "241": {
+            "p50_ms": 33.84,
+            "p99_ms": 40.69,
+            "worst_ms": 50.36,
+            "worst_frame": 122
+          },
+          "361": {
+            "p50_ms": 32.69,
+            "p99_ms": 38.5,
+            "worst_ms": 41.29,
+            "worst_frame": 299
+          },
+          "601": {
+            "p50_ms": 33.02,
+            "p99_ms": 36.82,
+            "worst_ms": 37.7,
+            "worst_frame": 500
+          }
+        },
+        "largest_block_p99_ms": 40.69,
+        "worst_ms": 50.36,
+        "worst_frame": 122,
+        "observed_shader_compile_calls": 0,
+        "sampled_driver_calls": {
+          "submit": {
+            "samples": 2251,
+            "sample_cpu_ms": 33.72,
+            "sample_wall_ms": 35.03
+          },
+          "uniform_upload": {
+            "samples": 2251,
+            "sample_cpu_ms": 7.89,
+            "sample_wall_ms": 10.579999999999998
+          },
+          "stream_map": {
+            "samples": 2251,
+            "sample_cpu_ms": 0.78,
+            "sample_wall_ms": 1.6
+          },
+          "stream_unmap": {
+            "samples": 2251,
+            "sample_cpu_ms": 0.68,
+            "sample_wall_ms": 1.51
+          },
+          "vertex_subimage": {
+            "samples": 197,
+            "sample_cpu_ms": 2.46,
+            "sample_wall_ms": 2.8200000000000003
+          }
+        }
+      },
+      "full122through721": {
+        "refreshes": 600,
+        "cpu_ms_per_refresh": {
+          "other_ms": 0.6356499999999999,
+          "execution_ms": 6.0844499999999995,
+          "svc_ms": 2.70215,
+          "gpu_command_ms": 20.514266666666664,
+          "dsp_ms": 0.08633333333333335
+        },
+        "total_emulation_thread_cpu_ms_per_refresh": 30.022849999999995,
+        "nested_wall_ms_per_refresh": {
+          "upload_ms": 0.49431666666666674,
+          "submit_ms": 5.301550000000001,
+          "download_ms": 0.0,
+          "compile_ms": 0.0616,
+          "lut_ms": 0.06365,
+          "waits_ms": 0.005033333333333333
+        },
+        "nested_reuse_wall_ms_per_refresh": {
+          "prep_ms": 1.9862333333333333,
+          "draw_ms": 16.23935,
+          "uniform_ms": 0.5625,
+          "state_apply_ms": 1.6095166666666667
+        },
+        "uniform_wait_events": 0,
+        "per120block_tails": {
+          "241": {
+            "p50_ms": 33.84,
+            "p99_ms": 40.69,
+            "worst_ms": 50.36,
+            "worst_frame": 122
+          },
+          "361": {
+            "p50_ms": 32.69,
+            "p99_ms": 38.5,
+            "worst_ms": 41.29,
+            "worst_frame": 299
+          },
+          "481": {
+            "p50_ms": 32.75,
+            "p99_ms": 54.84,
+            "worst_ms": 93.06,
+            "worst_frame": 387
+          },
+          "601": {
+            "p50_ms": 33.02,
+            "p99_ms": 36.82,
+            "worst_ms": 37.7,
+            "worst_frame": 500
+          },
+          "721": {
+            "p50_ms": 32.51,
+            "p99_ms": 44.17,
+            "worst_ms": 69.01,
+            "worst_frame": 701
+          }
+        },
+        "largest_block_p99_ms": 54.84,
+        "worst_ms": 93.06,
+        "worst_frame": 387,
+        "observed_shader_compile_calls": 22,
+        "sampled_driver_calls": {
+          "submit": {
+            "samples": 3504,
+            "sample_cpu_ms": 53.78,
+            "sample_wall_ms": 56.06999999999999
+          },
+          "uniform_upload": {
+            "samples": 3504,
+            "sample_cpu_ms": 12.519999999999998,
+            "sample_wall_ms": 16.709999999999997
+          },
+          "stream_map": {
+            "samples": 3504,
+            "sample_cpu_ms": 1.44,
+            "sample_wall_ms": 2.74
+          },
+          "stream_unmap": {
+            "samples": 3504,
+            "sample_cpu_ms": 1.06,
+            "sample_wall_ms": 2.33
+          },
+          "vertex_subimage": {
+            "samples": 320,
+            "sample_cpu_ms": 4.26,
+            "sample_wall_ms": 4.83
+          }
+        }
+      },
+      "outside_primary_phases": {
+        "121": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.7420833333333333,
+            "execution_ms": 9.808166666666667,
+            "svc_ms": 2.3444166666666666,
+            "gpu_command_ms": 26.259333333333334,
+            "dsp_ms": 0.08758333333333333
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 39.24158333333333,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 0.9906666666666666,
+            "submit_ms": 6.194166666666666,
+            "download_ms": 0.0,
+            "compile_ms": 0.11641666666666667,
+            "lut_ms": 0.07133333333333333,
+            "waits_ms": 0.005416666666666667
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 2.684083333333333,
+            "draw_ms": 20.396416666666667,
+            "uniform_ms": 0.6984999999999999,
+            "state_apply_ms": 1.7893333333333332
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "121": {
+              "p50_ms": 33.74,
+              "p99_ms": 71.78,
+              "worst_ms": 82.97,
+              "worst_frame": 2
+            }
+          },
+          "largest_block_p99_ms": 71.78,
+          "worst_ms": 82.97,
+          "worst_frame": 2,
+          "observed_shader_compile_calls": 49,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 877,
+              "sample_cpu_ms": 12.37,
+              "sample_wall_ms": 13.43
+            },
+            "uniform_upload": {
+              "samples": 877,
+              "sample_cpu_ms": 3.03,
+              "sample_wall_ms": 4.07
+            },
+            "stream_map": {
+              "samples": 877,
+              "sample_cpu_ms": 0.31,
+              "sample_wall_ms": 0.65
+            },
+            "stream_unmap": {
+              "samples": 877,
+              "sample_cpu_ms": 0.26,
+              "sample_wall_ms": 0.58
+            },
+            "vertex_subimage": {
+              "samples": 124,
+              "sample_cpu_ms": 1.51,
+              "sample_wall_ms": 1.71
+            }
+          }
+        },
+        "481": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.5986666666666667,
+            "execution_ms": 5.994833333333333,
+            "svc_ms": 2.56875,
+            "gpu_command_ms": 21.266750000000002,
+            "dsp_ms": 0.08508333333333334
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 30.514083333333335,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 0.7339166666666667,
+            "submit_ms": 5.348249999999999,
+            "download_ms": 0.0,
+            "compile_ms": 0.0655,
+            "lut_ms": 0.06283333333333334,
+            "waits_ms": 0.0045000000000000005
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 2.099833333333333,
+            "draw_ms": 16.702083333333334,
+            "uniform_ms": 0.5739166666666667,
+            "state_apply_ms": 1.546
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "481": {
+              "p50_ms": 32.75,
+              "p99_ms": 54.84,
+              "worst_ms": 93.06,
+              "worst_frame": 387
+            }
+          },
+          "largest_block_p99_ms": 54.84,
+          "worst_ms": 93.06,
+          "worst_frame": 387,
+          "observed_shader_compile_calls": 18,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 732,
+              "sample_cpu_ms": 10.7,
+              "sample_wall_ms": 11.13
+            },
+            "uniform_upload": {
+              "samples": 732,
+              "sample_cpu_ms": 2.62,
+              "sample_wall_ms": 3.52
+            },
+            "stream_map": {
+              "samples": 732,
+              "sample_cpu_ms": 0.36,
+              "sample_wall_ms": 0.65
+            },
+            "stream_unmap": {
+              "samples": 732,
+              "sample_cpu_ms": 0.22,
+              "sample_wall_ms": 0.48
+            },
+            "vertex_subimage": {
+              "samples": 87,
+              "sample_cpu_ms": 1.15,
+              "sample_wall_ms": 1.3
+            }
+          }
+        },
+        "721": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.7280833333333334,
+            "execution_ms": 6.350833333333333,
+            "svc_ms": 3.29425,
+            "gpu_command_ms": 16.96591666666667,
+            "dsp_ms": 0.0845
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 27.423583333333333,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 0.40391666666666665,
+            "submit_ms": 4.436833333333333,
+            "download_ms": 0.0,
+            "compile_ms": 0.24250000000000002,
+            "lut_ms": 0.06508333333333333,
+            "waits_ms": 0.004833333333333333
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 1.4765000000000001,
+            "draw_ms": 13.605416666666667,
+            "uniform_ms": 0.4503333333333333,
+            "state_apply_ms": 1.6878333333333333
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "721": {
+              "p50_ms": 32.51,
+              "p99_ms": 44.17,
+              "worst_ms": 69.01,
+              "worst_frame": 701
+            }
+          },
+          "largest_block_p99_ms": 44.17,
+          "worst_ms": 69.01,
+          "worst_frame": 701,
+          "observed_shader_compile_calls": 4,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 521,
+              "sample_cpu_ms": 9.36,
+              "sample_wall_ms": 9.91
+            },
+            "uniform_upload": {
+              "samples": 521,
+              "sample_cpu_ms": 2.01,
+              "sample_wall_ms": 2.61
+            },
+            "stream_map": {
+              "samples": 521,
+              "sample_cpu_ms": 0.3,
+              "sample_wall_ms": 0.49
+            },
+            "stream_unmap": {
+              "samples": 521,
+              "sample_cpu_ms": 0.16,
+              "sample_wall_ms": 0.34
+            },
+            "vertex_subimage": {
+              "samples": 36,
+              "sample_cpu_ms": 0.65,
+              "sample_wall_ms": 0.71
+            }
+          }
+        }
+      },
+      "gate_sha256": "c1c2fe806efebe39a59fff5e04f46c054d7e9d5ed886d55e28bc44761a922362"
+    },
+    "O2": {
+      "primary": {
+        "refreshes": 360,
+        "cpu_ms_per_refresh": {
+          "other_ms": 0.5775833333333332,
+          "execution_ms": 5.646722222222222,
+          "svc_ms": 2.4868333333333332,
+          "gpu_command_ms": 20.99686111111111,
+          "dsp_ms": 0.08172222222222222
+        },
+        "total_emulation_thread_cpu_ms_per_refresh": 29.78972222222222,
+        "nested_wall_ms_per_refresh": {
+          "upload_ms": 0.45019444444444445,
+          "submit_ms": 5.407527777777778,
+          "download_ms": 0.0,
+          "compile_ms": 0.0,
+          "lut_ms": 0.054805555555555545,
+          "waits_ms": 0.0049722222222222225
+        },
+        "nested_reuse_wall_ms_per_refresh": {
+          "prep_ms": 2.019055555555555,
+          "draw_ms": 16.760333333333335,
+          "uniform_ms": 0.5915833333333333,
+          "state_apply_ms": 1.6350277777777777
+        },
+        "uniform_wait_events": 0,
+        "per120block_tails": {
+          "241": {
+            "p50_ms": 32.77,
+            "p99_ms": 43.72,
+            "worst_ms": 48.46,
+            "worst_frame": 122
+          },
+          "361": {
+            "p50_ms": 31.38,
+            "p99_ms": 38.06,
+            "worst_ms": 38.4,
+            "worst_frame": 300
+          },
+          "601": {
+            "p50_ms": 32.52,
+            "p99_ms": 35.62,
+            "worst_ms": 36.28,
+            "worst_frame": 554
+          }
+        },
+        "largest_block_p99_ms": 43.72,
+        "worst_ms": 48.46,
+        "worst_frame": 122,
+        "observed_shader_compile_calls": 0,
+        "sampled_driver_calls": {
+          "submit": {
+            "samples": 2251,
+            "sample_cpu_ms": 32.46,
+            "sample_wall_ms": 34.05
+          },
+          "uniform_upload": {
+            "samples": 2251,
+            "sample_cpu_ms": 7.79,
+            "sample_wall_ms": 10.85
+          },
+          "stream_map": {
+            "samples": 2251,
+            "sample_cpu_ms": 0.75,
+            "sample_wall_ms": 1.58
+          },
+          "stream_unmap": {
+            "samples": 2251,
+            "sample_cpu_ms": 0.6900000000000001,
+            "sample_wall_ms": 1.49
+          },
+          "vertex_subimage": {
+            "samples": 199,
+            "sample_cpu_ms": 2.42,
+            "sample_wall_ms": 2.7600000000000002
+          }
+        }
+      },
+      "full122through721": {
+        "refreshes": 600,
+        "cpu_ms_per_refresh": {
+          "other_ms": 0.6014833333333333,
+          "execution_ms": 5.71695,
+          "svc_ms": 2.6391666666666667,
+          "gpu_command_ms": 20.108716666666666,
+          "dsp_ms": 0.08203333333333333
+        },
+        "total_emulation_thread_cpu_ms_per_refresh": 29.148349999999997,
+        "nested_wall_ms_per_refresh": {
+          "upload_ms": 0.49366666666666675,
+          "submit_ms": 5.156833333333334,
+          "download_ms": 0.0,
+          "compile_ms": 0.05765000000000001,
+          "lut_ms": 0.055450000000000006,
+          "waits_ms": 0.0048
+        },
+        "nested_reuse_wall_ms_per_refresh": {
+          "prep_ms": 1.8954166666666667,
+          "draw_ms": 16.032899999999998,
+          "uniform_ms": 0.5586666666666666,
+          "state_apply_ms": 1.6358666666666668
+        },
+        "uniform_wait_events": 0,
+        "per120block_tails": {
+          "241": {
+            "p50_ms": 32.77,
+            "p99_ms": 43.72,
+            "worst_ms": 48.46,
+            "worst_frame": 122
+          },
+          "361": {
+            "p50_ms": 31.38,
+            "p99_ms": 38.06,
+            "worst_ms": 38.4,
+            "worst_frame": 300
+          },
+          "481": {
+            "p50_ms": 31.52,
+            "p99_ms": 52.56,
+            "worst_ms": 88.94,
+            "worst_frame": 387
+          },
+          "601": {
+            "p50_ms": 32.52,
+            "p99_ms": 35.62,
+            "worst_ms": 36.28,
+            "worst_frame": 554
+          },
+          "721": {
+            "p50_ms": 31.94,
+            "p99_ms": 43.02,
+            "worst_ms": 65.13,
+            "worst_frame": 701
+          }
+        },
+        "largest_block_p99_ms": 52.56,
+        "worst_ms": 88.94,
+        "worst_frame": 387,
+        "observed_shader_compile_calls": 22,
+        "sampled_driver_calls": {
+          "submit": {
+            "samples": 3505,
+            "sample_cpu_ms": 52.24,
+            "sample_wall_ms": 55.019999999999996
+          },
+          "uniform_upload": {
+            "samples": 3505,
+            "sample_cpu_ms": 12.47,
+            "sample_wall_ms": 17.22
+          },
+          "stream_map": {
+            "samples": 3505,
+            "sample_cpu_ms": 1.3900000000000001,
+            "sample_wall_ms": 2.6799999999999997
+          },
+          "stream_unmap": {
+            "samples": 3505,
+            "sample_cpu_ms": 1.08,
+            "sample_wall_ms": 2.34
+          },
+          "vertex_subimage": {
+            "samples": 320,
+            "sample_cpu_ms": 3.9099999999999997,
+            "sample_wall_ms": 4.47
+          }
+        }
+      },
+      "outside_primary_phases": {
+        "121": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.7231666666666666,
+            "execution_ms": 9.488416666666666,
+            "svc_ms": 2.2855833333333333,
+            "gpu_command_ms": 25.839333333333332,
+            "dsp_ms": 0.08741666666666667
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 38.42391666666667,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 1.0148333333333333,
+            "submit_ms": 6.037000000000001,
+            "download_ms": 0.0,
+            "compile_ms": 0.12241666666666666,
+            "lut_ms": 0.06191666666666666,
+            "waits_ms": 0.005833333333333333
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 2.589833333333333,
+            "draw_ms": 20.309583333333332,
+            "uniform_ms": 0.6892499999999999,
+            "state_apply_ms": 1.8398333333333334
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "121": {
+              "p50_ms": 33.01,
+              "p99_ms": 68.88,
+              "worst_ms": 77.27,
+              "worst_frame": 2
+            }
+          },
+          "largest_block_p99_ms": 68.88,
+          "worst_ms": 77.27,
+          "worst_frame": 2,
+          "observed_shader_compile_calls": 49,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 877,
+              "sample_cpu_ms": 11.95,
+              "sample_wall_ms": 12.47
+            },
+            "uniform_upload": {
+              "samples": 877,
+              "sample_cpu_ms": 3.0,
+              "sample_wall_ms": 4.21
+            },
+            "stream_map": {
+              "samples": 877,
+              "sample_cpu_ms": 0.29,
+              "sample_wall_ms": 0.61
+            },
+            "stream_unmap": {
+              "samples": 877,
+              "sample_cpu_ms": 0.26,
+              "sample_wall_ms": 0.58
+            },
+            "vertex_subimage": {
+              "samples": 124,
+              "sample_cpu_ms": 1.31,
+              "sample_wall_ms": 1.52
+            }
+          }
+        },
+        "481": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.56825,
+            "execution_ms": 5.62075,
+            "svc_ms": 2.492166666666667,
+            "gpu_command_ms": 20.6895,
+            "dsp_ms": 0.081
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 29.451666666666664,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 0.70325,
+            "submit_ms": 5.184833333333333,
+            "download_ms": 0.0,
+            "compile_ms": 0.06233333333333334,
+            "lut_ms": 0.05491666666666666,
+            "waits_ms": 0.00425
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 1.9811666666666667,
+            "draw_ms": 16.275083333333335,
+            "uniform_ms": 0.5648333333333333,
+            "state_apply_ms": 1.55575
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "481": {
+              "p50_ms": 31.52,
+              "p99_ms": 52.56,
+              "worst_ms": 88.94,
+              "worst_frame": 387
+            }
+          },
+          "largest_block_p99_ms": 52.56,
+          "worst_ms": 88.94,
+          "worst_frame": 387,
+          "observed_shader_compile_calls": 18,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 733,
+              "sample_cpu_ms": 10.07,
+              "sample_wall_ms": 10.5
+            },
+            "uniform_upload": {
+              "samples": 733,
+              "sample_cpu_ms": 2.51,
+              "sample_wall_ms": 3.46
+            },
+            "stream_map": {
+              "samples": 733,
+              "sample_cpu_ms": 0.24,
+              "sample_wall_ms": 0.51
+            },
+            "stream_unmap": {
+              "samples": 733,
+              "sample_cpu_ms": 0.23,
+              "sample_wall_ms": 0.49
+            },
+            "vertex_subimage": {
+              "samples": 87,
+              "sample_cpu_ms": 0.99,
+              "sample_wall_ms": 1.14
+            }
+          }
+        },
+        "721": {
+          "refreshes": 120,
+          "cpu_ms_per_refresh": {
+            "other_ms": 0.7064166666666666,
+            "execution_ms": 6.023833333333333,
+            "svc_ms": 3.2431666666666668,
+            "gpu_command_ms": 16.8635,
+            "dsp_ms": 0.084
+          },
+          "total_emulation_thread_cpu_ms_per_refresh": 26.920916666666667,
+          "nested_wall_ms_per_refresh": {
+            "upload_ms": 0.41450000000000004,
+            "submit_ms": 4.37675,
+            "download_ms": 0.0,
+            "compile_ms": 0.22591666666666665,
+            "lut_ms": 0.057916666666666665,
+            "waits_ms": 0.004833333333333333
+          },
+          "nested_reuse_wall_ms_per_refresh": {
+            "prep_ms": 1.43875,
+            "draw_ms": 13.608416666666667,
+            "uniform_ms": 0.45375000000000004,
+            "state_apply_ms": 1.7185
+          },
+          "uniform_wait_events": 0,
+          "per120block_tails": {
+            "721": {
+              "p50_ms": 31.94,
+              "p99_ms": 43.02,
+              "worst_ms": 65.13,
+              "worst_frame": 701
+            }
+          },
+          "largest_block_p99_ms": 43.02,
+          "worst_ms": 65.13,
+          "worst_frame": 701,
+          "observed_shader_compile_calls": 4,
+          "sampled_driver_calls": {
+            "submit": {
+              "samples": 521,
+              "sample_cpu_ms": 9.71,
+              "sample_wall_ms": 10.47
+            },
+            "uniform_upload": {
+              "samples": 521,
+              "sample_cpu_ms": 2.17,
+              "sample_wall_ms": 2.91
+            },
+            "stream_map": {
+              "samples": 521,
+              "sample_cpu_ms": 0.4,
+              "sample_wall_ms": 0.59
+            },
+            "stream_unmap": {
+              "samples": 521,
+              "sample_cpu_ms": 0.16,
+              "sample_wall_ms": 0.36
+            },
+            "vertex_subimage": {
+              "samples": 34,
+              "sample_cpu_ms": 0.5,
+              "sample_wall_ms": 0.57
+            }
+          }
+        }
+      },
+      "gate_sha256": "b36ea95ce09a85df8f57e266ee572cbf2eb9be1ed4bc0186152eb6c67e2e9427"
+    }
+  },
+  "scope": [
+    "Samegenuine351/d8/a72movingGaddlabintro\u2192DarkMooncutscene, JITCLK100/skip0/fullwork; selected121/721LCD+tickparity andall6workvectors exact.",
+    "Originalidenticalf380VS-onlyCara cache; drivercachepreserved/warmthunknown. No warmfragmentcoverage/coldimprovement claim.",
+    "Scoredblocksobservedcompilefree; doesnotproveabsenceofdriverprivatefirstuse. Excludedcompilephases121/481/721 preservedexplicitly.",
+    "120blockmedians/p99 areindividualblocks; largestblockp99 isNOToverallglobalp99. No sliding120rollingclaim.",
+    "NestedwalltimesarenotadditiveCPU. Sampledcalls1/64areactualsamples,notextrapolateddriverCPU/wholewaittime.",
+    "Capture121directCPUcompletedbeforenextreset; pendingGPU/resource/cache/pacingeffectscanpersistandremainmeasured. Capture721includedfullintervaltail/guard,notprimary.",
+    "DirectGLqueueRPCcountersNOTCOMPILED,notzero. CPUregister/alltimer/VRAMequivalencenotproven.",
+    "No publicapp/default change; adoption requires meaningfulprimaryCPUwinandnootherregressionbeyondcontrolspread."
+  ]
+}

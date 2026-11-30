@@ -1,0 +1,497 @@
+{
+  "status": "CLOSED_DEFAULT_OFF_NO_RELIABLE_CPU_GAIN",
+  "candidate_default_enabled": false,
+  "public_app_changed": false,
+  "source": {
+    "revision": "c9a2275d4a23e2d1bd788e9450d6070a83610ade",
+    "state_fingerprint": "d8fc41870b799062f5ca6923627abc46d074731ab28b59b4856a678c25fa5cde",
+    "public_main_unchanged": true
+  },
+  "proof": {
+    "cpu_oracle": {
+      "status": "PASS",
+      "independent_trials_perprocess": 10000,
+      "normal_and_sanitized": true,
+      "trace_verify_and_quiet_modes": true,
+      "private_forgery_negatives": 2,
+      "all_owned_groups_closed": true
+    },
+    "genuine_seed": {
+      "status": "PASS",
+      "backend": 2,
+      "bytes": 31355697,
+      "ui_confirmation_seconds": 4.706924000012805,
+      "prospective_bound_seconds": 6,
+      "actual_save_ack_frame": 3993,
+      "compressed_digest": "2d43995ae3d47aa54ecf8d9d28152f398cbc7688432b85c93248c41d9301fbaf",
+      "scope": "OwnnewFP normalboot, movingGaddlabghostintro; noforeignarchive/relabel. Seedfile/media excludedfrompublication."
+    },
+    "pair": {
+      "passed": true,
+      "selected_refreshes": [
+        121,
+        241,
+        361,
+        481,
+        601,
+        721
+      ],
+      "both_lcds": "EXACT RGBA andguestticks acrossOFFONatallsixselectedrefreshes",
+      "work": "All available declaredguestGPU/index/staging/LUT/UBOwrite/lookupwork counters exact; ordinaryCPUvertexfallback0/GLerrors0/CPUclockfailures0",
+      "files": "Inputstatecopyunchanged; exactinitialguestfiles; finalguestfiles equalOFFON",
+      "actual_activation": {
+        "verified_shortened_delta": 200293,
+        "avoided_requested_comparison_bytes_delta": 271532888,
+        "saturated": false,
+        "scope": "StrictpostLoadcounterdelta, everyshortenedcomparisonindependentlyfullbyteverified; bytes requestednotphysicalDRAMtraffic"
+      },
+      "native_cleanup": "Bothcases exit0, allownedgroups empty/privateprocessabsent",
+      "scene": "Gaddlabgreen-ghostintro to DarkMooncutscene; lowerLCDpurplethroughout. NOT settledGadddialogue."
+    }
+  },
+  "quiet_controls": {
+    "schedule": [
+      "O1",
+      "N1",
+      "N2",
+      "O2"
+    ],
+    "all_four_case_gates_pass": true,
+    "fixed_primary": "SUMexclusivecategorizedemulationthreadCPU(other+execution+svc+gpu_command+dsp) /360 fixedrefreshes in blocks122..241,242..361,482..601. NotwholeprocessCPU; nooffloadintroduced. No metric substitution/droppedrepeat.",
+    "primary": {
+      "OFF": [
+        29.34697222222222,
+        29.78972222222222
+      ],
+      "ON": [
+        29.230694444444445,
+        30.725527777777778
+      ],
+      "OFF_mean": 29.568347222222222,
+      "ON_mean": 29.97811111111111,
+      "saved_OFFminusON": -0.4097638888888895,
+      "OFF_repeat_spread": 0.4427500000000002,
+      "ON_repeat_spread": 1.4948333333333323,
+      "margin_minOFF_minus_maxON": -1.3785555555555575,
+      "max_repeat_spread": 1.4948333333333323,
+      "both_ON_below_OFF_mean": false
+    },
+    "strict_primary_pass": false,
+    "frozen_candidate_accepted": false,
+    "supplemental_excluded_guards_pass": false,
+    "metrics": {
+      "primary": {
+        "totalCPU": {
+          "OFF": [
+            29.34697222222222,
+            29.78972222222222
+          ],
+          "ON": [
+            29.230694444444445,
+            30.725527777777778
+          ],
+          "OFF_mean": 29.568347222222222,
+          "ON_mean": 29.97811111111111,
+          "ONminusOFF_mean": 0.4097638888888895
+        },
+        "graphicsCPU": {
+          "OFF": [
+            20.613611111111112,
+            20.99686111111111
+          ],
+          "ON": [
+            20.290944444444445,
+            21.44622222222222
+          ],
+          "OFF_mean": 20.80523611111111,
+          "ON_mean": 20.868583333333333,
+          "ONminusOFF_mean": 0.06334722222222311
+        },
+        "guestExecutionCPU": {
+          "OFF": [
+            5.612166666666667,
+            5.646722222222222
+          ],
+          "ON": [
+            5.734583333333333,
+            6.025527777777778
+          ],
+          "OFF_mean": 5.629444444444445,
+          "ON_mean": 5.880055555555556,
+          "ONminusOFF_mean": 0.2506111111111107
+        },
+        "otherCPU": {
+          "OFF": [
+            0.5723333333333334,
+            0.5775833333333332
+          ],
+          "ON": [
+            0.5786666666666667,
+            0.6171666666666666
+          ],
+          "OFF_mean": 0.5749583333333332,
+          "ON_mean": 0.5979166666666667,
+          "ONminusOFF_mean": 0.022958333333333414
+        },
+        "svcCPU": {
+          "OFF": [
+            2.467833333333333,
+            2.4868333333333332
+          ],
+          "ON": [
+            2.5429444444444447,
+            2.5492500000000002
+          ],
+          "OFF_mean": 2.477333333333333,
+          "ON_mean": 2.5460972222222225,
+          "ONminusOFF_mean": 0.06876388888888929
+        },
+        "dspCPU": {
+          "OFF": [
+            0.08102777777777778,
+            0.08172222222222222
+          ],
+          "ON": [
+            0.08355555555555555,
+            0.08736111111111113
+          ],
+          "OFF_mean": 0.081375,
+          "ON_mean": 0.08545833333333333,
+          "ONminusOFF_mean": 0.004083333333333328
+        },
+        "submitWall": {
+          "OFF": [
+            5.367638888888889,
+            5.407527777777778
+          ],
+          "ON": [
+            5.289583333333334,
+            5.574222222222223
+          ],
+          "OFF_mean": 5.387583333333334,
+          "ON_mean": 5.431902777777778,
+          "ONminusOFF_mean": 0.04431944444444458
+        },
+        "explicitGPUWaitWall": {
+          "OFF": [
+            0.0049722222222222225,
+            0.0049722222222222225
+          ],
+          "ON": [
+            0.005388888888888888,
+            0.005277777777777778
+          ],
+          "OFF_mean": 0.0049722222222222225,
+          "ON_mean": 0.005333333333333333,
+          "ONminusOFF_mean": 0.00036111111111111066
+        },
+        "prepareWall": {
+          "OFF": [
+            2.0201944444444444,
+            2.019055555555555
+          ],
+          "ON": [
+            2.0050833333333333,
+            2.1182777777777777
+          ],
+          "OFF_mean": 2.0196249999999996,
+          "ON_mean": 2.0616805555555553,
+          "ONminusOFF_mean": 0.042055555555555735
+        },
+        "uniformWall": {
+          "OFF": [
+            0.5866944444444444,
+            0.5915833333333333
+          ],
+          "ON": [
+            0.5691666666666667,
+            0.5960833333333333
+          ],
+          "OFF_mean": 0.5891388888888889,
+          "ON_mean": 0.582625,
+          "ONminusOFF_mean": -0.00651388888888893
+        },
+        "stateApplyWall": {
+          "OFF": [
+            1.5941944444444447,
+            1.6350277777777777
+          ],
+          "ON": [
+            1.7078055555555558,
+            1.6045833333333333
+          ],
+          "OFF_mean": 1.6146111111111112,
+          "ON_mean": 1.6561944444444445,
+          "ONminusOFF_mean": 0.041583333333333306
+        },
+        "maxBlockP99": {
+          "OFF": [
+            42.26,
+            43.72
+          ],
+          "ON": [
+            38.05,
+            40.69
+          ],
+          "OFF_mean": 42.989999999999995,
+          "ON_mean": 39.37,
+          "ONminusOFF_mean": -3.6199999999999974
+        },
+        "worst": {
+          "OFF": [
+            48.61,
+            48.46
+          ],
+          "ON": [
+            48.11,
+            50.36
+          ],
+          "OFF_mean": 48.535,
+          "ON_mean": 49.235,
+          "ONminusOFF_mean": 0.7000000000000028
+        }
+      },
+      "full122through721": {
+        "totalCPU": {
+          "OFF": [
+            28.723766666666663,
+            29.148349999999997
+          ],
+          "ON": [
+            28.629316666666664,
+            30.022849999999995
+          ],
+          "OFF_mean": 28.936058333333328,
+          "ON_mean": 29.32608333333333,
+          "ONminusOFF_mean": 0.3900250000000014
+        },
+        "graphicsCPU": {
+          "OFF": [
+            19.77143333333333,
+            20.108716666666666
+          ],
+          "ON": [
+            19.481683333333333,
+            20.514266666666664
+          ],
+          "OFF_mean": 19.940075,
+          "ON_mean": 19.997974999999997,
+          "ONminusOFF_mean": 0.05789999999999651
+        },
+        "guestExecutionCPU": {
+          "OFF": [
+            5.66215,
+            5.71695
+          ],
+          "ON": [
+            5.783683333333332,
+            6.0844499999999995
+          ],
+          "OFF_mean": 5.68955,
+          "ON_mean": 5.934066666666666,
+          "ONminusOFF_mean": 0.24451666666666672
+        },
+        "otherCPU": {
+          "OFF": [
+            0.5936,
+            0.6014833333333333
+          ],
+          "ON": [
+            0.59675,
+            0.6356499999999999
+          ],
+          "OFF_mean": 0.5975416666666666,
+          "ON_mean": 0.6162,
+          "ONminusOFF_mean": 0.018658333333333332
+        },
+        "svcCPU": {
+          "OFF": [
+            2.6155833333333334,
+            2.6391666666666667
+          ],
+          "ON": [
+            2.6839833333333334,
+            2.70215
+          ],
+          "OFF_mean": 2.627375,
+          "ON_mean": 2.6930666666666667,
+          "ONminusOFF_mean": 0.06569166666666693
+        },
+        "dspCPU": {
+          "OFF": [
+            0.08099999999999999,
+            0.08203333333333333
+          ],
+          "ON": [
+            0.08321666666666667,
+            0.08633333333333335
+          ],
+          "OFF_mean": 0.08151666666666665,
+          "ON_mean": 0.08477500000000002,
+          "ONminusOFF_mean": 0.003258333333333363
+        },
+        "submitWall": {
+          "OFF": [
+            5.1232500000000005,
+            5.156833333333334
+          ],
+          "ON": [
+            5.054983333333333,
+            5.301550000000001
+          ],
+          "OFF_mean": 5.140041666666667,
+          "ON_mean": 5.1782666666666675,
+          "ONminusOFF_mean": 0.03822500000000062
+        },
+        "explicitGPUWaitWall": {
+          "OFF": [
+            0.004833333333333334,
+            0.0048
+          ],
+          "ON": [
+            0.005016666666666667,
+            0.005033333333333333
+          ],
+          "OFF_mean": 0.004816666666666667,
+          "ON_mean": 0.005025,
+          "ONminusOFF_mean": 0.00020833333333333294
+        },
+        "prepareWall": {
+          "OFF": [
+            1.9027666666666665,
+            1.8954166666666667
+          ],
+          "ON": [
+            1.8868833333333335,
+            1.9862333333333333
+          ],
+          "OFF_mean": 1.8990916666666666,
+          "ON_mean": 1.9365583333333334,
+          "ONminusOFF_mean": 0.03746666666666676
+        },
+        "uniformWall": {
+          "OFF": [
+            0.5564833333333333,
+            0.5586666666666666
+          ],
+          "ON": [
+            0.5396500000000001,
+            0.5625
+          ],
+          "OFF_mean": 0.5575749999999999,
+          "ON_mean": 0.551075,
+          "ONminusOFF_mean": -0.00649999999999995
+        },
+        "stateApplyWall": {
+          "OFF": [
+            1.5976000000000001,
+            1.6358666666666668
+          ],
+          "ON": [
+            1.6727500000000002,
+            1.6095166666666667
+          ],
+          "OFF_mean": 1.6167333333333334,
+          "ON_mean": 1.6411333333333333,
+          "ONminusOFF_mean": 0.024399999999999977
+        },
+        "maxBlockP99": {
+          "OFF": [
+            51.51,
+            52.56
+          ],
+          "ON": [
+            53.17,
+            54.84
+          ],
+          "OFF_mean": 52.035,
+          "ON_mean": 54.005,
+          "ONminusOFF_mean": 1.970000000000006
+        },
+        "worst": {
+          "OFF": [
+            88.18,
+            88.94
+          ],
+          "ON": [
+            85.5,
+            93.06
+          ],
+          "OFF_mean": 88.56,
+          "ON_mean": 89.28,
+          "ONminusOFF_mean": 0.7199999999999989
+        }
+      }
+    },
+    "all_case_details_sha256": "735905f6af039d8286b72fdc0fe0d37785a76e81156ead9a28ab929da4e6f35a",
+    "scope": [
+      "Samegenuine351/d8/a72movingGaddlabintro\u2192DarkMooncutscene, JITCLK100/skip0/fullwork; selected121/721LCD+tickparity andall6workvectors exact.",
+      "Originalidenticalf380VS-onlyCara cache; drivercachepreserved/warmthunknown. No warmfragmentcoverage/coldimprovement claim.",
+      "Scoredblocksobservedcompilefree; doesnotproveabsenceofdriverprivatefirstuse. Excludedcompilephases121/481/721 preservedexplicitly.",
+      "120blockmedians/p99 areindividualblocks; largestblockp99 isNOToverallglobalp99. No sliding120rollingclaim.",
+      "NestedwalltimesarenotadditiveCPU. Sampledcalls1/64areactualsamples,notextrapolateddriverCPU/wholewaittime.",
+      "Capture121directCPUcompletedbeforenextreset; pendingGPU/resource/cache/pacingeffectscanpersistandremainmeasured. Capture721includedfullintervaltail/guard,notprimary.",
+      "DirectGLqueueRPCcountersNOTCOMPILED,notzero. CPUregister/alltimer/VRAMequivalencenotproven.",
+      "No publicapp/default change; adoption requires meaningfulprimaryCPUwinandnootherregressionbeyondcontrolspread."
+    ]
+  },
+  "retained_failures": [
+    {
+      "case": "physical-seed-1",
+      "scope": "StockUIdoesnotpause; positiveLabbehinddialogwasgonebeforeconfirmation, noSave/noarchive. Preserved/cleaned."
+    },
+    {
+      "case": "cpu-gate-1",
+      "scope": "Missingunchangedrenderer include path; compiledfixture didnotrun. Correctedrecipewithpeerbeforegate2."
+    },
+    {
+      "case": "physical-timing-1/O1",
+      "scope": "Inheritedpositivephase-clock diagnosticexpectationcontradictedquietFalseprofile. Stoppedat121beforerequiredROI, nocandidatecase/noCPUclaim. Narrowpeer-reviewednewattempt2, exactprimary/cache/settings retained."
+    }
+  ],
+  "analysis_limits": [
+    "DescriptivegraphicsCPUmean+0.06335ms, guestexecutionCPUmean+0.25061ms; differentcategoriesdrifted. DoNOTattributeallnoise/regressiontocandidate. No verifiedwinbeyonddrift.",
+    "Zero-tailprooffullyshortened200293comparisonsandavoided271532888REQUESTEDbytesinsampledscene; notphysicalDRAMtraffic orGPUworkremoval. Correctnessnotperformanceproof.",
+    "Nestedelapsedprepare/submit/uniform/statecostscannotaddtoexclusiveCPU; sample1/64CPU/wallnotwholeAPI/wholeprocess.",
+    "Allnormalguestreads/materialization/errors/resource/index/order/fullwork intact. No clockreduction/frame/drawskip/GS/nativevertexexperiment.",
+    "No newGPUcounters here; retained350saturationqualificationsunchanged."
+  ],
+  "final_preservation": {
+    "passed": true,
+    "private_absent": true,
+    "test_profile_absent": true,
+    "public_apk_unchanged": true,
+    "original_incompatible_seed_unchanged": true,
+    "genuine_new_seed_unchanged": true,
+    "scope": "Read-onlyfinaldevicepreservationcheck; nopublic/data/defaultmutation;allfourhostgroupsclosedperboundedsupervisors"
+  },
+  "receipts_sha256": {
+    "SOURCE-READY.json": "27fbdfa6ab5dd651641f4ef7789b23af342469f65208a3a50ce74028372dbc92",
+    "PEER-SOURCE-REVIEW.json": "dc7f54ece4742a97ea6578bb22c85ca042e402d34b983c92d8b9a37597ebc699",
+    "cpu-gate-2/RESULT.json": "1eba21bf5cc2ac6216615d2c99bede20eb23631e1209f5b6ed8c7c7f5443ccdb",
+    "ENGINE-SOURCE-READY.json": "d260b4cfd11543912637333169e35880f2c739a1d29c95023873339d253cab09",
+    "PEER-BUILD-METADATA-REVIEW.json": "accb6f505a7e449420feab14f376f14614531f56542d4a877487353158f929bc",
+    "BINARY-READY.json": "1dd06180644bf4ee12d11b92a9931bbd6ac975f1bce15b39deb451ebf63bc243",
+    "PROVISION.json": "9d7efd3c6b075d3492a2778e2ff3d65c19a7791800c562e573651ff4e5a5b618",
+    "physical-seed-2/SEED-GATE.json": "dbd50f234e3790e17d18477037f32f32a27aa62a585d20b94d3530c298014f09",
+    "seed-source-2/SOURCE-READY.json": "fcfed1fe80e4d597bdfbf4cca1941d0ea17be711d86a594ca3d278e3993de781",
+    "seed-source-2/PEER-SIX-SECOND-REVIEW.json": "9c9c82229af3a5a8e40d9349db6a9c5d645f3f9e40535ee02c375446b8ca50ab",
+    "pair-source/SOURCE-READY.json": "6da7bb0321e720fe44fd651e1304f585d6022a87da9e2b93c72756aca595fd3b",
+    "pair-source/PEER-SOURCE-REVIEW.json": "1c007cc96e18b5008126ade612f617650357f60102ab22c128d24b4027e8b9aa",
+    "physical-pair-1/OFF-GATE.json": "b57ee1ec0080c482d36b073d310e2def591cbc7371da65170c8a5f9090b52425",
+    "physical-pair-1/ON-GATE.json": "281ecf3e107280ed1aa635032e5ee7017c8d4b9c41c83912bdf19559cca8b9af",
+    "physical-pair-1/PAIR-GATE.json": "78cc358a14f65a1441c761ac325fbdf8856014fa2b70441eef771d94c8ab0ae9",
+    "timing-source/SOURCE-READY.json": "28895261abc0aa3b2be6914e6e5323f190802e7a46256961eaa481e5199b5683",
+    "timing-source/RELEASE.json": "641040662e1c5caaab5c6b581d11afdafd5c84488909b3aeb08a10e862b4cc3c",
+    "physical-timing-1/O1-SUPERVISOR.json": "a4ab67eccf96436400610c2213e13a1244d268f12a9afee5d0e65480e98b32c8",
+    "physical-timing-1/O1/RECEIPT.json": "f28f929c88f604860b99e7f931833ee80e37bd0614a73e837f347adaa862a195",
+    "physical-timing-1/DISPOSITION.json": "19a797d2ea1b0f4e5224995ab5d9f020c4b8bbd7f7d3bfd1e0e7f83d2cb7cf9d",
+    "timing-source-2/SOURCE-READY.json": "73daa752de5fcc152463be9fd2d1607ee1d6a2c1af7d959b40b6c281ff4e945d",
+    "timing-source-2/PEER-SOURCE-REVIEW.json": "4dec4bca2bc1c32391db9c5fa8676ef2fde9361d6261042fc970394f1cecf895",
+    "timing-source-2/RELEASE.json": "9e7cf402ca2dd8ae49b633d212f64f137efbff63f03ee0a30e27cec2fd23719e",
+    "physical-timing-2/TIMING-RESULT.json": "735905f6af039d8286b72fdc0fe0d37785a76e81156ead9a28ab929da4e6f35a",
+    "physical-timing-2/EXCLUDED-PHASE-GUARDS.json": "54700d7899179bbbc221563a88e828074090b54b440a819e98ee11bbc59633fc",
+    "physical-timing-2/FINAL-PRESERVATION.json": "6d5082b6b12e25b00c6148a20aad0f05d4dcb2c3ce2b835aa6958b1b0cb118e9"
+  },
+  "publication": "SanitizedJSON, sourcepatch/helper/oracle/reviews only. ExcludeROM/save/cache/shader/media/rawlogs/environment/APKs."
+}

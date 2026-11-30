@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "status": "SOURCE_ORDERING_PROOF_CPU_CAPTURE_EXCLUSION_NOT_GPU_ISOLATION",
+  "source_sha256": {
+    "core/hw/gpu.cpp": "ec935e7fdd598cbf661606a69a32358f0feea02907f66f09166ad6e23eb3965d",
+    "video_core/renderer_opengl/renderer_opengl.cpp": "cb3d03922a9af0b0ddac30d79083450f8542d8e173bdfa517cbfde4ae64d24ad",
+    "video_core/video_core.cpp": "127d63856906d94c18f7257c5f69e9ec0db3c536b6fc091b8a8736576b948017",
+    "core/core.cpp": "2c313a2091717473aa4662cb6999eb0dd572ad2c904fe3690185d2ecdde13b39",
+    "android/jni/main_android.cpp": "901fd214b4cbd8f1a7dbd2bf27d982fead61190c855b21e957fc31285146c73c",
+    "common/cpu_category_timing.h": "24c2a53650f99c9b152babcd0cb557951386b1910af725b92b0314aa4aa1e6de"
+  },
+  "synchronous_chain": [
+    "core/hw/gpu.cpp VBlankCallback539 calls Renderer()->SwapBuffers inline beforeguestinterrupt/schedule.",
+    "renderer_opengl.cpp770 CaptureDiagnosticLCDs inline before FrameUpdate815; requestedlabel=GetCurrentFrame()+1, so frame121 capture happens whilecurrentframe120.",
+    "CaptureDiagnosticLCDs842..935 issues originalcapture render/glReadPixels/state restore, writesraw+metadata andlogsproof beforefunctionreturns. RenderScreenshot and originalpresentation follow beforeFrameUpdate.",
+    "video_core.cpp129 FrameUpdate ends/beginsPerfStats, pollswindowevents thenincrementscurrentframe. No detached diagnostic capture callback exists on this path.",
+    "core.cpp62 System.RunLoop CPUCategory rootScope exits before JNI receivesreturn. JNI720..783 readsupdatedframe/currenttail, accumulatesone120window.",
+    "JNI882 CPUcategory snapshot then1022 reset_trace afterwindowreport. reset_trace616 resetsFrameTimingphase counters and CPUCategoryTiming outsideactiveRunLoop scopes; previous_tail reset fornextblock."
+  ],
+  "conditional_conclusion": "With exactcontinuouspostLoad endpoints and CPUfailures/overflows0, capture121 directCPUcalls are included before JNI121 reset, not subsequent122..241 CPUblock. Onlycaptures121/721 means reported241/361/601 CPUblocks contain no new capture call. Full readback overhead is not subtracted numerically.",
+  "limits": [
+    "This is directCPUcall ordering only. glReadPixels completes dependencies neededfor requestedpixels; originalpresentationcommands aftercapture and resource retirement/GPUqueue/cache effects may carry into futurework. Do not claim capture-free GPU causal isolation.",
+    "PerfStats nextframe begins beforeJNIwindowlogging/reset; wall pacing/nextframeelapsed can include JNIreporting. CPUcategory scope excludes that reporting. Keep both arms identical and report CPU and elapsed separately.",
+    "Observed compilefree blocks chosen from preregistered diagnostic OFF countzero241/361/601; stillrequire allquietcases sameblock countzero, separatelyreport121/481/721/coldcompile. Driver-private firstuse notprovedabsent.",
+    "Fragment coverage is not established by23VS-onlycache. Samefixedf380cache everyarm, no warmupsearch or posthocwindow selection. Three120blocks=360refreshes, not contiguous360 orwholeplaythrough."
+  ],
+  "scope": "Read-only source/hash review only; no tests/compiler/device/native by reviewer."
+}

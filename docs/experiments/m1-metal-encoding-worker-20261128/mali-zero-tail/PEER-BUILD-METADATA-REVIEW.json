@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "status": "BUILD_METADATA_SOURCE_REVIEW_PASS_NOT_BUILD_RELEASE",
+  "files_sha256": {
+    "build-runner.py": "f459c2c44886073bb9487343a33925ba0e46045351045d2fd37d8d9198efaff7",
+    "metadata-runner.py": "d142c7342f61cd8d10cb121aea237dbbcebf09f4e5bf29f8b32daeb3a148361d",
+    "ACTUAL-METADATA.json": "4726d6358a8097b440484468677220105da7781ba3e34fdbac1000fdb376cae0",
+    "APPLIED-SOURCE.json": "ed2c1f1041d5f42f57ba6197b97970e78f025c5586b1285f7024446239860f13",
+    "FULL-SOURCE-INVENTORY.json": "d259ef36127b7d5e430d3e9d0ffbfe49db489574888159205282db19042c6588",
+    "RETAIN-350.json": "ccae213584db92c389f6464fe024a59dcce02f1e878cd9fa437a6ac6356b6bb7"
+  },
+  "external_metadata_sha256": {
+    "/private/tmp/CaraOwnedZeroTailEmptyEnvironmentGit.groovy": "7c31a0e0a57cfaf6c0b07c49ed9b036ce1ef10d9adde28c616854970343f7cda",
+    "/Volumes/Fast/CaraBuild/cara-slide-layout-observer-20261129/build-metadata-bin/git": "489937e83b7331bc1dd4f8082efbd1a8151d1850a5b3ce18659053126f47872c"
+  },
+  "review": [
+    "Exact private c9a2275d/tree34d8/count351 identity and authentic delegated Git objectstore, not hardcoded fakeGit metadata; Groovy execute([],cwd) explicitly checks allfouractualvalues.",
+    "Original350APK retained before build; entire9895trackedsource manifest and sixoverlay files bound beforebuild. Privatepreviewpackage/JIT/GLESAtlas ordinarydirectGL2workerGradle only.",
+    "Monitor wraps ownedprocessgroups, signals and2100s bound; compiler/window scheduling remains parentcontrolled.",
+    "APK signing/package/version/AArch64 ELF/native diagnostic marker audits preserved. Actual single generated FPheader must match embedded ELF; f336 compatibility onlyreported, notforced. No oldseed load/relabel or install stage inrecipe."
+  ],
+  "required_freeze": [
+    "ENGINE-SOURCE-READY must bind source/fullinventory plus bothrunner bytes, actualGroovy/adapter, ACTUALmetadata/APPLIEDsource/retain350, passedCPUgate2 andpeer/sourceReady, actualemptymetadataPASS and imported guard/helper recipes. BUILD-PLAN must bind resultingreadySHA beforeexecution.",
+    "No compiler overlap with parentM1; no install/runtime/newseed untilactualbinaryandseparatefrozenplan."
+  ],
+  "scope": "Read-only source/hash inspection only. No compiler, metadata runner, binary tool, test fixture, device or native execution by reviewer."
+}

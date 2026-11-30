@@ -1,0 +1,75 @@
+{
+  "status": "ACTUAL_CORRECTNESS_AND_ACTIVATION_PASS_NO_QUIET_TIMING_YET",
+  "candidate": "Owned CPU shadow zero suffix comparison only; original guest reads/fullmaterialization/index checks/resourcevalidation/order/work unchanged. DefaultOFFprivate.",
+  "source": {
+    "revision": "c9a2275d4a23e2d1bd788e9450d6070a83610ade",
+    "state_fingerprint": "d8fc41870b799062f5ca6923627abc46d074731ab28b59b4856a678c25fa5cde",
+    "public_main_unchanged": true
+  },
+  "cpu_oracle": {
+    "status": "PASS",
+    "independent_trials_perprocess": 10000,
+    "normal_and_sanitized": true,
+    "trace_verify_and_quiet_modes": true,
+    "private_forgery_negatives": 2,
+    "all_owned_groups_closed": true
+  },
+  "genuine_seed": {
+    "status": "PASS",
+    "backend": 2,
+    "bytes": 31355697,
+    "ui_confirmation_seconds": 4.706924000012805,
+    "prospective_bound_seconds": 6,
+    "actual_save_ack_frame": 3993,
+    "compressed_digest": "2d43995ae3d47aa54ecf8d9d28152f398cbc7688432b85c93248c41d9301fbaf",
+    "scope": "OwnnewFP normalboot, movingGaddlabghostintro; noforeignarchive/relabel. Seedfile/media excludedfrompublication."
+  },
+  "pair": {
+    "passed": true,
+    "selected_refreshes": [
+      121,
+      241,
+      361,
+      481,
+      601,
+      721
+    ],
+    "both_lcds": "EXACT RGBA andguestticks acrossOFFONatallsixselectedrefreshes",
+    "work": "All available declaredguestGPU/index/staging/LUT/UBOwrite/lookupwork counters exact; ordinaryCPUvertexfallback0/GLerrors0/CPUclockfailures0",
+    "files": "Inputstatecopyunchanged; exactinitialguestfiles; finalguestfiles equalOFFON",
+    "actual_activation": {
+      "verified_shortened_delta": 200293,
+      "avoided_requested_comparison_bytes_delta": 271532888,
+      "saturated": false,
+      "scope": "StrictpostLoadcounterdelta, everyshortenedcomparisonindependentlyfullbyteverified; bytes requestednotphysicalDRAMtraffic"
+    },
+    "native_cleanup": "Bothcases exit0, allownedgroups empty/privateprocessabsent",
+    "scene": "Gaddlabgreen-ghostintro to DarkMooncutscene; lowerLCDpurplethroughout. NOT settledGadddialogue."
+  },
+  "limits": [
+    "No demonstrated CPU/end-to-end speedgain yet. Diagnostic fullbyteverification/readbacks/debug invalidate timingclaim.",
+    "Exactselectedpixels/work/ticks is not fullCPUregister/alltimer/VRAMequivalence.",
+    "DirectGL queueRPC notcompiled, notmeasuredzero.",
+    "Immediate shaderroute unqualified; ordinaryhardwarelookup CPUfallback suppressed only.",
+    "Drivercache preserved/warmthunknown; shadercompilecounts distinctcoldcost.",
+    "No claimGPU saturation/liveclock/buspressure from thiscomparison."
+  ],
+  "receipts_sha256": {
+    "SOURCE-READY.json": "27fbdfa6ab5dd651641f4ef7789b23af342469f65208a3a50ce74028372dbc92",
+    "PEER-SOURCE-REVIEW.json": "dc7f54ece4742a97ea6578bb22c85ca042e402d34b983c92d8b9a37597ebc699",
+    "cpu-gate-2/RESULT.json": "1eba21bf5cc2ac6216615d2c99bede20eb23631e1209f5b6ed8c7c7f5443ccdb",
+    "ENGINE-SOURCE-READY.json": "d260b4cfd11543912637333169e35880f2c739a1d29c95023873339d253cab09",
+    "PEER-BUILD-METADATA-REVIEW.json": "accb6f505a7e449420feab14f376f14614531f56542d4a877487353158f929bc",
+    "BINARY-READY.json": "1dd06180644bf4ee12d11b92a9931bbd6ac975f1bce15b39deb451ebf63bc243",
+    "PROVISION.json": "9d7efd3c6b075d3492a2778e2ff3d65c19a7791800c562e573651ff4e5a5b618",
+    "physical-seed-2/SEED-GATE.json": "dbd50f234e3790e17d18477037f32f32a27aa62a585d20b94d3530c298014f09",
+    "seed-source-2/SOURCE-READY.json": "fcfed1fe80e4d597bdfbf4cca1941d0ea17be711d86a594ca3d278e3993de781",
+    "seed-source-2/PEER-SIX-SECOND-REVIEW.json": "9c9c82229af3a5a8e40d9349db6a9c5d645f3f9e40535ee02c375446b8ca50ab",
+    "pair-source/SOURCE-READY.json": "6da7bb0321e720fe44fd651e1304f585d6022a87da9e2b93c72756aca595fd3b",
+    "pair-source/PEER-SOURCE-REVIEW.json": "1c007cc96e18b5008126ade612f617650357f60102ab22c128d24b4027e8b9aa",
+    "physical-pair-1/OFF-GATE.json": "b57ee1ec0080c482d36b073d310e2def591cbc7371da65170c8a5f9090b52425",
+    "physical-pair-1/ON-GATE.json": "281ecf3e107280ed1aa635032e5ee7017c8d4b9c41c83912bdf19559cca8b9af",
+    "physical-pair-1/PAIR-GATE.json": "78cc358a14f65a1441c761ac325fbdf8856014fa2b70441eef771d94c8ab0ae9"
+  },
+  "publication": "ThisJSON/sourcepatch/proofhelpers sanitizedsummary only. ExcludeROM/state/cache/shaders/screenshots/rawlogs/environment/APKs."
+}

@@ -1,0 +1,243 @@
+{
+  "status": "SUPPLEMENTAL_PROSPECTIVELY_REQUIRED_EXCLUDED_PHASE_GUARDS_NO_NATIVE_REPEAT",
+  "timing_result_sha256": "735905f6af039d8286b72fdc0fe0d37785a76e81156ead9a28ab929da4e6f35a",
+  "guards": {
+    "121.totalCPU": {
+      "OFF": [
+        37.77733333333333,
+        38.42391666666667
+      ],
+      "ON": [
+        37.55041666666666,
+        39.24158333333333
+      ],
+      "OFF_mean": 38.100625,
+      "OFF_spread": 0.6465833333333393,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "121.submit": {
+      "OFF": [
+        5.978416666666666,
+        6.037000000000001
+      ],
+      "ON": [
+        5.89825,
+        6.194166666666666
+      ],
+      "OFF_mean": 6.007708333333333,
+      "OFF_spread": 0.058583333333334764,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "121.explicitGPUwait": {
+      "OFF": [
+        0.005583333333333333,
+        0.005833333333333333
+      ],
+      "ON": [
+        0.006,
+        0.005416666666666667
+      ],
+      "OFF_mean": 0.005708333333333333,
+      "OFF_spread": 0.00024999999999999935,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "121.uniformWaitCount": {
+      "OFF": [
+        0,
+        0
+      ],
+      "ON": [
+        0,
+        0
+      ],
+      "OFF_mean": 0.0,
+      "OFF_spread": 0,
+      "every_ON_no_regression_beyond_OFF_spread": true
+    },
+    "121.blockP99": {
+      "OFF": [
+        68.85,
+        68.88
+      ],
+      "ON": [
+        68.37,
+        71.78
+      ],
+      "OFF_mean": 68.865,
+      "OFF_spread": 0.030000000000001137,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "121.worst": {
+      "OFF": [
+        76.98,
+        77.27
+      ],
+      "ON": [
+        75.93,
+        82.97
+      ],
+      "OFF_mean": 77.125,
+      "OFF_spread": 0.28999999999999204,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "481.totalCPU": {
+      "OFF": [
+        29.061833333333336,
+        29.451666666666664
+      ],
+      "ON": [
+        28.976249999999997,
+        30.514083333333335
+      ],
+      "OFF_mean": 29.25675,
+      "OFF_spread": 0.38983333333332837,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "481.submit": {
+      "OFF": [
+        5.174916666666666,
+        5.184833333333333
+      ],
+      "ON": [
+        5.10525,
+        5.348249999999999
+      ],
+      "OFF_mean": 5.179874999999999,
+      "OFF_spread": 0.009916666666666352,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "481.explicitGPUwait": {
+      "OFF": [
+        0.004416666666666667,
+        0.00425
+      ],
+      "ON": [
+        0.00425,
+        0.0045000000000000005
+      ],
+      "OFF_mean": 0.004333333333333333,
+      "OFF_spread": 0.00016666666666666653,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "481.uniformWaitCount": {
+      "OFF": [
+        0,
+        0
+      ],
+      "ON": [
+        0,
+        0
+      ],
+      "OFF_mean": 0.0,
+      "OFF_spread": 0,
+      "every_ON_no_regression_beyond_OFF_spread": true
+    },
+    "481.blockP99": {
+      "OFF": [
+        51.51,
+        52.56
+      ],
+      "ON": [
+        53.17,
+        54.84
+      ],
+      "OFF_mean": 52.035,
+      "OFF_spread": 1.0500000000000043,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "481.worst": {
+      "OFF": [
+        88.18,
+        88.94
+      ],
+      "ON": [
+        85.5,
+        93.06
+      ],
+      "OFF_mean": 88.56,
+      "OFF_spread": 0.7599999999999909,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "721.totalCPU": {
+      "OFF": [
+        26.516083333333334,
+        26.920916666666667
+      ],
+      "ON": [
+        26.47825,
+        27.423583333333333
+      ],
+      "OFF_mean": 26.7185,
+      "OFF_spread": 0.4048333333333325,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "721.submit": {
+      "OFF": [
+        4.338416666666666,
+        4.37675
+      ],
+      "ON": [
+        4.300916666666667,
+        4.436833333333333
+      ],
+      "OFF_mean": 4.357583333333333,
+      "OFF_spread": 0.038333333333333997,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    },
+    "721.explicitGPUwait": {
+      "OFF": [
+        0.004833333333333333,
+        0.004833333333333333
+      ],
+      "ON": [
+        0.004666666666666667,
+        0.004833333333333333
+      ],
+      "OFF_mean": 0.004833333333333333,
+      "OFF_spread": 0.0,
+      "every_ON_no_regression_beyond_OFF_spread": true
+    },
+    "721.uniformWaitCount": {
+      "OFF": [
+        0,
+        0
+      ],
+      "ON": [
+        0,
+        0
+      ],
+      "OFF_mean": 0.0,
+      "OFF_spread": 0,
+      "every_ON_no_regression_beyond_OFF_spread": true
+    },
+    "721.blockP99": {
+      "OFF": [
+        44.19,
+        43.02
+      ],
+      "ON": [
+        42.94,
+        44.17
+      ],
+      "OFF_mean": 43.605000000000004,
+      "OFF_spread": 1.1699999999999946,
+      "every_ON_no_regression_beyond_OFF_spread": true
+    },
+    "721.worst": {
+      "OFF": [
+        66.36,
+        65.13
+      ],
+      "ON": [
+        64.1,
+        69.01
+      ],
+      "OFF_mean": 65.745,
+      "OFF_spread": 1.230000000000004,
+      "every_ON_no_regression_beyond_OFF_spread": false
+    }
+  },
+  "all_excluded_phase_guards_pass": false,
+  "candidate_accepted_after_ALL_guards": false,
+  "scope": "Rootrequiredperexcludedphaseguardsbeforetiming; frozenmainreportonlyimplementedprimary/fullguards. PreserveitunchangedandaddtheseSTRICTERidenticalEVERYONguards, no newcriterionrelaxation/windowselection/repeat/data. Primaryalreadyfailed. CompilationphasesretainCPU/tails/submit/waits asobserved, driverwarmthunknown/captureCPUincluded121721."
+}
