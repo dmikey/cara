@@ -1,0 +1,278 @@
+{
+  "passed": true,
+  "scope": "One current M1 normalboot3000 metadata-only diagnostic. No optimization or performance claim. Selected lab conversation, not Gate/fog.",
+  "source_revision": "d9458ce726003c2d92170cbb3d9ba1a7f0b066a9",
+  "ready_sha256": "235789b3ba8ef35c7f282c8d008e4f904202557995b71117741ea8986513590c",
+  "native": {
+    "pid": 86097,
+    "exit": 0,
+    "group_empty": true,
+    "cleanup": [],
+    "whole_host_seconds": 55.070910208
+  },
+  "comparisons": {
+    "frozen": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    },
+    "latest_same_work": {
+      "state_mismatch_refreshes": 0,
+      "first_state_mismatch": null,
+      "work_count_mismatches": 0,
+      "pixels": {
+        "800": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "1600": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "2400": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        },
+        "3000": {
+          "top": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          },
+          "bottom": {
+            "exact": true,
+            "rgb_mae": 0,
+            "rgb_max_error": 0,
+            "different_channels": 0
+          }
+        }
+      },
+      "guest_sdmc_match": true,
+      "exact_both_lcds_and_work": true
+    }
+  },
+  "selected_panels": {
+    "800": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+      "top": "15f6b2fd0e2ab463e3bd9a810177d5b0a6248254c724645b0214472aac97d770",
+      "bottom": "1de2bbb370ffbf710189ff2e68ab701fc82b1e2bf0c6fd11090497ccf4cb642c",
+      "nonblack_top": 54760,
+      "nonblack_bottom": 76800
+    },
+    "1600": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+      "top": "bfcf68222b537d136d545aad54b9a0257d207a4a96302ace6e8367c5eec6c557",
+      "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+      "nonblack_top": 96000,
+      "nonblack_bottom": 76800
+    },
+    "2400": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+      "top": "cac9f01f62fd7ccf064e4e0ac0a760ff45fd569fb9557a418e34517c4e64e3b8",
+      "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+      "nonblack_top": 90022,
+      "nonblack_bottom": 76800
+    },
+    "3000": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+      "top": "3299d2c3b66536aae9c2822eae76b8554a45becaaf4ff93d4b2fa21601ecfaf8",
+      "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+      "nonblack_top": 94396,
+      "nonblack_bottom": 76800
+    }
+  },
+  "gpu_libraries_byte_identical": {
+    "cara-pica.metallib": "ea3587a03e277b3e5e605c4360c11853e2a2f2f573880e404c9b940ba732569a",
+    "cara-scaled-crop-rgb8.metallib": "d410599515e9fe0f45f38232896c27ffc0fedfe1e2220e8ac5f965496aa3db51"
+  },
+  "cpu_gate": {
+    "passed": true,
+    "sha256": "a6435c7cfea36f0d15d42b669bc85ae4e4f518895cd48fac549515f13a661aec",
+    "phases": {
+      "actual-header": {
+        "passed": true,
+        "exit": 0,
+        "group_empty": true,
+        "cleanup": [],
+        "elapsed_s": 0.625963875
+      },
+      "recorder-compile": {
+        "passed": true,
+        "exit": 0,
+        "group_empty": true,
+        "cleanup": [],
+        "elapsed_s": 0.6108792080000001
+      },
+      "recorder": {
+        "passed": true,
+        "exit": 0,
+        "group_empty": true,
+        "cleanup": [],
+        "elapsed_s": 1.2378922499999998
+      },
+      "synthetic-parser": {
+        "passed": true,
+        "exit": 0,
+        "group_empty": true,
+        "cleanup": [],
+        "elapsed_s": 0.643013458
+      }
+    }
+  },
+  "build": {
+    "passed": true,
+    "sha256": "ce85a8c3842aa3aaa348d6a18fbb7d38417e199ad06cb91f6f67621a5d089984",
+    "phases": {
+      "metal": {
+        "passed": true,
+        "exit": 0,
+        "group_empty": true,
+        "cleanup": [],
+        "elapsed_s": 17.374352583
+      },
+      "gl": {
+        "passed": true,
+        "exit": 0,
+        "group_empty": true,
+        "cleanup": [],
+        "elapsed_s": 0.6182397500000008
+      },
+      "ordered-boundary-observer-gl-sign": {
+        "passed": true,
+        "exit": 0,
+        "group_empty": true,
+        "cleanup": [],
+        "elapsed_s": 0.6158445840000013
+      },
+      "ordered-boundary-observer-gl-sign-verify": {
+        "passed": true,
+        "exit": 0,
+        "group_empty": true,
+        "cleanup": [],
+        "elapsed_s": 0.6426089580000003
+      },
+      "ordered-boundary-observer-gl-audit": {
+        "passed": true,
+        "exit": 0,
+        "group_empty": true,
+        "cleanup": [],
+        "elapsed_s": 0.6370787920000005
+      }
+    }
+  },
+  "first_header_failure": {
+    "passed": false,
+    "sha256": "ba26dd3b0c0319690cf8a0e121d559649cdff86a84642138d09c1e6a876b4e8d",
+    "compiler_exit": 1,
+    "group_empty": true,
+    "cleanup": [],
+    "elapsed_s": 1.118563667,
+    "reason": "Newobserverheader missed common_types include before video_core.h, producing8u16/u32 declaration errors. No fixtures/parser/enginebuild/native executed in attempt1; narrow source repair independently reviewed before corrected gate2."
+  },
+  "runtime_result_sha256": "0662a52383ecaef66c718ea83a8b4eb8b534fdd686d2060d62ba7b6a4224af92",
+  "merge_authority": false,
+  "new_optimization_promoted": false
+}

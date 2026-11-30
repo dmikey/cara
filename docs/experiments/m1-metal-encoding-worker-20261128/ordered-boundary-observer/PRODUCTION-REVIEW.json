@@ -1,0 +1,92 @@
+{
+  "stage": "SOURCE_ONLY_NOT_COMPILED_OR_RUN_NOT_APPLIED",
+  "base": "8ff78d2e87f282b83eda80a4dc2f9d146b016140",
+  "files": {
+    "emulator/src/cara/native_mac/metal_rom.mm": {
+      "before": "8222e58b55e0b0d9a7cf13322a6b77640c7a5010fa2eb8cce6ff9e295bb5c1f8",
+      "after": "8a98bfb7e55e60c4abd41d7924ec25502b32fc705e3836cfc63850e5e13732f8"
+    },
+    "emulator/src/video_core/renderer_metal/exporter-adapter/pica_metal_visibility_export.mm": {
+      "before": "9551cdc97a8d8bc60b5c52fa31c8df83d74ddef8f6292df5f9f71db05787a361",
+      "after": "09ceaaa0324f2aae4e8df6d6bf9f3f56c54ba7dfacbcdc948419768a089df474"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_cube_build.hh": {
+      "before": "065ae4d39b2f63f5ebf574aac9c035862c8247210260261e85d52c883f9a9a26",
+      "after": "108929e87f91af88a6f7a46759b3605e88946080b6a16de97529b3e05d656f49"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm": {
+      "before": "32961fc655b46c51a2770dbf44eb15670b813fa8386414ddf1e0dfacd352b9ed",
+      "after": "e5c1645c350d218f39e8806768566dda8bee4c5a36613f2b7dd062a3e48a2174"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": {
+      "before": "d526174dc627015e75c51dacae30c06865beb4f509bc18c18a903f9ca21c07be",
+      "after": "361b001c2d30e8b69d33e583fec661dad4d2fe75331a684f2b827de7a33c6758"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_lcd_native.mm": {
+      "before": "380778d81d12cb24facd5f4db6e920eba04abd2427a40828b8f66a99ce7ceb44",
+      "after": "19db0d7a8c4032a444c2bbea08cbb17251e19edb8429322cd4710c510bdb4ff7"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm": {
+      "before": "c716e441a74ac25a0aa0d0ef012cf124b583139d6578ce42f8a0e6025121534b",
+      "after": "6a3b737f9b8cb3d4343147c4c78f07893de8fb1551212289df2580f9a8a71fca"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": {
+      "before": "d0f039362cd8f4c96abea590171332aa59d0121222e6aa7785617c16ab4b72f5",
+      "after": "783372941dfefd5e49f944576fb67fcd0dc88b2480174472c9f2004823f59dbd"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_ordered_boundary_observer.h": {
+      "before": null,
+      "after": "d6712413092eec7ab46e37f55f3670b9d5d967b7aa10b2c30cec430817690dd1"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_ordered_boundary_recorder.h": {
+      "before": null,
+      "after": "5bd1181707578a09dfa01b9bd43d656fb25d81cd722c9721da9972efd1a3da0c"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm": {
+      "before": "d7d3ac24bdd88d0f289dda1cc4f69e662ddc1b1b06415a1f71a69ade01ec52c1",
+      "after": "3c4b00faadb097a8bbe3aecc4f44857a58927de7fb6a8c953db6dfa29f7aa1d0"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_upload.mm": {
+      "before": "55bc611a217c7d83e0c15afe541347493d47b2a7317246394fe1d052f12aa874",
+      "after": "dcb3443be2e0786e391b0bbc738d8c6399e3a2ae0ff92aaece666858def9efc5"
+    }
+  },
+  "scope": "NEW fixed5-frame counts+ordered interval/command-lifecycle diagnostic ONLY. All original GPU/guest/check/commit/ownership work unchanged. No batch or timing policy.",
+  "component_passed": false,
+  "native_passed": false,
+  "independent_review_pending": true,
+  "artifacts_sha256": {
+    "PRODUCTION-SOURCE.json": "296e42a0fea39e1c5fe03e2c9cbb6e992dc0a6c6e611d5b4bb351c1398f67a05",
+    "production-candidate.patch": "08d106db54f96b094f2062ba2c7b2f5347f40a88947d7aa3d023386f85a671ae",
+    "PRODUCTION-REVIEW.md": "da851734ae2118ef9bd679603d46682a1321ffd72a455251f4f759f299b4ff6b",
+    "HOOK-SITES.json": "b8015a036bc09d2802e97662858ce63907c8dcfc70ca8b9da2329e941b1ea3f1",
+    "recorder_fixture.cpp": "271c680617db291a3e31905415f97cd0c7daf09dbc357f2e9a25c3cc85865619",
+    "parse_ordered_boundary.py": "7bc683b3afaa231c9f924f85964f45a30146641fe18abcb00ba4ee33bcb13d25",
+    "test_parser.py": "0e128eef671370835b88825362ac0ed4fb59596a2ddc866d2de59ef99d45f1d6",
+    "positive_observer_header.mm": "fc32cc6423730cd830370dca38fecfa22927fc9a2d1d40e513e5b31e10052c5a",
+    "run_cpu_gate.py": "5bb923e9fd431840618260bacd929e1929fa4a01a54f283a6e6bd79cce0bbadc",
+    "SITE-TABLE.json": "ccce1e336f4f7625f64702acf704de0d7deef5eff4bb1dbd0357404730eb73e5"
+  },
+  "parser_interface": "parse(data, *,pid,source_sha256,replay_sha256) raisesValueError or returns passed+numericcounts/window/identities+merge_authorityFalse; iter_records onlyafterpassedparse. Parent stats size before read and uses boundedowned postexitgroup.",
+  "thread_binding": "One native Queue owner metadata_thread; actualwindow owner pthread_threadid_np cached onceperthread. Header requiresowner==metadata!=0,scheme1; secondnativequeue/foreignhooks invalidateobserveronly. No ordinaryUI singleton binding.",
+  "wire": "ExplicitLE32Qheader+N*16Qevents+8Qfooter;16MiBcap;allfiveframescoveragefooter31;ENDat2709thenonlyFollowup lifecycleclosuretail. No pointers/payload/clockdump.",
+  "upfront_allocation": "One nothrow16MiB recorder at enabled nativequeue initialization only; per-event hooks numeric and allocationfree. Export buffered after normalcoreShutdown.",
+  "policies": "Originalbaseline remains, allrejectedflags0; observer defaultOFF exact1+diagnostics1. No Status/Poll/wait/resourceownership additions.",
+  "revision": 6,
+  "preserved_revision1_review_sha256": "6a4ec63fd042b0bb47d493418b248e3f65195be029131710116c95c5d9c4f779",
+  "revision2_scope": "No compile/native. Checked allserializedcounterBump; committedprewindowanchors; SourcePiece actualconsumerID; WriteInterval produceridentity (notfalseRead); strictparser/tests andexactSITE-TABLE.",
+  "preserved_revision2_review_sha256": "de070bba3ffa93c524bd40bd411581fa0914c568fdd5d951e1177d4107ebedfd",
+  "revision3_scope": "Exact unique stagedsite tags + only fixedwindow extra snapshot observation loops; no additional sourcehook/window/cap/policy changes.",
+  "preserved_revision3_review_sha256": "f7af959eeb752a6a28a5c70c030ad9b1809c1dd3ed426fdde1dc4ada1cbdb6ad",
+  "revision4_scope": "Consolidated peer compile-name/parser/unknown-serial corrections only; no new hooks/window/cap/policy. No compiler/tests/native.",
+  "revision4_annotation": "Observed Rows parser guard is diagnostic-only; historical proof producer outside observed timeline separately counted, no invented lifecycle or merge authority.",
+  "preserved_revision4_review_sha256": "bdaabbe8af5b78474ac3a6bf40506edbf1e2880132f4245c6b0da6e1f8734631",
+  "revision5_scope": "Reject pthread ID failure/zero before recorder access, closing failure-path owner collision. No new hooks/window/caps/policy.",
+  "preserved_revision5_review_sha256": "78de5abd44c451dbf0fd44630acea81b19de7d0412fcbf5facafb5aa510e71a0",
+  "revision6_scope": "Include existing common/common_types.h before existing video_core.h in new observer header; fresh gate source-2/component-2 only. All parser/fixtures/source hooks unchanged.",
+  "prior_cpu_failure": {
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/ordered-boundary-observer-component-1/RESULT.json": "ba26dd3b0c0319690cf8a0e121d559649cdff86a84642138d09c1e6a876b4e8d",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/ordered-boundary-observer-component-1/actual-header.log": "eab9fadfe942903dcc8b98ebe6764e7bd10a7a96c1289e4a9bb225fab64d5278",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/ordered-boundary-observer-component-1/actual-header.json": "9c99564b00555f108f4c26b2cd5fec4c316502ec0c3d4104babd297121c1add7"
+  }
+}

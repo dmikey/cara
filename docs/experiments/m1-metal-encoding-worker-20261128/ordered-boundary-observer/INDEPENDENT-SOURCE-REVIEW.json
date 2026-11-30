@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "status": "INDEPENDENT_REVISION6_INCLUDE_REPAIR_SOURCE_PASS_COMPONENT_NATIVE_UNRUN",
+  "production_review_sha256": "a332e0af4487c1e8d2fca2aca15c92f532e00985c6c9e4280fbfcda6c8a830e3",
+  "production_source_sha256": "296e42a0fea39e1c5fe03e2c9cbb6e992dc0a6c6e611d5b4bb351c1398f67a05",
+  "artifact_hash_checks": 10,
+  "source_files_checked": 12,
+  "site_table_exact_unique_entries": 62,
+  "review": [
+    "DefaultOFF+diagnostic exact1, fixed2704..2708 only/end2709,16MiB/64pending numericmetadata, no newMetal/sharedresourceownership or per-eventclocks/Statuschecks. All originalGPUcommands/commit/wait/Track/error/guesttiming operations retained.",
+    "Actuallocal/persistentDraw/copybatch/pendingcolor/LCD committedreceipt lifecycle mapped: numericBirthScope onlyCancelUncommitted; explicitKeep carriesmetadata, actualCommit/Track resolves; mip/exportCPU commands untrackedbarriers. Twocommandsplural identifierbugs fixed beforecompile.",
+    "Ownermetadata initializedbefore releasepublishedatomicrecorder; Active rejectsforeign or0ID beforeaccess; APIthreadIDfailure andsecondqueue/overflow/missing/unclosed identities invalidateonlydiagnostic. Checkedserializedcounters and prewindowcommittedanchor retained.",
+    "ReadSource carriesactualgenerated liveuncommitted consumerID andlogicalnativeproducerStatusgraphserial. Published emitsWrite notfalseRead. Historicalproducer outsidequeue/slice allowed andcountedunknown timeline; physicalaliasunknown staysbarrier, no manufacturedbirth/completion/mergeauthority.",
+    "Parser nowchecks ordinaryinwindow opstack context,Begin/Endnoopenop,monotonicframe/windowcoverage, knownrow/intervalbounds,opaqueunknowngeometry,anchorcount/index/knownserialorder+generic0barriers, fullgeneratedcommand lifecycle/closedtail. Followuplifecycleopcontext explicitlynotobserved.",
+    "All62siteIDs exactfileID+stagedline matchactualhookline; parser/source/replay/PID/owner/footer/count binding complete. Originalobservedrowplans beforeoptionalvalidation caninvalidate malformedtrace, notchangegame/errorhandling. No claimallplans were prevalidated.",
+    "ExportONLYafteroriginalnormalcoreShutdown beforeoriginalRESULT; boundednumericwriteO_EXCL, no durability/newwait. Finalreader must run onlyaftercleanownednativeexit withexactparser/source/replay/PID/size/invalid/closure gates.",
+    "NEW portable recorder/SYNTHETIC strictparser fixtures and actualruntimeheader syntax staged, notrun. CPUgate requires exactpeer/sourcebeforeafterhashes andmonitoredownedjobs beforecompiling."
+  ],
+  "limitations": [
+    "Metadata diagnostic incidence is not CPUduration/GPUutilization/physicalalias/deferredcompletion/errorpublication or legalbatching proof. ExistingQueueWorkTLS unavailableunlessseparateprofiler enabled; attributecallsite/operation only.",
+    "Missingbirth/geometry/capacity/foreignthread/partialcoverage failclosed diagnostic without alteration/retry/windowchase/bufferexpansion. Nativeparity remainsrequired fororiginalwork/screen/error behavior."
+  ],
+  "scope": "Independent source/hash-only review. No compile, fixture/parserexecution, engineapply, device/native job. Sourcepass authorizes neitherbuild readiness nor native release; parent ownsnextgates.",
+  "prior_peer_sha256": "0049cb5c7b3e626dd0bf8773d8ed7aca89d6881fb6e3390f47a1084b1abc860f",
+  "revision6_amendment": "Exact productiondelta adds common/common_types.h before video_core.h so observer header supplies u16/u32 itself. No diagnostic/engine/GPU/proof/schema/parser/fixture/site changes. CPUrecipe ordinalonlysource2/component2; firstactualheadercompile failure preserved, no laterfixture/parser/native executed. Parentexplicitnewgate window required, no automaticretry."
+}

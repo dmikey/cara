@@ -1,0 +1,7 @@
+One-operation immutable resource facts are a valid design direction for genuine Apple-created containers, but this is not an implementation-ready measured hotspot. Apple documents immutable buffer/texture containers; their contents and aliases remain mutable. Current draw validation repeats texture metadata queries, especially color.device across materials. The current buffer-only checks do not establish comparable active scope.
+
+The retained profile puts Append at 980/7885 inclusive sample weights and general draw preparation at253/7885 exclusive weights. Those figures do not isolate getters or establish recoverable CPU time. Public draw/view/Range IDs also lack genuine factory provenance; arbitrary Objective-C protocol objects must retain original getter behavior.
+
+A future bounded stack fact table would need exact private factory identity, existing strong lifetime protection, unchanged first getters and every original format/range/alias/order/error check, whole-operation fallback and no cross-call state. Existing binding/index/snapshot/worker routes certify other contracts and stay unchanged. No patch or runtime experiment is justified here yet.
+
+Primary references: [Apple WWDC19](https://developer.apple.com/videos/play/wwdc2019/611/), [MTLTexture](https://developer.apple.com/documentation/metal/mtltexture), [hazard tracking](https://developer.apple.com/documentation/metal/mtlhazardtrackingmode).

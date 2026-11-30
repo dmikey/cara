@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "status": "FINAL_ACTUAL_READY_METADATA_REVIEW_PASS_NOT_NATIVE_RELEASE_OR_RESULT",
+  "ready_sha256": "235789b3ba8ef35c7f282c8d008e4f904202557995b71117741ea8986513590c",
+  "revision": "d9458ce726003c2d92170cbb3d9ba1a7f0b066a9",
+  "runtime_harness_files_verified": 200,
+  "source_files_verified": 50,
+  "passed_gate_files_verified": 20,
+  "observer_source_sha256": "296e42a0fea39e1c5fe03e2c9cbb6e992dc0a6c6e611d5b4bb351c1398f67a05",
+  "parser": {
+    "path": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/ordered-boundary-observer-source-2/parse_ordered_boundary.py",
+    "sha256": "7bc683b3afaa231c9f924f85964f45a30146641fe18abcb00ba4ee33bcb13d25"
+  },
+  "binaries": {
+    "metal": {
+      "path": "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/work/m1-jit-dual/bin/cara-metal-rom.app/Contents/MacOS/cara-metal-rom",
+      "sha256": "05711d92a4b6edd6189933e468f7b71cba2e0845ae84880c984b8ac5b6967ac1"
+    },
+    "gl": {
+      "path": "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/work/m1-jit-dual/bin/cara",
+      "sha256": "83fa9b26a8e25255d10962f9f836979c9c6183929b89e79172d62ed96fd8293e"
+    }
+  },
+  "reference_bindings": {
+    "frozen": {
+      "folder": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/shared-row-gather-cpu-1/on",
+      "case_sha256": "5390827457ac3a68ac3312ee55a4ce8ef28c764296f772ddeb4581da54c81070",
+      "bound_reference_files": 28
+    },
+    "latest_same_work": {
+      "folder": "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/native-segments-ledger-matched-1/metal-off-2",
+      "case_sha256": "4e18a86cd756a3de2b59df1e6215cd54d241e5fa3cd1a58b7399f22d6210df2a",
+      "bound_reference_files": 29
+    }
+  },
+  "cpu_gate_sha256": "a6435c7cfea36f0d15d42b669bc85ae4e4f518895cd48fac549515f13a661aec",
+  "build_gate_sha256": "ce85a8c3842aa3aaa348d6a18fbb7d38417e199ad06cb91f6f67621a5d089984",
+  "GPU_libraries_byte_identical": {
+    "cara-pica.metallib": "ea3587a03e277b3e5e605c4360c11853e2a2f2f573880e404c9b940ba732569a",
+    "cara-scaled-crop-rgb8.metallib": "d410599515e9fe0f45f38232896c27ffc0fedfe1e2220e8ac5f965496aa3db51"
+  },
+  "review": [
+    "ActualnewCPU2+build1/signaudit receipts complete, exact12appliedfiles andsource/d9458revision/binaries/readiness bound, currentparser/sourceSHA correct. Runtime4peer andall200harness/50source hashes verified.",
+    "Acceptedpreset exact; effective sourceoverrideQoS inheritance1 retains existing33path despitepreset0; rejectedSegments/heaps/WAW/prefix/workers remainOFF, Publish+3importsON. Onlynewmetadataobserver, normalboot3000/no seedload.",
+    "Frozen+latest8ff same-renderer referencecase/ledger/capturetree/SDMC filehashes bound. Native must verify fullselectedbothLCD/state/work/files vsboth refs andcleanownedexit beforeoneboundedpostexitreader.",
+    "No release/nativeoutputexists atreview. Reader10s/1MiBlog+<=10sindependentcleanup, exactsource/replay/PID/parser/closure/full5framecoverage remainmandatory; invalid/missing/overflow isfailure/noautoretry."
+  ],
+  "ROM_scope": "CurrentfrozenROMmetadata identity verified; retaineddigestbound. Reviewer did not reread1GiBROM. Reviewed native preflight performsfullSHA+identity beforelaunch.",
+  "limits": "This is actualready/source/binary/artifacthash review, not codeexecution/signaturerecheck/nativeparity/performance or merge authority. Signedaudits are boundretainedbuild receipts; no build/runtime/parserfixture rerun. ParentexplicitONErelease stillrequired.",
+  "scope": "Read-onlysmallmetadata andfilehash checks only. No compiler/device/native/sampler/driverjob by reviewer."
+}

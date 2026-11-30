@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "cleanup": [],
+  "timeout_seconds": 10,
+  "log_limit_bytes": 1048576,
+  "pid": 86306,
+  "exit": 0,
+  "group_empty": true,
+  "elapsed_seconds": 0.4030650419999944
+}

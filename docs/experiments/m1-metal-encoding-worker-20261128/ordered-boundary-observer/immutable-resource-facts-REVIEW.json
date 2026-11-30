@@ -1,0 +1,88 @@
+{
+  "scope": "SOURCE/DESIGN ONLY; existing profile and closed-route artifacts read, official Apple web docs checked. No overlay, hooks, engine mutation, compile, test, native device or new profiling.",
+  "decision": "NO_IMPLEMENTATION_READY_MEASURED_HOTSPOT; CONDITIONAL_OPERATION_LOCAL_FACT_DESIGN_ONLY",
+  "evidence_sha256": {
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm": "e5c1645c350d218f39e8806768566dda8bee4c5a36613f2b7dd062a3e48a2174",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_draw.mm": "86dda78f7b7236baac5e7d142a9449018f3db1ebb919f8969850dc4f1cabc311",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_draw.h": "dbdf29e4e0a65024d247fde7b96d3f3768cd29dfb46f52f0ae3fbac8f16856ea",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_upload.h": "cedc4732d9cbf061b3d8a04b53b754611b504b7ee9ab1724da346353081e05ae",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_upload.mm": "dcb3443be2e0786e391b0bbc738d8c6399e3a2ae0ff92aaece666858def9efc5",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/ledger-cpu-poi-profile-1/metal/CPU-ROI.json": "24af2495994f9255a37ef7f627b4415d9a0e7fb2e2b4be6e062d9bf5f7868d10",
+    "/Volumes/Fast/CaraBuild/cara-m1-index-snapshot-review-20261127.noindex/docs/experiments/m1-metal-encoding-worker-20261128/post-ledger-cpu-attribution.json": "10151533cea4843f90ed80ec07d4d772960e76aa7bf58e63851e18cb692a84b3",
+    "/Volumes/Fast/CaraBuild/cara-m1-index-snapshot-review-20261127.noindex/docs/experiments/m1-metal-encoding-worker-20261128/README.md": "d18211fd64bd02649fdca0da6ce6b3f40bffc8faf1a0c58027c4f72a3266f4c7",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/VERTEX-BUFFER-BINDINGS-SOURCE-READY.json": "e3e9d7ddaa11d13353527cead019b50c5857384bff86b96696e888a21d7b875f",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/INDEX-SNAPSHOT-SOURCE-READY.json": "f09fc3719953926ebe2a8791db3cd58d10f56870a54958a3f749ebb38d6a9ef0",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/RETAINED-VERTEX-IMAGE-SOURCE-READY.json": "51712945bfd326f36a8b4ec3983a27863666c54baa82783a1469cd647f5ed895",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/RETAINED-VERTEX-IMAGE-ACTIVATION-READY.json": "7ed19163296cb82c45ef8312693e69a976d20f96b6f6766cf471b8449b0b5093",
+    "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Metal.framework/Versions/A/Headers/MTLResource.h": "6100bf17139327113e3a0e6782f1cd3f08493eee37432f92afb8c37bd39dca78",
+    "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Metal.framework/Versions/A/Headers/MTLBuffer.h": "b2b7c4e7bb41241eda8c8f5b294a63f94fc51ac3cfd3025ff187537ee7df11b5",
+    "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Metal.framework/Versions/A/Headers/MTLTexture.h": "0ced1551d94e628a3ab9a83a679917febaf5a582dd56300802a0169f89c1692b"
+  },
+  "measured_evidence": {
+    "retained_profile_source": "6f6753994b3bb0c88165dd3a3ad777db12377aab",
+    "sample_weights": {
+      "all_running": 7885,
+      "Append_inclusive": 980,
+      "draw_preparation_other_exclusive": 253
+    },
+    "limitations": "980/7885 inclusive Append and253/7885 exclusive draw-preparation are statistical sample weights, not getter time or recoverable milliseconds. Append includes downstream encoding/upload/validation. Existing leaf/inclusive exported summary has no distinct selected device/length/usage/hazard getter attribution; absence is not proof of zero cost. No new profiler run."
+  },
+  "current_source_inventory": [
+    {
+      "site": "pica_metal_draw_group.mm CompatibleTexture/Append",
+      "facts": "view.texture identity, used.device, hazardTrackingMode, usage repeated across primary/secondary/tertiary, attachment and LUT validation",
+      "must_keep": "Every identity/generation, authoritative interval, slot/material presence, usage requirement, alias/depth-read, coverage, order and error decision."
+    },
+    {
+      "site": "pica_metal_draw.mm Valid/ValidLut/ValidMaterial/ValidExtraMaterial",
+      "facts": "Repeated color.device across material comparisons, size/type/pixelFormat/sampleCount of textures; actual original shape/slot checks",
+      "must_keep": "All exact comparisons and validation branches, including formats, viewport/scissor and original command status."
+    },
+    {
+      "site": "pica_metal_draw.mm ValidVertexStream PairIndexed; SameUniformBytes deferred transform comparison",
+      "facts": "PairIndexed buffer.device/length and deferred uniform buffer.length/storageMode/contents",
+      "limits": "Does not establish current raw-index hot-path duplicate-buffer volume. Pair/deferred work is not an automatically active replacement target."
+    },
+    {
+      "site": "upload.h Range and draw.h TexturedMetalDraw/PicaMetalDrawViews public raw protocol IDs",
+      "facts": "No unforgeable genuine factory/container provenance exposed. Existing ownership/input_owner is CPU snapshot pinning, not resource-factory certification."
+    }
+  ],
+  "official_primary_sources": [
+    {
+      "url": "https://developer.apple.com/videos/play/wwdc2019/611/",
+      "support": "Apple describes immutable buffer/texture containers while their contents can change. Supports immutable resource-description facts for genuine Apple-created objects, not arbitrary ObjC protocol implementations."
+    },
+    {
+      "url": "https://developer.apple.com/documentation/metal/mtltexture",
+      "support": "Texture size/type/pixel format characteristics immutable after creation; texture views and buffer-backed textures may share mutable underlying storage. Immutable description never proves disjoint bytes or correct ownership."
+    },
+    {
+      "url": "https://developer.apple.com/documentation/metal/mtlhazardtrackingmode",
+      "support": "Hazard tracking selected when resources are created with device/heap factory options. Applies to normal MTLCommandQueue and does not remove explicit guest completion/dependency obligations."
+    }
+  ],
+  "SDK_support": "Hashed actual local Apple headers document device as resource creation device, buffer length as allocation byte length, descriptor-created texture characteristics and hazard/resource options. Readonly declarations are corroboration, NOT sole proof of lifetime immutability or genuine implementation.",
+  "closed_route_crosswalk": {
+    "vertex_buffer_bindings": "Previously tested encoder binding retention pointer+offset exact/offset-only setters. This proposal changes no encoder calls or state retention and must not reenable its flag.",
+    "index_snapshot": "Existing exact captured index-byte identity/validation proof. Does not certify ObjC resource container properties or allow index scan removal.",
+    "retained_vertex_image": "Full fresh guest RAM/constants/padding comparison plus pinned immutable CPU images. Not texture-container description, and callback/Retire checks remain untouched.",
+    "reuse_rejected_vertex_probes": "Accepted identical both controls; retains first exact comparisons and skips only known-failed sameentry within one immutable lookup. Not resource-factory provenance.",
+    "worker/prepared": "Existing private ValidatedOwnedMetalDraw skips full revalidation only under its own bounded worker input contract. No proposal to reuse its validity flag for metadata or reenable rejected worker paths."
+  },
+  "conditional_minimal_design": [
+    "Restrict to one synchronous validation/encoding operation; private nonvirtual capability from a genuine known native factory path, not a caller bool or public object protocol conformance. Public/generic API stays on original getters.",
+    "Fixed stack table of exact object identities and lazily acquired property values; each first actual required getter/check is preserved, later identical queries in same operation read facts. Overflow/missing proof falls back to entire original validation operation; no draw/work cap.",
+    "Existing strongly owned draw/arena/container objects must keep every key alive for the complete operation; stack table holds no new strong/weak refs, no raw pointer facts survive the operation or callback/worker handoff. No pointer ABA through released object IDs.",
+    "Keep every original range/alias/generation/format/slot/order/error check. Same backing texture views need distinct container records; sharing immutable description does not imply sharing ownership/bytes safely.",
+    "Do not cache command.status/error, validation receipt state, contents bytes, isAliasable, purgeable-state observations or guest RAM views. Pending/driver error observation unchanged.",
+    "First prove current active resources and duplicate getters are actually covered. Unique-buffer-only gather has not shown current hot scope; texture descriptor facts are broader source candidates but need private factory proof."
+  ],
+  "blockers": [
+    "Current public resource IDs/Range/views lack genuine factory provenance; an ObjC proxy can change a supposedly readonly getter or execute side effects. Existing input-owner/NativeFactoryValidation proofs certify different contracts.",
+    "No current retained per-getter cost/count attribution or exact duplicated-buffer incidence justifies implementation/test yet. Inclusive Append weight cannot substitute.",
+    "Private capability/provenance and lifetime source proof are not implemented; no hypothetical design approval is an engine integration approval."
+  ],
+  "generic_counterexample": "A public object implementing MTLTexture returns one device or usage at first call and a different value or callback effect at a later call. Caching first result changes original validation/failure behavior. Generic fallback must execute original getters and order; readonly protocol syntax does not exclude the counterexample.",
+  "recommendation": "Preserve as bounded future design. Do not stage a buffer-only patch, resource validity bool, general cache, new profiling or runtime variant from this evidence. No demonstrated safe performance win is established."
+}

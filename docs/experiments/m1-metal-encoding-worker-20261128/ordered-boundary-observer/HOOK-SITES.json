@@ -1,0 +1,167 @@
+{
+  "parent": "8ff78d2e87f282b83eda80a4dc2f9d146b016140",
+  "files": {
+    "1": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+    "2": "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm",
+    "3": "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp",
+    "4": "emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm",
+    "5": "emulator/src/video_core/renderer_metal/pica_metal_upload.mm",
+    "6": "emulator/src/video_core/renderer_metal/pica_metal_lcd_native.mm",
+    "7": "emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm",
+    "8": "emulator/src/video_core/renderer_metal/exporter-adapter/pica_metal_visibility_export.mm",
+    "9": "emulator/src/video_core/renderer_metal/pica_metal_cube_build.hh",
+    "10": "emulator/src/cara/native_mac/metal_rom.mm"
+  },
+  "automatic_lifecycle_hooks": [
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 622,
+      "kind": "Commit",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 659,
+      "kind": "Commit",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 1265,
+      "kind": "CommandBirth",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 1548,
+      "kind": "CommandBirth",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 1657,
+      "kind": "CommandBirth",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 1845,
+      "kind": "CommandBirth",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 1920,
+      "kind": "CommandBirth",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 2239,
+      "kind": "CommandBirth",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 2282,
+      "kind": "Commit",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 2460,
+      "kind": "CommandBirth",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 2492,
+      "kind": "Commit",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 2669,
+      "kind": "Commit",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 2694,
+      "kind": "Commit",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 2741,
+      "kind": "Commit",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "original_line": 2787,
+      "kind": "Commit",
+      "var": "batch.command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm",
+      "original_line": 460,
+      "kind": "PersistentDrawCommandBirth"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_upload.mm",
+      "original_line": 613,
+      "kind": "Commit",
+      "var": "active->command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_lcd_native.mm",
+      "original_line": 170,
+      "kind": "CommandBirth",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_lcd_native.mm",
+      "original_line": 187,
+      "kind": "Commit",
+      "var": "commands"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_lcd_native.mm",
+      "original_line": 218,
+      "kind": "Commit",
+      "var": "commands"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm",
+      "original_line": 741,
+      "kind": "CommandBirth",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm",
+      "original_line": 758,
+      "kind": "UntrackedCommit",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/exporter-adapter/pica_metal_visibility_export.mm",
+      "original_line": 375,
+      "kind": "CommandBirth",
+      "var": "command"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/exporter-adapter/pica_metal_visibility_export.mm",
+      "original_line": 408,
+      "kind": "UntrackedCommit",
+      "var": "commands"
+    },
+    {
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_cube_build.hh",
+      "original_line": 87,
+      "kind": "CommandBirth",
+      "var": "command"
+    }
+  ],
+  "site_encoding": "ALL current siteIDs=fileID<<32|actual stagedline viaSITE-TABLE; automatic_lifecycle_hooks original_line values retain 8ff origin history only."
+}

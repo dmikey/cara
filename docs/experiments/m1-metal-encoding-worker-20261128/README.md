@@ -75,3 +75,7 @@ See [Metal/OpenGL timing accounting](DRIVER-TIMING-ACCOUNTING.md) for the actual
 [Transfer allocation counts](TRANSFER-ALLOCATION-CENSUS.md) and the [physical heap component](transfer-heap-component/README.md) narrow the resource-creation lead. The component passed; the engine still rejects heap inputs pending a scoped compatibility proof. No new heap performance result is claimed.
 
 [Scoped transfer heaps](SCOPED-TRANSFER-HEAPS.md) now passed real Luigi correctness and allocation closure. Performance is gated on the one frozen comparison after the Mali host window. Public defaults stay unchanged.
+
+## Current ordered submission evidence
+
+The [current ordered-boundary diagnostic](ordered-boundary-observer/README.md) passed the full selected M1 lab replay gates and traced 194 submissions across five VideoCore frames. Repeated queue polling is now visible, but the proposed initial/final check hoist is unsafe while commands are pending. No CPU gain or new batching policy is claimed. The first header compile failure, reviewed include repair, actual CPU/build/native gates and retained counterexample are preserved.

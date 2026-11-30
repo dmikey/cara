@@ -1,0 +1,377 @@
+{
+  "scope": "ALL siteIDs=fileID<<32|exact stagedline, bound to stagedsourcehash; original8ff provenance separately retained inHOOK-SITES.",
+  "sites": [
+    {
+      "site": 34359738744,
+      "file": "emulator/src/video_core/renderer_metal/exporter-adapter/pica_metal_visibility_export.mm",
+      "staged_line": 376,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::ExportBarrier,34359738744ULL,begin,end,0,0,0,0,::Cara::OrderedBoundary::PhysicalAliasUnknown,0,0);"
+    },
+    {
+      "site": 34359738746,
+      "file": "emulator/src/video_core/renderer_metal/exporter-adapter/pica_metal_visibility_export.mm",
+      "staged_line": 378,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_375((std::uintptr_t)(__bridge void*)commands,34359738746ULL);"
+    },
+    {
+      "site": 34359738780,
+      "file": "emulator/src/video_core/renderer_metal/exporter-adapter/pica_metal_visibility_export.mm",
+      "staged_line": 412,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)commands,34359738780ULL,true);"
+    },
+    {
+      "site": 38654705753,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_cube_build.hh",
+      "staged_line": 89,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_87((std::uintptr_t)(__bridge void*)command,38654705753ULL);"
+    },
+    {
+      "site": 17179869646,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm",
+      "staged_line": 462,
+      "hook": "::Cara::OrderedBoundary::Birth((std::uintptr_t)(__bridge void*)pending.command,17179869646ULL);"
+    },
+    {
+      "site": 12884902055,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp",
+      "staged_line": 167,
+      "hook": "::Cara::OrderedBoundary::Published(12884902055ULL,write.begin,write.end,"
+    },
+    {
+      "site": 12884902106,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp",
+      "staged_line": 218,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::InvalidateInterval,12884902106ULL,begin,end,0,0,0,0,0,0,0);"
+    },
+    {
+      "site": 12884902250,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp",
+      "staged_line": 362,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::MaterializedInterval,12884902250ULL,begin,end,0,0,0,0,0,0,0);"
+    },
+    {
+      "site": 12884902272,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp",
+      "staged_line": 384,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::ReadInterval,12884902272ULL,begin,end,0,0,0,0,0,0,0);"
+    },
+    {
+      "site": 12884902273,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp",
+      "staged_line": 385,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::ExportBarrier,12884902273ULL,begin,end,0,0,0,0,::Cara::OrderedBoundary::CallbackUnknown,0,0);"
+    },
+    {
+      "site": 12884902281,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp",
+      "staged_line": 393,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::ExportBarrier,12884902281ULL,piece.begin,piece.end,0,0,0,0,::Cara::OrderedBoundary::PhysicalAliasUnknown,0,0);"
+    },
+    {
+      "site": 25769803948,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_lcd_native.mm",
+      "staged_line": 172,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_170((std::uintptr_t)(__bridge void*)commands,25769803948ULL);"
+    },
+    {
+      "site": 25769803966,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_lcd_native.mm",
+      "staged_line": 190,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)commands,25769803966ULL,false);"
+    },
+    {
+      "site": 25769803998,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_lcd_native.mm",
+      "staged_line": 222,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)commands,25769803998ULL,false);"
+    },
+    {
+      "site": 30064771815,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm",
+      "staged_line": 743,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_741((std::uintptr_t)(__bridge void*)command,30064771815ULL);"
+    },
+    {
+      "site": 30064771833,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_bindings.mm",
+      "staged_line": 761,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)command,30064771833ULL,true);"
+    },
+    {
+      "site": 4294967555,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 259,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::PlanSource,4294967555ULL,rows.footprint.begin,rows.footprint.end,rows.width_bytes,rows.stride_bytes,rows.count,0,0,0,0);"
+    },
+    {
+      "site": 4294967921,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 625,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)command,4294967921ULL,false);"
+    },
+    {
+      "site": 4294967948,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 652,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::PlanDestination,4294967948ULL,rows.footprint.begin,rows.footprint.end,rows.width_bytes,rows.stride_bytes,rows.count,0,0,0,0);"
+    },
+    {
+      "site": 4294967960,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 664,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)command,4294967960ULL,false);"
+    },
+    {
+      "site": 4294968043,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 747,
+      "hook": "::Cara::OrderedBoundary::Operation ordered_operation(4294968043ULL,5);"
+    },
+    {
+      "site": 4294968045,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 749,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::PlanSource,4294968045ULL,rows.footprint.begin,rows.footprint.end,rows.width_bytes,rows.stride_bytes,rows.count,0,0,0,0);"
+    },
+    {
+      "site": 4294968056,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 760,
+      "hook": "::Cara::OrderedBoundary::Source(4294968056ULL,piece.begin,piece.end,"
+    },
+    {
+      "site": 4294968495,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1199,
+      "hook": "::Cara::OrderedBoundary::Operation ordered_operation(4294968495ULL,1);"
+    },
+    {
+      "site": 4294968501,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1205,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::PlanDestination,4294968501ULL,plan->destination.begin,plan->destination.end,plan->destination.Size(),plan->destination.Size(),1,0,0,0,plan->pattern_bytes);"
+    },
+    {
+      "site": 4294968576,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1280,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_1265((std::uintptr_t)(__bridge void*)command,4294968576ULL);"
+    },
+    {
+      "site": 4294968605,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1309,
+      "hook": "::Cara::OrderedBoundary::Operation ordered_operation(4294968605ULL,2);"
+    },
+    {
+      "site": 4294968632,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1336,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::PlanSource,4294968632ULL,plan->source.footprint.begin,plan->source.footprint.end,plan->source.width_bytes,plan->source.stride_bytes,plan->source.count,0,0,0,0);"
+    },
+    {
+      "site": 4294968633,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1337,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::PlanDestination,4294968633ULL,plan->destination.footprint.begin,plan->destination.footprint.end,plan->destination.width_bytes,plan->destination.stride_bytes,plan->destination.count,0,0,0,0);"
+    },
+    {
+      "site": 4294968700,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1404,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_1384((std::uintptr_t)(__bridge void*)command,4294968700ULL,!ordered_reused_copy_command);"
+    },
+    {
+      "site": 4294968784,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1488,
+      "hook": "::Cara::OrderedBoundary::Operation ordered_operation(4294968784ULL,3);"
+    },
+    {
+      "site": 4294968791,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1495,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::DisplayRegisters,4294968791ULL,registers.source_address,registers.destination_address,registers.input_width,registers.output_width,registers.input_height,0,::Cara::OrderedBoundary::OpaqueGeometry,registers.flags,registers.output_height);"
+    },
+    {
+      "site": 4294968868,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1572,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_1548((std::uintptr_t)(__bridge void*)command,4294968868ULL);"
+    },
+    {
+      "site": 4294968978,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1682,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_1657((std::uintptr_t)(__bridge void*)command,4294968978ULL);"
+    },
+    {
+      "site": 4294969167,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1871,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_1845((std::uintptr_t)(__bridge void*)command,4294969167ULL);"
+    },
+    {
+      "site": 4294969243,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 1947,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_1920((std::uintptr_t)(__bridge void*)command,4294969243ULL);"
+    },
+    {
+      "site": 4294969563,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2267,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_2239((std::uintptr_t)(__bridge void*)command,4294969563ULL);"
+    },
+    {
+      "site": 4294969607,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2311,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)command,4294969607ULL,false);"
+    },
+    {
+      "site": 4294969664,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2368,
+      "hook": "::Cara::OrderedBoundary::Operation ordered_operation(4294969664ULL,4);"
+    },
+    {
+      "site": 4294969666,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2370,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::PresentBarrier,4294969666ULL,0,0,0,0,0,0,::Cara::OrderedBoundary::PhysicalAliasUnknown,0,0);"
+    },
+    {
+      "site": 4294969788,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2492,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_2460((std::uintptr_t)(__bridge void*)command,4294969788ULL);"
+    },
+    {
+      "site": 4294969822,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2526,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)command,4294969822ULL,false);"
+    },
+    {
+      "site": 4294969937,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2641,
+      "hook": "::Cara::OrderedBoundary::BirthScope ordered_command_scope_2606((std::uintptr_t)(__bridge void*)command,4294969937ULL,!deferred_clear&&!joined_color_import);"
+    },
+    {
+      "site": 4294970001,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2705,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)command,4294970001ULL,false);"
+    },
+    {
+      "site": 4294970027,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2731,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)command,4294970027ULL,false);"
+    },
+    {
+      "site": 4294970075,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2779,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)command,4294970075ULL,false);"
+    },
+    {
+      "site": 4294970088,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2792,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::PendingBoundary,4294970088ULL,0,0,0,0,0,0,0,pending?1:0,HasTextureCopyBatch(this)?1:0);"
+    },
+    {
+      "site": 4294970123,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2827,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)batch.command,4294970123ULL,false);"
+    },
+    {
+      "site": 4294970282,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 2986,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::ReadInterval,4294970282ULL,begin,begin+scratch.size(),0,0,0,0,0,0,0);"
+    },
+    {
+      "site": 4294970318,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 3022,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::InvalidateInterval,4294970318ULL,begin,end,0,0,0,0,0,0,0);"
+    },
+    {
+      "site": 4294970404,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+      "staged_line": 3108,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::ExportBarrier,4294970404ULL,begin,end,0,0,0,0,0,0,0);"
+    },
+    {
+      "site": 8589934804,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm",
+      "staged_line": 212,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::FaultBarrier,8589934804ULL,0,0,0,0,0,0,0,0,0);"
+    },
+    {
+      "site": 8589934811,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm",
+      "staged_line": 219,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::QueueReserve,8589934811ULL,0,0,0,0,0,0,0,count,0);"
+    },
+    {
+      "site": 8589934813,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm",
+      "staged_line": 221,
+      "hook": "::Cara::OrderedBoundary::AnchorQueue(count,8589934813ULL,[&](std::size_t i){return native_commands[(first+i)&(MaxCapacity-1)].serial;});"
+    },
+    {
+      "site": 8589934878,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm",
+      "staged_line": 286,
+      "hook": "::Cara::OrderedBoundary::AnchorQueue(count,8589934878ULL,[&](std::size_t i){return native_commands[(first+i)&(MaxCapacity-1)].serial;});"
+    },
+    {
+      "site": 8589934885,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm",
+      "staged_line": 293,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::QueueRetire,8589934885ULL,0,0,0,0,0,native_commands[first].serial,native_commands[first].serial ? 0 : ::Cara::OrderedBoundary::GenericProducer,static_cast<std::uint64_t>(state),wait?1:0);"
+    },
+    {
+      "site": 8589934914,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm",
+      "staged_line": 322,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::QueueRetire,8589934914ULL,0,0,0,0,0,native_commands[first].serial,native_commands[first].serial ? 0 : ::Cara::OrderedBoundary::GenericProducer,static_cast<std::uint64_t>(state),2|(wait?1:0));"
+    },
+    {
+      "site": 8589934949,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm",
+      "staged_line": 357,
+      "hook": "::Cara::OrderedBoundary::AnchorQueue(count,8589934949ULL,[&](std::size_t i){return native_commands[(first+i)&(MaxCapacity-1)].serial;});"
+    },
+    {
+      "site": 8589934998,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm",
+      "staged_line": 406,
+      "hook": "::Cara::OrderedBoundary::Track((std::uintptr_t)(__bridge void*)submitted.command,native_last_serial,8589934998ULL,submitted.count,bool(submitted.validation) | (std::uint64_t(bool(native_commands[slot].serial))<<1));"
+    },
+    {
+      "site": 8589935037,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm",
+      "staged_line": 445,
+      "hook": "::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::Predecessor,8589935037ULL,0,0,0,0,0,native_commands[(first+i)&(MaxCapacity-1)].serial,native_commands[(first+i)&(MaxCapacity-1)].serial ? 0 : ::Cara::OrderedBoundary::GenericProducer,bool(ticket.validation),0);"
+    },
+    {
+      "site": 21474837095,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_upload.mm",
+      "staged_line": 615,
+      "hook": "::Cara::OrderedBoundary::Commit((std::uintptr_t)(__bridge void*)active->command,21474837095ULL,false);"
+    },
+    {
+      "site": 21474837107,
+      "file": "emulator/src/video_core/renderer_metal/pica_metal_upload.mm",
+      "staged_line": 627,
+      "hook": "if(::Cara::OrderedBoundary::Active())::Cara::OrderedBoundary::session.recorder->CancelUncommitted((std::uintptr_t)(__bridge void*)active->command,::Cara::OrderedBoundary::Frame(),21474837107ULL);"
+    }
+  ]
+}

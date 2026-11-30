@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "status": "SOURCE_ADAPTER_REVISION2_ORDINAL_REPAIR_PASS_NOT_READINESS_NATIVE_RELEASE",
+  "runtime_files": {
+    "run_ordered_boundary_activation.py": "0e9d957789cf8d248ac5cf2cf5fe51283db1899fb89e69bb400edaeba5684f18",
+    "build_ordered_boundary.py": "96d668c63d3a1a73c26996637eaf3749fb777e41fd1d798dad712d54215397c5",
+    "prepare_ordered_boundary_ready.py": "93e7827b622023e05acb45b531136d8624abca97a606a62eb170099aa1a49fa3",
+    "read_ordered_boundary.py": "640ad68a9ce4c52e3f2bc308308acf80e590d3cef27bd566809f82bc04648a34"
+  },
+  "inventory_sha256": "69199c1a24910884db81ea0e08fd71d2622acb0c8b1a25f8ffc118085672b3ca",
+  "review": [
+    "Observer trace envpath uses actualguestfolder (host_flags thirdargument); postexit reader uses same native/guest path. No live reader/capture exporter reset; original3000frame workload retained.",
+    "Actualnative exit0/groupempty/no cleanup asserted before ONE ownedPythonreader; parserfileSHA and header source/replaySHA/nativePID checked. Size<=16MiB+320 and unchanged file digest, strict parse before boundeddescriptive attribution/no mergeauthority.",
+    "Reader active budget10s/log1MiB plus independentowned TERM/KILL/wait cleanup boundedup to10s; firstfailure report preserved. Shutdownsample onlyfailurediagnosis and invalidatesnative; no timingclaim.",
+    "Build requires runtimepeerhashes+newactualCPUgate/sourcepeer/beforeafterbytes/exactparent beforeSapply, privatearchive+monitoredjobs2/signedGL+Metal revisions, bothmetallib bytes identical.",
+    "Ready preparer binds actualsource/binaries/newCPU+build+sourceclosure/parser/reader+acceptedpreset, originalfrozen andlatest8ff same-renderer references includingledger/capturetree/SDMC. Normalbootno foreignseed.",
+    "Onlymetadataobserver enabled; acceptedPublish+threeimports stayON, failedSegments/heaps/WAW/prefix/worker flagsOFF. Fullselectedsame-rendererbothLCD/state/work/files compare andcleanownedexit required.",
+    "Reader attributes incidence by observedoperation/callsite/birth/source IDs; operation0/prewindow/FOLLOWUPcontext unknown. No actualQueueWorklabel, workerCPU, GPUduration/physicalalias/merging/performance inference."
+  ],
+  "missing_runtime_gates": [
+    "Producer finalsource/parser must pass independentreview+newCPUfixtures beforebuild; currentpendingdraft is NOTapprovedbythisadapterreceipt.",
+    "Actualbuild/sign/audit/defaultOFF+GPUlibidentity and finalREADYimmutablehash/referencecheck requireseparateclosure. No READY/RELEASEexists or native launch authorized bysourcepass.",
+    "ParentexplicitONEnative release required after exactfinalREADYreview; no retry/windowchase/bufferexpansion."
+  ],
+  "scope": "Read-onlysource/hashreview only. No importing/running recipes, compiler, engineapply, device/native or parserexecution by reviewer.",
+  "prior_peer_sha256": "bcaed9716227794bfda900d52c30058db1cf74ff190afee449c4cfc3fe4c5564",
+  "revision2_amendment": "Only source1/component1 paths to2 inbuilder+preparer; buildoutput1 remainsunused. Native runner+postexitreader byteidentical. Firstheaderfailure/oldrecipepeer preserved. Source/CPU2/build/sign/audit/finalactualREADY+parentrelease stillmandatory; no executions byreviewer."
+}

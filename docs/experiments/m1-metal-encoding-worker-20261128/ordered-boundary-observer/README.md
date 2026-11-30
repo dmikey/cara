@@ -1,0 +1,15 @@
+# Current M1 ordered-boundary diagnostic
+
+One normal-boot 3000-refresh Luigi lab replay completed with JIT, fixed 100% guest CPU, all original timers, sound, 1× resolution, pacing and no frame skip. The original frozen control and latest same-renderer OFF control matched every selected LCD, state/tick/work vector and guest file. Both native and the one post-exit reader exited cleanly. This is the lab conversation with green ghosts and a purple lower panel; it is not a mansion Gate/fog benchmark.
+
+The new observer captured exactly VideoCore frames 2704–2708: 84,811 events, 194 command births and 194 tracked submissions. All five frames, lifecycle closure, source/replay hashes, native PID and owner thread passed validation. Four unknown barriers, 54 opaque display-register records, 33,026 physical-alias-unknown events and 1,598 source uses without a prior producer in the captured timeline remain explicit limitations. No event contains shader text, resource payload, raw pointers or timing measurements. Both GPU libraries stayed byte-identical.
+
+There were 28,034 first-ticket poll observations and 194 successful retirement records. At least 27,840 initial polls therefore remained pending; this is a lower bound, not a state histogram or CPU-time measurement. Source inspection identifies per-range vertex comparison callbacks as one repeated caller, but the trace summary does not attribute every poll to that caller.
+
+Hoisting those checks is blocked. A pending unrelated front command can fail between generic RAM callbacks. Initial/final checking would expose that failure after an additional callback; per-range ownership checks do not cover unrelated queue failures. Native completion is absorbing only once complete. No new caching, callback replacement, reduced checks, batching policy or performance default was promoted. See the retained source counterexample.
+
+The first standalone header compile failed on a missing common-types include and stopped before any fixture ran. Its receipt remains preserved. The independently reviewed include-only correction passed actual-header syntax, new portable recorder and clearly synthetic parser tests before the sole private engine build and native run. No native retry, second reader execution, window chase or buffer expansion occurred.
+
+Only source, hashes and sanitized summaries are preserved here. ROMs, save archives, shader caches, media, raw trace bytes, raw logs and environment dumps remain private. These recipes are historical records bound to their exact local gates; do not rerun them as generic commands.
+
+A separate source review found one-operation immutable texture/container facts a conditional direction, but no patch is justified yet: genuine factory provenance and the actual duplicate-getter CPU cost remain unproved. Generic protocol resources retain original checks. The review deduplicates prior binding/index/retained-image experiments and records the official Apple API sources; it adds no profile, fixture or native run.

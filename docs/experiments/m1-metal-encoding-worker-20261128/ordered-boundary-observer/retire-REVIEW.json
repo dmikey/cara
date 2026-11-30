@@ -1,0 +1,83 @@
+{
+  "scope": "READ_ONLY existing summary and actual source; no native/reader/parser rerun, overlay, test or compiler. Counts are incidence only.",
+  "decision": "BLOCK_RETIRE_HOIST_ACROSS_VERTEX_COMPARE_CALLBACKS",
+  "evidence_sha256": {
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/ordered-boundary-native-1/native/ORDERED-BOUNDARY-READ.json": "a236da837771184dabb658a0a4df7f1397cd00a4c35209d6849b17a50e4c2702",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/ordered-boundary-native-1/RESULT.json": "0662a52383ecaef66c718ea83a8b4eb8b534fdd686d2060d62ba7b6a4224af92",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": "783372941dfefd5e49f944576fb67fcd0dc88b2480174472c9f2004823f59dbd",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": "6d519c7ded7e919e5af38b3848d8ff1b99fde23dec74e3c9276edef077450d13",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm": "3c4b00faadb097a8bbe3aecc4f44857a58927de7fb6a8c953db6dfa29f7aa1d0",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h": "f4beac2524b1575dda1512073a816295dca1919b0052e440b02ee73467681f8c",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_draw_group.mm": "e5c1645c350d218f39e8806768566dda8bee4c5a36613f2b7dd062a3e48a2174",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_draw_group.h": "488d92411657d16dae7cc0537196540b4493f2bd72e37f86e3302e7a11211425",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_vertex_image.h": "0f52e9019b898c9539dbaeddb676529f342662c788b1fe3fb6cb3ba2e6a35173",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_upload.mm": "dcb3443be2e0786e391b0bbc738d8c6399e3a2ae0ff92aaece666858def9efc5"
+  },
+  "fixed_guest_frame_window": [
+    2704,
+    2709
+  ],
+  "counts": {
+    "events": 84811,
+    "command_births": 194,
+    "tracked": 194,
+    "initial_ticket_poll_site_8589934885": 28034,
+    "successful_retirement_site_8589934914": 194,
+    "pending_initial_poll_lower_bound": 27840,
+    "ReadGuest_entry": 6282,
+    "authority_read_entry": 6282,
+    "CPU_ms_claim": null
+  },
+  "count_derivation": "Existing attribution top_kind_site_counts, not rereading wire. Complete initial polls are at most 194 successful retirements; passed native excludes Failed. Thus at least 28034-194 initial polls were Pending. Does not attribute all pending observations to TryReuseVertexImage or establish recoverable cost.",
+  "source_path": {
+    "TryReuseVertexImage": "Each candidate MatchMetalVertexImage invokes compare_ram for each eligible range; lambda first Retire(false), then NativeSegments, then generic ram_view callback, then exact memcmp. At most two independent immutable CPU candidates; candidate pins protect image bytes, not guest RAM or queue state.",
+    "Retire": "Each loop Poll checks current oldest; Failed rejects writes and throws, Pending stops, Complete publishes ordered retired prefix and releases actual ticket before following oldest.",
+    "receipt": "Complete/Failed terminal states and sealed native source/destruction purity do not make Pending absorbing, nor provide a cross-callback queue state certificate.",
+    "NativeSegments": "Per-range source checks cover overlapped byte authority. They cannot observe failed unrelated queue front or replace queue-wide failure/retirement ordering."
+  },
+  "counterexamples": [
+    {
+      "name": "Failure between range callbacks",
+      "steps": [
+        "Native queue oldest ticket N is Pending at initial Poll; N writes disjoint bytes from both vertex ranges. All native provenance is valid and destructor-pure.",
+        "Range1 NativeSegments is empty; first ram_view callback executes and returns valid unchanged bytes.",
+        "N becomes Failed before range2 begins, asynchronously or during callback1.",
+        "Original range2 Retire sees Failed, RejectWrites and throws before ram_view2.",
+        "Hoisted initial/final Retire with all range NativeSegments retained invokes ram_view2 first, potentially changing CPU-visible state; final Poll then throws. Observability/order differ."
+      ]
+    },
+    {
+      "name": "Reentrant queue mutation",
+      "steps": [
+        "Public GuestRamView is std::function with no private purity/lane-stability passkey.",
+        "Callback1 may legally call lane operations that append or retire submissions or change authority.",
+        "Snapshot first/count/serials/nativeproof identities no longer describes state before range2.",
+        "Even checking a generation at final return cannot undo callback2 side effects. A guard before every callback must preserve the original failure check."
+      ]
+    },
+    {
+      "name": "Native receipt assumptions are insufficient",
+      "steps": [
+        "Accepted NativeFactoryValidation provenance protects exact receipt error storage and source-release destruction purity.",
+        "It does not certify arbitrary ram_view callbacks, CPU live bytes, or unchanged pending command states.",
+        "Do not transfer the accepted Publish ledger proof to an operation-local Pending Poll cache."
+      ]
+    }
+  ],
+  "safe_degenerate_case": "If initial original Retire drains all completed work and no intervening enqueue occurs, later Retire has count0 and already performs no ticket Poll. Certifying this state may avoid call overhead only, not the measured pending Poll incidence. No demonstrated meaningful candidate from current evidence.",
+  "closed_routes_unchanged": [
+    "CompletedWriterCache",
+    "NativeSegments ledger defaultOFF after primary timing gate failed",
+    "REUSE_SCAN_STATUS/raw proof",
+    "cross-call pending cache",
+    "generic GPU read lease",
+    "worker/WAW/heap routes"
+  ],
+  "requirements_for_future_candidate": [
+    "Must preserve exact queue-wide failure observation before every original external callback and every state-changing action.",
+    "Any narrow internal comparison helper requires independently proven callback-free purity and no reentrancy; existing public ram_view does not supply it.",
+    "Only terminal Complete reuse may rely on absorbed native graph; repeated Pending checks cannot be treated as redundant.",
+    "Need separate evidence of actual recoverable CPU cost; fixed-slice counts alone do not establish milliseconds."
+  ],
+  "recommendation": "Do not implement this hoist. Retain original per-range Retire, NativeSegments, RAM callback, full memcmp and error/rejection order. Look for independent allocation/metadata work without reducing observation points."
+}
