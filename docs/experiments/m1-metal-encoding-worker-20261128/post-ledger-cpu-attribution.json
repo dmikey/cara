@@ -1,0 +1,420 @@
+{
+  "passed": true,
+  "scope": "Exact2400..2800runningCPU sample attribution only; not quietcost/GPUtime/power or completekernelattribution. Focus groups overlap eachother; do not sum them.",
+  "source_revision": "6f6753994b3bb0c88165dd3a3ad777db12377aab",
+  "cases": {
+    "metal": {
+      "passed": true,
+      "result_sha256": "eea46db606c0f174c9b0ff05b780fafef8562d0d6ed4ac1467c373879132d901",
+      "trace_gate_sha256": "fc3701a28c2ec3a0e1454c4ca70a72f82a9a6a71dee3de999964b9749695b8c8",
+      "roi_sha256": "24af2495994f9255a37ef7f627b4415d9a0e7fb2e2b4be6e062d9bf5f7868d10",
+      "source_ready_sha256": "85152a8214bda26631d16de4fbfa038dec636fb6f401cef4c3d159c8d846c673",
+      "sample_count": 7885,
+      "sample_weight_ns": 7885000000,
+      "exclusive_categories_percent": {
+        "driver_other": 6.024096385542169,
+        "vertex_capture_and_equality": 9.232720355104629,
+        "guest_gpu_commands_other": 6.188966391883323,
+        "authority_and_retirement": 11.528218135700698,
+        "resource_creation": 3.2086239695624603,
+        "guest_jit_and_callbacks_other": 26.163601775523144,
+        "other_or_unattributed": 13.037412809131263,
+        "draw_preparation_other": 3.2086239695624603,
+        "command_submission": 13.088142041851617,
+        "material_preparation_other": 8.015218769816107,
+        "render_pass_descriptors": 0.3043753963221306
+      },
+      "focus_groups": {
+        "resource_creation": {
+          "percent": 3.2086239695624603,
+          "top_callers": [
+            {
+              "symbols": [
+                "IOGPUResourceCreate",
+                "Cara::PicaMetalNativeDrawLane::AllocateBytes(Cara::MetalTransfer::GuestInterval)",
+                "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                "Cara::(anonymous namespace)::NativeRasterizer::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 0.6975269499048826
+            },
+            {
+              "symbols": [
+                "IOGPUResourceCreate",
+                "Cara::PicaMetalNativeDrawLane::AllocateBytes(Cara::MetalTransfer::GuestInterval)",
+                "Cara::PicaMetalNativeDrawLane::CopyTexture(Cara::MetalTransfer::TextureCopyRegisters, Cara::MetalTransfer::Pipelines const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::TextureCopyCallbacks)",
+                "Cara::(anonymous namespace)::NativeRasterizer::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 0.48192771084337355
+            },
+            {
+              "symbols": [
+                "IOGPUResourceCreate",
+                "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)::$_8::operator()(unsigned long) const",
+                "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                "Cara::(anonymous namespace)::NativeRasterizer::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 0.342422320862397
+            },
+            {
+              "symbols": [
+                "IOGPUResourceCreate",
+                "Cara::PicaMetalNativeDrawLane::AcquireTiledColor(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, MTLPixelFormat, Cara::PicaMetalTextureDecoder const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&)",
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_17>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_17&&)",
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 0.29169308814204187
+            },
+            {
+              "symbols": [
+                "IOGPUResourceCreate",
+                "Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, Cara::PicaMetalDepthImportPipelines const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&, bool)",
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_18>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_18&&)",
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 0.24096385542168677
+            },
+            {
+              "symbols": [
+                "IOGPUResourceCreate",
+                "Cara::PicaMetalNativeDrawLane::AllocateBytes(Cara::MetalTransfer::GuestInterval)",
+                "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+                "Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, Cara::PicaMetalDepthImportPipelines const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&, bool)",
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_18>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_18&&)",
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)"
+              ],
+              "percent": 0.1648700063411541
+            }
+          ]
+        },
+        "queue_submission": {
+          "percent": 12.593532022828155,
+          "top_callers": [
+            {
+              "symbols": [
+                "IOGPUCommandQueueSubmitCommandBuffers",
+                "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+                "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers]"
+              ],
+              "percent": 12.580849714648066
+            },
+            {
+              "symbols": [
+                "IOGPUNotificationQueueWillSubmit",
+                "IOGPUCommandQueueSubmitCommandBuffers",
+                "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+                "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers]"
+              ],
+              "percent": 0.012682308180088777
+            }
+          ]
+        },
+        "memcmp": {
+          "percent": 4.743183259353202,
+          "top_callers": [
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, Cara::MetalIndexUploadProof const*)::$_9::operator()(Cara::(anonymous namespace)::ImmutableInputEntry&) const",
+                "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, Cara::MetalIndexUploadProof const*)",
+                "Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::MetalIndexUploadProof const*)",
+                "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*, bool, Cara::PreparedMetalDrawInputs const*)",
+                "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, bool, Cara::PreparedMetalDrawInputs const*)",
+                "Cara::EncodeGroupedMetalDrawImpl(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::PreparedMetalDrawInputs const*)"
+              ],
+              "percent": 3.0310716550412176
+            },
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_21>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_21&&)",
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 0.46924540266328474
+            },
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "Cara::ExactMetalIndexScanMemo::Tier<128ul>::Lookup(Cara::ExactMetalIndexScanMemo::Key const&, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::shared_ptr<Cara::MetalIndexSnapshotIdentity const>*, Cara::MetalVerifiedIndexRead*)",
+                "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<Cara::MetalVertexImage (std::__1::span<std::byte const, 18446744073709551615ul>, std::__1::span<Cara::MetalVertexRamRange const, 18446744073709551615ul>, unsigned long)> const&)",
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_3>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_3&&)",
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 0.4185161699429296
+            },
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "Cara::(anonymous namespace)::CopyDrawUniform(Cara::PicaMetalUploadArena&, std::__1::span<std::byte const, 18446744073709551615ul>, std::__1::optional<Cara::PicaMetalUploadArena::Range>*, Cara::(anonymous namespace)::UniformUploadMetrics const&)",
+                "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*, bool, Cara::PreparedMetalDrawInputs const*)",
+                "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, bool, Cara::PreparedMetalDrawInputs const*)",
+                "Cara::EncodeGroupedMetalDrawImpl(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::PreparedMetalDrawInputs const*)",
+                "Cara::PicaMetalDrawGroup::Append(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::TexturedMetalDraw*)",
+                "Cara::PicaMetalNativeDrawLane::Record(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::PicaMetalNativeAttachment const&, Cara::PicaMetalNativeAttachment const&, Cara::TexturedMetalDraw*)"
+              ],
+              "percent": 0.40583386176284086
+            },
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "Cara::(anonymous namespace)::NativeFragmentSource(OpenGL::PicaFSConfig const&, bool, unsigned int)",
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0&&)",
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 0.27901077996195306
+            },
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "Cara::PicaMetalLightingCache::Resolve(id<MTLCommandQueue>, Cara::PicaLightingLutSnapshot const&)",
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_19>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_19&&)",
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 0.12682308180088775
+            }
+          ]
+        },
+        "authority": {
+          "percent": 11.578947368421053,
+          "top_callers": [
+            {
+              "symbols": [
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>), bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)>::operator()(unsigned int&&, std::__1::span<unsigned char, 18446744073709551615ul>&&)",
+                "Cara::MetalGuestAuthority::ReadIntoScratch(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                "Cara::PicaMetalNativeDrawLane::ReadGuest(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<Cara::MetalVertexImage (std::__1::span<std::byte const, 18446744073709551615ul>, std::__1::span<Cara::MetalVertexRamRange const, 18446744073709551615ul>, unsigned long)> const&)",
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_3>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_3&&)",
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)"
+              ],
+              "percent": 2.4730500951173116
+            },
+            {
+              "symbols": [
+                "Cara::MetalProducerPredecessors::Status() const",
+                "Cara::MetalSurfaceWriter::Status() const",
+                "Cara::MetalGuestAuthority::NativeSegments(unsigned int, unsigned int) const",
+                "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+                "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                "Cara::(anonymous namespace)::NativeRasterizer::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 1.8896639188332276
+            },
+            {
+              "symbols": [
+                "Cara::MetalProducerPredecessors::Status() const",
+                "Cara::MetalSurfaceWriter::Status() const",
+                "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)::$_2::operator()(Cara::MetalGuestWrite const&) const",
+                "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+                "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                "Cara::(anonymous namespace)::NativeRasterizer::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 1.5218769816106532
+            },
+            {
+              "symbols": [
+                "Cara::MetalGuestAuthority::SplitAt(unsigned int)",
+                "Cara::MetalGuestAuthority::Replace(unsigned int, unsigned int, std::__1::shared_ptr<Cara::MetalGuestWriter const> const&)",
+                "Cara::MetalGuestAuthority::Publish(std::__1::span<Cara::MetalGuestWrite const, 18446744073709551615ul>)",
+                "Cara::PicaMetalNativeDrawLane::PublishPending(std::__1::source_location)",
+                "Cara::PicaMetalNativeDrawLane::CopyTexture(Cara::MetalTransfer::TextureCopyRegisters, Cara::MetalTransfer::Pipelines const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::TextureCopyCallbacks)::$_0::operator()() const",
+                "Cara::PicaMetalNativeDrawLane::CopyTexture(Cara::MetalTransfer::TextureCopyRegisters, Cara::MetalTransfer::Pipelines const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::TextureCopyCallbacks)",
+                "Cara::(anonymous namespace)::NativeRasterizer::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)"
+              ],
+              "percent": 0.49461001902346224
+            },
+            {
+              "symbols": [
+                "Cara::MakeMetalDrawWrite(Cara::PicaMetalDrawTicket const&, Cara::PicaMetalWriter const&, Cara::PicaMetalSurfaceView const&, std::__1::function<bool (id<MTLCommandQueue>, id<MTLResource>, unsigned long long, unsigned int, unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, unsigned long long, std::__1::shared_ptr<Cara::MetalProducerPredecessors const> const&, std::__1::optional<Cara::MetalRgba8Layout> const&)",
+                "Cara::PicaMetalNativeDrawLane::PublishPending(std::__1::source_location)",
+                "Cara::PicaMetalNativeDrawLane::Record(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::PicaMetalNativeAttachment const&, Cara::PicaMetalNativeAttachment const&, Cara::TexturedMetalDraw*)",
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 0.49461001902346224
+            },
+            {
+              "symbols": [
+                "Cara::MetalGuestAuthority::Publish(std::__1::span<Cara::MetalGuestWrite const, 18446744073709551615ul>)",
+                "Cara::PicaMetalNativeDrawLane::PublishBytes(id<MTLCommandBuffer>, id<MTLBuffer>, Cara::MetalTransfer::Rows const&)",
+                "Cara::PicaMetalNativeDrawLane::CopyTexture(Cara::MetalTransfer::TextureCopyRegisters, Cara::MetalTransfer::Pipelines const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::TextureCopyCallbacks)",
+                "Cara::(anonymous namespace)::NativeRasterizer::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)",
+                "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+              ],
+              "percent": 0.4438807863031071
+            }
+          ]
+        }
+      },
+      "instrumented_counters_not_quiet": {
+        "process_cpu_ms": 19.9899475,
+        "owner_cpu_ms": 14.758607710000001,
+        "kernel_cpu_ms": 4.9245209375
+      },
+      "same_renderer_selected_both_screens_state_work_files_exact": true,
+      "native_exit": 0,
+      "native_group_empty": true,
+      "recorder_group_empty": true
+    },
+    "gl": {
+      "passed": true,
+      "result_sha256": "f3551cb7db9af24bcf55a8fbd05e9c12219bb998fbddd46ccdbc1c2f4e0042d6",
+      "trace_gate_sha256": "6b63e555be03bf3f5e7116e022252df1b24e6c4fcc3481fc9c6411471042cf12",
+      "roi_sha256": "cd527ef07dde7a76c9790f6975e279dcffcda964df8c794a8395603b881eab76",
+      "source_ready_sha256": "85152a8214bda26631d16de4fbfa038dec636fb6f401cef4c3d159c8d846c673",
+      "sample_count": 6653,
+      "sample_weight_ns": 6653000000,
+      "exclusive_categories_percent": {
+        "guest_gpu_commands_other": 27.807004358935817,
+        "driver_other": 19.44987223808808,
+        "other_or_unattributed": 19.013978656245303,
+        "guest_jit_and_callbacks_other": 24.98121148354126,
+        "render_pass_descriptors": 0.9469412295205171,
+        "command_submission": 7.7859612205020285,
+        "resource_creation": 0.015030813166992335
+      },
+      "focus_groups": {
+        "resource_creation": {
+          "percent": 0.015030813166992335,
+          "top_callers": [
+            {
+              "symbols": [
+                "IOGPUResourceCreate",
+                "GLDContextRec::beginRenderPass()",
+                "std::__1::__function::__func<OpenGL::CommandQueue::Flush()::$_0, void ()>::operator()()"
+              ],
+              "percent": 0.015030813166992335
+            }
+          ]
+        },
+        "queue_submission": {
+          "percent": 7.635653088832106,
+          "top_callers": [
+            {
+              "symbols": [
+                "IOGPUCommandQueueSubmitCommandBuffers",
+                "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+                "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+                "__40-[_MTLCommandQueue submitCommandBuffer:]_block_invoke",
+                "-[_MTLCommandQueue submitCommandBuffer:]",
+                "GLDContextRec::flushContext(bool)"
+              ],
+              "percent": 7.635653088832106
+            }
+          ]
+        },
+        "memcmp": {
+          "percent": 4.2537201262588304,
+          "top_callers": [
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::FindWithIndexIdentity<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_8>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_8, OpenGL::IndexPayloadReuse::Identity, bool)::'lambda'(unsigned long, bool)::operator()(unsigned long, bool) const",
+                "OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::FindWithIndexIdentity<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_8>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_8, OpenGL::IndexPayloadReuse::Identity, bool)",
+                "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+                "OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+                "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+              ],
+              "percent": 3.141439951901398
+            },
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "OpenGL::IOSVertexIndexCache::Find(OpenGL::IOSVertexIndexCache::Key const&, unsigned char const*, unsigned long, unsigned long long*)",
+                "OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool)",
+                "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+              ],
+              "percent": 0.7064482188486397
+            },
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "GLDContextRec::buildPipelineState()",
+                "std::__1::__function::__func<OpenGL::CommandQueue::Flush()::$_0, void ()>::operator()()"
+              ],
+              "percent": 0.21043138433789266
+            },
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "OpenGL::RasterizerOpenGL::UploadUniforms(bool)",
+                "OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+                "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+              ],
+              "percent": 0.15030813166992332
+            },
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "GLDContextRec::buildPipelineStateDescriptor()",
+                "GLDContextRec::buildPipelineState()",
+                "OpenGL::SurfaceRemapper::RemapBytes(unsigned int, OpenGL::SurfaceParams const&, unsigned int, OpenGL::SurfaceParams const&, Common::Rectangle<unsigned int> const&, bool)::$_4::operator()() const",
+                "OpenGL::SurfaceRemapper::RemapBytes(unsigned int, OpenGL::SurfaceParams const&, unsigned int, OpenGL::SurfaceParams const&, Common::Rectangle<unsigned int> const&, bool)",
+                "std::__1::__function::__func<std::__1::__invoke_result_impl<void, __decay(OpenGL::CommandQueue::(anonymous namespace)::TransactionBool(OpenGL::DriverTransactions::Kind, std::__1::function<bool ()> const&)::$_4)&>::type Common::HostRenderQueue::Call<OpenGL::CommandQueue::(anonymous namespace)::TransactionBool(OpenGL::DriverTransactions::Kind, std::__1::function<bool ()> const&)::$_4>(OpenGL::CommandQueue::(anonymous namespace)::TransactionBool(OpenGL::DriverTransactions::Kind, std::__1::function<bool ()> const&)::$_4&&, unsigned long)::'lambda'(), void ()>::operator()()"
+              ],
+              "percent": 0.015030813166992335
+            },
+            {
+              "symbols": [
+                "_platform_memcmp",
+                "GLDDeviceRec::getRenderPipelineStateFromKey(GLDPipelineProgramRec**, GLRRenderPipelineKey const*)",
+                "std::__1::__function::__func<OpenGL::CommandQueue::Flush()::$_0, void ()>::operator()()"
+              ],
+              "percent": 0.015030813166992335
+            }
+          ]
+        },
+        "authority": {
+          "percent": 0.0,
+          "top_callers": []
+        }
+      },
+      "instrumented_counters_not_quiet": {
+        "process_cpu_ms": 16.34202,
+        "owner_cpu_ms": 9.1047640625,
+        "kernel_cpu_ms": 2.0752695825
+      },
+      "same_renderer_selected_both_screens_state_work_files_exact": true,
+      "native_exit": 0,
+      "native_group_empty": true,
+      "recorder_group_empty": true
+    }
+  },
+  "analysis_source_sha256": "725c531487efb37985fa860c1d739e5e2d7836f4227518f9ca718eebeedebe21",
+  "quiet_reference_sha256": "6771b500f2a815b2e4356fc909d48c9a10ad78ad73b2e0cc40dacc926dc81510",
+  "quiet_reference_gap_ms_per_refresh": 0.9356899999999975,
+  "next_targets": [
+    "Submission boundaries and GPUcopy/display buffer lifetimes: no blanket batch/window change",
+    "Distinct exactnative graph Statusamortization at read-side NativeSegments/ResolveBytes: requires separatefailureproof, existingunsafe flagsremain0",
+    "Freshbufferallocation census/lifetimecontract for transferstaging: no reuseuntil lastconsumercompleted andallauthorityrefs released"
+  ],
+  "limits": [
+    "Singleprofileeachrenderer/statisticalsampling/possiblealiasing",
+    "No kernelcallstacks or completeprivatedriverinternals",
+    "ProfilerperturbedMetal19.990msCPU vsquiet17.101; donotreplacequiet.936gapwithprofiledifference",
+    "CrossGLupperprecisiondifferencesretained",
+    "Focusgroupweights overlap; no arithmeticclaimthat they sum to.936",
+    "No new performance fix/promoteddefault fromthisprofile"
+  ]
+}

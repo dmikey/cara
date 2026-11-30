@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "status": "SOURCE_ONLY_SCOPED_INTEGRATION_REVIEWED_NOT_RUNTIME_APPROVED",
+  "parent": "44c2520700f19cdc0d90c671252cfe14dfe4123c",
+  "source_draft_sha256": "a6ce7c0460d60db19b8b1bf34463b8b75f13105fdc908616403a3e0dae346815",
+  "patch_sha256": "531de85b6c77691e084d8e5b16b2d89ab3783408bcc4e7428a9098722744acfc",
+  "files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": {
+      "before": "92791126dc967948279dc24e1ecde4ec01066e50ef2b355e492df97625ceb3f6",
+      "after": "6d519c7ded7e919e5af38b3848d8ff1b99fde23dec74e3c9276edef077450d13"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": {
+      "before": "9b45f4364e3c0e767b2dc9de1e414b4b3f7978fba97cb23597ee127024fefc2e",
+      "after": "d0f039362cd8f4c96abea590171332aa59d0121222e6aa7785617c16ab4b72f5"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_transfer_heap.h": {
+      "before": null,
+      "after": "9b3d01e0dbf7fb5cb62d4e6ed1cfdc189c59562c6430ac9574b2ea968390dcec"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_transfers.h": {
+      "before": "9273100d3f0e7a2f7f8c396af965735cf24455b5f76a63a9c7f3b274fed4523b",
+      "after": "7d5947ab5ebffe9263ae827074e85b31d752b561b1c0b017ae638f66c7772650"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_transfers.mm": {
+      "before": "f854c51a5db201c93dd4971e72563ffd28931d3d354e6091f33a127695564da3",
+      "after": "6ecae4141b54d55d5a0bfffa4a15ed8d9710445120f1c7472d3cf0373bb77a19"
+    }
+  },
+  "reviewed_allocator_bodies_byte_exact": [
+    "Allocate",
+    "TryAdd",
+    "Count"
+  ],
+  "findings": [
+    "Generic original API symbols all route to unchanged algorithm implementations with nullptr scope; every heap operand is rejected. Scoped overloads pass exact scope to same algorithm; no ByteView layout change.",
+    "BufferStart checks both Copy operands and Fill destination; ResolvedByteRows checks source and destination; LinearColorTransfer checks guest_bytes only. All original command/error, device, tracking, disjoint object, interval/offset/stride/alignment/count/length guards retained.",
+    "Native MakeScope factory is private and only actual Lane is friend; Scope private constructor takes device and strong heap snapshot. Default scope is empty, public Allows is nonvirtual and cannot widen a supplied scope. No scope accessor exposed by Lane/allocator; a public allocator can allocate but cannot mint scope.",
+    "Allows checks exact heap identity among private snapshots plus device/automatic/shared/tracked and buffer shared/tracked/defaultcache/nonaliasable. This proves membership and preserves nonoverlap of distinct live automatic nonaliasable resources; NOT literal issuance, current guest bytes, queue ordering or producer/error readiness. Original caller obligations remain mandatory.",
+    "All five Lane encoder calls pass freshly minted scope after allocation; gather prescan permits same scoped membership. Retained strong scope snapshot is valid across synchronous encoding, commands/authority retain actual buffers through completion; resources retain heap.",
+    "Only AllocateBytes allocation boundary changes when exact1 heaps AND exact1 diagnostics and supporteddevice. OFF uses original direct device call without additional perallocation allocator maxquery. Scope construction still adds host overhead; no performance result inferred.",
+    "All-byte zeroing, original failure/fallback options, checked counters remain same as reviewed actualAPI component source. Scope does not remove waits/fences/error checks, change publication or draw work.",
+    "Texture filters, WAW guards/flags and exporter buffer heap filters unchanged. Existing decoder/depth/packedcolor/LCD/dense-blit consumer validations remain untouched.",
+    "Allocator member declared after queue, before dependent later members: normal reverse destruction preserves queue/resource lifetimes; no later member retains a scope reference."
+  ],
+  "required_next_gates": [
+    "Review source of any new tests/harness before first execution; assertions active, owned-process timeout/cleanup and proper-host app locks.",
+    "Negative actualAPI compilation: direct private Scope ctor, private MakeScope on public allocator, derived-constructor/private access; default-empty Scope remains harmless. Do not add production test friend/factory merely to mint positive scopes.",
+    "Actual authorized encoder tests through real Lane or equivalently reviewed production access path; cover fill, copy/display, row gather and linear conversion, heap source/destination combinations, samebuffer rejection, nonmember heap/aliasable rejection and exact output/tail/zero/lifetime. Existing generic API and empty Scope must still reject heaps; direct resource controls unchanged.",
+    "Actual production headers and all overload definitions/linkage must compile, then activation proof must confirm positive heap allocation and zero declines/saturation/failures with full state/work/files/bothLCD parity before timed comparison.",
+    "Measure whole process/owner CPU, frame tails, waits and memory with same policy/workload; CPU memset, extra strong snapshot retain/release, retained32MiB heap and fragmentation costs included. No public default/promotion or claim of speedup from component-only result."
+  ],
+  "tests_build_native_executed_by_reviewer": false
+}

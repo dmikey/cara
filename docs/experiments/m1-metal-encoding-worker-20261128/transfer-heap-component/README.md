@@ -1,0 +1,9 @@
+# Transfer heap API component: passed, not engine integrated
+
+One actual M1 compile and physical Metal buffer component passed with clean owned groups. It checked explicit shared/tracked automatic heaps, zero initialization, distinct nonaliasable resources, retained GPU blit lifetime, unchanged output tail, heap survival while a returned resource lives, invalid-size guards, oversized fallback and heap-exhaustion fallback. There was no dummy draw, new shader or guest replay. This is API/lifetime evidence, not a CPU benchmark or gameplay proof.
+
+The candidate bounds backing heaps to two16MiB heaps and uses the original device allocator for unsupported requests or exhausted/fragmented capacity. It never manually makes resources aliasable. Every requested byte is explicitly cleared, preserving the original device-allocation contract. Diagnostic counter saturation marks results invalid without changing resource returns. First source review caught an unnecessary counter throw; a later fixture-only review separated oversize and exhaustion assertions before any compile. Original draft variants and reviews remain in the local output directory.
+
+Integration is deliberately not a two-line allocator swap: existing transfer encoders reject all heap buffers. Generic caller guards must remain intact. A scoped capability admitting only the owned allocator's automatic/shared/tracked/nonaliasable buffers, plus all downstream import/export/LCD consumers, needs independent review and new positive/negative tests before gameplay. Do not enable this helper in the engine merely because this component passed. GPU order, original error receipts, lifetime and zeroing must all remain.
+
+Later status: scoped integration and actual Luigi correctness have now passed; see [scoped transfer heaps](../SCOPED-TRANSFER-HEAPS.md). Earlier source-only statements describe their historical gate. Matched performance is still pending.

@@ -69,3 +69,9 @@ See [Metal/OpenGL timing accounting](DRIVER-TIMING-ACCOUNTING.md) for the actual
 ## Safe native publication validation
 
 [NATIVE-PUBLISH-LEDGER.md](NATIVE-PUBLISH-LEDGER.md) records the private dependency/error proof, actual correctness gates and one completed six-case M1 comparison: total CPU fell0.78666ms/refresh (4.40%) beyond repeat drift, with no material tail regression. Metal still uses more CPU than OpenGL in this scene. Mali specialization controls separately passed selected correctness but increased shader costs and remain OFF.
+
+[Fresh post-ledger CPU profiles](POST-LEDGER-CPU-PROFILE.md) identify submission, transfer allocation and repeated read-side validation as the next leads. Their CPU weights are attribution, not a new quiet gain.
+
+[Transfer allocation counts](TRANSFER-ALLOCATION-CENSUS.md) and the [physical heap component](transfer-heap-component/README.md) narrow the resource-creation lead. The component passed; the engine still rejects heap inputs pending a scoped compatibility proof. No new heap performance result is claimed.
+
+[Scoped transfer heaps](SCOPED-TRANSFER-HEAPS.md) now passed real Luigi correctness and allocation closure. Performance is gated on the one frozen comparison after the Mali host window. Public defaults stay unchanged.

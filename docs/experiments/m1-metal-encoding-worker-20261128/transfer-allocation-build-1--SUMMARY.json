@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "source_sha256": "201a810b41cae61595d1281f7d4eea789072e6f2e287639e5a2e1611e5563bcb",
+  "revision": "44c2520700f19cdc0d90c671252cfe14dfe4123c",
+  "scope": "PrivateM1 observer-only integration. No allocation/pool/heap/command policy change. Newfingerprint/normalbootonly, no foreignstate.",
+  "original_result_sha256": "4d5ce19af67d8a684bf6da68526a236342014de5671a9a6a9157bfcba87da855"
+}

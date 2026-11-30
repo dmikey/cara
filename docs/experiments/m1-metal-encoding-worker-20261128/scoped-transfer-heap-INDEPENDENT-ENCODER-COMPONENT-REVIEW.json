@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "status": "SOURCE_ONLY_ENCODER_COMPONENT_REVIEWED_NOT_EXECUTED",
+  "component_draft_sha256": "9ce322a470f0e33e70733e018cf23dd4f5778ca76a7afded5278077ef40237c5",
+  "revision": 2,
+  "files": {
+    "encoder_fixture.mm": "d27cb637981c68f82352e448a7bbf9fa62d7b2434387326bd6cc33a6b5f8af04",
+    "negative_make_scope.mm": "6c91bd43d1fde0a88038a57911cf64b73636e2cd8656ac21373c752c62dd8e83",
+    "negative_scope_constructor.mm": "398bb799ed885fb10b91e87617dae255602ff2d9c05527ae47290276a7d9611f"
+  },
+  "bound_inputs": {
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-m1-transfer-heap-engine-20261129/overlay/emulator/src/video_core/renderer_metal/pica_metal_transfers.h": "7d5947ab5ebffe9263ae827074e85b31d752b561b1c0b017ae638f66c7772650",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-m1-transfer-heap-engine-20261129/overlay/emulator/src/video_core/renderer_metal/pica_metal_transfers.mm": "6ecae4141b54d55d5a0bfffa4a15ed8d9710445120f1c7472d3cf0373bb77a19",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-m1-transfer-heap-engine-20261129/overlay/emulator/src/video_core/renderer_metal/pica_metal_transfer_heap.h": "9b3d01e0dbf7fb5cb62d4e6ed1cfdc189c59562c6430ac9574b2ea968390dcec",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_transfer_plan.h": "d9c387ed1f78e5fc8edf690a358c10dda24b27efabf90191a44321b2aca01d20",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/work/m1-jit-dual/bin/cara-metal-rom.app/Contents/Resources/cara-pica.metallib": "ea3587a03e277b3e5e605c4360c11853e2a2f2f573880e404c9b940ba732569a"
+  },
+  "production_review_sha256": "1821eab99a45842ef92bb4f82659f76cae3bf4a0a8d0025d84285d80d0f854cb",
+  "findings": [
+    "All five actual API families have valid-plan/direct oldgeneric and emptyScope positive encode+complete controls. Heap source/destination rejection tested wherever applicable; normal metadata kept identical so failure is not hidden by unrelated invalid guards.",
+    "Linear block now initializes full256B outputs to distinct0x11/0x22 sentinels before commands. Full equality after completion cannot pass if outputs both remain untouched; no complete independent color oracle claimed.",
+    "Copy/display controls compare original payload; row controls compare full results plus expected payload stripes; fill checks expected pattern plus whole-buffer equality.",
+    "Two actual production access negative source files require private MakeScope and private Scope constructor to fail compilation. No production testfactory/friendshim or authorized Scope created by fixture.",
+    "Actual staged transfer/header/helper, original transfer plan and existing compiled Metal library all match bound hashes. Existing three actual compute entry points are used; no new MSL/fakepipeline/dummy draw."
+  ],
+  "execution_requirements": [
+    "Compile assertions enabled, actual staged source and bound existing library only; execute once under owned bounded group with cleanup.",
+    "Negative compilation must fail specifically due private access (not include/header/link errors); positive actualheaders must compile first.",
+    "Reject GPUcommand error/failure, unexpected heap acceptance, mismatch, bound hash drift, diagnostic saturation/declines or unclosed process.",
+    "This component proves prospective generic and emptyScope compatibility/rejection only. Authorized heap-positive path remains untested and requires real Lane activation/playback parity before timing/promotion."
+  ],
+  "tests_build_native_executed_by_reviewer": false
+}

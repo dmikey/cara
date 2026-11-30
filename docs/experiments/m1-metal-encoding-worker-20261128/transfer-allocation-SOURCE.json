@@ -1,0 +1,18 @@
+{
+  "parent": "6f6753994b3bb0c88165dd3a3ad777db12377aab",
+  "files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_transfer_allocation_census.h": {
+      "before": null,
+      "after": "435e3ff7e6d45aa9c1c05d16076e83b15e99227ff8e1f70f3d878918c16217f7"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": {
+      "before": "7860d141f9ab61dc9abfad50004f4a94daaa01ad3bc28b9be006e9179b9395ed",
+      "after": "92791126dc967948279dc24e1ecde4ec01066e50ef2b355e492df97625ceb3f6"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": {
+      "before": "d394061afbef8632f67e1f4d4f209c4c9abe478880ca9c4f15033548b4d0d9ff",
+      "after": "9b45f4364e3c0e767b2dc9de1e414b4b3f7978fba97cb23597ee127024fefc2e"
+    }
+  },
+  "scope": "Source-only defaultOFF AllocateBytes census; alloriginalvalidation/allocation/flags/return andGPUwork unchanged. Counts guard-passing allocation attempts (nilfailures separately counted; bytes=requested bytes, NOT actualallocatedbytes) bycallsite/requestedlength/guestframeband; invalidearlyrequestsunchanged andNOTcounted. phase0<2400,phase1[2400,2800),phase2>=2800 byexistingVideoCoreframevalue, notyetclaimedexactCPUROI. 256line/sizekeys, overflow+saturationrejectdiagnosticresult, nevercapguestwork. No heap/pool/policychange. No per-event log/clock or resource retention. No component/build/native yet."
+}

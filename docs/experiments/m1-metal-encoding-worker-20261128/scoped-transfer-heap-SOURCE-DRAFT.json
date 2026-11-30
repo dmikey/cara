@@ -1,0 +1,27 @@
+{
+  "parent": "44c2520700f19cdc0d90c671252cfe14dfe4123c",
+  "status": "SOURCE_ONLY_UNREVIEWED_NOT_APPLIED",
+  "files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": {
+      "before": "92791126dc967948279dc24e1ecde4ec01066e50ef2b355e492df97625ceb3f6",
+      "after": "6d519c7ded7e919e5af38b3848d8ff1b99fde23dec74e3c9276edef077450d13"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": {
+      "before": "9b45f4364e3c0e767b2dc9de1e414b4b3f7978fba97cb23597ee127024fefc2e",
+      "after": "d0f039362cd8f4c96abea590171332aa59d0121222e6aa7785617c16ab4b72f5"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_transfer_heap.h": {
+      "before": null,
+      "after": "9b3d01e0dbf7fb5cb62d4e6ed1cfdc189c59562c6430ac9574b2ea968390dcec"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_transfers.h": {
+      "before": "9273100d3f0e7a2f7f8c396af965735cf24455b5f76a63a9c7f3b274fed4523b",
+      "after": "7d5947ab5ebffe9263ae827074e85b31d752b561b1c0b017ae638f66c7772650"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_transfers.mm": {
+      "before": "f854c51a5db201c93dd4971e72563ffd28931d3d354e6091f33a127695564da3",
+      "after": "6ecae4141b54d55d5a0bfffa4a15ed8d9710445120f1c7472d3cf0373bb77a19"
+    }
+  },
+  "scope": "DefaultOFF exact1ANDdiagnostics1 privateAllocateBytes heap path. Existingactualallocatorbody retained; newprivateScope factoryONLYLane; notliteralissuance/guestbyte/readinessproof. Newnativeoverloads keeporiginalgeneric symbols heapreject; ByteViewlayoutunchanged. Allows onlyactualownedautomatic sharedtracked defaultcache nonaliasable heapmembers; originalcaller disjointbacking/currentbyte/error/producer/queue proofs retained. No textures/WAW/exporter guard changes. Explicitzeroallbytes, bounded32MiBbacking/originalfallback, nodraw/math/work/commandorder changes. Source-onlyno encodercomponent/build/native yet. No blanketheapguardweakening."
+}

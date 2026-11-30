@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "scope": "SOURCE_ONLY_OBSERVER_SAFETY",
+  "parent": "6f6753994b3bb0c88165dd3a3ad777db12377aab",
+  "source_sha256": "d31c1163586ed009403130a43d8fb7365de6296a37c9334d826f76f1401e1c28",
+  "patch_sha256": "b72ae0078d26de957323e6829733710463000f0da0b70e8679f07e620ee5dd67",
+  "fixture_sha256": "5a492acc1cb865a4eeb9c096270d50415fae100843c24c8bdef50ab889aaee99",
+  "overlay_hashes_verified": true,
+  "compiler_tests_native_executed": false,
+  "findings": [
+    "Original invalid-range/size/maxBufferLength guards preserved before original newBufferWithLength request with identical Shared|Tracked options; returned buffer unchanged.",
+    "Records guard-passing allocation attempts including nil failures; bytes means requested bytes, not actual allocated/resident bytes. SOURCE scope successful-allocation wording must not be used for result interpretation.",
+    "Fixed 256 rows with three counter buckets; no per-event dynamic allocation, clocks, address logging, ownership retention, callbacks, submissions, reuse, or resource policy changes.",
+    "Exact1 immutable constructor-time opt-in; disabled path retains fixed inline storage initialization and a branch/signature argument, so not literally zero host overhead.",
+    "Line key is sufficient for current ten calls in sole implementation file; source hash required to resolve line numbers.",
+    "Overflow rejects new keys without limiting allocation; known keys still update. Unsigned Add guards prevent counter wrap; saturation may leave partial counters, so any overflow or saturation invalidates diagnostic results.",
+    "Bands use existing VideoCore frame values <2400/[2400,2800)/>=2800; middle band is not proven identical to CPU scored refreshes2401..2800.",
+    "Existing owner-thread lane contract required; helper intentionally non-atomic. Destruction logs bounded by256*3 rows and are outside guest processing but may affect teardown timing.",
+    "Fixture source covers phase boundaries, key separation, table overflow and bytes saturation and Add overflow; fixture has not been compiled or run by reviewer."
+  ],
+  "future_gate_requirements": [
+    "Compile actual production headers and helper fixture before engine build.",
+    "Reject diagnostic result on overflow/saturation, missing final schema, allocation failures, work mismatch or incorrect source identity; do not relax original buffer-allocation failure behavior.",
+    "Keep observer diagnostic timings separate from quiet performance claims.",
+    "No heap/pool/alias reuse permission or zeroing/lifetime change is established by this observer review."
+  ]
+}

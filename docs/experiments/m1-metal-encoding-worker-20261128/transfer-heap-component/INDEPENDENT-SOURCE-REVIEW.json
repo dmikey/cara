@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "status": "SOURCE_ONLY_COMPONENT_CANDIDATE_REVIEWED",
+  "source_revision": 3,
+  "source_draft_sha256": "e106e332ea807a9f67ca39d871b6f2e0f95c8cdc9c58c98d93b0042425f3abe8",
+  "files": {
+    "metal_transfer_heap_allocator.h": "f4d84fd94fda097bb33af77e923cd1f658193dbfdf03213b05de7220a43967e8",
+    "fixture.mm": "cf61492b41db17504bfd0308360bf7c2bb03d796ed9ffc67c39ba1cb6cfeb0ab"
+  },
+  "prior_draft_review_sha256": "cd3fcdbb2a547d935623040ca935841059ddafc1c7d339c24dbf1730b8724975",
+  "closed_findings": [
+    "Counter arithmetic uses nonthrowing checked TryAdd; private Count marks saturated and cannot change allocation return or guest work. Any saturated diagnostic must be rejected.",
+    "Fixture now covers enabled zero/max+1 and nil-device rejection, overheap valid direct fallback with zero bytes and exact increment, and exhaustion direct-request increment measured AFTER oversized request."
+  ],
+  "safety_findings": [
+    "Apple silicon shared heaps and explicit Tracked hazard mode; all returned heap buffers checked shared/tracked/default cache, exact device/heap/length, nonaliasable and contents available.",
+    "Fixed two automatic16MiB heaps; each allocation returns distinct resource, never makeAliasable/retainCount/purgeability. Current owners and Metal retainedReferences continue to own resource until completion; Apple documents resources strongly retain heap.",
+    "All requested bytes explicitly cleared before exposing heap buffer; direct fallback uses original Shared|Tracked newBufferWithLength. Unsupported requirement or exhaustion falls back without omitting work or waiting.",
+    "Fixture retains buffers through actualGPUblit, asserts error/completion, written prefix and zero untouched tail; surviving buffer after allocator destruction checks heap lifetime. These are prospective checks, not observed outcomes."
+  ],
+  "limits": [
+    "No engine integration/caller lifetime/authority proof reviewed by this component-only gate.",
+    "No compiler/component/native/performance evidence from reviewer; source approval permits next separately supervised component gate only.",
+    "Memset CPUcost, retained32MiB heap budget, fragmentation, allocationattempt overhead and complete workload costs require later measurement; no speedup predicted.",
+    "Private owner-thread use required; counters/heap array are not externally synchronized.",
+    "Test harness must enforce owned-process cleanup/time budget and component asserts enabled; GPUwait itself has no timeout."
+  ],
+  "references": [
+    "https://developer.apple.com/documentation/metal/mtlheapdescriptor/storagemode",
+    "https://developer.apple.com/documentation/metal/mtlheapdescriptor/hazardtrackingmode",
+    "https://developer.apple.com/library/archive/documentation/Miscellaneous/Conceptual/MetalProgrammingGuide/ResourceHeaps/ResourceHeaps.html",
+    "https://developer.apple.com/documentation/metal/mtldevice/makebuffer(length:options:)"
+  ],
+  "tests_build_native_executed": false
+}

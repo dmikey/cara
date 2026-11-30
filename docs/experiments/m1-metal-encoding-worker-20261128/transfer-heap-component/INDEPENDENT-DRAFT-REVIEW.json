@@ -1,0 +1,26 @@
+{
+  "passed": false,
+  "status": "SOURCE_REVIEW_FIXES_REQUIRED_BEFORE_FREEZE",
+  "source_draft_sha256": "be8f81ae46033e985f07010b045aaaa9b05df0af93442e0ad86d707151549602",
+  "files": {
+    "metal_transfer_heap_allocator.h": "af66b1dd12bad7202c65573fd8805d46f36a43d47bb2c67e91d8122f52ef2e03",
+    "fixture.mm": "3624a599d042c97abe3e06ecf3d7b3c6b86d5c87f7de3878f610ebb761c1fcd8"
+  },
+  "blockers": [
+    "Counter overflow currently throws and can change successful allocation behavior. Saturate and mark diagnostics invalid while returning same allocation.",
+    "Advertised fixture fallback bounds need explicit over-heap-but-valid device fallback and enabled invalid-length boundaries before first run."
+  ],
+  "positive_findings": [
+    "Two automatic shared tracked heaps, distinct nonaliasable buffers, unchanged direct options and CPU memset of all requested bytes preserve intended ownership/initialization.",
+    "Apple resource heap strong-reference contract supports survivor buffer after allocator destruction. Tracked is explicit; archived manual-fence caveat concerns old/default untracked behavior.",
+    "No makeAliasable, retainCount, purgeability, resource relabeling, work skipping or newGPU synchronization. Exhaustion falls back immediately, no retry loop or waits.",
+    "Fixed heap budget is 32MiB backing; resources may extend its lifetime. No CPU-time win is yet established; memset cost must count in later whole workload.",
+    "Fixture retained GPU copy and untouched tail plus postallocator survivor are useful component checks, not engine/gameplay proof."
+  ],
+  "refs": [
+    "https://developer.apple.com/library/archive/documentation/Miscellaneous/Conceptual/MetalProgrammingGuide/ResourceHeaps/ResourceHeaps.html",
+    "https://developer.apple.com/documentation/metal/mtlheapdescriptor/storagemode",
+    "https://developer.apple.com/documentation/metal/mtlheapdescriptor/hazardtrackingmode"
+  ],
+  "tests_build_native_executed": false
+}

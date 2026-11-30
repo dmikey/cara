@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "source_sha256": "201a810b41cae61595d1281f7d4eea789072e6f2e287639e5a2e1611e5563bcb",
+  "revision": null,
+  "scope": "ONE first actualportablecensus-header compile/run. Counterphase/key/overflow/uint64saturation behavior only; no Metal allocation/GPU/native/performanceproof.",
+  "original_result_sha256": "8e2baa57ec6fb2d5df92325449b79ee06f1123078715a549ccfde58bbf451220"
+}

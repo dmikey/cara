@@ -1,0 +1,423 @@
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
+@@ -2,6 +2,7 @@
+ #pragma once
+ #include <cstdlib>
+ #include <string_view>
++#include "video_core/renderer_metal/pica_metal_transfer_heap.h"
+ #include "video_core/renderer_metal/pica_metal_transfer_allocation_census.h"
+ 
+ #include "video_core/renderer_metal/pica_metal_submission_boundary_counts.h"
+@@ -139,6 +140,7 @@
+                std::source_location caller = std::source_location::current());
+     void InvalidateAttachments(PicaGuestRange bytes, const PicaMetalSurfaceView* same_view = nullptr);
+     const id<MTLCommandQueue> queue;
++    MetalTransferHeapAllocator transfer_heap;
+     const id<MTLComputePipelineState> shared_copy_rows;
+     const GuestWriteNotice write_notice;
+     const GuestRamView ram_view;
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
+@@ -336,11 +336,20 @@
+                                                GuestWriteNotice notice, GuestRamView ram_view_,
+                                                id<MTLLibrary> scale_library, unsigned internal_scale,
+                                                id<MTLComputePipelineState> copy_rows)
+-    : queue(owner_queue), shared_copy_rows(copy_rows), write_notice(std::move(notice)), ram_view(std::move(ram_view_)),
++    : queue(owner_queue), transfer_heap(owner_queue.device,[] {
++          const auto* flag=std::getenv("CARA_METAL_TRANSFER_HEAPS");
++          const auto* diag=std::getenv("CARA_NATIVE_DIAGNOSTICS");
++          return flag && std::string_view(flag)=="1" && diag && std::string_view(diag)=="1";
++      }()), shared_copy_rows(copy_rows), write_notice(std::move(notice)), ram_view(std::move(ram_view_)),
+       submissions(queue, [this] { authority.RejectSubmittedWrites(); }),
+       group(queue, upload_page_bytes, scale_library, internal_scale) {}
+ 
+ PicaMetalNativeDrawLane::~PicaMetalNativeDrawLane() {
++    if(transfer_heap.Enabled()) {
++        const auto& c=transfer_heap.Counters();
++        LOG_INFO(Render_OpenGL,"Metal transfer heaps created={} buffers={} bytes={} direct_requests={} direct_requested_bytes={} declines={} saturated={}",
++                 c.heap_created,c.heap_buffers,c.heap_bytes,c.direct_requests,c.direct_requested_bytes,c.contract_declines,c.saturated);
++    }
+     if(allocation_census_enabled) {
+         LOG_INFO(Render_OpenGL,"Metal transfer allocation census schema=1 rows={} overflow={} saturated={}",
+                  allocation_census.used,allocation_census.overflow,allocation_census.saturated);
+@@ -578,7 +587,8 @@
+         return nil;
+     constexpr MTLResourceOptions options =
+         MTLResourceStorageModeShared | MTLResourceHazardTrackingModeTracked;
+-    const auto buffer=[queue.device newBufferWithLength:bytes.Size() options:options];
++    const auto buffer=transfer_heap.Enabled() ? transfer_heap.Allocate(bytes.Size())
++        : [queue.device newBufferWithLength:bytes.Size() options:options];
+     if(allocation_census_enabled)
+         allocation_census.Record(caller.line(),bytes.Size(),VideoCore::GetCurrentFrame(),buffer!=nil);
+     return buffer;
+@@ -1081,7 +1091,7 @@
+                 const auto& run = plan->runs[k];
+                 const auto source_bytes = (run.count - 1) * run.source_stride + run.width;
+                 const auto destination_bytes = (run.count - 1) * run.destination_stride + run.width;
+-                usable = usable && run.source && run.source != buffer && !run.source.heap &&
++                usable = usable && run.source && run.source != buffer && (!run.source.heap || transfer_heap.MakeScope().Allows(run.source)) &&
+                     run.source.device == queue.device &&
+                     run.source.hazardTrackingMode == MTLHazardTrackingModeTracked &&
+                     run.from <= run.source.length && source_bytes <= run.source.length - run.from &&
+@@ -1094,7 +1104,7 @@
+                 if (!MetalTransfer::EncodeResolvedByteRows(command, copy_rows, run.source, run.from,
+                         buffer, run.to, static_cast<u32>(run.width),
+                         static_cast<u32>(run.source_stride),
+-                        static_cast<u32>(run.destination_stride), static_cast<u32>(run.count)))
++                        static_cast<u32>(run.destination_stride), static_cast<u32>(run.count), transfer_heap.MakeScope()))
+                     submissions.Fail("Could not encode checked Metal row gather");
+             }
+             NativeMetalCost::Count(NativeMetalCost::ResolveRowGatherPlans, 1);
+@@ -1254,7 +1264,7 @@
+         buffer = AllocateBytes(plan->destination);
+         const auto command = [queue commandBuffer];
+         if (!buffer || !MetalTransfer::EncodeFill(command, pipelines, registers,
+-                                                  {buffer, plan->destination, 0}))
++                                                  {buffer, plan->destination, 0}, transfer_heap.MakeScope()))
+             submissions.Fail("Could not encode native Metal fill");
+         PublishBytes(command, buffer, DenseRows(plan->destination));
+         if (cache) {
+@@ -1409,7 +1419,7 @@
+     NativeMetalCost::Scope encode(NativeMetalCost::CopyEncode);
+     if (!buffer || !source ||
+         !MetalTransfer::EncodeTextureCopy(command, pipelines, registers, *source,
+-                                          {buffer, destination, 0}))
++                                          {buffer, destination, 0}, transfer_heap.MakeScope()))
+         submissions.Fail("Could not encode native Metal texture copy");
+     encode.Stop();
+     NativeMetalCost::Count(NativeMetalCost::TextureCopyCommands, 1);
+@@ -1890,7 +1900,7 @@
+             const auto buffer = AllocateBytes(color->destination);
+             if (!dst || !buffer ||
+                 !MetalTransfer::EncodeLinearColorTransfer(command, pipelines, registers, src, dst,
+-                                                           buffer))
++                                                           buffer, transfer_heap.MakeScope()))
+                 submissions.Fail("Could not encode native Metal color conversion");
+             publish(buffer);
+             return;
+@@ -1912,7 +1922,7 @@
+     const auto source = ResolveBytes(command, plan->copy.source, 4, ram, ByteUse::General, pipelines.copy_rows);
+     if (!buffer || !source ||
+         !MetalTransfer::EncodeDisplayTransfer(command, pipelines, registers, *source,
+-                                              {buffer, plan->copy.destination.footprint, 0}))
++                                              {buffer, plan->copy.destination.footprint, 0}, transfer_heap.MakeScope()))
+         submissions.Fail("Could not encode native Metal display transfer");
+     PublishBytes(command, buffer, DenseRows(plan->copy.destination.footprint));
+ }
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_transfer_heap.h
+@@ -0,0 +1,115 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#import <Foundation/Foundation.h>
++#import <Metal/Metal.h>
++#include <array>
++#include <cstdint>
++#include <cstring>
++#include <limits>
++#include <utility>
++#if !__has_feature(objc_arc)
++#error Transfer heap resources require ARC
++#endif
++namespace Cara {
++class PicaMetalNativeDrawLane;
++class NativeTransferHeapScope {
++public:
++    NativeTransferHeapScope()=default; // Empty scope NEVER permits a heap.
++    bool Allows(id<MTLBuffer> buffer) const {
++        const auto heap=buffer.heap;
++        if(!buffer || !device || !heap || buffer.device!=device || heap.device!=device ||
++           heap.type!=MTLHeapTypeAutomatic || heap.storageMode!=MTLStorageModeShared ||
++           heap.hazardTrackingMode!=MTLHazardTrackingModeTracked ||
++           buffer.storageMode!=MTLStorageModeShared ||
++           buffer.hazardTrackingMode!=MTLHazardTrackingModeTracked ||
++           buffer.cpuCacheMode!=MTLCPUCacheModeDefaultCache || buffer.isAliasable)
++            return false;
++        return heap==heaps[0] || heap==heaps[1];
++    }
++private:
++    friend class MetalTransferHeapAllocator;
++    NativeTransferHeapScope(id<MTLDevice> d,std::array<id<MTLHeap>,2> h):device(d),heaps(std::move(h)) {}
++    id<MTLDevice> device=nil;
++    std::array<id<MTLHeap>,2> heaps{};
++};
++
++// Automatic, non-aliasable, shared and tracked resources ONLY. Never calls
++// makeAliasable, changes completion obligations, or repurposes a live buffer.
++class MetalTransferHeapAllocator {
++public:
++    static constexpr NSUInteger HeapCount=2, HeapBytes=16*1024*1024;
++    static constexpr MTLResourceOptions Options=MTLResourceStorageModeShared|MTLResourceHazardTrackingModeTracked;
++    struct Stats { std::uint64_t heap_created=0, heap_buffers=0, heap_bytes=0,
++        direct_requests=0, direct_requested_bytes=0, contract_declines=0; bool saturated=false; };
++    MetalTransferHeapAllocator(id<MTLDevice> device_,bool requested_)
++        : device(device_), enabled(requested_ && device_ && [device_ supportsFamily:MTLGPUFamilyApple1]) {}
++    MetalTransferHeapAllocator(const MetalTransferHeapAllocator&)=delete;
++    MetalTransferHeapAllocator& operator=(const MetalTransferHeapAllocator&)=delete;
++    bool Enabled() const { return enabled; }
++    const Stats& Counters() const { return stats; }
++    static bool TryAdd(std::uint64_t& value,std::uint64_t delta) noexcept {
++        if(delta>std::numeric_limits<std::uint64_t>::max()-value)return false;
++        value+=delta;return true;
++    }
++    id<MTLBuffer> Allocate(NSUInteger length) {
++        if(!length || length>device.maxBufferLength)return nil;
++        if(!enabled)return [device newBufferWithLength:length options:Options];
++        const auto original=[&]() -> id<MTLBuffer> {
++            Count(stats.direct_requests,1);Count(stats.direct_requested_bytes,length);
++            return [device newBufferWithLength:length options:Options];
++        };
++        const auto requirement=[device heapBufferSizeAndAlignWithLength:length options:Options];
++        if(!requirement.size || !requirement.align || requirement.size>HeapBytes || HeapBytes%requirement.align)return original();
++        for(NSUInteger i=0;i<HeapCount;++i) {
++            auto& heap=heaps[i];
++            if(!heap) {
++                auto* descriptor=[[MTLHeapDescriptor alloc] init];
++                descriptor.type=MTLHeapTypeAutomatic;
++                descriptor.size=HeapBytes;
++                descriptor.storageMode=MTLStorageModeShared;
++                descriptor.cpuCacheMode=MTLCPUCacheModeDefaultCache;
++                descriptor.hazardTrackingMode=MTLHazardTrackingModeTracked;
++                heap=[device newHeapWithDescriptor:descriptor];
++                if(!heap)continue;
++                Count(stats.heap_created,1);
++            }
++            if(heap.device!=device || heap.size>HeapBytes ||
++               heap.storageMode!=MTLStorageModeShared || heap.hazardTrackingMode!=MTLHazardTrackingModeTracked) {
++                Count(stats.contract_declines,1);return original();
++            }
++            if([heap maxAvailableSizeWithAlignment:requirement.align]<requirement.size)continue;
++            const auto buffer=[heap newBufferWithLength:length options:Options];
++            if(!buffer)continue;
++            if(buffer.device!=device || buffer.heap!=heap || buffer.length!=length ||
++               buffer.storageMode!=MTLStorageModeShared || buffer.hazardTrackingMode!=MTLHazardTrackingModeTracked ||
++               buffer.cpuCacheMode!=MTLCPUCacheModeDefaultCache || buffer.isAliasable || !buffer.contents) {
++                Count(stats.contract_declines,1);return original();
++            }
++            // Device allocation clears bytes. Heap storage can contain old
++            // process data; clear EVERY requested byte before exposing it.
++            std::memset(buffer.contents,0,length);
++            Count(stats.heap_buffers,1);Count(stats.heap_bytes,length);
++            return buffer;
++        }
++        // Bounded cache exhaustion/fragmentation NEVER omits work or waits.
++        return original();
++    }
++private:
++    friend class PicaMetalNativeDrawLane;
++    // This is a private-heap membership capability, not a guest-byte,
++    // completion, or literal resource-issuance certificate. Native callers
++    // retain the original disjoint-backing and source/queue obligations.
++    NativeTransferHeapScope MakeScope() const {
++        return enabled ? NativeTransferHeapScope(device,heaps) : NativeTransferHeapScope{};
++    }
++    void Count(std::uint64_t& value,std::uint64_t delta) noexcept {
++        // Diagnostic saturation invalidates a later result, NEVER changes
++        // allocation success, resource identity or guest work.
++        stats.saturated |= !TryAdd(value,delta);
++    }
++    const id<MTLDevice> device;
++    const bool enabled;
++    std::array<id<MTLHeap>,HeapCount> heaps{};
++    Stats stats;
++};
++} // namespace Cara
+--- a/emulator/src/video_core/renderer_metal/pica_metal_transfers.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_transfers.h
+@@ -3,6 +3,8 @@
+ #import <Metal/Metal.h>
+ 
+ #include "pica_transfer_plan.h"
++
++namespace Cara { class NativeTransferHeapScope; }
+ 
+ namespace Cara::MetalTransfer {
+ 
+@@ -47,4 +49,23 @@
+ std::optional<FillPlan> EncodeFill(id<MTLCommandBuffer> command, const Pipelines& pipelines,
+                                   FillRegisters regs, ByteView destination);
+ 
++// Native lane-only heap scopes; empty scopes keep the original rejection.
++bool EncodeResolvedByteRows(id<MTLCommandBuffer> command, id<MTLComputePipelineState> pipeline,
++                            id<MTLBuffer> source, NSUInteger from,
++                            id<MTLBuffer> destination, NSUInteger to,
++                            std::uint32_t width, std::uint32_t source_stride,
++                            std::uint32_t destination_stride, std::uint32_t rows, const NativeTransferHeapScope& scope);
++std::optional<TextureCopyPlan> EncodeTextureCopy(id<MTLCommandBuffer> command,
++                                              const Pipelines& pipelines,
++                                              TextureCopyRegisters regs,
++                                              ByteView source, ByteView destination, const NativeTransferHeapScope& scope);
++std::optional<DisplayTransferPlan> EncodeDisplayTransfer(
++    id<MTLCommandBuffer> command, const Pipelines& pipelines, DisplayTransferRegisters regs,
++    ByteView source, ByteView destination, const NativeTransferHeapScope& scope);
++bool EncodeLinearColorTransfer(id<MTLCommandBuffer> command, const Pipelines& pipelines,
++                               DisplayTransferRegisters regs, id<MTLTexture> source,
++                               id<MTLTexture> destination, id<MTLBuffer> guest_bytes, const NativeTransferHeapScope& scope);
++std::optional<FillPlan> EncodeFill(id<MTLCommandBuffer> command, const Pipelines& pipelines,
++                                  FillRegisters regs, ByteView destination, const NativeTransferHeapScope& scope);
++
+ } // namespace Cara::MetalTransfer
+--- a/emulator/src/video_core/renderer_metal/pica_metal_transfers.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_transfers.mm
+@@ -1,4 +1,5 @@
+ #import "pica_metal_transfers.h"
++#include "pica_metal_transfer_heap.h"
+ 
+ #include <algorithm>
+ 
+@@ -32,9 +33,9 @@
+ }
+ 
+ std::optional<NSUInteger> BufferStart(id<MTLCommandBuffer> command, ByteView view,
+-                                      GuestInterval accessed) {
++                                      GuestInterval accessed, const NativeTransferHeapScope* heap_scope=nullptr) {
+     id<MTLBuffer> buffer = view.buffer;
+-    if (!buffer || buffer.device != command.device || buffer.heap ||
++    if (!buffer || buffer.device != command.device || (buffer.heap && (!heap_scope || !heap_scope->Allows(buffer))) ||
+         buffer.hazardTrackingMode == MTLHazardTrackingModeUntracked ||
+         buffer.storageMode == MTLStorageModeMemoryless || !view.guest.Contains(accessed) ||
+         view.buffer_offset > buffer.length) {
+@@ -61,12 +62,12 @@
+ }
+ 
+ bool EncodeCopy(id<MTLCommandBuffer> command, const Pipelines& pipelines,
+-                const TextureCopyPlan& plan, bool flip, ByteView source, ByteView destination) {
++                const TextureCopyPlan& plan, bool flip, ByteView source, ByteView destination, const NativeTransferHeapScope* heap_scope=nullptr) {
+     if (!CanEncode(command) || source.buffer == destination.buffer) {
+         return false;
+     }
+-    const auto from = BufferStart(command, source, plan.source.footprint);
+-    const auto to = BufferStart(command, destination, plan.destination.footprint);
++    const auto from = BufferStart(command, source, plan.source.footprint,heap_scope);
++    const auto to = BufferStart(command, destination, plan.destination.footprint,heap_scope);
+     if (!from || !to) {
+         return false;
+     }
+@@ -107,15 +108,16 @@
+ 
+ } // namespace
+ 
+-bool EncodeResolvedByteRows(id<MTLCommandBuffer> command, id<MTLComputePipelineState> pipeline,
++static bool EncodeResolvedByteRowsImpl(id<MTLCommandBuffer> command, id<MTLComputePipelineState> pipeline,
+                             id<MTLBuffer> source, NSUInteger from,
+                             id<MTLBuffer> destination, NSUInteger to,
+                             std::uint32_t width, std::uint32_t source_stride,
+-                            std::uint32_t destination_stride, std::uint32_t rows) {
++                            std::uint32_t destination_stride, std::uint32_t rows, const NativeTransferHeapScope* heap_scope) {
+     if (!CanEncode(command) || !pipeline || pipeline.device != command.device ||
+         !source || !destination || source == destination ||
+         source.device != command.device || destination.device != command.device ||
+-        source.heap || destination.heap ||
++        (source.heap && (!heap_scope || !heap_scope->Allows(source))) ||
++        (destination.heap && (!heap_scope || !heap_scope->Allows(destination))) ||
+         source.hazardTrackingMode != MTLHazardTrackingModeTracked ||
+         destination.hazardTrackingMode != MTLHazardTrackingModeTracked ||
+         !width || rows < 2 || source_stride < width || destination_stride < width ||
+@@ -142,23 +144,23 @@
+     return true;
+ }
+ 
+-std::optional<TextureCopyPlan> EncodeTextureCopy(id<MTLCommandBuffer> command,
++static std::optional<TextureCopyPlan> EncodeTextureCopyImpl(id<MTLCommandBuffer> command,
+                                               const Pipelines& pipelines,
+                                               TextureCopyRegisters regs,
+-                                              ByteView source, ByteView destination) {
++                                              ByteView source, ByteView destination, const NativeTransferHeapScope* heap_scope) {
+     const auto plan = PlanTextureCopy(regs);
+-    if (!plan || !EncodeCopy(command, pipelines, *plan, false, source, destination)) {
++    if (!plan || !EncodeCopy(command, pipelines, *plan, false, source, destination,heap_scope)) {
+         return std::nullopt;
+     }
+     return plan;
+ }
+ 
+-std::optional<DisplayTransferPlan> EncodeDisplayTransfer(
++static std::optional<DisplayTransferPlan> EncodeDisplayTransferImpl(
+     id<MTLCommandBuffer> command, const Pipelines& pipelines, DisplayTransferRegisters regs,
+-    ByteView source, ByteView destination) {
++    ByteView source, ByteView destination, const NativeTransferHeapScope* heap_scope) {
+     const auto plan = PlanDisplayTransfer(regs);
+     if (!plan || !EncodeCopy(command, pipelines, plan->copy, plan->flip_vertically, source,
+-                            destination)) {
++                            destination,heap_scope)) {
+         return std::nullopt;
+     }
+     return plan;
+@@ -193,14 +195,15 @@
+                                    bpp, true, bool(regs.flags & 1u)};
+ }
+ 
+-bool EncodeLinearColorTransfer(id<MTLCommandBuffer> command, const Pipelines& pipelines,
++static bool EncodeLinearColorTransferImpl(id<MTLCommandBuffer> command, const Pipelines& pipelines,
+                                DisplayTransferRegisters regs, id<MTLTexture> source,
+-                               id<MTLTexture> destination, id<MTLBuffer> guest_bytes) {
++                               id<MTLTexture> destination, id<MTLBuffer> guest_bytes, const NativeTransferHeapScope* heap_scope) {
+     const auto plan = PlanNativeLinearColorTransfer(regs);
+     const auto pipeline = pipelines.linear_color;
+     if (!plan || !CanEncode(command) || !pipeline || pipeline.device != command.device ||
+         pipeline.maxTotalThreadsPerThreadgroup < 64 || source == destination ||
+-        !guest_bytes || guest_bytes.device != command.device || guest_bytes.heap ||
++        !guest_bytes || guest_bytes.device != command.device ||
++        (guest_bytes.heap && (!heap_scope || !heap_scope->Allows(guest_bytes))) ||
+         guest_bytes.storageMode != MTLStorageModeShared ||
+         guest_bytes.hazardTrackingMode != MTLHazardTrackingModeTracked ||
+         guest_bytes.length != plan->destination.Size()) {
+@@ -240,14 +243,14 @@
+     return true;
+ }
+ 
+-std::optional<FillPlan> EncodeFill(id<MTLCommandBuffer> command, const Pipelines& pipelines,
+-                                  FillRegisters regs, ByteView destination) {
++static std::optional<FillPlan> EncodeFillImpl(id<MTLCommandBuffer> command, const Pipelines& pipelines,
++                                  FillRegisters regs, ByteView destination, const NativeTransferHeapScope* heap_scope) {
+     const auto plan = PlanFill(regs);
+     id<MTLComputePipelineState> pipeline = pipelines.fill_words;
+     if (!plan || !CanEncode(command) || !pipeline || pipeline.device != command.device) {
+         return std::nullopt;
+     }
+-    const auto to = BufferStart(command, destination, plan->destination);
++    const auto to = BufferStart(command, destination, plan->destination,heap_scope);
+     if (!to) {
+         return std::nullopt;
+     }
+@@ -265,4 +268,40 @@
+     return plan;
+ }
+ 
++
++bool EncodeResolvedByteRows(id<MTLCommandBuffer> command, id<MTLComputePipelineState> pipeline,
++                            id<MTLBuffer> source, NSUInteger from,
++                            id<MTLBuffer> destination, NSUInteger to,
++                            std::uint32_t width, std::uint32_t source_stride,
++                            std::uint32_t destination_stride, std::uint32_t rows) { return EncodeResolvedByteRowsImpl(command,pipeline,source,from,destination,to,width,source_stride,destination_stride,rows,nullptr); }
++bool EncodeResolvedByteRows(id<MTLCommandBuffer> command, id<MTLComputePipelineState> pipeline,
++                            id<MTLBuffer> source, NSUInteger from,
++                            id<MTLBuffer> destination, NSUInteger to,
++                            std::uint32_t width, std::uint32_t source_stride,
++                            std::uint32_t destination_stride, std::uint32_t rows, const NativeTransferHeapScope& scope) { return EncodeResolvedByteRowsImpl(command,pipeline,source,from,destination,to,width,source_stride,destination_stride,rows,&scope); }
++std::optional<TextureCopyPlan> EncodeTextureCopy(id<MTLCommandBuffer> command,
++                                              const Pipelines& pipelines,
++                                              TextureCopyRegisters regs,
++                                              ByteView source, ByteView destination) { return EncodeTextureCopyImpl(command,pipelines,regs,source,destination,nullptr); }
++std::optional<TextureCopyPlan> EncodeTextureCopy(id<MTLCommandBuffer> command,
++                                              const Pipelines& pipelines,
++                                              TextureCopyRegisters regs,
++                                              ByteView source, ByteView destination, const NativeTransferHeapScope& scope) { return EncodeTextureCopyImpl(command,pipelines,regs,source,destination,&scope); }
++std::optional<DisplayTransferPlan> EncodeDisplayTransfer(
++    id<MTLCommandBuffer> command, const Pipelines& pipelines, DisplayTransferRegisters regs,
++    ByteView source, ByteView destination) { return EncodeDisplayTransferImpl(command,pipelines,regs,source,destination,nullptr); }
++std::optional<DisplayTransferPlan> EncodeDisplayTransfer(
++    id<MTLCommandBuffer> command, const Pipelines& pipelines, DisplayTransferRegisters regs,
++    ByteView source, ByteView destination, const NativeTransferHeapScope& scope) { return EncodeDisplayTransferImpl(command,pipelines,regs,source,destination,&scope); }
++bool EncodeLinearColorTransfer(id<MTLCommandBuffer> command, const Pipelines& pipelines,
++                               DisplayTransferRegisters regs, id<MTLTexture> source,
++                               id<MTLTexture> destination, id<MTLBuffer> guest_bytes) { return EncodeLinearColorTransferImpl(command,pipelines,regs,source,destination,guest_bytes,nullptr); }
++bool EncodeLinearColorTransfer(id<MTLCommandBuffer> command, const Pipelines& pipelines,
++                               DisplayTransferRegisters regs, id<MTLTexture> source,
++                               id<MTLTexture> destination, id<MTLBuffer> guest_bytes, const NativeTransferHeapScope& scope) { return EncodeLinearColorTransferImpl(command,pipelines,regs,source,destination,guest_bytes,&scope); }
++std::optional<FillPlan> EncodeFill(id<MTLCommandBuffer> command, const Pipelines& pipelines,
++                                  FillRegisters regs, ByteView destination) { return EncodeFillImpl(command,pipelines,regs,destination,nullptr); }
++std::optional<FillPlan> EncodeFill(id<MTLCommandBuffer> command, const Pipelines& pipelines,
++                                  FillRegisters regs, ByteView destination, const NativeTransferHeapScope& scope) { return EncodeFillImpl(command,pipelines,regs,destination,&scope); }
++
+ } // namespace Cara::MetalTransfer

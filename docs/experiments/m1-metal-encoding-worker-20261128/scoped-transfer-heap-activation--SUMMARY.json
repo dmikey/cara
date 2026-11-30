@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "original_result_sha256": "86ba171f32c2f042cc20404c8c4b3b24cbe4ab91d43207c5cf24c98548bcc224",
+  "scope": "ONEprivateM1realLaneauthorizedheap activation/parity normalboot3000 JIT100/all4/SDL1x/skip0/pacing/fixedforeground33/accepted3import+nativePublishledger1. Newheap1 ANDdiagnostics1/census1, allotherexperimentalflags0. Scopeprivateactualheapsautomatic/shared/tracked/nonalias; originalgenericguards/kernelcode/commandorder/source/receipt/failure/guestbytes unchanged; explicitzeroallrequestedbytes/bounded2x16MiB/originalfallback. ActualAPIallocator+newencoderdirect/emptyScope+negativeprivateAPI/enginePASS. PositiveauthorizedScope realLane testedHERE first; fullsame-rendererbothLCD/state/work/files+positiveheap+exactallocationclosure/nooverflow/nooriginalAPIdeclines required. Phase1heaplowerboundderivedexcludesALLoutsidebandrequests; no automaticROIqualification. No CPUgain/physicalGPU/bus/residentmemoryclaim. Native210s+boundedownedcleanup/shutdownsamplerinvalidates, stopfirstfailure/noretry; guardBOTHapps/locks/foreignjobs/properM1 beforeallstages; no public/mobile/main/defaultchange.",
+  "source_revision": "43eb10a7197b6db5d8dc27d24dac385cbeb49387",
+  "transfer_heap": {
+    "created": 1,
+    "heap_buffers": 84574,
+    "heap_requested_bytes": 18444738000,
+    "direct_requests": 0,
+    "direct_requested_bytes": 0,
+    "contract_declines": 0,
+    "saturated": false,
+    "phase1_heap_call_lower_bound": 11558,
+    "phase1_heap_byte_lower_bound": 2537541264,
+    "scope": "Exactwholeallocationclosure; phase1lowerboundbyexcludingALLoutsidebandrequests. Notdirectperframeheaptrace/residentbytes. PositivewholeactivationNOTautomaticROIqualification."
+  },
+  "native_exit": 0,
+  "native_group_empty": true,
+  "selected_comparisons": {
+    "frozen": true,
+    "latest_same_work": true,
+    "latest": true
+  }
+}

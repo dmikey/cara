@@ -1,0 +1,15 @@
+{
+  "status": "SOURCE_ONLY_UNREVIEWED_NOT_ENGINE_INTEGRATED",
+  "scope": "New actualMetal publicAPI allocator candidate: fixed2x16MiBsharedtrackedautomaticheaps, nonaliasable distinctbuffers, originaldevicefallback, explicitzeroallrequestedbytes, noGPUorder/error/guesttimingchange. Actualallocationcensus supports relevantlengths; no component/build/gameplay/performanceproof yet. Proposed onlyAllocateBytes boundary; shader/vertex/transfers work untouched. No retainCount/manualalias/noresource repurposing. Physicalcomponent tests actualheap properties/zeroing/distinctbuffers/retainedGPUblit+postallocatorlifetime/fallback, NOTtimedbenchmark or completeengineownershipproof. No syntheticdraw. Source-reviewcorrectionbeforefirstcompile: counters saturate/flagdiagnosticinvalid withoutthrow orreturnchange; addedoversize/zero/max/nilboundsfixture. Originaldraft/reviewpreserved. Fixture-onlysecondreviewfixbeforefirstcompile: exhaustionfallback mustincrementdirect_requests beyondpostoversized baseline.",
+  "files": {
+    "metal_transfer_heap_allocator.h": "f4d84fd94fda097bb33af77e923cd1f658193dbfdf03213b05de7220a43967e8",
+    "fixture.mm": "cf61492b41db17504bfd0308360bf7c2bb03d796ed9ffc67c39ba1cb6cfeb0ab"
+  },
+  "references": [
+    "https://developer.apple.com/documentation/metal/mtlheapdescriptor/storagemode",
+    "https://developer.apple.com/documentation/metal/mtlheapdescriptor/hazardtrackingmode",
+    "https://developer.apple.com/library/archive/documentation/Miscellaneous/Conceptual/MetalProgrammingGuide/ResourceHeaps/ResourceHeaps.html",
+    "https://developer.apple.com/documentation/metal/mtldevice/makebuffer(length:options:)"
+  ],
+  "revision": 3
+}

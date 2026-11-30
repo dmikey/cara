@@ -1,0 +1,814 @@
+{
+  "passed": true,
+  "result_sha256": "52e64714d18ffe79f831934fe9f413cb4c17c0d4746e99a9ecf23bfba7289c0f",
+  "source_revision": "44c2520700f19cdc0d90c671252cfe14dfe4123c",
+  "ready_sha256": "da72b75167ebb05b5bede3c9f91d4eccb4563f762b363a348c758c3b545e572c",
+  "allocation_census": {
+    "schema": 1,
+    "used": 33,
+    "rows": [
+      {
+        "line": 924,
+        "length": 288000,
+        "phase": 0,
+        "calls": 5,
+        "requested_bytes": 1440000,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 288000,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 288000,
+        "phase": 2,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 230400,
+        "phase": 0,
+        "calls": 5,
+        "requested_bytes": 1152000,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 230400,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 230400,
+        "phase": 2,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 32768,
+        "phase": 0,
+        "calls": 1,
+        "requested_bytes": 32768,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 32768,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 32768,
+        "phase": 2,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 32768,
+        "phase": 0,
+        "calls": 11,
+        "requested_bytes": 360448,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 32768,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 32768,
+        "phase": 2,
+        "calls": 1,
+        "requested_bytes": 32768,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 3145728,
+        "phase": 0,
+        "calls": 1,
+        "requested_bytes": 3145728,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 3145728,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 3145728,
+        "phase": 2,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 262144,
+        "phase": 0,
+        "calls": 3,
+        "requested_bytes": 786432,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 262144,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 262144,
+        "phase": 2,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 425984,
+        "phase": 0,
+        "calls": 2,
+        "requested_bytes": 851968,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 425984,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 425984,
+        "phase": 2,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 319488,
+        "phase": 0,
+        "calls": 2,
+        "requested_bytes": 638976,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 319488,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 319488,
+        "phase": 2,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 307200,
+        "phase": 0,
+        "calls": 1,
+        "requested_bytes": 307200,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 307200,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1254,
+        "length": 307200,
+        "phase": 2,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 153600,
+        "phase": 0,
+        "calls": 4604,
+        "requested_bytes": 707174400,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 153600,
+        "phase": 1,
+        "calls": 797,
+        "requested_bytes": 122419200,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 153600,
+        "phase": 2,
+        "calls": 397,
+        "requested_bytes": 60979200,
+        "failed": 0
+      },
+      {
+        "line": 1890,
+        "length": 159744,
+        "phase": 0,
+        "calls": 4603,
+        "requested_bytes": 735301632,
+        "failed": 0
+      },
+      {
+        "line": 1890,
+        "length": 159744,
+        "phase": 1,
+        "calls": 797,
+        "requested_bytes": 127315968,
+        "failed": 0
+      },
+      {
+        "line": 1890,
+        "length": 159744,
+        "phase": 2,
+        "calls": 397,
+        "requested_bytes": 63418368,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 319056,
+        "phase": 0,
+        "calls": 4603,
+        "requested_bytes": 1468614768,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 319056,
+        "phase": 1,
+        "calls": 797,
+        "requested_bytes": 254287632,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 319056,
+        "phase": 2,
+        "calls": 397,
+        "requested_bytes": 126665232,
+        "failed": 0
+      },
+      {
+        "line": 1890,
+        "length": 212992,
+        "phase": 0,
+        "calls": 9206,
+        "requested_bytes": 1960804352,
+        "failed": 0
+      },
+      {
+        "line": 1890,
+        "length": 212992,
+        "phase": 1,
+        "calls": 1594,
+        "requested_bytes": 339509248,
+        "failed": 0
+      },
+      {
+        "line": 1890,
+        "length": 212992,
+        "phase": 2,
+        "calls": 794,
+        "requested_bytes": 169115648,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 26624,
+        "phase": 0,
+        "calls": 4603,
+        "requested_bytes": 122550272,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 26624,
+        "phase": 1,
+        "calls": 797,
+        "requested_bytes": 21219328,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 26624,
+        "phase": 2,
+        "calls": 397,
+        "requested_bytes": 10569728,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 212512,
+        "phase": 0,
+        "calls": 4603,
+        "requested_bytes": 978192736,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 212512,
+        "phase": 1,
+        "calls": 797,
+        "requested_bytes": 169372064,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 212512,
+        "phase": 2,
+        "calls": 397,
+        "requested_bytes": 84367264,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 212960,
+        "phase": 0,
+        "calls": 4603,
+        "requested_bytes": 980254880,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 212960,
+        "phase": 1,
+        "calls": 797,
+        "requested_bytes": 169729120,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 212960,
+        "phase": 2,
+        "calls": 397,
+        "requested_bytes": 84545120,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 212992,
+        "phase": 0,
+        "calls": 4603,
+        "requested_bytes": 980402176,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 212992,
+        "phase": 1,
+        "calls": 797,
+        "requested_bytes": 169754624,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 212992,
+        "phase": 2,
+        "calls": 397,
+        "requested_bytes": 84557824,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 212992,
+        "phase": 0,
+        "calls": 4603,
+        "requested_bytes": 980402176,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 212992,
+        "phase": 1,
+        "calls": 797,
+        "requested_bytes": 169754624,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 212992,
+        "phase": 2,
+        "calls": 397,
+        "requested_bytes": 84557824,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 159744,
+        "phase": 0,
+        "calls": 4603,
+        "requested_bytes": 735301632,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 159744,
+        "phase": 1,
+        "calls": 797,
+        "requested_bytes": 127315968,
+        "failed": 0
+      },
+      {
+        "line": 1648,
+        "length": 159744,
+        "phase": 2,
+        "calls": 397,
+        "requested_bytes": 63418368,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 319104,
+        "phase": 0,
+        "calls": 4603,
+        "requested_bytes": 1468835712,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 319104,
+        "phase": 1,
+        "calls": 797,
+        "requested_bytes": 254325888,
+        "failed": 0
+      },
+      {
+        "line": 1375,
+        "length": 319104,
+        "phase": 2,
+        "calls": 397,
+        "requested_bytes": 126684288,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 307152,
+        "phase": 0,
+        "calls": 2388,
+        "requested_bytes": 733478976,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 307152,
+        "phase": 1,
+        "calls": 400,
+        "requested_bytes": 122860800,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 307152,
+        "phase": 2,
+        "calls": 200,
+        "requested_bytes": 61430400,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 307200,
+        "phase": 0,
+        "calls": 8986,
+        "requested_bytes": 2760499200,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 307200,
+        "phase": 1,
+        "calls": 1594,
+        "requested_bytes": 489676800,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 307200,
+        "phase": 2,
+        "calls": 794,
+        "requested_bytes": 243916800,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 128,
+        "phase": 0,
+        "calls": 121,
+        "requested_bytes": 15488,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 128,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 128,
+        "phase": 2,
+        "calls": 3,
+        "requested_bytes": 384,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 65536,
+        "phase": 0,
+        "calls": 8,
+        "requested_bytes": 524288,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 65536,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 65536,
+        "phase": 2,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 16384,
+        "phase": 0,
+        "calls": 22,
+        "requested_bytes": 360448,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 16384,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 16384,
+        "phase": 2,
+        "calls": 1,
+        "requested_bytes": 16384,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 4096,
+        "phase": 0,
+        "calls": 27,
+        "requested_bytes": 110592,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 4096,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 4096,
+        "phase": 2,
+        "calls": 1,
+        "requested_bytes": 4096,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 1024,
+        "phase": 0,
+        "calls": 32,
+        "requested_bytes": 32768,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 1024,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 1024,
+        "phase": 2,
+        "calls": 1,
+        "requested_bytes": 1024,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 256,
+        "phase": 0,
+        "calls": 32,
+        "requested_bytes": 8192,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 256,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 256,
+        "phase": 2,
+        "calls": 1,
+        "requested_bytes": 256,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 8192,
+        "phase": 0,
+        "calls": 74,
+        "requested_bytes": 606208,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 8192,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 8192,
+        "phase": 2,
+        "calls": 2,
+        "requested_bytes": 16384,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 2048,
+        "phase": 0,
+        "calls": 100,
+        "requested_bytes": 204800,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 2048,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 2048,
+        "phase": 2,
+        "calls": 3,
+        "requested_bytes": 6144,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 512,
+        "phase": 0,
+        "calls": 104,
+        "requested_bytes": 53248,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 512,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 512,
+        "phase": 2,
+        "calls": 3,
+        "requested_bytes": 1536,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 131072,
+        "phase": 0,
+        "calls": 3,
+        "requested_bytes": 393216,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 131072,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 131072,
+        "phase": 2,
+        "calls": 1,
+        "requested_bytes": 131072,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 262144,
+        "phase": 0,
+        "calls": 76,
+        "requested_bytes": 19922944,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 262144,
+        "phase": 1,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      },
+      {
+        "line": 924,
+        "length": 262144,
+        "phase": 2,
+        "calls": 0,
+        "requested_bytes": 0,
+        "failed": 0
+      }
+    ],
+    "phase1_scope": "VideoCore currentrefresh[2400,2800); notassumedidenticaltoCPUledgerROI",
+    "overflow": false,
+    "saturated": false
+  },
+  "phase1_attempts": 11558,
+  "phase1_requested_bytes": 2537541264,
+  "phase1_submit_refresh_count": 400,
+  "selected_both_screens_state_work_files_exact": true,
+  "native_exit": 0,
+  "native_group_empty": true,
+  "scope": "Guard-passing allocation attempts/requestedbytes, NOT residentbytes/DRAMtraffic/GPUbusbandwidth. Existingguestframeband[2400,2800), alloriginalnewBuffercalls/work unchanged. Counts-only diagnostic, no performancegainclaim."
+}

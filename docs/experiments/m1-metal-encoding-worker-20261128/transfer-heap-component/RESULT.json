@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "original_result_sha256": "f3e240c49878635ab1a902d286ca994c44e1c762b0a12f2575b46ba5833b47ac",
+  "scope": "ONE actualM1 publicMetal buffer API component. No engineintegration/gameplay/timinggainproof. Enables candidate and tests heap/shared/tracked/nonaliasable/zeroing/distinctbuffers/retainedGPUblit/tail/heaplifetime/originalfallback/sizebounds. Fixed32MiBheapbudget plus boundedheldresources; no dummy draw/newshader.",
+  "source_sha256": "e106e332ea807a9f67ca39d871b6f2e0f95c8cdc9c58c98d93b0042425f3abe8",
+  "review_sha256": "10d2f8b292525f63eff51116ce3324874333b97c916719518cd845b76311b3a2",
+  "engine_integrated": false,
+  "performance_accepted": false
+}

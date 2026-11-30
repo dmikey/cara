@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "scope": "AUDIT_ONLY_WORDING_DELTA",
+  "original_source_sha256": "d31c1163586ed009403130a43d8fb7365de6296a37c9334d826f76f1401e1c28",
+  "current_source_sha256": "201a810b41cae61595d1281f7d4eea789072e6f2e287639e5a2e1611e5563bcb",
+  "original_review_sha256": "4cb0249798cc618e746f9e58549a8a9f3a6923205810e9b52522a945a91cfeeb",
+  "changed_json_fields": [
+    "scope"
+  ],
+  "before_scope": "Source-only defaultOFF AllocateBytes census; alloriginalvalidation/allocation/flags/return andGPUwork unchanged. Counts actual successfulallocationrequests bycallsite/requestedlength/guestframeband; invalidearlyrequestsunchanged andNOTcounted. phase0<2400,phase1[2400,2800),phase2>=2800 byexistingVideoCoreframevalue, notyetclaimedexactCPUROI. 256line/sizekeys, overflow+saturationrejectdiagnosticresult, nevercapguestwork. No heap/pool/policychange. No per-event log/clock or resource retention. No component/build/native yet.",
+  "after_scope": "Source-only defaultOFF AllocateBytes census; alloriginalvalidation/allocation/flags/return andGPUwork unchanged. Counts guard-passing allocation attempts (nilfailures separately counted; bytes=requested bytes, NOT actualallocatedbytes) bycallsite/requestedlength/guestframeband; invalidearlyrequestsunchanged andNOTcounted. phase0<2400,phase1[2400,2800),phase2>=2800 byexistingVideoCoreframevalue, notyetclaimedexactCPUROI. 256line/sizekeys, overflow+saturationrejectdiagnosticresult, nevercapguestwork. No heap/pool/policychange. No per-event log/clock or resource retention. No component/build/native yet.",
+  "patch_fixture_overlay_unchanged": true,
+  "tests_build_native_executed": false,
+  "decision": "Prior source-only safety PASS unchanged; requested-attempt bytes and nil failure wording now corrected."
+}

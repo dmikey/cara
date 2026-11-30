@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "status": "SOURCE_ONLY_ONE_BRACKET_TIMING_REVIEWED_NO_EXECUTION",
+  "source_revision": "43eb10a7197b6db5d8dc27d24dac385cbeb49387",
+  "scripts_sha256": {
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/matched_transfer_heaps.py": "c982180b8c2b3785735471785929844fa70a2a7b7b145302570ed50a20783e84",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/run_reviewed_transfer_heaps.py": "a2b978c49810e51464d35bc9886b2e50c39e4adfb0d7218335badb168e49ea28",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/prepare_transfer_heaps_ready.py": "244e6f93ab73edf0ea93dc6149c79b7c7d1d411b3a11d4075883af2a915489cc"
+  },
+  "bound_prior_accepted_scripts_sha256": {
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/matched_native_publish_ledger.py": "25bbb6902056c0299b90afcb76f1d006819a7e6614a95ecc5fbe211637de01f1",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/run_reviewed_native_publish_ledger.py": "d270c3c696ec91f9271c06e0e6cfddaf90e3bf8522db4f8800d4a7a6febbbfc1",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/prepare_native_publish_ledger_ready.py": "6d95b3e7dbf9774965f3281dead15befc83d13b084374bf5cea6f1b26a662d9b"
+  },
+  "activation_result_sha256": "86ba171f32c2f042cc20404c8c4b3b24cbe4ab91d43207c5cf24c98548bcc224",
+  "engine_source_review_sha256": "1821eab99a45842ef92bb4f82659f76cae3bf4a0a8d0025d84285d80d0f854cb",
+  "encoder_source_review_sha256": "58f0a71aad116dc0a069fcbdd61935dcbb0f6166713a505c211b1598b556e29d",
+  "actual_engine_overlay_hashes_match": true,
+  "ast_parse_only": true,
+  "findings": [
+    "Diff against accepted native ledger six-case runner limits schedule/metric/cleanup changes to new output/readiness names, ledger1 in ALL Metal arms, exact heap0/1 and census0, heap activation checks and new frozen gates. GL/OFF/ON/ON/OFF/GL schedule, prior fullPASS before next case, no retry, original metrics and shutdown watcher/owned cleanup remain.",
+    "Exact source/binary/ROM/ready/release hashes checked before launch. New prep binds closed allocatorAPI/encoder/build/activation/ledgerdecision gates and independent source reviews, preserves original frozen references, adds actualheapON selected-output reference.",
+    "ON gate requires created1..2, positive bounded buffers/bytes, zero fallbackrequests/bytes/declines, saturationfalse; OFF no heap witness. Both ON/OFF require positive ledger witness, no census/rawcopy/fineclock/WAW/prefix/untracked/worker activation.",
+    "Zero fallback plus exact source AllocateBytes path qualifies every guard-passing successful allocation as heap; unchanged positive scored copy/display workload supports ROI participation. No per-request time or per-phase count is inferred from whole-process witness.",
+    "Original same-renderer frozen/repeat LCD/state/work/files checks, renderer gueststate/files and existing upper precision limitations remain. Original totalprocessCPU, owner/instructions/task/thread data and tail/drift reporting retain scope. Kernel/nonowner overlap must not be summed; disappeared-thread limits must be reported if observed.",
+    "Native factory source-release purity is preserved in reviewed source: heap allocator uses native newHeap/newBuffer only, no customdeallocator/bytesNoCopy/block/functor/callback registration. Buffers strongly retain native heap; deallocation adds no user callback. Scope snapshots are ephemeral strong device/heap values during synchronous encode and never retained inside producer receipts; original Status/error graph and nativefactory closures unchanged.",
+    "Preparing readiness reads current identities but does not release/run cases; run_reviewed emits exclusive exactready release only after properhost BOTHapps/compiler/locks checks and identity preflight. Userallowed daemon samples remain scoped capture2400-to-exit, not exact scoredROI or exclusive driver CPU."
+  ],
+  "constraints": [
+    "Wait Mali corrected-profile host closure before native timing, as parent directed.",
+    "Exactly one bracket; stopfirstfailure/preserve/noautoretry. Any shutdown sample invalidates timing.",
+    "No cappedFPS/coldshader/GPUtime/power/universal/crossplatform/publicdefault claim; compare CPU benefit and tails beyond samebracket repeat drift before private enable decision.",
+    "No new component or native experiments executed by independent reviewer."
+  ],
+  "reviewer_executed_tests_build_native": false
+}
