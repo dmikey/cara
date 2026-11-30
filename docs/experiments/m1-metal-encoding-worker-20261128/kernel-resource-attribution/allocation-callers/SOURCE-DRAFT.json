@@ -1,0 +1,17 @@
+{
+  "status": "SOURCE_ONLY_PENDING_ROOT_REVIEW_NO_XML_PARSE",
+  "runner_sha256": "b7dad41dec80230315a578bbc9c2e4ff0502baa54956d0e2ec11e74461bbdda3",
+  "parent_reviewed_source_sha256": "dcb53a62735676c4a5e378be2e0ca04d68ebea78a2de3de2e577e2b5416d9b85",
+  "final_gate_sha256": "4aba65feb8cf6c16e7503e3113a67670a2be1200d521418f16cf52f41d64414e",
+  "prior_attribution_sha256": "c9ec156eab9f6481975fdd310b0864d749ef65daf0c951bef854f6e76f9e44c5",
+  "scope": "ONE prospective retained-XML-only child under parent proper-host phase15s/log1MiB, after Mali parser closes; exact native PID/Running/ROI/kernel/native path predicates copied from reviewed source. Distinct outer-native chain attribution after AllocateBytes; no rerun of original analysis/native/profiler/build/capture/fixtures.",
+  "gates": [
+    "All native Running and genuine kernel counts equal original gate",
+    "AllocateBytes sample/weight totals reconcile exact prior attribution",
+    "Exclusive complete observed outer-native chains; absent/inlined callers explicit unknown",
+    "No guessed classification or per-resource/lifetime/performance inference"
+  ],
+  "source_ast_only": true,
+  "xml_parsed": false,
+  "runtime_release": false
+}

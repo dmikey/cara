@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "-B",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-m1-allocation-caller-attribution-20261130/allocation_callers.py"
+  ],
+  "passed": true,
+  "checks": 4,
+  "cleanup": [],
+  "timeout_s": 15,
+  "pid": 95942,
+  "last_owned_compilers": {},
+  "exit": 0,
+  "group_empty": true,
+  "elapsed_s": 1.8559931669999998
+}

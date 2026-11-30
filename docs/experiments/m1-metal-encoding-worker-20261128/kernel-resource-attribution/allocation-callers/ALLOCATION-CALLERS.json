@@ -1,0 +1,146 @@
+{
+  "passed": true,
+  "source_sha256": "b7dad41dec80230315a578bbc9c2e4ff0502baa54956d0e2ec11e74461bbdda3",
+  "final_gate_sha256": "4aba65feb8cf6c16e7503e3113a67670a2be1200d521418f16cf52f41d64414e",
+  "prior_attribution_sha256": "c9ec156eab9f6481975fdd310b0864d749ef65daf0c951bef854f6e76f9e44c5",
+  "samples_sha256": "d65bde357ffcac143c4e77a11b80cca6543e61b4b2533259445fae0ed8df5337",
+  "native_pid": 91095,
+  "owner_thread_id": 2123750,
+  "marker_times_ns": {
+    "2400": 11048770500,
+    "2800": 17714649541
+  },
+  "native_running_samples": 6874,
+  "kernel_samples": 720,
+  "allocation_samples": 83,
+  "allocation_sample_weight_ns": 83000000,
+  "roles": {
+    "owner": 83
+  },
+  "exclusive_outer_native_chains": [
+    {
+      "role": "owner",
+      "immediate_outer_native_symbol": "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+      "next_outer_native_symbol": "Cara::(anonymous namespace)::NativeRasterizer::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)",
+      "complete_resolved_outer_native_chain": [
+        "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+        "Cara::(anonymous namespace)::NativeRasterizer::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)",
+        "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+        "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)",
+        "Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+        "Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+        "Kernel::SVC::SendSyncRequest(unsigned int)",
+        "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()",
+        "Kernel::SVC::CallSVC(unsigned int)",
+        "Kernel::SVCContext::CallSVC(unsigned int)",
+        "ARM_Dynarmic::Run()",
+        "Kernel::KernelSystem::Run(ARM_Interface*)",
+        "Core::System::RunLoop()",
+        "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)",
+        "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_4>>(void*)"
+      ],
+      "samples": 35,
+      "sample_weight_ns": 35000000
+    },
+    {
+      "role": "owner",
+      "immediate_outer_native_symbol": "Cara::PicaMetalNativeDrawLane::CopyTexture(Cara::MetalTransfer::TextureCopyRegisters, Cara::MetalTransfer::Pipelines const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::TextureCopyCallbacks)",
+      "next_outer_native_symbol": "Cara::(anonymous namespace)::NativeRasterizer::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)",
+      "complete_resolved_outer_native_chain": [
+        "Cara::PicaMetalNativeDrawLane::CopyTexture(Cara::MetalTransfer::TextureCopyRegisters, Cara::MetalTransfer::Pipelines const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::TextureCopyCallbacks)",
+        "Cara::(anonymous namespace)::NativeRasterizer::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)",
+        "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+        "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)",
+        "Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+        "Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+        "Kernel::SVC::SendSyncRequest(unsigned int)",
+        "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()",
+        "Kernel::SVC::CallSVC(unsigned int)",
+        "Kernel::SVCContext::CallSVC(unsigned int)",
+        "ARM_Dynarmic::Run()",
+        "Kernel::KernelSystem::Run(ARM_Interface*)",
+        "Core::System::RunLoop()",
+        "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)",
+        "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_4>>(void*)"
+      ],
+      "samples": 31,
+      "sample_weight_ns": 31000000
+    },
+    {
+      "role": "owner",
+      "immediate_outer_native_symbol": "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+      "next_outer_native_symbol": "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+      "complete_resolved_outer_native_chain": [
+        "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+        "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+        "Cara::(anonymous namespace)::NativeRasterizer::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)",
+        "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+        "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)",
+        "Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+        "Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+        "Kernel::SVC::SendSyncRequest(unsigned int)",
+        "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()",
+        "Kernel::SVC::CallSVC(unsigned int)",
+        "Kernel::SVCContext::CallSVC(unsigned int)",
+        "ARM_Dynarmic::Run()",
+        "Kernel::KernelSystem::Run(ARM_Interface*)",
+        "Core::System::RunLoop()",
+        "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)",
+        "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_4>>(void*)"
+      ],
+      "samples": 7,
+      "sample_weight_ns": 7000000
+    },
+    {
+      "role": "owner",
+      "immediate_outer_native_symbol": "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+      "next_outer_native_symbol": "Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, Cara::PicaMetalDepthImportPipelines const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&, bool)",
+      "complete_resolved_outer_native_chain": [
+        "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+        "Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, Cara::PicaMetalDepthImportPipelines const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&, bool)",
+        "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_18>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_18&&)",
+        "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+        "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+        "VideoCore::RasterizerInterface::DispatchNativePicaDraw(bool, bool)",
+        "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+        "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+        "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+        "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)",
+        "Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+        "Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+        "Kernel::SVC::SendSyncRequest(unsigned int)",
+        "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()",
+        "Kernel::SVC::CallSVC(unsigned int)",
+        "Kernel::SVCContext::CallSVC(unsigned int)",
+        "ARM_Dynarmic::Run()",
+        "Kernel::KernelSystem::Run(ARM_Interface*)",
+        "Core::System::RunLoop()",
+        "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)",
+        "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_4>>(void*)"
+      ],
+      "samples": 7,
+      "sample_weight_ns": 7000000
+    },
+    {
+      "role": "owner",
+      "immediate_outer_native_symbol": "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+      "next_outer_native_symbol": "std::__1::__function::__func<Cara::PicaMetalNativeDrawLane::Present(CAMetalLayer*, Layout::FramebufferLayout const&, Cara::MetalLCD::Pipelines const&, Cara::MetalLCD::Filter, Cara::MetalLCD::EdgeMode, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, bool, unsigned int, bool)::$_0, id<MTLTexture> (id<MTLCommandBuffer>, Cara::MetalLCD::Scanout const&)>::operator()(objc_object __strong&&, Cara::MetalLCD::Scanout)",
+      "complete_resolved_outer_native_chain": [
+        "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+        "std::__1::__function::__func<Cara::PicaMetalNativeDrawLane::Present(CAMetalLayer*, Layout::FramebufferLayout const&, Cara::MetalLCD::Pipelines const&, Cara::MetalLCD::Filter, Cara::MetalLCD::EdgeMode, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, bool, unsigned int, bool)::$_0, id<MTLTexture> (id<MTLCommandBuffer>, Cara::MetalLCD::Scanout const&)>::operator()(objc_object __strong&&, Cara::MetalLCD::Scanout)",
+        "_ZN4Cara8MetalLCD13PresentNativeEPU26objcproto15MTLCommandQueue11objc_objectP12CAMetalLayerRKN6Layout17FramebufferLayoutERKNS0_9PipelinesENS0_6FilterENS0_8EdgeModeERKNSt3__18functionIFPU21objcproto10MTLTexture11objc_objectPU27objcproto16MTLCommandBuffer11objc_objectRKNS0_7ScanoutEEEEbPNSE_5arrayINSE_8optionalINS0_6ScreenEEELm2EEEjPNSR_IU8__strongSH_Lm2EEEb",
+        "Cara::PicaMetalNativeDrawLane::Present(CAMetalLayer*, Layout::FramebufferLayout const&, Cara::MetalLCD::Pipelines const&, Cara::MetalLCD::Filter, Cara::MetalLCD::EdgeMode, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, bool, unsigned int, bool)",
+        "Cara::(anonymous namespace)::NativeRenderer::SwapBuffers()",
+        "GPU::VBlankCallback(unsigned long long, long long)",
+        "Core::Timing::Timer::Advance(long long)",
+        "Kernel::KernelSystem::Advance(ARM_Interface*, long long)",
+        "Core::System::RunLoop()",
+        "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)",
+        "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_4>>(void*)"
+      ],
+      "samples": 3,
+      "sample_weight_ns": 3000000
+    }
+  ],
+  "scope": "Distinct retained exact-ROI allocation caller analysis only. Outer chain is nearest-leaf frame order after AllocateBytes, using only exact native binary path/name and resolved symbols. Missing or inlined frames remain unknown; these are observed caller stacks, not allocation counts, total CPU duration, stable lifetime proof, exact invocation coverage or predicted performance. No native/profiler/build/device access or project imports."
+}

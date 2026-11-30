@@ -1,0 +1,5 @@
+{
+  "passed": true,
+  "source_sha256": "b7dad41dec80230315a578bbc9c2e4ff0502baa54956d0e2ec11e74461bbdda3",
+  "scope": "Root independent source review; exact frozen FINAL/prior/raw bindings, native PID/half-open ROI/Running/kernel path predicates; all-sample and AllocateBytes sample/weight closure; literal observed outer chains only, absent/inlined unknown. ONE retained-XML child15s/log1MiB, no new native/profiler/build/device."
+}

@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "scope": "Distinct retained allocation outer-caller attribution; no native/build/profiler/device and no performance improvement claim",
+  "bound_files": {
+    "allocation_callers.py": "b7dad41dec80230315a578bbc9c2e4ff0502baa54956d0e2ec11e74461bbdda3",
+    "SOURCE-DRAFT.json": "f8d389ac9b43b26ee663d79c42ca083516142ce862108fdcb8c5128d50633bd9",
+    "ROOT-SOURCE-REVIEW.json": "ad12983f8e5a056869d6f53ecd36112e42d7ad3f46c9fbffd4c9dab0e1851df2",
+    "ALLOCATION-CALLERS.json": "3058564f1987e9500462b0bbd85cfc69c7c0de6a0266c79e358e939c2ec375ee",
+    "attempt-1/callers.json": "42bfd81ea2d57809f5b97be576749cdb05350498eab3bd99d09349c438d07b7a",
+    "attempt-1/callers.log": "c186e9f6a010fd86797bd22e83cfa99231c9adfef7a263f6a0eb7a8096e00c0e",
+    "REPORT.md": "73e30c4e96a54e2c6cabd85b89fb7957d4285f14558a7b02e859b59093d35107"
+  }
+}
