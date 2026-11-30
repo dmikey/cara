@@ -1,0 +1,9 @@
+# Separately reviewed queue-capacity fixture correction
+
+Attempt2 compiled and its OFF child passed. ON exceeded its unchanged15-second deadline without a log line, so the actual timeout location is unobserved. Its own child was TERM/reaped with an empty group; no engine test ran. Preserve that failure and all preceding sources/receipts.
+
+The fixture source definitely requests65 simultaneous non-completed command buffers in RegistryExhaustion on a default64-capacity Metal queue. It also keeps autoreleased abandoned commands under one process-wide autoreleasepool. The repair adds a per-named-case autoreleasepool and flushed START/END markers; registry exhaustion now uses actual completed finite blits and explicitly SYNTHETIC Pending dependency states to retain64 logical registrations. The65th registration quarantines without omitting its actual blit. Queue capacity, deadlines, helper bytes and all production GPU work remain unchanged.
+
+New exact COMPONENT-ATTEMPT3-READY/release, exclusive attempt-3 output, one fixture compile30seconds then ON15seconds only. Reuse the original real-header PASS and exact attempt2 OFF PASS; OFF branch is byte-identical and its previous binary/receipt/log are bound. Do not rerun either passed check. Shared120-second active cap and10-second owned cleanup, proper-host M1/BOTH installed-app manifests/locks, foreign compiler exclusion,1MiB logs,512MiB sampled RSS,4GiB disk and owned-only cleanup remain. Stopfirstfailure/no retry.
+
+Same21 named ON cases; complete ordered START/END pairs and final one PASS are mandatory. No production Poll proof, deliberate driver failure, u64 wraparound experiment, engine/native/device run or performance claim. A later gate must combine the exact closed header and OFF receipts with attempt3 result; never relabel failed attempt2 as passed. No compiler/API invocation has occurred for the repaired fixture.

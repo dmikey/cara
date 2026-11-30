@@ -1,0 +1,27 @@
+{
+  "status": "PREEXEC_READY_RELEASE_COLLISION",
+  "scope": "Preserved source/metadata collision; no fixture/helper correction beyond already reviewed ARCannotation. No new execution in this preservation step.",
+  "error": "Root-reported exact release SHA assertion failed because READY changed concurrently after root issued its01e624 release. Source runner checks release before output-directory creation/child launch.",
+  "old_ready_sha256": "01e624798ef3c5bf91d2722808d0c630dd3dbf752dd1c38e4598b083be80f6c2",
+  "changed_ready_sha256": "5735d34d57c757b89ad7e3f0ff91da6645544b02f40908398fa0af05be20954a",
+  "old_ready_reconstruction": "Exact original01e624 bytes reconstructed solely by removing the added ATTEMPT2-PLAN bound-file entry; SHA matches known released hash.",
+  "diff_sha256": "aa87786b9b0c8f45c5256893e1b001b1ad4216c3cfd2338a0c32b91fb5d626f1",
+  "actual_release_sha256": "0fdc191347549238ebcc93cc4d930f41df8bc4dc808eb2fafc212e081f3a6395",
+  "root_review_sha256": "401dcf3e1d9c9ce34c71f799383a255113a86e9657c70934340847b65e611838",
+  "only_ready_delta": "Add SHA binding of separatelynamed ATTEMPT2-PLAN.md; runner, fixture, helper and prospective commands unchanged.",
+  "attempt2_output_directory_exists": false,
+  "root_reported_fixture_compile_or_test_executed": false,
+  "responsibility": "Child incorrectly asserted its metadata amendment preceded release; root release had already occurred concurrently. All further source/READY changes stopped pending root review.",
+  "preserved_files": {
+    "COMPONENT-ATTEMPT2-READY.changed-5735.json": "5735d34d57c757b89ad7e3f0ff91da6645544b02f40908398fa0af05be20954a",
+    "COMPONENT-ATTEMPT2-READY.reconstructed-01e624.json": "01e624798ef3c5bf91d2722808d0c630dd3dbf752dd1c38e4598b083be80f6c2",
+    "fixture_attempt2.mm": "ceab9a544d4ba2e50db61f805ee39b2081efcd759312903d31f1a22f8b077497",
+    "READY-01e624-to-5735.patch": "aa87786b9b0c8f45c5256893e1b001b1ad4216c3cfd2338a0c32b91fb5d626f1",
+    "PROSPECTIVE-COMMANDS-ATTEMPT2.json": "f1a6f4d2e27255c65d2cd6fabf2558ac3a6c15a0509faeaea35201fff8305a8a",
+    "ROOT-ATTEMPT2-SOURCE-REVIEW.json": "401dcf3e1d9c9ce34c71f799383a255113a86e9657c70934340847b65e611838",
+    "COMPONENT-ATTEMPT2-RELEASE.json": "0fdc191347549238ebcc93cc4d930f41df8bc4dc808eb2fafc212e081f3a6395",
+    "run_component_attempt2.py": "b980230eb0c2b2f097782c1c06bca8aabfd4d40f4e29e21c4ee062c06afa694e",
+    "ATTEMPT2-PLAN.md": "205696a105673525938a634792171c623808e5ff200aad6db63e5f7648ca1a9d",
+    "ARC-FIX-SOURCE-REVIEW.json": "480f61973f3fce65a5d099e6a8f5bf76837e88228ab3cbb70bc2282506843795"
+  }
+}

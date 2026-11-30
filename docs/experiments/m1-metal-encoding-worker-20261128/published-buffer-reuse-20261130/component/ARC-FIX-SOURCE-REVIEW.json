@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "scope": "Source-only fixture ARC annotation repair; no helper/engine change and no retry of closed production-header typecheck",
+  "failure": "Acquire helper output reference omitted __strong; ARC inferred __autoreleasing and rejected18calls from strong variables. Component compilation failed before any OFF/ON child ran.",
+  "original_fixture_sha256": "1220061b1a44febd78cf4a18135b77fc745d9f148f92a18ba99fd8f7490ff47f",
+  "corrected_fixture_sha256": "ceab9a544d4ba2e50db61f805ee39b2081efcd759312903d31f1a22f8b077497",
+  "only_fixture_change": {
+    "before": "                      id<MTLCommandBuffer>& producer) {",
+    "after": "                      __strong id<MTLCommandBuffer>& producer) {"
+  },
+  "failed_result_sha256": "49e90db1f082ad3a3dd56361861bc23f00c6a52b82f847c6e5c849411f29c565",
+  "compile_failure_receipt_sha256": "d2b43900f0fcd58902f37eda03ae795e600cfb23ffaf839ce2a1584cabf22f98",
+  "compile_failure_log_sha256": "bef0aff7b526e8c8c9bf308a05b3c089ec437f597c024b7d08d0b7033b0eb78f",
+  "reused_typecheck_receipt_sha256": "7e733d4aa6078ee8ab08770941ddde9ed7184575f9bda2ba9ceb368572450dff",
+  "reused_typecheck_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "candidate_source_draft_sha256": "7908fb0741336ad13f5d5a33afd7a526b2ba481b6e6556fdd8739ab74cd42b97",
+  "candidate_helper_sha256": "f8eed6537733a60901986d8aa5ccca75b6572867962dbce20878972c459fe33e",
+  "source_preparation_only": true
+}

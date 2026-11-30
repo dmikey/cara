@@ -1,0 +1,506 @@
+{
+  "passed": true,
+  "performance_accepted": false,
+  "revision": "2106b8ea8bb2f9ca9e8812ee70de6112a3979505",
+  "raw_result_sha256": "aec07961d960cdadb8be499c87539f059f7f2e17ce161128abff57073a806ed9",
+  "cases": {
+    "gl-first": {
+      "stats": {
+        "mean": 19.49428927,
+        "p50": 16.693021,
+        "p99": 52.201458,
+        "max": 275.703333,
+        "worst_refresh": 2454,
+        "worst_rolling_120": 26.018260766666668,
+        "worst_rolling_end": 2542,
+        "owner_cpu_ms_per_refresh": 10.1951771875,
+        "process_cpu_ms_per_refresh": 19.7090425,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "process_user_ms_per_refresh": 17.144136875,
+      "process_kernel_ms_per_refresh": 2.5649059375,
+      "process_task_cpu_ms_per_refresh": 19.7090428125,
+      "owner_cpu_ms_per_refresh": 10.1951771875,
+      "nonowner_all_lifetimes_residual_ms_per_refresh": 9.513865312499998,
+      "paired_thread_scope": "Own-process non-atomic thread CPU snapshots, BASIC_INFO sec/usec, exact ledger boundaries. Paired thread deltas only; born/gone/unavailable thread work stays residual. Includes kernel time charged to threads, not GPU execution or out-of-process driver/daemon CPU. Profiling observer cost remains and cannot establish a quiet speedup.",
+      "p_core_cpu_fraction": 0.9129483451840431,
+      "instructions_per_refresh": 114268261.1675,
+      "lease": null,
+      "paired_live_cpu": {
+        "owner": {
+          "threads": 1,
+          "user_ms_per_refresh": 9.957375,
+          "kernel_ms_per_refresh": 0.23781,
+          "cpu_ms_per_refresh": 10.195185
+        },
+        "nonowner": {
+          "threads": 17,
+          "user_ms_per_refresh": 7.18697,
+          "kernel_ms_per_refresh": 2.3270875000000006,
+          "cpu_ms_per_refresh": 9.5140575
+        }
+      }
+    },
+    "metal-off-1": {
+      "stats": {
+        "mean": 18.0827769775,
+        "p50": 17.7258755,
+        "p99": 22.938667,
+        "max": 26.968792,
+        "worst_refresh": 2729,
+        "worst_rolling_120": 18.462897225,
+        "worst_rolling_end": 2791,
+        "owner_cpu_ms_per_refresh": 14.9732052075,
+        "process_cpu_ms_per_refresh": 20.3420775,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "process_user_ms_per_refresh": 15.23589302,
+      "process_kernel_ms_per_refresh": 5.10618354,
+      "process_task_cpu_ms_per_refresh": 20.3420765625,
+      "owner_cpu_ms_per_refresh": 14.9732052075,
+      "nonowner_all_lifetimes_residual_ms_per_refresh": 5.368872292499999,
+      "paired_thread_scope": "Own-process non-atomic thread CPU snapshots, BASIC_INFO sec/usec, exact ledger boundaries. Paired thread deltas only; born/gone/unavailable thread work stays residual. Includes kernel time charged to threads, not GPU execution or out-of-process driver/daemon CPU. Profiling observer cost remains and cannot establish a quiet speedup.",
+      "p_core_cpu_fraction": 0.9556658513666267,
+      "instructions_per_refresh": 126574256.44,
+      "lease": null,
+      "paired_live_cpu": {
+        "owner": {
+          "threads": 1,
+          "user_ms_per_refresh": 14.003565,
+          "kernel_ms_per_refresh": 0.96965,
+          "cpu_ms_per_refresh": 14.973215
+        },
+        "nonowner": {
+          "threads": 18,
+          "user_ms_per_refresh": 1.2323250000000001,
+          "kernel_ms_per_refresh": 4.136542499999999,
+          "cpu_ms_per_refresh": 5.368867500000001
+        }
+      }
+    },
+    "metal-on-1": {
+      "stats": {
+        "mean": 18.1704059375,
+        "p50": 17.7495835,
+        "p99": 23.568875,
+        "max": 26.984833,
+        "worst_refresh": 2435,
+        "worst_rolling_120": 18.512266666666665,
+        "worst_rolling_end": 2763,
+        "owner_cpu_ms_per_refresh": 14.4434903125,
+        "process_cpu_ms_per_refresh": 19.202485,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "process_user_ms_per_refresh": 14.874649165,
+      "process_kernel_ms_per_refresh": 4.32783625,
+      "process_task_cpu_ms_per_refresh": 19.202485415,
+      "owner_cpu_ms_per_refresh": 14.4434903125,
+      "nonowner_all_lifetimes_residual_ms_per_refresh": 4.7589946874999995,
+      "paired_thread_scope": "Own-process non-atomic thread CPU snapshots, BASIC_INFO sec/usec, exact ledger boundaries. Paired thread deltas only; born/gone/unavailable thread work stays residual. Includes kernel time charged to threads, not GPU execution or out-of-process driver/daemon CPU. Profiling observer cost remains and cannot establish a quiet speedup.",
+      "p_core_cpu_fraction": 0.9612918217075416,
+      "instructions_per_refresh": 125390946.0925,
+      "lease": {
+        "requests": 63771,
+        "new_backings": 16,
+        "reuses": 51552,
+        "exhausted": 12203,
+        "declined": 0,
+        "poisoned": 0,
+        "registrations": 104763,
+        "retired": 104749,
+        "allocated_bytes": 3424256,
+        "zeroed_bytes": 10055915664,
+        "overflow": false,
+        "activation_scope": "Wholeprocess real buffer reuse; no ROI-local reuse or per-call causal savings proof. Own backing excludes proof graphs/process RSS."
+      },
+      "paired_live_cpu": {
+        "owner": {
+          "threads": 1,
+          "user_ms_per_refresh": 13.711175,
+          "kernel_ms_per_refresh": 0.7323525,
+          "cpu_ms_per_refresh": 14.4435275
+        },
+        "nonowner": {
+          "threads": 18,
+          "user_ms_per_refresh": 1.1634775,
+          "kernel_ms_per_refresh": 3.5955174999999997,
+          "cpu_ms_per_refresh": 4.758995
+        }
+      }
+    },
+    "metal-on-2": {
+      "stats": {
+        "mean": 18.1833401025,
+        "p50": 17.769166499999997,
+        "p99": 24.176125,
+        "max": 27.411209,
+        "worst_refresh": 2469,
+        "worst_rolling_120": 18.736359725,
+        "worst_rolling_end": 2751,
+        "owner_cpu_ms_per_refresh": 15.047607914999999,
+        "process_cpu_ms_per_refresh": 20.201015,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "process_user_ms_per_refresh": 15.4638620825,
+      "process_kernel_ms_per_refresh": 4.73715979,
+      "process_task_cpu_ms_per_refresh": 20.201021875,
+      "owner_cpu_ms_per_refresh": 15.047607914999999,
+      "nonowner_all_lifetimes_residual_ms_per_refresh": 5.153407085000003,
+      "paired_thread_scope": "Own-process non-atomic thread CPU snapshots, BASIC_INFO sec/usec, exact ledger boundaries. Paired thread deltas only; born/gone/unavailable thread work stays residual. Includes kernel time charged to threads, not GPU execution or out-of-process driver/daemon CPU. Profiling observer cost remains and cannot establish a quiet speedup.",
+      "p_core_cpu_fraction": 0.945042554313852,
+      "instructions_per_refresh": 125679722.955,
+      "lease": {
+        "requests": 63771,
+        "new_backings": 16,
+        "reuses": 50308,
+        "exhausted": 13447,
+        "declined": 0,
+        "poisoned": 0,
+        "registrations": 98140,
+        "retired": 98129,
+        "allocated_bytes": 3244032,
+        "zeroed_bytes": 9250372816,
+        "overflow": false,
+        "activation_scope": "Wholeprocess real buffer reuse; no ROI-local reuse or per-call causal savings proof. Own backing excludes proof graphs/process RSS."
+      },
+      "paired_live_cpu": {
+        "owner": {
+          "threads": 1,
+          "user_ms_per_refresh": 14.2279425,
+          "kernel_ms_per_refresh": 0.81972,
+          "cpu_ms_per_refresh": 15.0476625
+        },
+        "nonowner": {
+          "threads": 18,
+          "user_ms_per_refresh": 1.2359250000000004,
+          "kernel_ms_per_refresh": 3.9174875000000005,
+          "cpu_ms_per_refresh": 5.153412499999999
+        }
+      }
+    },
+    "metal-off-2": {
+      "stats": {
+        "mean": 19.1038019775,
+        "p50": 18.367458,
+        "p99": 27.134583,
+        "max": 31.575208,
+        "worst_refresh": 2621,
+        "worst_rolling_120": 20.276649308333333,
+        "worst_rolling_end": 2525,
+        "owner_cpu_ms_per_refresh": 15.6049529175,
+        "process_cpu_ms_per_refresh": 21.22342,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "process_user_ms_per_refresh": 15.9249615625,
+      "process_kernel_ms_per_refresh": 5.2984965625,
+      "process_task_cpu_ms_per_refresh": 21.223458125,
+      "owner_cpu_ms_per_refresh": 15.6049529175,
+      "nonowner_all_lifetimes_residual_ms_per_refresh": 5.6184670825000005,
+      "paired_thread_scope": "Own-process non-atomic thread CPU snapshots, BASIC_INFO sec/usec, exact ledger boundaries. Paired thread deltas only; born/gone/unavailable thread work stays residual. Includes kernel time charged to threads, not GPU execution or out-of-process driver/daemon CPU. Profiling observer cost remains and cannot establish a quiet speedup.",
+      "p_core_cpu_fraction": 0.948229685393616,
+      "instructions_per_refresh": 126517777.9325,
+      "lease": null,
+      "paired_live_cpu": {
+        "owner": {
+          "threads": 1,
+          "user_ms_per_refresh": 14.6218575,
+          "kernel_ms_per_refresh": 0.9831275,
+          "cpu_ms_per_refresh": 15.604985
+        },
+        "nonowner": {
+          "threads": 17,
+          "user_ms_per_refresh": 1.30312,
+          "kernel_ms_per_refresh": 4.3154675,
+          "cpu_ms_per_refresh": 5.6185875
+        }
+      }
+    },
+    "gl-final": {
+      "stats": {
+        "mean": 19.73371302,
+        "p50": 17.2754585,
+        "p99": 63.828708,
+        "max": 116.305458,
+        "worst_refresh": 2418,
+        "worst_rolling_120": 23.751588541666667,
+        "worst_rolling_end": 2520,
+        "owner_cpu_ms_per_refresh": 12.29626625,
+        "process_cpu_ms_per_refresh": 23.3005325,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "process_user_ms_per_refresh": 20.251104165,
+      "process_kernel_ms_per_refresh": 3.0494315625,
+      "process_task_cpu_ms_per_refresh": 23.3005357275,
+      "owner_cpu_ms_per_refresh": 12.29626625,
+      "nonowner_all_lifetimes_residual_ms_per_refresh": 11.004266249999999,
+      "paired_thread_scope": "Own-process non-atomic thread CPU snapshots, BASIC_INFO sec/usec, exact ledger boundaries. Paired thread deltas only; born/gone/unavailable thread work stays residual. Includes kernel time charged to threads, not GPU execution or out-of-process driver/daemon CPU. Profiling observer cost remains and cannot establish a quiet speedup.",
+      "p_core_cpu_fraction": 0.9101555886525732,
+      "instructions_per_refresh": 114677314.255,
+      "lease": null,
+      "paired_live_cpu": {
+        "owner": {
+          "threads": 1,
+          "user_ms_per_refresh": 11.972425,
+          "kernel_ms_per_refresh": 0.3238775,
+          "cpu_ms_per_refresh": 12.2963025
+        },
+        "nonowner": {
+          "threads": 18,
+          "user_ms_per_refresh": 8.2786625,
+          "kernel_ms_per_refresh": 2.725389999999999,
+          "cpu_ms_per_refresh": 11.004052500000002
+        }
+      }
+    }
+  },
+  "metrics": {
+    "mean": {
+      "gl": [
+        19.49428927,
+        19.73371302
+      ],
+      "off": [
+        18.0827769775,
+        19.1038019775
+      ],
+      "on": [
+        18.1704059375,
+        18.1833401025
+      ],
+      "max_metal_repeat_drift": 1.0210250000000016,
+      "on_off_margin": -0.10056312500000075,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.23942375000000027,
+      "on_vs_gl_margin": 1.3109491674999987,
+      "on_below_both_gl_beyond_drift": true
+    },
+    "p99": {
+      "gl": [
+        52.201458,
+        63.828708
+      ],
+      "off": [
+        22.938667,
+        27.134583
+      ],
+      "on": [
+        23.568875,
+        24.176125
+      ],
+      "max_metal_repeat_drift": 4.195916,
+      "on_off_margin": -1.2374580000000002,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 11.627249999999997,
+      "on_vs_gl_margin": 28.025333000000003,
+      "on_below_both_gl_beyond_drift": true
+    },
+    "max": {
+      "gl": [
+        275.703333,
+        116.305458
+      ],
+      "off": [
+        26.968792,
+        31.575208
+      ],
+      "on": [
+        26.984833,
+        27.411209
+      ],
+      "max_metal_repeat_drift": 4.606415999999999,
+      "on_off_margin": -0.44241699999999895,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 159.397875,
+      "on_vs_gl_margin": 88.894249,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "worst_rolling_120": {
+      "gl": [
+        26.018260766666668,
+        23.751588541666667
+      ],
+      "off": [
+        18.462897225,
+        20.276649308333333
+      ],
+      "on": [
+        18.512266666666665,
+        18.736359725
+      ],
+      "max_metal_repeat_drift": 1.813752083333334,
+      "on_off_margin": -0.27346250000000083,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 2.2666722250000007,
+      "on_vs_gl_margin": 5.015228816666667,
+      "on_below_both_gl_beyond_drift": true
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        10.1951771875,
+        12.29626625
+      ],
+      "off": [
+        14.9732052075,
+        15.6049529175
+      ],
+      "on": [
+        14.4434903125,
+        15.047607914999999
+      ],
+      "max_metal_repeat_drift": 0.6317477100000009,
+      "on_off_margin": -0.07440270749999911,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 2.1010890625,
+      "on_vs_gl_margin": -4.852430727499998,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        19.7090425,
+        23.3005325
+      ],
+      "off": [
+        20.3420775,
+        21.22342
+      ],
+      "on": [
+        19.202485,
+        20.201015
+      ],
+      "max_metal_repeat_drift": 0.9985300000000024,
+      "on_off_margin": 0.14106249999999676,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 3.5914900000000003,
+      "on_vs_gl_margin": -0.4919725000000028,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "kernel_cpu_ms": {
+      "gl": [
+        2.5649059375,
+        3.0494315625
+      ],
+      "off": [
+        5.10618354,
+        5.2984965625
+      ],
+      "on": [
+        4.32783625,
+        4.73715979
+      ],
+      "max_metal_repeat_drift": 0.40932353999999993,
+      "on_off_margin": 0.3690237500000002,
+      "on_below_both_off_beyond_drift": false
+    },
+    "instructions_per_refresh": {
+      "gl": [
+        114268261.1675,
+        114677314.255
+      ],
+      "off": [
+        126574256.44,
+        126517777.9325
+      ],
+      "on": [
+        125390946.0925,
+        125679722.955
+      ],
+      "max_metal_repeat_drift": 288776.862499997,
+      "on_off_margin": 838054.9775000066,
+      "on_below_both_off_beyond_drift": true
+    },
+    "nonowner_all_lifetimes_residual_ms": {
+      "gl": [
+        9.513865312499998,
+        11.004266249999999
+      ],
+      "off": [
+        5.368872292499999,
+        5.6184670825000005
+      ],
+      "on": [
+        4.7589946874999995,
+        5.153407085000003
+      ],
+      "max_metal_repeat_drift": 0.39441239750000356,
+      "on_off_margin": 0.21546520749999587,
+      "on_below_both_off_beyond_drift": false
+    },
+    "nonowner_paired_live_only_ms": {
+      "gl": [
+        9.5140575,
+        11.004052500000002
+      ],
+      "off": [
+        5.368867500000001,
+        5.6185875
+      ],
+      "on": [
+        4.758995,
+        5.153412499999999
+      ],
+      "max_metal_repeat_drift": 0.3944174999999994,
+      "on_off_margin": 0.21545500000000217,
+      "on_below_both_off_beyond_drift": false
+    }
+  },
+  "work_vector_all_cases": {
+    "draw_requests": 278153,
+    "command_lists": 4782,
+    "display_transfers": 4782,
+    "texture_copies": 3985,
+    "fills": 6376,
+    "software_vertex_draws": 0,
+    "skipped_draws": 0
+  },
+  "scope": "JIT guest100/all4/SDL1x/skip0/pacing/QoS33, normalboot3000 LAB INTRO cinematic; ROI2400..2800. Whole-process lease footer only, no ROI-local reuse. Selected same-renderer parity; existing cross-renderer pixel differences remain. No GPU-time/cold-start/universal claim.",
+  "sanitization": "Host thread identifiers/names omitted; raw guest state, media, ROM/cache, original userdata manifests and machine paths excluded. Process-owner residual includes exited-thread lifetimes; paired-live split may omit exited/new threads.",
+  "work_vector_scope": "All work vectors in stats and work_vector_all_cases describe the scored ROI2400..2800 only, not the entire3000-refresh replay."
+}

@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "scope": "Independent retained build/source/actual file metadata review only; no compiler,build,native,device,fixture,profiler or Metal API rerun. Read-only git and file hashing only.",
+  "source_ready_sha256": "4f55da38f2e096cea55e1e4a73b910ee08e5085a99bacdf18bf779fc5a190081",
+  "build_result_sha256": "f42a05d98d66a32d18d947044f059e5117db4cd55e6252695adbf72a9be013a3",
+  "archive_manifest_sha256": "820314156e07a69f3ad246474077401cee177dc1d99e36cd32d1fb50355f0cd8",
+  "phase_receipts_sha256": {
+    "git-0": "ef6a0331a7af71a379a0fc13a2638b067e083d2300c876e4edc86448b00dd7a7",
+    "git-1": "68a3798f5ca5aed5e4cc6e2ad4c6637c509c4290cb806bc9635dbaee01452741",
+    "git-2": "cd89ed70f48554dde072abdcd2021866d566b1334de28e0350a6c4a37c99da16",
+    "git-3": "87b7e4106ec9d5a77052fbcf40f7b4773be54594b6a8a747659186a782357a12",
+    "git-4": "5ba88fa39f246d2132f3312533ac7e341374dc9149c859e7ba3efaf2bd247d52",
+    "git-5": "cc64e690fb23eab1c0d3367882f4414519ac8ee97912a671b29001612ea776d4",
+    "git-6": "e4f9288912111d443d304577ee0eb6103fb74b47b6ab6d41bb9c3fea6221c94a",
+    "git-7": "a9247499fbb62d90f3343a2fed5849d4f5348064db972cebfc8ca236d9864ec3",
+    "git-8": "785987054a1319bd4773bfb8c0869a01d1f8d1b69c24870d402925a1a9f88773",
+    "git-9": "a6cf887b2cee638bf7592ea2b71d3543f624865c7849b32cede84cee6d4c08ec",
+    "git-10": "231e41bcb3225e66c1894bca0cc70e786193cbd0c07ef640b9c0349bda942687",
+    "git-11": "9d4c9a3c1b0831caa11b8423501f71edfda19d7fef70110fce43bdccdae4c40a",
+    "git-12": "e6945ff15b16107ab5962730f8d6e1891364f180b2690be7d6315d0b2814fd5d",
+    "metal-build": "741d36a6fe5f378106aa18fee96ac164a08be9ff477bfc18aa405e2916f4c4ec",
+    "gl-build": "f7e2df70203861e11dfe0eb72a742edf17aec45cd2954d547f34dcef6bcc2f9f",
+    "gl-sign": "9110391f5f7b040253a6fe9fc531db22bcab83b94620353ae53e9cc89965d419",
+    "gl-sign-verify": "90f47d82ba06d014158d6d177c8d7b727fd4154fb309a919fe86150260c0ea97",
+    "metal-sign-verify": "6a265105853ca7c5e0ea65bc45830be0e201811573bb455a88df4817afba5294",
+    "gl-audit": "0ba092cc0959a7c2bac30ce19816d60295c65a16b85f84e22d872675596a49c5",
+    "lane-dependencies": "53b2e08cc449e434edd98ce19314d6d93f48638b67bd80c894772dfeee800254",
+    "git-13": "b42ea6be91789a61b851f74cf8e5f51e89fda48b99c922920b8ec678dfecec20"
+  },
+  "all_phases_clean": true,
+  "exact_three_file_commit_and_parent_clean": true,
+  "revision": "2106b8ea8bb2f9ca9e8812ee70de6112a3979505",
+  "parent": "680a138218fe532a0ef110e50c23a47b98ea84a7",
+  "binaries": {
+    "metal": {
+      "sha256": "b61a834c45e0b5f76b2a8c5a45834e5c20603850733863d16d6bfcb97fa12670"
+    },
+    "gl": {
+      "sha256": "011891918ca01c5c202c050b0fe5dd2c9eb79abcc4dfb2c773810af1361ff243"
+    }
+  },
+  "fingerprint": "8503926d4fb565a5e8eb4a27c8a97f31a47719bb5a0d6683198b6dd02b67a5a9",
+  "generated_header_sha256": "8372063e415a327811faa610a1b2489104408f0eefb5d8deb0c1ef63245dad1a",
+  "gpu_libraries_byteequal_to_archive": true,
+  "actual_new_helper_dependency_and_changed_lane_object": true,
+  "actual_verifyglobs_contains_new_helper": true,
+  "archive_files_verified": 29,
+  "archive_bytes_verified": 72432914,
+  "component_gate_sha256": "b5cfad626833c3f51a2c0dbdd32bb24fc8bc95baf979a03ef33bca69e5b8cc8b",
+  "runtime_correctness_activation_performance_proven": false,
+  "limits": "SampledRSS is not hard aggregate/GPU memory proof. Genuine private engine integration/newFP build established; no game runtime,ROI-local reuse or performance benefit claim. Existing compiler warnings preserved; no warning suppression or clean-warning claim.",
+  "historical_stage_note": "This review closed engine build before the separately reported actual runtime matrix; its runtime-proof false field is historical."
+}

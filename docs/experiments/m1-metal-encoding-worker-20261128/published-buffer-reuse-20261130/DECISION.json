@@ -1,0 +1,100 @@
+{
+  "decision": "KEEP_PRIVATE_PUBLISHED_BUFFER_REUSE_OFF",
+  "correctness_passed": true,
+  "wholeprocess_activation_passed": true,
+  "performance_accepted": false,
+  "source_revision": "2106b8ea8bb2f9ca9e8812ee70de6112a3979505",
+  "runtime_ready_sha256": "a04cdd75351f2446dbb1643587ed735f3074caff53325043d2907e5445c31f9a",
+  "result_sha256": "aec07961d960cdadb8be499c87539f059f7f2e17ce161128abff57073a806ed9",
+  "independent_review_sha256": "a2b5d13b040a5137cf3955ca4733776a11a30a10fdf1fdd68f128dfe3feb14ec",
+  "primary_process_cpu_metric": {
+    "gl": [
+      19.7090425,
+      23.3005325
+    ],
+    "off": [
+      20.3420775,
+      21.22342
+    ],
+    "on": [
+      19.202485,
+      20.201015
+    ],
+    "max_metal_repeat_drift": 0.9985300000000024,
+    "on_off_margin": 0.14106249999999676,
+    "on_below_both_off_beyond_drift": false,
+    "gl_drift": 3.5914900000000003,
+    "on_vs_gl_margin": -0.4919725000000028,
+    "on_below_both_gl_beyond_drift": false
+  },
+  "instruction_metric": {
+    "gl": [
+      114268261.1675,
+      114677314.255
+    ],
+    "off": [
+      126574256.44,
+      126517777.9325
+    ],
+    "on": [
+      125390946.0925,
+      125679722.955
+    ],
+    "max_metal_repeat_drift": 288776.862499997,
+    "on_off_margin": 838054.9775000066,
+    "on_below_both_off_beyond_drift": true
+  },
+  "instruction_reduction_beyond_declared_repeat_drift": true,
+  "instruction_only_scope": "Both ON retire fewer instructions than both OFF beyond recorded instruction repeat drift; this is not reliable CPU-time or frame-tail gain and does not authorize enabling.",
+  "kernel_cpu_metric": {
+    "gl": [
+      2.5649059375,
+      3.0494315625
+    ],
+    "off": [
+      5.10618354,
+      5.2984965625
+    ],
+    "on": [
+      4.32783625,
+      4.73715979
+    ],
+    "max_metal_repeat_drift": 0.40932353999999993,
+    "on_off_margin": 0.3690237500000002,
+    "on_below_both_off_beyond_drift": false
+  },
+  "activation": {
+    "metal-on-1": {
+      "requests": 63771,
+      "new_backings": 16,
+      "reuses": 51552,
+      "exhausted": 12203,
+      "declined": 0,
+      "poisoned": 0,
+      "registrations": 104763,
+      "retired": 104749,
+      "allocated_bytes": 3424256,
+      "zeroed_bytes": 10055915664,
+      "overflow": false,
+      "activation_scope": "Wholeprocess real buffer reuse; no ROI-local reuse or per-call causal savings proof. Own backing excludes proof graphs/process RSS."
+    },
+    "metal-on-2": {
+      "requests": 63771,
+      "new_backings": 16,
+      "reuses": 50308,
+      "exhausted": 13447,
+      "declined": 0,
+      "poisoned": 0,
+      "registrations": 98140,
+      "retired": 98129,
+      "allocated_bytes": 3244032,
+      "zeroed_bytes": 9250372816,
+      "overflow": false,
+      "activation_scope": "Wholeprocess real buffer reuse; no ROI-local reuse or per-call causal savings proof. Own backing excludes proof graphs/process RSS."
+    }
+  },
+  "reason": "Conservative process CPU margin0.1410625ms is smaller than max repeat drift0.99853ms. No reliable CPU gain or Metal-over-OpenGL CPU win. Pool ON/OFF frame means/tails also fail declared conservative gain gates. Keep all controls; no scheduling-cause inference.",
+  "closed_route": "No repeat/retry/pool-size variants or default promotion from this result. Existing accepted private fixes stay unchanged.",
+  "public_apps_main_defaults": "unchanged",
+  "scope": "JIT guest100/all4/SDL1x/skip0/pacing/QoS33, normalboot3000 LAB INTRO cinematic; ROI2400..2800. Whole-process lease footer only, no ROI-local reuse. Selected same-renderer parity; existing cross-renderer pixel differences remain. No GPU-time/cold-start/universal claim."
+}

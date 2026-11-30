@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "scope": "Independent source review only. No production apply, compiler, component/model execution, Metal API, build, native replay, or performance result. Actual component/header/build/runtime gates remain required.",
+  "base_revision": "680a138218fe532a0ef110e50c23a47b98ea84a7",
+  "files": {
+    "pica_metal_native_draw_lane.h": "290dbf8924aba743ba3a6b9e62fbd2b08378cef5373bb46ec7914322e67ab60b",
+    "pica_metal_native_draw_lane.mm": "93afdbac34633d2370bed954a4b0f838fdcdabf44bffc35c7b0392b501ba52eb",
+    "pica_metal_published_buffer_lease.h": "7f60a1f7765cc07672e1d4a42ca86a79ecbed9d6f531eef44b454146a5b9c7fd"
+  },
+  "closed_pre_execution_issue": "Initial draft bound synchronous depth import with null validation before original synchronous checks; candidate now RequireSynchronous before commit and AcceptSynchronous only after original wait/error word/joined producer checks. Retire blocks required unpassed uses.",
+  "reviewed_contracts": [
+    "Only display-transfer and texture-copy raw output allocations use pool; fallback remains original AllocateBytes, all existing kernels/copies/checks preserved.",
+    "Sixteen occupied/poisoned slots, each allocatedSize <= 2MiB; own backing <=32MiB, not total graph/RSS bound. Exact-length reuse, full requested zero, retained tracked shared nonheap resources.",
+    "Separate shared State/weak logical token; copied CPU exporter holds same token; last-token destructor publishes atomic release, not refcount oracle. Logical generation cannot reuse until logical_gone plus all exact uses retired.",
+    "TextureCopyBatch, RawCopyObservationSnapshot and enhanced_lcd hold explicit token. Enhanced cache pointer identity cannot ABA while pinned. Writer holds token via owned exporter; copied exporter independently retains token.",
+    "Pooled source register before both ResolveBytes direct returns, before gathered raw copies lose source metadata and before direct two-owner retile bindings. Current ByteView callers consume same command; no ABI token needed for this finite call graph.",
+    "Producer registered at acquisition; original Track snapshot pred before Track then bind final receipt. Adopted color import draw group direct Track also binds final ticket receipt and original predecessors. Command register dedup cannot certify before Bind; no later command proofs attached after Bind in reviewed call graph.",
+    "Original command errors, validation failure and predecessor failure poison backing; exhaustion/unknown unbound uses never reclaim or omit work. Original errors remain observed by original queue.",
+    "Successful proof graphs retire even while logical holders exist, avoiding self-cycle deadlock. Poison clears auxiliary graphs but permanently pins backing; original queue still owns errors/retained resources.",
+    "Lane destructor calls original Abort first; group abort and original submission drain precede pool member destruction; pool clears auxiliary proof graphs to break residual cycles. No extra wait added by helper.",
+    "Default exact1 opt-in plus diagnostics; counter overflow sticky; generation does not wrap. No promotion or performance claim."
+  ],
+  "limits": [
+    "Source proof is not execution/memory-safety proof. Actual production Poll and error paths need scoped component/integration checks.",
+    "Owner thread discipline follows existing lane/submission entrypoints; helper has no standalone off-owner mutation guard. Only logical token destruction may occur off owner.",
+    "Backing cap excludes retained command/predecessor/validation graphs, authority/cache objects, fresh-fallback allocations and aggregate RSS.",
+    "Command identity is retained MTLCommandBuffer; current no-late-proof-after-Bind property must remain enforced if new callsites are added."
+  ]
+}

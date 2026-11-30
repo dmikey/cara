@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "reviewer": "Root agent numerical and scope review, with requested scored-window correction applied and independently checked",
+  "scope": "Report/summary metadata review only. No raw parser, replay, compiler or runtime repeated.",
+  "files": {
+    "REPORT.md": "4ce233ea2681c966323e4fe9288da10e43c03d7ff5414222bf99db1988ef99f7",
+    "ACTUAL-SUMMARY-SANITIZED.json": "57fc33163e1946eceb059637963192ce105f80583315a4ebf815180148cc32b6",
+    "DECISION.json": "172dc42c8337e3776b3a6f9bc6f2c92b63ce195e07d7b6934a4034886f4c38f8",
+    "ACTUAL-MATRIX-REVIEW.json": "a2b5d13b040a5137cf3955ca4733776a11a30a10fdf1fdd68f128dfe3feb14ec"
+  },
+  "correction": "Counts278153/4782/4782/3985/6376 are scoredROI2400..2800, not full3000 native run; report and sanitized summary now explicitly state this.",
+  "decision": "Keep published buffer reuseOFF; real instruction-only decrease does not pass primary processCPU/tail adoption gates. No repeat/size variant/default promotion."
+}

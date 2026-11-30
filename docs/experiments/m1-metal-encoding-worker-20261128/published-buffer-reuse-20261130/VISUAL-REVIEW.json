@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "reviewer": "Root agent visual inspection after matrix closure",
+  "scope": "Actual final selected frame3000 only; no raw images published, continuous sequence or cross-renderer pixel identity claim. Automated selected same-renderer LCD/state/work/file gates remain separate.",
+  "images_sha256": {
+    "gl-first": "f78143dfa76e9af5a3f7da898f8f9ca0de36f5cc611eef039f0d0a2d23cd9c33",
+    "metal-on-1": "7cabbb4899c35117c4a12f0675ec922e1133709328c91ef9f2688c288f3cf6d6"
+  },
+  "observation": "Both actual images show expected Gadd ghost lab intro: top chalkboard, friendly ghosts and Gadd desk; lower uniform purple is expected cinematic. This is not settled waiting dialogue or mansion gate."
+}

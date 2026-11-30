@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "scope": "Independent source-only diff review against closed depth six-case controller. No preparation, runtime READY metadata, native, parser, compiler, fixture or device execution. Actual post-build identities/reference inputs still require review.",
+  "files": {
+    "matched_published_buffers.py": "9d28f1f5aed323c7cf966780e20be8620ac9904d2bc8a7edeb6c2d4e9a88c60d",
+    "prepare_runtime_ready.py": "47889f71c377c02fbe83c627642e127f25ffc77736e6148a12fbaf650aee6449",
+    "original_user_data.py": "794e6c9e9a2775482d1873d896ee86b2ccbb505df6e1b3a8f0707648a41a4e1a"
+  },
+  "baseline_files": {
+    "matched_depth_staging.py": "17b687e839005225613563c6c29c70ba74fadba155d12f6c1164e1d4889b6553",
+    "prepare_runtime_ready.py": "f0b83299ed097dc69fc156051b3776c8630407af23706c24bec5f8c0cc301cfb",
+    "original_user_data.py": "794e6c9e9a2775482d1873d896ee86b2ccbb505df6e1b3a8f0707648a41a4e1a"
+  },
+  "checks": [
+    "Six-case schedule/full selected same-renderer state/LCD/ticks/work/files and original-data gates unchanged. No CPU/wall/tail metric or drift decision relaxed.",
+    "Rejected depth lease fixed0; heaps/worker/native-segments/rejected flags remain0; only published output lease differs between OFF/ON. Exact cumulative helper footer required onlyON, positive actualreuse and zero poison/overflow, own backing16*2MiB and all counters uint64 bounded.",
+    "Same native/signature/reference/import and owned cleanup framework preserved; correct root R module path retained from prior reviewed amendment.",
+    "Footer activation explicitly whole-process only, not ROI-local reuse/causal time. Scene must remain LAB INTRO cinematic, not settled dialogue or Gate.",
+    "Pre-execution stale depth scope fixed to published output leases. Known generated-header binding override now occurs inside inherited harness hash loop and is restricted to accepted binary ready header path/hash; other overrides remain reviewed audit JSONs only.",
+    "Original user data module byte-identical, read-only pre/post snapshot hooks remain outside timing, with undecorated normal_quiet for guard pulses."
+  ],
+  "pending_actual_admission": [
+    "Accept only actual new ENGINE-BINARY-READY and actual closed build result/reviews.",
+    "Base source hashes must use current parent680a depth READY; exact before/after schema must match.",
+    "PREPARE-INPUTS source/reference/helper hashes, all generated header/audit overrides and new runtime READY must be independently reviewed before native release."
+  ]
+}

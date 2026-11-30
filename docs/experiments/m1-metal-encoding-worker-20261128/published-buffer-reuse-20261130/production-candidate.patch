@@ -1,0 +1,522 @@
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h
+@@ -4,6 +4,7 @@
+ #include <string_view>
+ #include "video_core/renderer_metal/pica_metal_transfer_heap.h"
+ #include "video_core/renderer_metal/pica_metal_depth_staging_lease.h"
++#include "video_core/renderer_metal/pica_metal_published_buffer_lease.h"
+ #include "video_core/renderer_metal/pica_metal_transfer_allocation_census.h"
+ 
+ #include "video_core/renderer_metal/pica_metal_submission_boundary_counts.h"
+@@ -134,6 +135,8 @@
+         MetalDepthStagingLeasePool::Lease* depth_staging_lease = nullptr);
+     id<MTLBuffer> AllocateBytes(MetalTransfer::GuestInterval bytes,
+         std::source_location caller=std::source_location::current());
++    id<MTLBuffer> AllocatePublishedBytes(id<MTLCommandBuffer> command,
++        MetalTransfer::GuestInterval bytes, MetalPublishedBufferPool::Lease& lease);
+     void PublishBytes(id<MTLCommandBuffer> command, id<MTLBuffer> buffer,
+                       const MetalTransfer::Rows& rows);
+     id<MTLTexture> ResolveRgba8(const MetalRgba8Layout& layout, u64* backing_generation = nullptr);
+@@ -144,6 +147,7 @@
+     const id<MTLCommandQueue> queue;
+     MetalTransferHeapAllocator transfer_heap;
+     MetalDepthStagingLeasePool depth_staging_pool;
++    MetalPublishedBufferPool published_buffers;
+     const id<MTLComputePipelineState> shared_copy_rows;
+     const GuestWriteNotice write_notice;
+     const GuestRamView ram_view;
+@@ -162,6 +166,7 @@
+         u32 width, height, bpp;
+         id<MTLBuffer> writer;
+         id<MTLTexture> image;
++        MetalPublishedBufferPool::Lease logical;
+     };
+     std::array<EnhancedScanout,4> enhanced_lcd{};
+     unsigned next_enhanced_lcd = 0;
+--- a/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
++++ b/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm
+@@ -219,6 +219,7 @@
+     struct Copy {
+         id<MTLBuffer> buffer = nil;
+         MetalTransfer::Rows destination{};
++        MetalPublishedBufferPool::Lease logical;
+     };
+     PicaMetalNativeDrawLane* owner = nullptr;
+     id<MTLCommandBuffer> command = nil;
+@@ -232,6 +233,7 @@
+ struct RawCopyObservationSnapshot {
+     RawCopyObserver::Snapshot facts;
+     std::array<id<MTLBuffer>, RawCopyObserver::MaxTargets> buffers{};
++    std::array<MetalPublishedBufferPool::Lease, RawCopyObserver::MaxTargets> logical{};
+     id<MTLCommandBuffer> command = nil;
+ };
+ static_assert(std::tuple_size_v<decltype(TextureCopyBatch::copies)> == RawCopyObserver::MaxTargets);
+@@ -254,12 +256,13 @@
+ 
+ BytePublications PrepareBytePublications(
+     id<MTLCommandBuffer> command, id<MTLBuffer> buffer, const MetalTransfer::Rows& rows,
+-    u64 generation, std::shared_ptr<const MetalProducerPredecessors> predecessors) {
++    u64 generation, std::shared_ptr<const MetalProducerPredecessors> predecessors,
++    MetalPublishedBufferPool::Lease logical = {}) {
+     const auto bytes = rows.footprint;
+     ::Cara::OrderedBoundary::Record(::Cara::OrderedBoundary::Kind::PlanSource,4294967555ULL,rows.footprint.begin,rows.footprint.end,rows.width_bytes,rows.stride_bytes,rows.count,0,0,0,0);
+     const auto writer = std::make_shared<MetalSurfaceWriter>(
+         buffer, command, generation, bytes.begin, bytes.end,
+-        [buffer, bytes](id<MTLCommandQueue>, id<MTLResource>, u64, PAddr begin, PAddr end,
++        [buffer, bytes, logical = std::move(logical)](id<MTLCommandQueue>, id<MTLResource>, u64, PAddr begin, PAddr end,
+                         std::span<u8> output) {
+             const auto* data = static_cast<const u8*>(buffer.contents);
+             if (!data || !bytes.Contains({begin, end}) || output.size() != end - begin)
+@@ -347,6 +350,12 @@
+       group(queue, upload_page_bytes, scale_library, internal_scale) {}
+ 
+ PicaMetalNativeDrawLane::~PicaMetalNativeDrawLane() {
++    if (published_buffers.Requested()) {
++        const auto& c = published_buffers.Stats();
++        LOG_INFO(Render_OpenGL, "Metal published buffer lease requests={} new_backings={} reuses={} exhausted={} declined={} poisoned={} registrations={} retired={} allocated_bytes={} zeroed_bytes={} overflow={}",
++            c.requests,c.new_backings,c.reuses,c.exhausted,c.declined,c.poisoned,
++            c.registrations,c.retired,c.allocated_bytes,c.zeroed_bytes,c.overflow);
++    }
+     if (depth_staging_pool.Requested()) {
+         const auto& stats = depth_staging_pool.Stats();
+         LOG_INFO(Render_OpenGL, "Metal depth staging lease requests={} new_backings={} new_backing_bytes={} reuses={} exhaustion={} declines={} poisoned={} full_zero_bytes={} retired_graphs={} highwater_own_allocated_bytes={} overflow={}",
+@@ -603,6 +612,16 @@
+     return buffer;
+ }
+ 
++id<MTLBuffer> PicaMetalNativeDrawLane::AllocatePublishedBytes(
++    id<MTLCommandBuffer> command, MetalTransfer::GuestInterval bytes,
++    MetalPublishedBufferPool::Lease& lease) {
++    if (bytes.begin >= bytes.end || bytes.Size() > MaxBackingBytes ||
++        bytes.Size() > queue.device.maxBufferLength) return nil;
++    const auto reused = !transfer_heap.Enabled()
++        ? published_buffers.Acquire(queue, bytes.Size(), command, lease) : nil;
++    return reused ? reused : AllocateBytes(bytes);
++}
++
+ void PicaMetalNativeDrawLane::Track(id<MTLCommandBuffer> command,
+                                   std::shared_ptr<const PicaMetalValidationReceipt> validation, std::source_location caller) {
+     if(TraceSubmissionBoundaries())
+@@ -610,7 +629,9 @@
+     PicaMetalDrawTicket ticket;
+     ticket.command = command;
+     ticket.validation = std::move(validation);
++    const auto before = published_buffers.HasUses(command) ? submissions.Predecessors() : nullptr;
+     submissions.Track(ticket);
++    published_buffers.Bind(command, ticket.validation, before);
+ }
+ 
+ void PicaMetalNativeDrawLane::SubmitSampledTextureBuild(id<MTLCommandBuffer> command) {
+@@ -660,7 +681,7 @@
+     const auto published = [&] {
+         Common::CPUCategoryTiming::Scope cpu(Common::CPUCategoryTiming::Category::PublicationPrepare);
+         return PrepareBytePublications(command, buffer, rows, ++byte_generation,
+-                                       submissions.Predecessors());
++                                       submissions.Predecessors(), published_buffers.Hold(buffer));
+     }();
+     const auto writes = published.Writes();
+ 
+@@ -914,6 +935,7 @@
+                 if (offset % alignment == 0 && bytes.end - writer->RawGuestBegin() <= buffer.length) {
+                     NativeMetalCost::Count(NativeMetalCost::TextureCopyStripedSourceReuse, 1);
+                     NativeMetalCost::Count(NativeMetalCost::TextureCopyStagingBytesAvoided, bytes.Size());
++                    published_buffers.Register(buffer, command);
+                     return MetalTransfer::ByteView{buffer, bytes, offset};
+                 }
+             }
+@@ -925,8 +947,10 @@
+         current.front().end == bytes.end) {
+         if (const auto* writer = raw(current.front())) {
+             const auto offset = bytes.begin - writer->RawGuestBegin();
+-            if (offset % alignment == 0)
++            if (offset % alignment == 0) {
++                published_buffers.Register(writer->RawGuestBuffer(), command);
+                 return MetalTransfer::ByteView{writer->RawGuestBuffer(), bytes, offset};
++            }
+         }
+         if (active_depth_check && QueuePendingDepthExport() &&
+             (rows.count == 1 || rows.width_bytes == rows.stride_bytes) && bytes.Size() % 4 == 0) {
+@@ -987,6 +1011,7 @@
+             const NSUInteger size = last - first;
+             const NSUInteger from = writer ? first - writer->RawGuestBegin() : 0;
+             if (writer && ((from | to | size) & 3u) == 0) {
++                published_buffers.Register(writer->RawGuestBuffer(), command);
+                 copies.push_back({writer->RawGuestBuffer(), from, to, size});
+             } else {
+                 auto exported = ((to | size) & 3u) == 0
+@@ -1364,6 +1389,7 @@
+         facts.command_retains_references = local.command && local.command.retainedReferences;
+         for (std::size_t i = 0; i < std::min(batch.count, RawCopyObserver::MaxTargets); ++i) {
+             local.buffers[i] = batch.copies[i].buffer;
++            local.logical[i] = batch.copies[i].logical;
+             const auto buffer = local.buffers[i];
+             facts.targets[i] = {batch.copies[i].destination, buffer.length,
+                 reinterpret_cast<std::uintptr_t>((__bridge void*)buffer),
+@@ -1414,7 +1440,8 @@
+     const auto command = ordered_reused_copy_command ? texture_copy_batch.command
+                                                             : [queue commandBuffer];
+     ::Cara::OrderedBoundary::BirthScope ordered_command_scope_1384((std::uintptr_t)(__bridge void*)command,4294968700ULL,!ordered_reused_copy_command);
+-    const auto buffer = AllocateBytes(destination);
++    MetalPublishedBufferPool::Lease output_lease;
++    const auto buffer = AllocatePublishedBytes(command, destination, output_lease);
+     const auto check_waw_batch=[&] {
+         if(!waw_padding)return;
+         const auto& batch=texture_copy_batch;
+@@ -1473,7 +1500,7 @@
+         auto& batch = texture_copy_batch;
+         batch.command = command;
+         ordered_command_scope_1384.Keep();
+-        batch.copies[batch.count++] = {buffer, plan->destination};
++        batch.copies[batch.count++] = {buffer, plan->destination, output_lease};
+         if(waw_padding) {
+             if(waw_padding_pairs==std::numeric_limits<u64>::max())
+                 submissions.Fail("Native Metal WAW padding witness exhausted");
+@@ -1582,7 +1609,8 @@
+             NativeMetalCost::Scope route(NativeMetalCost::RawDetileHost);
+             const auto command = [queue commandBuffer];
+             ::Cara::OrderedBoundary::BirthScope ordered_command_scope_1548((std::uintptr_t)(__bridge void*)command,4294968868ULL);
+-            const auto output = AllocateBytes(scaled_crop->destination);
++            MetalPublishedBufferPool::Lease output_lease;
++            const auto output = AllocatePublishedBytes(command, scaled_crop->destination, output_lease);
+             const auto encoder = command && output ? [command computeCommandEncoder] : nil;
+             if (!encoder)
+                 submissions.Fail("Could not encode fused native Metal crop");
+@@ -1637,7 +1665,7 @@
+         unsigned bpp) {
+         PublishBytes(command, output, DenseRows(dest));
+         if (image) {
+-            enhanced_lcd[next_enhanced_lcd] = {dest, width, height, bpp, output, image};
++            enhanced_lcd[next_enhanced_lcd] = {dest, width, height, bpp, output, image, published_buffers.Hold(output)};
+             next_enhanced_lcd = (next_enhanced_lcd + 1) % enhanced_lcd.size();
+         }
+     };
+@@ -1692,7 +1720,8 @@
+         }
+         const auto command = [queue commandBuffer];
+         ::Cara::OrderedBoundary::BirthScope ordered_command_scope_1657((std::uintptr_t)(__bridge void*)command,4294968978ULL);
+-        const auto output = AllocateBytes(*dst);
++        MetalPublishedBufferPool::Lease output_lease;
++        const auto output = AllocatePublishedBytes(command, *dst, output_lease);
+         if (group.Resolution().Factor() > 1 && layout_flags == 0x2004u &&
+             resident_color && resident_color->rgba8) {
+             const auto& layout = *resident_color->rgba8;
+@@ -1802,6 +1831,8 @@
+                                 submissions.Fail("Could not encode direct two-buffer Metal retile");
+                             const std::array<u32, 6> args{width, height, layout.split_bytes / 4u,
+                                 layout.source_offsets[0], layout.source_offsets[1], registers.flags & 1u};
++                            published_buffers.Register(left->RawGuestBuffer(), command);
++                            published_buffers.Register(right->RawGuestBuffer(), command);
+                             [encoder setComputePipelineState:fused.pipeline];
+                             [encoder setBuffer:left->RawGuestBuffer() offset:0 atIndex:0];
+                             [encoder setBuffer:right->RawGuestBuffer() offset:0 atIndex:1];
+@@ -1914,7 +1945,8 @@
+             const auto bytes_pipeline = linear_bytes_only &&
+                 valid_rgba_source(src, color->width, color->height) ? optional_kernel(false) : nil;
+             if (bytes_pipeline && bytes_pipeline.maxTotalThreadsPerThreadgroup >= 64) {
+-                const auto buffer = AllocateBytes(color->destination);
++                MetalPublishedBufferPool::Lease output_lease;
++                const auto buffer = AllocatePublishedBytes(command, color->destination, output_lease);
+                 const auto encoder = command && buffer ? [command computeCommandEncoder] : nil;
+                 if (!encoder)
+                     submissions.Fail("Could not encode native Metal color bytes");
+@@ -1935,7 +1967,8 @@
+                 return;
+             }
+             const auto dst = make_texture(width);
+-            const auto buffer = AllocateBytes(color->destination);
++            MetalPublishedBufferPool::Lease output_lease;
++            const auto buffer = AllocatePublishedBytes(command, color->destination, output_lease);
+             if (!dst || !buffer ||
+                 !MetalTransfer::EncodeLinearColorTransfer(command, pipelines, registers, src, dst,
+                                                            buffer, transfer_heap.MakeScope()))
+@@ -1957,7 +1990,8 @@
+     }
+     const auto command = [queue commandBuffer];
+     ::Cara::OrderedBoundary::BirthScope ordered_command_scope_1920((std::uintptr_t)(__bridge void*)command,4294969243ULL);
+-    const auto buffer = AllocateBytes(plan->copy.destination.footprint);
++    MetalPublishedBufferPool::Lease output_lease;
++    const auto buffer = AllocatePublishedBytes(command, plan->copy.destination.footprint, output_lease);
+     const auto source = ResolveBytes(command, plan->copy.source, 4, ram, ByteUse::General, pipelines.copy_rows);
+     if (!buffer || !source ||
+         !MetalTransfer::EncodeDisplayTransfer(command, pipelines, registers, *source,
+@@ -2741,6 +2775,7 @@
+             }
+             NativeMetalCost::Count(NativeMetalCost::AsyncDepthImports, 1);
+         }
++        if (!validation) published_buffers.RequireSynchronous(command);
+         // The lease owns only private source scratch consumed by THIS command.
+         // Arm after all original validation sources are captured, before commit.
+         if (depth_staging_lease.Active())
+@@ -2768,6 +2803,7 @@
+                     *static_cast<const u32*>(joined.errors.contents) != 0)
+                     submissions.Fail("Queued depth import source failed validation");
+             }
++            published_buffers.AcceptSynchronous(command);
+             depth_staging_lease.AcceptSynchronousValidation();
+         }
+ 
+@@ -2836,7 +2872,7 @@
+                 for (std::size_t i = 0; i < batch.count; ++i) {
+                     const auto& copy = batch.copies[i];
+                     result[i] = PrepareBytePublications(batch.command, copy.buffer, copy.destination,
+-                                                       ++byte_generation, predecessors);
++                                                       ++byte_generation, predecessors, copy.logical);
+                 }
+                 return result;
+             }();
+@@ -2884,6 +2920,7 @@
+     if (!ticket)
+         submissions.Fail("Native Metal draw group did not submit");
+     auto& submitted = submissions.Track(*ticket);
++    published_buffers.Bind(ticket->command, ticket->validation, predecessors);
+     NativeMetalCost::Count(NativeMetalCost::Submits, 1);
+     NativeMetalCost::Count(NativeMetalCost::PublishDraws, submitted.count);
+     constexpr std::array trigger_counts{
+--- /dev/null
++++ b/emulator/src/video_core/renderer_metal/pica_metal_published_buffer_lease.h
+@@ -0,0 +1,245 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#import <Metal/Metal.h>
++#include <array>
++#include <atomic>
++#include <cstdlib>
++#include <cstring>
++#include <limits>
++#include <memory>
++#include <string_view>
++#include <utility>
++#include "video_core/renderer_metal/pica_metal_surface_writer.h"
++
++namespace Cara {
++// Owner-thread pool. Logical leases may be destroyed by a CPU exporter thread;
++// that thread only publishes the release signal. It never polls Metal or mutates
++// the pool. Every GPU consumer is separately registered before its first bind.
++class MetalPublishedBufferPool {
++    struct Use {
++        id<MTLCommandBuffer> command = nil;
++        std::shared_ptr<const PicaMetalValidationReceipt> validation;
++        std::shared_ptr<const MetalProducerPredecessors> before;
++        bool bound = false;
++        bool synchronous_required = false, synchronous_passed = false;
++    };
++    struct State {
++        id<MTLBuffer> buffer = nil;
++        std::array<Use, 64> uses{};
++        std::size_t count = 0;
++        std::atomic<bool> logical_gone{false};
++        std::uint64_t generation = 0;
++        bool poisoned = false;
++    };
++public:
++    class LogicalLease {
++    public:
++        ~LogicalLease() { state->logical_gone.store(true, std::memory_order_release); }
++        LogicalLease(const LogicalLease&) = delete;
++        LogicalLease& operator=(const LogicalLease&) = delete;
++        std::uint64_t Generation() const { return state->generation; }
++    private:
++        friend class MetalPublishedBufferPool;
++        explicit LogicalLease(std::shared_ptr<State> value) : state(std::move(value)) {}
++        const std::shared_ptr<State> state;
++    };
++    using Lease = std::shared_ptr<const LogicalLease>;
++    struct Counters {
++        std::uint64_t requests = 0, new_backings = 0, reuses = 0, exhausted = 0;
++        std::uint64_t declined = 0, poisoned = 0, registrations = 0, retired = 0;
++        std::uint64_t allocated_bytes = 0, zeroed_bytes = 0;
++        bool overflow = false;
++    };
++    MetalPublishedBufferPool() = default;
++    ~MetalPublishedBufferPool() {
++        // Lane shutdown already drains original submissions. Break auxiliary
++        // proof/lease cycles even for quarantined or abandoned generations.
++        for (auto& slot : slots) if (slot.state) {
++            slot.state->poisoned = true;
++            slot.state->uses = {}; slot.state->count = 0;
++        }
++    }
++    MetalPublishedBufferPool(const MetalPublishedBufferPool&) = delete;
++    MetalPublishedBufferPool& operator=(const MetalPublishedBufferPool&) = delete;
++    bool Requested() const { return Enabled(); }
++    const Counters& Stats() const { return counters; }
++
++    id<MTLBuffer> Acquire(id<MTLCommandQueue> queue, NSUInteger length,
++                          id<MTLCommandBuffer> producer, Lease& lease) {
++        if (!Enabled() || !queue || lease || (owner_queue && owner_queue != queue)) return nil;
++        owner_queue = queue;
++        Count(counters.requests, 1);
++        for (auto& slot : slots) if (slot.state) Retire(*slot.state);
++        if (!length || length > SlotBytes || serial == std::numeric_limits<std::uint64_t>::max()) {
++            Count(counters.declined, 1); return nil;
++        }
++        for (auto& slot : slots) {
++            if (!slot.state || slot.state->buffer.length != length || slot.state->poisoned ||
++                slot.state->count || !slot.state->logical_gone.load(std::memory_order_acquire)) continue;
++            Count(counters.reuses, 1);
++            return Take(slot, producer, lease);
++        }
++        for (auto& slot : slots) {
++            if (slot.state) continue; // Poisoned slots retain their backing; never replace.
++            const auto buffer = [queue.device newBufferWithLength:length options:
++                MTLResourceStorageModeShared | MTLResourceHazardTrackingModeTracked];
++            if (!buffer || !buffer.contents || buffer.device != queue.device || buffer.heap ||
++                buffer.isAliasable || buffer.length != length || !buffer.allocatedSize ||
++                buffer.allocatedSize > SlotBytes || buffer.storageMode != MTLStorageModeShared ||
++                buffer.hazardTrackingMode != MTLHazardTrackingModeTracked ||
++                buffer.cpuCacheMode != MTLCPUCacheModeDefaultCache) {
++                Count(counters.declined, 1); return nil;
++            }
++            slot.state = std::make_shared<State>(); slot.state->buffer = buffer;
++            Count(counters.new_backings, 1); Count(counters.allocated_bytes, buffer.allocatedSize);
++            return Take(slot, producer, lease);
++        }
++        Count(counters.exhausted, 1); return nil; // Original fresh allocation; never wait.
++    }
++    Lease Hold(id<MTLBuffer> buffer) const {
++        if (!Enabled()) return {};
++        for (const auto& slot : slots)
++            if (slot.state && slot.state->buffer == buffer) return slot.logical.lock();
++        return {};
++    }
++    // Failure permanently quarantines the backing but does not omit the
++    // caller's original GPU work or error checks.
++    void Register(id<MTLBuffer> buffer, id<MTLCommandBuffer> command) {
++        if (!Enabled()) return;
++        for (auto& slot : slots) if (slot.state && slot.state->buffer == buffer) {
++            auto& state = *slot.state;
++            if (state.poisoned) return;
++            if (state.logical_gone.load(std::memory_order_acquire) || !command ||
++                command.commandQueue != owner_queue || !command.retainedReferences ||
++                command.status != MTLCommandBufferStatusNotEnqueued) {
++                Poison(state); return;
++            }
++            for (std::size_t i = 0; i < state.count; ++i)
++                if (state.uses[i].command == command) return;
++            // Registration is idempotent for one immutable generation/command.
++            // Do not revisit older proof graphs for every stripe of that same
++            // source. Original ResolveBytes validation remains unchanged.
++            Retire(state);
++            if (state.poisoned) return;
++            if (state.count == state.uses.size()) { Poison(state); return; }
++            state.uses[state.count++].command = command;
++            Count(counters.registrations, 1); return;
++        }
++    }
++    void RequireSynchronous(id<MTLCommandBuffer> command) {
++        if (!Enabled()) return;
++        for (auto& slot : slots) if (slot.state && !slot.state->poisoned) {
++            auto& state = *slot.state;
++            for (std::size_t i = 0; i < state.count; ++i) {
++                auto& use = state.uses[i];
++                if (use.command != command) continue;
++                if (use.bound || command.status != MTLCommandBufferStatusNotEnqueued) {
++                    Poison(state); break;
++                }
++                use.synchronous_required = true;
++            }
++        }
++    }
++    void AcceptSynchronous(id<MTLCommandBuffer> command) {
++        if (!Enabled()) return;
++        for (auto& slot : slots) if (slot.state && !slot.state->poisoned) {
++            auto& state = *slot.state;
++            for (std::size_t i = 0; i < state.count; ++i) {
++                auto& use = state.uses[i];
++                if (use.command != command) continue;
++                if (!use.bound || !use.synchronous_required ||
++                    command.status != MTLCommandBufferStatusCompleted || command.error) {
++                    Poison(state); break;
++                }
++                use.synchronous_passed = true;
++            }
++        }
++    }
++    bool HasUses(id<MTLCommandBuffer> command) const {
++        if (!Enabled()) return false;
++        for (const auto& slot : slots) if (slot.state && !slot.state->poisoned)
++            for (std::size_t i = 0; i < slot.state->count; ++i)
++                if (slot.state->uses[i].command == command) return true;
++        return false;
++    }
++    // Called after the ORIGINAL submission Track succeeds, with a snapshot
++    // taken before it. No uncommitted command is polled as a validation receipt.
++    void Bind(id<MTLCommandBuffer> command,
++              const std::shared_ptr<const PicaMetalValidationReceipt>& validation,
++              const std::shared_ptr<const MetalProducerPredecessors>& before) {
++        if (!Enabled()) return;
++        for (auto& slot : slots) if (slot.state && !slot.state->poisoned) {
++            auto& state = *slot.state;
++            for (std::size_t i = 0; i < state.count; ++i) {
++                auto& use = state.uses[i];
++                if (use.command != command) continue;
++                if (use.bound || !command || command.commandQueue != owner_queue ||
++                    command.status < MTLCommandBufferStatusCommitted ||
++                    (validation && validation->Command() != command)) { Poison(state); break; }
++                use.validation = validation; use.before = before; use.bound = true;
++            }
++        }
++    }
++private:
++    // A separate 32 MiB upper bound for owned backing. This is NOT a bound on
++    // command/validation graphs, cached textures or whole-process memory.
++    static constexpr NSUInteger SlotBytes = 2 * 1024 * 1024;
++    struct Slot { std::shared_ptr<State> state; std::weak_ptr<const LogicalLease> logical; };
++    std::array<Slot, 16> slots{};
++    id<MTLCommandQueue> owner_queue = nil;
++    std::uint64_t serial = 0;
++    Counters counters;
++    static bool Enabled() {
++        static const bool value = [] {
++            const auto* policy = std::getenv("CARA_METAL_PUBLISHED_BUFFER_REUSE");
++            const auto* diagnostics = std::getenv("CARA_NATIVE_DIAGNOSTICS");
++            return policy && std::string_view(policy) == "1" && diagnostics &&
++                   std::string_view(diagnostics) == "1";
++        }();
++        return value;
++    }
++    void Count(std::uint64_t& counter, std::uint64_t amount) {
++        if (amount > std::numeric_limits<std::uint64_t>::max() - counter) counters.overflow = true;
++        else counter += amount;
++    }
++    void Poison(State& state) {
++        if (!state.poisoned) Count(counters.poisoned, 1);
++        state.poisoned = true;
++        // Never reuse this backing. Original commands retain their resources;
++        // release auxiliary proof graphs to avoid self-referential lease cycles.
++        state.uses = {}; state.count = 0;
++    }
++    void Retire(State& state) {
++        if (state.poisoned) return;
++        for (std::size_t i = 0; i < state.count;) {
++            auto& use = state.uses[i];
++            const auto command = use.command;
++            if (!command || command.status == MTLCommandBufferStatusError || command.error) {
++                Poison(state); return;
++            }
++            if (!use.bound || command.status != MTLCommandBufferStatusCompleted) { ++i; continue; }
++            if (use.synchronous_required && !use.synchronous_passed) { ++i; continue; }
++            const auto before = use.before ? use.before->Status() : MetalGuestWriteStatus::Complete;
++            if (before == MetalGuestWriteStatus::Failed) { Poison(state); return; }
++            if (before != MetalGuestWriteStatus::Complete) { ++i; continue; }
++            const auto checked = use.validation ? use.validation->Poll() : PicaMetalCompletion::Complete;
++            if (checked == PicaMetalCompletion::Failed) { Poison(state); return; }
++            if (checked != PicaMetalCompletion::Complete) { ++i; continue; }
++            // Retire even while logical holders remain: proof graphs may retain
++            // writer leases. Clear them before testing logical quiescence.
++            use = {}; state.uses[i] = std::move(state.uses[--state.count]);
++            state.uses[state.count] = {}; Count(counters.retired, 1);
++        }
++    }
++    id<MTLBuffer> Take(Slot& slot, id<MTLCommandBuffer> producer, Lease& lease) {
++        auto& state = *slot.state;
++        state.generation = ++serial;
++        state.logical_gone.store(false, std::memory_order_release);
++        lease = Lease(new LogicalLease(slot.state)); slot.logical = lease;
++        std::memset(state.buffer.contents, 0, state.buffer.length);
++        Count(counters.zeroed_bytes, state.buffer.length);
++        Register(state.buffer, producer);
++        return state.buffer;
++    }
++};
++} // namespace Cara

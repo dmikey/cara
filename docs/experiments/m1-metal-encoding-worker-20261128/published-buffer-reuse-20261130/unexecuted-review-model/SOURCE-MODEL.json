@@ -1,0 +1,16 @@
+{
+  "status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED_SYNTHETIC_MODEL",
+  "scope": "No engine edit, Metal API, build, test, fixture, device or native work. No implementation approval or performance claim. Root owns integration.",
+  "files": {
+    "lifecycle_model.h": "727b36da2acbf4222e17a76f4d2bb81c052feab25772239c2c33c4a72cd97cad",
+    "lifecycle_model_test.cpp": "7d9a63580232b7d87f9ebd572c5a38657cd005f3db456e51d9a03a0347c8a2d9",
+    "PLAN.md": "80f5fb40bd26a72a3426036134d39c750af7943ac539f8a938294371aa368c39"
+  },
+  "contract_sha256": "f9d7eb96109d6b09fc9cd2a49b5a1674296055f5e4dcf48fd97fb8e6709613c9",
+  "production_adapter_blockers": [
+    "exact retained command handles and union-of-late-original-proof finalization",
+    "physical slot allocatedSize/poison and registry/graph bounds",
+    "every raw source/caches/exporter integration edge",
+    "actual production completion and memory safety verification"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "scope": "Independent retained JSON case/process/work/parity/counter/metric review only; no parser/native/build/profiler rerun. Root visual LCD review separate.",
+  "result_sha256": "aec07961d960cdadb8be499c87539f059f7f2e17ce161128abff57073a806ed9",
+  "ready_sha256": "a04cdd75351f2446dbb1643587ed735f3074caff53325043d2907e5445c31f9a",
+  "case_receipts": {
+    "gl-first": {
+      "CASE.json": "7124a20fb06c09ef026657f34239ae512e5383a2f6b6e2767cc725693078f524",
+      "PROCESS.json": "654b6de4d66bf04c8d4234b491e5a88bec073c7f89161129cb1fad059b15d43a"
+    },
+    "metal-off-1": {
+      "CASE.json": "259b8f6952f60b84c0dc3cb4a19db5a9c7b4770380f8a78dfb7227df1d50d85c",
+      "PROCESS.json": "4e21c5f2681803154b9e6d8b6c5e0db5618d76a80765776ba761fe654c39a978",
+      "SHUTDOWN-WATCH.json": "18bd3362082fd74131be6173c8c7e8d7f054dc8582733158d015b19fba9b4bd7"
+    },
+    "metal-on-1": {
+      "CASE.json": "1fd5abea5ef27dfad5c47311e3834434d131ecd8362d4092ed9afd8525880b8f",
+      "PROCESS.json": "15b000e3e2b3afd4ac316cc563df832ae92b272ee208e51545b6976db5353536",
+      "SHUTDOWN-WATCH.json": "18bd3362082fd74131be6173c8c7e8d7f054dc8582733158d015b19fba9b4bd7"
+    },
+    "metal-on-2": {
+      "CASE.json": "8639dd6823850d5a7bb774c701c7e27796b4570c1215ac8fb3049a4f89aa09a3",
+      "PROCESS.json": "916d13fc6dcc8b4aa28ba2dabe84665b43cc8cab1ab83e04a6a3f169fe159db0",
+      "SHUTDOWN-WATCH.json": "18bd3362082fd74131be6173c8c7e8d7f054dc8582733158d015b19fba9b4bd7"
+    },
+    "metal-off-2": {
+      "CASE.json": "2407469c5cda2765d0211d5dc416f94bf83820566cf247731945d95fccdf742a",
+      "PROCESS.json": "5c97a6329f50dc27659416fb528ef376a5430b418562365062af244f73a3f1f9",
+      "SHUTDOWN-WATCH.json": "18bd3362082fd74131be6173c8c7e8d7f054dc8582733158d015b19fba9b4bd7"
+    },
+    "gl-final": {
+      "CASE.json": "4e8cb02c3a82ab9e077ff29516de3644d98fb01d9da4476a8984e9d3c94dcf2f",
+      "PROCESS.json": "b1ae41cbc71d87436a96d1a9e5faf289d1bb1d642cb99fa402bd34816ba9a3af"
+    }
+  },
+  "all_native_exit0_groupempty_unforced": true,
+  "selected_same_renderer_state_lcd_work_files_exact": true,
+  "original_userdata_preserved": true,
+  "primary_cpu_gain_accepted": false,
+  "whole_process_activation": true,
+  "roi_activation_proven": false,
+  "counter_decomposition_scope": "Process user/kernel from task counters; owner from ledger; nonowner is all-lifetimes process-owner residual. Paired-live thread names/counters do not identify unnamed driver callsites or include exited-thread CPU."
+}

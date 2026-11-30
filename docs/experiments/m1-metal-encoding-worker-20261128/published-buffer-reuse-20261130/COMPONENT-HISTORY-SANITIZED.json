@@ -1,0 +1,138 @@
+{
+  "attempt-1": {
+    "result_sha256": "49e90db1f082ad3a3dd56361861bc23f00c6a52b82f847c6e5c849411f29c565",
+    "passed": false,
+    "scope": "ONE real-header typecheck, ONE component compilation, OFF then ON fixture. Real Metal buffers/blits; SYNTHETIC dependency adapter; no actual production Poll/native/build/device work.",
+    "stages": [
+      {
+        "passed": false,
+        "exit": 1,
+        "reaped": true,
+        "group_empty": true,
+        "timeout_seconds": 30,
+        "combined_log_limit_bytes": 1048576,
+        "sampled_rss_limit_bytes": 536870912,
+        "peak_observed_aggregate_rss_bytes": 207863808,
+        "wall_seconds_including_cleanup": 1.0829696669999997,
+        "error": "RuntimeError('compile-real-metal-synthetic-dependency-fixture exit/owned-group failure')",
+        "name": "compile-real-metal-synthetic-dependency-fixture",
+        "raw_receipt_sha256": "d2b43900f0fcd58902f37eda03ae795e600cfb23ffaf839ce2a1584cabf22f98",
+        "cleanup_signals": [],
+        "log_sha256": "bef0aff7b526e8c8c9bf308a05b3c089ec437f597c024b7d08d0b7033b0eb78f"
+      },
+      {
+        "passed": true,
+        "exit": 0,
+        "reaped": true,
+        "group_empty": true,
+        "timeout_seconds": 30,
+        "log_bytes": 0,
+        "combined_log_limit_bytes": 1048576,
+        "sampled_rss_limit_bytes": 536870912,
+        "peak_observed_aggregate_rss_bytes": 201637888,
+        "wall_seconds_including_cleanup": 1.3519210419999999,
+        "name": "real-production-header-typecheck",
+        "raw_receipt_sha256": "7e733d4aa6078ee8ab08770941ddde9ed7184575f9bda2ba9ceb368572450dff",
+        "cleanup_signals": [],
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  "attempt-2": {
+    "result_sha256": "1204d7bcc349dc429788413b594f5f1b6f3b0b012337824ff505790aecaef0d4",
+    "passed": false,
+    "scope": "Retain closed typecheck PASS; ONE corrected fixture compilation, OFF then ON. Real Metal buffers/blits; SYNTHETIC dependencies; no actual production Poll/native/build/device work.",
+    "stages": [
+      {
+        "passed": true,
+        "exit": 0,
+        "reaped": true,
+        "group_empty": true,
+        "timeout_seconds": 30,
+        "log_bytes": 0,
+        "combined_log_limit_bytes": 1048576,
+        "sampled_rss_limit_bytes": 536870912,
+        "peak_observed_aggregate_rss_bytes": 223477760,
+        "wall_seconds_including_cleanup": 1.8805912499999997,
+        "name": "compile-real-metal-synthetic-dependency-fixture",
+        "raw_receipt_sha256": "2405fb89d78a8188a4c32eb252fb13438bc869c528b571cd9d1163d866d08e40",
+        "cleanup_signals": [],
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "passed": true,
+        "exit": 0,
+        "reaped": true,
+        "group_empty": true,
+        "timeout_seconds": 15,
+        "log_bytes": 103,
+        "combined_log_limit_bytes": 1048576,
+        "sampled_rss_limit_bytes": 536870912,
+        "peak_observed_aggregate_rss_bytes": 18612224,
+        "wall_seconds_including_cleanup": 1.050677834,
+        "name": "fixture-OFF",
+        "raw_receipt_sha256": "1610b74f0086fdbf91fa991561bab5a593ef35f3f6af515cc708acc16806e685",
+        "cleanup_signals": [],
+        "log_sha256": "8752c6e29a29b9c58ed3942e4675184230389654b30dfbafb1a518c4301c2e9a"
+      },
+      {
+        "passed": false,
+        "exit": -15,
+        "reaped": true,
+        "group_empty": true,
+        "timeout_seconds": 15,
+        "combined_log_limit_bytes": 1048576,
+        "sampled_rss_limit_bytes": 536870912,
+        "peak_observed_aggregate_rss_bytes": 39960576,
+        "wall_seconds_including_cleanup": 15.288280957999998,
+        "error": "TimeoutError('Component stage deadline reached during guard')",
+        "name": "fixture-ON",
+        "raw_receipt_sha256": "fa3d99c104e24f5e80eecf4c903b7e2909d70430c0da4df316b92b96b43b8166",
+        "cleanup_signals": [
+          "SIGTERM"
+        ],
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  "attempt-3": {
+    "result_sha256": "81693021424664df17c115a872cd25b94e96a312da8ca6db669b4f9cdcbea672",
+    "passed": true,
+    "scope": "Retain closed typecheck/OFF PASS; ONE queue-safe fixture compilation then ON only. Real Metal buffers/blits; SYNTHETIC dependencies; no production Poll/native/build/device work.",
+    "stages": [
+      {
+        "passed": true,
+        "exit": 0,
+        "reaped": true,
+        "group_empty": true,
+        "timeout_seconds": 30,
+        "log_bytes": 0,
+        "combined_log_limit_bytes": 1048576,
+        "sampled_rss_limit_bytes": 536870912,
+        "peak_observed_aggregate_rss_bytes": 236371968,
+        "wall_seconds_including_cleanup": 1.6590547500000001,
+        "name": "compile-real-metal-synthetic-dependency-fixture",
+        "raw_receipt_sha256": "82357233d74c27e8f30d6945f17c4c91d39b7749e183dad2dd64f8987c9772db",
+        "cleanup_signals": [],
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "passed": true,
+        "exit": 0,
+        "reaped": true,
+        "group_empty": true,
+        "timeout_seconds": 15,
+        "log_bytes": 1091,
+        "combined_log_limit_bytes": 1048576,
+        "sampled_rss_limit_bytes": 536870912,
+        "peak_observed_aggregate_rss_bytes": 33046528,
+        "wall_seconds_including_cleanup": 0.6064255000000001,
+        "name": "fixture-ON",
+        "raw_receipt_sha256": "4543cf1c2a644f4a948e366e923e28b96440c254647592ec017c264c1b6c584e",
+        "cleanup_signals": [],
+        "log_sha256": "b5755a042a3cecdae1d63d711aba5b97e4a6605f7c0ba4082c000b50a0f27c53"
+      }
+    ]
+  },
+  "limits": "ARC compile failure and later ON timeout are preserved failures. Attempt3 is corrected fixture compile+ON only, reusing actual header/OFF passes. No actual production Poll or performance evidence from fixtures."
+}

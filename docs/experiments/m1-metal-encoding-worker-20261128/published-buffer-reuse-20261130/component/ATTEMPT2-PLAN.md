@@ -1,0 +1,7 @@
+# Separately reviewed ARC fixture correction
+
+Attempt1 is closed: actual production-header typecheck PASS; component compilation failed because the fixture's command output-reference omitted __strong, so ARC inferred __autoreleasing. All18 call diagnostics have that one cause. Neither OFF nor ON fixture executed. The helper and engine sources did not change. Original inputs, releases and failure receipts remain in place and are copied into retained-attempt1-arc-failure.
+
+Attempt2 changes exactly one fixture declaration to __strong id<MTLCommandBuffer>&. It requires a new exact COMPONENT-ATTEMPT2-READY/release and exclusive attempt-2 directory. Run only one corrected fixture compilation, OFF, then ON; reuse the already-passed exact real-production-header typecheck receipt, including its original READY/helper hash. Do not rerun that typecheck. Every original host/process/app/memory/log/cleanup guard remains, with the shared120-second active bound and separately disclosed10-second owned cleanup. Stop on first failure; preserve and do not automatically retry.
+
+Same21 named lifecycle cases, same actual Metal blits, same SYNTHETIC dependency limitations and source-only u64/driver-error exclusions apply. No production helper, opcode, GPU work, encoder path, seed or engine build is changed. A passed three-stage result plus the closed typecheck receipt are required for a future component gate. The actual component result path is component/attempt-2/RESULT.json; never present the failed attempt1 result as a pass or overwrite it.

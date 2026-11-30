@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "scope": "Source-only exact helper amendment review; no compile/build/test/runtime. Prior source review preserved.",
+  "prior_review_sha256": "0ff51d83f18e1d0b989c8329ebee1b44eceecbb58760dd5c8c3a9ab43a29b21f",
+  "change": "Move pool-only Retire after same-generation exact-command registration dedup. Keep logical/command/queue/status admission before dedup; no original Resolve validation change.",
+  "files": {
+    "pica_metal_native_draw_lane.h": "290dbf8924aba743ba3a6b9e62fbd2b08378cef5373bb46ec7914322e67ab60b",
+    "pica_metal_native_draw_lane.mm": "93afdbac34633d2370bed954a4b0f838fdcdabf44bffc35c7b0392b501ba52eb",
+    "pica_metal_published_buffer_lease.h": "f8eed6537733a60901986d8aa5ccca75b6572867962dbce20878972c459fe33e"
+  },
+  "reason": "No state becomes reusable on this dedup path. Acquisition still retires all slots before reuse; existing original queue remains error owner, and final Bind still supplies original proofs. Avoids duplicate pool proof polls per same-command stripe without weakening reclamation."
+}

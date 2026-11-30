@@ -1,0 +1,26 @@
+{
+  "status": "SOURCE_REVIEWED_UNRELEASED",
+  "revision": 2,
+  "parent": "680a138218fe532a0ef110e50c23a47b98ea84a7",
+  "files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": {
+      "before": "2c185db94556e8e1f8e3e419f3ee687aac90c76f95c5f592c1f9555e1d8617bd",
+      "after": "290dbf8924aba743ba3a6b9e62fbd2b08378cef5373bb46ec7914322e67ab60b"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": {
+      "before": "05524751320b6b7884cbc96f353bbfe2157db2c5e19f691286355ba70c5cd164",
+      "after": "93afdbac34633d2370bed954a4b0f838fdcdabf44bffc35c7b0392b501ba52eb"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_published_buffer_lease.h": {
+      "before": null,
+      "after": "7f60a1f7765cc07672e1d4a42ca86a79ecbed9d6f531eef44b454146a5b9c7fd"
+    }
+  },
+  "patch_sha256": "14ba4de72cd45f6e0c6992d51c31e82afffdbc39fd9d87441d368298d126998c",
+  "policy": "Exact1 CARA_METAL_PUBLISHED_BUFFER_REUSE AND CARA_NATIVE_DIAGNOSTICS; defaultOFF; heapsdecline",
+  "pool_bound": "16slots eachallocatedSize<=2MiB;32MiBownbacking, notgraph/processbound; originalfreshfallback",
+  "runtime_release": false,
+  "source_review_sha256": "0ff51d83f18e1d0b989c8329ebee1b44eceecbb58760dd5c8c3a9ab43a29b21f",
+  "scope": "Only6display/copyoutputsites, allGPUuses+CPUexporter/cache/batch/snapshotlifetimes; fullzero/originalwork/errors preserved",
+  "preserved_draft1_sha256": "0b7b2eaab135716f0cfac92b368f954d771457b6f323e44bc1d01fb96ab4aa72"
+}

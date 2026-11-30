@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "scope": "Independent source-only fixture3 + controller diff review; no compiler/API/fixture/runtime execution. Actual production helper unchanged; production Poll not executed by this synthetic adapter fixture.",
+  "files": {
+    "COMPONENT-ATTEMPT3-READY.json": "4c7eaf30f35807f0aaf6ae69473a0cddec18fc23d595e67c95daf5c7bb54e430",
+    "run_component_attempt3.py": "8fb8589a04a502129e11c8a719c5875fbb30680407c982623bc84ceda1abce27",
+    "fixture_attempt3.mm": "19c8e984c79a2bbda54af16bea523e8fef1fb4c9d66a9acb3f9517f86c80bd8f",
+    "PROSPECTIVE-COMMANDS-ATTEMPT3.json": "06d8bd8769336db6134a684f9c7349e34fa668d6f686457f91b3adbcc2a57865",
+    "ATTEMPT3-PLAN.md": "474c849a973d38a4f19252bf25156068a74173fb6bf5826c15585aff9d2928ea",
+    "attempt-1/real-production-header-typecheck.json": "7e733d4aa6078ee8ab08770941ddde9ed7184575f9bda2ba9ceb368572450dff",
+    "attempt-1/RESULT.json": "49e90db1f082ad3a3dd56361861bc23f00c6a52b82f847c6e5c849411f29c565",
+    "attempt-2/fixture-OFF.json": "1610b74f0086fdbf91fa991561bab5a593ef35f3f6af515cc708acc16806e685",
+    "attempt-2/RESULT.json": "1204d7bcc349dc429788413b594f5f1b6f3b0b012337824ff505790aecaef0d4"
+  },
+  "checks": [
+    "Only registry-capacity fixture and per-case autorelease/progress wrappers changed versus fixture2; OFF branch byte-exact. Actual helper remains frozen draft7908.",
+    "Registry overflow now registers before binding, completes each real blit, retains outstanding helper registrations with explicitly SYNTHETIC Pending validation. At most a small finite number of noncompleted commands, no increased Metal queue cap or deadline. 65th total use quarantines; original GPU work still executes.",
+    "All21 named tests remain; strict START/END sequence plus one final PASS required. Per-case inner autorelease pool drains abandoned command objects.",
+    "Closed original header PASS and OFF PASS provenance retained separately; compile+ON only; exclusive attempt3/no retry, existing 15s ON/30s compile/1MiB log/512MiB sampledRSS/properhost/apps/owned-cleanup controls unchanged.",
+    "Actual prior ON timeout instruction was unobserved; source65-uncommitted command count plus SDK64 noncompleted bound diagnoses definite fixture capacity risk, not a sampled runtime location."
+  ],
+  "limits": [
+    "Pending proof behavior is synthetic while actual buffers/commands/blits complete on real GPU; not actual production validation/error injection or game performance proof.",
+    "Actual fresh component outcome and clean owned receipts must be reviewed before component gate/build admission."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "status": "SOURCE_ONLY_UNRELEASED",
+  "parent": "680a138218fe532a0ef110e50c23a47b98ea84a7",
+  "files": {
+    "pica_metal_native_draw_lane.h": "290dbf8924aba743ba3a6b9e62fbd2b08378cef5373bb46ec7914322e67ab60b",
+    "pica_metal_native_draw_lane.mm": "064baab3621f8e478ef969dd2ca724c0c37302f89f15f34b4421f800052a8338",
+    "pica_metal_published_buffer_lease.h": "211c04f1b22f954a757453c4b21a5fabbbbc6eeaec6ce5a018eaf6c1e379f964"
+  },
+  "patch_sha256": "78f666fd69731a10e74f3b66479e38c1602829969f195f3c9f1eeadd98f19c72",
+  "default": "OFF",
+  "scope": "Published display-transfer and texture-copy output buffers only; original work/error paths retained. No compile or run."
+}

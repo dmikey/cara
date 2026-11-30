@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "candidate_source_draft_sha256": "7908fb0741336ad13f5d5a33afd7a526b2ba481b6e6556fdd8739ab74cd42b97",
+  "component_ready_path": "component/COMPONENT-ATTEMPT3-READY.json",
+  "component_ready_sha256": "4c7eaf30f35807f0aaf6ae69473a0cddec18fc23d595e67c95daf5c7bb54e430",
+  "component_result_path": "component/attempt-3/RESULT.json",
+  "component_result_sha256": "81693021424664df17c115a872cd25b94e96a312da8ca6db669b4f9cdcbea672",
+  "reused_typecheck_receipt_sha256": "7e733d4aa6078ee8ab08770941ddde9ed7184575f9bda2ba9ceb368572450dff",
+  "reused_off_receipt_sha256": "1610b74f0086fdbf91fa991561bab5a593ef35f3f6af515cc708acc16806e685",
+  "source_scope": "Actualproductionheader syntaxPASS; actualMetalbuffers/blits21ONnamedcases withclearlySYNTHETICreceipt/predecessorcontrols; no actualproductionPoll/runtime/performanceproof. Failedfixture1/2+READYcollisionpreserved.",
+  "closed_stage_receipts": {
+    "component/attempt-1/real-production-header-typecheck.json": "7e733d4aa6078ee8ab08770941ddde9ed7184575f9bda2ba9ceb368572450dff",
+    "component/attempt-2/fixture-OFF.json": "1610b74f0086fdbf91fa991561bab5a593ef35f3f6af515cc708acc16806e685",
+    "component/attempt-3/compile-real-metal-synthetic-dependency-fixture.json": "82357233d74c27e8f30d6945f17c4c91d39b7749e183dad2dd64f8987c9772db",
+    "component/attempt-3/fixture-ON.json": "4543cf1c2a644f4a948e366e923e28b96440c254647592ec017c264c1b6c584e"
+  }
+}
