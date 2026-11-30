@@ -1,0 +1,64 @@
+{
+  "status": "READ_ONLY_CROSSWALK_REAL_ZERO_SUFFIX_BUT_NO_DROP_IN_PROOF_OR_SPEED_CLAIM",
+  "m1_source_revision": "8ff78d2e87f282b83eda80a4dc2f9d146b016140",
+  "m1_source_hashes": {
+    "pica_metal_capture_raw_indices.hh": "3b16237768dca1f7c48e2ca0dcbfc24fadd74f7b9e870473be7e0134c7ba4d7d",
+    "pica_metal_packed_inputs.cpp": "d4caced8bb4e584187553846a6d442f870678ae81cb3e3e2421a0973ef27d262",
+    "pica_metal_packed_inputs.h": "e5a2fcebe1dc8f68e3ddda9611ae606e050a9c894e2395acd715ca9f8378fd0e",
+    "pica_metal_native_bindings.mm": "c716e441a74ac25a0aa0d0ef012cf124b583139d6578ce42f8a0e6025121534b",
+    "pica_metal_upload.mm": "55bc611a217c7d83e0c15afe541347493d47b2a7317246394fe1d052f12aa874",
+    "pica_metal_upload.h": "cedc4732d9cbf061b3d8a04b53b754611b504b7ee9ab1724da346353081e05ae",
+    "pica_metal_vertex_image.h": "0f52e9019b898c9539dbaeddb676529f342662c788b1fe3fb6cb3ba2e6a35173",
+    "pica_metal_draw_group.mm": "32961fc655b46c51a2770dbf44eb15670b813fa8386414ddf1e0dfacd352b9ed",
+    "pica_metal_input_texture_shape.h": "307840cadd00222a5003368eb6299009f6285e32545e1c2096d7014e06eaf756"
+  },
+  "mali_source_hashes": {
+    "gl_owned_zero_tail.h": "08f3b4684dfa78073b625620d3c0b126c5a3befb7bcf579fce715d8af909206c",
+    "gl_shared_vertex_shadow.h": "d5ab850914e91d2dff1a4a5cdfe076163c8c3637557237eae9f5cacf13f565d9",
+    "gl_vertex_upload_order_reuse.h": "f617b6166660a3f6f7827d6ac60974627996bfdfb1259f655a91757648c4076f"
+  },
+  "profile_sha256": "24af2495994f9255a37ef7f627b4415d9a0e7fb2e2b4be6e062d9bf5f7868d10",
+  "shared_contract": "After every original guest read and full CPU materialization succeeds, two owned CPU arrays with equal logicalsize and privately certified zero suffixes compare exactly by comparing prefix [0,max(currentHighwater,residentHighwater)); allbytes afterthat are knownzero onboth. This is CPUdata equality only, never guestmemory freshness/GPUownership/readiness.",
+  "m1_actual_writes": [
+    {
+      "route": "CaptureMetalRawIndices",
+      "location": "pica_metal_capture_raw_indices.hh:369-412",
+      "highwater": "selected.buffer_bytes = max(sizeof(Constants)=256, merged destination+range length); local written ends at last merged range, constants-only written256",
+      "zeroing": "total_bytes rounds highwater to2048B. Fresh vector resize valueinitializes allu8; staging reuse explicitly fills each gap and final [written,end) withzero. Constants copied and EVERY original guest read completes before success.",
+      "bound": "0<=zero_suffix<=2047B; constants-only256B payload has1792B zero suffix. Internal alignment gaps beforehighwater stay inside comparison prefix.",
+      "exceptions": "Any readfailure returnsnullopt before certification. Existing retained_image early return can skip materialization and MUST decline newproof initially; optionalverify path returnsretained image and should also decline initially."
+    },
+    {
+      "route": "CapturePicaMetalPackedInputs",
+      "location": "pica_metal_packed_inputs.cpp:125-151",
+      "highwater": "buffer_bytes afterconstants256+merged destinationends",
+      "zeroing": "Fresh result.vertices.resize rounds to2048B and zero-initializes; constants+allguest ranges copied. Same suffixbound; no stagingreuse inthisfunction."
+    },
+    {
+      "route": "CapturePicaMetalDecodedInputs",
+      "location": "pica_metal_packed_inputs.cpp:222-227",
+      "highwater": "values.size()*16",
+      "zeroing": "Fresh rounded vector zero-initialized then exact decodedfloat4 bytes copied. Could be mathematicallycertified but different sourcepath; exclude first adaptation unless separately reviewed."
+    }
+  ],
+  "m1_lookup_and_lifetime": [
+    "BindingStorage owns moved captured inputs; draw.packed_vertices is a rawspan from VertexBytes. Raw-index header/layout mutations affect indices/layout, notvertex bytes in current source. All guestreads/materialization must remain before lookup.",
+    "ImmutableVertexTexture currently accepts generic spans andshape fields, notpostmaterialization zeroauthority. Its matches_bytes compares whole source or directCPUimage pointer equality. Shape/format/ordinal hint/old hash cannot prove zeros or immutablecurrentbytes.",
+    "On cache miss, GPUlinearbuffer receives every row sourcebyte viaCPU memcpy and entry.data stores fullsourcecopy. Those CPUentry bytes are not overwritten in ordinary mode; use/time/hash/identity/LRU fields mutate onlymetadata. Eviction clearsrecenthints and erasesentry; device reset destroyscache. GPUcommand ownership remains separate texture/bufferretention.",
+    "Optional PinMetalVertexCPUImage moves entry.data into shared_data; Bytes chooses newimmutableowner. A future residentcert must move with exact ownedbytes and coverthistransition, or decline when shared_data exists. Do not enable old retained-image route to makezero-proof work.",
+    "Current public PicaMetalPackedInputs.vertices and public rawspan APIs can mutate/alias bytes without revoking metadata. A privatezero offset parameter alone is UNSOUND: write a nonzero byte in certifiedtail withsamepointer/size aftermint and beforelookup would falseequal. Need encapsulatedcapture authority or reviewed immutablehandoff/mutationrevision and failclosed genericfallthrough."
+  ],
+  "minimal_possible_future_scope": [
+    "Rawfullymaterialized RGBA32Uint captured128wide/2048Bpitch CPUimages ONLY, synchronous ownerthread, exact pointer+logicalsize+capturegeneration binding mintedafterlastsuccessfulread/gap/tailzero; no indextexture/stagein/genericspan/worker/retained_image shortcut.",
+    "Residentzero proof ownedINSIDE private ImmutableInputEntry CPU snapshot, validatedonlyonfull original insertion; invalidatesbeforeanybyte mutation/assignmentattempt and moves/swaps withowner. Existingentrydatafullcopy andGPUtransport unchanged.",
+    "Compare maxbothhighwater onlyifbothprivatecerts andoriginalshape/size/hash/key checks agree; otherwisefullmemcmp. Keepfullhash/sourcecapture/transport atfirst, unchanged exactindex equality andGPUresource lifetime.",
+    "Need newactualsource/mutation/negativecomponent review; unknownproof/tail corruption/samepointerwrites/size/generation/move/pin/eviction/reentry/readfailure fallbacks. Shadowfullmemcmp verification belongs separatenativeactivation, not quiettimings. No fixtures rerun or implementation authorized bythisread-onlycrosswalk."
+  ],
+  "evidence_limits": [
+    "Currentprofile comparelambda240/7885=3.0438% sampleweights, functioninclusive328/7885=4.1598%, overlappingnotadditive; not exactCPUms or allRGBApacked.",
+    "Retained source lacks performat/highwater/zero-tailcompare incidence. Tailbound<=2047B alone cannot establish worthwhile CPUgain; allbytesbeforetail meaningful even unusedstridepadding dueoriginalreads.",
+    "Mali helperCPUgatePASS and privatebuild are not M1 CPUproof, GPUlease or realgameperformanceproof; no newruntimeclaim."
+  ],
+  "decision": "Real zero suffix exists on M1, so the general ownedCPUzero-tail equality lesson is portable. Existing Mali issuer/shadow cannot be reused as a Metal authority or dropped into current mutable-span API. No implementation/test/native or predicted speedup from this review.",
+  "reviewer_tests_build_native_source_edits": false
+}

@@ -1,0 +1,87 @@
+{
+  "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_RUNTIME_RELEASED",
+  "source_revision": "8ff78d2e87f282b83eda80a4dc2f9d146b016140",
+  "source_hashes": {
+    "pica_metal_native_draw_lane.mm": "d0f039362cd8f4c96abea590171332aa59d0121222e6aa7785617c16ab4b72f5",
+    "pica_metal_submission_queue.mm": "d7d3ac24bdd88d0f289dda1cc4f69e662ddc1b1b06415a1f71a69ade01ec52c1",
+    "pica_metal_guest_authority.cpp": "d526174dc627015e75c51dacae30c06865beb4f509bc18c18a903f9ca21c07be",
+    "pica_metal_draw_group.mm": "32961fc655b46c51a2770dbf44eb15670b813fa8386414ddf1e0dfacd352b9ed",
+    "pica_metal_upload.mm": "55bc611a217c7d83e0c15afe541347493d47b2a7317246394fe1d052f12aa874",
+    "pica_metal_lcd_native.mm": "380778d81d12cb24facd5f4db6e920eba04abd2427a40828b8f66a99ce7ceb44",
+    "pica_metal_transfers.mm": "6ecae4141b54d55d5a0bfffa4a15ed8d9710445120f1c7472d3cf0373bb77a19",
+    "exporter-adapter/pica_metal_visibility_export.mm": "9551cdc97a8d8bc60b5c52fa31c8df83d74ddef8f6292df5f9f71db05787a361"
+  },
+  "objective": "Identify whether one CURRENT adjacent copy/decode/display command boundary has no required guestvisibility/CPUexport/presentation/error observation, without changing command creation/encoding/commit/tracking/ownership. Counts+ordered semantic observations only, no CPUms estimate.",
+  "minimum_capture": {
+    "guest_window": "Freeze one contiguous five-refresh slice [2704,2709) in existing scored scene, based on retained rolling-window endpoint2706, NOT claiming an exact hitch at2706. Normal replay remains same3000refreshes and all400ROI work.",
+    "why_distinct": "Old histogram lost joint order and dependencies and predates acceptedimport changes. This captures current operation sequence+producerinterval+publication/visibility joins, not rerun of old histogram or fullGPU capture.",
+    "enable": "New diagnostic-only exact1 AND diagnostics1, defaultOFF, fixedprivateJIT100/all4/SDL1x/skip0/pacing/Publishledger+threeimports1, heaps/NativeSegments/closedvariants0. No policy-toggle/native run authorized by this design.",
+    "endpoints": "One initial owner-thread queue frontier and authority producer-ID anchors for relevant spans, then monotonic owner event sequence throughslice, final queue/frontier/completeness footer aftercleanexit. No new wait tofinishslice; retain orderedcommit/Track/events afterwindow onlytoresolvealreadycreated IDs, bounded samecapacity."
+  },
+  "records": {
+    "fixed_storage": "At most131072 POD records of atmost128B (16MiB), plus64 pending-command IDslots and fixed32activequeueanchors, static/one preallocated diagnosticbuffer. No per-event allocation/formatting/logging, no strong/weak command/resource retention, no ObjCassociations/customcallbacks.",
+    "overflow": "Recordcapacity/IDoverflow/serialwrap/missingmapping sets experimentinvalid and stops observerrecording only. Original guestwork/commands/checks continue normally; finalgate rejects whole diagnostic. No autoretry/largerbuffer/windowchase.",
+    "common_fields": [
+      "schema/sourcehash/nativePID/ownerthreadID once inheader",
+      "monotonic eventsequence; currentVideoCore frame; operationID; caller enum/line and existing QueueWork/reason enum",
+      "command temporarybirthID beforecommit and actual queueissuednative serial afterTrack; queue-lifetime identity onlywithintheprocess",
+      "event type and captured existing success/failure/unknown result; NOTfreshStatus/Poll forobserver"
+    ],
+    "interval_fields": [
+      "Actual original plan source/destination GuestInterval plus exact Rows(widthbytes,stridebytes,count), layoutflags/pixelbytes/flip and existingvalidated routeenum. No contentdump/ROM/shader source/texturebytes.",
+      "For existing authoritative sourcepiece: clippedbegin/end, nativewriter selfbound producerqueue+serial, generation/residency, rawvscolorvsdepthtype, knownsamequeue/tracked flags alreadyread byrealalgorithm. Generic/unsealed/unknown resource => hard unknownbarrier.",
+      "Exact published destination stripe descriptors and producerserial, decoded/attachment invalidation notice ranges, materialization/guestread/export bounds. Preserve padding geometry; footprintoverlap alone neverpayloadproof."
+    ],
+    "identity_without_lifetime_change": "Assign diagnostic operation/birthIDs at actual commandcreation/adoption hooks. Map rawpointer only while actual caller owns unsubmitted command, resolve+remove mapping atactualTrack toacceptednative queue serial. No pointer identity acrossrelease/process. Unregisteredcommand/cancel/reusedpointer/unclosedbirth mapping =>unknown/invalid, never assumeABAabsence. Existing writer nativeproof serial+generation labels retainedproducer references; no observer-created lease."
+  },
+  "exact_hooks": [
+    {
+      "file": "pica_metal_native_draw_lane.mm",
+      "sites": "Fill1182, CopyTexture1288, TransferDisplay1461; PublishPending2727 entry and current realcommit sites2741/2787; PublishBytes631",
+      "observe": "Operationbegin/end actualplans/Rows; existing pending draw/copy/import state and literal flush trigger. Record BEFORE realFlush and AFTERactualcommit/Track, not run another plan/flush/check. Distinguishfillcachehit(publication/no newcommand) versusactualfill."
+    },
+    {
+      "file": "pica_metal_native_draw_lane.mm",
+      "sites": "ResolveBytes735 sourcepiece loop941-1000 and existing rawvalidate~760; DecodeTexture2010; AcquireTiledColor2406; AcquireTiledDepthStencil2539",
+      "observe": "Capture only existing selected sourceowner/rawresource/readiness results and copied/exportedpiece/ranges. Exact read/export barriers and dependency edges toactualconsumercommand. No new NativeSegments/Status/IsTrackedProducer callsolelyforobserver."
+    },
+    {
+      "file": "pica_metal_submission_queue.mm",
+      "sites": "Reserve214; Retire279; Track344; IsTrackedProducer407; Predecessors420; RejectWrites209; Drain485",
+      "observe": "Existing queueoccupancy/reserve-vsretire-wait reason, Track queueissuedserial and ticketcount/receiptidentity, predecessorserials+validationpresence, actual existingreturnstatus/failure. No extra waiting/polling/retirement, no driver or OS hooks."
+    },
+    {
+      "file": "pica_metal_guest_authority.cpp",
+      "sites": "Publish115, Invalidate211, NativeSegments222, MarkMaterialized354, ReadIntoScratch370",
+      "observe": "Afterexistingvalidation publication order+exactranges/writerproducerIDs, invalidation/materialization/CPUread/export begin/end; existingfailure paths. No reordering or shortcuts; no addedCovers/Poll virtualcalls."
+    },
+    {
+      "file": "pica_metal_native_draw_lane.mm",
+      "sites": "ReadGuest2944, InvalidateGuest2980, Export/readback~3025/3053, FlushGuest3064; Present2333 around ValidatePresentationReceipts and ResolveBytes callback",
+      "observe": "Guest-read/cachevisibility/CPUexport/guestoverwrite/presentation receipt boundaries with exactintervals; any unknowncallback edge is not mergeeligible."
+    },
+    {
+      "file": "pica_metal_draw_group.mm + pica_metal_upload.mm",
+      "sites": "DrawGroup pending.command creation460; Commit595-630; UploadArena::Submit609",
+      "observe": "Draw command birth, drawcount, actualupload.Submit/commit result and Trackserialjoin; do not log every draw, expand pipeline state or alter encodergrouping."
+    },
+    {
+      "file": "pica_metal_lcd_native.mm + exporter-adapter/pica_metal_visibility_export.mm",
+      "sites": "LCD command creation170 + commits187/218; queuedcolor/depth export helpers~202/277/401; synchronous exporter command commits",
+      "observe": "Creation/commit join and hard present/capture/CPUexport/validation barrier. Unknown exportcommands remain barriers; do not silently exclude untracked GPUwork."
+    }
+  ],
+  "offline_acceptance": [
+    "Allcurrent bounded eventcount/Trackserial/commit/publication chains close withoutunknownmapping/drop/overflow; fixedslice data cannot establish wholeworkload/universalabsence. Exact bound inputhashes+existingwork/state/files/bothLCD parity required before interpretation.",
+    "For one adjacent pair, derive RAW/WAR/WAW edges from exact logical payload and physicalresourceproducer/generation; verify neither guestCPUread/export/present/checkpoint/validation/error ordering nor attachment change observes earlierboundary. Generic callback/unknown command/resource/tail/shaderfeedback =>ineligible.",
+    "Observer can show candidateincidence and explain required boundaries. It CANNOT certify merged error-word lifetime, commandretainedReferences, callbackpurity, alias/textureview interactions or modified publication semantics; those require separate sourceproof+component/paritygate beforepolicyimplementation.",
+    "No assuming either footprint-disjointness or sameguestformat implies disjointresource/storage. No generalreadlease, delayedPendingreuse, skipwork/effect/check removal, or reopenedWAW/color-depth/worker/heap/fusionroute.",
+    "If no candidate pair qualifies, close diagnostic and documentwhy; no variant/retry/sweep."
+  ],
+  "driver_cpu_context_limits": [
+    "Owner-thread sequence explains Cara commitcount and dependency decisions, not exact asynchronous Metalworker scheduling, driverinternal batching/trapcount or GPUutilization. Current profile _submitAvailableCommandBuffers demonstrates driver batching alreadyexists.",
+    "Reuse existing task/threadCPU snapshots and PointsOfInterest ROI boundaries only forcoarsecontext; no per-event wallclocks, driverthread hooks or MetalGPUtrace. Running sampleweights are nottimebudgets; kernelCPU overlaps totalCPU.",
+    "Diagnostic instrumentation perturbs CPU/retention/scheduling; this singleorderedtrace has NOperformancecomparison. Any laterquietcomparison disablesobserver and keeps original400ROI/totalCPU/tailcriteria; no CPUms estimate from counts."
+  ],
+  "reviewer_action": "Source-only design and existing source line lookup; no implementation, fixture/compiler/device/native/GPUcapture or runtime changes."
+}
