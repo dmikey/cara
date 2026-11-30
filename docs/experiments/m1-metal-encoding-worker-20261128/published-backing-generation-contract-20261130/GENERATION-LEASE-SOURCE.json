@@ -1,0 +1,17 @@
+{
+  "scope": "Source-only finite generation ownership contract; no production edits/build/test/probe/runtime. No pooling implementation release.",
+  "revision": "680a138218fe532a0ef110e50c23a47b98ea84a7",
+  "contract_sha256": "f9d7eb96109d6b09fc9cd2a49b5a1674296055f5e4dcf48fd97fb8e6709613c9",
+  "source_files": {
+    "pica_metal_native_draw_lane.mm": "05524751320b6b7884cbc96f353bbfe2157db2c5e19f691286355ba70c5cd164",
+    "pica_metal_surface_writer.h": "f6362230c5be68de1febea82640c44324115ce97911832026b041afbe86999f7",
+    "pica_metal_transfers.h": "7d5947ab5ebffe9263ae827074e85b31d752b561b1c0b017ae638f66c7772650",
+    "pica_metal_transfers.mm": "6ecae4141b54d55d5a0bfffa4a15ed8d9710445120f1c7472d3cf0373bb77a19",
+    "pica_metal_lcd_compose.mm": "de52134b1dcae93f88ad24d7161885d8fd69e3ccb57af7f126cbe4f8d73af595",
+    "pica_metal_upload.mm": "dcb3443be2e0786e391b0bbc738d8c6399e3a2ae0ff92aaece666858def9efc5",
+    "pica_metal_draw_group.mm": "e5c1645c350d218f39e8806768566dda8bee4c5a36613f2b7dd062a3e48a2174",
+    "pica_metal_submission_queue.mm": "3c4b00faadb097a8bbe3aecc4f44857a58927de7fb6a8c953db6dfa29f7aa1d0"
+  },
+  "raw_buffer_accessor_callers": "All current calls in native draw lane; definition only in surface writer header.",
+  "status": "BLOCKED_FOR_REUSE_IMPLEMENTATION; token-carrying fresh-allocation plumbing is prospective next step."
+}
