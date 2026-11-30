@@ -1,0 +1,54 @@
+{
+  "status": "SOURCE_AND_RETAINED_EVIDENCE_ONLY_NO_FIX_OR_RUNTIME_RELEASE",
+  "candidate": "Investigate redundant same-owner dirty-region interval-map replacement, strictlyinsideexistingInvalidateRegion tail; notcachedsnapshot/no guestreadmovement/no drawbatching.",
+  "evidence": {
+    "current_fixed_primary_invalidation_nested_elapsed_ms_per_refresh": {
+      "O1": 0.7584722222222222,
+      "N1": 0.7248888888888888,
+      "N2": 0.7836944444444445,
+      "O2": 0.7555277777777778
+    },
+    "whole_scope_limit": "~0.725..0.784ms coversALLdrawcolor/depthinvalidation work, notavailableCPU/recoverablemapcost",
+    "retained_source_chain": [
+      "RasterizerDrawDirtyInvalidate scope gl_rasterizer.cpp3411: calls InvalidateRegion percolor/depthdraw",
+      "InvalidateRegion gl_rasterizer_cache.cpp4110..4207 preservesownerbounds, aliasinvalidations/watchers/traces/removals and then always dirty_regions.set at4187 forregion_owner",
+      "Vendoredboost concept/interval_map.hpp285: set_at unconditionally erase(interval) then insert(interval,value), no same-value containmentfastpath here"
+    ],
+    "old_sample_support": {
+      "file": "outputs/cara-slide-next-cpu-20261125/late-profile-1/inclusive.txt",
+      "sha256": "a68bcfe75976dba1996ce4f038440524fd34cfed96647ff4fb09a4f93caafe79",
+      "observation": "Old3sdwarf563samples: InvalidateRegion2.49%inclusive/1.07%self, onlydirectional; differentAPK/checkpoint/instrumentation andcannottransferCPUshare/currentgain"
+    }
+  },
+  "distinctness": [
+    "Reviewedcurrentlocalclosedroute reports: FBO-objectcache neutral; acceptedUBO/state/layout/packed retained; nativeGS/layoutspecialization closed; separablepair blocked; earlysnapshot duplicate search failed; fusedsnapshot blockedasyncwriters.",
+    "This examinesONLY finalmaprepresentation mutation aftereveryoriginal perdrawcheck, callback, notification, aliasinvalidations andlogicalwork. None ofthose wouldbe skipped. It isNOT a proposal tocacheInvalidateRegion orbatchtwoDraw tails."
+  ],
+  "required_proof_before_any_fix": [
+    "Measure actualsame-owner completecoverage incidence atoriginalmapoperation; currentretainedrowsdonotidentifyit.",
+    "Prove currentmap accessserialization/ownerthread orparticipatingwriteprotocol; RPC/DSPasyncwriterlesson prohibitsassumingquiescence. A cachedpointer/GLuint/generationwithoutstrongauthority isinsufficient.",
+    "Exactno-gapfullcoverage+sameSurfaceobjectrequired; holes/partialoverlap/differentowner/erase/removal/resize/contextchange mustnormalfallback. Preservealloriginalassertions/watchers/traces/removal order andeachdraw effect.",
+    "Check currentupstream/main beforeimplementation; evidence isboundtofrozen351source, notclaimlatestmainmissingfix.",
+    "Containmentcheckitself maycostasmuchas erase/insert. Need actualCPU/end-to-endmatchedproof; instruction/mapopreduction aloneisnotawin."
+  ],
+  "limits": [
+    "No newCPU/GPUprofile, counters, build, devicecall, codeoverlay ordefaultchange.",
+    "Existingnestedinvalidationwallcannotisolate treeoperation CPU orprovemajorremainingbottleneck; dominant~5.4mssubmitelapsed remainsopaqueCPUdriverwork/busyspin.",
+    "Zero-tailcandidate staysOFF; completed4runfailureunchanged."
+  ],
+  "source_sha256": {
+    "rasterizer": {
+      "file": "src/video_core/renderer_opengl/gl_rasterizer.cpp",
+      "sha256": "938d92526128e6dbd2a613289b3927a75530292d80f7ee97b532a53514ca6c02"
+    },
+    "cache": {
+      "file": "src/video_core/renderer_opengl/gl_rasterizer_cache.cpp",
+      "sha256": "f19c02206ae9d67ce431efe3cedec95593072698abf1b4db61d257be91034c95"
+    },
+    "boost_set": {
+      "file": "externals/boost/boost/icl/concept/interval_map.hpp",
+      "sha256": "6487040cfb2fea840d2c032228cf0a8557da7d6ed114e67d53d429760655645b"
+    }
+  },
+  "retained_attribution_sha256": "13c25d39d0307d008ae29d9608e1d2d7238b2c6b37e1c84c3e0f6a001d4e6280"
+}

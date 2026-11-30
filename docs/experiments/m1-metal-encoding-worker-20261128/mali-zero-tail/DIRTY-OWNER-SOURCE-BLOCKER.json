@@ -1,0 +1,74 @@
+{
+  "status": "BLOCKED_SOURCE_ONLY_CANDIDATE_UNSTAGED_NO_RUNTIME_RELEASE",
+  "target": "Elide finalsame-owner dirty_regions.set onlywhen currentexistingmapvaluealreadyexact; preservealloriginalcallbacks/bounds/aliases/checks/order",
+  "retained_cost_scope": "OnlywholeDrawDirtyInvalidate elapsed~.725..784ms/ref; actualsame-owner rewriteincidence andtree-onlyCPUcost NOTEXPOSED. No savingsclaim.",
+  "conditional_math": {
+    "required": "Nonempty exactinterval fullyinsideONEcurrentsegment; sameCachedSurfaceobjectpointer AND same sharedownershipcontrolblock(!a.owner_before(b)&&!b.owner_before(a)); incomingownerheldstrongbyactualdraw/copy/filllocal; no cachedproofacrosscalls",
+    "logical_effect": "Underexclusive serializedmapaccess, Boost set_at erase+insert ofsameSurfacevalue recanonicalizes sameinterval/value sequence. Thisdoesnotpreserveallocator/node/iteratoridentity; mustprove thosearenotobserved. Samepointerwithoutcontrolblockequality insufficient forlifetimes.",
+    "required_unchanged": "Originalregionboundsassertions, ownerinvalid_regions.erase, everyaliasinvalid_regions.insert, watcherinvalidations, trace callbacks and removalhandling executeatoriginalboundaries. GuardwouldoccupyONLYoldsetlocation; post-setremovalloop staysafterit. Nooverlaywaswritten."
+  },
+  "correction_chain": [
+    "RPCWRITE isasyncguestmemorywriter, butitsallowedstartPROCESS_IMAGE/HEAP/N3DS_EXTRA ranges plusmax24bytes doNOTreachcanonicalLINEAR/NEW_LINEAR/VRAMrangesinRasterizerFlushVirtualRegion. Thereforetheolderfusedsnapshotrawmemoryblocker cannotbyitselfdecidethisdirtymaptarget.",
+    "CameraasyncworkeronlyReceiveFrame; actualWriteBlockoccursCoreTimingCompletionEvent. DSPrawmemorywritesdonotestablishdirtymapmutators. Noautomaticimportoftheoldblocker.",
+    "RPCREAD isDISTINCTconcretemapmutator: arbitrarycanonicaladdress<=32bytes, asyncReadBlock flushesGPUcachedpages anddirtyownership. Thiscloses the serialization gate negatively."
+  ],
+  "concrete_chain": [
+    {
+      "source": "core/rpc/rpc_server.cpp",
+      "lines": "27..36",
+      "fact": "HandleReadMemory explicitlycommentsasync; addressunrestricted; invokesMemory.ReadBlock. Packetreadsize<=MAX_READ_SIZE32."
+    },
+    {
+      "source": "core/rpc/rpc_server.cpp",
+      "lines": "108..127",
+      "fact": "HandleRequestsLoop callsHandleSingleRequest onown request_handler_thread; noemu-threadmarshal shown."
+    },
+    {
+      "source": "core/memory.cpp",
+      "lines": "632..658",
+      "fact": "ReadBlock RasterizerCachedMemory callsRasterizerFlushVirtualRegion currentvaddr/copy_amount/FlushMode::Flush beforememorycopy."
+    },
+    {
+      "source": "core/memory.cpp",
+      "lines": "572..610",
+      "fact": "CanonicalLINEAR_HEAP/NEW_LINEAR_HEAP/VRAM range maps tophysical and callsRasterizer.FlushRegion synchronously."
+    },
+    {
+      "source": "video_core/renderer_opengl/gl_rasterizer.cpp",
+      "lines": "3822..3829",
+      "fact": "FlushRegion executesexistingsoftwarebatch flush thenres_cache.FlushRegion; DrawBatchTraceFence ismetadata-only, notmutex/writercoordination."
+    },
+    {
+      "source": "video_core/renderer_opengl/gl_rasterizer_cache.cpp",
+      "lines": "3997..4045",
+      "fact": "FlushRegion iteratesdirty_regions, exportsdirtysurfacebytes then dirty_regions-=flushed_intervals. ThusRPCREAD canchangeorclearcoverage."
+    },
+    {
+      "source": "video_core/renderer_opengl/gl_rasterizer_cache.cpp",
+      "lines": "4110..4207",
+      "fact": "Proposedquery/elision sitecurrentlyunconditionalset4187. No shared maplock/owner-threadmarshal protocol ininspected chain."
+    },
+    {
+      "source": "core/core.cpp",
+      "lines": "507..509",
+      "fact": "RPCserver instantiated unlessCARA_SOFTWARE_PRESENTATIONorCARA_IOS. RetainedAndroidAtlas351hasneither exclusion; directGLNOTCOMPILEDqueue doesnotdisableRPC."
+    }
+  ],
+  "counterexample_scope": "Abstractinterleaving, notobservedlivepacket/GPUcausality: ownerA coversrange; mainthreadpredicateprovescoverage; RPCReadFlush erasesdirtysubrange; originalsubsequentswouldrestoreAownership, elisionwouldleavegap. ActualunsynchronizedC++mapaccess mayalreadyrace; baselineUBdoesnotauthorizeanewprooforprovethisinterleavingisdefined.",
+  "unmet_contract": "Needrealparticipatingquery/flush/set/lifecycle serialization oractualwriter-absentcapability. NoRPCtrafficobserved isNOTcapability; checkingcurrentthread/stickygenerationwithoutatomicsharedprotocol isNOTenough. Do notsilentlydisableRPC oraddbroadlockingforunmeasuredgain.",
+  "disposition": "STOP source route; no engineoverlay/CPUoracle/build/native/seed/profiles/newcounters/packets ordefaultchange. Existingzero-tailadoptionFAIL/KEEP_OFF unchanged. Preserveforfuture sharedownershipprotocol review.",
+  "source_sha256": {
+    "core/rpc/rpc_server.cpp": "90bba4dfae1cfde1bfda7af8014bda411de8e4b106e2a1edd0303494265ae359",
+    "core/rpc/rpc_server.h": "76f3ee1a3a49fe84c1f41a709c438d2cb0215b9973b0a44e0a7f6b2ad7d03198",
+    "core/rpc/packet.h": "c6dc6d04f335b691365df5c9c1ebd50f57514828346542f5a23c1288b4724c37",
+    "core/memory.cpp": "2fec1353ae58b636c32b716ff6177e3de15809b16ad237f462fbc9896cdbb01b",
+    "core/memory.h": "8b83481b826f96b02b7260d8dcc111e92c352ba6d825b2bf27b5b7de080a83d8",
+    "core/core.cpp": "2c313a2091717473aa4662cb6999eb0dd572ad2c904fe3690185d2ecdde13b39",
+    "core/hle/service/cam/cam.cpp": "adc3e52b2043d85f6e841bfb4a38c6cf1ee4a42b2c3d9cfaec7122fd2a5ec148",
+    "video_core/renderer_opengl/gl_rasterizer.cpp": "938d92526128e6dbd2a613289b3927a75530292d80f7ee97b532a53514ca6c02",
+    "video_core/renderer_opengl/gl_rasterizer_cache.cpp": "f19c02206ae9d67ce431efe3cedec95593072698abf1b4db61d257be91034c95",
+    "video_core/renderer_opengl/gl_rasterizer_cache.h": "c1941b25d22c028c573ba14a0567db4f810b8719b695a40060d80499bc7a30e0"
+  },
+  "prior_target_sha256": "a5637488d53accebf2a4f0c9184115452e56cf30dc0605ed7413cca22fe14d0b",
+  "prior_attribution_sha256": "13c25d39d0307d008ae29d9608e1d2d7238b2c6b37e1c84c3e0f6a001d4e6280"
+}
