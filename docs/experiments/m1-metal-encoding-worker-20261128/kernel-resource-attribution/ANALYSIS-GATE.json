@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "scope": "ONE retained XML attribution child only; no production/native/profiler/device execution or performance claim",
+  "bound_files": {
+    "attribute.py": "dcb53a62735676c4a5e378be2e0ca04d68ebea78a2de3de2e577e2b5416d9b85",
+    "SOURCE-REVIEW.json": "da6d019fc53e90c076d9e65ccad0a8bff887dcd9d3cb569e6ef11009a7987d32",
+    "ATTRIBUTION.json": "c9ec156eab9f6481975fdd310b0864d749ef65daf0c951bef854f6e76f9e44c5",
+    "attempt-1/attribute.json": "aab49e401f24baa4abc7125a72e99404ea718f89fe5d583489d2ca5af23c531b",
+    "attempt-1/attribute.log": "7bb20c7bbb4bab23fce165a9d11c7b59a3ffa6b4000323dfeec643254fbedfd9"
+  }
+}

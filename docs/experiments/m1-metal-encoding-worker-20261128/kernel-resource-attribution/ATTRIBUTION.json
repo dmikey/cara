@@ -1,0 +1,926 @@
+{
+  "passed": true,
+  "source_sha256": "dcb53a62735676c4a5e378be2e0ca04d68ebea78a2de3de2e577e2b5416d9b85",
+  "final_gate_sha256": "4aba65feb8cf6c16e7503e3113a67670a2be1200d521418f16cf52f41d64414e",
+  "samples_sha256": "d65bde357ffcac143c4e77a11b80cca6543e61b4b2533259445fae0ed8df5337",
+  "native_running_samples": 6874,
+  "kernel_samples": 720,
+  "roles": {
+    "nonowner": 586,
+    "owner": 134
+  },
+  "exclusive_nearest_native_frame": [
+    {
+      "role": "nonowner",
+      "nearest_native_symbol": "<no resolved Cara frame>",
+      "samples": 584,
+      "sample_weight_ns": 584000000,
+      "kernel_symbols": [
+        {
+          "symbol": "IOGeneralMemoryDescriptor::prepare(unsigned int)",
+          "inclusive_weight_ns": 209000000
+        },
+        {
+          "symbol": "IOGeneralMemoryDescriptor::wireVirtual(unsigned int)",
+          "inclusive_weight_ns": 207000000
+        },
+        {
+          "symbol": "IOUnifiedAddressTranslator::doMap(IOMemoryDescriptor*, unsigned long long, unsigned long long, unsigned int)",
+          "inclusive_weight_ns": 188000000
+        },
+        {
+          "symbol": "pmap_iommu_map",
+          "inclusive_weight_ns": 94000000
+        },
+        {
+          "symbol": "IOUnifiedAddressTranslator::commitUnmaps()",
+          "inclusive_weight_ns": 62000000
+        },
+        {
+          "symbol": "pmap_iommu_unmap",
+          "inclusive_weight_ns": 60000000
+        },
+        {
+          "symbol": "IOCommandGate::runAction(int (*)(OSObject*, void*, void*, void*, void*), void*, void*, void*, void*)",
+          "inclusive_weight_ns": 57000000
+        },
+        {
+          "symbol": "IOSharedDataQueue::enqueue(void*, unsigned int)",
+          "inclusive_weight_ns": 29000000
+        },
+        {
+          "symbol": "IODataQueue::sendDataAvailableNotification()",
+          "inclusive_weight_ns": 28000000
+        },
+        {
+          "symbol": "mach_absolute_time",
+          "inclusive_weight_ns": 21000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPUCommandQueueSubmitCommandBuffers",
+          "inclusive_weight_ns": 536000000
+        },
+        {
+          "symbol": "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+          "inclusive_weight_ns": 536000000
+        },
+        {
+          "symbol": "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+          "inclusive_weight_ns": 536000000
+        },
+        {
+          "symbol": "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+          "inclusive_weight_ns": 536000000
+        },
+        {
+          "symbol": "IOGPUCommandQueue::submit_command_buffers(IOGPUCommandQueueCommandBufferArgs const*, unsigned long long, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 531000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::t_submit_command_buffer(unsigned long, unsigned long, unsigned long, unsigned long)",
+          "inclusive_weight_ns": 530000000
+        },
+        {
+          "symbol": "IOGPUCommandQueue::submit_command_buffer(IOGPUCommandQueueCommandBufferArgs const*)",
+          "inclusive_weight_ns": 527000000
+        },
+        {
+          "symbol": "IOGPUCommandQueue::submitCommandBuffer(IOGPUCommandQueueCommandBufferArgs const*)",
+          "inclusive_weight_ns": 478000000
+        },
+        {
+          "symbol": "IOGPUCommandQueue::processCommandBuffer(IOGPUCommandQueueCommandBufferArgs const*)",
+          "inclusive_weight_ns": 476000000
+        },
+        {
+          "symbol": "IOGPUCommandQueue::processSegmentKernelCommands(IOGPUSegmentResourceList*, IOGPUKernelCommand const*, IOGPUKernelCommand const*, unsigned char const*, unsigned char const*, IOGPUCommandQueueCommandBufferArgs const*)",
+          "inclusive_weight_ns": 475000000
+        }
+      ]
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::PicaMetalNativeDrawLane::AllocateBytes(Cara::MetalTransfer::GuestInterval, std::__1::source_location)",
+      "samples": 83,
+      "sample_weight_ns": 83000000,
+      "kernel_symbols": [
+        {
+          "symbol": "IOBufferMemoryDescriptor::initWithPhysicalMask(task*, unsigned int, unsigned long long, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 62000000
+        },
+        {
+          "symbol": "IOMemoryDescriptor::createMappingInTask(task*, unsigned long long, unsigned int, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 41000000
+        },
+        {
+          "symbol": "IOMemoryDescriptor::makeMapping(IOMemoryDescriptor*, task*, unsigned long long, unsigned int, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 37000000
+        },
+        {
+          "symbol": "IOGeneralMemoryDescriptor::doMap(_vm_map*, unsigned long long*, unsigned int, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 28000000
+        },
+        {
+          "symbol": "IOGeneralMemoryDescriptor::initWithOptions(void*, unsigned int, unsigned int, task*, unsigned int, IOMapper*)",
+          "inclusive_weight_ns": 21000000
+        },
+        {
+          "symbol": "IOMemoryDescriptor::addMapping(IOMemoryMap*)",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "symbol": "kalloc_type_impl",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "symbol": "copyin",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IORecursiveLockLock",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "OSSet::initWithCapacity(unsigned int)",
+          "inclusive_weight_ns": 2000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPUResourceCreate",
+          "inclusive_weight_ns": 83000000
+        },
+        {
+          "symbol": "-[IOGPUMetalResource initWithDevice:remoteStorageResource:options:args:argsSize:]",
+          "inclusive_weight_ns": 83000000
+        },
+        {
+          "symbol": "-[IOGPUMetalBuffer initWithDevice:pointer:length:alignment:options:sysMemSize:gpuAddress:gpuTag:placementSparsePageSize:placementSparseResidencyBytes:args:argsSize:deallocator:]",
+          "inclusive_weight_ns": 83000000
+        },
+        {
+          "symbol": "-[IOGPUMetalBuffer initWithDevice:pointer:length:alignment:options:sysMemSize:gpuAddress:gpuTag:args:argsSize:deallocator:]",
+          "inclusive_weight_ns": 83000000
+        },
+        {
+          "symbol": "-[AGXBuffer(Internal) initWithDevice:length:alignment:pointerTag:options:isSuballocDisabled:resourceInArgs:pinnedGPULocation:]",
+          "inclusive_weight_ns": 83000000
+        },
+        {
+          "symbol": "-[AGXBuffer(Internal) initWithDevice:length:alignment:options:isSuballocDisabled:resourceInArgs:pinnedGPULocation:]",
+          "inclusive_weight_ns": 83000000
+        },
+        {
+          "symbol": "-[AGXBuffer initWithDevice:length:alignment:options:isSuballocDisabled:pinnedGPULocation:]",
+          "inclusive_weight_ns": 83000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::s_new_resource(IOGPUDeviceUserClient*, void*, IOExternalMethodArguments*)",
+          "inclusive_weight_ns": 74000000
+        },
+        {
+          "symbol": "IOGPUDevice::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 73000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 73000000
+        }
+      ]
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::PicaMetalNativeDrawLane::AcquireTiledColor(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, MTLPixelFormat, Cara::PicaMetalTextureDecoder const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&)",
+      "samples": 11,
+      "sample_weight_ns": 11000000,
+      "kernel_symbols": [
+        {
+          "symbol": "IOGeneralMemoryDescriptor::initWithOptions(void*, unsigned int, unsigned int, task*, unsigned int, IOMapper*)",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "IOBufferMemoryDescriptor::initWithPhysicalMask(task*, unsigned int, unsigned long long, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "mach_memory_entry_ownership",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IOMemoryDescriptor::setOwnership(task*, int, unsigned int)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "OSObject::retain() const",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IORangeAllocator::allocate(unsigned long long, unsigned long long*, unsigned long long)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "copyout",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "copyin",
+          "inclusive_weight_ns": 1000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPUResourceCreate",
+          "inclusive_weight_ns": 11000000
+        },
+        {
+          "symbol": "-[IOGPUMetalResource initWithDevice:remoteStorageResource:options:args:argsSize:]",
+          "inclusive_weight_ns": 11000000
+        },
+        {
+          "symbol": "-[IOGPUMetalTexture initWithDevice:descriptor:sysMemSize:sysMemRowBytes:vidMemSize:vidMemRowBytes:args:argsSize:]",
+          "inclusive_weight_ns": 11000000
+        },
+        {
+          "symbol": "-[AGXTexture initWithDevice:desc:isSuballocDisabled:]",
+          "inclusive_weight_ns": 11000000
+        },
+        {
+          "symbol": "IOGPUDevice::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 8000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 8000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::s_new_resource(IOGPUDeviceUserClient*, void*, IOExternalMethodArguments*)",
+          "inclusive_weight_ns": 8000000
+        },
+        {
+          "symbol": "IOGPUSysMemory::withOptions(IOGPU*, task*, IOGPUDevice*, IOGPUResource*, unsigned int, unsigned long long, unsigned long long, task*)",
+          "inclusive_weight_ns": 7000000
+        },
+        {
+          "symbol": "IOGPUResource::newResourceWithOptions(IOGPU*, IOGPUDevice*, eIOGPUResType, unsigned long long, unsigned long long, unsigned int, unsigned long long*, IOGPUNewResourceArgs*, unsigned long long&, unsigned long long&)",
+          "inclusive_weight_ns": 7000000
+        },
+        {
+          "symbol": "IOGPUBufferMemoryDescriptor::inTaskWithOptions(task*, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int)",
+          "inclusive_weight_ns": 6000000
+        }
+      ]
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)::$_8::operator()(unsigned long) const",
+      "samples": 9,
+      "sample_weight_ns": 9000000,
+      "kernel_symbols": [
+        {
+          "symbol": "IOGeneralMemoryDescriptor::initWithOptions(void*, unsigned int, unsigned int, task*, unsigned int, IOMapper*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOBufferMemoryDescriptor::initWithPhysicalMask(task*, unsigned int, unsigned long long, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "kalloc_type_impl",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "OSObject_typed_operator_new",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "IOMemoryDescriptor::setOwnership(task*, int, unsigned int)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "ipc_port_release_send",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "ptrauth_utils_sign_blob_generic",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IORangeAllocator::allocate(unsigned long long, unsigned long long*, unsigned long long)",
+          "inclusive_weight_ns": 1000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPUResourceCreate",
+          "inclusive_weight_ns": 9000000
+        },
+        {
+          "symbol": "-[IOGPUMetalResource initWithDevice:remoteStorageResource:options:args:argsSize:]",
+          "inclusive_weight_ns": 9000000
+        },
+        {
+          "symbol": "-[IOGPUMetalTexture initWithDevice:descriptor:sysMemSize:sysMemRowBytes:vidMemSize:vidMemRowBytes:args:argsSize:]",
+          "inclusive_weight_ns": 9000000
+        },
+        {
+          "symbol": "-[AGXTexture initWithDevice:desc:isSuballocDisabled:]",
+          "inclusive_weight_ns": 9000000
+        },
+        {
+          "symbol": "IOGPUDevice::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 7000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 7000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::s_new_resource(IOGPUDeviceUserClient*, void*, IOExternalMethodArguments*)",
+          "inclusive_weight_ns": 7000000
+        },
+        {
+          "symbol": "IOGPUSysMemory::withOptions(IOGPU*, task*, IOGPUDevice*, IOGPUResource*, unsigned int, unsigned long long, unsigned long long, task*)",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "symbol": "IOGPUResource::newResourceWithOptions(IOGPU*, IOGPUDevice*, eIOGPUResType, unsigned long long, unsigned long long, unsigned int, unsigned long long*, IOGPUNewResourceArgs*, unsigned long long&, unsigned long long&)",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "symbol": "IOGPUBufferMemoryDescriptor::inTaskWithOptions(task*, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int)",
+          "inclusive_weight_ns": 3000000
+        }
+      ]
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::MetalSurfaceWriter::~MetalSurfaceWriter()",
+      "samples": 6,
+      "sample_weight_ns": 6000000,
+      "kernel_symbols": [
+        {
+          "symbol": "IOGeneralMemoryDescriptor::prepare(unsigned int)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IOUnifiedAddressTranslator::doUnmap(IOMemoryDescriptor*, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "OSObject::release() const",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "OSObject_typed_operator_delete",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "OSObject::free()",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "OSMetaClass::instanceDestructed() const",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IORecursiveLockLock",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "OSObject::taggedRelease(void const*, int) const",
+          "inclusive_weight_ns": 1000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPUObject::release() const",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "IOGPUDevice::delete_resource(unsigned int)",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "ioGPUResourceFinalize",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "-[IOGPUMetalResource dealloc]",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "-[IOGPUMetalBuffer dealloc]",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "-[AGXBuffer dealloc]",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "-[AGXG13GFamilyBuffer dealloc]",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "IOGPUResource::unmap()",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUResource::free()",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUResource::sharedRelease(IOGPUDevice*)",
+          "inclusive_weight_ns": 2000000
+        }
+      ]
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::EncodeQueuedCheckedDepthExport(id<MTLCommandBuffer>, id<MTLTexture>, Cara::PicaGuestRange, objc_object<MTLTexture>, id<MTLComputePipelineState>, Cara::PicaGuestRange, id<MTLBuffer>)",
+      "samples": 6,
+      "sample_weight_ns": 6000000,
+      "kernel_symbols": [
+        {
+          "symbol": "IOBufferMemoryDescriptor::initWithPhysicalMask(task*, unsigned int, unsigned long long, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "IOMemoryDescriptor::makeMapping(IOMemoryDescriptor*, task*, unsigned long long, unsigned int, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "IOMemoryDescriptor::createMappingInTask(task*, unsigned long long, unsigned int, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "IOGeneralMemoryDescriptor::doMap(_vm_map*, unsigned long long*, unsigned int, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "IOGeneralMemoryDescriptor::initWithOptions(void*, unsigned int, unsigned int, task*, unsigned int, IOMapper*)",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "kalloc_type_impl",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "OSObject_typed_operator_new",
+          "inclusive_weight_ns": 2000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPUResource::newResourceWithOptions(IOGPU*, IOGPUDevice*, eIOGPUResType, unsigned long long, unsigned long long, unsigned int, unsigned long long*, IOGPUNewResourceArgs*, unsigned long long&, unsigned long long&)",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "IOGPUDevice::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::s_new_resource(IOGPUDeviceUserClient*, void*, IOExternalMethodArguments*)",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "IOGPUResourceCreate",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "-[IOGPUMetalResource initWithDevice:remoteStorageResource:options:args:argsSize:]",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "-[IOGPUMetalBuffer initWithDevice:pointer:length:alignment:options:sysMemSize:gpuAddress:gpuTag:placementSparsePageSize:placementSparseResidencyBytes:args:argsSize:deallocator:]",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "-[IOGPUMetalBuffer initWithDevice:pointer:length:alignment:options:sysMemSize:gpuAddress:gpuTag:args:argsSize:deallocator:]",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "-[AGXBuffer(Internal) initWithDevice:length:alignment:pointerTag:options:isSuballocDisabled:resourceInArgs:pinnedGPULocation:]",
+          "inclusive_weight_ns": 6000000
+        },
+        {
+          "symbol": "-[AGXBuffer(Internal) initWithDevice:length:alignment:options:isSuballocDisabled:resourceInArgs:pinnedGPULocation:]",
+          "inclusive_weight_ns": 6000000
+        }
+      ]
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::EncodeQueuedTiledColor(id<MTLCommandBuffer>, id<MTLComputePipelineState>, id<MTLTexture>, Cara::PicaGuestRange, objc_object, unsigned int)",
+      "samples": 5,
+      "sample_weight_ns": 5000000,
+      "kernel_symbols": [
+        {
+          "symbol": "IOBufferMemoryDescriptor::initWithPhysicalMask(task*, unsigned int, unsigned long long, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "kalloc_type_impl",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "copyout",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IOGeneralMemoryDescriptor::initWithOptions(void*, unsigned int, unsigned int, task*, unsigned int, IOMapper*)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IOMemoryDescriptor::makeMapping(IOMemoryDescriptor*, task*, unsigned long long, unsigned int, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IOMemoryDescriptor::createMappingInTask(task*, unsigned long long, unsigned int, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IOGeneralMemoryDescriptor::doMap(_vm_map*, unsigned long long*, unsigned int, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 1000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPUResourceCreate",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "symbol": "-[IOGPUMetalResource initWithDevice:remoteStorageResource:options:args:argsSize:]",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "symbol": "-[IOGPUMetalBuffer initWithDevice:pointer:length:alignment:options:sysMemSize:gpuAddress:gpuTag:placementSparsePageSize:placementSparseResidencyBytes:args:argsSize:deallocator:]",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "symbol": "-[IOGPUMetalBuffer initWithDevice:pointer:length:alignment:options:sysMemSize:gpuAddress:gpuTag:args:argsSize:deallocator:]",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "symbol": "-[AGXBuffer(Internal) initWithDevice:length:alignment:pointerTag:options:isSuballocDisabled:resourceInArgs:pinnedGPULocation:]",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "symbol": "-[AGXBuffer(Internal) initWithDevice:length:alignment:options:isSuballocDisabled:resourceInArgs:pinnedGPULocation:]",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "symbol": "-[AGXBuffer initWithDevice:length:alignment:options:isSuballocDisabled:pinnedGPULocation:]",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "symbol": "IOGPUBufferMemoryDescriptor::inTaskWithOptions(task*, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int)",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "IOGPUSysMemory::withOptions(IOGPU*, task*, IOGPUDevice*, IOGPUResource*, unsigned int, unsigned long long, unsigned long long, task*)",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "IOGPUResource::newResourceWithOptions(IOGPU*, IOGPUDevice*, eIOGPUResType, unsigned long long, unsigned long long, unsigned int, unsigned long long*, IOGPUNewResourceArgs*, unsigned long long&, unsigned long long&)",
+          "inclusive_weight_ns": 4000000
+        }
+      ]
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, Cara::PicaMetalDepthImportPipelines const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&, bool)",
+      "samples": 4,
+      "sample_weight_ns": 4000000,
+      "kernel_symbols": [
+        {
+          "symbol": "IOGeneralMemoryDescriptor::initWithOptions(void*, unsigned int, unsigned int, task*, unsigned int, IOMapper*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOBufferMemoryDescriptor::initWithPhysicalMask(task*, unsigned int, unsigned long long, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "copyin",
+          "inclusive_weight_ns": 1000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPUResourceCreate",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "-[IOGPUMetalResource initWithDevice:remoteStorageResource:options:args:argsSize:]",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "-[IOGPUMetalTexture initWithDevice:descriptor:sysMemSize:sysMemRowBytes:vidMemSize:vidMemRowBytes:args:argsSize:]",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "-[AGXTexture initWithDevice:desc:isSuballocDisabled:]",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "IOGPUBufferMemoryDescriptor::inTaskWithOptions(task*, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUSysMemory::withOptions(IOGPU*, task*, IOGPUDevice*, IOGPUResource*, unsigned int, unsigned long long, unsigned long long, task*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUResource::newResourceWithOptions(IOGPU*, IOGPUDevice*, eIOGPUResType, unsigned long long, unsigned long long, unsigned int, unsigned long long*, IOGPUNewResourceArgs*, unsigned long long&, unsigned long long&)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUDevice::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::s_new_resource(IOGPUDeviceUserClient*, void*, IOExternalMethodArguments*)",
+          "inclusive_weight_ns": 3000000
+        }
+      ]
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::MetalLCD::EncodeLinearScanout(id<MTLCommandBuffer>, Cara::MetalLCD::Pipelines const&, Cara::MetalLCD::Scanout const&, Cara::MetalTransfer::ByteView const&)",
+      "samples": 4,
+      "sample_weight_ns": 4000000,
+      "kernel_symbols": [
+        {
+          "symbol": "IOGeneralMemoryDescriptor::initWithOptions(void*, unsigned int, unsigned int, task*, unsigned int, IOMapper*)",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "IOBufferMemoryDescriptor::initWithPhysicalMask(task*, unsigned int, unsigned long long, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "kalloc_type_impl",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "OSObject_typed_operator_new",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "ptrauth_utils_sign_blob_generic",
+          "inclusive_weight_ns": 1000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPUResourceCreate",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "-[IOGPUMetalResource initWithDevice:remoteStorageResource:options:args:argsSize:]",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "-[IOGPUMetalTexture initWithDevice:descriptor:sysMemSize:sysMemRowBytes:vidMemSize:vidMemRowBytes:args:argsSize:]",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "-[AGXTexture initWithDevice:desc:isSuballocDisabled:]",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "symbol": "IOGPUDevice::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::s_new_resource(IOGPUDeviceUserClient*, void*, IOExternalMethodArguments*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUBufferMemoryDescriptor::inTaskWithOptions(task*, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int)",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "IOGPUSysMemory::withOptions(IOGPU*, task*, IOGPUDevice*, IOGPUResource*, unsigned int, unsigned long long, unsigned long long, task*)",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "symbol": "IOGPUResource::newResourceWithOptions(IOGPU*, IOGPUDevice*, eIOGPUResType, unsigned long long, unsigned long long, unsigned int, unsigned long long*, IOGPUNewResourceArgs*, unsigned long long&, unsigned long long&)",
+          "inclusive_weight_ns": 2000000
+        }
+      ]
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::EncodeDepthImport(id<MTLCommandBuffer>, Cara::PicaMetalDepthImportPipelines const&, id<MTLBuffer>, unsigned long, id<MTLTexture>, objc_object, Cara::PicaGuestTilePatch const*, bool)",
+      "samples": 3,
+      "sample_weight_ns": 3000000,
+      "kernel_symbols": [
+        {
+          "symbol": "IOGeneralMemoryDescriptor::initWithOptions(void*, unsigned int, unsigned int, task*, unsigned int, IOMapper*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOBufferMemoryDescriptor::initWithPhysicalMask(task*, unsigned int, unsigned long long, unsigned long long, unsigned long long)",
+          "inclusive_weight_ns": 3000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPUBufferMemoryDescriptor::inTaskWithOptions(task*, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUSysMemory::withOptions(IOGPU*, task*, IOGPUDevice*, IOGPUResource*, unsigned int, unsigned long long, unsigned long long, task*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUResource::newResourceWithOptions(IOGPU*, IOGPUDevice*, eIOGPUResType, unsigned long long, unsigned long long, unsigned int, unsigned long long*, IOGPUNewResourceArgs*, unsigned long long&, unsigned long long&)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUDevice::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::s_new_resource(IOGPUDeviceUserClient*, void*, IOExternalMethodArguments*)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "IOGPUResourceCreate",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "-[IOGPUMetalResource initWithDevice:remoteStorageResource:options:args:argsSize:]",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "-[IOGPUMetalBuffer initWithDevice:pointer:length:alignment:options:sysMemSize:gpuAddress:gpuTag:placementSparsePageSize:placementSparseResidencyBytes:args:argsSize:deallocator:]",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "symbol": "-[IOGPUMetalBuffer initWithDevice:pointer:length:alignment:options:sysMemSize:gpuAddress:gpuTag:args:argsSize:deallocator:]",
+          "inclusive_weight_ns": 3000000
+        }
+      ]
+    },
+    {
+      "role": "nonowner",
+      "nearest_native_symbol": "(anonymous namespace)::RunHostUi(SDL_Window*, NSWindow*, CAMetalLayer*, (anonymous namespace)::HostEvents&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, unsigned int)",
+      "samples": 2,
+      "sample_weight_ns": 2000000,
+      "kernel_symbols": [
+        {
+          "symbol": "proc_pid",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "memcpy",
+          "inclusive_weight_ns": 1000000
+        }
+      ],
+      "driver_symbols": []
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::PicaMetalNativeDrawLane::PublishBytes(id<MTLCommandBuffer>, id<MTLBuffer>, Cara::MetalTransfer::Rows const&)",
+      "samples": 1,
+      "sample_weight_ns": 1000000,
+      "kernel_symbols": [
+        {
+          "symbol": "copyin",
+          "inclusive_weight_ns": 1000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "-[_MTLCommandQueue commitCommandBuffer:wake:]",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "-[IOGPUMetalCommandBuffer commit]",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "-[AGXG13GFamilyCommandBuffer commit]",
+          "inclusive_weight_ns": 1000000
+        }
+      ]
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, Cara::MetalIndexUploadProof const*)",
+      "samples": 1,
+      "sample_weight_ns": 1000000,
+      "kernel_symbols": [
+        {
+          "symbol": "kalloc_type_impl",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "OSObject_typed_operator_new",
+          "inclusive_weight_ns": 1000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPU::createResource(IOGPUDevice*, unsigned int)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IOGPUResource::newResourceWithParentResourceID(IOGPU*, IOGPUDevice*, eIOGPUResType, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long*, unsigned int)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IOGPUDevice::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::new_resource(IOGPUNewResourceArgs*, IOGPUNewResourceReturnData*, unsigned long long, unsigned int*)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IOGPUDeviceUserClient::s_new_resource(IOGPUDeviceUserClient*, void*, IOExternalMethodArguments*)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "IOGPUResourceCreate",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "-[IOGPUMetalResource initWithDevice:remoteStorageResource:options:args:argsSize:]",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "-[IOGPUMetalBuffer initWithPrimaryBuffer:heapIndex:bufferIndex:bufferOffset:length:args:argsSize:gpuTag:]",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "-[AGXBuffer(Internal) initWithDevice:length:alignment:pointerTag:options:isSuballocDisabled:resourceInArgs:pinnedGPULocation:]",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "-[AGXBuffer(Internal) initWithDevice:length:alignment:options:isSuballocDisabled:resourceInArgs:pinnedGPULocation:]",
+          "inclusive_weight_ns": 1000000
+        }
+      ]
+    },
+    {
+      "role": "owner",
+      "nearest_native_symbol": "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)::$_0::operator()(Cara::MetalGuestWrite const&, unsigned int, unsigned int) const",
+      "samples": 1,
+      "sample_weight_ns": 1000000,
+      "kernel_symbols": [
+        {
+          "symbol": "memcpy",
+          "inclusive_weight_ns": 1000000
+        }
+      ],
+      "driver_symbols": [
+        {
+          "symbol": "IOGPUResourceCreate",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "-[IOGPUMetalResource initWithDevice:remoteStorageResource:options:args:argsSize:]",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "-[IOGPUMetalBuffer initWithPrimaryBuffer:heapIndex:bufferIndex:bufferOffset:length:args:argsSize:gpuTag:]",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "-[AGXBuffer(Internal) initWithDevice:length:alignment:pointerTag:options:isSuballocDisabled:resourceInArgs:pinnedGPULocation:]",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "-[AGXBuffer(Internal) initWithDevice:length:alignment:options:isSuballocDisabled:resourceInArgs:pinnedGPULocation:]",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "symbol": "-[AGXBuffer initWithDevice:length:alignment:options:isSuballocDisabled:pinnedGPULocation:]",
+          "inclusive_weight_ns": 1000000
+        }
+      ]
+    }
+  ],
+  "scope": "Retained exact ROI only. Exclusive sample attribution by nearest resolved native binary frame; inclusive driver/kernel symbols overlap. Sampling weights are not API durations, quiet gains, GPU utilization or a matched GL comparison. No native frame is retained explicitly rather than assigned to an allocation."
+}

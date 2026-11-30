@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "Read-only REPORT review against ATTRIBUTION and previously reviewed frozen trace, without XML parse rerun.",
+  "report_sha256": "b526d787b1eafbe9a24cbc8585cacca27d22c190efd99b738fe8b0ce9695e2f5",
+  "attribution_sha256": "c9ec156eab9f6481975fdd310b0864d749ef65daf0c951bef854f6e76f9e44c5",
+  "recommendation_sha256": "fcae2ef2dec41ce1d2c77b65c06306bb27f46a8ef5e78ce9836905bfb47e86f3",
+  "checks": [
+    "Owner134 AllocateBytes83 and other exclusive caller counts reconcile with720",
+    "Nonowner586 consists584 no-Cara plus2 UI;536 submission occurrence is inclusive subset, not additive",
+    "No allocation-count/API-duration/GL-gain claim",
+    "Same-renderer selected outputs only, not cross-renderer or whole-game proof",
+    "GL lock failure/closed-no-retry preserved",
+    "Rejected heaps closed, private/public defaults unchanged"
+  ],
+  "candidate_status": "SOURCE_DESIGN_ONLY_EXACT_CALLER_FREQUENCY_UNMEASURED",
+  "candidate": "Fresh transient ResolveBytes staging at AcquireTiledColor2493 only; explicit exact-command+CPU lease, no published writer buffers or ByteView ABI migration. Needs no-escape/fused/error proof before implementation."
+}

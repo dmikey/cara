@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "source_sha256": "dcb53a62735676c4a5e378be2e0ca04d68ebea78a2de3de2e577e2b5416d9b85",
+  "final_trace_gate_sha256": "4aba65feb8cf6c16e7503e3113a67670a2be1200d521418f16cf52f41d64414e",
+  "scope": "Independent SOURCE-only review for ONE retained-XML child under existing proper-host phase guard with 15s/1MiB log bound and clean final receipt. No native/build/profiler/capture/device release; no project imports or parser execution by reviewer.",
+  "checks": [
+    "Hardbound previously reviewed FINAL gate and raw samples/kernel report hashes",
+    "Exact own native PID and half-open2400..2800marker interval, Running only",
+    "Strict genuine kernel binary name/path plus resolved symbols; userspace IOKit stubs excluded",
+    "Native caller requires exact READY executable path/name and resolved symbol",
+    "Exclusive nearest-leaf native frame per kernel-bearing sample, owner/nonowner separation, explicit no-native-frame bucket",
+    "Running/kernel sample count reconciliation and exclusive group count closure",
+    "Existing reports lack kernel-bearing nearest-native caller grouping; this is distinct attribution"
+  ],
+  "pre_execution_source_corrections": [
+    "Exclude unresolved/redacted/empty/hex native symbols",
+    "Bind exact native binary path",
+    "Hardbind reviewed FINAL-TRACE-GATE hash"
+  ],
+  "limits": [
+    "Sampling incidence/weights are not measured API duration, quiet gain, GPU usage or GL comparison",
+    "Inclusive kernel/driver symbol details overlap; never sum their weights",
+    "Successful output remains contingent on one owned child0/reaped/group-empty/no-cleanup receipt"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "status": "SOURCE_ONLY_DESIGN_PREREQUISITE_NO_RUNTIME_CANDIDATE",
+  "files": {
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": "783372941dfefd5e49f944576fb67fcd0dc88b2480174472c9f2004823f59dbd",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_guest_writer.h": "0c00b8bebfbaae7bcb12e4179b01a4b0e4b134de2a450d0b17515acb0d232dce",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h": "f6362230c5be68de1febea82640c44324115ce97911832026b041afbe86999f7",
+    "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/emulator/src/video_core/renderer_metal/pica_metal_transfer_heap.h": "9b3d01e0dbf7fb5cb62d4e6ed1cfdc189c59562c6430ac9574b2ea968390dcec",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/transfer-allocation-census-1/RESULT.json": "52e64714d18ffe79f831934fe9f413cb4c17c0d4746e99a9ecf23bfba7289c0f",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/TRANSFER-HEAPS-DECISION.json": "93be1323a83444231fde6b3aabc2deb88accdf235f4e92c44ed769e228fc405a",
+    "outputs/cara-m1-kernel-attribution-20261130/ATTRIBUTION.json": "c9ec156eab9f6481975fdd310b0864d749ef65daf0c951bef854f6e76f9e44c5"
+  },
+  "recommendation_sha256": "5692274e2f7141bf2948aab080e270f0812eabbe15dbdd4c9e07f5574b36c444",
+  "no_production_changes_or_execution": true
+}

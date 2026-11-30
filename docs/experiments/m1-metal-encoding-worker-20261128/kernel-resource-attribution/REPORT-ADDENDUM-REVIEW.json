@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "scope": "Read-only review of additional public-API lead; no capability probe/compiler/runtime.",
+  "report_sha256": "099a41a3fa831e30e32d4465fe8508449fccc433db2670c4255df197f3a14da4",
+  "previous_report_review_sha256": "dcba10f6ffaf4d53a152412e53d840d8e22c8368542f77a6b8e2da088c77570b",
+  "residency_contract_sha256": "ed04ee20d465d3ea416d5783c806814b5d5b58dd0a9d198ebd35a6d140340714",
+  "findings": [
+    "Public SDK confirms macOS15/iOS18 ordinary queue residency APIs",
+    "Report correctly labels unmeasured hypothesis and keeps hazard checks",
+    "No existing exact resource-object attribution proves immutable cache residency overhead"
+  ],
+  "candidate_callsite_bound": {
+    "historical_census_line": 924,
+    "phase": 1,
+    "all_ResolveBytes_staging_calls": 2791,
+    "requested_bytes": 782292224,
+    "AcquireTiledColor_subset_lower_bound": 0,
+    "AcquireTiledColor_subset_upper_bound": 2791,
+    "limits": "Different historical source/VideoCore phase, not exact ROI; census does not split ResolveBytes consumers or prove their lifetime."
+  }
+}

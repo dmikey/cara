@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "-B",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-m1-kernel-attribution-20261130/attribute.py"
+  ],
+  "passed": true,
+  "checks": 3,
+  "cleanup": [],
+  "timeout_s": 15,
+  "pid": 95324,
+  "last_owned_compilers": {},
+  "exit": 0,
+  "group_empty": true,
+  "elapsed_s": 1.239201625
+}

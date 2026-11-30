@@ -83,3 +83,7 @@ The [current ordered-boundary diagnostic](ordered-boundary-observer/README.md) p
 ## Reconciling the M1 owner and process CPU savings
 
 The [retained counter and worker-stack analysis](cpu-savings-attribution/REPORT.md) shows most of the descriptive mean saving survives: owner CPU falls0.231ms/ref and process CPU falls0.199ms/ref. Only0.031ms is offset elsewhere; promotion still fails the original repeat-drift rule. The supplementary accounting includes exited threads, unlike the paired-live nonowner subtotal. In the retained OFF controls Metal has1.855ms/ref more kernel CPU than OpenGL, offset by0.836ms less user CPU. Earlier running stacks identify IOGPU submission workers, without exposing kernel internals or establishing per-API durations. No native/profiler experiment or default change was made for this analysis.
+
+## Resolved kernel resource attribution
+
+The [new kernel-stack profile and retained caller attribution](kernel-resource-attribution/REPORT.md) separate allocation on the emulation thread from driver residency/submission work. AllocateBytes is the nearest native caller in83 of134 owner kernel-bearing samples;536 nonowner kernel-bearing samples contain the driver submit stack. These are sample incidences, not API durations or a new gain. Selected Metal correctness passed; the conditional OpenGL control stopped on a busy installed-app gameplay lock and is excluded without retry. Persistent transfer-buffer leases and bounded explicit residency are source investigations only; no new optimization or default is enabled.
