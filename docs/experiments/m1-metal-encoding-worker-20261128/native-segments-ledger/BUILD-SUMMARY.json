@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "source_files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": {
+      "before": "d0ba3ddd87baa9c6d6d294fb29445d326fa02f424cadac9f1b4fb6fe237596ae",
+      "after": "d526174dc627015e75c51dacae30c06865beb4f509bc18c18a903f9ca21c07be"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h": {
+      "before": "92df880588af08a4c47774f18e51841ce5fa8e14a14ae0b1a49f28b0b7e227ea",
+      "after": "1322949cdb28efec6d7f915d4a953b4ad23842d27b5c4cf2dd400c412d9e35ee"
+    }
+  },
+  "scope": "One privateM1 build defaultOFF sealed NativeSegments validation ledger. FullGPU/allchecks/timing/GLSL/guestcode intact. No native/app/public changes.",
+  "revision": "8ff78d2e87f282b83eda80a4dc2f9d146b016140",
+  "gpu_libraries_byte_identical": {
+    "cara-pica.metallib": "ea3587a03e277b3e5e605c4360c11853e2a2f2f573880e404c9b940ba732569a",
+    "cara-scaled-crop-rgb8.metallib": "d410599515e9fe0f45f38232896c27ffc0fedfe1e2220e8ac5f965496aa3db51"
+  },
+  "raw_receipt_sha256": "d1858c11f27dcfc8d2ddd8c64a28ec6a44be164debd34cd1ecc893467fcfba14"
+}

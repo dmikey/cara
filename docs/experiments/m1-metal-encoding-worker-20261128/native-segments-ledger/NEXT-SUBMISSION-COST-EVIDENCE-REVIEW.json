@@ -1,0 +1,367 @@
+{
+  "status": "SOURCE_ONLY_NO_DISTINCT_SUBMISSION_OPTIMIZATION_JUSTIFIED_BY_RETAINED_EVIDENCE",
+  "source_revision": "8ff78d2e87f282b83eda80a4dc2f9d146b016140",
+  "evidence_hashes": {
+    "ledger-cpu-poi-profile-1/metal/CPU-ROI.json": "24af2495994f9255a37ef7f627b4415d9a0e7fb2e2b4be6e062d9bf5f7868d10",
+    "ledger-cpu-poi-profile-1/gl/CPU-ROI.json": "cd527ef07dde7a76c9790f6975e279dcffcda964df8c794a8395603b881eab76",
+    "submission-boundary-trace-1/RESULT.json": "25118279d1403a025db9863bc21e6a4384e875f6af0185bee996f6fbe576473f",
+    "raw-copy-observer-equal-stride-native-1/RESULT.json": "039e279445058ab8202fcae0fcea18aea84263cc21c164a94c1017ab54bbf15a",
+    "WAW-PADDING-DECISION.json": "6f1092d574715b53732010bf7a9a6ce26341576c56bad76d14046764da1ea7c3",
+    "COLOR-DEPTH-IMPORT-DECISION.json": "0080d8844c029770dcfd0b8b54ab1df6593d67859e01fa8bb60c193c8913263e",
+    "copy-decode-activation-1/RESULT.json": "2f1ebd5c0fd89074357126bf5e9d08cfa8e0712f984a0e6f219611bf794c56f1",
+    "ENCODE-BATCH-SELECTION.json": "1abba4f503010caee8d02ee521b2aa0faf27e260b07810ad226d4e41ee534b8f"
+  },
+  "source_hashes": {
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": "d0f039362cd8f4c96abea590171332aa59d0121222e6aa7785617c16ab4b72f5",
+    "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm": "d7d3ac24bdd88d0f289dda1cc4f69e662ddc1b1b06415a1f71a69ade01ec52c1",
+    "emulator/src/video_core/renderer_metal/pica_metal_transfers.mm": "6ecae4141b54d55d5a0bfffa4a15ed8d9710445120f1c7472d3cf0373bb77a19"
+  },
+  "sampled_submission": {
+    "sample_weight_ns": 7885000000,
+    "exclusive_submission_weight_ns": 1032000000,
+    "exclusive_submission_fraction": 0.13088142041851616,
+    "owner_submission_category_weight": 0,
+    "scope": "Timer-based running-thread CPU sample weights, not measured individual CPU durations or GPU time. Kernel stacks disabled, kernel entry boundary may be visible. Statistical aliasing/unresolved stacks possible. Categories mutually exclusive by documented precedence; inclusive symbol weights NOT additive. No rawenvironment or sourcepaths included."
+  },
+  "actual_retained_count_evidence": {
+    "historical_trace_revision": "cdef497525540788dc7389a4bbca1689c5fef691",
+    "all_validated_caller_rows": [
+      {
+        "kind": "track",
+        "detail": 6,
+        "line": 2212,
+        "total": 3000,
+        "roi": 400,
+        "caller": "MetalLCD::Receipt Cara::PicaMetalNativeDrawLane::Present(CAMetalLayer *__strong, const Layout::FramebufferLayout &, const MetalLCD::Pipelines &, MetalLCD::Filter, MetalLCD::EdgeMode, const MetalGuestAuthority::GuestReader &, bool, unsigned int, bool)"
+      },
+      {
+        "kind": "track",
+        "detail": 4,
+        "line": 579,
+        "total": 34786,
+        "roi": 4782,
+        "caller": "void Cara::PicaMetalNativeDrawLane::PublishBytes(__strong id<MTLCommandBuffer>, __strong id<MTLBuffer>, const MetalTransfer::Rows &)"
+      },
+      {
+        "kind": "track",
+        "detail": 3,
+        "line": 579,
+        "total": 7,
+        "roi": 0,
+        "caller": "void Cara::PicaMetalNativeDrawLane::PublishBytes(__strong id<MTLCommandBuffer>, __strong id<MTLBuffer>, const MetalTransfer::Rows &)"
+      },
+      {
+        "kind": "track",
+        "detail": 2,
+        "line": 579,
+        "total": 11594,
+        "roi": 1594,
+        "caller": "void Cara::PicaMetalNativeDrawLane::PublishBytes(__strong id<MTLCommandBuffer>, __strong id<MTLBuffer>, const MetalTransfer::Rows &)"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 1106,
+        "total": 5193,
+        "roi": 779,
+        "caller": "void Cara::PicaMetalNativeDrawLane::Fill(MetalTransfer::FillRegisters, const MetalTransfer::Pipelines &)"
+      },
+      {
+        "kind": "track",
+        "detail": 2,
+        "line": 2539,
+        "total": 17391,
+        "roi": 2391,
+        "caller": "void Cara::PicaMetalNativeDrawLane::PublishPending(std::source_location)"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 1216,
+        "total": 5553,
+        "roi": 780,
+        "caller": "auto Cara::PicaMetalNativeDrawLane::CopyTexture(MetalTransfer::TextureCopyRegisters, const MetalTransfer::Pipelines &, const MetalGuestAuthority::GuestReader &)::(anonymous class)::operator()() const"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 1304,
+        "total": 5643,
+        "roi": 779,
+        "caller": "void Cara::PicaMetalNativeDrawLane::TransferDisplay(MetalTransfer::DisplayTransferRegisters, const MetalTransfer::Pipelines &, const PicaMetalTextureDecoder &, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 2825,
+        "total": 979,
+        "roi": 53,
+        "caller": "void Cara::PicaMetalNativeDrawLane::FlushGuest(PAddr, PAddr, const std::function<bool (PAddr, std::span<const u8>)> &)"
+      },
+      {
+        "kind": "track",
+        "detail": 5,
+        "line": 2307,
+        "total": 20379,
+        "roi": 3188,
+        "caller": "PicaMetalNativeAttachment Cara::PicaMetalNativeDrawLane::AcquireTiledColor(MetalTransfer::GuestInterval, u32, u32, MTLPixelFormat, const PicaMetalTextureDecoder &, __strong id<MTLComputePipelineState>, __strong id<MTLComputePipelineState>, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "track",
+        "detail": 5,
+        "line": 2472,
+        "total": 5687,
+        "roi": 797,
+        "caller": "PicaMetalNativeAttachment Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(MetalTransfer::GuestInterval, u32, u32, const PicaMetalDepthImportPipelines &, __strong id<MTLComputePipelineState>, __strong id<MTLComputePipelineState>, const MetalGuestAuthority::GuestReader &, bool)"
+      },
+      {
+        "kind": "decode_entry",
+        "detail": 33,
+        "line": 1867,
+        "total": 2580795,
+        "roi": 408861,
+        "caller": "id<MTLTexture> Cara::PicaMetalNativeDrawLane::DecodeTexture(const PicaMetalTextureDecoder &, MetalTransfer::GuestInterval, u32, u32, u32, u32, bool, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "track",
+        "detail": 5,
+        "line": 2108,
+        "total": 2043,
+        "roi": 0,
+        "caller": "id<MTLTexture> Cara::PicaMetalNativeDrawLane::DecodeTexture(const PicaMetalTextureDecoder &, MetalTransfer::GuestInterval, u32, u32, u32, u32, bool, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 1304,
+        "total": 16844,
+        "roi": 2391,
+        "caller": "void Cara::PicaMetalNativeDrawLane::TransferDisplay(MetalTransfer::DisplayTransferRegisters, const MetalTransfer::Pipelines &, const PicaMetalTextureDecoder &, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 2062,
+        "total": 70,
+        "roi": 0,
+        "caller": "id<MTLTexture> Cara::PicaMetalNativeDrawLane::DecodeTexture(const PicaMetalTextureDecoder &, MetalTransfer::GuestInterval, u32, u32, u32, u32, bool, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "track",
+        "detail": 5,
+        "line": 542,
+        "total": 136,
+        "roi": 0,
+        "caller": "void Cara::PicaMetalNativeDrawLane::SubmitSampledTextureBuild(__strong id<MTLCommandBuffer>)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 448,
+        "total": 16984,
+        "roi": 3188,
+        "caller": "void Cara::PicaMetalNativeDrawLane::Record(const TexturedMetalDraw &, const PicaMetalDrawViews &, const PicaMetalNativeAttachment &, const PicaMetalNativeAttachment &, TexturedMetalDraw *)"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 2731,
+        "total": 22,
+        "roi": 0,
+        "caller": "void Cara::PicaMetalNativeDrawLane::InvalidateGuest(PAddr, PAddr)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 2165,
+        "total": 1,
+        "roi": 0,
+        "caller": "MetalLCD::Receipt Cara::PicaMetalNativeDrawLane::Present(CAMetalLayer *__strong, const Layout::FramebufferLayout &, const MetalLCD::Pipelines &, MetalLCD::Filter, MetalLCD::EdgeMode, const MetalGuestAuthority::GuestReader &, bool, unsigned int, bool)"
+      },
+      {
+        "kind": "copy_flush",
+        "detail": 1,
+        "line": 2165,
+        "total": 1,
+        "roi": 0,
+        "caller": "MetalLCD::Receipt Cara::PicaMetalNativeDrawLane::Present(CAMetalLayer *__strong, const Layout::FramebufferLayout &, const MetalLCD::Pipelines &, MetalLCD::Filter, MetalLCD::EdgeMode, const MetalGuestAuthority::GuestReader &, bool, unsigned int, bool)"
+      },
+      {
+        "kind": "decode_entry",
+        "detail": 1,
+        "line": 1867,
+        "total": 3462758,
+        "roi": 656728,
+        "caller": "id<MTLTexture> Cara::PicaMetalNativeDrawLane::DecodeTexture(const PicaMetalTextureDecoder &, MetalTransfer::GuestInterval, u32, u32, u32, u32, bool, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 1908,
+        "total": 1583,
+        "roi": 0,
+        "caller": "id<MTLTexture> Cara::PicaMetalNativeDrawLane::DecodeTexture(const PicaMetalTextureDecoder &, MetalTransfer::GuestInterval, u32, u32, u32, u32, bool, const MetalGuestAuthority::GuestReader &)"
+      },
+      {
+        "kind": "draw_flush",
+        "detail": 0,
+        "line": 1106,
+        "total": 3534,
+        "roi": 797,
+        "caller": "void Cara::PicaMetalNativeDrawLane::Fill(MetalTransfer::FillRegisters, const MetalTransfer::Pipelines &)"
+      }
+    ],
+    "histogram_overflow": 0,
+    "copy_commit_closure": 17391,
+    "selected_phase_counts": {
+      "draw_group_submits": 39016,
+      "texture_copy_commands": 28985,
+      "texture_copy_batch_queued": 17391,
+      "texture_copy_batch_commits": 17391,
+      "texture_copy_batch_command_buffers_saved": 0,
+      "texture_copy_batch_hazards": 5553,
+      "queued_mip_build": 136,
+      "async_depth_imports": 5687,
+      "resolve_copy_plans": 20235,
+      "resolve_copy_commands": 7230642,
+      "resolve_adjacent_copy_pairs": 0,
+      "copy_decode_fusion_candidates": 0,
+      "copy_decode_fusion_hits": 0
+    },
+    "later_raw_observer_revision": "38e3337767b4292560b566d84fe489851c3d8025",
+    "later_raw_counts": {
+      "events": {
+        "total": 5553,
+        "roi": 780
+      },
+      "legacy_first_footprint_raw": {
+        "total": 0,
+        "roi": 0
+      },
+      "legacy_first_footprint_waw": {
+        "total": 5553,
+        "roi": 780
+      },
+      "payload_raw": {
+        "total": 0,
+        "roi": 0
+      },
+      "payload_waw": {
+        "total": 0,
+        "roi": 0
+      },
+      "raw_only": {
+        "total": 0,
+        "roi": 0
+      },
+      "waw_only": {
+        "total": 0,
+        "roi": 0
+      },
+      "both": {
+        "total": 0,
+        "roi": 0
+      },
+      "neither": {
+        "total": 5553,
+        "roi": 780
+      },
+      "padding_only_raw": {
+        "total": 0,
+        "roi": 0
+      },
+      "padding_only_waw": {
+        "total": 5553,
+        "roi": 780
+      },
+      "full_one_buffer_source": {
+        "total": 0,
+        "roi": 0
+      },
+      "multiple_full_buffers": {
+        "total": 0,
+        "roi": 0
+      },
+      "preflush_command_adoptable": {
+        "total": 5553,
+        "roi": 780
+      },
+      "actual_consumer_same_command": {
+        "total": 0,
+        "roi": 0
+      },
+      "fresh_destination": {
+        "total": 5553,
+        "roi": 780
+      },
+      "exact_full_source_fresh_raw_geometry": {
+        "total": 0,
+        "roi": 0
+      },
+      "future_source_shape_only": {
+        "total": 0,
+        "roi": 0
+      },
+      "future_shape_defer_true": {
+        "total": 0,
+        "roi": 0
+      },
+      "future_shape_defer_false": {
+        "total": 0,
+        "roi": 0
+      },
+      "analysis_incomplete": {
+        "total": 0,
+        "roi": 0
+      },
+      "incomplete_invalid_source": {
+        "total": 0,
+        "roi": 0
+      },
+      "incomplete_invalid_destination": {
+        "total": 0,
+        "roi": 0
+      },
+      "incomplete_invalid_pending_count": {
+        "total": 0,
+        "roi": 0
+      },
+      "incomplete_invalid_target": {
+        "total": 0,
+        "roi": 0
+      },
+      "incomplete_raw_bound": {
+        "total": 0,
+        "roi": 0
+      },
+      "incomplete_waw_bound": {
+        "total": 0,
+        "roi": 0
+      },
+      "incomplete_coverage_bound": {
+        "total": 0,
+        "roi": 0
+      },
+      "incomplete_unspecified": {
+        "total": 0,
+        "roi": 0
+      }
+    }
+  },
+  "findings": [
+    "Post-Publishledger CPUprofile sampled submission category13.09% across wholeprocess runningweights; inclusive _submitAvailableCommandBuffers1.032s, IOGPUMetalQueue submit1.012s and kerneltrap weights overlap. Submission category is driverworker threads, zero on identified ownerthread category. These are sample weights, not exactCPUms or recoverable budget.",
+    "Historical bounded boundary diagnostic demonstrates many transfer-induced commits and precisecaller counts; it precedes accepted import changes, so it cannot establish current surviving duplicate-command incidence. Guest transfer count alone is not removable command count.",
+    "Current TransferDisplay already uses one unsubmitted command for source resolution+retile, or sourceRGBAdecode+linearconversion; PublishBytes commits only after all required encoders. There is no source-evident second command for those same operations to simply remove.",
+    "Current ResolveBytes already gathers compatible manyrow copies on samecommand, with original blitfallback. Reducing encoders/copycalls there does not by itself reduce tracked submission objects.",
+    "Current CopyTexture full-footprint hazardbatch boundary has detailed retained observer evidence:5553events/780ROI, allpaddingonlyWAW, zeroRAW/full-one-buffer source/forwardinggeometry; that exact WAW route was tested and closedwithoutacceptedbenefit. It must not be renamed as a new RAW or commandpool experiment.",
+    "Accepted colorimport+firstdraw/deferredcache/proven-depthclear flags remain1. Broader color-depthjoin and worker batching remain closedOFF. Heap and newNativeSegments candidates remainOFF after primaryfailedgates; no variants/repeats justified here.",
+    "Driver submit batching already exists (_submitAvailableCommandBuffers). No retained joint sequence proves that a remaining pair of committed commands can be held/merged past its current ownership/guestvisibility boundary without changing predecessor/error/order semantics. Creating fewer commandobjects is not automatically legal or a speedwin."
+  ],
+  "precise_missing_evidence": [
+    "Current accepted-policy perboundary command sequence linked to exact source/destination interval dependencies, authority publications and visibility events; historicalcaller histogram lacks this joint order/provenance.",
+    "For one proposed pair, prove no guestread/CPUexport/presentation/fault/ownership observation requires the earlier commit, and that all error words/nativeclosure snapshots and bytecontents remain protected before deferred publication.",
+    "Quantify positive incidence and complete commandcount closure without introducing new clocks/diagnostics into quiettimings. Any prospective observer requires separate source plan/review; none authored or run here."
+  ],
+  "decision": "No new bounded submission policy can be selected from current retained artifacts without guessing or reopening a closed route. Document the gap; keep verified baseline and do not run a variant.",
+  "reviewer_execution": "Read-only JSON/source plus smallhashes only; no source/draft edits, build/fixture/native/device/heavybinary tools. No speedup claim."
+}

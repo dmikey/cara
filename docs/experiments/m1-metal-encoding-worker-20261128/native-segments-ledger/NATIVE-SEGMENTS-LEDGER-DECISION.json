@@ -1,0 +1,87 @@
+{
+  "decision": "KEEP_NATIVE_SEGMENTS_LEDGER_OFF",
+  "performance_accepted": false,
+  "correctness_passed": true,
+  "revision": "8ff78d2e87f282b83eda80a4dc2f9d146b016140",
+  "result_sha256": "6e5107ca46fd370486f139a848e304355a874a48022b696ea05fc03b6e46bb17",
+  "source_ready_sha256": "62944ac99ca100a029cf35be4b0534efd3c7a7aeb5ba8b9dc6b4ce189d9262b0",
+  "primary": "400-refresh scored total process CPU beyond maximum OFF/ON repeat drift; material tails must not regress",
+  "primary_metrics": {
+    "gl": [
+      16.318085,
+      16.2302525
+    ],
+    "off": [
+      17.114365,
+      17.4727625
+    ],
+    "on": [
+      16.975485,
+      17.2128125
+    ],
+    "max_metal_repeat_drift": 0.35839750000000237,
+    "on_off_margin": -0.09844749999999891,
+    "on_below_both_off_beyond_drift": false,
+    "gl_drift": 0.08783250000000109,
+    "on_vs_gl_margin": -0.9825599999999994,
+    "on_below_both_gl_beyond_drift": false
+  },
+  "secondary_owner_metrics": {
+    "gl": [
+      9.079437395,
+      8.971253855
+    ],
+    "off": [
+      13.0820960425,
+      13.172601145
+    ],
+    "on": [
+      12.883329167500001,
+      12.9100083325
+    ],
+    "max_metal_repeat_drift": 0.09050510249999988,
+    "on_off_margin": 0.17208770999999956,
+    "on_below_both_off_beyond_drift": true,
+    "gl_drift": 0.10818353999999886,
+    "on_vs_gl_margin": -3.9387544775,
+    "on_below_both_gl_beyond_drift": false
+  },
+  "secondary_instruction_metrics": {
+    "gl": [
+      113828759.6175,
+      113609874.91
+    ],
+    "off": [
+      125047592.835,
+      125095722.3925
+    ],
+    "on": [
+      121958081.24,
+      121849837.8275
+    ],
+    "max_metal_repeat_drift": 108243.41249999404,
+    "on_off_margin": 3089511.594999999,
+    "on_below_both_off_beyond_drift": true
+  },
+  "mean_process_cpu_saved_ms_per_refresh_descriptive_only": 0.1994150000000019,
+  "mean_instruction_reduction_percent": 2.5327065623313136,
+  "limits": [
+    "Both ON ownerCPU and instruction reductions clear their repeat comparisons, but primary totalCPU does not. Do not substitute a secondary metric for the predeclared primary.",
+    "ON2 lost one paired thread; process CPU includes it, paired nonowner decomposition is incomplete.",
+    "Same-renderer selected bothLCD/state/ticks/work/files exact; inherited crossGL precision differences remain.",
+    "Full recorded replay CPU is a secondary observation, not a replacement primary or coldshader claim.",
+    "No cappedFPS/power/GPUtime or universal/crossplatform gain claim; no case exclusion or retry."
+  ],
+  "full_recorded_process_cpu_ms_per_refresh": {
+    "gl-first": 15.712426,
+    "metal-off-1": 16.286432,
+    "metal-on-1": 16.170974666666666,
+    "metal-on-2": 16.18097,
+    "metal-off-2": 16.368547,
+    "gl-final": 15.642837333333334
+  },
+  "existing_private_publish_and_three_import_fixes": "Remain ON; historical wins must not be summed",
+  "public_apps_main_defaults": "Unchanged",
+  "owned_jobs": "Allsixnativecases exit0/reaped/groupempty; wrapper exit0.",
+  "independent_result_review_sha256": "ce2c2b76b5c166d07e630da76d4ce040055b6db89bef52ec1701ab84e60b778f"
+}

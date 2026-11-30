@@ -1,0 +1,93 @@
+--- a/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp
++++ b/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp
+@@ -13,8 +13,23 @@
+ #include <stdexcept>
+ 
+ namespace Cara {
++namespace {
++bool NativeSegmentsLedgerEnabled() {
++    static const bool enabled=[] {
++        const auto* flag=std::getenv("CARA_METAL_NATIVE_SEGMENTS_LEDGER");
++        const auto* diagnostics=std::getenv("CARA_NATIVE_DIAGNOSTICS");
++        return flag && std::string_view(flag)=="1" &&
++               diagnostics && std::string_view(diagnostics)=="1";
++    }();
++    return enabled;
++}
++} // namespace
++
+ 
+ MetalGuestAuthority::~MetalGuestAuthority() {
++    if(NativeSegmentsLedgerEnabled())
++        LOG_INFO(Render_OpenGL,"Metal native NativeSegments ledger batches={} original_status_calls_saved={} saturated={}",
++                 native_segments_batches,native_segments_checks_saved,native_segments_saturated);
+     if(NativePublishLedgerEnabled())
+         LOG_INFO(Render_OpenGL,"Metal native Publish ledger batches={} original_status_calls_saved={}",
+                  native_publish_batches,native_publish_checks_saved);
+@@ -225,6 +240,55 @@
+         return result;
+     }
+ 
++    // The complete map snapshot is inspected without virtual calls before
++    // choosing this route. Any generic/mixed/unsealed/metadata-overflow set
++    // retains the ENTIRE original loop below, including callback order.
++    if (NativeSegmentsLedgerEnabled()) {
++        auto first_region=regions.lower_bound(begin);
++        if(first_region!=regions.begin() && std::prev(first_region)->second.end>begin)
++            --first_region;
++        auto after_region=first_region;
++        std::size_t count=0;
++        for(;after_region!=regions.end() && after_region->first<end;++after_region)
++            ++count;
++        auto scan=first_region;
++        std::array<const MetalGuestWriter*,32> roots{};
++        std::size_t root_count=0;
++        const bool sealed=CollectNativePublishRoots<MetalGuestWriter>(count,roots,root_count,
++            [&](std::size_t){const auto* writer=scan->second.writer.get();++scan;return writer;},
++            [](const MetalGuestWriter* writer){return writer->NativePublishProof();});
++        if(sealed && count>2*root_count) {
++            for(std::size_t i=0;i<root_count;++i)
++                if(roots[i]->Status()==MetalGuestWriteStatus::Failed)
++                    throw std::runtime_error("Guest read depends on an invalid sealed Metal write");
++            // Every original clipped interval is checked literally, with the
++            // same order, gaps and strong writer references in the result.
++            for(auto current=first_region;current!=after_region;++current) {
++                const auto first=std::max(begin,current->first);
++                const auto last=std::min(end,current->second.end);
++                const auto& writer=current->second.writer;
++                if(!writer->Covers(first,last))
++                    throw std::runtime_error("Guest read depends on an invalid Metal write");
++                result.push_back({first,last,writer});
++            }
++            // Native sealed failures are absorbing. No Pending observation or
++            // completion/cache proof escapes this call; all downstream raw,
++            // CPU/export/presentation readiness checks remain unchanged.
++            for(std::size_t i=0;i<root_count;++i)
++                if(roots[i]->Status()==MetalGuestWriteStatus::Failed)
++                    throw std::runtime_error("Guest read depends on a sealed Metal write that failed during scan");
++            const auto saved=count-2*root_count;
++            if(native_segments_batches==std::numeric_limits<std::uint64_t>::max() ||
++               saved>std::numeric_limits<std::uint64_t>::max()-native_segments_checks_saved) {
++                native_segments_saturated=true;
++            } else {
++                ++native_segments_batches;
++                native_segments_checks_saved+=saved;
++            }
++            return result;
++        }
++    }
++
+     static const bool reuse_scan_status = [] {
+         const auto* value = std::getenv("CARA_METAL_REUSE_SCAN_STATUS");
+         return value && std::string_view(value) == "1";
+--- a/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h
++++ b/emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h
+@@ -49,6 +49,8 @@
+ 
+ private:
+     std::uint64_t native_publish_batches=0,native_publish_checks_saved=0;
++    mutable std::uint64_t native_segments_batches=0,native_segments_checks_saved=0;
++    mutable bool native_segments_saturated=false;
+     struct Region {
+         PAddr end;
+         MetalGuestWriterRef writer;

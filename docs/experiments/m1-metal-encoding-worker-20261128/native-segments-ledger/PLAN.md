@@ -1,0 +1,11 @@
+# M1 native segment validation experiment
+
+One new operation-local NativeSegments ledger, default off and private diagnostic opt-in. Reuse only the existing immutable native dependency seals; do not interpret a returned segment as ready for another queue or another function. All raw ResolveBytes, device, buffer, literal range, producer tracking, CPU/export/present/capture/save and original GPU work remain unchanged. Any unsealed/generic/mixed/crossqueue/overflow snapshot takes the entire original path before virtual methods are called. Initial and final original Status sweeps surround every literal Covers check. No partial result escapes failure.
+
+The independent design review identifies this as a remaining sampled CPU cost, not a promised number of milliseconds. The previously tested heap route remains off; Publish ledger and the three accepted import options stay on in all Metal controls.
+
+Sequence: freeze new source and actual-Authority/negative fixtures; independent source review; one monitored CPU gate; apply reviewed patch and build/sign/audit one private M1 engine; one normal-boot 3000-refresh activation replay at JIT CLK100/all4 timers/SDL/1x/skip0/pacing/QoS33. Require positive non-saturated batch/saved-call witness and exact selected same-renderer both-LCD/state/ticks/work/files closure versus frozen and latest control, clean owned exit. Stop and preserve first failure; no automatic retry.
+
+Only after activation passes, freeze and review one GL/OFF/ON/ON/OFF/GL timing bracket. Same normal-boot scene, shader cache policy, input schedule, work, settings and CPU/task/thread snapshots as prior brackets. No stacks, per-draw timers, GPU traces or allocation census during timing. All cases must pass before next. Compare total process CPU, instructions, kernel CPU, owner/nonowner overlap, p99/worst/rolling120 and full recorded replay, OFF and ON drift, background activity and memory. Do not discard a bad repeat. A local call-count decrease without end-to-end CPU/tail benefit is not acceptance and must not be presented as a win.
+
+Mali subagent owns the connected RG Slide and its same Gadd save comparison; CPU compilers/device collection and M1 timing get exclusive host windows coordinated with the parent. Existing installed apps/user files/public defaults remain unchanged. No Apple mobile use in this M1 objective.

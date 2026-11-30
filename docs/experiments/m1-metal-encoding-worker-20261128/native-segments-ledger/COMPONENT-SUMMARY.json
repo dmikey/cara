@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "scope": "ONE NEW ACTUAL Authority.NativeSegments CPU fixture under exactflag+diagnostics controls; all injected writers/seals/statuses SYNTHETIC, not realMetal/factoryprovenance. Generic/mixed/overflow/transient/clipping/gaps/pending/failure negatives. No repeated oldcomponentcases or nativegame/GL/device.",
+  "source_files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": {
+      "before": "d0ba3ddd87baa9c6d6d294fb29445d326fa02f424cadac9f1b4fb6fe237596ae",
+      "after": "d526174dc627015e75c51dacae30c06865beb4f509bc18c18a903f9ca21c07be"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h": {
+      "before": "92df880588af08a4c47774f18e51841ce5fa8e14a14ae0b1a49f28b0b7e227ea",
+      "after": "1322949cdb28efec6d7f915d4a953b4ad23842d27b5c4cf2dd400c412d9e35ee"
+    }
+  },
+  "production_review_sha256": "49473e8b580bb4cb95d492d138d83193d7514ad2cdb30e34f8e664a482d9ce61",
+  "independent_review_sha256": "58ca1518213d5941619363c1bab34f29a7b915481498bbd10bab7abcc65a5efe",
+  "fixture_sha256": "5113240b9c4056650703caa1f6112345cd65ec55a7f1b3131c45e2f47753bdd3",
+  "raw_receipt_sha256": "b2807e7800c7dcf5db0581ca2d2fc31b483bbf8081e08ebbd774d277a4afd204"
+}

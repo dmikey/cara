@@ -1,0 +1,86 @@
+{
+  "passed": true,
+  "status": "READINESS_CONSISTENCY_PASS_NOT_RUNTIME_RELEASE_OR_PERFORMANCE_RESULT",
+  "ready_sha256": "62944ac99ca100a029cf35be4b0534efd3c7a7aeb5ba8b9dc6b4ce189d9262b0",
+  "original_ready_v1_sha256": "8b32dee87f07b711e4fe07527f9f98b9d15ba91ee9a9c5c1a524f73ecb112335",
+  "source_revision": "8ff78d2e87f282b83eda80a4dc2f9d146b016140",
+  "production_review_sha256": "49473e8b580bb4cb95d492d138d83193d7514ad2cdb30e34f8e664a482d9ce61",
+  "peer_production_review_sha256": "58ca1518213d5941619363c1bab34f29a7b915481498bbd10bab7abcc65a5efe",
+  "timing_adapter_review_sha256": "68f5c95c142790bf41ded56ffa3cf8772759044735309da1eea5a9db1b546706",
+  "amendment_review_sha256": "48517961b3527b637b3921a03faa2a1c320035bb25ff3f79fead85a63ac4502c",
+  "evidence_sha256": {
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/native-segments-ledger-component-1/RESULT.json": "b2807e7800c7dcf5db0581ca2d2fc31b483bbf8081e08ebbd774d277a4afd204",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/native-segments-ledger-build-1/RESULT.json": "d1858c11f27dcfc8d2ddd8c64a28ec6a44be164debd34cd1ecc893467fcfba14",
+    "/Volumes/Fast/CaraBuild/cara-m1-metal-results-20261127.noindex/native-segments-ledger-activation-1/RESULT.json": "7d91ebd3e9acfd9ad8817c2e4a9db34c380f4f801c85d7d03251028a1f663b1d"
+  },
+  "hash_checks": {
+    "harness_inputs": 148,
+    "source_files": 46,
+    "gate_receipts": 20,
+    "actual_binaries": {
+      "metal": {
+        "path": "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/work/m1-jit-dual/bin/cara-metal-rom.app/Contents/MacOS/cara-metal-rom",
+        "sha256": "433996dac6e4b8babae55640085d8b9107fee990ad8606c3bd92e6891cbe23f6"
+      },
+      "gl": {
+        "path": "/Volumes/Fast/CaraBuild/cara-m1-jit-metal-current-20261125/work/m1-jit-dual/bin/cara",
+        "sha256": "ccd0deec22acab2f19812997024dbdf5c42f8106350760f2e6cc16463839a0f2"
+      }
+    },
+    "all_match": true
+  },
+  "component_gate": {
+    "passed": true,
+    "actual_authority_new_fixture": true,
+    "synthetic_roots_not_native_provenance": true,
+    "source_files_equal_proof_and_build": true,
+    "compile_plus_four_flag_diagnostic_control_receipts_exit0_groupempty": true
+  },
+  "build_gate": {
+    "passed": true,
+    "source_revision": "8ff78d2e87f282b83eda80a4dc2f9d146b016140",
+    "actual_both_binaries_match_ready": true,
+    "metallibs": {
+      "cara-pica.metallib": "ea3587a03e277b3e5e605c4360c11853e2a2f2f573880e404c9b940ba732569a",
+      "cara-scaled-crop-rgb8.metallib": "d410599515e9fe0f45f38232896c27ffc0fedfe1e2220e8ac5f965496aa3db51"
+    }
+  },
+  "activation_gate": {
+    "passed": true,
+    "case_passed": true,
+    "exit": 0,
+    "group_empty": true,
+    "cleanup": [],
+    "batches": 244771,
+    "original_status_calls_saved": 8423084,
+    "saturated": false,
+    "frozen_and_latest_selected_bothLCD_state_work_files_exact": true
+  },
+  "reference_amendment": {
+    "old_missing_inputs": 20,
+    "added_raw_reference_inputs": 20,
+    "added_review_provenance_inputs": 3,
+    "actual_delta_fields": [
+      "harness_hashes",
+      "metal_env_role",
+      "ready_amendment"
+    ],
+    "original_ready_preserved": true,
+    "no_source_runner_fixture_measurement_changes": true
+  },
+  "timing_contract": [
+    "Exactly GL/OFF/ON/ON/OFF/GL, onefreshnormalboot3000each,score2401..2800,JIT100guestCLK/all4/SDL1x/skip0/pacingfixedQoS33. Publishledger+threeimports1ALLMetal, heaps0, oldgeneric/rawproof/closedroutes0. OnlyNativeSegments toggles.",
+    "Every prior case fullPASS before next. ON exactlyone positivebounded batches/savedcalls and saturatedfalse witness; OFF no witness. Full original range/readiness/error/ownership/GPUwork checks preserved.",
+    "Same-renderer exact selected bothLCD/state/work/files and repeatgates. CrossGL state/work/files gate retains known upperprecisionlimits. Newactivation rawledger+allfourcaptureimage/metadata hashes now bound as well as frozen/latest/GL inputs.",
+    "TotalprocessCPU primary plus ownerCPU/instructions/kernel/nonowner and p99/worst/rolling120. Require benefit beyond repeatdrift and no material tail/costshift regression before privateenable; passed=true operational closure alone is not performance acceptance.",
+    "Keep all observations including scheduler/background changes. Do not discard slowON/retry or addhistoricalgains. Backgroundsamples are capture2400through exit, not exactROI/exclusivedrivercost; report lost-thread limitations ifany."
+  ],
+  "pending_before_release": [
+    "Mali corrected host collection/CPU job closure as parent instructed.",
+    "Fresh proper-host BOTHinstalledapps/compiler/lock checks and exact source/binary/ROM/harness preflight via reviewed releasewrapper.",
+    "Oneexclusive source-readyhash RELEASE and exactlyonesixcase; no autoretry. Sampler activity invalidates timing case; onlyowned cleanup."
+  ],
+  "release_and_cases_absent_at_review": true,
+  "reviewer_activity": "Read-only evidence/hashes/source review; no compiler/native/tests or runtime readiness scripts executed by reviewer. Reviewer authored production overlay; independent production safety approval is peer review58ca1518, separately bound above.",
+  "performance_claim": false
+}

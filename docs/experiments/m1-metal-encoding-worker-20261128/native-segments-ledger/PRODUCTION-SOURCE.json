@@ -1,0 +1,14 @@
+{
+  "parent": "43eb10a7197b6db5d8dc27d24dac385cbeb49387",
+  "files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": {
+      "before": "d0ba3ddd87baa9c6d6d294fb29445d326fa02f424cadac9f1b4fb6fe237596ae",
+      "after": "d526174dc627015e75c51dacae30c06865beb4f509bc18c18a903f9ca21c07be"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h": {
+      "before": "92df880588af08a4c47774f18e51841ce5fa8e14a14ae0b1a49f28b0b7e227ea",
+      "after": "1322949cdb28efec6d7f915d4a953b4ad23842d27b5c4cf2dd400c412d9e35ee"
+    }
+  },
+  "scope": "NEW defaultOFF exact1+diagnostics1 NativeSegments completeoperation-local sealednativegraph scan; ALL Covers/ranges/refs/order/gaps, initial/finalfullStatus; wholegeneric/mixed/unsealed/crossqueue/32graphoverflow originalfallback beforeanyvirtualcall. No ResolveBytes/raw/CPU/export/present checks changed; no crosscallpending/completionproof."
+}

@@ -1,0 +1,40 @@
+{
+  "stage": "SOURCE ONLY DRAFT / NOT COMPILED OR RUN",
+  "base": "43eb10a7197b6db5d8dc27d24dac385cbeb49387",
+  "scope": "NEW defaultOFF exact1+diagnostics1 NativeSegments completeoperation-local sealednativegraph scan; ALL Covers/ranges/refs/order/gaps, initial/finalfullStatus; wholegeneric/mixed/unsealed/crossqueue/32graphoverflow originalfallback beforeanyvirtualcall. No ResolveBytes/raw/CPU/export/present checks changed; no crosscallpending/completionproof.",
+  "files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": {
+      "before": "d0ba3ddd87baa9c6d6d294fb29445d326fa02f424cadac9f1b4fb6fe237596ae",
+      "after": "d526174dc627015e75c51dacae30c06865beb4f509bc18c18a903f9ca21c07be"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h": {
+      "before": "92df880588af08a4c47774f18e51841ce5fa8e14a14ae0b1a49f28b0b7e227ea",
+      "after": "1322949cdb28efec6d7f915d4a953b4ad23842d27b5c4cf2dd400c412d9e35ee"
+    }
+  },
+  "artifacts_sha256": {
+    "PRODUCTION-SOURCE.json": "00220055cc09ec4f7a076e72914e11ab6d855be604782019faa23cd949893aa4",
+    "production-candidate.patch": "a03e2c300ba62ddf417b9067526958e66e5010c7ecfb604eacc2b1ee44b7b4be",
+    "PRODUCTION-REVIEW.md": "3a076750c504a50c12f7c93461527976ee312934029b4298f95b2bb65f238808",
+    "actual_native_segments_fixture.cpp": "5113240b9c4056650703caa1f6112345cd65ec55a7f1b3131c45e2f47753bdd3",
+    "run_cpu_gate.py": "77e1ab7f2b588164d0a2ec386802c11b52294f8ddebc06de00a0a4908adb8810"
+  },
+  "native_release_purity_callgraph_sha256": {
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_writer.h": "0c00b8bebfbaae7bcb12e4179b01a4b0e4b134de2a450d0b17515acb0d232dce",
+    "emulator/src/video_core/renderer_metal/pica_metal_native_dependency_proof.h": "08fd1949385419b83b0dbcc36796e69fdf11428357c0c9bb299fe585367ddb84",
+    "emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h": "f6362230c5be68de1febea82640c44324115ce97911832026b041afbe86999f7",
+    "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.h": "f4beac2524b1575dda1512073a816295dca1919b0052e440b02ee73467681f8c",
+    "emulator/src/video_core/renderer_metal/pica_metal_submission_queue.mm": "d7d3ac24bdd88d0f289dda1cc4f69e662ddc1b1b06415a1f71a69ade01ec52c1",
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.h": "92df880588af08a4c47774f18e51841ce5fa8e14a14ae0b1a49f28b0b7e227ea",
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": "d0ba3ddd87baa9c6d6d294fb29445d326fa02f424cadac9f1b4fb6fe237596ae",
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": "6d519c7ded7e919e5af38b3848d8ff1b99fde23dec74e3c9276edef077450d13",
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": "d0f039362cd8f4c96abea590171332aa59d0121222e6aa7785617c16ab4b72f5",
+    "emulator/src/video_core/renderer_metal/pica_metal_transfer_heap.h": "9b3d01e0dbf7fb5cb62d4e6ed1cfdc189c59562c6430ac9574b2ea968390dcec",
+    "emulator/src/video_core/renderer_metal/exporter-adapter/pica_metal_visibility_export.mm": "9551cdc97a8d8bc60b5c52fa31c8df83d74ddef8f6292df5f9f71db05787a361",
+    "emulator/src/video_core/renderer_metal/pica_metal_native_renderer.mm": "e535c75ce2c65f33f0827c34be3227a53471403698458a3cd6502a04cc924f0b"
+  },
+  "component_passed": false,
+  "native_passed": false,
+  "independent_review_pending": true,
+  "diagnostic": "Metal native NativeSegments ledger batches=N original_status_calls_saved=M saturated=false; one destructor line only if enabled. Saturation invalidates later diagnostic/performance gating; no throw/no allocation or guest work change."
+}

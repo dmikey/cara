@@ -1,0 +1,445 @@
+{
+  "passed": true,
+  "status": "CLOSED_RESULT_REVIEW_COMPLETE",
+  "recommendation": "KEEP_NATIVE_SEGMENTS_LEDGER_PRIVATE_DEFAULT_OFF",
+  "performance_acceptance_passed": false,
+  "operational_correctness_passed": true,
+  "source_revision": "8ff78d2e87f282b83eda80a4dc2f9d146b016140",
+  "result_sha256": "6e5107ca46fd370486f139a848e304355a874a48022b696ea05fc03b6e46bb17",
+  "source_ready_sha256": "62944ac99ca100a029cf35be4b0534efd3c7a7aeb5ba8b9dc6b4ce189d9262b0",
+  "readiness_gate_review_sha256": "dfebb1dce44efeac75dd557b696738eac92c161002545b0663a09ac3e2dcf716",
+  "runner_sha256": "d71b3699188fe9c1b255da004958880dd94deadbbf42c67bd89a0f1483eb12c8",
+  "roi_metrics_recomputed": {
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        16.318085,
+        16.2302525
+      ],
+      "off": [
+        17.114365,
+        17.4727625
+      ],
+      "on": [
+        16.975485,
+        17.2128125
+      ],
+      "max_repeat_drift": 0.35839750000000237,
+      "conservative_margin": -0.09844749999999891,
+      "benefit_beyond_drift": false,
+      "mean_off": 17.29356375,
+      "mean_on": 17.09414875,
+      "mean_off_minus_on": 0.1994150000000019
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        9.079437395,
+        8.971253855
+      ],
+      "off": [
+        13.0820960425,
+        13.172601145
+      ],
+      "on": [
+        12.883329167500001,
+        12.9100083325
+      ],
+      "max_repeat_drift": 0.09050510249999988,
+      "conservative_margin": 0.17208770999999956,
+      "benefit_beyond_drift": true,
+      "mean_off": 13.12734859375,
+      "mean_on": 12.89666875,
+      "mean_off_minus_on": 0.23067984374999995
+    },
+    "mean": {
+      "gl": [
+        16.6076709375,
+        16.6074072925
+      ],
+      "off": [
+        16.6633340625,
+        16.66553521
+      ],
+      "on": [
+        16.6640196875,
+        16.6641634375
+      ],
+      "max_repeat_drift": 0.002201147500002776,
+      "conservative_margin": -0.0008293750000021305,
+      "benefit_beyond_drift": false,
+      "mean_off": 16.66443463625,
+      "mean_on": 16.6640915625,
+      "mean_off_minus_on": 0.0003430737499989789
+    },
+    "p99": {
+      "gl": [
+        17.818583,
+        17.5765
+      ],
+      "off": [
+        16.829416,
+        16.8
+      ],
+      "on": [
+        16.949917,
+        16.848542
+      ],
+      "max_repeat_drift": 0.10137500000000088,
+      "conservative_margin": -0.14991699999999852,
+      "benefit_beyond_drift": false,
+      "mean_off": 16.814708,
+      "mean_on": 16.899229499999997,
+      "mean_off_minus_on": -0.08452149999999747
+    },
+    "max": {
+      "gl": [
+        20.716167,
+        17.887792
+      ],
+      "off": [
+        18.59175,
+        18.655917
+      ],
+      "on": [
+        18.733458,
+        18.698916
+      ],
+      "max_repeat_drift": 0.06416699999999764,
+      "conservative_margin": -0.14170799999999772,
+      "benefit_beyond_drift": false,
+      "mean_off": 18.6238335,
+      "mean_on": 18.716186999999998,
+      "mean_off_minus_on": -0.09235349999999798
+    },
+    "worst_rolling_120": {
+      "gl": [
+        16.677593058333333,
+        16.67646945
+      ],
+      "off": [
+        16.683282291666668,
+        16.684254866666667
+      ],
+      "on": [
+        16.684435066666666,
+        16.684589925
+      ],
+      "max_repeat_drift": 0.0009725749999986988,
+      "conservative_margin": -0.001307633333333058,
+      "benefit_beyond_drift": false,
+      "mean_off": 16.683768579166667,
+      "mean_on": 16.68451249583333,
+      "mean_off_minus_on": -0.0007439166666642905
+    },
+    "instructions_per_refresh": {
+      "gl": [
+        113828759.6175,
+        113609874.91
+      ],
+      "off": [
+        125047592.835,
+        125095722.3925
+      ],
+      "on": [
+        121958081.24,
+        121849837.8275
+      ],
+      "max_repeat_drift": 108243.41249999404,
+      "conservative_margin": 3089511.594999999,
+      "benefit_beyond_drift": true,
+      "mean_off": 125071657.61375,
+      "mean_on": 121903959.53375,
+      "mean_off_minus_on": 3167698.079999998
+    },
+    "kernel_cpu_ms": {
+      "gl": [
+        2.0668508325,
+        2.1916720825
+      ],
+      "off": [
+        3.81592729,
+        4.15292479
+      ],
+      "on": [
+        3.88246479,
+        4.1639332275
+      ],
+      "max_repeat_drift": 0.3369975000000003,
+      "conservative_margin": -0.3480059375000004,
+      "benefit_beyond_drift": false,
+      "mean_off": 3.98442604,
+      "mean_on": 4.02319900875,
+      "mean_off_minus_on": -0.038772968750000025
+    },
+    "process_minus_owner_cpu_ms": {
+      "gl": [
+        7.238647605000001,
+        7.258998644999998
+      ],
+      "off": [
+        4.0322689574999995,
+        4.300161355000002
+      ],
+      "on": [
+        4.092155832499998,
+        4.302804167499998
+      ],
+      "max_repeat_drift": 0.2678923975000025,
+      "conservative_margin": -0.27053520999999847,
+      "benefit_beyond_drift": false,
+      "mean_off": 4.166215156250001,
+      "mean_on": 4.197479999999998,
+      "mean_off_minus_on": -0.03126484374999716
+    }
+  },
+  "full_recorded_replay_secondary_metrics_recomputed": {
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        15.712426,
+        15.642837333333334
+      ],
+      "off": [
+        16.286432,
+        16.368547
+      ],
+      "on": [
+        16.170974666666666,
+        16.18097
+      ],
+      "max_repeat_drift": 0.08211499999999816,
+      "conservative_margin": 0.10546200000000283,
+      "benefit_beyond_drift": true,
+      "mean_off": 16.3274895,
+      "mean_on": 16.175972333333334,
+      "mean_off_minus_on": 0.1515171666666646
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        7.461033111333333,
+        7.390671527666666
+      ],
+      "off": [
+        12.375778333333335,
+        12.397311611
+      ],
+      "on": [
+        12.203311541666666,
+        12.197522096999998
+      ],
+      "max_repeat_drift": 0.021533277666664574,
+      "conservative_margin": 0.17246679166666823,
+      "benefit_beyond_drift": true,
+      "mean_off": 12.386544972166668,
+      "mean_on": 12.200416819333332,
+      "mean_off_minus_on": 0.1861281528333354
+    },
+    "mean": {
+      "gl": [
+        18.817348333333335,
+        18.850283847
+      ],
+      "off": [
+        17.773549916666667,
+        17.750583402666667
+      ],
+      "on": [
+        17.753822153,
+        17.763936027666666
+      ],
+      "max_repeat_drift": 0.02296651400000016,
+      "conservative_margin": -0.013352624999999563,
+      "benefit_beyond_drift": false,
+      "mean_off": 17.762066659666665,
+      "mean_on": 17.758879090333334,
+      "mean_off_minus_on": 0.003187569333331197
+    },
+    "p99": {
+      "gl": [
+        39.778459,
+        39.312459
+      ],
+      "off": [
+        25.39775,
+        23.744041
+      ],
+      "on": [
+        24.563709,
+        24.653125
+      ],
+      "max_repeat_drift": 1.6537089999999992,
+      "conservative_margin": -0.909084,
+      "benefit_beyond_drift": false,
+      "mean_off": 24.5708955,
+      "mean_on": 24.608417,
+      "mean_off_minus_on": -0.03752150000000043
+    },
+    "max": {
+      "gl": [
+        1937.849875,
+        1959.2235
+      ],
+      "off": [
+        1055.695791,
+        1029.150833
+      ],
+      "on": [
+        1019.496458,
+        1034.391667
+      ],
+      "max_repeat_drift": 26.54495800000018,
+      "conservative_margin": -5.240834000000177,
+      "benefit_beyond_drift": false,
+      "mean_off": 1042.423312,
+      "mean_on": 1026.9440625,
+      "mean_off_minus_on": 15.479249499999924
+    },
+    "worst_rolling_120": {
+      "gl": [
+        39.505159725,
+        39.65219235833333
+      ],
+      "off": [
+        32.307421525,
+        31.977315975
+      ],
+      "on": [
+        31.889215275,
+        32.22295174166667
+      ],
+      "max_repeat_drift": 0.333736466666668,
+      "conservative_margin": -0.24563576666666975,
+      "benefit_beyond_drift": false,
+      "mean_off": 32.14236875,
+      "mean_on": 32.05608350833334,
+      "mean_off_minus_on": 0.08628524166666551
+    }
+  },
+  "roi_tail_changes": {
+    "mean": {
+      "worst_on_minus_worst_off": -0.0013717725000006453,
+      "max_repeat_drift": 0.002201147500002776
+    },
+    "p99": {
+      "worst_on_minus_worst_off": 0.12050100000000086,
+      "max_repeat_drift": 0.10137500000000088
+    },
+    "max": {
+      "worst_on_minus_worst_off": 0.07754100000000008,
+      "max_repeat_drift": 0.06416699999999764
+    },
+    "worst_rolling_120": {
+      "worst_on_minus_worst_off": 0.0003350583333343593,
+      "max_repeat_drift": 0.0009725749999986988
+    }
+  },
+  "thread_closure": {
+    "gl-first": {
+      "first": 2400,
+      "last": 2800,
+      "refreshes": 400,
+      "paired_thread_cpu_ms_per_refresh": 16.31791,
+      "process_cpu_ms_per_refresh": 16.318085,
+      "unpaired_or_snapshot_residual_ms_per_refresh": 0.00017499999999870397,
+      "new_thread_ids": [],
+      "gone_thread_ids": [],
+      "unavailable_rows": 0
+    },
+    "metal-off-1": {
+      "first": 2400,
+      "last": 2800,
+      "refreshes": 400,
+      "paired_thread_cpu_ms_per_refresh": 17.1143875,
+      "process_cpu_ms_per_refresh": 17.114365,
+      "unpaired_or_snapshot_residual_ms_per_refresh": -2.250000000003638e-05,
+      "new_thread_ids": [],
+      "gone_thread_ids": [],
+      "unavailable_rows": 0
+    },
+    "metal-on-1": {
+      "first": 2400,
+      "last": 2800,
+      "refreshes": 400,
+      "paired_thread_cpu_ms_per_refresh": 16.975499999999997,
+      "process_cpu_ms_per_refresh": 16.975485,
+      "unpaired_or_snapshot_residual_ms_per_refresh": -1.4999999997655777e-05,
+      "new_thread_ids": [],
+      "gone_thread_ids": [],
+      "unavailable_rows": 0
+    },
+    "metal-on-2": {
+      "first": 2400,
+      "last": 2800,
+      "refreshes": 400,
+      "paired_thread_cpu_ms_per_refresh": 16.8412475,
+      "process_cpu_ms_per_refresh": 17.2128125,
+      "unpaired_or_snapshot_residual_ms_per_refresh": 0.3715649999999968,
+      "new_thread_ids": [],
+      "gone_thread_ids": [
+        1656325
+      ],
+      "unavailable_rows": 0
+    },
+    "metal-off-2": {
+      "first": 2400,
+      "last": 2800,
+      "refreshes": 400,
+      "paired_thread_cpu_ms_per_refresh": 17.472812499999996,
+      "process_cpu_ms_per_refresh": 17.4727625,
+      "unpaired_or_snapshot_residual_ms_per_refresh": -4.99999999945544e-05,
+      "new_thread_ids": [],
+      "gone_thread_ids": [],
+      "unavailable_rows": 0
+    },
+    "gl-final": {
+      "first": 2400,
+      "last": 2800,
+      "refreshes": 400,
+      "paired_thread_cpu_ms_per_refresh": 16.2303025,
+      "process_cpu_ms_per_refresh": 16.2302525,
+      "unpaired_or_snapshot_residual_ms_per_refresh": -5.000000000165983e-05,
+      "new_thread_ids": [],
+      "gone_thread_ids": [],
+      "unavailable_rows": 0
+    }
+  },
+  "shutdown_watches": {
+    "metal-off-1": {
+      "terminal_result_seen": true,
+      "watcher_stopped": true
+    },
+    "metal-off-2": {
+      "watcher_stopped": true
+    },
+    "metal-on-1": {
+      "terminal_result_seen": true,
+      "watcher_stopped": true
+    },
+    "metal-on-2": {
+      "watcher_stopped": true
+    }
+  },
+  "activation": {
+    "metal-on-1": {
+      "native_segments_batches": 244771,
+      "native_segments_status_calls_saved": 8423084
+    },
+    "metal-on-2": {
+      "native_segments_batches": 244771,
+      "native_segments_status_calls_saved": 8423084
+    }
+  },
+  "clean_native_six": true,
+  "selected_same_renderer_parity": true,
+  "findings": [
+    "Primary400refresh processCPU gate fails: OFF17.114365/17.4727625 versusON16.975485/17.2128125; conservative margin -.0984475ms/ref does not beat repeatdrift.3583975. Mean~.199415ms/ref reduction is descriptive only and cannot override criterion.",
+    "OwnerCPU and retired instructions show credible narrower savings beyond samebracket repeat drift. Owner conservative margin.17208771ms/ref>drift.09050510; instructionmargin3.089512M/ref>drift.108243M/ref. These are not demonstrated totalCPU/frame-rate gains.",
+    "Mean kernelCPU rises~.038773ms/ref; process-minus-owner aggregate rises~.031265ms/ref. Neither is independently beyond repeatdrift or a causal driver/queue attribution. They cannot be added to or subtracted from overlapping totalCPU.",
+    "ON2 pairedthread decomposition omits gone thread1656325: .371565ms/ref residual. TotalprocessCPU includes it and remains valid primary; pairednonowner3.9311975 must not replace aggregate process-minus-owner4.30280417 or justify discarding ON2. Other snapshot residuals tiny, no unavailable rows.",
+    "Scored means remain capped~16.664ms; no FPSgain. p99ON16.949917/16.848542 versusOFF16.829416/16.8 and worstON18.733458/18.698916 versusOFF18.59175/18.655917 show small observed tail increases. Worst rolling120 almostunchanged. Primary failure already prevents adoption; do not claim improvedtails.",
+    "Full RECORDED3000refresh processCPU is a positive secondary: OFF16.286432/16.368547 versusON16.17097467/16.18097 yields conservative margin.105462>repeatdrift.082115. Owner fullreplay also decreases. This was recorded but is not a substitute for predefined400ROI acceptance; retain both findings.",
+    "Fullrecorded Metal worst remains~1019-1056ms atrefresh516 acrossON/OFF. Drivercache/privatewarmth not controlled: no coldshader/GPUtime interpretation or blanket startup improvement claim. Fullrecordedframe mean/p99/rolling window comparisons mixed.",
+    "All6 cases operational fullPASS/cleanreap and selectedsame-renderer bothLCD/state/work/files exact. BothON witnesses244771batches/8423084savedcalls; accepted Publishledger and threeimports fixedON, heap0. CrossGL upperprecisiondifference retained; gueststate/work/files match.",
+    "P-corefractions~.992 on allMetal arms, unlike previousheapON2 schedulingevent; no hardwarefrequency/GPUutilization claim. Daemon snapshots vary and covercapture2400-to-exit, cannot subtract costs/attribute smallchanges or discard controls.",
+    "Keep candidate source, CPU/component/nativeparity and narrower owner/instruction findings documented; retainacceptedPublishledger1 separately. Do not retry/cherrypick/enable candidate from secondarymetrics."
+  ],
+  "reviewer_limit": "This reviewer authored candidate source; independent source approval was peer58ca1518. This is current read-only arithmetic/evidence review. No new fixtures/builds/native/source changes."
+}

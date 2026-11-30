@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "source_revision": "8ff78d2e87f282b83eda80a4dc2f9d146b016140",
+  "scope": "ONE native activation: new operation-local sealed NativeSegments Status graph reuse only, initial/final full sweeps and EVERY literal Covers/range retained, generic wholefallback. All raw/CPU/export/readiness/ownership/GPUwork unchanged. JIT100/all4/SDL1x/skip0/pacingQoS33 normalboot3000; Publishledger+3imports1/heaps0. Positive non-saturated batches/savedcalls required AFTER selected same-renderer bothLCD/state/work/files exact gates; no gain claim. ProperhostBOTHapps/locks/compiler guard, owncleanup only, shutdownsample invalidates; stopfirstfailure/noautoretry.",
+  "source_ready_sha256": "cf68248e18bc341752d005642ceed2b245d9d7058b375464754119eeba270d35",
+  "native_batches": 244771,
+  "status_calls_saved": 8423084,
+  "raw_receipt_sha256": "7d91ebd3e9acfd9ad8817c2e4a9db34c380f4f801c85d7d03251028a1f663b1d"
+}
