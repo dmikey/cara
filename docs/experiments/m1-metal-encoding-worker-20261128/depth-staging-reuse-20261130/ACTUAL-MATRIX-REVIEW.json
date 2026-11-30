@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "scope": "Independent retained JSON result/phase/case/metric review only; no reader/parser/native/build/profiler rerun or large trace processing.",
+  "runtime_ready_sha256": "ed8a4452be14684069944ecb3bb7f3bf2b6b86c1a254a4e1d0089d638785ce37",
+  "runtime_result_sha256": "7464c44c1644f5b8f352aa04d140512f24e06dc22407cfb031932b96426649be",
+  "case_receipts": {
+    "gl-first": {
+      "CASE.json": "240f5bc7417994df00c1472614f921930af1ad98575aed444715c7b142ad0e01",
+      "PROCESS.json": "4cae671e124909acbd41257cb78a72d468949dd439e08c88a2751da90fcd371d"
+    },
+    "metal-off-1": {
+      "CASE.json": "e7257dd8d154e86fa0294cf91614e64289c3764cc9326a57c4be749ea0f1aa43",
+      "PROCESS.json": "78600b37049decf7295a96d8f0e19dd2247baeb7077334bea038d6b791dc480c",
+      "SHUTDOWN-WATCH.json": "18bd3362082fd74131be6173c8c7e8d7f054dc8582733158d015b19fba9b4bd7"
+    },
+    "metal-on-1": {
+      "CASE.json": "b3e2854c2ea208e1ca443199fd2c1fe4fa5bbeef8e3e66ea85d415999cde75b5",
+      "PROCESS.json": "0fddddd30c52536b1c868181594c07c32ca0e30d79adb2d604964e6ef3d1d13b",
+      "SHUTDOWN-WATCH.json": "18bd3362082fd74131be6173c8c7e8d7f054dc8582733158d015b19fba9b4bd7"
+    },
+    "metal-on-2": {
+      "CASE.json": "3ac451b3401d17959a5125c6d66984a43641c3bfc6889a4f575c87a9376030d3",
+      "PROCESS.json": "1f6ebc4491644439f881fc50771bc0c66701ec513b646d2cc4d924950cd2fcf4",
+      "SHUTDOWN-WATCH.json": "18bd3362082fd74131be6173c8c7e8d7f054dc8582733158d015b19fba9b4bd7"
+    },
+    "metal-off-2": {
+      "CASE.json": "633f8db9af7447c6652443e199950e9213831387854a97ad3d1cefc8cf68f09b",
+      "PROCESS.json": "fe2db7d7a098e0546adb06f3ec51030f5e6cc7ae5f01eef4ffe99c453ee2c389",
+      "SHUTDOWN-WATCH.json": "18bd3362082fd74131be6173c8c7e8d7f054dc8582733158d015b19fba9b4bd7"
+    },
+    "gl-final": {
+      "CASE.json": "6679342b81b53f9896cc05581fb1963d6d8806c33c321e60398b72a6be97f377",
+      "PROCESS.json": "9e0f6085393847e6455dbdc184c5fbe5f6eeca72bb86cf5cf90ede6a8c7a0ef3"
+    }
+  },
+  "all_six_operational_correctness_passed": true,
+  "same_renderer_selected_lcd_state_work_files_exact": true,
+  "original_userdata_pre_post_preserved": true,
+  "matrix_metrics_reconciled": true,
+  "performance_accepted": false,
+  "scene": "M1 LAB INTRO cinematic, normalboot3000, ROI2400..2800; not settled Gadd or mansion gate/fog",
+  "limitations": [
+    "Wholeprocess footer activation only, no ROI-local reuse/call-specific cost attribution",
+    "Crossrenderer pixel differences are retained baseline differences, not new parity proof",
+    "Task P-core fraction and background variation are observations, not cause or GPU saturation",
+    "Own backing highwater excludes retained command resource graphs/RSS"
+  ]
+}

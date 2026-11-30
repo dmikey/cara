@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "scope": "Independent retained build/source metadata review only; no compiler/build/native/device/fixture/profiler rerun.",
+  "source_ready_sha256": "bd7b160294e0f9c522e88ffc7e1ca6dcfa282dca18fd212f1e7210d7b5624f17",
+  "build_result_sha256": "86e345b48563ced5c550d7a9b0e16c0efdcd8f82a09bf65248ea31052949154d",
+  "archive_manifest_sha256": "b86b322c5259b4fff3088f3808b8a388a66ac1d6ebe4078ae2635d196257092b",
+  "phase_receipts_sha256": {
+    "git-0": "ff7dcc7d922ffa4b7291c16238159e71336c4ce3ced81df1a5f6fe7e146c3f60",
+    "git-1": "3cc6a4ebd6e7c68f117a49aa2ff515c75067d1beae98e2e0cee6d7aa1f7a5dff",
+    "git-2": "b4b8017e97d9f1815e8fa4e45f79d1e3698e926bec3791beb3550ab04494f304",
+    "git-3": "767b8ed0b32c62745fdb296a6c9cc3df3d40c2aa2ec732536f8d33ab5d804768",
+    "git-4": "cb22ddcf3e9ecbcb4f59ade174a5ce2493fcc5191a9e55a90cbbb70fcfbf6964",
+    "git-5": "89d6d43233105e0d544bd301584dead3134542a43111c482be63a73835d3e505",
+    "git-6": "db1ae651a86198f5a5fe0319c8fb5335ae29280020a36ee27c92143909fee00d",
+    "git-7": "18bd817b44a3598e0f1478abbf02028958f94df77eff54faacc0ed9af1fbda49",
+    "git-8": "89262be5b53180a3fa110fc357e3b82b1ade2d46f5e4902bc01098b1d9ebe34d",
+    "git-9": "97b480b16c5d13dcf49f9a176b0d0f381a4e0a286591283b9f451e7009cf9149",
+    "git-10": "c2f59655e8792a06f8a0a63b5d0f0639b269ef7641c48bf904bd32fb78cbc31f",
+    "git-11": "be12f885547c47c04798cad510aa7a37d12c73613316846b028a243cc8e87649",
+    "git-12": "b6c754492ee7543949778942c63c049399a89fde306c88c50de9b94aed859bac",
+    "metal-build": "846225ca1d19e0f339b04b604ae7929da037ffc3400d556cd845d9e1dd21244d",
+    "gl-build": "4268fab92a902b2f6f3debf0733b34deb901f1223c5c98358be984a520b940bb",
+    "gl-sign": "e083841653469990f226e9e12f9322112e5def2d5f676c5bb0616f99430366f8",
+    "gl-sign-verify": "1b3ee2ee6180b92086fbfa71a7985baac9cf2f073a013690c5268bf7fd2291b6",
+    "metal-sign-verify": "fd50970cb5e5a5e9947e48d9f3760ebdcda8246dad90182516443df39748f93d",
+    "gl-audit": "71afed5dbfcc65c431ab4ab860131aa2141c8a23c2857408464bd0918461d30d",
+    "lane-dependencies": "866af92f94d1f50ae510980f0b09f932f44d578efb679ceab2027f0303a7b433",
+    "git-13": "a83d2a4e32a965554d51e178832521dc0e8198ad9ee60319d8cb1dd11148a79c"
+  },
+  "all_phases_clean": true,
+  "exact_three_file_commit_and_parent_clean": true,
+  "revision": "680a138218fe532a0ef110e50c23a47b98ea84a7",
+  "parent": "d9458ce726003c2d92170cbb3d9ba1a7f0b066a9",
+  "binaries": {
+    "metal": {
+      "sha256": "d2c5c7fea77c4d776a427304f19214ed5fe99cb960d0528f6bea38648671feee"
+    },
+    "gl": {
+      "sha256": "37ce4f3b0f5711d257c350f92262f79cc587dc8a0e2bcbab907c3ab473add220"
+    }
+  },
+  "fingerprint": "23f564f6b71e4bf9dd86b66e4fbdcaa448807cb3b2f93c0fa2879a8cc7a56030",
+  "generated_header_sha256": "0bc8201dc22c48ba8ca56621bc939625de657a88051e3699d6708850e8974ed5",
+  "gpu_libraries_byteequal_to_archive": true,
+  "actual_new_helper_dependency_and_changed_lane_object": true,
+  "component_gate_sha256": "99d0f50d4c9820b40b71d3e7b80f1e37039a3db955e11129ab8831fc8f1bb010",
+  "runtime_correctness_activation_performance_proven": false,
+  "limits": "SampledRSS not hard aggregate/GPU memory proof; actual engine integration and authentic newFP build are established, not game runtime or ROI-local reuse."
+}

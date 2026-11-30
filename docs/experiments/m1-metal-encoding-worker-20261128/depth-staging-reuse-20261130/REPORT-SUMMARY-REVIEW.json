@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "scope": "Independent retained JSON/report review only; no parser/native/compiler/profiler/device rerun.",
+  "files": {
+    "REPORT.md": "d7ce4b520f80d8792a7f229e30c9eaeaffa61ab5a3b644818c59a47ae802dd3a",
+    "ACTUAL-SUMMARY.json": "8adcfa9f1c124b9d6ea0df09bc45c218b48848174cae98e0671fbe71b0648baf",
+    "DECISION.json": "29434cdc2ac2f9dce701eb638de5f165a3338f20dfbcdd151c831087664d6901",
+    "ACTUAL-MATRIX-REVIEW.json": "f43ef956483b3ee7c4d7bd44b1d598d703c0972245fa4539f07f10150bbade4b",
+    "depth-staging-matched-1/RESULT.json": "7464c44c1644f5b8f352aa04d140512f24e06dc22407cfb031932b96426649be"
+  },
+  "checks": [
+    "All summary case fields and metrics equal retained RESULT.",
+    "Report rounded CPU, frame tails and P-core fractions agree.",
+    "Correctness passed; performance rejected; both ON exceed better OFF. Keep OFF; no repeats/size variants.",
+    "Whole-process activation is not ROI-local proof; lab-intro cinematic and same-renderer parity limits explicit.",
+    "No raw screenshots, original userdata paths/content, ROM or cache payload included."
+  ]
+}

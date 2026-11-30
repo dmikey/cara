@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "component_result_sha256": "9ce7373f835e4be33ca04720def26e720948a9ca253b33187b06bade388349f8",
+  "component_ready_sha256": "7cd2f1c9e5da74e03594af099526203d6fafd4fe2ae52a29e424f2c2c78ae123",
+  "candidate_source_draft_sha256": "1c26aa3b59baadd473a525cc12483fd61b41bed5026a72cf91b20d765f9cff44",
+  "fixture_sha256": "64a7cc95d75644c97086af5bf6eed32e412f5c348ad71f2f781f7f5114651ab4",
+  "stage_receipts_sha256": {
+    "real-production-header-typecheck": "601c3379219c830c6a3c21348a09fe28ab0762cb09588b07c7742db4ce6d782a",
+    "compile-real-metal-synthetic-dependency-fixture": "929829a00935e7268cb30b6284157696dbf83a9b067eec3dab020c7310074593",
+    "fixture-OFF": "3d4f0d6eafc3b92a7a20c28d117293c313bdcb7b2dfd2f64b93784d015c6adaa",
+    "fixture-ON": "efd01cbc02acf14126ed280de401dce9bf82feeea40a3dcde59c13812e705ca9"
+  },
+  "scope": "Independent metadata review of sole four-stage component run; no rerun/compiler/typecheck/fixture/Metal API execution by reviewer. Actual production headers typechecked; actual helper executed with REAL M1 Metal buffer/blit copies and clearly SYNTHETIC dependency adapters.",
+  "all_stage_closures_clean": true,
+  "actual_production_poll_executed": false,
+  "engine_source_applied": false,
+  "runtime_performance_or_gameplay_proof": false,
+  "limits": "Sampled RSS bound is not hard process/GPU memory proof. No actual driver-error or production Poll test. Genuine integration build/fingerprint/runtime correctness and activation gates still required."
+}

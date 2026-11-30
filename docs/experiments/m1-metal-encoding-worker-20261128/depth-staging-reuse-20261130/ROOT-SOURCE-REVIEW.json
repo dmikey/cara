@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "scope": "Independent root SOURCE-only review of revision4. No component compile, GPU API test, engine application/build or native release. Pending meaningful lifecycle component proof and reviewed one-case activation/correctness plan.",
+  "source_draft_sha256": "1c26aa3b59baadd473a525cc12483fd61b41bed5026a72cf91b20d765f9cff44",
+  "checks": [
+    "Exact original constructor; only ResolveBytes gains optional private lease, selected solely by depth import",
+    "Fresh staging only; early borrowed/direct/queued-export paths and original fallback untouched",
+    "Same command gathers and consumes temporary bytes; no scratch authority/exporter publication",
+    "Noncopyable pool and lease; active CPU lease blocks reuse; exception/abandon poisons",
+    "No validation Poll until exact command Completed/noerror; retained original predecessor/validation completion required",
+    "Only proven terminal success clears completed command graphs; all slots retired before requested-length filter",
+    "Four occupied/poisoned allocatedSize<=1MiB backings, full span cleared, exhaustion fresh allocation without waits",
+    "Counters have sticky overflow and one destructor diagnostic footer; future runtime must prove actual reuse",
+    "All original kernels, copies, errors, guest timing and reference work retained"
+  ],
+  "limitations": [
+    "4MiB bounds only pool-owned scratch backing, not pending/poisoned resource graphs or aggregate RSS",
+    "Seven kernel samples support route incidence, not promised savings or dominant remaining gap",
+    "No activation/correctness/performance result; public/defaults unchanged"
+  ],
+  "preexecution_drafts_preserved": [
+    "retained-draft1",
+    "retained-draft2",
+    "retained-draft3"
+  ]
+}

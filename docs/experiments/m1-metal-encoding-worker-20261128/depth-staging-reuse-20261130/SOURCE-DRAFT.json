@@ -1,0 +1,32 @@
+{
+  "status": "SOURCE_ONLY_UNREVIEWED_NO_APPLY_NO_COMPILE_NO_TEST_NO_NATIVE",
+  "files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": {
+      "before": "6d519c7ded7e919e5af38b3848d8ff1b99fde23dec74e3c9276edef077450d13",
+      "after": "2c185db94556e8e1f8e3e419f3ee687aac90c76f95c5f592c1f9555e1d8617bd"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": {
+      "before": "783372941dfefd5e49f944576fb67fcd0dc88b2480174472c9f2004823f59dbd",
+      "after": "05524751320b6b7884cbc96f353bbfe2157db2c5e19f691286355ba70c5cd164"
+    },
+    "emulator/src/video_core/renderer_metal/pica_metal_depth_staging_lease.h": {
+      "before": null,
+      "after": "7e453cabbb9833809e92d25171dd3b016e791422058add02e323fd391280e338"
+    }
+  },
+  "patch_sha256": "21e8ebadbb0fbc103744c53a9e79f99546c6f159f03fbe595380566eb903fde6",
+  "policy": "Exact1 CARA_METAL_DEPTH_STAGING_LEASE AND exact1 CARA_NATIVE_DIAGNOSTICS; defaultOFF; declined when transferheapenabled",
+  "pool_bound": "Four occupied/poisoned slots, buffer.allocatedSize<=1MiB each; no poisoned replacement; fresh fallback remains unpooled baseline allocation",
+  "scope": "Only fresh ResolveBytes allocation for AcquireTiledDepthStencil; original borrowed/direct/queuedexport returns and fallback2654/all kernels/copies/errors/checks unchanged. Explicit local CPU lease, exact consuming command+validation+predecessors before nonblocking reuse.",
+  "runtime_release": false,
+  "proof_sha256": "972b7faf046956891219fc30fe390900d09d717c275267ff7f502b25e296087f",
+  "outer_attribution_sha256": "3058564f1987e9500462b0bbd85cfc69c7c0de6a0266c79e358e939c2ec375ee",
+  "noescape_contract_sha256": "d813274bf9a47588de4aaf35d5e5d113336b43edb03e95f82028d087aa2f6aad",
+  "revision": 4,
+  "preserved_draft1_sha256": "beec4c44b01182a79cde3d7db550576179a0bdbfc9122267f474d7176dfe71f2",
+  "pre_execution_correction": "Exact ResolveBytes declaration selected; accidental constructor signature amendment removed, original constructor byteexact. No compiler/test/native ran.",
+  "preserved_draft2_sha256": "6ef7d44ba60de2cae0ce2c010534f961b51a8615606121618c648d982c88869e",
+  "metadata_retention_scope": "All slots retire terminal-success strong command graphs before length filtering. Pending/poisoned graphs may retain more than4MiB; backing4MiB is not aggregate RSS bound.",
+  "preserved_draft3_sha256": "3d9634887928ac49f12f3f4275bb6a44ab94bed357baa6c294cd5e8b5ba76f13",
+  "activation_counters": "One diagnostic destructor summary; checked overflowsticky counters, ownbacking highwater; no new clock/perdrawlog."
+}

@@ -1,0 +1,439 @@
+{
+  "passed": true,
+  "performance_accepted": false,
+  "scope": "Wholeprocess5685reuse/2backing witness only; ROI2400..2800 timing is not ROI-local reuse proof. Selected same-renderer outputs and cleanownedclosure passed; no universal game/coldshader/GPU-time claim.",
+  "revision": "680a138218fe532a0ef110e50c23a47b98ea84a7",
+  "cases": {
+    "gl-first": {
+      "stats": {
+        "mean": 16.9875677075,
+        "p50": 16.656104,
+        "p99": 41.36025,
+        "max": 57.57275,
+        "worst_refresh": 2439,
+        "worst_rolling_120": 17.721632291666666,
+        "worst_rolling_end": 2543,
+        "owner_cpu_ms_per_refresh": 10.5214352075,
+        "process_cpu_ms_per_refresh": 19.5164175,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "gl": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "p_cpu_fraction": 0.9570170986044647,
+      "instructions_per_refresh": 114069291.8625,
+      "depth_staging_lease": null
+    },
+    "metal-off-1": {
+      "stats": {
+        "mean": 21.4049336475,
+        "p50": 20.708292,
+        "p99": 29.548792,
+        "max": 40.855709,
+        "worst_refresh": 2565,
+        "worst_rolling_120": 21.9031684,
+        "worst_rolling_end": 2588,
+        "owner_cpu_ms_per_refresh": 17.225858957499998,
+        "process_cpu_ms_per_refresh": 23.8477825,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "p_cpu_fraction": 0.8750648197547594,
+      "instructions_per_refresh": 127316025.1425,
+      "depth_staging_lease": null
+    },
+    "metal-on-1": {
+      "stats": {
+        "mean": 17.17417073,
+        "p50": 16.9554375,
+        "p99": 19.969167,
+        "max": 20.701416,
+        "worst_refresh": 2720,
+        "worst_rolling_120": 17.574548616666668,
+        "worst_rolling_end": 2777,
+        "owner_cpu_ms_per_refresh": 13.89265125,
+        "process_cpu_ms_per_refresh": 18.433095,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "p_cpu_fraction": 0.9851303568937563,
+      "instructions_per_refresh": 125976846.2825,
+      "depth_staging_lease": {
+        "requests": 5687,
+        "new_backings": 2,
+        "new_backing_bytes": 622592,
+        "reuses": 5685,
+        "exhaustion": 0,
+        "declines": 0,
+        "poisoned": 0,
+        "full_zero_bytes": 1747046400,
+        "retired_graphs": 5686,
+        "highwater_own_allocated_bytes": 622592,
+        "overflow": false,
+        "activation_scope": "Wholeprocess positive exactbuffer reuse; footeralone doesnotprove individual ROI reuse. Pendingresourcegraphmemory notboundedby ownbacking highwater."
+      }
+    },
+    "metal-on-2": {
+      "stats": {
+        "mean": 17.5691097925,
+        "p50": 17.245542,
+        "p99": 23.105917,
+        "max": 28.055958,
+        "worst_refresh": 2798,
+        "worst_rolling_120": 18.187007291666667,
+        "worst_rolling_end": 2647,
+        "owner_cpu_ms_per_refresh": 14.147696772500002,
+        "process_cpu_ms_per_refresh": 18.804265,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "p_cpu_fraction": 0.9788533727596636,
+      "instructions_per_refresh": 125770198.315,
+      "depth_staging_lease": {
+        "requests": 5687,
+        "new_backings": 2,
+        "new_backing_bytes": 622592,
+        "reuses": 5685,
+        "exhaustion": 0,
+        "declines": 0,
+        "poisoned": 0,
+        "full_zero_bytes": 1747046400,
+        "retired_graphs": 5686,
+        "highwater_own_allocated_bytes": 622592,
+        "overflow": false,
+        "activation_scope": "Wholeprocess positive exactbuffer reuse; footeralone doesnotprove individual ROI reuse. Pendingresourcegraphmemory notboundedby ownbacking highwater."
+      }
+    },
+    "metal-off-2": {
+      "stats": {
+        "mean": 17.07915302,
+        "p50": 16.869249500000002,
+        "p99": 21.974166,
+        "max": 27.376209,
+        "worst_refresh": 2615,
+        "worst_rolling_120": 17.609847225,
+        "worst_rolling_end": 2678,
+        "owner_cpu_ms_per_refresh": 13.7595502075,
+        "process_cpu_ms_per_refresh": 18.200085,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "ui": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        },
+        "emulation": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "p_cpu_fraction": 0.9889458155873732,
+      "instructions_per_refresh": 126160516.7675,
+      "depth_staging_lease": null
+    },
+    "gl-final": {
+      "stats": {
+        "mean": 16.6047908325,
+        "p50": 16.659791499999997,
+        "p99": 17.224542,
+        "max": 18.302666,
+        "worst_refresh": 2436,
+        "worst_rolling_120": 16.679909375,
+        "worst_rolling_end": 2644,
+        "owner_cpu_ms_per_refresh": 9.390514269999999,
+        "process_cpu_ms_per_refresh": 16.8902125,
+        "work": {
+          "draw_requests": 278153,
+          "command_lists": 4782,
+          "display_transfers": 4782,
+          "texture_copies": 3985,
+          "fills": 6376,
+          "software_vertex_draws": 0,
+          "skipped_draws": 0
+        }
+      },
+      "host_qos": {
+        "gl": {
+          "effective": 33,
+          "requested": 33,
+          "relative": 0
+        }
+      },
+      "p_cpu_fraction": 0.98872584482064,
+      "instructions_per_refresh": 113685924.6925,
+      "depth_staging_lease": null
+    }
+  },
+  "metrics": {
+    "mean": {
+      "gl": [
+        16.9875677075,
+        16.6047908325
+      ],
+      "off": [
+        21.4049336475,
+        17.07915302
+      ],
+      "on": [
+        17.17417073,
+        17.5691097925
+      ],
+      "max_metal_repeat_drift": 4.325780627499999,
+      "on_off_margin": -0.48995677250000114,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 0.3827768749999976,
+      "on_vs_gl_margin": -0.96431896,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "p99": {
+      "gl": [
+        41.36025,
+        17.224542
+      ],
+      "off": [
+        29.548792,
+        21.974166
+      ],
+      "on": [
+        19.969167,
+        23.105917
+      ],
+      "max_metal_repeat_drift": 7.5746259999999985,
+      "on_off_margin": -1.1317510000000013,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 24.135708,
+      "on_vs_gl_margin": -5.881375000000002,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "max": {
+      "gl": [
+        57.57275,
+        18.302666
+      ],
+      "off": [
+        40.855709,
+        27.376209
+      ],
+      "on": [
+        20.701416,
+        28.055958
+      ],
+      "max_metal_repeat_drift": 13.479499999999998,
+      "on_off_margin": -0.679749000000001,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 39.270084,
+      "on_vs_gl_margin": -9.753292000000002,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "worst_rolling_120": {
+      "gl": [
+        17.721632291666666,
+        16.679909375
+      ],
+      "off": [
+        21.9031684,
+        17.609847225
+      ],
+      "on": [
+        17.574548616666668,
+        18.187007291666667
+      ],
+      "max_metal_repeat_drift": 4.293321174999999,
+      "on_off_margin": -0.5771600666666679,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 1.0417229166666644,
+      "on_vs_gl_margin": -1.507097916666666,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "owner_cpu_ms_per_refresh": {
+      "gl": [
+        10.5214352075,
+        9.390514269999999
+      ],
+      "off": [
+        17.225858957499998,
+        13.7595502075
+      ],
+      "on": [
+        13.89265125,
+        14.147696772500002
+      ],
+      "max_metal_repeat_drift": 3.466308749999998,
+      "on_off_margin": -0.38814656500000133,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 1.130920937500001,
+      "on_vs_gl_margin": -4.757182502500003,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "process_cpu_ms_per_refresh": {
+      "gl": [
+        19.5164175,
+        16.8902125
+      ],
+      "off": [
+        23.8477825,
+        18.200085
+      ],
+      "on": [
+        18.433095,
+        18.804265
+      ],
+      "max_metal_repeat_drift": 5.6476975,
+      "on_off_margin": -0.6041799999999995,
+      "on_below_both_off_beyond_drift": false,
+      "gl_drift": 2.626204999999999,
+      "on_vs_gl_margin": -1.9140525000000004,
+      "on_below_both_gl_beyond_drift": false
+    },
+    "kernel_cpu_ms": {
+      "gl": [
+        2.4888314575,
+        2.0324670825
+      ],
+      "off": [
+        6.3343228125,
+        4.238534165
+      ],
+      "on": [
+        4.2967675,
+        4.406881875
+      ],
+      "max_metal_repeat_drift": 2.0957886475,
+      "on_off_margin": -0.16834770999999993,
+      "on_below_both_off_beyond_drift": false
+    },
+    "instructions_per_refresh": {
+      "gl": [
+        114069291.8625,
+        113685924.6925
+      ],
+      "off": [
+        127316025.1425,
+        126160516.7675
+      ],
+      "on": [
+        125976846.2825,
+        125770198.315
+      ],
+      "max_metal_repeat_drift": 1155508.375,
+      "on_off_margin": 183670.4849999994,
+      "on_below_both_off_beyond_drift": false
+    },
+    "nonowner_all_lifetimes_residual_ms": {
+      "gl": [
+        8.9949822925,
+        7.499698230000002
+      ],
+      "off": [
+        6.621923542500003,
+        4.440534792500001
+      ],
+      "on": [
+        4.540443750000001,
+        4.656568227499999
+      ],
+      "max_metal_repeat_drift": 2.1813887500000018,
+      "on_off_margin": -0.21603343499999816,
+      "on_below_both_off_beyond_drift": false
+    },
+    "nonowner_paired_live_only_ms": {
+      "gl": [
+        8.99498,
+        7.499697500000002
+      ],
+      "off": [
+        6.621915,
+        4.440569999999999
+      ],
+      "on": [
+        4.540454999999999,
+        4.6565674999999995
+      ],
+      "max_metal_repeat_drift": 2.181345000000001,
+      "on_off_margin": -0.2159975000000003,
+      "on_below_both_off_beyond_drift": false
+    }
+  },
+  "same_renderer_selected_lcd_state_work_files_exact": true,
+  "original_userdata_preserved": true,
+  "raw_result_sha256": "7464c44c1644f5b8f352aa04d140512f24e06dc22407cfb031932b96426649be"
+}

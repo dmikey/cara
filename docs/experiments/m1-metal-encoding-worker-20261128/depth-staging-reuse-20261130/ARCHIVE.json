@@ -1,0 +1,24 @@
+{
+  "scope": "Private experiment archive; candidate remains OFF. This docs commit does not enable or integrate production code. Component dependency adapters synthetic; actual gameplay selected same-renderer parity passed; performance rejected. Raw data/state/ROM/cache/screenshots excluded.",
+  "provenance_sha256": {
+    "full_engine_build_review": "aa6693a667fbfd5a294874e756945b71bacd06132429670dc7f79838a421ae6f",
+    "raw_runtime_result": "7464c44c1644f5b8f352aa04d140512f24e06dc22407cfb031932b96426649be"
+  },
+  "files": {
+    "ACTUAL-MATRIX-REVIEW.json": "f43ef956483b3ee7c4d7bd44b1d598d703c0972245fa4539f07f10150bbade4b",
+    "ACTUAL-SUMMARY.json": "8adcfa9f1c124b9d6ea0df09bc45c218b48848174cae98e0671fbe71b0648baf",
+    "COMPONENT-GATE.json": "99d0f50d4c9820b40b71d3e7b80f1e37039a3db955e11129ab8831fc8f1bb010",
+    "DECISION.json": "29434cdc2ac2f9dce701eb638de5f165a3338f20dfbcdd151c831087664d6901",
+    "ENGINE-BUILD-REVIEW-SANITIZED.json": "4c51f78e2a8eecf37875acc4706dbb9cd151165ef23204732a4f83c24a1f21d4",
+    "REPORT-SUMMARY-REVIEW.json": "cacbd3b2acd3a43b5c4e27faf0aa63ce33cc08ac1ef76791e8fae2fc05468ede",
+    "REPORT.md": "d7ce4b520f80d8792a7f229e30c9eaeaffa61ab5a3b644818c59a47ae802dd3a",
+    "ROOT-SOURCE-REVIEW.json": "cca56003507e5765198461726f781eeabd491b3a378e6a56ed98f8fe0b27ad37",
+    "SOURCE-DRAFT.json": "1c26aa3b59baadd473a525cc12483fd61b41bed5026a72cf91b20d765f9cff44",
+    "component/PLAN.md": "389dfae1c2a2aa5904b7acd589d6c4ad9413c6ea08f0646927979003dbdedaa1",
+    "component/fixture.mm": "5afb49923b8680db0c975a309cc0f51dc095fe07510cf9aed062ad771b8709de",
+    "component/synthetic-dependencies/video_core/renderer_metal/pica_metal_surface_writer.h": "5bb1ab5161937a517fa82a607b6fe8211b2e8fdd4dd6b641ee4545420699f569",
+    "component/typecheck_real.mm": "28d1b3ec4702321af5cd7347f2f75d36394a53496cdff144c87aec7135088ecb",
+    "pica_metal_depth_staging_lease.h": "7e453cabbb9833809e92d25171dd3b016e791422058add02e323fd391280e338",
+    "production-candidate.patch": "21e8ebadbb0fbc103744c53a9e79f99546c6f159f03fbe595380566eb903fde6"
+  }
+}

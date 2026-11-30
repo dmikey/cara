@@ -1,0 +1,46 @@
+{
+  "decision": "KEEP_PRIVATE_DEPTH_STAGING_LEASE_OFF",
+  "correctness_passed": true,
+  "wholeprocess_activation_passed": true,
+  "performance_accepted": false,
+  "source_revision": "680a138218fe532a0ef110e50c23a47b98ea84a7",
+  "runtime_ready_sha256": "ed8a4452be14684069944ecb3bb7f3bf2b6b86c1a254a4e1d0089d638785ce37",
+  "result_sha256": "7464c44c1644f5b8f352aa04d140512f24e06dc22407cfb031932b96426649be",
+  "independent_review_sha256": "f43ef956483b3ee7c4d7bd44b1d598d703c0972245fa4539f07f10150bbade4b",
+  "process_cpu_ms_per_refresh": {
+    "gl": [
+      19.5164175,
+      16.8902125
+    ],
+    "off": [
+      23.8477825,
+      18.200085
+    ],
+    "on": [
+      18.433095,
+      18.804265
+    ],
+    "max_metal_repeat_drift": 5.6476975,
+    "on_off_margin": -0.6041799999999995,
+    "gl_drift": 2.626204999999999,
+    "on_vs_gl_margin": -1.9140525000000004
+  },
+  "activation_each_ON": {
+    "requests": 5687,
+    "new_backings": 2,
+    "new_backing_bytes": 622592,
+    "reuses": 5685,
+    "exhaustion": 0,
+    "declines": 0,
+    "poisoned": 0,
+    "full_zero_bytes": 1747046400,
+    "retired_graphs": 5686,
+    "highwater_own_allocated_bytes": 622592,
+    "overflow": false,
+    "activation_scope": "Wholeprocess positive exactbuffer reuse; footeralone doesnotprove individual ROI reuse. Pendingresourcegraphmemory notboundedby ownbacking highwater."
+  },
+  "reason": "Both ON process-CPU observations exceed the better OFF control; conservative margin -0.60418ms is negative and OFF/ON repeat drift reaches5.6476975ms. No beyond-drift improvement or Metal-over-OpenGL win established. Retain every case; do not discard OFF1 or infer a scheduling cause.",
+  "closed_route": "No repeat/retry/pool-size variants or default promotion from this result. Existing accepted private fixes remain unchanged.",
+  "scope": "Wholeprocess5685reuse/2backing witness only; ROI2400..2800 timing is not ROI-local reuse proof. Selected same-renderer outputs and cleanownedclosure passed; no universal game/coldshader/GPU-time claim.",
+  "public_apps_main_defaults": "unchanged"
+}
