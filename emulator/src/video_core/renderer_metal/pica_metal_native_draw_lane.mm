@@ -4,6 +4,7 @@
 #include "video_core/renderer_metal/exporter-adapter/pica_metal_queued_color_export.hh"
 #include "video_core/renderer_metal/pica_metal_frame_cost.hh"
 #include "video_core/renderer_metal/pica_metal_depth_clear_encoding.hh"
+#include "video_core/renderer_metal/pica_metal_copy_row_runs.hh"
 
 #include <algorithm>
 #include <array>
@@ -306,8 +307,9 @@ void ReportNativeMetalTextureResidency(const std::string& path) {
 PicaMetalNativeDrawLane::PicaMetalNativeDrawLane(id<MTLCommandQueue> owner_queue,
                                                NSUInteger upload_page_bytes,
                                                GuestWriteNotice notice, GuestRamView ram_view_,
-                                               id<MTLLibrary> scale_library, unsigned internal_scale)
-    : queue(owner_queue), write_notice(std::move(notice)), ram_view(std::move(ram_view_)),
+                                               id<MTLLibrary> scale_library, unsigned internal_scale,
+                                               id<MTLComputePipelineState> copy_rows)
+    : queue(owner_queue), shared_copy_rows(copy_rows), write_notice(std::move(notice)), ram_view(std::move(ram_view_)),
       submissions(queue, [this] { authority.RejectSubmittedWrites(); }),
       group(queue, upload_page_bytes, scale_library, internal_scale) {}
 
@@ -326,6 +328,7 @@ void PicaMetalNativeDrawLane::Abort() noexcept {
     authority.RejectSubmittedWrites();
     group.Abort();
     pending.reset();
+    pending_color_import = nil;
     UnregisterNativeMetalTextureCopyBatch(*this);
     submissions.Abort();
     resident_color.reset();
@@ -379,12 +382,29 @@ void PicaMetalNativeDrawLane::Record(const TexturedMetalDraw& draw, const PicaMe
         std::optional<PicaDepthClearEncoding> clear;
         if (deferred && !*deferred->initialized)
             clear.emplace(PicaDepthClearEncoding{queue, depth.view.texture, deferred->clear_word});
+        std::optional<PicaColorImportEncoding> color_import;
+        if(pending_color_import) {
+            if(pending || !first_draw || group.HasRecordedDraws())
+                submissions.Fail("Pending color import cannot join an existing draw group");
+            color_import.emplace(PicaColorImportEncoding{pending_color_import});
+        }
+        ScopedPicaColorImportEncoding color_scope(color_import ? &*color_import : nullptr);
         const auto result = [&] {
             if (!clear)
                 return group.Append(draw, views);
             ScopedPicaDepthClearEncoding scope(&*clear);
             return group.Append(draw, views);
         }();
+        if(color_import) {
+            if(result!=PicaMetalDrawGroup::Result::Recorded || !color_import->adopted)
+                submissions.Fail("Color import first draw was not adopted");
+            pending_color_import=nil;
+            NativeMetalCost::Count(NativeMetalCost::ColorImportFused,1);
+            if(!reported_color_import_fusion) {
+                LOG_INFO(Render_OpenGL,"Metal fused original color import into first draw command");
+                reported_color_import_fusion=true;
+            }
+        }
         if (clear && result == PicaMetalDrawGroup::Result::Recorded) {
             if (!clear->encoded)
                 submissions.Fail("Deferred native Metal depth clear was not encoded");
@@ -496,7 +516,7 @@ void PicaMetalNativeDrawLane::Track(id<MTLCommandBuffer> command,
 void PicaMetalNativeDrawLane::SubmitSampledTextureBuild(id<MTLCommandBuffer> command) {
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Sample);
     submissions.CheckThread();
-    if (HasTextureCopyBatch(this))
+    if (pending_color_import || HasTextureCopyBatch(this))
         PublishPending();
     if (!command || command.commandQueue != queue || !command.retainedReferences ||
         command.status != MTLCommandBufferStatusNotEnqueued)
@@ -540,6 +560,7 @@ void PicaMetalNativeDrawLane::PublishBytes(id<MTLCommandBuffer> command, id<MTLB
     try {
         [command commit];
         Track(command);
+        submissions.SealNativeWrites(writes);
         authority.Publish(writes);
         InvalidateAttachments({bytes.begin, bytes.end});
         for (const auto& write : writes)
@@ -607,7 +628,8 @@ struct ScopedJoinedDepthCheck {
 
 std::optional<MetalTransfer::ByteView> PicaMetalNativeDrawLane::ResolveBytes(
     id<MTLCommandBuffer> command, const MetalTransfer::Rows& rows, NSUInteger alignment,
-    const MetalGuestAuthority::GuestReader& ram, ByteUse use) {
+    const MetalGuestAuthority::GuestReader& ram, ByteUse use,
+    id<MTLComputePipelineState> copy_rows) {
     const bool display_transfer = use == ByteUse::DisplayTransfer;
     NativeMetalCost::Scope cost(NativeMetalCost::ResolveBytesHost);
     const auto bytes = rows.footprint;
@@ -857,6 +879,61 @@ std::optional<MetalTransfer::ByteView> PicaMetalNativeDrawLane::ResolveBytes(
         if (!read_gap(cursor, row.end))
             return std::nullopt;
     }
+    static const bool gather_rows = [] {
+        const auto* value = std::getenv("CARA_METAL_GATHER_RESOLVED_ROWS");
+        return value && std::string_view(value) == "1";
+    }();
+    static const bool gather_shared_rows = [] {
+        const auto* value = std::getenv("CARA_METAL_GATHER_SHARED_RESOLVED_ROWS");
+        return value && std::string_view(value) == "1";
+    }();
+    const bool using_shared_copy_rows = gather_rows && gather_shared_rows && !copy_rows;
+    if (using_shared_copy_rows)
+        copy_rows = shared_copy_rows;
+    if (gather_rows && copy_rows && copy_rows.device == queue.device) {
+        const auto plan = MetalTransfer::PlanTwoSourceCopyRows<id<MTLBuffer>>(
+            std::span<const Copy>{copies});
+        bool usable = plan.has_value();
+        if (plan) {
+            for (std::size_t k = 0; k < plan->count; ++k) {
+                const auto& run = plan->runs[k];
+                const auto source_bytes = (run.count - 1) * run.source_stride + run.width;
+                const auto destination_bytes = (run.count - 1) * run.destination_stride + run.width;
+                usable = usable && run.source && run.source != buffer && !run.source.heap &&
+                    run.source.device == queue.device &&
+                    run.source.hazardTrackingMode == MTLHazardTrackingModeTracked &&
+                    run.from <= run.source.length && source_bytes <= run.source.length - run.from &&
+                    run.to <= buffer.length && destination_bytes <= buffer.length - run.to;
+            }
+        }
+        if (usable) {
+            for (std::size_t k = 0; k < plan->count; ++k) {
+                const auto& run = plan->runs[k];
+                if (!MetalTransfer::EncodeResolvedByteRows(command, copy_rows, run.source, run.from,
+                        buffer, run.to, static_cast<u32>(run.width),
+                        static_cast<u32>(run.source_stride),
+                        static_cast<u32>(run.destination_stride), static_cast<u32>(run.count)))
+                    submissions.Fail("Could not encode checked Metal row gather");
+            }
+            NativeMetalCost::Count(NativeMetalCost::ResolveRowGatherPlans, 1);
+            NativeMetalCost::Count(NativeMetalCost::ResolveRowGatherCopies, copies.size());
+            NativeMetalCost::Count(NativeMetalCost::ResolveRowGatherDispatches, plan->count);
+            if (using_shared_copy_rows) {
+                NativeMetalCost::Count(NativeMetalCost::ResolveSharedRowGatherPlans, 1);
+                static thread_local bool reported_shared = false;
+                if (!reported_shared) {
+                    LOG_INFO(Render_OpenGL, "Metal gathered checked rows using shared copy pipeline");
+                    reported_shared = true;
+                }
+            }
+            static thread_local bool reported = false;
+            if (!reported) {
+                LOG_INFO(Render_OpenGL, "Metal gathered checked resolved rows with original word-copy kernel");
+                reported = true;
+            }
+            return MetalTransfer::ByteView{buffer, bytes, 0};
+        }
+    }
     if (!copies.empty()) {
         const auto blit = [command blitCommandEncoder];
         if (!blit)
@@ -969,6 +1046,7 @@ void PicaMetalNativeDrawLane::Fill(MetalTransfer::FillRegisters registers,
         const auto published = PrepareBytePublications(
             completion, buffer, DenseRows(plan->destination), ++byte_generation, before);
         try {
+            submissions.SealNativeWrites(published.Writes());
             authority.Publish(published.Writes());
             InvalidateAttachments({plan->destination.begin, plan->destination.end});
             InvalidateDecodedTextures(queue, plan->destination.begin, plan->destination.end);
@@ -1059,7 +1137,7 @@ void PicaMetalNativeDrawLane::CopyTexture(
     const auto buffer = AllocateBytes(destination);
     allocate.Stop();
     NativeMetalCost::Scope resolve(NativeMetalCost::CopyResolve);
-    const auto source = ResolveBytes(command, plan->source, 4, ram, ByteUse::TextureCopy);
+    const auto source = ResolveBytes(command, plan->source, 4, ram, ByteUse::TextureCopy, pipelines.copy_rows);
     resolve.Stop();
     NativeMetalCost::Scope encode(NativeMetalCost::CopyEncode);
     if (!buffer || !source ||
@@ -1319,7 +1397,7 @@ void PicaMetalNativeDrawLane::TransferDisplay(
                 }
             }
         }
-        auto source = ResolveBytes(command, DenseRows(*src), 4, ram, ByteUse::DisplayTransfer);
+        auto source = ResolveBytes(command, DenseRows(*src), 4, ram, ByteUse::DisplayTransfer, pipelines.copy_rows);
         if (command && !source) {
             // A linear view can reinterpret bytes just written in a tiled
             // render target. Materialize that exact byte range before tiling.
@@ -1380,7 +1458,7 @@ void PicaMetalNativeDrawLane::TransferDisplay(
                 // The blit kernel wants logical RGBA8 texels. Resolve the
                 // exact packed source, including native-writer intervals,
                 // and detile on the same command before the color blit.
-                const auto source = ResolveBytes(command, DenseRows(color->source), 256, ram);
+                const auto source = ResolveBytes(command, DenseRows(color->source), 256, ram, ByteUse::General, pipelines.copy_rows);
                 src = make_texture(color->width);
                 constexpr u32 rgba8_format = 0;
                 if (!source ||
@@ -1443,7 +1521,7 @@ void PicaMetalNativeDrawLane::TransferDisplay(
     }
     const auto command = [queue commandBuffer];
     const auto buffer = AllocateBytes(plan->copy.destination.footprint);
-    const auto source = ResolveBytes(command, plan->copy.source, 4, ram);
+    const auto source = ResolveBytes(command, plan->copy.source, 4, ram, ByteUse::General, pipelines.copy_rows);
     if (!buffer || !source ||
         !MetalTransfer::EncodeDisplayTransfer(command, pipelines, registers, *source,
                                               {buffer, plan->copy.destination.footprint, 0}))
@@ -1510,10 +1588,19 @@ id<MTLTexture> PicaMetalNativeDrawLane::DecodeTexture(
     // The raw-byte equality path can consult RAM first when the pending
     // draw cannot write this address interval. A miss still publishes before
     // encoding new Metal work, preserving the old queue ordering.
-    const bool defer = NativeMetalCost::DeferUnrelatedPublication() && !tracked && pending &&
-        bytes.begin < bytes.end &&
-        !OverlapsAttachment(bytes.begin, bytes.end, pending->color) &&
-        !OverlapsAttachment(bytes.begin, bytes.end, pending->depth);
+    static const bool defer_private_import_lookup=[] {
+        const auto* value=std::getenv("CARA_METAL_DEFER_PRIVATE_IMPORT_CACHE_LOOKUP");
+        return value && std::string_view(value)=="1";
+    }();
+    // Exact RAM-only cache hits consume no fresh private color attachment.
+    // Misses still take the original PublishPending before new GPU work.
+    const bool defer_private_import=defer_private_import_lookup && pending_color_import &&
+                                    !pending && !tracked && bytes.begin<bytes.end;
+    const bool defer = defer_private_import ||
+        (NativeMetalCost::DeferUnrelatedPublication() && !tracked && pending &&
+         bytes.begin < bytes.end &&
+         !OverlapsAttachment(bytes.begin, bytes.end, pending->color) &&
+         !OverlapsAttachment(bytes.begin, bytes.end, pending->depth));
     if (!defer)
         PublishPending();
 
@@ -1711,7 +1798,7 @@ id<MTLTexture> PicaMetalNativeDrawLane::DecodeTexture(
         submissions.Fail("Could not decode native Metal texture");
     std::shared_ptr<const PicaMetalValidationReceipt> validation;
     if (joined.producer) {
-        validation = std::make_shared<PicaMetalValidationReceipt>(command,
+        validation = std::make_shared<PicaMetalValidationReceipt>(PicaMetalValidationReceipt::NativeFactoryValidation{},command,
             joined.errors, std::move(joined.pending_source), std::move(joined.more_sources));
     }
     [command commit];
@@ -1912,8 +1999,20 @@ PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireTiledColor(
                              MTLSizeMake(width, height, 1), Rgba8, false);
         if (!imported)
             submissions.Fail("Could not import native Metal color surface");
-        [command commit];
-        Track(command);
+        static const bool fuse_color_import=[] {
+            const auto* value=std::getenv("CARA_METAL_FUSE_COLOR_IMPORT_DRAW");
+            return value && std::string_view(value)=="1";
+        }();
+        if(fuse_color_import && group.Resolution().Factor()==1) {
+            if(pending_color_import || pending || group.HasRecordedDraws() ||
+               !command || command.commandQueue!=queue || !command.retainedReferences ||
+               command.status!=MTLCommandBufferStatusNotEnqueued)
+                submissions.Fail("Invalid deferred color import command");
+            pending_color_import=command;
+        } else {
+            [command commit];
+            Track(command);
+        }
         generation = ++attachment_generation;
     }
 
@@ -1983,12 +2082,23 @@ PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireTiledDepthStencil(
             return *resident_depth;
     }
 
-    PublishPending();
     const bool allow_fuse = group.Resolution().Factor() == 1 && has_stencil && NativeMetalCost::FuseDepthClear();
+    static const bool keep_import_for_clear=[] {
+        const auto* value=std::getenv("CARA_METAL_KEEP_IMPORT_FOR_PROVEN_DEPTH_CLEAR");
+        return value && std::string_view(value)=="1";
+    }();
+    // Original ownership/status/history proof only; no GPU work or guest write.
+    const auto early_clear=keep_import_for_clear && pending_color_import && !pending &&
+                          !HasTextureCopyBatch(this) && allow_fuse
+        ? FullDepthFill(queue,authority,bytes,submissions) : std::nullopt;
+    if(!early_clear)
+        PublishPending();
+    else
+        NativeMetalCost::Count(NativeMetalCost::ColorImportProvenClear,1);
     if (!allow_fuse)
         submissions.Reserve();
-    const auto clear_word = has_stencil ? FullDepthFill(queue, authority, bytes, submissions)
-                                        : std::nullopt;
+    const auto clear_word = early_clear ? early_clear :
+        (has_stencil ? FullDepthFill(queue, authority, bytes, submissions) : std::nullopt);
     const bool deferred_clear = allow_fuse && clear_word.has_value();
     if (allow_fuse && !deferred_clear)
         submissions.Reserve();
@@ -2069,11 +2179,11 @@ PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireTiledDepthStencil(
         std::shared_ptr<const PicaMetalValidationReceipt> validation;
         if (AsyncCheckedDepthImport()) {
             if (joined.producer) {
-                validation = std::make_shared<PicaMetalValidationReceipt>(command,
+                validation = std::make_shared<PicaMetalValidationReceipt>(PicaMetalValidationReceipt::NativeFactoryValidation{},command,
                     std::array<id<MTLBuffer>, 2>{errors, joined.errors},
                     std::move(joined.pending_source), std::move(joined.more_sources));
             } else {
-                validation = std::make_shared<PicaMetalValidationReceipt>(command, errors);
+                validation = std::make_shared<PicaMetalValidationReceipt>(PicaMetalValidationReceipt::NativeFactoryValidation{},command, errors);
             }
             NativeMetalCost::Count(NativeMetalCost::AsyncDepthImports, 1);
         }
@@ -2103,6 +2213,23 @@ PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireTiledDepthStencil(
 }
 
 void PicaMetalNativeDrawLane::PublishPending() {
+    if(pending_color_import) {
+        // Every intervening real visibility boundary retains original standalone submission.
+        submissions.CheckThread();
+        if(pending || group.HasRecordedDraws())
+            submissions.Fail("Color initialization and recorded draw both pending");
+        const auto command=pending_color_import;
+        if(!command || command.commandQueue!=queue || !command.retainedReferences ||
+           command.status!=MTLCommandBufferStatusNotEnqueued)
+            submissions.Fail("Invalid pending color initialization");
+        NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Sample);
+        submissions.Reserve();
+        try {
+            [command commit];
+            Track(command);
+            pending_color_import=nil;
+        } catch(...) {submissions.RejectWrites();throw;}
+    }
     NativeMetalCost::Scope cost(NativeMetalCost::Publish);
     submissions.CheckThread();
     submissions.Retire(false);
@@ -2134,6 +2261,7 @@ void PicaMetalNativeDrawLane::PublishPending() {
             for (std::size_t i = 0; i < batch.count; ++i) {
                 const auto bytes = batch.copies[i].destination.footprint;
                 const auto writes = published[i].Writes();
+                submissions.SealNativeWrites(writes);
                 authority.Publish(writes);
                 InvalidateAttachments({bytes.begin, bytes.end});
                 for (const auto& write : writes)
@@ -2220,6 +2348,7 @@ void PicaMetalNativeDrawLane::PublishPending() {
                 writes[size++] = std::move(*color);
             if (auto depth = make_write(first.depth_stencil, pending->depth))
                 writes[size++] = std::move(*depth);
+            submissions.SealNativeWrites(std::span{writes}.first(size));
             authority.Publish(std::span{writes}.first(size));
         } else {
             std::vector<MetalGuestWrite> writes;
@@ -2231,6 +2360,7 @@ void PicaMetalNativeDrawLane::PublishPending() {
                 if (auto depth = make_write(draw.depth_stencil, pending->depth))
                     writes.push_back(std::move(*depth));
             }
+            submissions.SealNativeWrites(writes);
             authority.Publish(writes);
         }
     } catch (...) {
@@ -2245,8 +2375,12 @@ bool PicaMetalNativeDrawLane::ReadGuest(PAddr begin, std::span<u8> scratch,
     NativeMetalCost::Scope cost(NativeMetalCost::VertexRead);
     // Pending GPU writes only need publishing before an overlapping read.
     // Match the ownership guard already used by RecordPica.
-    if (HasTextureCopyBatch(this) || !NativeMetalCost::AvoidRedundantSetup() || !pending ||
-        scratch.size() > std::numeric_limits<PAddr>::max() - begin) {
+    if(pending_color_import && !pending && !HasTextureCopyBatch(this)) {
+        // CPU vertex reads cannot consume an unsubmitted private attachment.
+        submissions.CheckThread();
+        submissions.Retire(false);
+    } else if (HasTextureCopyBatch(this) || !NativeMetalCost::AvoidRedundantSetup() || !pending ||
+               scratch.size() > std::numeric_limits<PAddr>::max() - begin) {
         PublishPending();
     } else {
         const auto end = begin + scratch.size();

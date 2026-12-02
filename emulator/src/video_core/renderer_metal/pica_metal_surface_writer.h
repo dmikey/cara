@@ -97,6 +97,8 @@ struct MetalProducerPredecessors {
     }
 
 private:
+    friend class PicaMetalSubmissionQueue;
+    NativeDependencySummary native_summary;
     static bool CacheCompleted() {
         static const bool enabled = [] {
             const auto* value = std::getenv("CARA_METAL_CACHE_COMPLETED_PREDECESSORS");
@@ -193,6 +195,12 @@ public:
                first >= begin && first < last && last <= end;
     }
 
+    std::optional<MetalPublicationCoverage> PublicationCoverage() const override {
+        if (!raw_guest || !Covers(begin, end))
+            return {};
+        return MetalPublicationCoverage{begin, end};
+    }
+
     const MetalGuestExport& Exporter() const { return exporter; }
 
     bool ValidateProducerCompletion() const {
@@ -216,6 +224,7 @@ public:
     }
 
 private:
+    friend class PicaMetalSubmissionQueue;
     static bool CacheCompleted() {
         static const bool enabled = [] {
             const auto* value = std::getenv("CARA_METAL_CACHE_COMPLETED_WRITERS");

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "video_core/renderer_metal/pica_metal_guest_authority.h"
+#include "common/logging/log.h"
+#include <array>
+#include <limits>
 
 #include <algorithm>
 #include <cstdlib>
@@ -9,6 +12,12 @@
 #include <stdexcept>
 
 namespace Cara {
+
+MetalGuestAuthority::~MetalGuestAuthority() {
+    if(NativePublishLedgerEnabled())
+        LOG_INFO(Render_OpenGL,"Metal native Publish ledger batches={} original_status_calls_saved={}",
+                 native_publish_batches,native_publish_checks_saved);
+}
 
 void MetalGuestAuthority::CheckLane() const {
     if (std::this_thread::get_id() != lane)
@@ -57,11 +66,44 @@ void MetalGuestAuthority::Publish(std::span<const MetalGuestWrite> writes) {
     CheckLane();
     // A committed producer cannot be replayed after a failed publication.
     faulted = true;
+    static const bool reuse_coverage = [] {
+        const auto* value = std::getenv("CARA_METAL_REUSE_PUBLICATION_COVERAGE");
+        return value && std::string_view(value) == "1";
+    }();
+    std::array<const MetalGuestWriter*,32> native_roots{};
+    std::size_t native_count=0;
+    const bool native_batch=NativePublishLedgerEnabled() &&
+        CollectNativePublishRoots<MetalGuestWriter>(writes.size(),native_roots,native_count,
+            [&](std::size_t i){return writes[i].writer.get();},
+            [](const MetalGuestWriter* writer){return writer->NativePublishProof();}) &&
+        native_count<=writes.size()/2 && writes.size()>2*native_count;
+    if(native_batch)for(std::size_t i=0;i<native_count;++i)
+        if(native_roots[i]->Status()==MetalGuestWriteStatus::Failed)
+            throw std::runtime_error("Invalid sealed native Metal guest write");
+    const MetalGuestWriter* previous=nullptr;
+    std::optional<MetalPublicationCoverage> coverage;
     for (const auto& write : writes) {
-        if (write.begin >= write.end || !write.writer ||
-            !write.writer->Covers(write.begin, write.end) ||
-            write.writer->Status() == MetalGuestWriteStatus::Failed)
+        if (write.begin >= write.end || !write.writer)
             throw std::runtime_error("Invalid committed Metal guest write");
+        if (reuse_coverage && write.writer.get()!=previous) {
+            previous=write.writer.get();
+            coverage=previous->PublicationCoverage();
+        }
+        const bool covered=reuse_coverage && coverage
+            ? write.begin>=coverage->begin && write.end<=coverage->end
+            : write.writer->Covers(write.begin,write.end);
+        if (!covered || (!native_batch && write.writer->Status()==MetalGuestWriteStatus::Failed))
+            throw std::runtime_error("Invalid committed Metal guest write");
+    }
+    if(native_batch)for(std::size_t i=0;i<native_count;++i)
+        if(native_roots[i]->Status()==MetalGuestWriteStatus::Failed)
+            throw std::runtime_error("Sealed native Metal write failed during publication");
+    if(native_batch) {
+        const auto saved=static_cast<std::uint64_t>(writes.size()-2*native_count);
+        if(native_publish_batches==std::numeric_limits<std::uint64_t>::max() ||
+           saved>std::numeric_limits<std::uint64_t>::max()-native_publish_checks_saved)
+            throw std::runtime_error("Native Publish ledger witness exhausted");
+        ++native_publish_batches;native_publish_checks_saved+=saved;
     }
     static const bool reuse_exact = [] {
         const char* value = std::getenv("CARA_METAL_REUSE_OWNERSHIP_PUBLICATIONS");

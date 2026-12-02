@@ -2,6 +2,8 @@
 #pragma once
 
 #include <memory>
+#include <optional>
+#include "video_core/renderer_metal/pica_metal_native_dependency_proof.h"
 #include <span>
 #include "common/common_types.h"
 
@@ -19,11 +21,28 @@ struct MetalResidencyStamp {
     bool operator==(const MetalResidencyStamp&) const = default;
 };
 
+// Call-local range proof only; no completion or current-authority claim.
+struct MetalPublicationCoverage {
+    PAddr begin;
+    PAddr end;
+};
+
+class PicaMetalSubmissionQueue;
 class MetalGuestWriter {
 public:
+    MetalGuestWriter()=default;
+    MetalGuestWriter(const MetalGuestWriter&)=delete;
+    MetalGuestWriter& operator=(const MetalGuestWriter&)=delete;
+    MetalGuestWriter(MetalGuestWriter&&)=delete;
+    MetalGuestWriter& operator=(MetalGuestWriter&&)=delete;
     virtual ~MetalGuestWriter() = default;
+    // Nonvirtual and self-bound; generic derived writers cannot mint a seal.
+    const NativePublicationProof* NativePublishProof() const noexcept {
+        return native_publish_proof.self==this ? &native_publish_proof : nullptr;
+    }
     virtual MetalGuestWriteStatus Status() const = 0;
     virtual bool Covers(PAddr begin, PAddr end) const = 0;
+    virtual std::optional<MetalPublicationCoverage> PublicationCoverage() const { return {}; }
 
     // Nonzero only for a native texture initialized from a complete certified
     // logical surface. Transfer writers and generic leases make no such claim.
@@ -34,6 +53,9 @@ public:
     // Return false on any failure. This buffer is private scratch and the
     // implementation never reads/writes guest RAM or calls back into the cache.
     virtual bool ExportGuestBytes(PAddr begin, PAddr end, std::span<u8> output) const = 0;
+private:
+    friend class PicaMetalSubmissionQueue;
+    mutable NativePublicationProof native_publish_proof;
 };
 
 using MetalGuestWriterRef = std::shared_ptr<const MetalGuestWriter>;

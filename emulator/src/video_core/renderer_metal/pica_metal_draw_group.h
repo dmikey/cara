@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
+#include "video_core/renderer_metal/pica_metal_native_dependency_proof.h"
 
 #include <atomic>
 #include <mutex>
@@ -66,27 +67,50 @@ class MetalSurfaceWriter;
 class PicaMetalValidationReceipt {
 public:
     using Sources = std::vector<std::shared_ptr<const MetalSurfaceWriter>>;
+    class NativeFactoryValidation {
+        friend class PicaMetalNativeDrawLane;
+        NativeFactoryValidation()=default;
+    public:
+        NativeFactoryValidation(const NativeFactoryValidation&)=default;
+    };
 
     PicaMetalValidationReceipt(id<MTLCommandBuffer> command_,
                               std::array<id<MTLBuffer>, 2> errors_,
                               std::shared_ptr<const MetalSurfaceWriter> source_ = {},
                               Sources more_sources_ = {})
         : command(command_), errors(errors_), source(std::move(source_)),
-          more_sources(std::move(more_sources_)), error_count(2) {}
+          more_sources(std::move(more_sources_)), error_count(2),
+          native_sources(SnapshotNativeSources(source,more_sources)) {}
     PicaMetalValidationReceipt(id<MTLCommandBuffer> command_, id<MTLBuffer> error_,
                               std::shared_ptr<const MetalSurfaceWriter> source_ = {},
                               Sources more_sources_ = {})
         : command(command_), errors{error_, nil}, source(std::move(source_)),
-          more_sources(std::move(more_sources_)), error_count(1) {}
+          more_sources(std::move(more_sources_)), error_count(1),
+          native_sources(SnapshotNativeSources(source,more_sources)) {}
+    // Only the closed native lane validation factories can construct this key.
+    PicaMetalValidationReceipt(NativeFactoryValidation,id<MTLCommandBuffer> command_,
+                              std::array<id<MTLBuffer>,2> errors_,
+                              std::shared_ptr<const MetalSurfaceWriter> source_={},Sources more_sources_={})
+        :command(command_),errors(errors_),source(std::move(source_)),more_sources(std::move(more_sources_)),
+         error_count(2),native_sources(SnapshotNativeSources(source,more_sources)),native_factory_validation(true) {}
+    PicaMetalValidationReceipt(NativeFactoryValidation,id<MTLCommandBuffer> command_,id<MTLBuffer> error_,
+                              std::shared_ptr<const MetalSurfaceWriter> source_={},Sources more_sources_={})
+        :command(command_),errors{error_,nil},source(std::move(source_)),more_sources(std::move(more_sources_)),
+         error_count(1),native_sources(SnapshotNativeSources(source,more_sources)),native_factory_validation(true) {}
     PicaMetalCompletion Poll() const;
     PicaMetalCompletion Wait() const;
     id<MTLCommandBuffer> Command() const { return command; }
 private:
+    friend class PicaMetalSubmissionQueue;
+    static NativeDependencySummary SnapshotNativeSources(
+        const std::shared_ptr<const MetalSurfaceWriter>& source,const Sources& more);
     const id<MTLCommandBuffer> command;
     mutable std::array<id<MTLBuffer>, 2> errors;
     mutable std::shared_ptr<const MetalSurfaceWriter> source;
     mutable Sources more_sources;
     const std::size_t error_count;
+    const NativeDependencySummary native_sources;
+    const bool native_factory_validation=false;
     mutable std::atomic<PicaMetalCompletion> checked{PicaMetalCompletion::Pending};
     mutable std::mutex inspection;
 };
