@@ -1,0 +1,1073 @@
+{
+  "status": "ACTUAL_CLOSED_ALL6_PASS_WITH_ELAPSED_OUTLIER",
+  "public_base": "292147c7b957c5cdfd3f7e4aa3e0dda017296b98",
+  "baseline": "c6fddb355262c3ad75114041793844a016115cb5",
+  "candidate": "9b439b80e057c1783359e50b119a9f7ed9268de5",
+  "combined_source_sha256": "294307124552ea518fc748dabc47c8205f2d9e4fcea28cbbcef3e44e8d0770f4",
+  "runtime_ready_sha256": "e65f9ccb95e308b018563fccd1726271c982d06a4a89791410717726d27a65f9",
+  "actual_report_sha256": "1bc0382a62f12e873982fae12bbef1db4358fdb2b7f04dda80baec0ef7874310",
+  "independent_analysis_sha256": "9b069dcbb9413e58cd84257b28803175f79af3f9234730fa0c0b3d151fbcc36c",
+  "cases": {
+    "G1": {
+      "name": "G1",
+      "backend": "gl",
+      "variant": "baseline",
+      "terminal": 3001,
+      "process_cpu_ms": 16.4893,
+      "owner_cpu_ms": 9.2236058325,
+      "nonowner_cpu_ms": 7.2656941674999995,
+      "task_user_ms": 14.598840625,
+      "task_kernel_ms": 1.8904584375,
+      "task_total_ms": 16.4892990625,
+      "task_minus_ledger_ns": -375.0000004743015,
+      "instructions_per_refresh": 113162355.7675,
+      "p_cpu_fraction": 0.9914000223036062,
+      "paired_live_cpu_ms": 16.489145,
+      "paired_threads": 19,
+      "start_only_threads": 0,
+      "end_only_threads": 0,
+      "ledger_minus_paired_live_ns": 61999.99999978445,
+      "roi_mean_ms": 16.611224375,
+      "roi_p99_ms": 17.268917,
+      "roi_worst_ms": 18.537875,
+      "roi": {
+        "refreshes": 400,
+        "mean_ms": 16.611224375,
+        "p50_ms": 16.666896,
+        "p99_ms": 17.268917,
+        "worst_ms": 18.537875,
+        "worst_refresh": 2401,
+        "slowest120_mean_ms": 16.676934725,
+        "slowest120_end": 2723,
+        "sum_seconds": 6.64448975
+      },
+      "full_ledger": {
+        "refreshes": 3001,
+        "mean_ms": 20.1696946017994,
+        "p50_ms": 16.664334,
+        "p99_ms": 46.576167,
+        "worst_ms": 2284.536625,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 45.58872395833333,
+        "slowest120_end": 546,
+        "sum_seconds": 60.5292535
+      },
+      "common3000": {
+        "refreshes": 3000,
+        "mean_ms": 20.158134722333333,
+        "p50_ms": 16.664292,
+        "p99_ms": 45.718833,
+        "worst_ms": 2284.536625,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 45.58872395833333,
+        "slowest120_end": 546,
+        "sum_seconds": 60.474404167
+      },
+      "native_wall_seconds": 61.834918208,
+      "lifetime_user_seconds": 46.372281,
+      "lifetime_kernel_seconds": 6.177413,
+      "lifetime_total_seconds": 52.549694,
+      "maxrss_bytes": 1384022016,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "activation": null
+    },
+    "B1": {
+      "name": "B1",
+      "backend": "metal",
+      "variant": "baseline",
+      "terminal": 3000,
+      "process_cpu_ms": 21.0789875,
+      "owner_cpu_ms": 15.9531028125,
+      "nonowner_cpu_ms": 5.125884687500001,
+      "task_user_ms": 16.3348778125,
+      "task_kernel_ms": 4.744100729166666,
+      "task_total_ms": 21.078978541666665,
+      "task_minus_ledger_ns": -3583.3333342338847,
+      "instructions_per_refresh": 142606374.29,
+      "p_cpu_fraction": 0.9572965550384385,
+      "paired_live_cpu_ms": 21.078975,
+      "paired_threads": 18,
+      "start_only_threads": 0,
+      "end_only_threads": 0,
+      "ledger_minus_paired_live_ns": 5000.000000165983,
+      "roi_mean_ms": 17.613333125,
+      "roi_p99_ms": 22.337667,
+      "roi_worst_ms": 26.486584,
+      "roi": {
+        "refreshes": 400,
+        "mean_ms": 17.613333125,
+        "p50_ms": 17.352729,
+        "p99_ms": 22.337667,
+        "worst_ms": 26.486584,
+        "worst_refresh": 2440,
+        "slowest120_mean_ms": 18.5390059,
+        "slowest120_end": 2520,
+        "sum_seconds": 7.04533325
+      },
+      "full_ledger": {
+        "refreshes": 3000,
+        "mean_ms": 18.216526847333334,
+        "p50_ms": 16.7398125,
+        "p99_ms": 25.105791,
+        "worst_ms": 1088.454625,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 33.34832291666667,
+        "slowest120_end": 634,
+        "sum_seconds": 54.649580542
+      },
+      "common3000": {
+        "refreshes": 3000,
+        "mean_ms": 18.216526847333334,
+        "p50_ms": 16.7398125,
+        "p99_ms": 25.105791,
+        "worst_ms": 1088.454625,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 33.34832291666667,
+        "slowest120_end": 634,
+        "sum_seconds": 54.649580542
+      },
+      "native_wall_seconds": 56.08755587499999,
+      "lifetime_user_seconds": 44.682403,
+      "lifetime_kernel_seconds": 12.518166,
+      "lifetime_total_seconds": 57.200569,
+      "maxrss_bytes": 1311014912,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "activation": null
+    },
+    "S1": {
+      "name": "S1",
+      "backend": "metal",
+      "variant": "candidate",
+      "terminal": 3000,
+      "process_cpu_ms": 17.9199,
+      "owner_cpu_ms": 13.57425625,
+      "nonowner_cpu_ms": 4.345643749999999,
+      "task_user_ms": 13.823599791666664,
+      "task_kernel_ms": 4.096313125,
+      "task_total_ms": 17.919912916666664,
+      "task_minus_ledger_ns": 5166.666666411857,
+      "instructions_per_refresh": 123174567.65,
+      "p_cpu_fraction": 0.9882987480105639,
+      "paired_live_cpu_ms": 17.91993,
+      "paired_threads": 18,
+      "start_only_threads": 0,
+      "end_only_threads": 0,
+      "ledger_minus_paired_live_ns": -12000.000000966793,
+      "roi_mean_ms": 16.7970115625,
+      "roi_p99_ms": 17.702083,
+      "roi_worst_ms": 17.801834,
+      "roi": {
+        "refreshes": 400,
+        "mean_ms": 16.7970115625,
+        "p50_ms": 16.8131045,
+        "p99_ms": 17.702083,
+        "worst_ms": 17.801834,
+        "worst_refresh": 2732,
+        "slowest120_mean_ms": 16.89494965,
+        "slowest120_end": 2774,
+        "sum_seconds": 6.718804625
+      },
+      "full_ledger": {
+        "refreshes": 3000,
+        "mean_ms": 32.891984764,
+        "p50_ms": 16.688375,
+        "p99_ms": 26.984584,
+        "worst_ms": 19021.254667,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 233.97424618333335,
+        "slowest120_end": 634,
+        "sum_seconds": 98.675954292
+      },
+      "common3000": {
+        "refreshes": 3000,
+        "mean_ms": 32.891984764,
+        "p50_ms": 16.688375,
+        "p99_ms": 26.984584,
+        "worst_ms": 19021.254667,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 233.97424618333335,
+        "slowest120_end": 634,
+        "sum_seconds": 98.675954292
+      },
+      "native_wall_seconds": 100.47887987499999,
+      "lifetime_user_seconds": 40.181176,
+      "lifetime_kernel_seconds": 12.314895,
+      "lifetime_total_seconds": 52.496071,
+      "maxrss_bytes": 1280524288,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "activation": {
+        "required_markers": [
+          "Metal fused original color import into first draw command",
+          "Metal gathered checked rows using shared copy pipeline",
+          "Metal gathered checked resolved rows with original word-copy kernel"
+        ],
+        "native_publish_ledger": [
+          [
+            "56655",
+            "12062610"
+          ]
+        ],
+        "unseparated_features": "Coverage/deferred lookup/proven depth clear remain source-bound bundle; no isolated per-feature benefit claim."
+      }
+    },
+    "S2": {
+      "name": "S2",
+      "backend": "metal",
+      "variant": "candidate",
+      "terminal": 3000,
+      "process_cpu_ms": 17.973835,
+      "owner_cpu_ms": 13.5944708325,
+      "nonowner_cpu_ms": 4.3793641675,
+      "task_user_ms": 13.848275416666665,
+      "task_kernel_ms": 4.125556666666666,
+      "task_total_ms": 17.97383208333333,
+      "task_minus_ledger_ns": -1166.666667984373,
+      "instructions_per_refresh": 123277229.61,
+      "p_cpu_fraction": 0.9882431280827079,
+      "paired_live_cpu_ms": 17.97384,
+      "paired_threads": 18,
+      "start_only_threads": 0,
+      "end_only_threads": 0,
+      "ledger_minus_paired_live_ns": -1999.9999992137418,
+      "roi_mean_ms": 16.7894603125,
+      "roi_p99_ms": 17.666375,
+      "roi_worst_ms": 17.847916,
+      "roi": {
+        "refreshes": 400,
+        "mean_ms": 16.7894603125,
+        "p50_ms": 16.8134375,
+        "p99_ms": 17.666375,
+        "worst_ms": 17.847916,
+        "worst_refresh": 2440,
+        "slowest120_mean_ms": 16.882659725,
+        "slowest120_end": 2784,
+        "sum_seconds": 6.715784125
+      },
+      "full_ledger": {
+        "refreshes": 3000,
+        "mean_ms": 17.882096403,
+        "p50_ms": 16.6806665,
+        "p99_ms": 25.322083,
+        "worst_ms": 1071.486208,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 32.67736145833334,
+        "slowest120_end": 634,
+        "sum_seconds": 53.646289209
+      },
+      "common3000": {
+        "refreshes": 3000,
+        "mean_ms": 17.882096403,
+        "p50_ms": 16.6806665,
+        "p99_ms": 25.322083,
+        "worst_ms": 1071.486208,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 32.67736145833334,
+        "slowest120_end": 634,
+        "sum_seconds": 53.646289209
+      },
+      "native_wall_seconds": 54.70706320800002,
+      "lifetime_user_seconds": 39.466891,
+      "lifetime_kernel_seconds": 12.124364,
+      "lifetime_total_seconds": 51.591255,
+      "maxrss_bytes": 1311047680,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "activation": {
+        "required_markers": [
+          "Metal fused original color import into first draw command",
+          "Metal gathered checked rows using shared copy pipeline",
+          "Metal gathered checked resolved rows with original word-copy kernel"
+        ],
+        "native_publish_ledger": [
+          [
+            "56655",
+            "12062610"
+          ]
+        ],
+        "unseparated_features": "Coverage/deferred lookup/proven depth clear remain source-bound bundle; no isolated per-feature benefit claim."
+      }
+    },
+    "B2": {
+      "name": "B2",
+      "backend": "metal",
+      "variant": "baseline",
+      "terminal": 3000,
+      "process_cpu_ms": 19.784795,
+      "owner_cpu_ms": 15.3158242725,
+      "nonowner_cpu_ms": 4.468970727499999,
+      "task_user_ms": 15.60788375,
+      "task_kernel_ms": 4.176914375,
+      "task_total_ms": 19.784798125,
+      "task_minus_ledger_ns": 1249.9999996862243,
+      "instructions_per_refresh": 142527152.705,
+      "p_cpu_fraction": 0.9886592853471433,
+      "paired_live_cpu_ms": 19.7848425,
+      "paired_threads": 18,
+      "start_only_threads": 0,
+      "end_only_threads": 0,
+      "ledger_minus_paired_live_ns": -19000.000000346517,
+      "roi_mean_ms": 17.1743578125,
+      "roi_p99_ms": 19.031791,
+      "roi_worst_ms": 19.196541,
+      "roi": {
+        "refreshes": 400,
+        "mean_ms": 17.1743578125,
+        "p50_ms": 17.1756455,
+        "p99_ms": 19.031791,
+        "worst_ms": 19.196541,
+        "worst_refresh": 2798,
+        "slowest120_mean_ms": 17.303668408333333,
+        "slowest120_end": 2799,
+        "sum_seconds": 6.869743125
+      },
+      "full_ledger": {
+        "refreshes": 3000,
+        "mean_ms": 18.087537291666667,
+        "p50_ms": 16.7392295,
+        "p99_ms": 25.139416,
+        "worst_ms": 1056.767041,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 32.974274308333335,
+        "slowest120_end": 634,
+        "sum_seconds": 54.262611875
+      },
+      "common3000": {
+        "refreshes": 3000,
+        "mean_ms": 18.087537291666667,
+        "p50_ms": 16.7392295,
+        "p99_ms": 25.139416,
+        "worst_ms": 1056.767041,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 32.974274308333335,
+        "slowest120_end": 634,
+        "sum_seconds": 54.262611875
+      },
+      "native_wall_seconds": 55.577975416000015,
+      "lifetime_user_seconds": 44.198697,
+      "lifetime_kernel_seconds": 12.17388,
+      "lifetime_total_seconds": 56.37257700000001,
+      "maxrss_bytes": 1308606464,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "activation": null
+    },
+    "G2": {
+      "name": "G2",
+      "backend": "gl",
+      "variant": "baseline",
+      "terminal": 3001,
+      "process_cpu_ms": 16.7488775,
+      "owner_cpu_ms": 9.3660782275,
+      "nonowner_cpu_ms": 7.3827992725,
+      "task_user_ms": 14.820408541666666,
+      "task_kernel_ms": 1.9284730208333332,
+      "task_total_ms": 16.7488815625,
+      "task_minus_ledger_ns": 1625.0000001605258,
+      "instructions_per_refresh": 113284831.075,
+      "p_cpu_fraction": 0.9899564562342699,
+      "paired_live_cpu_ms": 16.7487,
+      "paired_threads": 18,
+      "start_only_threads": 0,
+      "end_only_threads": 0,
+      "ledger_minus_paired_live_ns": 70999.99999979901,
+      "roi_mean_ms": 16.60618073,
+      "roi_p99_ms": 17.171708,
+      "roi_worst_ms": 17.423292,
+      "roi": {
+        "refreshes": 400,
+        "mean_ms": 16.60618073,
+        "p50_ms": 16.6671245,
+        "p99_ms": 17.171708,
+        "worst_ms": 17.423292,
+        "worst_refresh": 2632,
+        "slowest120_mean_ms": 16.677105208333334,
+        "slowest120_end": 2754,
+        "sum_seconds": 6.642472292
+      },
+      "full_ledger": {
+        "refreshes": 3001,
+        "mean_ms": 19.986278407197602,
+        "p50_ms": 16.664916,
+        "p99_ms": 39.966583,
+        "worst_ms": 2301.07575,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 45.64493819166667,
+        "slowest120_end": 547,
+        "sum_seconds": 59.9788215
+      },
+      "common3000": {
+        "refreshes": 3000,
+        "mean_ms": 19.974858291666667,
+        "p50_ms": 16.6648955,
+        "p99_ms": 39.463542,
+        "worst_ms": 2301.07575,
+        "worst_refresh": 516,
+        "slowest120_mean_ms": 45.64493819166667,
+        "slowest120_end": 547,
+        "sum_seconds": 59.924574875
+      },
+      "native_wall_seconds": 61.01935599999996,
+      "lifetime_user_seconds": 45.847125,
+      "lifetime_kernel_seconds": 6.097198,
+      "lifetime_total_seconds": 51.944323,
+      "maxrss_bytes": 1616347136,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "activation": null
+    }
+  },
+  "restored_vs_baseline": {
+    "process_cpu_ms": {
+      "baseline": [
+        21.0789875,
+        19.784795
+      ],
+      "restored": [
+        17.9199,
+        17.973835
+      ],
+      "baseline_mean": 20.43189125,
+      "restored_mean": 17.9468675,
+      "mean_saving": 2.48502375,
+      "mean_saving_percent": 12.16247541450672,
+      "baseline_drift": 1.2941925000000012,
+      "restored_drift": 0.05393500000000273,
+      "strict_separation_margin": 1.810959999999998,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": true,
+      "unit": "ms/ref"
+    },
+    "owner_cpu_ms": {
+      "baseline": [
+        15.9531028125,
+        15.3158242725
+      ],
+      "restored": [
+        13.57425625,
+        13.5944708325
+      ],
+      "baseline_mean": 15.6344635425,
+      "restored_mean": 13.58436354125,
+      "mean_saving": 2.0501000012500015,
+      "mean_saving_percent": 13.11269808316163,
+      "baseline_drift": 0.6372785399999987,
+      "restored_drift": 0.0202145825000013,
+      "strict_separation_margin": 1.7213534399999997,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": true,
+      "unit": "ms/ref"
+    },
+    "nonowner_cpu_ms": {
+      "baseline": [
+        5.125884687500001,
+        4.468970727499999
+      ],
+      "restored": [
+        4.345643749999999,
+        4.3793641675
+      ],
+      "baseline_mean": 4.7974277075,
+      "restored_mean": 4.36250395875,
+      "mean_saving": 0.43492374875000017,
+      "mean_saving_percent": 9.065769726348716,
+      "baseline_drift": 0.6569139600000025,
+      "restored_drift": 0.03372041750000143,
+      "strict_separation_margin": 0.08960655999999823,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": false,
+      "unit": "ms/ref"
+    },
+    "task_user_ms": {
+      "baseline": [
+        16.3348778125,
+        15.60788375
+      ],
+      "restored": [
+        13.823599791666664,
+        13.848275416666665
+      ],
+      "baseline_mean": 15.97138078125,
+      "restored_mean": 13.835937604166665,
+      "mean_saving": 2.135443177083335,
+      "mean_saving_percent": 13.370435570544355,
+      "baseline_drift": 0.7269940625000011,
+      "restored_drift": 0.024675625000000423,
+      "strict_separation_margin": 1.7596083333333343,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": true,
+      "unit": "ms/ref"
+    },
+    "task_kernel_ms": {
+      "baseline": [
+        4.744100729166666,
+        4.176914375
+      ],
+      "restored": [
+        4.096313125,
+        4.125556666666666
+      ],
+      "baseline_mean": 4.4605075520833335,
+      "restored_mean": 4.110934895833333,
+      "mean_saving": 0.34957265625000034,
+      "mean_saving_percent": 7.837060069245443,
+      "baseline_drift": 0.5671863541666662,
+      "restored_drift": 0.029243541666666317,
+      "strict_separation_margin": 0.05135770833333364,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": false,
+      "unit": "ms/ref"
+    },
+    "instructions_per_refresh": {
+      "baseline": [
+        142606374.29,
+        142527152.705
+      ],
+      "restored": [
+        123174567.65,
+        123277229.61
+      ],
+      "baseline_mean": 142566763.4975,
+      "restored_mean": 123225898.63,
+      "mean_saving": 19340864.867500007,
+      "mean_saving_percent": 13.566180779462782,
+      "baseline_drift": 79221.58499997854,
+      "restored_drift": 102661.95999999344,
+      "strict_separation_margin": 19249923.095000014,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": true,
+      "unit": "instructions/ref"
+    },
+    "paired_live_cpu_ms": {
+      "baseline": [
+        21.078975,
+        19.7848425
+      ],
+      "restored": [
+        17.91993,
+        17.97384
+      ],
+      "baseline_mean": 20.431908749999998,
+      "restored_mean": 17.946885,
+      "mean_saving": 2.4850237499999963,
+      "mean_saving_percent": 12.16246499730475,
+      "baseline_drift": 1.2941325,
+      "restored_drift": 0.05390999999999835,
+      "strict_separation_margin": 1.8110025000000007,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": true,
+      "unit": "ms/ref"
+    },
+    "roi_mean_ms": {
+      "baseline": [
+        17.613333125,
+        17.1743578125
+      ],
+      "restored": [
+        16.7970115625,
+        16.7894603125
+      ],
+      "baseline_mean": 17.39384546875,
+      "restored_mean": 16.7932359375,
+      "mean_saving": 0.6006095312500008,
+      "mean_saving_percent": 3.4530002714412023,
+      "baseline_drift": 0.438975312500002,
+      "restored_drift": 0.007551249999998788,
+      "strict_separation_margin": 0.37734624999999866,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": false,
+      "unit": "ms/ref"
+    },
+    "roi_p99_ms": {
+      "baseline": [
+        22.337667,
+        19.031791
+      ],
+      "restored": [
+        17.702083,
+        17.666375
+      ],
+      "baseline_mean": 20.684728999999997,
+      "restored_mean": 17.684229,
+      "mean_saving": 3.000499999999999,
+      "mean_saving_percent": 14.505870490253942,
+      "baseline_drift": 3.3058760000000014,
+      "restored_drift": 0.03570799999999963,
+      "strict_separation_margin": 1.3297080000000001,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": false,
+      "unit": "ms"
+    },
+    "roi_worst_ms": {
+      "baseline": [
+        26.486584,
+        19.196541
+      ],
+      "restored": [
+        17.801834,
+        17.847916
+      ],
+      "baseline_mean": 22.841562500000002,
+      "restored_mean": 17.824875,
+      "mean_saving": 5.016687500000003,
+      "mean_saving_percent": 21.96297867100818,
+      "baseline_drift": 7.290043000000001,
+      "restored_drift": 0.046082000000001955,
+      "strict_separation_margin": 1.3486249999999984,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": false,
+      "unit": "ms"
+    },
+    "lifetime_user_seconds": {
+      "baseline": [
+        44.682403,
+        44.198697
+      ],
+      "restored": [
+        40.181176,
+        39.466891
+      ],
+      "baseline_mean": 44.44055,
+      "restored_mean": 39.8240335,
+      "mean_saving": 4.616516500000003,
+      "mean_saving_percent": 10.38807237984229,
+      "baseline_drift": 0.48370599999999797,
+      "restored_drift": 0.7142850000000038,
+      "strict_separation_margin": 4.017521000000002,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": true,
+      "unit": "seconds"
+    },
+    "lifetime_kernel_seconds": {
+      "baseline": [
+        12.518166,
+        12.17388
+      ],
+      "restored": [
+        12.314895,
+        12.124364
+      ],
+      "baseline_mean": 12.346023,
+      "restored_mean": 12.2196295,
+      "mean_saving": 0.1263935000000007,
+      "mean_saving_percent": 1.0237588250078646,
+      "baseline_drift": 0.3442860000000003,
+      "restored_drift": 0.190531,
+      "strict_separation_margin": -0.14101499999999945,
+      "both_restored_below_both_baselines": false,
+      "margin_exceeds_baseline_drift": false,
+      "unit": "seconds"
+    },
+    "lifetime_total_seconds": {
+      "baseline": [
+        57.200569,
+        56.37257700000001
+      ],
+      "restored": [
+        52.496071,
+        51.591255
+      ],
+      "baseline_mean": 56.786573000000004,
+      "restored_mean": 52.043662999999995,
+      "mean_saving": 4.742910000000009,
+      "mean_saving_percent": 8.352168038032527,
+      "baseline_drift": 0.8279919999999947,
+      "restored_drift": 0.9048160000000038,
+      "strict_separation_margin": 3.8765060000000062,
+      "both_restored_below_both_baselines": true,
+      "margin_exceeds_baseline_drift": true,
+      "unit": "seconds"
+    },
+    "native_wall_seconds": {
+      "baseline": [
+        56.08755587499999,
+        55.577975416000015
+      ],
+      "restored": [
+        100.47887987499999,
+        54.70706320800002
+      ],
+      "baseline_mean": 55.832765645500004,
+      "restored_mean": 77.5929715415,
+      "mean_saving": -21.760205896000002,
+      "mean_saving_percent": -38.97389936612217,
+      "baseline_drift": 0.5095804589999773,
+      "restored_drift": 45.77181666699997,
+      "strict_separation_margin": -44.900904458999975,
+      "both_restored_below_both_baselines": false,
+      "margin_exceeds_baseline_drift": false,
+      "unit": "seconds"
+    }
+  },
+  "restored_vs_gl": {
+    "process_cpu_ms": {
+      "gl": [
+        16.4893,
+        16.7488775
+      ],
+      "restored": [
+        17.9199,
+        17.973835
+      ],
+      "gl_mean": 16.61908875,
+      "restored_mean": 17.9468675,
+      "restored_minus_gl": 1.3277787500000002,
+      "percent_vs_gl": 7.989479868443451,
+      "gl_drift": 0.2595774999999989
+    },
+    "owner_cpu_ms": {
+      "gl": [
+        9.2236058325,
+        9.3660782275
+      ],
+      "restored": [
+        13.57425625,
+        13.5944708325
+      ],
+      "gl_mean": 9.29484203,
+      "restored_mean": 13.58436354125,
+      "restored_minus_gl": 4.289521511249999,
+      "percent_vs_gl": 46.14948266366609,
+      "gl_drift": 0.14247239499999864
+    },
+    "nonowner_cpu_ms": {
+      "gl": [
+        7.2656941674999995,
+        7.3827992725
+      ],
+      "restored": [
+        4.345643749999999,
+        4.3793641675
+      ],
+      "gl_mean": 7.32424672,
+      "restored_mean": 4.36250395875,
+      "restored_minus_gl": -2.96174276125,
+      "percent_vs_gl": -40.43750674267292,
+      "gl_drift": 0.11710510500000026
+    },
+    "task_user_ms": {
+      "gl": [
+        14.598840625,
+        14.820408541666666
+      ],
+      "restored": [
+        13.823599791666664,
+        13.848275416666665
+      ],
+      "gl_mean": 14.709624583333333,
+      "restored_mean": 13.835937604166665,
+      "restored_minus_gl": -0.8736869791666688,
+      "percent_vs_gl": -5.9395600085986935,
+      "gl_drift": 0.22156791666666642
+    },
+    "task_kernel_ms": {
+      "gl": [
+        1.8904584375,
+        1.9284730208333332
+      ],
+      "restored": [
+        4.096313125,
+        4.125556666666666
+      ],
+      "gl_mean": 1.9094657291666666,
+      "restored_mean": 4.110934895833333,
+      "restored_minus_gl": 2.2014691666666666,
+      "percent_vs_gl": 115.29241572863614,
+      "gl_drift": 0.038014583333333185
+    },
+    "instructions_per_refresh": {
+      "gl": [
+        113162355.7675,
+        113284831.075
+      ],
+      "restored": [
+        123174567.65,
+        123277229.61
+      ],
+      "gl_mean": 113223593.42125,
+      "restored_mean": 123225898.63,
+      "restored_minus_gl": 10002305.208749995,
+      "percent_vs_gl": 8.834117436580797,
+      "gl_drift": 122475.30750000477
+    },
+    "roi_mean_ms": {
+      "gl": [
+        16.611224375,
+        16.60618073
+      ],
+      "restored": [
+        16.7970115625,
+        16.7894603125
+      ],
+      "gl_mean": 16.6087025525,
+      "restored_mean": 16.7932359375,
+      "restored_minus_gl": 0.18453338500000172,
+      "percent_vs_gl": 1.111064421899862,
+      "gl_drift": 0.005043645000000652
+    }
+  },
+  "S1_elapsed_outlier": {
+    "S1_minus_S2_native_wall_seconds": 45.77181666699997,
+    "S1_minus_S2_lifetime_cpu_seconds": 0.9048160000000038,
+    "S1_minus_S2_full_ledger_elapsed_seconds": 45.029665083,
+    "S1_minus_S2_ROI_elapsed_seconds": 0.0030205,
+    "largest_retained_frame_differences": [
+      {
+        "refresh": 516,
+        "elapsed_excess_seconds": 17.949768459,
+        "S1": {
+          "elapsed_ms": 19021.254667,
+          "process_cpu_ms": 1545.084,
+          "owner_cpu_ms": 1060.107625
+        },
+        "S2": {
+          "elapsed_ms": 1071.486208,
+          "process_cpu_ms": 1119.716,
+          "owner_cpu_ms": 1060.423458
+        }
+      },
+      {
+        "refresh": 2089,
+        "elapsed_excess_seconds": 6.370998208,
+        "S1": {
+          "elapsed_ms": 6749.561916,
+          "process_cpu_ms": 551.621,
+          "owner_cpu_ms": 384.113625
+        },
+        "S2": {
+          "elapsed_ms": 378.563708,
+          "process_cpu_ms": 397.087,
+          "owner_cpu_ms": 375.284958
+        }
+      },
+      {
+        "refresh": 1267,
+        "elapsed_excess_seconds": 5.032611958,
+        "S1": {
+          "elapsed_ms": 5346.1445,
+          "process_cpu_ms": 454.749,
+          "owner_cpu_ms": 316.649875
+        },
+        "S2": {
+          "elapsed_ms": 313.532542,
+          "process_cpu_ms": 326.461,
+          "owner_cpu_ms": 311.138209
+        }
+      },
+      {
+        "refresh": 523,
+        "elapsed_excess_seconds": 4.997562167,
+        "S1": {
+          "elapsed_ms": 5352.033125,
+          "process_cpu_ms": 470.851,
+          "owner_cpu_ms": 344.516833
+        },
+        "S2": {
+          "elapsed_ms": 354.470958,
+          "process_cpu_ms": 355.849,
+          "owner_cpu_ms": 341.988708
+        }
+      },
+      {
+        "refresh": 2857,
+        "elapsed_excess_seconds": 3.532548916,
+        "S1": {
+          "elapsed_ms": 3771.917583,
+          "process_cpu_ms": 328.974,
+          "owner_cpu_ms": 237.229167
+        },
+        "S2": {
+          "elapsed_ms": 239.368667,
+          "process_cpu_ms": 246.182,
+          "owner_cpu_ms": 236.053583
+        }
+      },
+      {
+        "refresh": 2269,
+        "elapsed_excess_seconds": 2.94106625,
+        "S1": {
+          "elapsed_ms": 3280.650375,
+          "process_cpu_ms": 422.592,
+          "owner_cpu_ms": 339.946541
+        },
+        "S2": {
+          "elapsed_ms": 339.584125,
+          "process_cpu_ms": 347.278,
+          "owner_cpu_ms": 332.08975
+        }
+      },
+      {
+        "refresh": 517,
+        "elapsed_excess_seconds": 1.199629166,
+        "S1": {
+          "elapsed_ms": 1297.305208,
+          "process_cpu_ms": 132.678,
+          "owner_cpu_ms": 87.035666
+        },
+        "S2": {
+          "elapsed_ms": 97.676042,
+          "process_cpu_ms": 95.626,
+          "owner_cpu_ms": 86.0735
+        }
+      },
+      {
+        "refresh": 1320,
+        "elapsed_excess_seconds": 1.049784584,
+        "S1": {
+          "elapsed_ms": 1118.292542,
+          "process_cpu_ms": 94.044,
+          "owner_cpu_ms": 65.55175
+        },
+        "S2": {
+          "elapsed_ms": 68.507958,
+          "process_cpu_ms": 71.534,
+          "owner_cpu_ms": 66.0725
+        }
+      },
+      {
+        "refresh": 89,
+        "elapsed_excess_seconds": 0.908798708,
+        "S1": {
+          "elapsed_ms": 1029.537125,
+          "process_cpu_ms": 150.277,
+          "owner_cpu_ms": 122.952
+        },
+        "S2": {
+          "elapsed_ms": 120.738417,
+          "process_cpu_ms": 127.285,
+          "owner_cpu_ms": 120.483625
+        }
+      },
+      {
+        "refresh": 1242,
+        "elapsed_excess_seconds": 0.362975875,
+        "S1": {
+          "elapsed_ms": 422.162916,
+          "process_cpu_ms": 72.221,
+          "owner_cpu_ms": 57.786417
+        },
+        "S2": {
+          "elapsed_ms": 59.187041,
+          "process_cpu_ms": 63.854,
+          "owner_cpu_ms": 57.491083
+        }
+      },
+      {
+        "refresh": 1304,
+        "elapsed_excess_seconds": 0.332149333,
+        "S1": {
+          "elapsed_ms": 351.352458,
+          "process_cpu_ms": 29.152,
+          "owner_cpu_ms": 18.059042
+        },
+        "S2": {
+          "elapsed_ms": 19.203125,
+          "process_cpu_ms": 21.955,
+          "owner_cpu_ms": 18.072958
+        }
+      },
+      {
+        "refresh": 1640,
+        "elapsed_excess_seconds": 0.328876666,
+        "S1": {
+          "elapsed_ms": 398.583,
+          "process_cpu_ms": 82.111,
+          "owner_cpu_ms": 69.1545
+        },
+        "S2": {
+          "elapsed_ms": 69.706334,
+          "process_cpu_ms": 74.306,
+          "owner_cpu_ms": 68.469166
+        }
+      }
+    ],
+    "interpretation": "Additional wall mostly outside ROI, without corresponding own-process CPU growth. Logs have pipeline-ready messages around some gaps, but no timed compile/PSO/wait breakdown or frame-aligned scheduler trace, so specific cause remains unproven. Do not call this a cold-start latency improvement."
+  },
+  "limits": [
+    "Both restored repeats reduce ROI processCPU and instructions beyond baseline drift, and both lifetimeCPU totals are below both baselines.",
+    "ROI elapsed/tails improve descriptively, but separation does not exceed baseline repeat drift; native elapsed S1 regresses badly.",
+    "All taskPcore percentages are process CPU-counter fractions, not physical GPU utilization or proof of identical scheduling. B1 Pcore fraction is lower than the other Metal runs.",
+    "No physicalGPUtime or per-draw attribution; cannot identify the exact source of excess kernelCPU or S1 wall gaps.",
+    "Fresh private Cara shader caches do not imply a cold driver cache; order/globaldriver state remain unknown.",
+    "Cross-backend selected pixels differ; restored-vs-baselineMetal and same-renderer selected pixels are exact only at four checkpoints."
+  ],
+  "scene": "Luigi lab INTRO with green ghosts; selected refresh2400 has E.Gadd foreground and a flat purple lower panel. Settled conversation, mansion Gate/fog and later gameplay not covered.",
+  "baseline_reproduction": {
+    "base": "292147c7b957c5cdfd3f7e4aa3e0dda017296b98",
+    "original_commit": "c6fddb355262c3ad75114041793844a016115cb5",
+    "tree_sha1": "27f5358c642a3287a7cd83d4ecb8a6e0af3bb78d",
+    "public_source_patch": "docs/m1-metal-restoration-20261202-control.patch",
+    "patch_sha256": "263f65772d3d11364b68da808fa96d99fabbb9c290f8b1ba834ea5276587f6a4",
+    "scope": "Source only; no ROM/config/state. Applying with --index onto292 must yield exact recorded tree. A locally created commit has different metadata/SCM; do not claim original binarySHA, copy FPheaders or loadforeignstates.",
+    "source_only_apply_verification": {
+      "passed": true,
+      "method": "Separate temporary Git index: read-tree292, apply--cached--check, apply--cached, write-tree. No worktree or active source changes, no compiler/native/testsuite.",
+      "actual_tree_sha1": "27f5358c642a3287a7cd83d4ecb8a6e0af3bb78d"
+    }
+  },
+  "products": {
+    "baseline-gl": {
+      "source_commit": "c6fddb355262c3ad75114041793844a016115cb5",
+      "binary_sha256": "2847f69bb4e371e92ffb34f46619117c595a13cc7a4ab62b37b666258c05050b",
+      "normal_state_fingerprint": "6e9dfb1ec56fedad208a1be53034e77623dadafb60299a6303ef007256e046d7",
+      "build_audit_sha256": "fc9d26f80b14f8fe9356dbbfcd81d88565572e5d8e5f715ff14c85f6cb17c356"
+    },
+    "baseline-metal": {
+      "source_commit": "c6fddb355262c3ad75114041793844a016115cb5",
+      "binary_sha256": "b04a73396fa484f4fab252ccfa73d6b1e55f0f67aca9455b4c367122f27c4c14",
+      "normal_state_fingerprint": "6e9dfb1ec56fedad208a1be53034e77623dadafb60299a6303ef007256e046d7",
+      "build_audit_sha256": "ab21e507f22e6ef8b40b7edc300d935525ceaff0404f9ed4dc6d53572ea22826"
+    },
+    "restored-metal": {
+      "source_commit": "9b439b80e057c1783359e50b119a9f7ed9268de5",
+      "binary_sha256": "bf1077261cea2038a40ce46dac5cefb3a30f5cefdcdf2ee48d8059f133a453ee",
+      "normal_state_fingerprint": "44b4a6df9266b3caaa5cd0c8332be9025413b9a6b5e91ff2710a39612e69746a",
+      "build_audit_sha256": "99f4e32cd97473c68e53e1f3554dfc7e18ae0e772454ef1736ad8bd0bc2490c9"
+    }
+  },
+  "actual_build_ready_sha256": "a04971c1f0cbfc7721a8d8152365cb9ff25b45ce7cee0773fceddb986c5f7353"
+}

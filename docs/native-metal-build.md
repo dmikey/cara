@@ -4,6 +4,12 @@ The Apple Silicon macOS runner and the physical-device iOS app build the same
 native Metal renderer. These opt-in commands leave the normal OpenGL Mac and
 GLES iOS build commands available.
 
+The [December 2 M1 restoration measurements](m1-metal-restoration-20261202.md)
+record a 12.16% process-CPU reduction for the private JIT lab-intro profile.
+Metal still used more CPU than OpenGL, and a 19-second first-use refresh
+remains unresolved. The report includes the controls, exact selected-screen
+checks and reproducible source patch.
+
 Use full Xcode with the Metal tools selected, Python 3.9 or newer, Git, CMake
 3.31.10 and Ninja 1.13.2. For Mac builds, install SDL2 development files and
 libpng, for example with `brew install sdl2 libpng`. Use `--prefix-path` for

@@ -1,0 +1,1413 @@
+diff --git a/emulator/src/cara/native_mac/main.cpp b/emulator/src/cara/native_mac/main.cpp
+index 7b15e3e..73a3497 100644
+--- a/emulator/src/cara/native_mac/main.cpp
++++ b/emulator/src/cara/native_mac/main.cpp
+@@ -3,6 +3,7 @@
+ #include "cara/console_activity.h"
+ #include <SDL.h>
+ #include "cara/native_mac/native_command_policy.h"
++#include "cara/native_mac/native_replay_ledger.h"
+ #include "cara/native_mac/game_menu.h"
+ #include "cara/adaptive_clock.h"
+ #include "cara/p3d_completion.h"
+@@ -17,6 +18,7 @@
+ #include "video_core/renderer_opengl/gl_command_queue.h"
+ #include "cara/native_mac/diagnostic_clock.h"
+ #include <atomic>
++#include <pthread/qos.h>
+ #include <chrono>
+ #include "video_core/renderer_opengl/gl_rasterizer.h"
+ #include "video_core/video_core.h"
+@@ -610,7 +612,18 @@ static int RunNativeMain(int argc, char** argv) {
+         if (const char* benchmark = std::getenv("CARA_NATIVE_BENCHMARK");
+             diagnostics && benchmark && std::string(benchmark) == "1")
+             window.BeginBenchmark();
++        Cara::NativeReplay::Ledger replay_ledger(system, VideoCore::GetCurrentFrame());
++        Cara::NativeReplay::GLScript matched_input(directory);
++        if (std::getenv("CARA_NATIVE_DIAGNOSTICS")) {
++            qos_class_t requested = QOS_CLASS_UNSPECIFIED;
++            int relative = 0;
++            if (pthread_get_qos_class_np(pthread_self(), &requested, &relative) != 0)
++                throw std::runtime_error("Could not read OpenGL emulation thread QoS");
++            std::cout << "HOST_QOS thread=gl effective=" << static_cast<unsigned>(qos_class_self())
++                      << " requested=" << static_cast<unsigned>(requested) << " relative=" << relative << std::endl;
++        }
+         while (window.IsOpen() && !stop_requested) {
++            matched_input.Apply(VideoCore::GetCurrentFrame());
+             if (relay) {
+                 const auto frame=VideoCore::GetCurrentFrame();
+                 if (frame!=relay_status_frame) {
+@@ -636,6 +649,7 @@ static int RunNativeMain(int argc, char** argv) {
+                 flush_gpu_trace(true);
+                 return 4;
+             }
++            replay_ledger.Observe(system, VideoCore::GetCurrentFrame());
+             if (!diagnostics) {
+                 if (const auto saved = Cara::MacUI::TakeSavedPlaySettings();
+                     saved && *saved != play_settings) {
+@@ -733,6 +747,8 @@ static int RunNativeMain(int argc, char** argv) {
+             if (window.TakeBenchmarkStop())
+                 break;
+         }
++        matched_input.Finish();
++        replay_ledger.Write(directory);
+         // Explicit test boundary, after the measured run and before GL teardown.
+         // Normal play performs no additional queries. Nonzero errors fail closed.
+         if (diagnostics && std::getenv("CARA_NATIVE_END_GL_ERROR_CHECK") &&
+diff --git a/emulator/src/cara/native_mac/metal_rom.mm b/emulator/src/cara/native_mac/metal_rom.mm
+index 1b7311c..3e86ad1 100644
+--- a/emulator/src/cara/native_mac/metal_rom.mm
++++ b/emulator/src/cara/native_mac/metal_rom.mm
+@@ -20,6 +20,7 @@
+ #include <optional>
+ #include <sstream>
+ #include <thread>
++#include <pthread/qos.h>
+ #include <utility>
+ #include <vector>
+ #include <cstdlib>
+@@ -28,6 +29,7 @@
+ #include <string_view>
+ #include <stdexcept>
+ #include "cara/adaptive_clock.h"
++#include "cara/native_mac/native_replay_ledger.h"
+ #include "cara/config.h"
+ #include "cara/native_mac/mac_preferences.h"
+ #include "cara/p3d_completion.h"
+@@ -174,6 +176,7 @@ void SwapBuffers() override {}
+     void PollEvents() override {
+         // The core reaches this on its owner thread at a refresh boundary.
+         // SDL's event pump runs independently on the AppKit main thread.
++        if (Common::GuestReplayCounts::Enabled()) { (void)events.TakeInput(); return; }
+         for (const auto& event : events.TakeInput()) {
+             switch (event.kind) {
+             case LiveInputKind::PressKey:
+@@ -325,6 +328,32 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
+                  const Cara::MacPreferences::Ini& ini, unsigned scale) {
+     using Cara::MacPreferences::PlaySettings;
+     const auto* performance = std::getenv("CARA_MAC_METAL_PERFORMANCE_MODE");
++    if (std::getenv("CARA_NATIVE_DIAGNOSTICS")) {
++        int relative = 0;
++        qos_class_t requested = QOS_CLASS_UNSPECIFIED;
++        if (pthread_get_qos_class_np(pthread_self(), &requested, &relative) != 0)
++            throw std::runtime_error("Could not read host thread QoS");
++        std::cout << "HOST_QOS thread=emulation effective=" << static_cast<unsigned>(qos_class_self())
++                  << " requested=" << static_cast<unsigned>(requested) << " relative=" << relative << std::endl;
++    }
++    const auto* latency_flag = std::getenv("CARA_NATIVE_METAL_LATENCY_ACTIVITY");
++    const bool latency_requested = latency_flag && std::string_view(latency_flag) == "1";
++    id<NSObject> latency_activity = nil;
++    if (latency_requested) {
++        latency_activity = [NSProcessInfo.processInfo
++            beginActivityWithOptions:(NSActivityUserInitiatedAllowingIdleSystemSleep | NSActivityLatencyCritical)
++            reason:@"Cara active emulation frame deadlines"];
++        if (!latency_activity)
++            throw std::runtime_error("Could not begin native emulation timing activity");
++    }
++    SCOPE_EXIT({
++        if (latency_activity)
++            [NSProcessInfo.processInfo endActivity:latency_activity];
++        if (std::getenv("CARA_NATIVE_DIAGNOSTICS"))
++            std::cout << "HOST_LATENCY_ACTIVITY ended=" << latency_requested << std::endl;
++    });
++    if (std::getenv("CARA_NATIVE_DIAGNOSTICS"))
++        std::cout << "HOST_LATENCY_ACTIVITY enabled=" << latency_requested << std::endl;
+     const auto play_settings = PlaySettings::Read(ini);
+     const bool saved_play_mode = PlaySettings::HasSavedPlayMode(ini);
+     Cara::ConfigureMetalGeneralFragment(
+@@ -412,6 +441,7 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
+         std::vector<std::pair<unsigned, std::int64_t>> timing;
+         size_t next_input = 0;
+         unsigned previous_frame = VideoCore::GetCurrentFrame();
++        Cara::NativeReplay::Ledger replay_ledger(core, previous_frame);
+         Uint32 title_updated_at = SDL_GetTicks();
+         bool discard_clock_sample = false;
+         while (!events.stop.load() && VideoCore::GetCurrentFrame() < limit) {
+@@ -447,6 +477,7 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
+                 discard_clock_sample = true;
+                 std::cout << "CAPTURE frame=" << frame << std::endl;
+             }
++            replay_ledger.Observe(core, frame);
+             if (frame != previous_frame) {
+                 events.refresh.store(frame);
+                 if (record_refresh_timing) {
+@@ -469,6 +500,7 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
+         }
+         const auto frames = VideoCore::GetCurrentFrame();
+         const bool captured = frames >= limit && Cara::WriteNativeMetalCapture(output);
++        replay_ledger.Write(output);
+         if (record_refresh_timing) {
+             std::ofstream report(output + "refresh-timing.csv");
+             report << "refresh,elapsed_ns\n";
+@@ -614,9 +646,30 @@ int main(int argc, char** argv) {
+             Frontend::RegisterDefaultApplets();
+             HostEvents events;
+             int result = 6;
+-            std::thread emulation([&] {
++            const auto* qos_flag = std::getenv("CARA_NATIVE_METAL_INHERIT_UI_QOS");
++            const bool inherit_ui_qos = qos_flag && std::string_view(qos_flag) == "1";
++            qos_class_t ui_qos = QOS_CLASS_UNSPECIFIED;
++            int ui_relative = 0;
++            if (inherit_ui_qos || std::getenv("CARA_NATIVE_DIAGNOSTICS")) {
++                if (pthread_get_qos_class_np(pthread_self(), &ui_qos, &ui_relative) != 0)
++                    throw std::runtime_error("Could not read UI thread QoS");
++                if (std::getenv("CARA_NATIVE_DIAGNOSTICS"))
++                    std::cout << "HOST_QOS thread=ui effective=" << static_cast<unsigned>(qos_class_self())
++                              << " requested=" << static_cast<unsigned>(ui_qos) << " relative=" << ui_relative << std::endl;
++                if (ui_qos == QOS_CLASS_UNSPECIFIED) {
++                    ui_qos = qos_class_self();
++                    ui_relative = 0;
++                }
++            }
++            std::thread emulation([&, ui_qos, ui_relative, inherit_ui_qos] {
+                 @autoreleasepool {
+                     try {
++                        if (inherit_ui_qos && pthread_set_qos_class_self_np(ui_qos, ui_relative) != 0)
++                            throw std::runtime_error("Could not inherit UI QoS on native emulation worker");
++                        if (std::getenv("CARA_NATIVE_DIAGNOSTICS"))
++                            std::cout << "HOST_QOS_INHERIT enabled=" << inherit_ui_qos
++                                      << " target=" << static_cast<unsigned>(ui_qos)
++                                      << " relative=" << ui_relative << std::endl;
+                         result = RunEmulation(argv[1], limit, interval, output, inputs, jit,
+                                               layer, device, library, events, ini, scale);
+                     } catch (const std::exception& ex) {
+diff --git a/emulator/src/cara/native_mac/native_replay_ledger.h b/emulator/src/cara/native_mac/native_replay_ledger.h
+new file mode 100644
+index 0000000..db1774d
+--- /dev/null
++++ b/emulator/src/cara/native_mac/native_replay_ledger.h
+@@ -0,0 +1,168 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++
++#include <array>
++#include <chrono>
++#include <cstddef>
++#include <cstdint>
++#include <ctime>
++#include <cstdlib>
++#include <cstring>
++#include <fstream>
++#include <iostream>
++#include <sstream>
++#include <stdexcept>
++#include <string>
++#include <vector>
++
++#include "common/guest_replay_counts.h"
++#include "native_replay_task_counters.h"
++#include "native_replay_thread_cpu.h"
++#include "core/core.h"
++#include "core/core_timing.h"
++#include "core/arm/arm_interface.h"
++#include "input_common/main.h"
++#include "input_common/keyboard.h"
++#include <SDL.h>
++#ifdef CARA_MAC_CPU_JIT
++#include "core/arm/dynarmic/arm_dynarmic.h"
++#endif
++
++namespace Cara::NativeReplay {
++inline bool Flag(const char* name) {
++    const auto* value = std::getenv(name);
++    return value && std::strcmp(value, "1") == 0;
++}
++// GL uses the same post-RunLoop, next-refresh A schedule as the existing
++// Metal compatibility input. Only the private replay requests this route.
++class GLScript {
++    struct Event { std::uint32_t frame; bool down; };
++public:
++    explicit GLScript(const std::string& directory) {
++        if (!Common::GuestReplayCounts::Enabled()) return;
++        if (!Flag("CARA_NATIVE_SCRIPT_ONLY_INPUT") || !Flag("CARA_NATIVE_BENCHMARK") ||
++            std::getenv("CARA_NATIVE_PRESS_A_FRAMES") || std::getenv("CARA_NATIVE_PRESS_START_FRAMES") ||
++            std::getenv("CARA_NATIVE_CIRCLE_SEGMENTS"))
++            throw std::runtime_error("Matched replay must exclude the older GL input route");
++        std::ifstream in(directory + "inputs.txt");
++        std::string line;
++        bool previous_down = false;
++        std::uint32_t previous = 0;
++        while (std::getline(in, line)) {
++            std::istringstream fields(line);
++            std::uint32_t frame;
++            std::string action, key, extra;
++            if (!(fields >> frame >> action >> key) || fields >> extra || key != "A" ||
++                frame <= previous || (action != "down" && action != "up") ||
++                ((action == "down") == previous_down) || events.size() >= 16384)
++                throw std::runtime_error("Invalid matched replay A input");
++            previous = frame;
++            previous_down = action == "down";
++            events.push_back({frame, previous_down});
++        }
++        if (!in.eof() || events.empty() || previous_down)
++            throw std::runtime_error("Incomplete matched replay A input");
++    }
++    void Apply(std::uint32_t frame) {
++        if (next == events.size()) return;
++        if (events[next].frame < frame) throw std::runtime_error("Missed matched replay input");
++        if (events[next].frame != frame) return;
++        const auto event = events[next++];
++        if (event.down)
++            InputCommon::GetKeyboard()->PressKey(SDL_SCANCODE_A);
++        else
++            InputCommon::GetKeyboard()->ReleaseKey(SDL_SCANCODE_A);
++        std::cout << "INPUT frame=" << event.frame << (event.down ? " down A 0 0" : " up A 0 0") << std::endl;
++    }
++    void Finish() const {
++        if (next != events.size()) throw std::runtime_error("Matched replay input unfinished");
++    }
++private:
++    std::vector<Event> events;
++    std::size_t next = 0;
++};
++
++class Ledger {
++    using Clock = std::chrono::steady_clock;
++    struct Row {
++        std::uint32_t frame;
++        std::int64_t elapsed_ns;
++        std::uint64_t owner_cpu_ns;
++        std::uint64_t process_cpu_ns;
++        std::int64_t ticks;
++        std::int64_t global_ticks;
++        std::array<std::uint64_t, Common::GuestReplayCounts::Count> work;
++        std::array<std::uint32_t, 4> pcs;
++    };
++    static std::uint64_t CPU(clockid_t clock) {
++        timespec t{};
++        if (clock_gettime(clock, &t) != 0 || t.tv_sec < 0 || t.tv_nsec < 0 ||
++            t.tv_nsec >= 1000000000L)
++            throw std::runtime_error("Could not read replay CPU counter");
++        return std::uint64_t(t.tv_sec) * 1000000000ULL + std::uint64_t(t.tv_nsec);
++    }
++public:
++    Ledger(Core::System& core, std::uint32_t frame) : enabled(Common::GuestReplayCounts::Enabled()),
++        task_counters(enabled && Flag("CARA_NATIVE_REPLAY_TASK_COUNTERS")),
++        thread_cpu(enabled && Flag("CARA_NATIVE_REPLAY_THREAD_CPU")) {
++        if (!enabled)
++            return;
++        if (frame != 0 || core.GetNumCores() != 4 || !Flag("CARA_NATIVE_SCRIPT_ONLY_INPUT"))
++            throw std::runtime_error("Replay ledger requires origin 0, four guest cores and script-only input");
++#ifdef CARA_MAC_CPU_JIT
++        for (std::uint32_t i = 0; i < 4; ++i)
++            if (!dynamic_cast<ARM_Dynarmic*>(&core.GetCore(i)))
++                throw std::runtime_error("Replay ledger requires four actual JIT guest cores");
++#else
++        throw std::runtime_error("Replay ledger compiled without CPU JIT");
++#endif
++        rows.reserve(4096);
++        last = Clock::now();
++        Observe(core, frame);
++    }
++    void Observe(Core::System& core, std::uint32_t frame) {
++        if (!enabled || (!rows.empty() && frame == rows.back().frame))
++            return;
++        if ((!rows.empty() && frame != rows.back().frame + 1) || rows.size() >= 100002)
++            throw std::runtime_error("Replay ledger discontinuity or observer capacity reached");
++        const auto now = Clock::now();
++        Row row{frame, rows.empty() ? 0 : std::chrono::duration_cast<std::chrono::nanoseconds>(now-last).count(),
++            CPU(CLOCK_THREAD_CPUTIME_ID), CPU(CLOCK_PROCESS_CPUTIME_ID),
++            core.CoreTiming().GetTicks(), core.CoreTiming().GetGlobalTicks(),
++            Common::GuestReplayCounts::Read(), {}};
++        for (std::uint32_t i = 0; i < 4; ++i)
++            row.pcs[i] = core.GetCore(i).GetPC();
++        rows.push_back(row);
++        task_counters.Observe(frame,row.owner_cpu_ns,row.process_cpu_ns);
++        thread_cpu.Observe(frame,row.owner_cpu_ns,row.process_cpu_ns);
++        last = now;
++
++    }
++    void Write(const std::string& directory) const {
++        if (!enabled)
++            return;
++        std::ofstream out(directory + "native-replay-ledger.csv");
++        out << "refresh,elapsed_ns,owner_cpu_ns,process_cpu_ns,ticks,global_ticks,"
++               "draw_requests,command_lists,display_transfers,texture_copies,fills,"
++               "software_vertex_draws,skipped_draws,pc0,pc1,pc2,pc3\n";
++        for (const auto& r : rows) {
++            out << r.frame << ',' << r.elapsed_ns << ',' << r.owner_cpu_ns << ','
++                << r.process_cpu_ns << ',' << r.ticks << ',' << r.global_ticks;
++            for (auto value : r.work) out << ',' << value;
++            for (auto value : r.pcs) out << ',' << value;
++            out << '\n';
++        }
++        out.close();
++        if (!out)
++            throw std::runtime_error("Could not retain native replay ledger");
++        task_counters.Write(directory);
++        thread_cpu.Write(directory);
++    }
++private:
++    bool enabled = false;
++    TaskCounterLog task_counters;
++    ThreadCPULog thread_cpu;
++    Clock::time_point last{};
++    std::vector<Row> rows;
++};
++}
+diff --git a/emulator/src/cara/native_mac/native_replay_task_counters.h b/emulator/src/cara/native_mac/native_replay_task_counters.h
+new file mode 100644
+index 0000000..ec03b2d
+--- /dev/null
++++ b/emulator/src/cara/native_mac/native_replay_task_counters.h
+@@ -0,0 +1,75 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <array>
++#include <cstdlib>
++#include <string_view>
++#include <os/signpost.h>
++#include <cstdint>
++#include <cstddef>
++#include <fstream>
++#include <stdexcept>
++#include <string>
++#include <vector>
++#include <libproc.h>
++#include <sys/resource.h>
++#include <unistd.h>
++#include <mach/mach_time.h>
++namespace Cara::NativeReplay {
++// Private observation only: SDK task-wide counters, never guest ticks. Raw CPU
++// times are Mach ticks. The offline reader must use this process's timebase.
++class TaskCounterLog {
++    struct Sample {
++        std::uint32_t frame;
++        std::uint64_t owner_ns,process_ns;
++        std::array<std::uint64_t,10> values;
++    };
++public:
++    explicit TaskCounterLog(bool enabled):enabled_(enabled) {
++        if(!enabled_)return;
++        static_assert(sizeof(rusage_info_v6)==464);
++        static_assert(offsetof(rusage_info_v6,ri_user_time)==16);
++        if(mach_timebase_info(&timebase_)!=KERN_SUCCESS || !timebase_.numer || !timebase_.denom)
++            throw std::runtime_error("Private task counter timebase unavailable");
++        samples_.reserve(3);
++    }
++    void Observe(std::uint32_t frame,std::uint64_t owner_ns,std::uint64_t process_ns) {
++        if(!enabled_ || (frame!=0 && frame!=2400 && frame!=2800))return;
++        constexpr std::array<std::uint32_t,3> expected{0,2400,2800};
++        if(samples_.size()>=expected.size() || frame!=expected[samples_.size()])
++            throw std::runtime_error("Private task counter boundary mismatch");
++        rusage_info_v6 value{};
++        if(proc_pid_rusage(getpid(),RUSAGE_INFO_V6,reinterpret_cast<rusage_info_t*>(&value)))
++            throw std::runtime_error("Private task v6 counters unavailable");
++        static const bool signposts=[] {
++            const char* flag=std::getenv("CARA_NATIVE_REPLAY_BOUNDARY_SIGNPOSTS");
++            return flag && std::string_view(flag)=="1";
++        }();
++        if(signposts) {
++            static os_log_t log=os_log_create("com.dmikey.cara.performance","PointsOfInterest");
++            os_signpost_event_emit(log,OS_SIGNPOST_ID_EXCLUSIVE,"CaraReplayBoundary",
++                                  "refresh=%{public}u",frame);
++        }
++        samples_.push_back({frame,owner_ns,process_ns,{value.ri_user_time,value.ri_system_time,
++            value.ri_user_ptime,value.ri_system_ptime,value.ri_instructions,value.ri_cycles,
++            value.ri_pinstructions,value.ri_pcycles,value.ri_pkg_idle_wkups,value.ri_interrupt_wkups}});
++    }
++    void Write(const std::string& directory) const {
++        if(!enabled_)return;
++        if(samples_.size()!=3)throw std::runtime_error("Incomplete private task counter window");
++        std::ofstream out(directory+"native-replay-task-counters.csv");
++        out<<"refresh,pid,flavor,timebase_numer,timebase_denom,owner_cpu_ns,process_cpu_ns,"
++             "user_ticks,system_ticks,user_p_ticks,system_p_ticks,instructions,cycles,p_instructions,p_cycles,package_idle_wakeups,interrupt_wakeups\n";
++        for(const auto& sample:samples_) {
++            out<<sample.frame<<','<<getpid()<<",6,"<<timebase_.numer<<','<<timebase_.denom<<','
++               <<sample.owner_ns<<','<<sample.process_ns;
++            for(const auto value:sample.values)out<<','<<value;
++            out<<'\n';
++        }
++        out.close();if(!out)throw std::runtime_error("Could not retain private task counters");
++    }
++private:
++    const bool enabled_;
++    mach_timebase_info_data_t timebase_{};
++    std::vector<Sample> samples_;
++};
++} // namespace Cara::NativeReplay
+diff --git a/emulator/src/cara/native_mac/native_replay_thread_cpu.h b/emulator/src/cara/native_mac/native_replay_thread_cpu.h
+new file mode 100644
+index 0000000..b3c3d4b
+--- /dev/null
++++ b/emulator/src/cara/native_mac/native_replay_thread_cpu.h
+@@ -0,0 +1,111 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <fstream>
++#include <stdexcept>
++#include <string>
++#include <vector>
++#include <mach/mach.h>
++#include <mach/thread_info.h>
++#include <pthread.h>
++#include <unistd.h>
++namespace Cara::NativeReplay {
++// Diagnostic snapshots of this process only. THREAD_BASIC_INFO times are
++// explicit seconds/microseconds, not Mach ticks. They never drive guest time.
++class ThreadCPULog {
++public:
++    struct Thread {
++        std::uint64_t id{},user_ns{},system_ns{};
++        bool available{};
++        std::string name;
++    };
++    struct Sample {
++        std::uint32_t frame{};
++        std::uint64_t owner_id{},owner_cpu_ns{},process_cpu_ns{};
++        std::vector<Thread> threads;
++    };
++    explicit ThreadCPULog(bool enabled):enabled_(enabled) {if(enabled_)samples_.reserve(3);}
++    static std::uint64_t Nanoseconds(time_value_t value) {
++        if(value.seconds<0 || value.microseconds<0 || value.microseconds>=1000000)
++            throw std::runtime_error("Invalid thread CPU time value");
++        return std::uint64_t(value.seconds)*1000000000ULL+
++               std::uint64_t(value.microseconds)*1000ULL;
++    }
++    void Observe(std::uint32_t frame,std::uint64_t owner_cpu_ns,std::uint64_t process_cpu_ns) {
++        if(!enabled_ || (frame!=0 && frame!=2400 && frame!=2800))return;
++        constexpr std::array<std::uint32_t,3> expected{0,2400,2800};
++        if(samples_.size()>=3 || frame!=expected[samples_.size()])
++            throw std::runtime_error("Thread CPU boundary mismatch");
++        struct Ports {
++            thread_act_array_t values=nullptr;mach_msg_type_number_t count=0;
++            ~Ports() {
++                if(!values)return;
++                for(mach_msg_type_number_t i=0;i<count;++i)
++                    mach_port_deallocate(mach_task_self(),values[i]);
++                vm_deallocate(mach_task_self(),reinterpret_cast<vm_address_t>(values),
++                              count*sizeof(thread_t));
++            }
++        } ports;
++        if(task_threads(mach_task_self(),&ports.values,&ports.count)!=KERN_SUCCESS)
++            throw std::runtime_error("Cannot enumerate own process threads");
++        if(!ports.count || ports.count>128)
++            throw std::runtime_error("Thread CPU snapshot exceeds bounded inventory");
++        Sample sample;sample.frame=frame;sample.owner_cpu_ns=owner_cpu_ns;
++        sample.process_cpu_ns=process_cpu_ns;
++        if(pthread_threadid_np(nullptr,&sample.owner_id)!=0)
++            throw std::runtime_error("Cannot identify replay owner thread");
++        sample.threads.reserve(ports.count);
++        for(mach_msg_type_number_t i=0;i<ports.count;++i) {
++            Thread row;
++            thread_identifier_info_data_t identity{};
++            auto n=THREAD_IDENTIFIER_INFO_COUNT;
++            auto status=thread_info(ports.values[i],THREAD_IDENTIFIER_INFO,
++                                    reinterpret_cast<thread_info_t>(&identity),&n);
++            if(status!=KERN_SUCCESS) {
++                // A thread may exit during the non-atomic inventory. Preserve
++                // that fact; it is unavailable, never zero measured CPU.
++                row.name="unavailable_identity";sample.threads.push_back(row);continue;
++            }
++            if(n!=THREAD_IDENTIFIER_INFO_COUNT || !identity.thread_id)
++                throw std::runtime_error("Invalid own thread identity");
++            row.id=identity.thread_id;
++            thread_basic_info_data_t basic{};n=THREAD_BASIC_INFO_COUNT;
++            status=thread_info(ports.values[i],THREAD_BASIC_INFO,
++                               reinterpret_cast<thread_info_t>(&basic),&n);
++            if(status==KERN_SUCCESS) {
++                if(n!=THREAD_BASIC_INFO_COUNT)throw std::runtime_error("Invalid thread CPU schema");
++                row.user_ns=Nanoseconds(basic.user_time);row.system_ns=Nanoseconds(basic.system_time);
++                row.available=true;
++            }
++            thread_extended_info_data_t extended{};n=THREAD_EXTENDED_INFO_COUNT;
++            if(thread_info(ports.values[i],THREAD_EXTENDED_INFO,
++                           reinterpret_cast<thread_info_t>(&extended),&n)==KERN_SUCCESS &&
++               n==THREAD_EXTENDED_INFO_COUNT)
++                row.name.assign(extended.pth_name,std::find(extended.pth_name,
++                    extended.pth_name+MAXTHREADNAMESIZE,'\0'));
++            if(row.name.empty())row.name="unnamed";
++            for(char& c:row.name)
++                if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_'||c=='-'||c=='.'||c==' '))c='_';
++            sample.threads.push_back(std::move(row));
++        }
++        samples_.push_back(std::move(sample));
++    }
++    const std::vector<Sample>& Samples() const {return samples_;}
++    void Write(const std::string& directory) const {
++        if(!enabled_)return;
++        if(samples_.size()!=3)throw std::runtime_error("Incomplete own thread CPU window");
++        std::ofstream out(directory+"native-replay-thread-cpu.csv");
++        out<<"refresh,pid,owner_id,owner_cpu_ns,process_cpu_ns,thread_id,available,user_ns,system_ns,name\n";
++        for(const auto& sample:samples_)for(const auto& thread:sample.threads)
++            out<<sample.frame<<','<<getpid()<<','<<sample.owner_id<<','<<sample.owner_cpu_ns<<','
++               <<sample.process_cpu_ns<<','<<thread.id<<','<<thread.available<<','<<thread.user_ns<<','
++               <<thread.system_ns<<','<<thread.name<<'\n';
++        out.close();if(!out)throw std::runtime_error("Cannot retain own thread CPU snapshots");
++    }
++private:
++    bool enabled_;
++    std::vector<Sample> samples_;
++};
++} // namespace Cara::NativeReplay
+diff --git a/emulator/src/common/guest_replay_counts.h b/emulator/src/common/guest_replay_counts.h
+new file mode 100644
+index 0000000..4cb154a
+--- /dev/null
++++ b/emulator/src/common/guest_replay_counts.h
+@@ -0,0 +1,36 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++
++#include <array>
++#include <atomic>
++#include <cstddef>
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++
++namespace Common::GuestReplayCounts {
++enum Event : std::size_t { Draw, CommandList, Transfer, Copy, Fill, SoftwareVertex, SkipDraw, Count };
++inline std::array<std::atomic<std::uint64_t>, Count> totals{};
++inline bool Enabled() {
++#if defined(CARA_MAC_CPU_JIT)
++    static const bool enabled = [] {
++        const auto* a = std::getenv("CARA_NATIVE_REPLAY_LEDGER");
++        const auto* b = std::getenv("CARA_NATIVE_DIAGNOSTICS");
++        return a && b && std::strcmp(a, "1") == 0 && std::strcmp(b, "1") == 0;
++    }();
++    return enabled;
++#else
++    return false;
++#endif
++}
++inline void Observe(Event event) {
++    if (Enabled())
++        totals[event].fetch_add(1, std::memory_order_relaxed);
++}
++inline std::array<std::uint64_t, Count> Read() {
++    std::array<std::uint64_t, Count> result{};
++    for (std::size_t i = 0; i < Count; ++i)
++        result[i] = totals[i].load(std::memory_order_relaxed);
++    return result;
++}
++}
+diff --git a/emulator/src/common/image_rows.h b/emulator/src/common/image_rows.h
+new file mode 100644
+index 0000000..933ace7
+--- /dev/null
++++ b/emulator/src/common/image_rows.h
+@@ -0,0 +1,23 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <algorithm>
++#include <cstddef>
++#include <cstdint>
++#include <limits>
++#include <span>
++
++namespace Common::ImageRows {
++// GL_RGBA/GL_UNSIGNED_BYTE is already canonical RGBA. Reverse the rows,
++// without interpreting the bytes of a pixel as BGRA or swapping channels.
++inline bool FlipCanonicalRGBA(std::span<std::uint32_t> pixels, std::size_t width,
++                              std::size_t height) {
++    if (!width || !height || height > std::numeric_limits<std::size_t>::max()/width ||
++        pixels.size() != width*height)
++        return false;
++    for (std::size_t y=0;y<height/2;++y) {
++        auto first = pixels.begin()+y*width;
++        std::swap_ranges(first, first+width, pixels.begin()+(height-1-y)*width);
++    }
++    return true;
++}
++}
+diff --git a/emulator/src/core/hw/gpu.cpp b/emulator/src/core/hw/gpu.cpp
+index 4dcd874..7d7e3eb 100644
+--- a/emulator/src/core/hw/gpu.cpp
++++ b/emulator/src/core/hw/gpu.cpp
+@@ -11,6 +11,7 @@
+ #include "common/alignment.h"
+ #include "common/color.h"
+ #include "common/common_types.h"
++#include "common/guest_replay_counts.h"
+ #include "common/logging/log.h"
+ #include "common/microprofile.h"
+ #include "common/vector_math.h"
+@@ -438,6 +439,7 @@ inline void Write(u32 addr, const T data) {
+         auto& config = g_regs.memory_fill_config[is_second_filler];
+ 
+         if (config.trigger) {
++            Common::GuestReplayCounts::Observe(Common::GuestReplayCounts::Fill);
+             MemoryFill(config);
+             LOG_TRACE(HW_GPU, "MemoryFill from {:#010X} to {:#010X}", config.GetStartAddress(),
+                       config.GetEndAddress());
+@@ -466,6 +468,7 @@ inline void Write(u32 addr, const T data) {
+         const auto& config = g_regs.display_transfer_config;
+         if (config.trigger & 1) {
+             if (config.is_texture_copy) {
++                Common::GuestReplayCounts::Observe(Common::GuestReplayCounts::Copy);
+                 TextureCopy(config);
+                 LOG_TRACE(HW_GPU,
+                           "TextureCopy: {:#X} bytes from {:#010X}({}+{})-> "
+@@ -475,6 +478,7 @@ inline void Write(u32 addr, const T data) {
+                           config.GetPhysicalOutputAddress(), config.texture_copy.output_width * 16,
+                           config.texture_copy.output_gap * 16, config.flags);
+             } else {
++                Common::GuestReplayCounts::Observe(Common::GuestReplayCounts::Transfer);
+                 DisplayTransfer(config);
+                 LOG_TRACE(HW_GPU,
+                           "DisplayTransfer: {:#010X}({}x{})-> "
+diff --git a/emulator/src/video_core/command_processor.cpp b/emulator/src/video_core/command_processor.cpp
+index cb26cb9..84fdd8f 100644
+--- a/emulator/src/video_core/command_processor.cpp
++++ b/emulator/src/video_core/command_processor.cpp
+@@ -25,6 +25,7 @@
+ #include "common/assert.h"
+ #include "common/scope_exit.h"
+ #include "common/frame_timing.h"
++#include "common/guest_replay_counts.h"
+ #include "common/logging/log.h"
+ #include "common/microprofile.h"
+ #include "common/vector_math.h"
+@@ -439,6 +440,7 @@ __declspec(noinline)
+ __attribute__((noinline))
+ #endif
+ static void ExecuteSoftwareDraw(bool is_indexed, [[maybe_unused]] bool accelerate_draw) {
++    Common::GuestReplayCounts::Observe(Common::GuestReplayCounts::SoftwareVertex);
+     auto& regs = g_state.regs;
+     [[maybe_unused]] auto& primitive_assembler = g_state.primitive_assembler;
+ #ifdef CARA_IOS_GLES
+@@ -877,6 +879,7 @@ static void WritePicaReg(u32 id, u32 value, u32 mask, VideoCore::RasterizerInter
+         if (Cara::ExperimentalP3DCompletionEnabled())
+             g_state.experimental_p3d_work.Draw(regs.pipeline.num_vertices,
+                                              static_cast<unsigned>(regs.pipeline.triangle_topology.Value()));
++        Common::GuestReplayCounts::Observe(Common::GuestReplayCounts::Draw);
+         if (Common::FrameTiming::counters.enabled)
+             ++Common::FrameTiming::counters.pica_draw_requests;
+         MICROPROFILE_SCOPE(GPU_Drawing);
+@@ -930,6 +933,7 @@ static void WritePicaReg(u32 id, u32 value, u32 mask, VideoCore::RasterizerInter
+         if (rendered) {
+             break;
+         } else if (Settings::values.skip_slow_draw) {
++            Common::GuestReplayCounts::Observe(Common::GuestReplayCounts::SkipDraw);
+             break;
+         }
+ 
+@@ -1179,6 +1183,7 @@ void ProcessCommandList(PAddr list, u32 size) {
+     Cara::NativeMetalCost::PicaListScope shader_lead_time;
+ #endif
+     if (PostIRQProfileEnabled()) post_irq_submission = {};
++    Common::GuestReplayCounts::Observe(Common::GuestReplayCounts::CommandList);
+     if (Common::FrameTiming::counters.enabled)
+         ++Common::FrameTiming::counters.pica_command_lists;
+     static const bool reported_options = [] {
+diff --git a/emulator/src/video_core/renderer_opengl/gl_command_queue_api.h b/emulator/src/video_core/renderer_opengl/gl_command_queue_api.h
+index 967209a..9858402 100644
+--- a/emulator/src/video_core/renderer_opengl/gl_command_queue_api.h
++++ b/emulator/src/video_core/renderer_opengl/gl_command_queue_api.h
+@@ -8,6 +8,7 @@ enum class RpcApi : std::size_t {
+     InstallMaxAttributes,
+     api_glActiveTexture,
+     api_glAttachShader,
++    api_glBeginQueryEXT,
+     api_glBeginTransformFeedback,
+     api_glBindBuffer,
+     api_glBindBufferBase,
+@@ -49,6 +50,7 @@ enum class RpcApi : std::size_t {
+     api_glDeleteFramebuffers,
+     api_glDeleteProgram,
+     api_glDeleteProgramPipelines,
++    api_glDeleteQueriesEXT,
+     api_glDeleteRenderbuffers,
+     api_glDeleteSamplers,
+     api_glDeleteShader,
+@@ -67,6 +69,7 @@ enum class RpcApi : std::size_t {
+     api_glDrawRangeElementsBaseVertex,
+     api_glEnable,
+     api_glEnableVertexAttribArray,
++    api_glEndQueryEXT,
+     api_glEndTransformFeedback,
+     api_glFenceSync,
+     api_glFinish,
+@@ -79,6 +82,7 @@ enum class RpcApi : std::size_t {
+     api_glGenBuffers,
+     api_glGenFramebuffers,
+     api_glGenProgramPipelines,
++    api_glGenQueriesEXT,
+     api_glGenRenderbuffers,
+     api_glGenSamplers,
+     api_glGenTextures,
+@@ -99,6 +103,9 @@ enum class RpcApi : std::size_t {
+     api_glGetProgramBinary,
+     api_glGetProgramInfoLog,
+     api_glGetProgramiv,
++    api_glGetQueryObjectui64vEXT,
++    api_glGetQueryObjectuivEXT,
++    api_glGetQueryivEXT,
+     api_glGetShaderInfoLog,
+     api_glGetShaderSource,
+     api_glGetShaderiv,
+@@ -117,6 +124,7 @@ enum class RpcApi : std::size_t {
+     api_glProgramBinary,
+     api_glProgramParameteri,
+     api_glProgramUniform4iv,
++    api_glQueryCounterEXT,
+     api_glReadBuffer,
+     api_glReadPixels,
+     api_glRenderbufferStorage,
+@@ -171,6 +179,7 @@ inline constexpr std::array<const char*,RpcApiCount> RpcApiNames{{
+     "InstallMaxAttributes",
+     "glActiveTexture",
+     "glAttachShader",
++    "glBeginQueryEXT",
+     "glBeginTransformFeedback",
+     "glBindBuffer",
+     "glBindBufferBase",
+@@ -212,6 +221,7 @@ inline constexpr std::array<const char*,RpcApiCount> RpcApiNames{{
+     "glDeleteFramebuffers",
+     "glDeleteProgram",
+     "glDeleteProgramPipelines",
++    "glDeleteQueriesEXT",
+     "glDeleteRenderbuffers",
+     "glDeleteSamplers",
+     "glDeleteShader",
+@@ -230,6 +240,7 @@ inline constexpr std::array<const char*,RpcApiCount> RpcApiNames{{
+     "glDrawRangeElementsBaseVertex",
+     "glEnable",
+     "glEnableVertexAttribArray",
++    "glEndQueryEXT",
+     "glEndTransformFeedback",
+     "glFenceSync",
+     "glFinish",
+@@ -242,6 +253,7 @@ inline constexpr std::array<const char*,RpcApiCount> RpcApiNames{{
+     "glGenBuffers",
+     "glGenFramebuffers",
+     "glGenProgramPipelines",
++    "glGenQueriesEXT",
+     "glGenRenderbuffers",
+     "glGenSamplers",
+     "glGenTextures",
+@@ -262,6 +274,9 @@ inline constexpr std::array<const char*,RpcApiCount> RpcApiNames{{
+     "glGetProgramBinary",
+     "glGetProgramInfoLog",
+     "glGetProgramiv",
++    "glGetQueryObjectui64vEXT",
++    "glGetQueryObjectuivEXT",
++    "glGetQueryivEXT",
+     "glGetShaderInfoLog",
+     "glGetShaderSource",
+     "glGetShaderiv",
+@@ -280,6 +295,7 @@ inline constexpr std::array<const char*,RpcApiCount> RpcApiNames{{
+     "glProgramBinary",
+     "glProgramParameteri",
+     "glProgramUniform4iv",
++    "glQueryCounterEXT",
+     "glReadBuffer",
+     "glReadPixels",
+     "glRenderbufferStorage",
+diff --git a/emulator/src/video_core/renderer_opengl/gl_command_queue_coverage.json b/emulator/src/video_core/renderer_opengl/gl_command_queue_coverage.json
+index 9cb62fa..ff8b350 100644
+--- a/emulator/src/video_core/renderer_opengl/gl_command_queue_coverage.json
++++ b/emulator/src/video_core/renderer_opengl/gl_command_queue_coverage.json
+@@ -8,6 +8,7 @@
+   "covered_entrypoints": [
+     "glActiveTexture",
+     "glAttachShader",
++    "glBeginQueryEXT",
+     "glBeginTransformFeedback",
+     "glBindBuffer",
+     "glBindBufferBase",
+@@ -49,6 +50,7 @@
+     "glDeleteFramebuffers",
+     "glDeleteProgram",
+     "glDeleteProgramPipelines",
++    "glDeleteQueriesEXT",
+     "glDeleteRenderbuffers",
+     "glDeleteSamplers",
+     "glDeleteShader",
+@@ -67,6 +69,7 @@
+     "glDrawRangeElementsBaseVertex",
+     "glEnable",
+     "glEnableVertexAttribArray",
++    "glEndQueryEXT",
+     "glEndTransformFeedback",
+     "glFenceSync",
+     "glFinish",
+@@ -79,6 +82,7 @@
+     "glGenBuffers",
+     "glGenFramebuffers",
+     "glGenProgramPipelines",
++    "glGenQueriesEXT",
+     "glGenRenderbuffers",
+     "glGenSamplers",
+     "glGenTextures",
+@@ -99,6 +103,9 @@
+     "glGetProgramBinary",
+     "glGetProgramInfoLog",
+     "glGetProgramiv",
++    "glGetQueryObjectui64vEXT",
++    "glGetQueryObjectuivEXT",
++    "glGetQueryivEXT",
+     "glGetShaderInfoLog",
+     "glGetShaderSource",
+     "glGetShaderiv",
+@@ -117,6 +124,7 @@
+     "glProgramBinary",
+     "glProgramParameteri",
+     "glProgramUniform4iv",
++    "glQueryCounterEXT",
+     "glReadBuffer",
+     "glReadPixels",
+     "glRenderbufferStorage",
+@@ -160,6 +168,7 @@
+   "policies": {
+     "glActiveTexture": "async_scalar",
+     "glAttachShader": "async_scalar",
++    "glBeginQueryEXT": "async_scalar",
+     "glBeginTransformFeedback": "owned_or_state_aware",
+     "glBindBuffer": "owned_or_state_aware",
+     "glBindBufferBase": "async_scalar",
+@@ -201,6 +210,7 @@
+     "glDeleteFramebuffers": "owned_or_state_aware",
+     "glDeleteProgram": "owned_or_state_aware",
+     "glDeleteProgramPipelines": "owned_or_state_aware",
++    "glDeleteQueriesEXT": "owned_or_state_aware",
+     "glDeleteRenderbuffers": "owned_or_state_aware",
+     "glDeleteSamplers": "owned_or_state_aware",
+     "glDeleteShader": "async_scalar",
+@@ -219,6 +229,7 @@
+     "glDrawRangeElementsBaseVertex": "owned_or_state_aware",
+     "glEnable": "async_scalar",
+     "glEnableVertexAttribArray": "owned_or_state_aware",
++    "glEndQueryEXT": "async_scalar",
+     "glEndTransformFeedback": "owned_or_state_aware",
+     "glFenceSync": "synchronous_rpc",
+     "glFinish": "owned_or_state_aware",
+@@ -231,6 +242,7 @@
+     "glGenBuffers": "owned_or_state_aware",
+     "glGenFramebuffers": "synchronous_rpc",
+     "glGenProgramPipelines": "synchronous_rpc",
++    "glGenQueriesEXT": "synchronous_rpc",
+     "glGenRenderbuffers": "synchronous_rpc",
+     "glGenSamplers": "synchronous_rpc",
+     "glGenTextures": "synchronous_rpc",
+@@ -251,6 +263,9 @@
+     "glGetProgramBinary": "synchronous_rpc",
+     "glGetProgramInfoLog": "synchronous_rpc",
+     "glGetProgramiv": "owned_or_state_aware",
++    "glGetQueryObjectui64vEXT": "synchronous_rpc",
++    "glGetQueryObjectuivEXT": "synchronous_rpc",
++    "glGetQueryivEXT": "synchronous_rpc",
+     "glGetShaderInfoLog": "synchronous_rpc",
+     "glGetShaderSource": "synchronous_rpc",
+     "glGetShaderiv": "synchronous_rpc",
+@@ -269,6 +284,7 @@
+     "glProgramBinary": "owned_or_state_aware",
+     "glProgramParameteri": "async_scalar",
+     "glProgramUniform4iv": "synchronous_rpc",
++    "glQueryCounterEXT": "async_scalar",
+     "glReadBuffer": "async_scalar",
+     "glReadPixels": "synchronous_rpc",
+     "glRenderbufferStorage": "async_scalar",
+diff --git a/emulator/src/video_core/renderer_opengl/gl_command_queue_generated.inc b/emulator/src/video_core/renderer_opengl/gl_command_queue_generated.inc
+index 2ac9458..8334f97 100644
+--- a/emulator/src/video_core/renderer_opengl/gl_command_queue_generated.inc
++++ b/emulator/src/video_core/renderer_opengl/gl_command_queue_generated.inc
+@@ -1,6 +1,7 @@
+ // Generated; do not hand-edit. Run generate_gl_command_queue.py.
+ static PFNGLACTIVETEXTUREPROC raw_glActiveTexture=nullptr;
+ static PFNGLATTACHSHADERPROC raw_glAttachShader=nullptr;
++static PFNGLBEGINQUERYEXTPROC raw_glBeginQueryEXT=nullptr;
+ static PFNGLBEGINTRANSFORMFEEDBACKPROC raw_glBeginTransformFeedback=nullptr;
+ static PFNGLBINDBUFFERPROC raw_glBindBuffer=nullptr;
+ static PFNGLBINDBUFFERBASEPROC raw_glBindBufferBase=nullptr;
+@@ -42,6 +43,7 @@ static PFNGLDELETEBUFFERSPROC raw_glDeleteBuffers=nullptr;
+ static PFNGLDELETEFRAMEBUFFERSPROC raw_glDeleteFramebuffers=nullptr;
+ static PFNGLDELETEPROGRAMPROC raw_glDeleteProgram=nullptr;
+ static PFNGLDELETEPROGRAMPIPELINESPROC raw_glDeleteProgramPipelines=nullptr;
++static PFNGLDELETEQUERIESEXTPROC raw_glDeleteQueriesEXT=nullptr;
+ static PFNGLDELETERENDERBUFFERSPROC raw_glDeleteRenderbuffers=nullptr;
+ static PFNGLDELETESAMPLERSPROC raw_glDeleteSamplers=nullptr;
+ static PFNGLDELETESHADERPROC raw_glDeleteShader=nullptr;
+@@ -60,6 +62,7 @@ static PFNGLDRAWELEMENTSINSTANCEDPROC raw_glDrawElementsInstanced=nullptr;
+ static PFNGLDRAWRANGEELEMENTSBASEVERTEXPROC raw_glDrawRangeElementsBaseVertex=nullptr;
+ static PFNGLENABLEPROC raw_glEnable=nullptr;
+ static PFNGLENABLEVERTEXATTRIBARRAYPROC raw_glEnableVertexAttribArray=nullptr;
++static PFNGLENDQUERYEXTPROC raw_glEndQueryEXT=nullptr;
+ static PFNGLENDTRANSFORMFEEDBACKPROC raw_glEndTransformFeedback=nullptr;
+ static PFNGLFENCESYNCPROC raw_glFenceSync=nullptr;
+ static PFNGLFINISHPROC raw_glFinish=nullptr;
+@@ -72,6 +75,7 @@ static PFNGLFRONTFACEPROC raw_glFrontFace=nullptr;
+ static PFNGLGENBUFFERSPROC raw_glGenBuffers=nullptr;
+ static PFNGLGENFRAMEBUFFERSPROC raw_glGenFramebuffers=nullptr;
+ static PFNGLGENPROGRAMPIPELINESPROC raw_glGenProgramPipelines=nullptr;
++static PFNGLGENQUERIESEXTPROC raw_glGenQueriesEXT=nullptr;
+ static PFNGLGENRENDERBUFFERSPROC raw_glGenRenderbuffers=nullptr;
+ static PFNGLGENSAMPLERSPROC raw_glGenSamplers=nullptr;
+ static PFNGLGENTEXTURESPROC raw_glGenTextures=nullptr;
+@@ -92,6 +96,9 @@ static PFNGLGETPOINTERVKHRPROC raw_glGetPointervKHR=nullptr;
+ static PFNGLGETPROGRAMBINARYPROC raw_glGetProgramBinary=nullptr;
+ static PFNGLGETPROGRAMINFOLOGPROC raw_glGetProgramInfoLog=nullptr;
+ static PFNGLGETPROGRAMIVPROC raw_glGetProgramiv=nullptr;
++static PFNGLGETQUERYOBJECTUI64VEXTPROC raw_glGetQueryObjectui64vEXT=nullptr;
++static PFNGLGETQUERYOBJECTUIVEXTPROC raw_glGetQueryObjectuivEXT=nullptr;
++static PFNGLGETQUERYIVEXTPROC raw_glGetQueryivEXT=nullptr;
+ static PFNGLGETSHADERINFOLOGPROC raw_glGetShaderInfoLog=nullptr;
+ static PFNGLGETSHADERSOURCEPROC raw_glGetShaderSource=nullptr;
+ static PFNGLGETSHADERIVPROC raw_glGetShaderiv=nullptr;
+@@ -110,6 +117,7 @@ static PFNGLPIXELSTOREIPROC raw_glPixelStorei=nullptr;
+ static PFNGLPROGRAMBINARYPROC raw_glProgramBinary=nullptr;
+ static PFNGLPROGRAMPARAMETERIPROC raw_glProgramParameteri=nullptr;
+ static PFNGLPROGRAMUNIFORM4IVPROC raw_glProgramUniform4iv=nullptr;
++static PFNGLQUERYCOUNTEREXTPROC raw_glQueryCounterEXT=nullptr;
+ static PFNGLREADBUFFERPROC raw_glReadBuffer=nullptr;
+ static PFNGLREADPIXELSPROC raw_glReadPixels=nullptr;
+ static PFNGLRENDERBUFFERSTORAGEPROC raw_glRenderbufferStorage=nullptr;
+@@ -159,6 +167,11 @@ static void APIENTRY Wrap_glAttachShader(GLuint program, GLuint shader) {
+     Producer();
+     auto fn=raw_glAttachShader;RecordApi(RpcApi::api_glAttachShader, [=]{fn(program, shader);});
+ }
++static void APIENTRY Wrap_glBeginQueryEXT(GLenum target, GLuint id) {
++    if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glBeginQueryEXT(target, id);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
++    Producer();
++    auto fn=raw_glBeginQueryEXT;RecordApi(RpcApi::api_glBeginQueryEXT, [=]{fn(target, id);});
++}
+ static void APIENTRY Wrap_glBeginTransformFeedback(GLenum primitiveMode) {
+     if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glBeginTransformFeedback(primitiveMode);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
+     Producer();
+@@ -400,6 +413,16 @@ static void APIENTRY Wrap_glDeleteProgramPipelines(GLsizei n, const GLuint *pipe
+ 
+     OwnedCopyScope payload_scope;auto owned_value=std::vector<GLuint>(pipelines,pipelines+n);bytes=owned_value.capacity()*sizeof(GLuint);RecordApi(RpcApi::api_glDeleteProgramPipelines, [=,owned_value=std::move(owned_value)]{fn(n,owned_value.data());},bytes);
+ }
++static void APIENTRY Wrap_glDeleteQueriesEXT(GLsizei n, const GLuint *ids) {
++    if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glDeleteQueriesEXT(n, ids);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
++    Producer();
++    auto fn=raw_glDeleteQueriesEXT;std::size_t bytes=0;
++    if(n<0 || !ids || !Small(std::size_t(n),sizeof(GLuint),bytes)){SyncApi(RpcApi::api_glDeleteQueriesEXT, [=]{fn(n, ids);},true);if(n>0 && ids){
++
++}return;}
++
++    OwnedCopyScope payload_scope;auto owned_value=std::vector<GLuint>(ids,ids+n);bytes=owned_value.capacity()*sizeof(GLuint);RecordApi(RpcApi::api_glDeleteQueriesEXT, [=,owned_value=std::move(owned_value)]{fn(n,owned_value.data());},bytes);
++}
+ static void APIENTRY Wrap_glDeleteRenderbuffers(GLsizei n, const GLuint *renderbuffers) {
+     if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glDeleteRenderbuffers(n, renderbuffers);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
+     Producer();
+@@ -534,6 +557,11 @@ static void APIENTRY Wrap_glEnableVertexAttribArray(GLuint index) {
+     if(index<GLuint(max_attributes))vaos[current_vao].attributes[index].enabled=true;
+     auto fn=raw_glEnableVertexAttribArray;RecordApi(RpcApi::api_glEnableVertexAttribArray, [=]{fn(index);});
+ }
++static void APIENTRY Wrap_glEndQueryEXT(GLenum target) {
++    if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glEndQueryEXT(target);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
++    Producer();
++    auto fn=raw_glEndQueryEXT;RecordApi(RpcApi::api_glEndQueryEXT, [=]{fn(target);});
++}
+ static void APIENTRY Wrap_glEndTransformFeedback(void) {
+     if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glEndTransformFeedback();}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
+     Producer();
+@@ -596,6 +624,11 @@ static void APIENTRY Wrap_glGenProgramPipelines(GLsizei n, GLuint *pipelines) {
+     Producer();
+     auto fn=raw_glGenProgramPipelines;return SyncApi(RpcApi::api_glGenProgramPipelines, [=]{return fn(n, pipelines);},true);
+ }
++static void APIENTRY Wrap_glGenQueriesEXT(GLsizei n, GLuint *ids) {
++    if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glGenQueriesEXT(n, ids);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
++    Producer();
++    auto fn=raw_glGenQueriesEXT;return SyncApi(RpcApi::api_glGenQueriesEXT, [=]{return fn(n, ids);},true);
++}
+ static void APIENTRY Wrap_glGenRenderbuffers(GLsizei n, GLuint *renderbuffers) {
+     if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glGenRenderbuffers(n, renderbuffers);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
+     Producer();
+@@ -710,6 +743,21 @@ static void APIENTRY Wrap_glGetProgramiv(GLuint program, GLenum pname, GLint *pa
+       else {p->second.linked=false;p->second.uniforms.clear();p->second.attributes.clear();p->second.blocks.clear();}
+     }
+ }
++static void APIENTRY Wrap_glGetQueryObjectui64vEXT(GLuint id, GLenum pname, GLuint64 *params) {
++    if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glGetQueryObjectui64vEXT(id, pname, params);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
++    Producer();
++    auto fn=raw_glGetQueryObjectui64vEXT;return SyncApi(RpcApi::api_glGetQueryObjectui64vEXT, [=]{return fn(id, pname, params);},true);
++}
++static void APIENTRY Wrap_glGetQueryObjectuivEXT(GLuint id, GLenum pname, GLuint *params) {
++    if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glGetQueryObjectuivEXT(id, pname, params);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
++    Producer();
++    auto fn=raw_glGetQueryObjectuivEXT;return SyncApi(RpcApi::api_glGetQueryObjectuivEXT, [=]{return fn(id, pname, params);},true);
++}
++static void APIENTRY Wrap_glGetQueryivEXT(GLenum target, GLenum pname, GLint *params) {
++    if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glGetQueryivEXT(target, pname, params);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
++    Producer();
++    auto fn=raw_glGetQueryivEXT;return SyncApi(RpcApi::api_glGetQueryivEXT, [=]{return fn(target, pname, params);},true);
++}
+ static void APIENTRY Wrap_glGetShaderInfoLog(GLuint shader, GLsizei bufSize, GLsizei *length, GLchar *infoLog) {
+     if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glGetShaderInfoLog(shader, bufSize, length, infoLog);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
+     Producer();
+@@ -820,6 +868,11 @@ static void APIENTRY Wrap_glProgramUniform4iv(GLuint program, GLint location, GL
+     Producer();
+     auto fn=raw_glProgramUniform4iv;return SyncApi(RpcApi::api_glProgramUniform4iv, [=]{return fn(program, location, count, value);},true);
+ }
++static void APIENTRY Wrap_glQueryCounterEXT(GLuint id, GLenum target) {
++    if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glQueryCounterEXT(id, target);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
++    Producer();
++    auto fn=raw_glQueryCounterEXT;RecordApi(RpcApi::api_glQueryCounterEXT, [=]{fn(id, target);});
++}
+ static void APIENTRY Wrap_glReadBuffer(GLenum src) {
+     if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glReadBuffer(src);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
+     Producer();
+@@ -1078,6 +1131,7 @@ static void CaptureAndInstall(){
+ #ifdef CARA_GL_CONTEXT_DISPATCH
+     raw_glActiveTexture=glad_glActiveTexture;producer_dispatch.entry_glActiveTexture=raw_glActiveTexture?&Wrap_glActiveTexture:nullptr;
+     raw_glAttachShader=glad_glAttachShader;producer_dispatch.entry_glAttachShader=raw_glAttachShader?&Wrap_glAttachShader:nullptr;
++    raw_glBeginQueryEXT=glad_glBeginQueryEXT;producer_dispatch.entry_glBeginQueryEXT=raw_glBeginQueryEXT?&Wrap_glBeginQueryEXT:nullptr;
+     raw_glBeginTransformFeedback=glad_glBeginTransformFeedback;producer_dispatch.entry_glBeginTransformFeedback=raw_glBeginTransformFeedback?&Wrap_glBeginTransformFeedback:nullptr;
+     raw_glBindBuffer=glad_glBindBuffer;producer_dispatch.entry_glBindBuffer=raw_glBindBuffer?&Wrap_glBindBuffer:nullptr;
+     raw_glBindBufferBase=glad_glBindBufferBase;producer_dispatch.entry_glBindBufferBase=raw_glBindBufferBase?&Wrap_glBindBufferBase:nullptr;
+@@ -1119,6 +1173,7 @@ static void CaptureAndInstall(){
+     raw_glDeleteFramebuffers=glad_glDeleteFramebuffers;producer_dispatch.entry_glDeleteFramebuffers=raw_glDeleteFramebuffers?&Wrap_glDeleteFramebuffers:nullptr;
+     raw_glDeleteProgram=glad_glDeleteProgram;producer_dispatch.entry_glDeleteProgram=raw_glDeleteProgram?&Wrap_glDeleteProgram:nullptr;
+     raw_glDeleteProgramPipelines=glad_glDeleteProgramPipelines;producer_dispatch.entry_glDeleteProgramPipelines=raw_glDeleteProgramPipelines?&Wrap_glDeleteProgramPipelines:nullptr;
++    raw_glDeleteQueriesEXT=glad_glDeleteQueriesEXT;producer_dispatch.entry_glDeleteQueriesEXT=raw_glDeleteQueriesEXT?&Wrap_glDeleteQueriesEXT:nullptr;
+     raw_glDeleteRenderbuffers=glad_glDeleteRenderbuffers;producer_dispatch.entry_glDeleteRenderbuffers=raw_glDeleteRenderbuffers?&Wrap_glDeleteRenderbuffers:nullptr;
+     raw_glDeleteSamplers=glad_glDeleteSamplers;producer_dispatch.entry_glDeleteSamplers=raw_glDeleteSamplers?&Wrap_glDeleteSamplers:nullptr;
+     raw_glDeleteShader=glad_glDeleteShader;producer_dispatch.entry_glDeleteShader=raw_glDeleteShader?&Wrap_glDeleteShader:nullptr;
+@@ -1137,6 +1192,7 @@ static void CaptureAndInstall(){
+     raw_glDrawRangeElementsBaseVertex=glad_glDrawRangeElementsBaseVertex;producer_dispatch.entry_glDrawRangeElementsBaseVertex=raw_glDrawRangeElementsBaseVertex?&Wrap_glDrawRangeElementsBaseVertex:nullptr;
+     raw_glEnable=glad_glEnable;producer_dispatch.entry_glEnable=raw_glEnable?&Wrap_glEnable:nullptr;
+     raw_glEnableVertexAttribArray=glad_glEnableVertexAttribArray;producer_dispatch.entry_glEnableVertexAttribArray=raw_glEnableVertexAttribArray?&Wrap_glEnableVertexAttribArray:nullptr;
++    raw_glEndQueryEXT=glad_glEndQueryEXT;producer_dispatch.entry_glEndQueryEXT=raw_glEndQueryEXT?&Wrap_glEndQueryEXT:nullptr;
+     raw_glEndTransformFeedback=glad_glEndTransformFeedback;producer_dispatch.entry_glEndTransformFeedback=raw_glEndTransformFeedback?&Wrap_glEndTransformFeedback:nullptr;
+     raw_glFenceSync=glad_glFenceSync;producer_dispatch.entry_glFenceSync=raw_glFenceSync?&Wrap_glFenceSync:nullptr;
+     raw_glFinish=glad_glFinish;producer_dispatch.entry_glFinish=raw_glFinish?&Wrap_glFinish:nullptr;
+@@ -1149,6 +1205,7 @@ static void CaptureAndInstall(){
+     raw_glGenBuffers=glad_glGenBuffers;producer_dispatch.entry_glGenBuffers=raw_glGenBuffers?&Wrap_glGenBuffers:nullptr;
+     raw_glGenFramebuffers=glad_glGenFramebuffers;producer_dispatch.entry_glGenFramebuffers=raw_glGenFramebuffers?&Wrap_glGenFramebuffers:nullptr;
+     raw_glGenProgramPipelines=glad_glGenProgramPipelines;producer_dispatch.entry_glGenProgramPipelines=raw_glGenProgramPipelines?&Wrap_glGenProgramPipelines:nullptr;
++    raw_glGenQueriesEXT=glad_glGenQueriesEXT;producer_dispatch.entry_glGenQueriesEXT=raw_glGenQueriesEXT?&Wrap_glGenQueriesEXT:nullptr;
+     raw_glGenRenderbuffers=glad_glGenRenderbuffers;producer_dispatch.entry_glGenRenderbuffers=raw_glGenRenderbuffers?&Wrap_glGenRenderbuffers:nullptr;
+     raw_glGenSamplers=glad_glGenSamplers;producer_dispatch.entry_glGenSamplers=raw_glGenSamplers?&Wrap_glGenSamplers:nullptr;
+     raw_glGenTextures=glad_glGenTextures;producer_dispatch.entry_glGenTextures=raw_glGenTextures?&Wrap_glGenTextures:nullptr;
+@@ -1169,6 +1226,9 @@ static void CaptureAndInstall(){
+     raw_glGetProgramBinary=glad_glGetProgramBinary;producer_dispatch.entry_glGetProgramBinary=raw_glGetProgramBinary?&Wrap_glGetProgramBinary:nullptr;
+     raw_glGetProgramInfoLog=glad_glGetProgramInfoLog;producer_dispatch.entry_glGetProgramInfoLog=raw_glGetProgramInfoLog?&Wrap_glGetProgramInfoLog:nullptr;
+     raw_glGetProgramiv=glad_glGetProgramiv;producer_dispatch.entry_glGetProgramiv=raw_glGetProgramiv?&Wrap_glGetProgramiv:nullptr;
++    raw_glGetQueryObjectui64vEXT=glad_glGetQueryObjectui64vEXT;producer_dispatch.entry_glGetQueryObjectui64vEXT=raw_glGetQueryObjectui64vEXT?&Wrap_glGetQueryObjectui64vEXT:nullptr;
++    raw_glGetQueryObjectuivEXT=glad_glGetQueryObjectuivEXT;producer_dispatch.entry_glGetQueryObjectuivEXT=raw_glGetQueryObjectuivEXT?&Wrap_glGetQueryObjectuivEXT:nullptr;
++    raw_glGetQueryivEXT=glad_glGetQueryivEXT;producer_dispatch.entry_glGetQueryivEXT=raw_glGetQueryivEXT?&Wrap_glGetQueryivEXT:nullptr;
+     raw_glGetShaderInfoLog=glad_glGetShaderInfoLog;producer_dispatch.entry_glGetShaderInfoLog=raw_glGetShaderInfoLog?&Wrap_glGetShaderInfoLog:nullptr;
+     raw_glGetShaderSource=glad_glGetShaderSource;producer_dispatch.entry_glGetShaderSource=raw_glGetShaderSource?&Wrap_glGetShaderSource:nullptr;
+     raw_glGetShaderiv=glad_glGetShaderiv;producer_dispatch.entry_glGetShaderiv=raw_glGetShaderiv?&Wrap_glGetShaderiv:nullptr;
+@@ -1187,6 +1247,7 @@ static void CaptureAndInstall(){
+     raw_glProgramBinary=glad_glProgramBinary;producer_dispatch.entry_glProgramBinary=raw_glProgramBinary?&Wrap_glProgramBinary:nullptr;
+     raw_glProgramParameteri=glad_glProgramParameteri;producer_dispatch.entry_glProgramParameteri=raw_glProgramParameteri?&Wrap_glProgramParameteri:nullptr;
+     raw_glProgramUniform4iv=glad_glProgramUniform4iv;producer_dispatch.entry_glProgramUniform4iv=raw_glProgramUniform4iv?&Wrap_glProgramUniform4iv:nullptr;
++    raw_glQueryCounterEXT=glad_glQueryCounterEXT;producer_dispatch.entry_glQueryCounterEXT=raw_glQueryCounterEXT?&Wrap_glQueryCounterEXT:nullptr;
+     raw_glReadBuffer=glad_glReadBuffer;producer_dispatch.entry_glReadBuffer=raw_glReadBuffer?&Wrap_glReadBuffer:nullptr;
+     raw_glReadPixels=glad_glReadPixels;producer_dispatch.entry_glReadPixels=raw_glReadPixels?&Wrap_glReadPixels:nullptr;
+     raw_glRenderbufferStorage=glad_glRenderbufferStorage;producer_dispatch.entry_glRenderbufferStorage=raw_glRenderbufferStorage?&Wrap_glRenderbufferStorage:nullptr;
+@@ -1230,6 +1291,7 @@ static void CaptureAndInstall(){
+ #else
+     raw_glActiveTexture=glad_glActiveTexture;if(raw_glActiveTexture)glad_glActiveTexture=&Wrap_glActiveTexture;
+     raw_glAttachShader=glad_glAttachShader;if(raw_glAttachShader)glad_glAttachShader=&Wrap_glAttachShader;
++    raw_glBeginQueryEXT=glad_glBeginQueryEXT;if(raw_glBeginQueryEXT)glad_glBeginQueryEXT=&Wrap_glBeginQueryEXT;
+     raw_glBeginTransformFeedback=glad_glBeginTransformFeedback;if(raw_glBeginTransformFeedback)glad_glBeginTransformFeedback=&Wrap_glBeginTransformFeedback;
+     raw_glBindBuffer=glad_glBindBuffer;if(raw_glBindBuffer)glad_glBindBuffer=&Wrap_glBindBuffer;
+     raw_glBindBufferBase=glad_glBindBufferBase;if(raw_glBindBufferBase)glad_glBindBufferBase=&Wrap_glBindBufferBase;
+@@ -1271,6 +1333,7 @@ static void CaptureAndInstall(){
+     raw_glDeleteFramebuffers=glad_glDeleteFramebuffers;if(raw_glDeleteFramebuffers)glad_glDeleteFramebuffers=&Wrap_glDeleteFramebuffers;
+     raw_glDeleteProgram=glad_glDeleteProgram;if(raw_glDeleteProgram)glad_glDeleteProgram=&Wrap_glDeleteProgram;
+     raw_glDeleteProgramPipelines=glad_glDeleteProgramPipelines;if(raw_glDeleteProgramPipelines)glad_glDeleteProgramPipelines=&Wrap_glDeleteProgramPipelines;
++    raw_glDeleteQueriesEXT=glad_glDeleteQueriesEXT;if(raw_glDeleteQueriesEXT)glad_glDeleteQueriesEXT=&Wrap_glDeleteQueriesEXT;
+     raw_glDeleteRenderbuffers=glad_glDeleteRenderbuffers;if(raw_glDeleteRenderbuffers)glad_glDeleteRenderbuffers=&Wrap_glDeleteRenderbuffers;
+     raw_glDeleteSamplers=glad_glDeleteSamplers;if(raw_glDeleteSamplers)glad_glDeleteSamplers=&Wrap_glDeleteSamplers;
+     raw_glDeleteShader=glad_glDeleteShader;if(raw_glDeleteShader)glad_glDeleteShader=&Wrap_glDeleteShader;
+@@ -1289,6 +1352,7 @@ static void CaptureAndInstall(){
+     raw_glDrawRangeElementsBaseVertex=glad_glDrawRangeElementsBaseVertex;if(raw_glDrawRangeElementsBaseVertex)glad_glDrawRangeElementsBaseVertex=&Wrap_glDrawRangeElementsBaseVertex;
+     raw_glEnable=glad_glEnable;if(raw_glEnable)glad_glEnable=&Wrap_glEnable;
+     raw_glEnableVertexAttribArray=glad_glEnableVertexAttribArray;if(raw_glEnableVertexAttribArray)glad_glEnableVertexAttribArray=&Wrap_glEnableVertexAttribArray;
++    raw_glEndQueryEXT=glad_glEndQueryEXT;if(raw_glEndQueryEXT)glad_glEndQueryEXT=&Wrap_glEndQueryEXT;
+     raw_glEndTransformFeedback=glad_glEndTransformFeedback;if(raw_glEndTransformFeedback)glad_glEndTransformFeedback=&Wrap_glEndTransformFeedback;
+     raw_glFenceSync=glad_glFenceSync;if(raw_glFenceSync)glad_glFenceSync=&Wrap_glFenceSync;
+     raw_glFinish=glad_glFinish;if(raw_glFinish)glad_glFinish=&Wrap_glFinish;
+@@ -1301,6 +1365,7 @@ static void CaptureAndInstall(){
+     raw_glGenBuffers=glad_glGenBuffers;if(raw_glGenBuffers)glad_glGenBuffers=&Wrap_glGenBuffers;
+     raw_glGenFramebuffers=glad_glGenFramebuffers;if(raw_glGenFramebuffers)glad_glGenFramebuffers=&Wrap_glGenFramebuffers;
+     raw_glGenProgramPipelines=glad_glGenProgramPipelines;if(raw_glGenProgramPipelines)glad_glGenProgramPipelines=&Wrap_glGenProgramPipelines;
++    raw_glGenQueriesEXT=glad_glGenQueriesEXT;if(raw_glGenQueriesEXT)glad_glGenQueriesEXT=&Wrap_glGenQueriesEXT;
+     raw_glGenRenderbuffers=glad_glGenRenderbuffers;if(raw_glGenRenderbuffers)glad_glGenRenderbuffers=&Wrap_glGenRenderbuffers;
+     raw_glGenSamplers=glad_glGenSamplers;if(raw_glGenSamplers)glad_glGenSamplers=&Wrap_glGenSamplers;
+     raw_glGenTextures=glad_glGenTextures;if(raw_glGenTextures)glad_glGenTextures=&Wrap_glGenTextures;
+@@ -1321,6 +1386,9 @@ static void CaptureAndInstall(){
+     raw_glGetProgramBinary=glad_glGetProgramBinary;if(raw_glGetProgramBinary)glad_glGetProgramBinary=&Wrap_glGetProgramBinary;
+     raw_glGetProgramInfoLog=glad_glGetProgramInfoLog;if(raw_glGetProgramInfoLog)glad_glGetProgramInfoLog=&Wrap_glGetProgramInfoLog;
+     raw_glGetProgramiv=glad_glGetProgramiv;if(raw_glGetProgramiv)glad_glGetProgramiv=&Wrap_glGetProgramiv;
++    raw_glGetQueryObjectui64vEXT=glad_glGetQueryObjectui64vEXT;if(raw_glGetQueryObjectui64vEXT)glad_glGetQueryObjectui64vEXT=&Wrap_glGetQueryObjectui64vEXT;
++    raw_glGetQueryObjectuivEXT=glad_glGetQueryObjectuivEXT;if(raw_glGetQueryObjectuivEXT)glad_glGetQueryObjectuivEXT=&Wrap_glGetQueryObjectuivEXT;
++    raw_glGetQueryivEXT=glad_glGetQueryivEXT;if(raw_glGetQueryivEXT)glad_glGetQueryivEXT=&Wrap_glGetQueryivEXT;
+     raw_glGetShaderInfoLog=glad_glGetShaderInfoLog;if(raw_glGetShaderInfoLog)glad_glGetShaderInfoLog=&Wrap_glGetShaderInfoLog;
+     raw_glGetShaderSource=glad_glGetShaderSource;if(raw_glGetShaderSource)glad_glGetShaderSource=&Wrap_glGetShaderSource;
+     raw_glGetShaderiv=glad_glGetShaderiv;if(raw_glGetShaderiv)glad_glGetShaderiv=&Wrap_glGetShaderiv;
+@@ -1339,6 +1407,7 @@ static void CaptureAndInstall(){
+     raw_glProgramBinary=glad_glProgramBinary;if(raw_glProgramBinary)glad_glProgramBinary=&Wrap_glProgramBinary;
+     raw_glProgramParameteri=glad_glProgramParameteri;if(raw_glProgramParameteri)glad_glProgramParameteri=&Wrap_glProgramParameteri;
+     raw_glProgramUniform4iv=glad_glProgramUniform4iv;if(raw_glProgramUniform4iv)glad_glProgramUniform4iv=&Wrap_glProgramUniform4iv;
++    raw_glQueryCounterEXT=glad_glQueryCounterEXT;if(raw_glQueryCounterEXT)glad_glQueryCounterEXT=&Wrap_glQueryCounterEXT;
+     raw_glReadBuffer=glad_glReadBuffer;if(raw_glReadBuffer)glad_glReadBuffer=&Wrap_glReadBuffer;
+     raw_glReadPixels=glad_glReadPixels;if(raw_glReadPixels)glad_glReadPixels=&Wrap_glReadPixels;
+     raw_glRenderbufferStorage=glad_glRenderbufferStorage;if(raw_glRenderbufferStorage)glad_glRenderbufferStorage=&Wrap_glRenderbufferStorage;
+@@ -1386,6 +1455,7 @@ static void RestoreEntrypoints(){
+ #else
+     if(raw_glActiveTexture)glad_glActiveTexture=raw_glActiveTexture;
+     if(raw_glAttachShader)glad_glAttachShader=raw_glAttachShader;
++    if(raw_glBeginQueryEXT)glad_glBeginQueryEXT=raw_glBeginQueryEXT;
+     if(raw_glBeginTransformFeedback)glad_glBeginTransformFeedback=raw_glBeginTransformFeedback;
+     if(raw_glBindBuffer)glad_glBindBuffer=raw_glBindBuffer;
+     if(raw_glBindBufferBase)glad_glBindBufferBase=raw_glBindBufferBase;
+@@ -1427,6 +1497,7 @@ static void RestoreEntrypoints(){
+     if(raw_glDeleteFramebuffers)glad_glDeleteFramebuffers=raw_glDeleteFramebuffers;
+     if(raw_glDeleteProgram)glad_glDeleteProgram=raw_glDeleteProgram;
+     if(raw_glDeleteProgramPipelines)glad_glDeleteProgramPipelines=raw_glDeleteProgramPipelines;
++    if(raw_glDeleteQueriesEXT)glad_glDeleteQueriesEXT=raw_glDeleteQueriesEXT;
+     if(raw_glDeleteRenderbuffers)glad_glDeleteRenderbuffers=raw_glDeleteRenderbuffers;
+     if(raw_glDeleteSamplers)glad_glDeleteSamplers=raw_glDeleteSamplers;
+     if(raw_glDeleteShader)glad_glDeleteShader=raw_glDeleteShader;
+@@ -1445,6 +1516,7 @@ static void RestoreEntrypoints(){
+     if(raw_glDrawRangeElementsBaseVertex)glad_glDrawRangeElementsBaseVertex=raw_glDrawRangeElementsBaseVertex;
+     if(raw_glEnable)glad_glEnable=raw_glEnable;
+     if(raw_glEnableVertexAttribArray)glad_glEnableVertexAttribArray=raw_glEnableVertexAttribArray;
++    if(raw_glEndQueryEXT)glad_glEndQueryEXT=raw_glEndQueryEXT;
+     if(raw_glEndTransformFeedback)glad_glEndTransformFeedback=raw_glEndTransformFeedback;
+     if(raw_glFenceSync)glad_glFenceSync=raw_glFenceSync;
+     if(raw_glFinish)glad_glFinish=raw_glFinish;
+@@ -1457,6 +1529,7 @@ static void RestoreEntrypoints(){
+     if(raw_glGenBuffers)glad_glGenBuffers=raw_glGenBuffers;
+     if(raw_glGenFramebuffers)glad_glGenFramebuffers=raw_glGenFramebuffers;
+     if(raw_glGenProgramPipelines)glad_glGenProgramPipelines=raw_glGenProgramPipelines;
++    if(raw_glGenQueriesEXT)glad_glGenQueriesEXT=raw_glGenQueriesEXT;
+     if(raw_glGenRenderbuffers)glad_glGenRenderbuffers=raw_glGenRenderbuffers;
+     if(raw_glGenSamplers)glad_glGenSamplers=raw_glGenSamplers;
+     if(raw_glGenTextures)glad_glGenTextures=raw_glGenTextures;
+@@ -1477,6 +1550,9 @@ static void RestoreEntrypoints(){
+     if(raw_glGetProgramBinary)glad_glGetProgramBinary=raw_glGetProgramBinary;
+     if(raw_glGetProgramInfoLog)glad_glGetProgramInfoLog=raw_glGetProgramInfoLog;
+     if(raw_glGetProgramiv)glad_glGetProgramiv=raw_glGetProgramiv;
++    if(raw_glGetQueryObjectui64vEXT)glad_glGetQueryObjectui64vEXT=raw_glGetQueryObjectui64vEXT;
++    if(raw_glGetQueryObjectuivEXT)glad_glGetQueryObjectuivEXT=raw_glGetQueryObjectuivEXT;
++    if(raw_glGetQueryivEXT)glad_glGetQueryivEXT=raw_glGetQueryivEXT;
+     if(raw_glGetShaderInfoLog)glad_glGetShaderInfoLog=raw_glGetShaderInfoLog;
+     if(raw_glGetShaderSource)glad_glGetShaderSource=raw_glGetShaderSource;
+     if(raw_glGetShaderiv)glad_glGetShaderiv=raw_glGetShaderiv;
+@@ -1495,6 +1571,7 @@ static void RestoreEntrypoints(){
+     if(raw_glProgramBinary)glad_glProgramBinary=raw_glProgramBinary;
+     if(raw_glProgramParameteri)glad_glProgramParameteri=raw_glProgramParameteri;
+     if(raw_glProgramUniform4iv)glad_glProgramUniform4iv=raw_glProgramUniform4iv;
++    if(raw_glQueryCounterEXT)glad_glQueryCounterEXT=raw_glQueryCounterEXT;
+     if(raw_glReadBuffer)glad_glReadBuffer=raw_glReadBuffer;
+     if(raw_glReadPixels)glad_glReadPixels=raw_glReadPixels;
+     if(raw_glRenderbufferStorage)glad_glRenderbufferStorage=raw_glRenderbufferStorage;
+diff --git a/emulator/src/video_core/renderer_opengl/gl_context_dispatch_generated.h b/emulator/src/video_core/renderer_opengl/gl_context_dispatch_generated.h
+index af6278b..977136e 100644
+--- a/emulator/src/video_core/renderer_opengl/gl_context_dispatch_generated.h
++++ b/emulator/src/video_core/renderer_opengl/gl_context_dispatch_generated.h
+@@ -4,6 +4,7 @@ namespace CaraGL {
+ struct Dispatch {
+     PFNGLACTIVETEXTUREPROC entry_glActiveTexture;
+     PFNGLATTACHSHADERPROC entry_glAttachShader;
++    PFNGLBEGINQUERYEXTPROC entry_glBeginQueryEXT;
+     PFNGLBEGINTRANSFORMFEEDBACKPROC entry_glBeginTransformFeedback;
+     PFNGLBINDBUFFERPROC entry_glBindBuffer;
+     PFNGLBINDBUFFERBASEPROC entry_glBindBufferBase;
+@@ -45,6 +46,7 @@ struct Dispatch {
+     PFNGLDELETEFRAMEBUFFERSPROC entry_glDeleteFramebuffers;
+     PFNGLDELETEPROGRAMPROC entry_glDeleteProgram;
+     PFNGLDELETEPROGRAMPIPELINESPROC entry_glDeleteProgramPipelines;
++    PFNGLDELETEQUERIESEXTPROC entry_glDeleteQueriesEXT;
+     PFNGLDELETERENDERBUFFERSPROC entry_glDeleteRenderbuffers;
+     PFNGLDELETESAMPLERSPROC entry_glDeleteSamplers;
+     PFNGLDELETESHADERPROC entry_glDeleteShader;
+@@ -63,6 +65,7 @@ struct Dispatch {
+     PFNGLDRAWRANGEELEMENTSBASEVERTEXPROC entry_glDrawRangeElementsBaseVertex;
+     PFNGLENABLEPROC entry_glEnable;
+     PFNGLENABLEVERTEXATTRIBARRAYPROC entry_glEnableVertexAttribArray;
++    PFNGLENDQUERYEXTPROC entry_glEndQueryEXT;
+     PFNGLENDTRANSFORMFEEDBACKPROC entry_glEndTransformFeedback;
+     PFNGLFENCESYNCPROC entry_glFenceSync;
+     PFNGLFINISHPROC entry_glFinish;
+@@ -75,6 +78,7 @@ struct Dispatch {
+     PFNGLGENBUFFERSPROC entry_glGenBuffers;
+     PFNGLGENFRAMEBUFFERSPROC entry_glGenFramebuffers;
+     PFNGLGENPROGRAMPIPELINESPROC entry_glGenProgramPipelines;
++    PFNGLGENQUERIESEXTPROC entry_glGenQueriesEXT;
+     PFNGLGENRENDERBUFFERSPROC entry_glGenRenderbuffers;
+     PFNGLGENSAMPLERSPROC entry_glGenSamplers;
+     PFNGLGENTEXTURESPROC entry_glGenTextures;
+@@ -95,6 +99,9 @@ struct Dispatch {
+     PFNGLGETPROGRAMBINARYPROC entry_glGetProgramBinary;
+     PFNGLGETPROGRAMINFOLOGPROC entry_glGetProgramInfoLog;
+     PFNGLGETPROGRAMIVPROC entry_glGetProgramiv;
++    PFNGLGETQUERYOBJECTUI64VEXTPROC entry_glGetQueryObjectui64vEXT;
++    PFNGLGETQUERYOBJECTUIVEXTPROC entry_glGetQueryObjectuivEXT;
++    PFNGLGETQUERYIVEXTPROC entry_glGetQueryivEXT;
+     PFNGLGETSHADERINFOLOGPROC entry_glGetShaderInfoLog;
+     PFNGLGETSHADERSOURCEPROC entry_glGetShaderSource;
+     PFNGLGETSHADERIVPROC entry_glGetShaderiv;
+@@ -113,6 +120,7 @@ struct Dispatch {
+     PFNGLPROGRAMBINARYPROC entry_glProgramBinary;
+     PFNGLPROGRAMPARAMETERIPROC entry_glProgramParameteri;
+     PFNGLPROGRAMUNIFORM4IVPROC entry_glProgramUniform4iv;
++    PFNGLQUERYCOUNTEREXTPROC entry_glQueryCounterEXT;
+     PFNGLREADBUFFERPROC entry_glReadBuffer;
+     PFNGLREADPIXELSPROC entry_glReadPixels;
+     PFNGLRENDERBUFFERSTORAGEPROC entry_glRenderbufferStorage;
+@@ -159,6 +167,8 @@ inline thread_local const Dispatch* overrides = nullptr;
+ #define glActiveTexture static_cast<PFNGLACTIVETEXTUREPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glActiveTexture : glad_glActiveTexture)
+ #undef glAttachShader
+ #define glAttachShader static_cast<PFNGLATTACHSHADERPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glAttachShader : glad_glAttachShader)
++#undef glBeginQueryEXT
++#define glBeginQueryEXT static_cast<PFNGLBEGINQUERYEXTPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glBeginQueryEXT : glad_glBeginQueryEXT)
+ #undef glBeginTransformFeedback
+ #define glBeginTransformFeedback static_cast<PFNGLBEGINTRANSFORMFEEDBACKPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glBeginTransformFeedback : glad_glBeginTransformFeedback)
+ #undef glBindBuffer
+@@ -241,6 +251,8 @@ inline thread_local const Dispatch* overrides = nullptr;
+ #define glDeleteProgram static_cast<PFNGLDELETEPROGRAMPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glDeleteProgram : glad_glDeleteProgram)
+ #undef glDeleteProgramPipelines
+ #define glDeleteProgramPipelines static_cast<PFNGLDELETEPROGRAMPIPELINESPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glDeleteProgramPipelines : glad_glDeleteProgramPipelines)
++#undef glDeleteQueriesEXT
++#define glDeleteQueriesEXT static_cast<PFNGLDELETEQUERIESEXTPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glDeleteQueriesEXT : glad_glDeleteQueriesEXT)
+ #undef glDeleteRenderbuffers
+ #define glDeleteRenderbuffers static_cast<PFNGLDELETERENDERBUFFERSPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glDeleteRenderbuffers : glad_glDeleteRenderbuffers)
+ #undef glDeleteSamplers
+@@ -277,6 +289,8 @@ inline thread_local const Dispatch* overrides = nullptr;
+ #define glEnable static_cast<PFNGLENABLEPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glEnable : glad_glEnable)
+ #undef glEnableVertexAttribArray
+ #define glEnableVertexAttribArray static_cast<PFNGLENABLEVERTEXATTRIBARRAYPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glEnableVertexAttribArray : glad_glEnableVertexAttribArray)
++#undef glEndQueryEXT
++#define glEndQueryEXT static_cast<PFNGLENDQUERYEXTPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glEndQueryEXT : glad_glEndQueryEXT)
+ #undef glEndTransformFeedback
+ #define glEndTransformFeedback static_cast<PFNGLENDTRANSFORMFEEDBACKPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glEndTransformFeedback : glad_glEndTransformFeedback)
+ #undef glFenceSync
+@@ -301,6 +315,8 @@ inline thread_local const Dispatch* overrides = nullptr;
+ #define glGenFramebuffers static_cast<PFNGLGENFRAMEBUFFERSPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGenFramebuffers : glad_glGenFramebuffers)
+ #undef glGenProgramPipelines
+ #define glGenProgramPipelines static_cast<PFNGLGENPROGRAMPIPELINESPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGenProgramPipelines : glad_glGenProgramPipelines)
++#undef glGenQueriesEXT
++#define glGenQueriesEXT static_cast<PFNGLGENQUERIESEXTPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGenQueriesEXT : glad_glGenQueriesEXT)
+ #undef glGenRenderbuffers
+ #define glGenRenderbuffers static_cast<PFNGLGENRENDERBUFFERSPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGenRenderbuffers : glad_glGenRenderbuffers)
+ #undef glGenSamplers
+@@ -341,6 +357,12 @@ inline thread_local const Dispatch* overrides = nullptr;
+ #define glGetProgramInfoLog static_cast<PFNGLGETPROGRAMINFOLOGPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetProgramInfoLog : glad_glGetProgramInfoLog)
+ #undef glGetProgramiv
+ #define glGetProgramiv static_cast<PFNGLGETPROGRAMIVPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetProgramiv : glad_glGetProgramiv)
++#undef glGetQueryObjectui64vEXT
++#define glGetQueryObjectui64vEXT static_cast<PFNGLGETQUERYOBJECTUI64VEXTPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetQueryObjectui64vEXT : glad_glGetQueryObjectui64vEXT)
++#undef glGetQueryObjectuivEXT
++#define glGetQueryObjectuivEXT static_cast<PFNGLGETQUERYOBJECTUIVEXTPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetQueryObjectuivEXT : glad_glGetQueryObjectuivEXT)
++#undef glGetQueryivEXT
++#define glGetQueryivEXT static_cast<PFNGLGETQUERYIVEXTPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetQueryivEXT : glad_glGetQueryivEXT)
+ #undef glGetShaderInfoLog
+ #define glGetShaderInfoLog static_cast<PFNGLGETSHADERINFOLOGPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetShaderInfoLog : glad_glGetShaderInfoLog)
+ #undef glGetShaderSource
+@@ -377,6 +399,8 @@ inline thread_local const Dispatch* overrides = nullptr;
+ #define glProgramParameteri static_cast<PFNGLPROGRAMPARAMETERIPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glProgramParameteri : glad_glProgramParameteri)
+ #undef glProgramUniform4iv
+ #define glProgramUniform4iv static_cast<PFNGLPROGRAMUNIFORM4IVPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glProgramUniform4iv : glad_glProgramUniform4iv)
++#undef glQueryCounterEXT
++#define glQueryCounterEXT static_cast<PFNGLQUERYCOUNTEREXTPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glQueryCounterEXT : glad_glQueryCounterEXT)
+ #undef glReadBuffer
+ #define glReadBuffer static_cast<PFNGLREADBUFFERPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glReadBuffer : glad_glReadBuffer)
+ #undef glReadPixels
+diff --git a/emulator/src/video_core/renderer_opengl/renderer_opengl.cpp b/emulator/src/video_core/renderer_opengl/renderer_opengl.cpp
+index d2140f2..f2faed7 100644
+--- a/emulator/src/video_core/renderer_opengl/renderer_opengl.cpp
++++ b/emulator/src/video_core/renderer_opengl/renderer_opengl.cpp
+@@ -26,6 +26,7 @@
+ #endif
+ #include "cara/display_scaling.h"
+ #include "common/frame_timing.h"
++#include "common/image_rows.h"
+ #include "common/bit_field.h"
+ #include "common/logging/log.h"
+ #include "core/3ds.h"
+@@ -939,7 +940,18 @@ void RendererOpenGL::RenderScreenshot() {
+         OpenGLState::BindReadFramebuffer(screenshot_framebuffer.handle);
+         OpenGLState::BindDrawFramebuffer(screenshot_framebuffer.handle);
+ 
+-        const auto& layout = render_window.GetFramebufferLayout();
++        bool native_capture = false;
++#if defined(CARA_MAC_CPU_JIT)
++        const auto* capture = std::getenv("CARA_NATIVE_REPLAY_NATIVE_LCD_CAPTURE");
++        const auto* diag = std::getenv("CARA_NATIVE_DIAGNOSTICS");
++        const auto* ledger = std::getenv("CARA_NATIVE_REPLAY_LEDGER");
++        native_capture = capture && diag && ledger && std::strcmp(capture,"1")==0 &&
++            std::strcmp(diag,"1")==0 && std::strcmp(ledger,"1")==0;
++#endif
++        const auto layout = native_capture
++            ? Layout::DefaultFrameLayout(Core::kScreenTopWidth, Core::kScreenTopHeight +
++                Core::kScreenBottomHeight, false)
++            : render_window.GetFramebufferLayout();
+         GLuint renderbuffer;
+         glGenRenderbuffers(1, &renderbuffer);
+         glBindRenderbuffer(GL_RENDERBUFFER, renderbuffer);
+@@ -947,11 +959,26 @@ void RendererOpenGL::RenderScreenshot() {
+         glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER,
+                                   renderbuffer);
+ 
+-        DrawScreens(layout);
++        // Native proof captures need a matching viewport when the live drawable is2x.
++        const auto screenshot_state = OpenGLState::GetCurState();
++        if (native_capture) {
++            auto native_state = screenshot_state;
++            native_state.viewport = {0, 0, static_cast<GLsizei>(layout.width),
++                                           static_cast<GLsizei>(layout.height)};
++            native_state.Apply();
++        }
++        DrawScreens(layout, native_capture);
+ 
+         std::vector<u32> pixels(layout.width * layout.height);
+         glReadPixels(0, 0, layout.width, layout.height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+-        FlipPixels(pixels.data(), layout.width, layout.height);
++        if (native_capture) {
++            screenshot_state.Apply();
++            if (!Common::ImageRows::FlipCanonicalRGBA(pixels, layout.width, layout.height))
++                throw std::runtime_error("Invalid canonical screenshot image dimensions");
++        } else {
++            // Preserve current public screenshot behavior outside the private replay.
++            FlipPixels(pixels.data(), layout.width, layout.height);
++        }
+ 
+         screenshot_framebuffer.Release();
+         glDeleteRenderbuffers(1, &renderbuffer);
+diff --git a/tests/test_validation_copy_trace.py b/tests/test_validation_copy_trace.py
+index 7001de1..4286c1d 100644
+--- a/tests/test_validation_copy_trace.py
++++ b/tests/test_validation_copy_trace.py
+@@ -44,6 +44,7 @@ class ValidationCopyCollectorTests(unittest.TestCase):
+ #include "common/alignment.h"
+ #include "common/math_util.h"
+ #include "common/file_util.h"
++#include "common/frame_timing.h"
+ #include "core/settings.h"
+ #include "cara/quad_input_capture_trace.h"
+ #include "video_core/renderer_opengl/gl_surface_invalidation_context.h"
+diff --git a/tools/mac_metal_baseline_profile.json b/tools/mac_metal_baseline_profile.json
+new file mode 100644
+index 0000000..e57937c
+--- /dev/null
++++ b/tools/mac_metal_baseline_profile.json
+@@ -0,0 +1,27 @@
++{
++  "CARA_METAL_GATHER_RESOLVED_ROWS": "0",
++  "CARA_METAL_GATHER_SHARED_RESOLVED_ROWS": "0",
++  "CARA_METAL_REUSE_PUBLICATION_COVERAGE": "0",
++  "CARA_METAL_NATIVE_PUBLISH_LEDGER": "0",
++  "CARA_METAL_FUSE_COLOR_IMPORT_DRAW": "0",
++  "CARA_METAL_DEFER_PRIVATE_IMPORT_CACHE_LOOKUP": "0",
++  "CARA_METAL_KEEP_IMPORT_FOR_PROVEN_DEPTH_CLEAR": "0",
++  "CARA_NATIVE_METAL_LATENCY_ACTIVITY": "1",
++  "CARA_NATIVE_METAL_INHERIT_UI_QOS": "1",
++  "CARA_METAL_ENCODER_WORKER": "0",
++  "CARA_METAL_JOIN_COLOR_DEPTH_IMPORT": "0",
++  "CARA_METAL_DIRECT_EXPORT_CONSUMPTION": "0",
++  "CARA_METAL_INPUT_RESIDENCY_ANCHOR": "0",
++  "CARA_METAL_TRANSFER_HEAPS": "0",
++  "CARA_METAL_DEPTH_STAGING_LEASE": "0",
++  "CARA_METAL_PUBLISHED_BUFFER_REUSE": "0",
++  "CARA_METAL_REUSE_RETIRED_PREFIX": "0",
++  "CARA_METAL_BATCH_WAW_PADDING": "0",
++  "CARA_METAL_RETAIN_VERTEX_IMAGES": "0",
++  "CARA_METAL_UNTRACKED_UPLOAD_SOURCES": "0",
++  "CARA_METAL_FUSE_EXACT_COPY_DECODE": "0",
++  "CARA_METAL_REPLACE_BOUND_REUSE": "0",
++  "CARA_METAL_AUTHORITY_PAGE_FILTER": "0",
++  "CARA_METAL_INDEX_SNAPSHOT_PROOF": "0",
++  "CARA_METAL_VERIFY_INDEX_SNAPSHOT_PROOF": "0"
++}
