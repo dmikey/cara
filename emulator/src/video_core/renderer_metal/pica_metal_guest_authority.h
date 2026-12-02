@@ -24,6 +24,7 @@ public:
     using GuestReader = std::function<bool(PAddr, std::span<u8>)>;
 
     MetalGuestAuthority() = default;
+    ~MetalGuestAuthority();
     MetalGuestAuthority(const MetalGuestAuthority&) = delete;
     MetalGuestAuthority& operator=(const MetalGuestAuthority&) = delete;
 
@@ -45,6 +46,7 @@ public:
     void RejectSubmittedWrites() noexcept { faulted = true; }
 
 private:
+    std::uint64_t native_publish_batches=0,native_publish_checks_saved=0;
     struct Region {
         PAddr end;
         MetalGuestWriterRef writer;

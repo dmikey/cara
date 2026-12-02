@@ -4,6 +4,7 @@
 #include "pica_metal_draw_group.h"
 #include "pica_metal_frame_cost.hh"
 #include "pica_metal_surface_writer.h"
+#include "pica_metal_depth_clear_encoding.hh"
 #include "common/logging/log.h"
 
 #include <algorithm>
@@ -50,6 +51,23 @@ bool CompatibleView(id<MTLDevice> device, const PicaMetalSurfaceView& view,
 }
 
 } // namespace
+
+NativeDependencySummary PicaMetalValidationReceipt::SnapshotNativeSources(
+    const std::shared_ptr<const MetalSurfaceWriter>& source,const Sources& more) {
+    NativeDependencySummary result;
+    if(!NativePublishLedgerEnabled())return result;
+    result.valid=true;
+    const auto add=[&](const auto& writer) {
+        if(!writer)return true;
+        const auto* p=static_cast<const MetalGuestWriter*>(writer.get())->NativePublishProof();
+        if(!p || !p->queue || !p->serial || !p->command)return false;
+        if(result.queue && result.queue!=p->queue)return false;
+        result.queue=p->queue;result.last_serial=std::max(result.last_serial,p->serial);return true;
+    };
+    if(!add(source))result.valid=false;
+    for(const auto& writer:more)if(!add(writer))result.valid=false;
+    return result;
+}
 
 PicaMetalCompletion PicaMetalValidationReceipt::Poll() const {
     // Metal Completed/Error are final states. Once every shader-side check
@@ -304,7 +322,17 @@ PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& d
         if (limit > pending.publications.size())
             pending.extended_publications =
                 std::make_shared<std::vector<PicaMetalDrawPublication>>(limit);
-        pending.command = [queue commandBuffer];
+        const auto import=active_color_import;
+        if(import) {
+            const auto command=import->command;
+            if(import->adopted || !command || command.commandQueue!=queue ||
+               !command.retainedReferences || command.status!=MTLCommandBufferStatusNotEnqueued)
+                return Result::Fault;
+            pending.command=command;
+            import->adopted=true;
+        } else {
+            pending.command = [queue commandBuffer];
+        }
         if (!upload.Begin(pending.command)) {
             pending.command = nil;
             LOG_ERROR(Render_OpenGL, "Native Metal upload arena failed admission (fault={})",

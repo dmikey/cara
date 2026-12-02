@@ -32,7 +32,8 @@ public:
     using GuestRamView = std::function<std::span<const u8>(PAddr, std::size_t)>;
     PicaMetalNativeDrawLane(id<MTLCommandQueue> queue, NSUInteger upload_page_bytes,
                           GuestWriteNotice notice = {}, GuestRamView ram_view = {},
-                          id<MTLLibrary> scale_library = nil, unsigned internal_scale = 1);
+                          id<MTLLibrary> scale_library = nil, unsigned internal_scale = 1,
+                          id<MTLComputePipelineState> copy_rows = nil);
     ~PicaMetalNativeDrawLane();
     void Abort() noexcept;
     void FlushGuest(PAddr begin, PAddr end,
@@ -87,6 +88,9 @@ public:
     void EndRefresh() { submissions.EndRefresh(group.TakeUploadWaitNs()); }
 
 private:
+    // Initialization of a fresh private attachment, never guest byte authority.
+    id<MTLCommandBuffer> pending_color_import = nil;
+    bool reported_color_import_fusion = false;
     std::array<std::optional<MetalLCD::Screen>, 2> previous_lcd;
     MetalLCD::LosslessBuffers lossless_lcd{};
     struct Attachments {
@@ -97,7 +101,8 @@ private:
     enum class ByteUse { General, DisplayTransfer, TextureCopy };
     std::optional<MetalTransfer::ByteView> ResolveBytes(
         id<MTLCommandBuffer> command, const MetalTransfer::Rows& rows, NSUInteger alignment,
-        const MetalGuestAuthority::GuestReader& ram, ByteUse use = ByteUse::General);
+        const MetalGuestAuthority::GuestReader& ram, ByteUse use = ByteUse::General,
+        id<MTLComputePipelineState> copy_rows = nil);
     id<MTLBuffer> AllocateBytes(MetalTransfer::GuestInterval bytes);
     void PublishBytes(id<MTLCommandBuffer> command, id<MTLBuffer> buffer,
                       const MetalTransfer::Rows& rows);
@@ -106,6 +111,7 @@ private:
                std::shared_ptr<const PicaMetalValidationReceipt> validation = {});
     void InvalidateAttachments(PicaGuestRange bytes, const PicaMetalSurfaceView* same_view = nullptr);
     const id<MTLCommandQueue> queue;
+    const id<MTLComputePipelineState> shared_copy_rows;
     const GuestWriteNotice write_notice;
     const GuestRamView ram_view;
     u64 byte_generation = 0;
