@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "pica_metal_upload.h"
+#include "video_core/renderer_metal/pica_metal_api_observer.hh"
 #include "video_core/renderer_metal/pica_metal_frame_cost.hh"
 #include "common/common_types.h"
 #include "video_core/video_core.h"
@@ -223,7 +224,9 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
         }
     }
     NativeMetalCost::Count(NativeMetalCost::VertexUploadMisses, 1);
+    MetalApiObserve::Span snapshot_buffer_span(MetalApiObserve::Site::SnapshotBuffer);
     const auto buffer = [device newBufferWithLength:allocation options:UploadSourceOptions()];
+    snapshot_buffer_span.Stop(buffer != nil, allocation);
     if (!buffer)
         return nil;
     const auto descriptor = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:format
@@ -232,7 +235,9 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
     if (UntrackedUploadSources())
         descriptor.hazardTrackingMode = MTLHazardTrackingModeUntracked;
     descriptor.usage = MTLTextureUsageShaderRead;
+    MetalApiObserve::Span snapshot_view_span(MetalApiObserve::Site::SnapshotView);
     const auto texture = [buffer newTextureWithDescriptor:descriptor offset:0 bytesPerRow:pitch];
+    snapshot_view_span.Stop(texture != nil);
     if (!texture)
         return nil;
     auto* dest = static_cast<std::byte*>(buffer.contents);
@@ -292,6 +297,7 @@ bool PicaMetalUploadArena::Begin(id<MTLCommandBuffer> command) {
         return env && std::string_view(env) == "1";
     }();
     const auto page_count = wide ? pages.size() : std::size_t{3};
+    MetalApiObserve::UploadConfig(page_count);
     for (std::size_t offset = 0; offset < page_count; ++offset) {
         const std::size_t index = (next_page + offset) % page_count;
         auto& page = pages[index];
@@ -418,7 +424,9 @@ bool PicaMetalUploadArena::Submit() {
     if (!active || active->command.status != MTLCommandBufferStatusNotEnqueued) {
         return false;
     }
+    MetalApiObserve::Span commit_span(MetalApiObserve::Site::DrawCommit);
     [active->command commit];
+    commit_span.Stop(false);
     active = nullptr;
     return true;
 }

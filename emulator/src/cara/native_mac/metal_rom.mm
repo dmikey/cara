@@ -20,6 +20,7 @@
 #include <optional>
 #include <sstream>
 #include <thread>
+#include <pthread/qos.h>
 #include <utility>
 #include <vector>
 #include <cstdlib>
@@ -28,12 +29,16 @@
 #include <string_view>
 #include <stdexcept>
 #include "cara/adaptive_clock.h"
+#include "cara/native_mac/native_replay_ledger.h"
 #include "cara/config.h"
 #include "cara/native_mac/mac_preferences.h"
 #include "cara/p3d_completion.h"
 #include "core/core_timing.h"
 #include "common/apple_fastinterp_policy.h"
 #include "common/apple_metal_policy.h"
+#include "video_core/renderer_metal/pica_metal_api_observer.hh"
+#include "video_core/renderer_metal/pica_metal_policy_witness.hh"
+#include "video_core/renderer_metal/pica_metal_display_input_pool.h"
 #include "common/detached_tasks.h"
 #include "common/file_util.h"
 #include "common/logging/backend.h"
@@ -174,6 +179,7 @@ public:
     void PollEvents() override {
         // The core reaches this on its owner thread at a refresh boundary.
         // SDL's event pump runs independently on the AppKit main thread.
+        if (Common::GuestReplayCounts::Enabled()) { (void)events.TakeInput(); return; }
         for (const auto& event : events.TakeInput()) {
             switch (event.kind) {
             case LiveInputKind::PressKey:
@@ -324,7 +330,34 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
                  id<MTLDevice> device, NSURL* library, HostEvents& events,
                  const Cara::MacPreferences::Ini& ini, unsigned scale) {
     using Cara::MacPreferences::PlaySettings;
+    Cara::MetalApiObserve::Arm();
     const auto* performance = std::getenv("CARA_MAC_METAL_PERFORMANCE_MODE");
+    if (std::getenv("CARA_NATIVE_DIAGNOSTICS")) {
+        int relative = 0;
+        qos_class_t requested = QOS_CLASS_UNSPECIFIED;
+        if (pthread_get_qos_class_np(pthread_self(), &requested, &relative) != 0)
+            throw std::runtime_error("Could not read host thread QoS");
+        std::cout << "HOST_QOS thread=emulation effective=" << static_cast<unsigned>(qos_class_self())
+                  << " requested=" << static_cast<unsigned>(requested) << " relative=" << relative << std::endl;
+    }
+    const auto* latency_flag = std::getenv("CARA_NATIVE_METAL_LATENCY_ACTIVITY");
+    const bool latency_requested = latency_flag && std::string_view(latency_flag) == "1";
+    id<NSObject> latency_activity = nil;
+    if (latency_requested) {
+        latency_activity = [NSProcessInfo.processInfo
+            beginActivityWithOptions:(NSActivityUserInitiatedAllowingIdleSystemSleep | NSActivityLatencyCritical)
+            reason:@"Cara active emulation frame deadlines"];
+        if (!latency_activity)
+            throw std::runtime_error("Could not begin native emulation timing activity");
+    }
+    SCOPE_EXIT({
+        if (latency_activity)
+            [NSProcessInfo.processInfo endActivity:latency_activity];
+        if (std::getenv("CARA_NATIVE_DIAGNOSTICS"))
+            std::cout << "HOST_LATENCY_ACTIVITY ended=" << latency_requested << std::endl;
+    });
+    if (std::getenv("CARA_NATIVE_DIAGNOSTICS"))
+        std::cout << "HOST_LATENCY_ACTIVITY enabled=" << latency_requested << std::endl;
     const auto play_settings = PlaySettings::Read(ini);
     const bool saved_play_mode = PlaySettings::HasSavedPlayMode(ini);
     Cara::ConfigureMetalGeneralFragment(
@@ -393,6 +426,7 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
                   << " bounded_pacing=" << bounded_frame_pacing
                   << " speed_limit=" << Settings::values.use_frame_limit
                   << " max_speed=" << Settings::values.frame_limit << std::endl;
+        Cara::MetalPolicyWitness::Write(output, jit, scale, guest_clock, adaptive_clock.Enabled());
         std::cout << "TITLE " << std::hex << core.GetTitleID() << std::dec << std::endl;
         const auto* learning_setting = std::getenv("CARA_MAC_METAL_LEARN");
         const bool learning_requested =
@@ -412,6 +446,8 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
         std::vector<std::pair<unsigned, std::int64_t>> timing;
         size_t next_input = 0;
         unsigned previous_frame = VideoCore::GetCurrentFrame();
+        Cara::NativeReplay::Ledger replay_ledger(core, previous_frame);
+        Cara::MetalApiObserve::CaptureCheckpoint(previous_frame);
         Uint32 title_updated_at = SDL_GetTicks();
         bool discard_clock_sample = false;
         while (!events.stop.load() && VideoCore::GetCurrentFrame() < limit) {
@@ -447,7 +483,9 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
                 discard_clock_sample = true;
                 std::cout << "CAPTURE frame=" << frame << std::endl;
             }
+            replay_ledger.Observe(core, frame);
             if (frame != previous_frame) {
+                Cara::MetalApiObserve::CaptureCheckpoint(frame);
                 events.refresh.store(frame);
                 if (record_refresh_timing) {
                     const auto now = Clock::now();
@@ -469,6 +507,7 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
         }
         const auto frames = VideoCore::GetCurrentFrame();
         const bool captured = frames >= limit && Cara::WriteNativeMetalCapture(output);
+        replay_ledger.Write(output);
         if (record_refresh_timing) {
             std::ofstream report(output + "refresh-timing.csv");
             report << "refresh,elapsed_ns\n";
@@ -483,6 +522,13 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
             std::cout << "METAL_PIPELINE_LEARNING finished=1" << std::endl;
         }
         core.Shutdown();
+        Cara::DisplayInput::Report(output);
+        if (Cara::MetalApiObserve::Enabled() || Cara::MetalApiObserve::PolicyEnabled()) {
+            std::ofstream api_report(output + "metal-api-cpu.csv");
+            Cara::MetalApiObserve::DumpAndDisarm(api_report);
+            api_report.flush();
+            if (!api_report) throw std::runtime_error("Could not retain Metal API CPU observer");
+        }
         std::cout << "RESULT frames=" << frames << " presented=" << presentations
                   << " captured=" << captured << std::endl;
         return frames == limit && presentations == limit && captured ? 0 : 5;
@@ -614,9 +660,30 @@ int main(int argc, char** argv) {
             Frontend::RegisterDefaultApplets();
             HostEvents events;
             int result = 6;
-            std::thread emulation([&] {
+            const auto* qos_flag = std::getenv("CARA_NATIVE_METAL_INHERIT_UI_QOS");
+            const bool inherit_ui_qos = qos_flag && std::string_view(qos_flag) == "1";
+            qos_class_t ui_qos = QOS_CLASS_UNSPECIFIED;
+            int ui_relative = 0;
+            if (inherit_ui_qos || std::getenv("CARA_NATIVE_DIAGNOSTICS")) {
+                if (pthread_get_qos_class_np(pthread_self(), &ui_qos, &ui_relative) != 0)
+                    throw std::runtime_error("Could not read UI thread QoS");
+                if (std::getenv("CARA_NATIVE_DIAGNOSTICS"))
+                    std::cout << "HOST_QOS thread=ui effective=" << static_cast<unsigned>(qos_class_self())
+                              << " requested=" << static_cast<unsigned>(ui_qos) << " relative=" << ui_relative << std::endl;
+                if (ui_qos == QOS_CLASS_UNSPECIFIED) {
+                    ui_qos = qos_class_self();
+                    ui_relative = 0;
+                }
+            }
+            std::thread emulation([&, ui_qos, ui_relative, inherit_ui_qos] {
                 @autoreleasepool {
                     try {
+                        if (inherit_ui_qos && pthread_set_qos_class_self_np(ui_qos, ui_relative) != 0)
+                            throw std::runtime_error("Could not inherit UI QoS on native emulation worker");
+                        if (std::getenv("CARA_NATIVE_DIAGNOSTICS"))
+                            std::cout << "HOST_QOS_INHERIT enabled=" << inherit_ui_qos
+                                      << " target=" << static_cast<unsigned>(ui_qos)
+                                      << " relative=" << ui_relative << std::endl;
                         result = RunEmulation(argv[1], limit, interval, output, inputs, jit,
                                               layer, device, library, events, ini, scale);
                     } catch (const std::exception& ex) {

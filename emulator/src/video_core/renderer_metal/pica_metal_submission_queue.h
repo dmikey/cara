@@ -9,6 +9,7 @@
 #include "video_core/renderer_metal/pica_metal_surface_writer.h"
 
 namespace Cara {
+struct MetalGuestWrite;
 
 // An OS memory warning is forwarded to the renderer owner at the next window.
 void SignalNativeMetalMemoryPressure();
@@ -23,6 +24,10 @@ public:
     static_assert(MaxCapacity == MetalQueuePolicy::MaxSlots);
     static_assert((MaxCapacity & (MaxCapacity - 1)) == 0);
     PicaMetalSubmissionQueue(id<MTLCommandQueue> queue, std::function<void()> reject_writes);
+    PicaMetalSubmissionQueue(const PicaMetalSubmissionQueue&)=delete;
+    PicaMetalSubmissionQueue& operator=(const PicaMetalSubmissionQueue&)=delete;
+    PicaMetalSubmissionQueue(PicaMetalSubmissionQueue&&)=delete;
+    PicaMetalSubmissionQueue& operator=(PicaMetalSubmissionQueue&&)=delete;
     void CheckThread() const;
     [[noreturn]] void Fail(const char* reason);
     void RejectWrites();
@@ -31,7 +36,7 @@ public:
     std::size_t Limit() const noexcept { return policy.Slots(); }
     void Reserve();
     void EndRefresh(std::uint64_t upload_wait_ns);
-    PicaMetalDrawTicket& Track(const PicaMetalDrawTicket& ticket);
+    const PicaMetalDrawTicket& Track(const PicaMetalDrawTicket& ticket);
     bool IsTrackedProducer(id<MTLCommandBuffer> command) const;
     std::shared_ptr<const MetalProducerPredecessors> Predecessors() const;
     void Drain();
@@ -39,6 +44,8 @@ public:
     void Abort() noexcept;
 
 private:
+    friend class PicaMetalNativeDrawLane;
+    void SealNativeWrites(std::span<const MetalGuestWrite> writes) const;
     const std::thread::id owner;
     const id<MTLCommandQueue> queue;
     const std::function<void()> reject_writes;
@@ -52,6 +59,10 @@ private:
     std::uint64_t reserve_wait_ns = 0, window_reserve_wait_ns = 0, upload_wait_total_ns = 0;
     std::uint64_t observed_memory_pressure = 0;
     std::array<PicaMetalDrawTicket, MaxCapacity> in_flight{};
+    const std::shared_ptr<const std::uint8_t> native_queue_identity =
+        NativePublishLedgerEnabled()?std::make_shared<const std::uint8_t>(0):nullptr;
+    std::array<NativePublicationProof,MaxCapacity> native_commands{};
+    u64 native_last_serial=0;
     std::size_t first = 0;
     std::size_t count = 0;
     bool faulted = false;

@@ -1404,8 +1404,17 @@ std::optional<NativePicaDrawBindings> PicaMetalNativeBindings::Prepare(
     NativeMetalCost::Scope uniforms(NativeMetalCost::UniformsHost);
     if (!storage)
         storage = std::make_shared<BindingStorage>();
-    storage->uniforms = CapturePicaMetalUniforms(
-        state, Settings::values.disable_clip_coef && !pica.clip1);
+    static const bool fill_uniforms_in_place = [] {
+        const auto* value = std::getenv("CARA_METAL_FILL_UNIFORMS_IN_PLACE");
+        return value && std::string_view(value) == "1";
+    }();
+    if (fill_uniforms_in_place) {
+        FillPicaMetalUniforms(storage->uniforms,
+            state, Settings::values.disable_clip_coef && !pica.clip1);
+    } else {
+        storage->uniforms = CapturePicaMetalUniforms(
+            state, Settings::values.disable_clip_coef && !pica.clip1);
+    }
     if (selection->runtime_tev) {
         // Lighting is disabled for this path. Its six ivec4 slots carry the six
         // TEV register groups without changing either uniform block's layout.

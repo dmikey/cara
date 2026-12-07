@@ -16,6 +16,9 @@ struct PicaMetalNativeUniforms {
     OpenGL::UniformLightData light{};
 };
 
+void FillPicaMetalUniforms(PicaMetalNativeUniforms& out, const Pica::State& state,
+                           bool disable_clip_coef);
+
 PicaMetalNativeUniforms CapturePicaMetalUniforms(const Pica::State& state, bool disable_clip_coef);
 
 } // namespace Cara

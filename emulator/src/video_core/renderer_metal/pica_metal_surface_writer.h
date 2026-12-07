@@ -31,6 +31,7 @@ using MetalGuestExport = std::function<bool(id<MTLCommandQueue>, id<MTLResource>
 inline constexpr std::size_t MetalProducerMaxPredecessors = 32;
 
 struct MetalProducerPredecessors {
+    static bool DiagnosticCacheCompletedPolicy() { return CacheCompleted(); }
     using Commands = std::array<id<MTLCommandBuffer>, MetalProducerMaxPredecessors>;
     using Validations = std::array<std::shared_ptr<const PicaMetalValidationReceipt>, MetalProducerMaxPredecessors>;
 
@@ -97,6 +98,8 @@ struct MetalProducerPredecessors {
     }
 
 private:
+    friend class PicaMetalSubmissionQueue;
+    NativeDependencySummary native_summary;
     static bool CacheCompleted() {
         static const bool enabled = [] {
             const auto* value = std::getenv("CARA_METAL_CACHE_COMPLETED_PREDECESSORS");
@@ -135,6 +138,7 @@ struct MetalRgba8Layout {
 
 class MetalSurfaceWriter final : public MetalGuestWriter {
 public:
+    static bool DiagnosticCacheCompletedPolicy() { return CacheCompleted(); }
     MetalSurfaceWriter(id<MTLResource> resource_, id<MTLCommandBuffer> command_, u64 generation_,
                        PAddr begin_, PAddr end_, MetalGuestExport exporter_,
                        u64 residency_revision_ = 0,
@@ -193,6 +197,12 @@ public:
                first >= begin && first < last && last <= end;
     }
 
+    std::optional<MetalPublicationCoverage> PublicationCoverage() const override {
+        if (!raw_guest || !Covers(begin, end))
+            return {};
+        return MetalPublicationCoverage{begin, end};
+    }
+
     const MetalGuestExport& Exporter() const { return exporter; }
 
     bool ValidateProducerCompletion() const {
@@ -216,6 +226,7 @@ public:
     }
 
 private:
+    friend class PicaMetalSubmissionQueue;
     static bool CacheCompleted() {
         static const bool enabled = [] {
             const auto* value = std::getenv("CARA_METAL_CACHE_COMPLETED_WRITERS");

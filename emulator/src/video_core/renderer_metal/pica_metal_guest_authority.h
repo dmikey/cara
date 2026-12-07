@@ -24,13 +24,17 @@ public:
     using GuestReader = std::function<bool(PAddr, std::span<u8>)>;
 
     MetalGuestAuthority() = default;
+    ~MetalGuestAuthority();
     MetalGuestAuthority(const MetalGuestAuthority&) = delete;
     MetalGuestAuthority& operator=(const MetalGuestAuthority&) = delete;
 
     void Publish(std::span<const MetalGuestWrite> writes);
     // Invalidate only the bytes covered by a successful guest overwrite.
     void Invalidate(PAddr begin, PAddr end);
-    std::vector<MetalGuestWrite> NativeSegments(PAddr begin, PAddr end) const;
+    // Original validation is default. Padding may request call-local sealed
+    // graph checks; unsupported provenance retains the entire original loop.
+    std::vector<MetalGuestWrite> NativeSegments(PAddr begin, PAddr end,
+                                               bool reuse_native_status=false) const;
     // These bytes have already been copied to guest RAM from the current
     // native producer. The producer's lease is still needed for GPU readers.
     std::vector<MetalGuestWrite> UnmaterializedSegments(const MetalGuestWrite& piece) const;
@@ -45,6 +49,11 @@ public:
     void RejectSubmittedWrites() noexcept { faulted = true; }
 
 private:
+    std::uint64_t native_publish_batches=0,native_publish_checks_saved=0;
+    struct NativeReadStats {
+        std::uint64_t queries=0,batches=0,fallbacks=0,segments=0,roots=0,status_calls=0,saved=0;
+    };
+    mutable NativeReadStats native_read;
     struct Region {
         PAddr end;
         MetalGuestWriterRef writer;

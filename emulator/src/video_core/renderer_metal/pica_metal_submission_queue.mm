@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "video_core/renderer_metal/pica_metal_submission_queue.h"
+#include "video_core/renderer_metal/pica_metal_api_observer.hh"
+#include "video_core/renderer_metal/pica_metal_guest_authority.h"
+#include <limits>
 #include "video_core/renderer_metal/pica_metal_frame_cost.hh"
 #include "video_core/renderer_metal/pica_metal_draw_stage_profile.hh"
 #include "video_core/video_core.h"
@@ -189,6 +192,7 @@ PicaMetalSubmissionQueue::PicaMetalSubmissionQueue(id<MTLCommandQueue> queue_,
       observed_memory_pressure(memory_pressure_generation.load(std::memory_order_relaxed)) {
     if (!queue || !reject_writes)
         throw std::invalid_argument("Metal submissions need a queue and an owning memory fault handler");
+    MetalApiObserve::QueueConfig(Limit(), adaptive);
     LOG_INFO(Render_OpenGL, "Native Metal submission window={} adaptive={}", Limit(), adaptive);
     if (QueuePolicyReportEnabled())
         policy_timings.clear();
@@ -325,13 +329,16 @@ void PicaMetalSubmissionQueue::Retire(bool wait_for_oldest, bool capacity_wait) 
             MetalDrawStageProfile::Retire(ticket.command, ticket.count, queue_wait_ns, valid, ns);
         }
         wait = false;
+        const auto display_input = ticket.display_input;
         ticket = {};
+        native_commands[first]={};
+        DisplayInput::Completed(display_input);
         first = (first + 1) & (MaxCapacity - 1);
         --count;
     }
 }
 
-PicaMetalDrawTicket& PicaMetalSubmissionQueue::Track(const PicaMetalDrawTicket& ticket) {
+const PicaMetalDrawTicket& PicaMetalSubmissionQueue::Track(const PicaMetalDrawTicket& ticket) {
     try {
         CheckThread();
         if (!ticket.command || ticket.command.commandQueue != queue ||
@@ -352,9 +359,31 @@ PicaMetalDrawTicket& PicaMetalSubmissionQueue::Track(const PicaMetalDrawTicket& 
             queue_profile.producer[slot] = NativeMetalCost::queue_request;
             queue_profile.submit_refresh[slot] = VideoCore::GetCurrentFrame();
         }
+        native_commands[slot]={};
+        if(native_queue_identity) {
+            if(native_last_serial==std::numeric_limits<u64>::max())
+                Fail("Native dependency serial exhausted");
+            const auto serial=++native_last_serial;
+            bool closed=true;
+            for(std::size_t i=0;i<count;++i) {
+                const auto k=(first+i)&(MaxCapacity-1);
+                const auto& p=native_commands[k];
+                closed &= p.queue==native_queue_identity && p.serial &&
+                    p.command==(__bridge const void*)in_flight[k].command &&
+                    p.receipt==in_flight[k].validation.get();
+            }
+            if(ticket.validation)
+                closed &= ticket.validation->native_factory_validation && ticket.validation->Command()==ticket.command &&
+                    NativeSummaryFits(ticket.validation->native_sources,native_queue_identity,serial,true);
+            if(closed) {
+                native_commands[slot]={native_queue_identity,serial,
+                    (__bridge const void*)ticket.command,nullptr,ticket.validation.get()};
+            }
+        }
         auto& submitted = in_flight[slot];
         submitted = ticket;
         ++count;
+        DisplayInput::Submitted(submitted.display_input);
         return submitted;
     } catch (...) {
         // Callers commit before handing over the ticket. A failed older
@@ -395,8 +424,49 @@ PicaMetalSubmissionQueue::Predecessors() const {
         commands[i] = ticket.command;
         validations[i] = ticket.validation;
     }
-    return std::make_shared<MetalProducerPredecessors>(std::move(commands),
-                                                       std::move(validations), count);
+    auto result=std::make_shared<MetalProducerPredecessors>(std::move(commands),
+                                                            std::move(validations),count);
+    if(native_queue_identity) {
+        auto& summary=result->native_summary;summary.valid=true;
+        for(std::size_t i=0;i<count;++i) {
+            const auto& p=native_commands[(first+i)&(MaxCapacity-1)];
+            if(p.queue!=native_queue_identity || !p.serial ||
+               p.command!=(__bridge const void*)result->commands[i] ||
+               p.receipt!=result->validations[i].get())summary.valid=false;
+            summary.queue=native_queue_identity;
+            summary.last_serial=std::max(summary.last_serial,p.serial);
+        }
+    }
+    return result;
+}
+
+void PicaMetalSubmissionQueue::SealNativeWrites(std::span<const MetalGuestWrite> writes) const {
+    if(!native_queue_identity)return;
+    CheckThread();
+    for(const auto& write:writes) {
+        const auto* writer=dynamic_cast<const MetalSurfaceWriter*>(write.writer.get());
+        if(!writer || writer->NativePublishProof())continue;
+        if(!writer->command || writer->command.commandQueue!=queue ||
+           writer->command.status<MTLCommandBufferStatusCommitted)continue;
+        const NativePublicationProof* command=nullptr;
+        for(std::size_t i=0;i<count;++i) {
+            const auto k=(first+i)&(MaxCapacity-1);
+            const auto& p=native_commands[k];
+            if(p.command==(__bridge const void*)writer->command && p.queue==native_queue_identity &&
+               p.command==(__bridge const void*)in_flight[k].command &&
+               p.receipt==in_flight[k].validation.get())command=&p;
+        }
+        if(!command || !command->serial)continue;
+        if(writer->predecessors && !NativeSummaryFits(writer->predecessors->native_summary,
+                native_queue_identity,command->serial,false))continue;
+        if(writer->validation && (!writer->validation->native_factory_validation || writer->validation->Command()!=writer->command ||
+            !NativeSummaryFits(writer->validation->native_sources,native_queue_identity,
+                              command->serial,true)))continue;
+        writer->native_publish_proof=*command;
+        writer->native_publish_proof.self=static_cast<const MetalGuestWriter*>(writer);
+        writer->native_publish_proof.predecessors=writer->predecessors.get();
+        writer->native_publish_proof.validation=writer->validation.get();
+    }
 }
 
 void PicaMetalSubmissionQueue::Drain() {
@@ -423,7 +493,10 @@ void PicaMetalSubmissionQueue::Abort() noexcept {
             ticket.command.status < MTLCommandBufferStatusCompleted)
             [ticket.command waitUntilCompleted];
         MetalDrawStageProfile::Cancel(ticket.command);
+        const auto display_input = ticket.display_input;
         ticket = {};
+        native_commands[first]={};
+        DisplayInput::Discard(display_input);
         first = (first + 1) & (MaxCapacity - 1);
         --count;
     }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
+#include "video_core/renderer_metal/pica_metal_display_input_pool.h"
 
 #include "video_core/renderer_metal/pica_metal_depth_import.h"
 #include "video_core/renderer_metal/pica_metal_draw_writer.h"
@@ -32,7 +33,8 @@ public:
     using GuestRamView = std::function<std::span<const u8>(PAddr, std::size_t)>;
     PicaMetalNativeDrawLane(id<MTLCommandQueue> queue, NSUInteger upload_page_bytes,
                           GuestWriteNotice notice = {}, GuestRamView ram_view = {},
-                          id<MTLLibrary> scale_library = nil, unsigned internal_scale = 1);
+                          id<MTLLibrary> scale_library = nil, unsigned internal_scale = 1,
+                          id<MTLComputePipelineState> copy_rows = nil);
     ~PicaMetalNativeDrawLane();
     void Abort() noexcept;
     void FlushGuest(PAddr begin, PAddr end,
@@ -87,6 +89,9 @@ public:
     void EndRefresh() { submissions.EndRefresh(group.TakeUploadWaitNs()); }
 
 private:
+    // Initialization of a fresh private attachment, never guest byte authority.
+    id<MTLCommandBuffer> pending_color_import = nil;
+    bool reported_color_import_fusion = false;
     std::array<std::optional<MetalLCD::Screen>, 2> previous_lcd;
     MetalLCD::LosslessBuffers lossless_lcd{};
     struct Attachments {
@@ -97,15 +102,18 @@ private:
     enum class ByteUse { General, DisplayTransfer, TextureCopy };
     std::optional<MetalTransfer::ByteView> ResolveBytes(
         id<MTLCommandBuffer> command, const MetalTransfer::Rows& rows, NSUInteger alignment,
-        const MetalGuestAuthority::GuestReader& ram, ByteUse use = ByteUse::General);
-    id<MTLBuffer> AllocateBytes(MetalTransfer::GuestInterval bytes);
+        const MetalGuestAuthority::GuestReader& ram, ByteUse use = ByteUse::General,
+        id<MTLComputePipelineState> copy_rows = nil, DisplayInput::Scope* display_input = nullptr);
+    id<MTLBuffer> AllocateBytes(MetalTransfer::GuestInterval bytes, id<MTLBuffer> reusable = nil);
     void PublishBytes(id<MTLCommandBuffer> command, id<MTLBuffer> buffer,
-                      const MetalTransfer::Rows& rows);
+                      const MetalTransfer::Rows& rows, DisplayInput::Token display_input = {});
     id<MTLTexture> ResolveRgba8(const MetalRgba8Layout& layout, u64* backing_generation = nullptr);
     void Track(id<MTLCommandBuffer> command,
-               std::shared_ptr<const PicaMetalValidationReceipt> validation = {});
+               std::shared_ptr<const PicaMetalValidationReceipt> validation = {},
+               DisplayInput::Token display_input = {});
     void InvalidateAttachments(PicaGuestRange bytes, const PicaMetalSurfaceView* same_view = nullptr);
     const id<MTLCommandQueue> queue;
+    const id<MTLComputePipelineState> shared_copy_rows;
     const GuestWriteNotice write_notice;
     const GuestRamView ram_view;
     u64 byte_generation = 0;
@@ -131,6 +139,7 @@ private:
     bool ExportFlushBytes(const MetalGuestWrite& piece, std::span<u8> output);
     FlushReadback flush_readback;
     id<MTLComputePipelineState> packed_color_export = nil;
+    DisplayInput::Buffers display_inputs; // outlives original authority/submission teardown
     MetalGuestAuthority authority;
     PicaMetalSubmissionQueue submissions;
     PicaMetalDrawGroup group;

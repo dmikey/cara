@@ -26,6 +26,7 @@
 #endif
 #include "cara/display_scaling.h"
 #include "common/frame_timing.h"
+#include "common/image_rows.h"
 #include "common/bit_field.h"
 #include "common/logging/log.h"
 #include "core/3ds.h"
@@ -939,7 +940,18 @@ void RendererOpenGL::RenderScreenshot() {
         OpenGLState::BindReadFramebuffer(screenshot_framebuffer.handle);
         OpenGLState::BindDrawFramebuffer(screenshot_framebuffer.handle);
 
-        const auto& layout = render_window.GetFramebufferLayout();
+        bool native_capture = false;
+#if defined(CARA_MAC_CPU_JIT)
+        const auto* capture = std::getenv("CARA_NATIVE_REPLAY_NATIVE_LCD_CAPTURE");
+        const auto* diag = std::getenv("CARA_NATIVE_DIAGNOSTICS");
+        const auto* ledger = std::getenv("CARA_NATIVE_REPLAY_LEDGER");
+        native_capture = capture && diag && ledger && std::strcmp(capture,"1")==0 &&
+            std::strcmp(diag,"1")==0 && std::strcmp(ledger,"1")==0;
+#endif
+        const auto layout = native_capture
+            ? Layout::DefaultFrameLayout(Core::kScreenTopWidth, Core::kScreenTopHeight +
+                Core::kScreenBottomHeight, false)
+            : render_window.GetFramebufferLayout();
         GLuint renderbuffer;
         glGenRenderbuffers(1, &renderbuffer);
         glBindRenderbuffer(GL_RENDERBUFFER, renderbuffer);
@@ -947,11 +959,26 @@ void RendererOpenGL::RenderScreenshot() {
         glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER,
                                   renderbuffer);
 
-        DrawScreens(layout);
+        // Native proof captures need a matching viewport when the live drawable is2x.
+        const auto screenshot_state = OpenGLState::GetCurState();
+        if (native_capture) {
+            auto native_state = screenshot_state;
+            native_state.viewport = {0, 0, static_cast<GLsizei>(layout.width),
+                                           static_cast<GLsizei>(layout.height)};
+            native_state.Apply();
+        }
+        DrawScreens(layout, native_capture);
 
         std::vector<u32> pixels(layout.width * layout.height);
         glReadPixels(0, 0, layout.width, layout.height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
-        FlipPixels(pixels.data(), layout.width, layout.height);
+        if (native_capture) {
+            screenshot_state.Apply();
+            if (!Common::ImageRows::FlipCanonicalRGBA(pixels, layout.width, layout.height))
+                throw std::runtime_error("Invalid canonical screenshot image dimensions");
+        } else {
+            // Preserve current public screenshot behavior outside the private replay.
+            FlipPixels(pixels.data(), layout.width, layout.height);
+        }
 
         screenshot_framebuffer.Release();
         glDeleteRenderbuffers(1, &renderbuffer);

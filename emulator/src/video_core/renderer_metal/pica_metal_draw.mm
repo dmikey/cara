@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "pica_metal_pair_indices.h"
 #include "pica_metal_draw.h"
+#include "video_core/renderer_metal/pica_metal_api_observer.hh"
 #include "pica_metal_simd_token.h"
 #include "video_core/renderer_metal/pica_metal_frame_cost.hh"
 #include "video_core/renderer_metal/pica_metal_draw_stage_profile.hh"
@@ -442,7 +443,9 @@ bool EncodeUploadedDraw(id<MTLCommandBuffer> commands, PicaMetalUploadArena& are
         }
         if (grouped)
             MetalDrawStageProfile::Attach(pass, commands);
+        MetalApiObserve::Span encoder_span(MetalApiObserve::Site::DrawEncoder);
         encoder = [commands renderCommandEncoderWithDescriptor:pass];
+        encoder_span.Stop(encoder != nil);
         if (grouped && !encoder)
             MetalDrawStageProfile::Cancel(commands);
         if (!encoder) {
