@@ -45,6 +45,59 @@ std::optional<LinearColorTransferPlan> PlanNativeLinearColorTransfer(DisplayTran
 namespace Cara {
 namespace {
 
+// Source-only geometry evidence for a future private draw/display composite.
+// Scalar metadata only: no resource registry, GPU status/query or policy change.
+bool DrawDisplayGeometryEnabled() {
+    static const bool enabled = [] {
+        const auto* flag = std::getenv("CARA_METAL_DRAW_DISPLAY_GEOMETRY");
+        const auto* diagnostics = std::getenv("CARA_NATIVE_DIAGNOSTICS");
+        return flag && std::string_view(flag) == "1" && diagnostics &&
+            std::string_view(diagnostics) == "1";
+    }();
+    return enabled;
+}
+struct DrawDisplayGeometry {
+    using Key = std::array<u64,24>;
+    struct Row { Key key{}; u64 count=0; };
+    static constexpr std::size_t Capacity=256;
+    const void* owner=nullptr;
+    std::array<Row,Capacity> rows{};
+    std::size_t size=0;
+    u64 total=0,overflow=0;
+    bool invalid=false;
+};
+thread_local DrawDisplayGeometry draw_display_geometry;
+void ObserveDrawDisplayGeometry(const void* owner,const DrawDisplayGeometry::Key& key) {
+    if (!DrawDisplayGeometryEnabled()) return;
+    auto& trace=draw_display_geometry;
+    if (trace.owner!=owner || trace.total==std::numeric_limits<u64>::max()) {
+        trace.invalid=true; return;
+    }
+    ++trace.total;
+    for(std::size_t i=0;i<trace.size;++i) {
+        auto& row=trace.rows[i];
+        if(row.key==key) {
+            if(row.count==std::numeric_limits<u64>::max())trace.invalid=true;
+            else ++row.count;
+            return;
+        }
+    }
+    if(trace.size==trace.rows.size()) {++trace.overflow;return;}
+    trace.rows[trace.size++]={key,1};
+}
+void ReportDrawDisplayGeometry(const std::string& path) {
+    if(!DrawDisplayGeometryEnabled())return;
+    const auto& trace=draw_display_geometry;
+    std::ofstream out(path+"metal-draw-display-geometry.csv");
+    out << "schema,total,overflow,invalid,rows\n1," << trace.total << ','
+        << trace.overflow << ',' << trace.invalid << ',' << trace.size << '\n';
+    out << "source,destination,input_width,input_height,output_width,output_height,flags,address_override,pending,recorded,copy_batch,color_import,scale,color_begin,color_end,color_generation_valid,rgba_layout,layout_begin,layout_end,layout_width,layout_height,layout_tiled,depth_begin,depth_end,count\n";
+    for(std::size_t i=0;i<trace.size;++i) {
+        for(const auto value:trace.rows[i].key)out << value << ',';
+        out << trace.rows[i].count << '\n';
+    }
+}
+
 // Only the canonical VRAM aperture has complete write coverage here.
 constexpr u32 MaxResidentSourceBytes = 1024 * 1024;
 constexpr u64 MaxResidentTextureBytes = 128 * 1024 * 1024;
@@ -309,6 +362,7 @@ void UnregisterNativeMetalTextureCopyBatch(PicaMetalNativeDrawLane& lane) noexce
 }
 
 void ReportNativeMetalTextureResidency(const std::string& path) {
+    ReportDrawDisplayGeometry(path);
     if (!decoded_residency)
         return;
     const auto& c = *decoded_residency;
@@ -327,7 +381,12 @@ PicaMetalNativeDrawLane::PicaMetalNativeDrawLane(id<MTLCommandQueue> owner_queue
                                                id<MTLComputePipelineState> copy_rows)
     : queue(owner_queue), shared_copy_rows(copy_rows), write_notice(std::move(notice)), ram_view(std::move(ram_view_)),
       submissions(queue, [this] { authority.RejectSubmittedWrites(); }),
-      group(queue, upload_page_bytes, scale_library, internal_scale) {}
+      group(queue, upload_page_bytes, scale_library, internal_scale) {
+    if(DrawDisplayGeometryEnabled()) {
+        draw_display_geometry={};
+        draw_display_geometry.owner=this;
+    }
+}
 
 PicaMetalNativeDrawLane::~PicaMetalNativeDrawLane() {
     if (group.Resolution().Factor() > 1) {
@@ -1227,6 +1286,29 @@ void PicaMetalNativeDrawLane::TransferDisplay(
     NativeMetalCost::Scope cost(NativeMetalCost::Transfer);
     NativeMetalCost::Scope kind(NativeMetalCost::DisplayHost);
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Display);
+    if(DrawDisplayGeometryEnabled()) {
+        DrawDisplayGeometry::Key key{};
+        key[0]=registers.source_address;key[1]=registers.destination_address;
+        key[2]=registers.input_width;key[3]=registers.input_height;
+        key[4]=registers.output_width;key[5]=registers.output_height;
+        key[6]=registers.flags;key[7]=registers.address_override_enabled;
+        key[8]=bool(pending);key[9]=group.HasRecordedDraws();
+        key[10]=HasTextureCopyBatch(this);key[11]=bool(pending_color_import);
+        key[12]=group.Resolution().Factor();
+        if(pending) {
+            const auto& view=pending->color.view;
+            key[13]=view.authoritative_bytes.begin;key[14]=view.authoritative_bytes.end;
+            key[15]=view.backing_generation!=0;key[16]=pending->color.rgba8.has_value();
+            if(pending->color.rgba8) {
+                const auto& layout=*pending->color.rgba8;
+                key[17]=layout.begin;key[18]=layout.end;
+                key[19]=layout.width;key[20]=layout.height;key[21]=layout.tiled;
+            }
+            key[22]=pending->depth.view.authoritative_bytes.begin;
+            key[23]=pending->depth.view.authoritative_bytes.end;
+        }
+        ObserveDrawDisplayGeometry(this,key);
+    }
     static const bool preserve_padding = [] {
         const auto* value = std::getenv("CARA_METAL_PRESERVE_COPY_PADDING");
         return value && std::string_view(value) == "1";
