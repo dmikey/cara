@@ -19,6 +19,8 @@ import mac_bundle
 import package_mac_app
 import sign_nightly
 import verify_release_candidate
+import verify_signed_release
+import upload_testflight
 
 
 class IPATests(unittest.TestCase):
