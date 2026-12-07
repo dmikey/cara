@@ -33,6 +33,13 @@ bool AdaptiveSubmissionWindow() {
            std::string_view(option) == "1";
 }
 
+bool CombinedQueueWaitPolicy() {
+    const auto* option = std::getenv("CARA_METAL_COMBINED_WAIT_POLICY");
+    const auto* worker = std::getenv("CARA_METAL_ENCODER_WORKER");
+    return option && std::string_view(option) == "1" &&
+           (!worker || std::string_view(worker) == "0");
+}
+
 bool ResourcePressure(id<MTLDevice> device) {
     if (NSProcessInfo.processInfo.thermalState >= NSProcessInfoThermalStateSerious)
         return true;
@@ -189,13 +196,14 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
 PicaMetalSubmissionQueue::PicaMetalSubmissionQueue(id<MTLCommandQueue> queue_,
                                                    std::function<void()> reject_writes_)
     : owner(std::this_thread::get_id()), queue(queue_), reject_writes(std::move(reject_writes_)),
-      adaptive(AdaptiveSubmissionWindow()), policy(SubmissionWindow()),
+      adaptive(AdaptiveSubmissionWindow()), policy(SubmissionWindow(), CombinedQueueWaitPolicy()),
       observed_memory_pressure(memory_pressure_generation.load(std::memory_order_relaxed)) {
     if (!queue || !reject_writes)
         throw std::invalid_argument("Metal submissions need a queue and an owning memory fault handler");
     MetalApiObserve::QueueConfig(Limit(), adaptive);
     MetalCommitCensus::QueueSeen();
     LOG_INFO(Render_OpenGL, "Native Metal submission window={} adaptive={}", Limit(), adaptive);
+    LOG_INFO(Render_OpenGL, "Native Metal combined wait policy={}", policy.CombinedWait());
     if (QueuePolicyReportEnabled())
         policy_timings.clear();
     if (QueueWaitTimelineEnabled()) {
