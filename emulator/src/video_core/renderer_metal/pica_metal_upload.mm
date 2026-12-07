@@ -4,6 +4,7 @@
 #include "video_core/renderer_metal/pica_metal_api_observer.hh"
 #include "video_core/renderer_metal/pica_metal_frame_cost.hh"
 #include "common/common_types.h"
+#include "common/logging/log.h"
 #include "video_core/video_core.h"
 
 #include <algorithm>
@@ -35,6 +36,32 @@ MTLResourceOptions UploadSourceOptions() {
     // reuse; this does not change dependencies of any GPU-written resource.
     return MTLResourceStorageModeShared | (UntrackedUploadSources() ?
         MTLResourceHazardTrackingModeUntracked : MTLResourceHazardTrackingModeDefault);
+}
+
+// Private diagnostic witness, once per current native owner/resource family.
+// No new GPU command, fence, status query or resource lifetime policy.
+void ReportUploadTracking(bool arena, id<MTLBuffer> buffer, id<MTLTexture> texture = nil,
+                          id<MTLCommandBuffer> command = nil) {
+    static const bool diagnostics = [] {
+        const auto* option = std::getenv("CARA_NATIVE_DIAGNOSTICS");
+        return option && std::string_view(option) == "1";
+    }();
+    static thread_local std::array<bool, 2> reported{};
+    const auto slot = arena ? 1u : 0u;
+    if (!diagnostics || reported[slot])
+        return;
+    const auto expected = UntrackedUploadSources() ? MTLHazardTrackingModeUntracked
+                                                  : MTLHazardTrackingModeTracked;
+    const bool matched = buffer && buffer.storageMode == MTLStorageModeShared &&
+        buffer.hazardTrackingMode == expected &&
+        (arena ? command && command.retainedReferences :
+         texture && texture.hazardTrackingMode == expected && texture.buffer == buffer &&
+         texture.storageMode == MTLStorageModeShared &&
+         texture.usage == MTLTextureUsageShaderRead);
+    LOG_INFO(Render_OpenGL, "Metal upload tracking family={} buffer_mode={} texture_mode={} matched={}",
+             arena ? "arena" : "snapshot", static_cast<unsigned>(buffer.hazardTrackingMode),
+             texture ? static_cast<int>(texture.hazardTrackingMode) : -1, matched);
+    reported[slot] = true;
 }
 
 bool PowerOfTwo(NSUInteger value) {
@@ -241,6 +268,7 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
     snapshot_view_span.Stop(texture != nil);
     if (!texture)
         return nil;
+    ReportUploadTracking(false, buffer, texture);
     auto* dest = static_cast<std::byte*>(buffer.contents);
     const NSUInteger bytes = format == MTLPixelFormatR16Uint ? width * 2 : width * 16;
     {
@@ -317,6 +345,7 @@ bool PicaMetalUploadArena::Begin(id<MTLCommandBuffer> command) {
             if (!page.buffer) {
                 return false;
             }
+            ReportUploadTracking(true, page.buffer, nil, command);
         }
         page.command = command;
         page.next = 0;
