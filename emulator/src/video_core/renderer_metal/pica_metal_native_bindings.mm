@@ -1,3 +1,4 @@
+#include "video_core/renderer_metal/pica_metal_command_census.h"
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "video_core/renderer_metal/pica_metal_native_bindings.h"
 #include "simd_vertex_source.h"
@@ -739,7 +740,9 @@ id<MTLTexture> DecodeTextureMips(PicaMetalNativeDrawLane& lane, id<MTLCommandQue
         // this same queue. No CPU code reads mip contents before use.
         lane.SubmitSampledTextureBuild(command);
     } else {
+        MetalCommitCensus::Span census(MetalCommitCensus::Route::SynchronousMip);
         [command commit];
+        census.Returned();
         {
             ScopedNativeHostPhase wait(9);
             [command waitUntilCompleted];

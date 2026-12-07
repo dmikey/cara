@@ -1,3 +1,4 @@
+#include "video_core/renderer_metal/pica_metal_command_census.h"
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "video_core/renderer_metal/pica_metal_native_draw_lane.h"
 #include "video_core/renderer_metal/pica_metal_api_observer.hh"
@@ -215,6 +216,19 @@ bool HasTextureCopyBatch(const PicaMetalNativeDrawLane* lane) {
     return texture_copy_batch.count && texture_copy_batch.owner == lane;
 }
 
+MetalCommitCensus::Boundary::Snapshot CopyBoundarySnapshot(const PicaMetalNativeDrawLane* lane) noexcept {
+    MetalCommitCensus::Boundary::Snapshot value{};
+    if (!MetalCommitCensus::Boundary::Ready()) return value;
+    if (!HasTextureCopyBatch(lane)) return value;
+    value.count = texture_copy_batch.count;
+    if (value.count > 2) { value.count = 3; return value; }
+    for (std::size_t i=0;i<value.count;++i) {
+        const auto range=texture_copy_batch.copies[i].destination.footprint;
+        value.dest[i]=MetalCommitCensus::Boundary::Range::Physical(range.begin,range.end);
+    }
+    return value;
+}
+
 struct BytePublications {
     MetalGuestWrite dense{};
     std::vector<MetalGuestWrite> striped;
@@ -325,6 +339,7 @@ PicaMetalNativeDrawLane::~PicaMetalNativeDrawLane() {
 }
 
 void PicaMetalNativeDrawLane::Abort() noexcept {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Abort, CopyBoundarySnapshot(this), {});
     // Group cleanup enforces the same owner thread as normal encoding. Reject
     // authority before waiting so no failed renderer can resume guest access.
     authority.RejectSubmittedWrites();
@@ -343,6 +358,7 @@ void PicaMetalNativeDrawLane::Abort() noexcept {
 void PicaMetalNativeDrawLane::Record(const TexturedMetalDraw& draw, const PicaMetalDrawViews& views,
                                     const PicaMetalNativeAttachment& color,
                                     const PicaMetalNativeAttachment& depth) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Record, CopyBoundarySnapshot(this), {});
     NativeMetalCost::Scope cost(NativeMetalCost::Record);
     submissions.CheckThread();
     if (HasTextureCopyBatch(this))
@@ -448,6 +464,7 @@ void PicaMetalNativeDrawLane::RecordPica(
     const Pica::State& state, bool is_indexed, u16 selected_inputs, TexturedMetalDraw draw,
     const PicaMetalDrawViews& views, const PicaMetalNativeAttachment& color,
     const PicaMetalNativeAttachment& depth, const MetalGuestAuthority::GuestReader& ram) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::RecordPica, CopyBoundarySnapshot(this), {});
     submissions.CheckThread();
     if (HasTextureCopyBatch(this))
         PublishPending();
@@ -513,15 +530,17 @@ id<MTLBuffer> PicaMetalNativeDrawLane::AllocateBytes(MetalTransfer::GuestInterva
 
 void PicaMetalNativeDrawLane::Track(id<MTLCommandBuffer> command,
                                   std::shared_ptr<const PicaMetalValidationReceipt> validation,
-                                  DisplayInput::Token display_input) {
+                                  DisplayInput::Token display_input, std::uint64_t census_id) {
     PicaMetalDrawTicket ticket;
     ticket.command = command;
     ticket.validation = std::move(validation);
     ticket.display_input = display_input;
+    ticket.command_census_id = census_id;
     submissions.Track(ticket);
 }
 
 void PicaMetalNativeDrawLane::SubmitSampledTextureBuild(id<MTLCommandBuffer> command) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::SampledBuild, CopyBoundarySnapshot(this), {});
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Sample);
     submissions.CheckThread();
     if (pending_color_import || HasTextureCopyBatch(this))
@@ -536,8 +555,10 @@ void PicaMetalNativeDrawLane::SubmitSampledTextureBuild(id<MTLCommandBuffer> com
     submissions.Retire(false);
     submissions.Reserve();
     try {
+        MetalCommitCensus::Span census(MetalCommitCensus::Route::PrivateMip, 0, static_cast<std::uint64_t>(NativeMetalCost::queue_request));
         [command commit];
-        Track(command);
+        census.Returned();
+        Track(command, {}, {}, census.Id());
         NativeMetalCost::Count(NativeMetalCost::QueuedMipBuild, 1);
     } catch (...) {
         submissions.RejectWrites();
@@ -566,8 +587,10 @@ void PicaMetalNativeDrawLane::PublishBytes(id<MTLCommandBuffer> command, id<MTLB
     const auto writes = published.Writes();
 
     try {
+        MetalCommitCensus::Span census(MetalCommitCensus::Route::PublishBytes, 0, static_cast<std::uint64_t>(NativeMetalCost::queue_request));
         [command commit];
-        Track(command, {}, display_input);
+        census.Returned();
+        Track(command, {}, display_input, census.Id());
         submissions.SealNativeWrites(writes);
         authority.Publish(writes);
         InvalidateAttachments({bytes.begin, bytes.end});
@@ -995,6 +1018,7 @@ id<MTLTexture> PicaMetalNativeDrawLane::ResolveRgba8(const MetalRgba8Layout& lay
 #if defined(CARA_PRIVATE_METAL_TRANSFERS)
 void PicaMetalNativeDrawLane::Fill(MetalTransfer::FillRegisters registers,
                                   const MetalTransfer::Pipelines& pipelines) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Fill, CopyBoundarySnapshot(this), {});
     NativeMetalCost::Scope cost(NativeMetalCost::Transfer);
     NativeMetalCost::Scope kind(NativeMetalCost::FillHost);
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Fill);
@@ -1101,6 +1125,7 @@ void PicaMetalNativeDrawLane::Fill(MetalTransfer::FillRegisters registers,
 void PicaMetalNativeDrawLane::CopyTexture(
     MetalTransfer::TextureCopyRegisters registers, const MetalTransfer::Pipelines& pipelines,
     const MetalGuestAuthority::GuestReader& ram) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Copy, CopyBoundarySnapshot(this), {});
     NativeMetalCost::Scope cost(NativeMetalCost::Transfer);
     NativeMetalCost::Scope kind(NativeMetalCost::TextureCopyHost);
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Copy);
@@ -1128,6 +1153,9 @@ void PicaMetalNativeDrawLane::CopyTexture(
             publish_pending();
         submissions.Fail("Unsupported native Metal texture copy");
     }
+    MetalCommitCensus::Boundary::ObservePlan(CopyBoundarySnapshot(this),
+        MetalCommitCensus::Boundary::Range::Physical(plan->source.footprint.begin,plan->source.footprint.end),
+        MetalCommitCensus::Boundary::Range::Physical(plan->destination.footprint.begin,plan->destination.footprint.end));
     const auto destination = plan->destination.footprint;
     const bool defer = may_batch && destination.begin >= Memory::VRAM_PADDR &&
                        destination.end <= Memory::VRAM_PADDR_END;
@@ -1179,6 +1207,7 @@ void PicaMetalNativeDrawLane::CopyTexture(
         auto& batch = texture_copy_batch;
         batch.command = command;
         batch.copies[batch.count++] = {buffer, plan->destination};
+        MetalCommitCensus::Boundary::Queued(CopyBoundarySnapshot(this));
         NativeMetalCost::Count(NativeMetalCost::TextureCopyBatchQueued, 1);
         if (batch.count == batch.copies.size()) {
             NativeMetalCost::Count(NativeMetalCost::TextureCopyBatchFull, 1);
@@ -1194,6 +1223,7 @@ void PicaMetalNativeDrawLane::CopyTexture(
 void PicaMetalNativeDrawLane::TransferDisplay(
     MetalTransfer::DisplayTransferRegisters registers, const MetalTransfer::Pipelines& pipelines,
     const PicaMetalTextureDecoder& decoder, const MetalGuestAuthority::GuestReader& ram) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Display, CopyBoundarySnapshot(this), {});
     NativeMetalCost::Scope cost(NativeMetalCost::Transfer);
     NativeMetalCost::Scope kind(NativeMetalCost::DisplayHost);
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Display);
@@ -1677,7 +1707,10 @@ void PicaMetalNativeDrawLane::TransferDisplay(
                     DenseRows(padding->plan.full_source),++byte_generation,before);
                 const auto display = PrepareBytePublications(command,output,DenseRows(*dst),
                     ++byte_generation,before);
-                [command commit]; Track(command);
+                MetalCommitCensus::Span census(MetalCommitCensus::Route::PreservedPadding, 0, static_cast<std::uint64_t>(NativeMetalCost::queue_request));
+                [command commit];
+                census.Returned();
+                Track(command, {}, {}, census.Id());
                 const auto publish = [&](const BytePublications& bytes,MetalTransfer::GuestInterval range) {
                     submissions.SealNativeWrites(bytes.Writes()); authority.Publish(bytes.Writes());
                     InvalidateAttachments({range.begin,range.end});
@@ -1801,6 +1834,7 @@ void PicaMetalNativeDrawLane::TransferDisplay(
 #else
 void PicaMetalNativeDrawLane::Fill(MetalTransfer::FillRegisters,
                                   const MetalTransfer::Pipelines&) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Fill, CopyBoundarySnapshot(this), {});
     submissions.CheckThread();
     submissions.Fail("Native Metal transfer support was not built");
 }
@@ -1808,6 +1842,7 @@ void PicaMetalNativeDrawLane::Fill(MetalTransfer::FillRegisters,
 void PicaMetalNativeDrawLane::CopyTexture(MetalTransfer::TextureCopyRegisters,
                                          const MetalTransfer::Pipelines&,
                                          const MetalGuestAuthority::GuestReader&) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Copy, CopyBoundarySnapshot(this), {});
     submissions.CheckThread();
     submissions.Fail("Native Metal transfer support was not built");
 }
@@ -1816,6 +1851,7 @@ void PicaMetalNativeDrawLane::TransferDisplay(MetalTransfer::DisplayTransferRegi
                                              const MetalTransfer::Pipelines&,
                                              const PicaMetalTextureDecoder&,
                                              const MetalGuestAuthority::GuestReader&) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Display, CopyBoundarySnapshot(this), {});
     submissions.CheckThread();
     submissions.Fail("Native Metal transfer support was not built");
 }
@@ -1825,6 +1861,7 @@ id<MTLTexture> PicaMetalNativeDrawLane::DecodeTexture(
     const PicaMetalTextureDecoder& decoder, MetalTransfer::GuestInterval bytes, u32 tile_row_bytes,
     u32 width, u32 height, u32 format, bool disable_alpha,
     const MetalGuestAuthority::GuestReader& ram) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Decode, CopyBoundarySnapshot(this), {});
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Sample);
     submissions.CheckThread();
     if (HasTextureCopyBatch(this))
@@ -2071,8 +2108,10 @@ id<MTLTexture> PicaMetalNativeDrawLane::DecodeTexture(
         validation = std::make_shared<PicaMetalValidationReceipt>(PicaMetalValidationReceipt::NativeFactoryValidation{},command,
             joined.errors, std::move(joined.pending_source), std::move(joined.more_sources));
     }
+    MetalCommitCensus::Span census(MetalCommitCensus::Route::TextureDecode, 0, static_cast<std::uint64_t>(NativeMetalCost::queue_request));
     [command commit];
-    Track(command, std::move(validation));
+    census.Returned();
+    Track(command, std::move(validation), {}, census.Id());
     if (tracked) {
         resident->Insert(key, texture);
         ++resident->vram_decodes;
@@ -2126,6 +2165,7 @@ MetalLCD::Receipt PicaMetalNativeDrawLane::Present(
     CAMetalLayer* layer, const Layout::FramebufferLayout& layout, const MetalLCD::Pipelines& pipelines,
     MetalLCD::Filter filter, MetalLCD::EdgeMode edge, const MetalGuestAuthority::GuestReader& ram,
     bool capture, unsigned upscale, bool present_drawable) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Present, CopyBoundarySnapshot(this), {});
     NativeMetalCost::Scope cost(NativeMetalCost::Present);
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Present);
     PublishPending();
@@ -2175,7 +2215,7 @@ MetalLCD::Receipt PicaMetalNativeDrawLane::Present(
         submissions.Fail("Could not resolve native Metal LCD presentation");
     if (result.status == MetalLCD::Status::Submitted ||
         result.status == MetalLCD::Status::Coalesced)
-        Track(result.commands);
+        Track(result.commands, {}, {}, result.command_census_id);
     return result;
 }
 
@@ -2199,6 +2239,7 @@ PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireTiledColor(
     const PicaMetalTextureDecoder& decoder, id<MTLComputePipelineState> tiled_export,
     id<MTLComputePipelineState> detile_packed_color,
     const MetalGuestAuthority::GuestReader& ram) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Color, CopyBoundarySnapshot(this), {});
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Sample);
     submissions.CheckThread();
     if (HasTextureCopyBatch(this))
@@ -2280,8 +2321,10 @@ PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireTiledColor(
                 submissions.Fail("Invalid deferred color import command");
             pending_color_import=command;
         } else {
+            MetalCommitCensus::Span census(MetalCommitCensus::Route::StandaloneColor, 0, static_cast<std::uint64_t>(NativeMetalCost::queue_request));
             [command commit];
-            Track(command);
+            census.Returned();
+            Track(command, {}, {}, census.Id());
         }
         generation = ++attachment_generation;
     }
@@ -2306,6 +2349,7 @@ PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireTiledColor(
 // The common render pipeline has a combined depth/stencil attachment format even
 // for guest framebuffers with no depth address. This target never owns guest RAM.
 PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireUnbackedDepthStencil(u32 width, u32 height) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::UnbackedDepth, CopyBoundarySnapshot(this), {});
     submissions.CheckThread();
     const auto previous = unbacked_depth.view.texture;
     if (previous && previous.width == width && previous.height == height)
@@ -2332,6 +2376,7 @@ PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireTiledDepthStencil(
     const PicaMetalDepthImportPipelines& pipelines, id<MTLComputePipelineState> tiled_export,
     id<MTLComputePipelineState> depth_pack, const MetalGuestAuthority::GuestReader& ram,
     bool has_stencil) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Depth, CopyBoundarySnapshot(this), {});
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Sample);
     submissions.CheckThread();
     if (HasTextureCopyBatch(this))
@@ -2432,8 +2477,10 @@ PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireTiledDepthStencil(
         if (!encoder)
             submissions.Fail("Could not encode exact native Metal depth clear");
         [encoder endEncoding];
+        MetalCommitCensus::Span census(MetalCommitCensus::Route::ClearDepth, 0, static_cast<std::uint64_t>(NativeMetalCost::queue_request));
         [command commit];
-        Track(command);
+        census.Returned();
+        Track(command, {}, {}, census.Id());
         NativeMetalCost::Count(NativeMetalCost::DepthClearHits, 1);
     } else {
         const auto errors = [queue.device newBufferWithLength:sizeof(u32)
@@ -2457,8 +2504,10 @@ PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireTiledDepthStencil(
             }
             NativeMetalCost::Count(NativeMetalCost::AsyncDepthImports, 1);
         }
+        MetalCommitCensus::Span census(MetalCommitCensus::Route::CheckedDepth, 0, static_cast<std::uint64_t>(NativeMetalCost::queue_request));
         [command commit];
-        Track(command, validation);
+        census.Returned();
+        Track(command, validation, {}, census.Id());
         if (!validation) {
             [command waitUntilCompleted];
             submissions.Retire(false);
@@ -2483,6 +2532,7 @@ PicaMetalNativeAttachment PicaMetalNativeDrawLane::AcquireTiledDepthStencil(
 }
 
 void PicaMetalNativeDrawLane::PublishPending() {
+    MetalCommitCensus::Boundary::Publication boundary_publication(CopyBoundarySnapshot(this));
     if(pending_color_import) {
         // Every intervening real visibility boundary retains original standalone submission.
         submissions.CheckThread();
@@ -2495,8 +2545,10 @@ void PicaMetalNativeDrawLane::PublishPending() {
         NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Sample);
         submissions.Reserve();
         try {
+            MetalCommitCensus::Span census(MetalCommitCensus::Route::PendingColor, 0, static_cast<std::uint64_t>(NativeMetalCost::queue_request));
             [command commit];
-            Track(command);
+            census.Returned();
+            Track(command, {}, {}, census.Id());
             pending_color_import=nil;
         } catch(...) {submissions.RejectWrites();throw;}
     }
@@ -2527,9 +2579,11 @@ void PicaMetalNativeDrawLane::PublishPending() {
                                                        ++byte_generation, predecessors);
             }
             MetalApiObserve::Span copy_commit_span(MetalApiObserve::Site::CopyBatchCommit);
+            MetalCommitCensus::Span census(MetalCommitCensus::Route::CopyBatch, batch.count, static_cast<std::uint64_t>(NativeMetalCost::queue_request));
             [batch.command commit];
+            census.Returned();
             copy_commit_span.Stop(false);
-            Track(batch.command);
+            Track(batch.command, {}, {}, census.Id());
             for (std::size_t i = 0; i < batch.count; ++i) {
                 const auto bytes = batch.copies[i].destination.footprint;
                 const auto writes = published[i].Writes();
@@ -2644,6 +2698,7 @@ void PicaMetalNativeDrawLane::PublishPending() {
 
 bool PicaMetalNativeDrawLane::ReadGuest(PAddr begin, std::span<u8> scratch,
                                       const MetalGuestAuthority::GuestReader& ram) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Read, CopyBoundarySnapshot(this), MetalCommitCensus::Boundary::Range::Sized(begin,scratch.size()));
     NativeMetalCost::Scope cost(NativeMetalCost::VertexRead);
     // Pending GPU writes only need publishing before an overlapping read.
     // Match the ownership guard already used by RecordPica.
@@ -2666,17 +2721,22 @@ bool PicaMetalNativeDrawLane::ReadGuest(PAddr begin, std::span<u8> scratch,
             submissions.Retire(false);
     }
     try {
-        if (authority.ReadIntoScratch(begin, scratch, ram))
+        if (authority.ReadIntoScratch(begin, scratch, ram)) {
+            MetalCommitCensus::Boundary::ReadOutcome(MetalCommitCensus::Boundary::Kind::ReadTrue);
             return true;
+        }
     } catch (...) {
+        MetalCommitCensus::Boundary::ReadOutcome(MetalCommitCensus::Boundary::Kind::ReadThrow);
         submissions.RejectWrites();
         throw;
     }
+    MetalCommitCensus::Boundary::ReadOutcome(MetalCommitCensus::Boundary::Kind::ReadFalse);
     submissions.RejectWrites();
     return false;
 }
 
 void PicaMetalNativeDrawLane::InvalidateGuest(PAddr begin, PAddr end) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Invalidate, CopyBoundarySnapshot(this), MetalCommitCensus::Boundary::Range::Physical(begin,end));
     if (!HasTextureCopyBatch(this) && NativeMetalCost::DeferUnrelatedPublication() &&
         pending && begin <= end &&
         !OverlapsAttachment(begin, end, pending->color) &&
@@ -2762,6 +2822,7 @@ bool PicaMetalNativeDrawLane::ExportFlushBytes(const MetalGuestWrite& piece,
 
 void PicaMetalNativeDrawLane::FlushGuest(
     PAddr begin, PAddr end, const std::function<bool(PAddr, std::span<const u8>)>& write) {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Flush, CopyBoundarySnapshot(this), MetalCommitCensus::Boundary::Range::Physical(begin,end));
     using namespace NativeMetalCost;
     Scope cost(Flush);
     const bool profile = Enabled();
@@ -2833,6 +2894,7 @@ void PicaMetalNativeDrawLane::FlushGuest(
 }
 
 void PicaMetalNativeDrawLane::Drain() {
+    MetalCommitCensus::Boundary::Operation boundary_operation(MetalCommitCensus::Boundary::Op::Drain, CopyBoundarySnapshot(this), {});
     PublishPending();
     submissions.Drain();
 }

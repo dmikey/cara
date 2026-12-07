@@ -1,3 +1,4 @@
+#include "video_core/renderer_metal/pica_metal_command_census.h"
 // SPDX-License-Identifier: GPL-2.0-or-later
 #define SDL_MAIN_HANDLED
 #include "core/frontend/apple/cia_open.h"
@@ -331,6 +332,7 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
                  const Cara::MacPreferences::Ini& ini, unsigned scale) {
     using Cara::MacPreferences::PlaySettings;
     Cara::MetalApiObserve::Arm();
+    Cara::MetalCommitCensus::Arm();
     const auto* performance = std::getenv("CARA_MAC_METAL_PERFORMANCE_MODE");
     if (std::getenv("CARA_NATIVE_DIAGNOSTICS")) {
         int relative = 0;
@@ -522,6 +524,12 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
             std::cout << "METAL_PIPELINE_LEARNING finished=1" << std::endl;
         }
         core.Shutdown();
+        if (Cara::MetalCommitCensus::Enabled()) {
+            std::ofstream census_report(output + "metal-command-census.csv");
+            Cara::MetalCommitCensus::DumpAndDisarm(census_report);
+            census_report.flush();
+            if (!census_report) throw std::runtime_error("Could not retain Metal command census");
+        }
         Cara::DisplayInput::Report(output);
         if (Cara::MetalApiObserve::Enabled() || Cara::MetalApiObserve::PolicyEnabled()) {
             std::ofstream api_report(output + "metal-api-cpu.csv");

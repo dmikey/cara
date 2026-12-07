@@ -1,3 +1,4 @@
+#include "video_core/renderer_metal/pica_metal_command_census.h"
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "video_core/renderer_metal/pica_metal_lcd_native.h"
 #include "cara/adaptive_play.h"
@@ -184,10 +185,12 @@ Receipt PresentNative(id<MTLCommandQueue> queue, CAMetalLayer* layer,
     // Keep scanout and its previous-image history ordered even when this
     // refresh has no host display slot or the layer has no drawable yet.
     const auto keep_scanout = [&] {
+        MetalCommitCensus::Span census(MetalCommitCensus::Route::LCDCoalesced);
         [commands commit];
+        census.Returned();
         if (previous)
             *previous = std::move(screens);
-        return Receipt{Status::Coalesced, commands};
+        return Receipt{Status::Coalesced, commands, {}, census.Id()};
     };
     if (!present_drawable && !capture)
         return keep_scanout();
@@ -215,10 +218,12 @@ Receipt PresentNative(id<MTLCommandQueue> queue, CAMetalLayer* layer,
     }
 
     [commands presentDrawable:drawable];
+    MetalCommitCensus::Span census(MetalCommitCensus::Route::LCDPresent);
     [commands commit];
+    census.Returned();
     if (previous)
         *previous = screens;
-    return {Status::Submitted, commands, pixels};
+    return {Status::Submitted, commands, pixels, census.Id()};
 }
 
 // The retained hybrid renderer ABI still submits every drawable.

@@ -62,6 +62,7 @@ struct Receipt {
     Status status;
     id<MTLCommandBuffer> commands;
     PixelCapture capture{};
+    std::uint64_t command_census_id = 0;
 };
 
 // The renderer owns guest visibility. Resolve the exact scanout resource

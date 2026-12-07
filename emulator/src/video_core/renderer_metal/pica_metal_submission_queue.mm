@@ -1,3 +1,4 @@
+#include "video_core/renderer_metal/pica_metal_command_census.h"
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "video_core/renderer_metal/pica_metal_submission_queue.h"
 #include "video_core/renderer_metal/pica_metal_api_observer.hh"
@@ -193,6 +194,7 @@ PicaMetalSubmissionQueue::PicaMetalSubmissionQueue(id<MTLCommandQueue> queue_,
     if (!queue || !reject_writes)
         throw std::invalid_argument("Metal submissions need a queue and an owning memory fault handler");
     MetalApiObserve::QueueConfig(Limit(), adaptive);
+    MetalCommitCensus::QueueSeen();
     LOG_INFO(Render_OpenGL, "Native Metal submission window={} adaptive={}", Limit(), adaptive);
     if (QueuePolicyReportEnabled())
         policy_timings.clear();
@@ -329,6 +331,7 @@ void PicaMetalSubmissionQueue::Retire(bool wait_for_oldest, bool capacity_wait) 
             MetalDrawStageProfile::Retire(ticket.command, ticket.count, queue_wait_ns, valid, ns);
         }
         wait = false;
+        MetalCommitCensus::Released(ticket.command_census_id, MetalCommitCensus::Terminal::Retired);
         const auto display_input = ticket.display_input;
         ticket = {};
         native_commands[first]={};
@@ -383,9 +386,11 @@ const PicaMetalDrawTicket& PicaMetalSubmissionQueue::Track(const PicaMetalDrawTi
         auto& submitted = in_flight[slot];
         submitted = ticket;
         ++count;
+        MetalCommitCensus::Admitted(submitted.command_census_id, native_commands[slot].serial, slot);
         DisplayInput::Submitted(submitted.display_input);
         return submitted;
     } catch (...) {
+        MetalCommitCensus::Unadmitted(ticket.command_census_id);
         // Callers commit before handing over the ticket. A failed older
         // validation can throw before this command acquires a queue slot.
         // Finish that committed command before exposing the terminal failure;
@@ -493,6 +498,7 @@ void PicaMetalSubmissionQueue::Abort() noexcept {
             ticket.command.status < MTLCommandBufferStatusCompleted)
             [ticket.command waitUntilCompleted];
         MetalDrawStageProfile::Cancel(ticket.command);
+        MetalCommitCensus::Released(ticket.command_census_id, MetalCommitCensus::Terminal::Aborted);
         const auto display_input = ticket.display_input;
         ticket = {};
         native_commands[first]={};

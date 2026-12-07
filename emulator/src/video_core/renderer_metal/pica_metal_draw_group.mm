@@ -1,3 +1,4 @@
+#include "video_core/renderer_metal/pica_metal_command_census.h"
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "video_core/renderer_opengl/gl_shader_manager.h"
 #include <cstring>
@@ -394,12 +395,13 @@ std::optional<PicaMetalDrawTicket> PicaMetalDrawGroup::Commit() {
         return std::nullopt;
     }
     if (!CloseGroupedMetalDraw(pending.command) ||
-        (scaled_group && !resolution.Resolve(pending.command)) || !upload.Submit()) {
+        (scaled_group && !resolution.Resolve(pending.command)) || !upload.Submit(pending.count)) {
         // The pre-encoded prefix has no valid writer ticket and may not be
         // silently discarded or marked guest-visible.
         faulted = true;
         return std::nullopt;
     }
+    pending.command_census_id = upload.TakeCommandCensusId();
     const PicaMetalDrawTicket committed = pending;
     pending = {};
     color = {};

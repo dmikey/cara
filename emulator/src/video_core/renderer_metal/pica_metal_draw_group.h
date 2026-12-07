@@ -124,6 +124,7 @@ struct PicaMetalDrawTicket {
     std::shared_ptr<std::vector<PicaMetalDrawPublication>> extended_publications;
     std::size_t count = 0;
     std::shared_ptr<const PicaMetalValidationReceipt> validation;
+    std::uint64_t command_census_id = 0; // diagnostic scalar only
     DisplayInput::Token display_input{}; // passive scalar, original queue owns completion
 
     std::span<PicaMetalDrawPublication> Publications() {

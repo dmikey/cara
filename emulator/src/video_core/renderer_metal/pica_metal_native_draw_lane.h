@@ -110,7 +110,7 @@ private:
     id<MTLTexture> ResolveRgba8(const MetalRgba8Layout& layout, u64* backing_generation = nullptr);
     void Track(id<MTLCommandBuffer> command,
                std::shared_ptr<const PicaMetalValidationReceipt> validation = {},
-               DisplayInput::Token display_input = {});
+               DisplayInput::Token display_input = {}, std::uint64_t census_id = 0);
     void InvalidateAttachments(PicaGuestRange bytes, const PicaMetalSurfaceView* same_view = nullptr);
     const id<MTLCommandQueue> queue;
     const id<MTLComputePipelineState> shared_copy_rows;

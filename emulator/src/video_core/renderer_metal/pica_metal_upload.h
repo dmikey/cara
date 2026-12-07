@@ -30,7 +30,8 @@ public:
     std::optional<Range> Copy(std::span<const std::byte> source, NSUInteger alignment);
     id<MTLTexture> Copy2D(std::span<const std::byte> source, MTLPixelFormat format,
                          NSUInteger width, NSUInteger height, NSUInteger source_row_bytes);
-    bool Submit();
+    bool Submit(std::uint64_t census_draws = 0);
+    std::uint64_t TakeCommandCensusId() noexcept { return std::exchange(command_census_id, 0); }
     void Cancel();
     bool Failed() const { return failed; }
     std::uint64_t TakeWaitNs() { return std::exchange(wait_ns, 0); }
@@ -47,6 +48,7 @@ private:
     NSUInteger page_bytes;
     std::size_t next_page = 0;
     Page* active = nullptr;
+    std::uint64_t command_census_id = 0;
     bool failed = false;
     std::uint64_t wait_ns = 0;
 

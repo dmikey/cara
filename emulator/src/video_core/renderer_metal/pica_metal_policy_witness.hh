@@ -7,7 +7,7 @@
 #include "video_core/renderer_metal/pica_metal_frame_cost.hh"
 #include "video_core/renderer_metal/pica_metal_surface_writer.h"
 namespace Cara::MetalPolicyWitness {
-inline constexpr const char* inventory_sha256="a44556cce060f90cf547a6347a45bb0eeb8057948a6ffe17482b64afb4cff6ce";
+inline constexpr const char* inventory_sha256="05d0c72abe52072a0a3730877b378f974f0ecfef4cad06e0a7d2cac5ad48750d";
 inline constexpr const char* keys[]{
     "CARA_COMPAT_CAPTURE_INTERVAL",
     "CARA_CPU_BACKEND",
@@ -39,6 +39,7 @@ inline constexpr const char* keys[]{
     "CARA_METAL_CAPTURE_CATALOG_MISS",
     "CARA_METAL_COALESCE_FLUSH_EXPORTS",
     "CARA_METAL_COLOR_LEASE_NO_RESERVE",
+    "CARA_METAL_COMMAND_CENSUS",
     "CARA_METAL_COMPAT_CASE",
     "CARA_METAL_DEDUP_DRAW_PUBLICATIONS",
     "CARA_METAL_DEDUP_VERTEX_TRANSFORMS",

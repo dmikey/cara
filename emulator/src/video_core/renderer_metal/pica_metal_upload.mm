@@ -1,3 +1,4 @@
+#include "video_core/renderer_metal/pica_metal_command_census.h"
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "pica_metal_upload.h"
 #include "video_core/renderer_metal/pica_metal_api_observer.hh"
@@ -420,12 +421,15 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
     return view;
 }
 
-bool PicaMetalUploadArena::Submit() {
+bool PicaMetalUploadArena::Submit(std::uint64_t census_draws) {
     if (!active || active->command.status != MTLCommandBufferStatusNotEnqueued) {
         return false;
     }
     MetalApiObserve::Span commit_span(MetalApiObserve::Site::DrawCommit);
+    MetalCommitCensus::Span census(MetalCommitCensus::Route::DrawUpload, census_draws);
     [active->command commit];
+    census.Returned();
+    command_census_id = census.Id();
     commit_span.Stop(false);
     active = nullptr;
     return true;

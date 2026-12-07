@@ -1,3 +1,4 @@
+#include "video_core/renderer_metal/pica_metal_command_census.h"
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "video_core/renderer_metal/exporter-adapter/pica_metal_visibility_export.h"
 #include "video_core/renderer_metal/exporter-adapter/pica_metal_queued_color_export.hh"
@@ -405,7 +406,9 @@ MetalGuestExport MakePicaTiledVisibilityExporter(
             return false;
         }
 
+        MetalCommitCensus::Span census(MetalCommitCensus::Route::VisibilityExport);
         [commands commit];
+        census.Returned();
         [commands waitUntilCompleted];
         if (commands.status != MTLCommandBufferStatusCompleted ||
             (depth && *static_cast<const std::uint32_t*>(errors.contents))) {
