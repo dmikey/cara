@@ -275,7 +275,7 @@ jobs:
   rc-android:
     name: Build Android release candidate
     needs: source
-    if: github.repository == 'dmikey/cara' && github.event_name == 'workflow_dispatch' && inputs.release_candidate != ''
+    if: github.repository == 'dmikey/cara' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.release_candidate != '' || inputs.nightly)))
     uses: ./.github/workflows/android-release.yml
     with:
       source_sha: ${{ needs.source.outputs.sha }}
@@ -283,7 +283,7 @@ jobs:
   rc-linux:
     name: Build Linux release candidate
     needs: source
-    if: github.repository == 'dmikey/cara' && github.event_name == 'workflow_dispatch' && inputs.release_candidate != ''
+    if: github.repository == 'dmikey/cara' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.release_candidate != '' || inputs.nightly)))
     uses: ./.github/workflows/linux-opengl.yml
     with:
       source_sha: ${{ needs.source.outputs.sha }}
@@ -291,7 +291,7 @@ jobs:
   rc-windows:
     name: Build Windows release candidate
     needs: source
-    if: github.repository == 'dmikey/cara' && github.event_name == 'workflow_dispatch' && inputs.release_candidate != ''
+    if: github.repository == 'dmikey/cara' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.release_candidate != '' || inputs.nightly)))
     uses: ./.github/workflows/windows-opengl.yml
     with:
       source_sha: ${{ needs.source.outputs.sha }}
@@ -415,49 +415,42 @@ jobs:
           printf '%s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
 
   nightly-publish:
-    name: Publish signed Apple prerelease
-    needs: [source, nightly-sign]
+    name: Publish verified five-platform nightly
+    needs: [source, nightly-sign, rc-sign-android, rc-linux, rc-windows]
     if: github.repository == 'dmikey/cara' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.nightly)) && needs.nightly-sign.outputs.signed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.sha }}
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: nightly-signed
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc-signed-android
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cara-Linux-x86_64-OpenGL
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cara-Windows-x86_64-OpenGL
           path: dist
       - name: Verify and publish matching signed products
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           EXPECTED_SHA: ${{ needs.source.outputs.sha }}
+          ANDROID_CERT_SHA256: ${{ needs.rc-sign-android.outputs.certificate }}
         run: |
-          python3 - <<'PYCODE'
-          import hashlib
-          import json
-          import os
-          from pathlib import Path
-
-          assets = {
-              'Cara-macOS-arm64-JIT-signed.zip': {'signing':'developer-id','notarized':True,'cpu_jit':True},
-              'Cara-iOS-arm64-GLES3-signed.ipa': {
-                  'signing':'apple-distribution','distribution':'app-store-connect','cpu_jit':False,
-              },
-          }
-          assert {p.name for p in Path('dist').iterdir()} == {
-              name + ext for name in assets for ext in ('', '.json')}, 'Unexpected release assets'
-          versions = set()
-          for name, requirements in assets.items():
-              path = Path('dist') / name
-              manifest = json.loads(path.with_suffix(path.suffix + '.json').read_text())
-              assert manifest['source_revision'] == os.environ['EXPECTED_SHA'], name
-              assert manifest['shader_jit'] is False, name
-              assert all(manifest.get(k) == v for k,v in requirements.items()), name
-              with path.open('rb') as asset:
-                  assert manifest['asset_sha256'] == hashlib.file_digest(asset, 'sha256').hexdigest(), name
-              versions.add(manifest['build_version'])
-          assert len(versions) == 1
-          PYCODE
+          python3 tools/verify_signed_release.py dist --source-revision "$EXPECTED_SHA" \
+            --android-cert-sha256 "$ANDROID_CERT_SHA256" --include-desktop
           (cd dist && sha256sum -- * > ../SHA256SUMS.txt)
           stamp=$(date -u +%Y%m%d)
           tag="nightly-$stamp-${EXPECTED_SHA:0:12}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
@@ -465,6 +458,8 @@ jobs:
             "Automated Cara nightly from commit $EXPECTED_SHA." \
             "The macOS app is Developer ID-signed and notarized, with optional ARM64 CPU JIT." \
             "The iOS IPA uses App Store distribution signing for App Store Connect. It requires separate installation or distribution through Apple." \
+            "Android APK and AAB use the configured upload key. Play installs update through Play." \
+            "Linux and Windows packages use the SDL/OpenGL host and FastInterp; desktop packages are unsigned." \
             "Verify downloaded files using SHA256SUMS.txt." > notes.md
           gh release create "$tag" dist/* SHA256SUMS.txt --draft --prerelease --latest=false \
             --target "$EXPECTED_SHA" --title "Cara Nightly $stamp · ${EXPECTED_SHA:0:12}" --notes-file notes.md

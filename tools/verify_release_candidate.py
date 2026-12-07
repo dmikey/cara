@@ -28,6 +28,20 @@ def verify_digest(path, expected):
     require(digest.hexdigest() == expected, f"Package digest mismatch: {path.name}")
 
 
+def verify_desktops(directory, revision):
+    for platform, asset in DESKTOP.items():
+        receipt = json.loads((directory / f"{platform}-build.json").read_text())
+        require(receipt["source_revision"] == revision, f"Source mismatch: {asset}")
+        require(receipt.get("platform") == platform and receipt.get("architecture") == "x86_64"
+                and receipt.get("renderer") == "desktop-opengl"
+                and receipt.get("cpu_backend") == "fastinterp"
+                and receipt.get("cpu_jit") is False and receipt.get("shader_jit") is False,
+                f"Unexpected desktop package policy: {asset}")
+        if platform == "windows":
+            require(receipt.get("signing") == "unsigned", f"Unexpected signing policy: {asset}")
+        verify_digest(directory / asset, receipt["asset_sha256"])
+
+
 def verify(directory, revision, upload_cert):
     require(re.fullmatch(r"[0-9a-f]{40}", revision), "Invalid source commit")
     cert = upload_cert.lower().replace(":", "")
@@ -55,17 +69,7 @@ def verify(directory, revision, upload_cert):
             "Unexpected iOS package policy")
     verify_digest(directory / IOS, ios["ipa_sha256"])
 
-    for platform, asset in DESKTOP.items():
-        receipt = json.loads((directory / f"{platform}-build.json").read_text())
-        require(receipt["source_revision"] == revision, f"Source mismatch: {asset}")
-        require(receipt.get("platform") == platform and receipt.get("architecture") == "x86_64"
-                and receipt.get("renderer") == "desktop-opengl"
-                and receipt.get("cpu_backend") == "fastinterp"
-                and receipt.get("cpu_jit") is False and receipt.get("shader_jit") is False,
-                f"Unexpected desktop package policy: {asset}")
-        if platform == "windows":
-            require(receipt.get("signing") == "unsigned", f"Unexpected signing policy: {asset}")
-        verify_digest(directory / asset, receipt["asset_sha256"])
+    verify_desktops(directory, revision)
 
     android = json.loads((directory / "android-signed.json").read_text())
     require(android["source_revision"] == revision, "Android source mismatch")
