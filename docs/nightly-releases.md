@@ -97,3 +97,11 @@ Connect or publish it to TestFlight.
 
 The current GitHub build uses the source in `main`. Local device-test
 builds and their private shader catalogs are outside this workflow.
+
+## Consolidated signing and private TestFlight
+
+The scheduled nightly now builds Android, Linux and Windows alongside Apple from one source commit. It publishes only after the matching signing/build receipts and digests pass. Linux and Windows remain unsigned SDL/OpenGL packages.
+
+For a new private TestFlight delivery, dispatch **Release packages** on main with **testflight** enabled and all other publishing inputs disabled. This builds the current iOS source, signs with the configured Cara App Store profile, verifies source identity and the no-JIT policy, then uploads to Apple. The signed IPA is not attached to Actions or GitHub Releases and is removed from the transient runner. The original one-off build1 upload workflow is historical, not the current upload route.
+
+The protected nightly-signing environment still needs the documented iOS identity/profile, Mac identity/notarization and Android upload-keystore configuration. The App Store Connect upload-key names alone do not supply signing identities; source CI passing does not prove an actual signed release.

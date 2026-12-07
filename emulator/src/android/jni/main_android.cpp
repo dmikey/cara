@@ -1393,9 +1393,8 @@ JNIEXPORT void JNICALL Java_org_cara_emu_NativeLibrary_Run(JNIEnv* env, jclass o
     // run
     BootGame(JniHelper::Unwrap(jFile));
 
-    // shotdown
+    // Java observes the native thread return after all cleanup completes.
     InputManager::GetInstance().Shutdown();
-    NativeLibrary::Shutdown(env);
 }
 
 JNIEXPORT void JNICALL Java_org_cara_emu_NativeLibrary_ResumeEmulation(JNIEnv* env, jclass obj) {
@@ -1412,7 +1411,12 @@ JNIEXPORT void JNICALL Java_org_cara_emu_NativeLibrary_PauseEmulation(JNIEnv* en
 
 JNIEXPORT void JNICALL Java_org_cara_emu_NativeLibrary_StopEmulation(JNIEnv* env, jclass obj) {
     s_stop_running = true;
-    s_render_window->StopPresenting();
+    {
+        // The emulation thread destroys the window under this same mutex.
+        std::lock_guard lock{s_present_mutex};
+        if (s_render_window)
+            s_render_window->StopPresenting();
+    }
     s_running_cv.notify_all();
 }
 
