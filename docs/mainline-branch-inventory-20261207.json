@@ -957,5 +957,17 @@
       "unmatched_commits": [],
       "equivalent_commits": []
     }
+  ],
+  "local_recovered_work": [
+    {
+      "ref": "archive/local-checkout-20261207",
+      "sha": "5e5e5a04ca94a9da25c478507e76812b999190fe",
+      "status": "historical source preserved, not active main implementation"
+    },
+    {
+      "ref": "perf/m1-draw-display-composite-20261207",
+      "sha": "fc0790d839c53b0e6e8044230fffe542b647d351",
+      "status": "closed unsuccessful optimization; default off/source patch retained"
+    }
   ]
 }
