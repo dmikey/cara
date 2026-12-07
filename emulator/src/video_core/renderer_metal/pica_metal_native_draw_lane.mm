@@ -15,6 +15,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <fstream>
+#include <exception>
 #include <iterator>
 #include <map>
 #include <list>
@@ -44,6 +45,41 @@ std::optional<LinearColorTransferPlan> PlanNativeLinearColorTransfer(DisplayTran
 
 namespace Cara {
 namespace {
+
+// Private opt-in composite. Scalar accounting is not a timing observer.
+bool DrawDisplayJointEnabled() {
+    static const bool enabled=[] {
+        const auto* option=std::getenv("CARA_METAL_JOIN_DRAW_DISPLAY");
+        const auto* worker=std::getenv("CARA_METAL_ENCODER_WORKER");
+        const auto* diagnostics=std::getenv("CARA_NATIVE_DIAGNOSTICS");
+        return option && std::string_view(option)=="1" && diagnostics &&
+            std::string_view(diagnostics)=="1" && (!worker || std::string_view(worker)=="0");
+    }();
+    return enabled;
+}
+struct DrawDisplayJointStats {
+    u64 candidates=0,shape_reject=0,record_reject=0,authority_reject=0;
+    u64 materialized_reject=0,committed=0,logical_draw_records=0;
+    u64 legacy_validation_writes=0,output_bytes=0;
+    bool invalid=false;
+};
+thread_local DrawDisplayJointStats draw_display_joint;
+void AddJoint(u64& value,u64 amount=1) {
+    if(amount>std::numeric_limits<u64>::max()-value) {
+        draw_display_joint.invalid=true;
+        return;
+    }
+    value+=amount;
+}
+void ReportDrawDisplayJoint(const std::string& path) {
+    if(!DrawDisplayJointEnabled())return;
+    const auto& s=draw_display_joint;
+    std::ofstream out(path+"metal-draw-display-joint.csv");
+    out << "schema,enabled,invalid,candidates,shape_reject,record_reject,authority_reject,materialized_reject,committed,logical_draw_records,legacy_validation_writes,output_bytes\n";
+    out << "1,1," << s.invalid << ',' << s.candidates << ',' << s.shape_reject << ',' << s.record_reject << ','
+        << s.authority_reject << ',' << s.materialized_reject << ',' << s.committed << ','
+        << s.logical_draw_records << ',' << s.legacy_validation_writes << ',' << s.output_bytes << '\n';
+}
 
 // Source-only geometry evidence for a future private draw/display composite.
 // Scalar metadata only: no resource registry, GPU status/query or policy change.
@@ -363,6 +399,7 @@ void UnregisterNativeMetalTextureCopyBatch(PicaMetalNativeDrawLane& lane) noexce
 
 void ReportNativeMetalTextureResidency(const std::string& path) {
     ReportDrawDisplayGeometry(path);
+    ReportDrawDisplayJoint(path);
     if (!decoded_residency)
         return;
     const auto& c = *decoded_residency;
@@ -386,6 +423,7 @@ PicaMetalNativeDrawLane::PicaMetalNativeDrawLane(id<MTLCommandQueue> owner_queue
         draw_display_geometry={};
         draw_display_geometry.owner=this;
     }
+    if(DrawDisplayJointEnabled())draw_display_joint={};
 }
 
 PicaMetalNativeDrawLane::~PicaMetalNativeDrawLane() {
@@ -1279,6 +1317,262 @@ void PicaMetalNativeDrawLane::CopyTexture(
     PublishBytes(command, buffer, plan->destination);
 }
 
+// WORK IN PROGRESS: isolated source, not compiled/integrated/released.
+bool PicaMetalNativeDrawLane::TryJointRgb565Display(
+    MetalTransfer::DisplayTransferRegisters regs) {
+    if(!DrawDisplayJointEnabled())return false;
+    auto& stats=draw_display_joint;
+    AddJoint(stats.candidates);
+    if(!pending || !group.HasRecordedDraws() || pending_color_import ||
+       HasTextureCopyBatch(this) || group.Resolution().Factor()!=1 ||
+       (regs.flags&~1u)!=0x2000u || regs.address_override_enabled ||
+       !regs.input_width || !regs.input_height ||
+       ((regs.input_width|regs.input_height)&7u) ||
+       regs.input_width!=regs.output_width || regs.input_height!=regs.output_height) {
+        AddJoint(stats.shape_reject);return false;
+    }
+    const auto pixels=u64{regs.input_width}*regs.input_height;
+    if(pixels>MaxBackingBytes/4u) {AddJoint(stats.shape_reject);return false;}
+    const auto from=MetalTransfer::AlignedGuestInterval(regs.source_address,pixels*4u);
+    const auto to=MetalTransfer::AlignedGuestInterval(regs.destination_address,pixels*2u);
+    if(!from || !to || from->Overlaps(*to) ||
+       from->begin<Memory::VRAM_PADDR || from->end>Memory::VRAM_PADDR_END ||
+       to->begin<Memory::VRAM_PADDR || to->end>Memory::VRAM_PADDR_END) {
+        AddJoint(stats.shape_reject);return false;
+    }
+    // Protect the complete depth backing even when this group did not dirty
+    // depth. A guest alias cannot be ignored because no new depth write exists.
+    const auto full_depth=pending->depth.view.authoritative_bytes;
+    if(full_depth.begin>full_depth.end || full_depth.end>std::numeric_limits<PAddr>::max() ||
+       (full_depth.begin<full_depth.end && to->begin<full_depth.end && full_depth.begin<to->end)) {
+        AddJoint(draw_display_joint.shape_reject);return false;
+    }
+    const auto& color=pending->color;
+    const auto& view=color.view;
+    const auto texture=view.texture;
+    if(!resident_color || !SameBacking(resident_color->view,view) ||
+       resident_color->rgba8!=color.rgba8 || !color.rgba8 ||
+       !ValidRgba8(color) || !texture || texture.device!=queue.device ||
+       texture.textureType!=MTLTextureType2D || texture.sampleCount!=1 ||
+       texture.mipmapLevelCount!=1 || texture.arrayLength!=1 ||
+       texture.hazardTrackingMode!=MTLHazardTrackingModeTracked ||
+       texture.storageMode==MTLStorageModeMemoryless || texture.framebufferOnly ||
+       texture.heap || texture.buffer || texture.parentTexture || texture.iosurface ||
+       !(texture.usage&MTLTextureUsageShaderRead) ||
+       color.rgba8->begin!=from->begin || color.rgba8->end!=from->end ||
+       color.rgba8->width!=regs.input_width || color.rgba8->height!=regs.input_height ||
+       !color.rgba8->tiled) {AddJoint(stats.shape_reject);return false;}
+    // The private group metadata is checked before any seal. It never becomes
+    // accepted guest authority or a committed producer while NotEnqueued.
+    const auto& metadata=group.pending;
+    if(!metadata.command || metadata.count==0 || metadata.count>64 ||
+       metadata.count>metadata.Publications().size() || metadata.validation ||
+       metadata.command.commandQueue!=queue || !metadata.command.retainedReferences ||
+       metadata.command.status!=MTLCommandBufferStatusNotEnqueued ||
+       !submissions.native_queue_identity ||
+       submissions.native_last_serial==std::numeric_limits<u64>::max()) {
+        AddJoint(stats.shape_reject);return false;
+    }
+    const auto first=metadata.Publications().front();
+    const auto equal=[](const PicaMetalWriter& a,const PicaMetalWriter& b) {
+        return a.backing_generation==b.backing_generation &&
+            a.bytes.begin==b.bytes.begin && a.bytes.end==b.bytes.end;
+    };
+    for(std::size_t i=0;i<metadata.count;++i)
+        if(!equal(first.color,metadata.Publications()[i].color) ||
+           !equal(first.depth_stencil,metadata.Publications()[i].depth_stencil)) {
+            AddJoint(stats.record_reject);return false;
+        }
+    if(first.color.bytes.begin!=view.authoritative_bytes.begin ||
+       first.color.bytes.end!=view.authoritative_bytes.end ||
+       first.color.backing_generation!=view.backing_generation) {
+        AddJoint(stats.record_reject);return false;
+    }
+    const auto dirty=[](const PicaMetalWriter& w) {
+        return w.bytes.begin!=0 || w.bytes.end!=0;
+    };
+    std::array<MetalGuestAuthority::ExactBounds,3> bounds{};
+    std::size_t draw_winners=1;
+    bounds[0]={static_cast<PAddr>(first.color.bytes.begin),static_cast<PAddr>(first.color.bytes.end)};
+    if(dirty(first.depth_stencil)) {
+        const auto& depth=pending->depth.view;
+        if(first.depth_stencil.bytes.begin!=depth.authoritative_bytes.begin ||
+           first.depth_stencil.bytes.end!=depth.authoritative_bytes.end ||
+           first.depth_stencil.backing_generation!=depth.backing_generation ||
+           depth.authoritative_bytes.end>std::numeric_limits<PAddr>::max()) {
+            AddJoint(stats.record_reject);return false;
+        }
+        bounds[draw_winners++]={static_cast<PAddr>(first.depth_stencil.bytes.begin),
+                               static_cast<PAddr>(first.depth_stencil.bytes.end)};
+    }
+    bounds[draw_winners]={to->begin,to->end};
+    submissions.CheckThread();
+    if(!authority.CanPrepareExactBounds(std::span(bounds).first(draw_winners+1))) {
+        AddJoint(stats.authority_reject);
+        if(!authority.materialized.empty())AddJoint(stats.materialized_reject);
+        return false;
+    }
+    // From this point no unsupported fallback is allowed. All errors retain
+    // the original prefix/fault ownership instead of retrying the handler.
+    submissions.Retire(false);
+    submissions.Reserve();
+    if(submissions.Full())submissions.Fail("Joint display has no reserved draw slot");
+    const auto before=submissions.Predecessors();
+    const auto sealed=[&] {
+        try {return group.SealDisplayPrefix();}
+        catch(...) {submissions.RejectWrites();throw;}
+    }();
+    if(!sealed)submissions.Fail("Could not seal original native Metal draw prefix");
+    const auto count=metadata.count;
+    static const bool dedup=[] {
+        const auto* v=std::getenv("CARA_METAL_DEDUP_DRAW_PUBLICATIONS");
+        return v && std::string_view(v)=="1";
+    }();
+    const auto logical_count=dedup?std::size_t{1}:count;
+    if(dedup && count>1)
+        NativeMetalCost::Count(NativeMetalCost::DrawWritesElided,(count-1)*
+            (unsigned(dirty(first.color))+unsigned(dirty(first.depth_stencil))));
+    static const bool reuse_publications=[] {
+        const auto* v=std::getenv("CARA_METAL_REUSE_OWNERSHIP_PUBLICATIONS");
+        return v && std::string_view(v)=="1";
+    }();
+    const bool small_publication=reuse_publications && logical_count==1;
+    std::vector<MetalGuestWrite> legacy_draw_storage;
+    std::array<MetalGuestWrite,2> small_draw_storage{};
+    std::size_t small_count=0;
+    std::span<const MetalGuestWrite> legacy_draw_writes;
+    std::array<MetalGuestWrite,3> winners{};
+    MetalGuestAuthority::PreparedExact prefix_only;
+    bool prefix_prepared=false;
+    const auto commit_draw=[&]() -> const PicaMetalDrawTicket& {
+        NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Draw);
+        auto ticket=group.Commit();
+        if(!ticket)submissions.Fail("Joint display draw prefix did not submit");
+        const auto& submitted=submissions.Track(*ticket);
+        ValidateMetalDrawTicket(submitted);
+        NativeMetalCost::Count(NativeMetalCost::Submits,1);
+        NativeMetalCost::Count(NativeMetalCost::PublishDraws,submitted.count);
+        NativeMetalCost::Count(NativeMetalCost::DrawPublishFromDisplay,1);
+        if(submitted.count==NativeMetalCost::DrawGroupLimit())
+            NativeMetalCost::Count(NativeMetalCost::DrawGroupsAtCapacity,1);
+        return submitted;
+    };
+    try {
+        // Preserve the existing vector allocation, construction order and ALL
+        // original Seal/ValidatePublication inputs when dedup policy is OFF.
+        if(!small_publication)legacy_draw_storage.reserve(count*2);
+        const auto add_write=[&](MetalGuestWrite write) {
+            if(small_publication)small_draw_storage[small_count++]=std::move(write);
+            else legacy_draw_storage.push_back(std::move(write));
+        };
+        for(std::size_t i=0;i<logical_count;++i) {
+            const auto& publication=metadata.Publications()[i];
+            if(auto write=MakeMetalDrawWrite(metadata,publication.color,
+                 pending->color.view,pending->color.exporter,0,before,pending->color.rgba8))
+                add_write(std::move(*write));
+            if(auto write=MakeMetalDrawWrite(metadata,publication.depth_stencil,
+                 pending->depth.view,pending->depth.exporter,0,before,pending->depth.rgba8))
+                add_write(std::move(*write));
+        }
+        legacy_draw_writes=small_publication
+            ? std::span<const MetalGuestWrite>(small_draw_storage).first(small_count)
+            : std::span<const MetalGuestWrite>(legacy_draw_storage);
+        for(const auto& write:legacy_draw_writes)
+            for(std::size_t i=0;i<draw_winners;++i)
+                if(write.begin==bounds[i].begin && write.end==bounds[i].end)winners[i]=write;
+        if(!authority.PrepareExact(std::span(winners).first(draw_winners),draw_winners,prefix_only))
+            throw std::logic_error("Original draw exact publication changed during preparation");
+        prefix_prepared=true;
+    } catch(...) {
+        const auto error=std::current_exception();
+        // Prefix preparation itself failed: never retry the failed allocation.
+        // Earlier actual command/Track failures still take precedence.
+        commit_draw();
+        submissions.RejectWrites();
+        std::rethrow_exception(error);
+    }
+    id<MTLBuffer> output=nil;
+    id<MTLComputePipelineState> pipeline=nil;
+    id<MTLComputeCommandEncoder> encoder=nil;
+    MetalGuestAuthority::PreparedExact combined;
+    try {
+        static std::mutex lock;
+        static id<MTLComputePipelineState> cached;
+        {
+            const std::lock_guard guard(lock);
+            if(!cached || cached.device!=queue.device) {
+                cached=nil;
+                const auto url=[NSBundle.mainBundle URLForResource:@"cara-pica" withExtension:@"metallib"];
+                const auto library=url?[queue.device newLibraryWithURL:url error:nullptr]:nil;
+                const auto function=[library newFunctionWithName:@"cara_pica_display_texture_rgba8_to_linear_rgb565"];
+                if(function)cached=[queue.device newComputePipelineStateWithFunction:function error:nullptr];
+            }
+            pipeline=cached;
+        }
+        if(!pipeline || pipeline.device!=queue.device || pipeline.maxTotalThreadsPerThreadgroup<64)
+            throw std::runtime_error("Could not prepare native Metal RGB565 display pipeline");
+        output=AllocateBytes(*to);
+        if(!output || output.length!=to->Size() || output.device!=queue.device ||
+           output.storageMode!=MTLStorageModeShared ||
+           output.hazardTrackingMode!=MTLHazardTrackingModeTracked || output.heap ||
+           byte_generation==std::numeric_limits<u64>::max())
+            throw std::runtime_error("Could not prepare native Metal RGB565 display backing");
+        // Exactly the original dense publication, with original draw receipt
+        // inherited on the SAME command. Never use the command as predecessor.
+        const auto next_generation=byte_generation+1;
+        winners[draw_winners]={to->begin,to->end,std::make_shared<MetalSurfaceWriter>(
+            output,metadata.command,next_generation,to->begin,to->end,
+            [output,bytes=*to](id<MTLCommandQueue>,id<MTLResource>,u64,PAddr begin,PAddr end,
+                              std::span<u8> destination) {
+                const auto* data=static_cast<const u8*>(output.contents);
+                if(!data || !bytes.Contains({begin,end}) || destination.size()!=end-begin)return false;
+                std::memcpy(destination.data(),data+(begin-bytes.begin),destination.size());return true;
+            },0,before,output,std::nullopt,std::nullopt,metadata.validation)};
+        if(!authority.PrepareExact(std::span(winners).first(draw_winners+1),draw_winners,combined) ||
+           !authority.ValidateExactBeforeAppend(prefix_only) ||
+           !authority.ValidateExactBeforeAppend(combined) || !group.IsCurrentDisplayPrefix(*sealed))
+            throw std::logic_error("Joint display private source or publication became stale");
+        encoder=[metadata.command computeCommandEncoder];
+        if(!encoder)throw std::runtime_error("Could not start joint native Metal RGB565 display");
+    } catch(...) {
+        const auto error=std::current_exception();
+        if(encoder)[encoder endEncoding];
+        if(!prefix_prepared)submissions.Fail("Joint display lost original prepared prefix");
+        commit_draw();
+        submissions.SealNativeWrites(legacy_draw_writes);
+        authority.ApplyExactPhase(prefix_only,false,legacy_draw_writes);
+        pending.reset();
+        submissions.RejectWrites();
+        std::rethrow_exception(error);
+    }
+    // No recoverable fallback or second execution exists after suffix append.
+    try {
+        const std::array<u32,4> args{regs.input_width,regs.input_height,regs.flags,0};
+        [encoder setComputePipelineState:pipeline];
+        [encoder setTexture:texture atIndex:0];
+        [encoder setBuffer:output offset:0 atIndex:0];
+        [encoder setBytes:args.data() length:sizeof(args) atIndex:1];
+        [encoder dispatchThreadgroups:MTLSizeMake((args[0]+7)/8,(args[1]+7)/8,1)
+                threadsPerThreadgroup:MTLSizeMake(8,8,1)];
+        [encoder endEncoding];
+        commit_draw();
+        submissions.SealNativeWrites(legacy_draw_writes);
+        authority.ApplyExactPhase(combined,false,legacy_draw_writes);
+        pending.reset();
+        submissions.SealNativeWrites(std::span(winners).subspan(draw_winners,1));
+        byte_generation+=1;
+        authority.ApplyExactPhase(combined,true);
+        InvalidateAttachments({to->begin,to->end});
+        InvalidateDecodedTextures(queue,to->begin,to->end);
+        if(write_notice)write_notice(to->begin,to->end);
+        AddJoint(stats.committed);
+        AddJoint(stats.logical_draw_records,count);
+        AddJoint(stats.legacy_validation_writes,legacy_draw_writes.size());
+        AddJoint(stats.output_bytes,to->Size());
+        return true;
+    } catch(...) {submissions.RejectWrites();throw;}
+}
+
 void PicaMetalNativeDrawLane::TransferDisplay(
     MetalTransfer::DisplayTransferRegisters registers, const MetalTransfer::Pipelines& pipelines,
     const PicaMetalTextureDecoder& decoder, const MetalGuestAuthority::GuestReader& ram) {
@@ -1309,6 +1603,7 @@ void PicaMetalNativeDrawLane::TransferDisplay(
         }
         ObserveDrawDisplayGeometry(this,key);
     }
+    if(TryJointRgb565Display(registers))return;
     static const bool preserve_padding = [] {
         const auto* value = std::getenv("CARA_METAL_PRESERVE_COPY_PADDING");
         return value && std::string_view(value) == "1";

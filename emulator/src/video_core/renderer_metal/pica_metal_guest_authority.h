@@ -2,6 +2,7 @@
 #pragma once
 
 #include <functional>
+#include <array>
 #include <map>
 #include <thread>
 #include <vector>
@@ -49,6 +50,7 @@ public:
     void RejectSubmittedWrites() noexcept { faulted = true; }
 
 private:
+    friend class PicaMetalNativeDrawLane;
     std::uint64_t native_publish_batches=0,native_publish_checks_saved=0;
     struct NativeReadStats {
         std::uint64_t queries=0,batches=0,fallbacks=0,segments=0,roots=0,status_calls=0,saved=0;
@@ -58,6 +60,34 @@ private:
         PAddr end;
         MetalGuestWriterRef writer;
     };
+
+    // Lane-private, lexical transaction. No token or preparatory writer may
+    // escape to guest readers. Nonmovable so publication cannot be replayed
+    // through a second live token. Old leases pin resource destruction until
+    // after both original publication phases and destination callbacks.
+    struct PreparedExact {
+        PreparedExact() = default;
+        PreparedExact(const PreparedExact&) = delete;
+        PreparedExact& operator=(const PreparedExact&) = delete;
+        PreparedExact(PreparedExact&&) = delete;
+        PreparedExact& operator=(PreparedExact&&) = delete;
+        const MetalGuestAuthority* owner = nullptr;
+        std::array<MetalGuestWrite, 3> writes{};
+        std::array<MetalGuestWriterRef, 3> old_writers{};
+        std::array<Region*, 3> nodes{};
+        std::size_t count = 0, draw_count = 0, phase = 0;
+    };
+    struct ExactBounds { PAddr begin, end; };
+    bool CanPrepareExactBounds(std::span<const ExactBounds> bounds) const;
+    bool PrepareExact(std::span<const MetalGuestWrite> writes,
+                      std::size_t draw_count, PreparedExact& token);
+    bool ValidateExactBeforeAppend(const PreparedExact& token) const;
+    bool ExactStateMatches(const PreparedExact& token) const;
+    // Requires a physically committed/tracked command and original native
+    // SealNativeWrites first. Applies draw then Display; never seals early.
+    void ApplyExactPhase(PreparedExact& token, bool display,
+                         std::span<const MetalGuestWrite> original_draw_writes = {});
+    void ValidatePublication(std::span<const MetalGuestWrite> writes);
 
     void CheckLane() const;
     void SplitAt(PAddr position);

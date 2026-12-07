@@ -195,3 +195,33 @@ kernel void cara_pica_display_to_linear_bytes(
     guest_bytes[offset+alpha_bytes+2u]=packed.r;
     if (alpha_bytes) guest_bytes[offset]=packed.a;
 }
+
+// Exact composite of ExportPicaTiledRGBA8 and raw_rgba_layout mode2.
+// Private caller eligibility: current RGBA8Unorm texture, full flags0x2000/0x2001,
+// flags-bit flip, full equal dimensions, no crop/scale/alias, valid lifetime and a
+// checked destination span of2*width*height bytes. This kernel does not
+// establish ownership, completion or visibility: host typed proof must.
+// args={width,height,full_transfer_flags,reserved0}. Existing kernels remain unchanged.
+kernel void cara_pica_display_texture_rgba8_to_linear_rgb565(
+    texture2d<float, access::read> source [[texture(0)]],
+    device uchar* destination [[buffer(0)]], constant uint4& args [[buffer(1)]],
+    uint2 guest_xy [[thread_position_in_grid]]) {
+    const uint width=args.x, height=args.y;
+    // Host must reject unsupported requests before selecting this entry.
+    // The shader guard additionally prevents accidental crop/scale dispatch.
+    if ((args.z&~1u)!=0x2000u || args.w!=0u || width==0u || height==0u ||
+        source.get_width()!=width || source.get_height()!=height ||
+        guest_xy.x>=width || guest_xy.y>=height)
+        return;
+    const uint source_y=height-1u-guest_xy.y;
+    const uint3 bytes=uint3(rint(source.read(uint2(guest_xy.x,source_y)).rgb*255.0f));
+    // Preserve byte reconstruction BEFORE integer nearest RGB565 quantization.
+    const uint r=(bytes.r*31u+127u)/255u;
+    const uint g=(bytes.g*63u+127u)/255u;
+    const uint b=(bytes.b*31u+127u)/255u;
+    const uint packed=(r<<11u)|(g<<5u)|b;
+    const uint output_y=(args.z&1u) ? height-1u-guest_xy.y : guest_xy.y;
+    const ulong to=2u*(ulong(output_y)*ulong(width)+ulong(guest_xy.x));
+    destination[to]=uchar(packed);
+    destination[to+1u]=uchar(packed>>8u);
+}

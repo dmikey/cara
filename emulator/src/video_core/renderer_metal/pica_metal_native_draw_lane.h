@@ -89,6 +89,7 @@ public:
     void EndRefresh() { submissions.EndRefresh(group.TakeUploadWaitNs()); }
 
 private:
+    bool TryJointRgb565Display(MetalTransfer::DisplayTransferRegisters registers);
     // Initialization of a fresh private attachment, never guest byte authority.
     id<MTLCommandBuffer> pending_color_import = nil;
     bool reported_color_import_fusion = false;

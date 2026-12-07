@@ -67,10 +67,9 @@ void MetalGuestAuthority::Replace(PAddr begin, PAddr end, const MetalGuestWriter
         regions.erase(next);
 }
 
-void MetalGuestAuthority::Publish(std::span<const MetalGuestWrite> writes) {
-    CheckLane();
-    // A committed producer cannot be replayed after a failed publication.
-    faulted = true;
+// Called only while publication has already latched faulted=true. Keep the
+// original status/coverage/proof-ledger checks shared by both publication APIs.
+void MetalGuestAuthority::ValidatePublication(std::span<const MetalGuestWrite> writes) {
     static const bool reuse_coverage = [] {
         const auto* value = std::getenv("CARA_METAL_REUSE_PUBLICATION_COVERAGE");
         return value && std::string_view(value) == "1";
@@ -110,6 +109,13 @@ void MetalGuestAuthority::Publish(std::span<const MetalGuestWrite> writes) {
             throw std::runtime_error("Native Publish ledger witness exhausted");
         ++native_publish_batches;native_publish_checks_saved+=saved;
     }
+}
+
+void MetalGuestAuthority::Publish(std::span<const MetalGuestWrite> writes) {
+    CheckLane();
+    // A committed producer cannot be replayed after a failed publication.
+    faulted = true;
+    ValidatePublication(writes);
     static const bool reuse_exact = [] {
         const char* value = std::getenv("CARA_METAL_REUSE_OWNERSHIP_PUBLICATIONS");
         return value && std::string_view(value) == "1";
@@ -148,6 +154,165 @@ void MetalGuestAuthority::Publish(std::span<const MetalGuestWrite> writes) {
         for (const auto& write : writes)
             Replace(write.begin, write.end, write.writer);
     }
+    faulted = false;
+}
+
+bool MetalGuestAuthority::CanPrepareExactBounds(std::span<const ExactBounds> bounds) const {
+    CheckLane();
+    if (bounds.empty() || bounds.size() > 3 || !materialized.empty())
+        return false;
+    for (std::size_t i = 0; i < bounds.size(); ++i) {
+        const auto& range = bounds[i];
+        if (range.begin >= range.end)
+            return false;
+        const auto found = regions.find(range.begin);
+        if (found == regions.end() || found->second.end != range.end ||
+            !found->second.writer || !found->second.writer->NativePublishProof())
+            return false;
+        for (std::size_t j = 0; j < i; ++j)
+            if (bounds[j].begin < range.end && range.begin < bounds[j].end)
+                return false;
+    }
+    return true;
+}
+
+bool MetalGuestAuthority::PrepareExact(std::span<const MetalGuestWrite> writes,
+                                      std::size_t draw_count, PreparedExact& token) {
+    CheckLane();
+    if (token.owner || writes.empty() || writes.size() > token.writes.size() ||
+        draw_count == 0 || draw_count > 2 ||
+        (writes.size() != draw_count && writes.size() != draw_count + 1))
+        return false;
+    std::array<ExactBounds, 3> bounds{};
+    for (std::size_t i = 0; i < writes.size(); ++i)
+        bounds[i] = {writes[i].begin, writes[i].end};
+    if (!CanPrepareExactBounds(std::span<const ExactBounds>(bounds).first(writes.size())))
+        return false;
+    // Do not invoke methods on the new, still-private uncommitted writers.
+    // No allocation, authority mutation, virtual callback or destruction here.
+    for (std::size_t i = 0; i < writes.size(); ++i) {
+        const auto& write = writes[i];
+        if (write.begin >= write.end || !write.writer)
+            return false;
+        const auto found = regions.find(write.begin);
+        if (found == regions.end() || found->second.end != write.end ||
+            !found->second.writer || !found->second.writer->NativePublishProof())
+            return false;
+        for (std::size_t j = 0; j < i; ++j)
+            if ((writes[j].begin < write.end && write.begin < writes[j].end) ||
+                writes[j].writer == write.writer)
+                return false;
+        const auto next = std::next(found);
+        const auto previous = found == regions.begin() ? regions.end() : std::prev(found);
+        if ((previous != regions.end() && previous->second.end == write.begin &&
+             previous->second.writer == write.writer) ||
+            (next != regions.end() && next->first == write.end &&
+             next->second.writer == write.writer))
+            return false;
+    }
+    for (std::size_t i = 0; i < writes.size(); ++i) {
+        const auto found = regions.find(writes[i].begin);
+        token.writes[i] = writes[i];
+        token.old_writers[i] = found->second.writer;
+        token.nodes[i] = &found->second;
+    }
+    token.count = writes.size();
+    token.draw_count = draw_count;
+    token.owner = this;
+    return true;
+}
+
+bool MetalGuestAuthority::ExactStateMatches(const PreparedExact& token) const {
+    if (token.owner != this || token.count == 0 || token.count > 3 ||
+        token.draw_count == 0 || token.draw_count > 2 ||
+        (token.count != token.draw_count && token.count != token.draw_count + 1) ||
+        token.phase > 1 || !materialized.empty())
+        return false;
+    for (std::size_t i = 0; i < token.count; ++i) {
+        const auto& write = token.writes[i];
+        const auto found = regions.find(write.begin);
+        // Never dereference a saved node pointer before a fresh key lookup.
+        const auto& expected = token.phase == 1 && i < token.draw_count
+                                 ? write.writer : token.old_writers[i];
+        if (found == regions.end() || &found->second != token.nodes[i] ||
+            found->second.end != write.end || found->second.writer != expected)
+            return false;
+        const auto next = std::next(found);
+        const auto previous = found == regions.begin() ? regions.end() : std::prev(found);
+        if ((previous != regions.end() && previous->second.end == write.begin &&
+             previous->second.writer == write.writer) ||
+            (next != regions.end() && next->first == write.end &&
+             next->second.writer == write.writer))
+            return false;
+    }
+    return true;
+}
+
+bool MetalGuestAuthority::ValidateExactBeforeAppend(const PreparedExact& token) const {
+    CheckLane();
+    return token.phase == 0 && ExactStateMatches(token);
+}
+
+void MetalGuestAuthority::ApplyExactPhase(
+    PreparedExact& token, bool display,
+    std::span<const MetalGuestWrite> original_draw_writes) {
+    CheckLane();
+    faulted = true;
+    if (token.phase != (display ? 1u : 0u) ||
+        (display && token.count != token.draw_count + 1) || !ExactStateMatches(token))
+        throw std::logic_error("Stale prepared exact Metal publication");
+    const std::size_t first = display ? token.draw_count : 0;
+    const std::size_t count = display ? 1 : token.draw_count;
+    const auto final_writes = std::span<const MetalGuestWrite>(token.writes).subspan(first, count);
+    if (display && !original_draw_writes.empty())
+        throw std::logic_error("Display publication cannot replace draw validation span");
+    if (!display) {
+        if (original_draw_writes.empty() || original_draw_writes.size() > 128)
+            throw std::logic_error("Prepared draw publication lost original ordered writes");
+        std::array<const MetalGuestWriter*, 2> last{};
+        for (const auto& write : original_draw_writes) {
+            std::size_t target = token.draw_count;
+            for (std::size_t i = 0; i < token.draw_count; ++i)
+                if (write.begin == token.writes[i].begin && write.end == token.writes[i].end)
+                    target = i;
+            if (target == token.draw_count || !write.writer)
+                throw std::logic_error("Original draw write differs from prepared exact bounds");
+            last[target] = write.writer.get();
+            // Replacing exact nodes in the legacy order must not merge any
+            // intermediate owner into a neighbour. Final node winners alone
+            // are insufficient to prove that property for the entire span.
+            const auto found = regions.find(write.begin);
+            const auto next = std::next(found);
+            const auto previous = found == regions.begin() ? regions.end() : std::prev(found);
+            if ((previous != regions.end() && previous->second.end == write.begin &&
+                 previous->second.writer == write.writer) ||
+                (next != regions.end() && next->first == write.end &&
+                 next->second.writer == write.writer))
+                throw std::logic_error("Original draw write would merge an exact authority node");
+            for (std::size_t i = 0; i < token.draw_count; ++i)
+                if (i != target && (token.writes[i].end == write.begin ||
+                                    token.writes[i].begin == write.end))
+                    for (const auto& other : original_draw_writes)
+                        if (other.begin == token.writes[i].begin && other.writer == write.writer)
+                            throw std::logic_error("Original draw writer would merge prepared nodes");
+        }
+        for (std::size_t i = 0; i < token.draw_count; ++i)
+            if (last[i] != token.writes[i].writer.get())
+                throw std::logic_error("Prepared draw node is not the original last writer");
+    }
+    const auto writes = display ? final_writes : original_draw_writes;
+    for (const auto& write : writes)
+        if (!write.writer->NativePublishProof())
+            throw std::runtime_error("Prepared exact writer has no committed native seal");
+    ValidatePublication(writes);
+    // Native sealed writers have no authority-mutating validation callbacks.
+    // Recheck anyway before accessing retained node addresses. A mismatch is
+    // terminal; never fall back to Replace after the suffix was appended.
+    if (!ExactStateMatches(token))
+        throw std::logic_error("Prepared exact Metal publication changed during validation");
+    for (std::size_t i = first; i < first + count; ++i)
+        token.nodes[i]->writer = token.writes[i].writer;
+    ++token.phase;
     faulted = false;
 }
 

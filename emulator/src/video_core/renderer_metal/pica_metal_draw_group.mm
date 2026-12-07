@@ -10,6 +10,7 @@
 #include "common/logging/log.h"
 
 #include <algorithm>
+#include <limits>
 
 namespace Cara {
 bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& arena,
@@ -210,12 +211,15 @@ void PicaMetalDrawGroup::Abort() noexcept {
         pending.command.status < MTLCommandBufferStatusCompleted)
         [pending.command waitUntilCompleted];
     pending = {};
+    display_sealed = false;
     color = {};
     depth_stencil = {};
 }
 
 PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& draw,
                                                      const PicaMetalDrawViews& views) {
+    if (display_sealed)
+        return Result::BoundaryRequired;
     if (!queue || faulted || upload.Failed()) {
         return Result::Fault;
     }
@@ -390,12 +394,50 @@ PicaMetalDrawGroup::Result PicaMetalDrawGroup::Append(const TexturedMetalDraw& d
     return Result::Recorded;
 }
 
+std::optional<PicaMetalDrawGroup::SealedPrefix> PicaMetalDrawGroup::SealDisplayPrefix() {
+    // This specialization never admits scaled resolves or external callbacks.
+    if (std::this_thread::get_id()!=owner || faulted || upload.Failed() ||
+        display_sealed || !HasRecordedDraws() || scaled_group ||
+        resolution.Factor()!=1 || !pending.command ||
+        pending.command.commandQueue!=queue || !pending.command.retainedReferences ||
+        pending.command.status!=MTLCommandBufferStatusNotEnqueued)
+        return std::nullopt;
+    if (display_seal_epoch==std::numeric_limits<std::uint64_t>::max()) {
+        faulted=true;
+        return std::nullopt;
+    }
+    try {
+        if (!CloseGroupedMetalDraw(pending.command)) {
+            faulted=true;
+            return std::nullopt;
+        }
+    } catch (...) {
+        faulted=true;
+        throw;
+    }
+    display_sealed=true;
+    ++display_seal_epoch;
+    return SealedPrefix{this,&pending,display_seal_epoch};
+}
+
+bool PicaMetalDrawGroup::IsCurrentDisplayPrefix(const SealedPrefix& prefix) const {
+    return std::this_thread::get_id()==owner && !faulted && !upload.Failed() &&
+        display_sealed && prefix.owner==this && prefix.metadata==&pending &&
+        prefix.epoch==display_seal_epoch && HasRecordedDraws() && pending.command &&
+        pending.command.commandQueue==queue && pending.command.retainedReferences &&
+        pending.command.status==MTLCommandBufferStatusNotEnqueued;
+}
+
 std::optional<PicaMetalDrawTicket> PicaMetalDrawGroup::Commit() {
+    // A failed seal may have consumed deferred jobs. It can never be retried
+    // as an apparently empty close or submitted as a valid draw prefix.
+    if (faulted || upload.Failed())
+        return std::nullopt;
     if (!HasRecordedDraws()) {
         return std::nullopt;
     }
-    if (!CloseGroupedMetalDraw(pending.command) ||
-        (scaled_group && !resolution.Resolve(pending.command)) || !upload.Submit(pending.count)) {
+    if ((!display_sealed && (!CloseGroupedMetalDraw(pending.command) ||
+         (scaled_group && !resolution.Resolve(pending.command)))) || !upload.Submit(pending.count)) {
         // The pre-encoded prefix has no valid writer ticket and may not be
         // silently discarded or marked guest-visible.
         faulted = true;
@@ -404,6 +446,7 @@ std::optional<PicaMetalDrawTicket> PicaMetalDrawGroup::Commit() {
     pending.command_census_id = upload.TakeCommandCensusId();
     const PicaMetalDrawTicket committed = pending;
     pending = {};
+    display_sealed = false;
     color = {};
     depth_stencil = {};
     return committed;

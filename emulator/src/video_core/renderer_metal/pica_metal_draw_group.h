@@ -163,6 +163,19 @@ public:
     bool HasRecordedDraws() const { return pending.count != 0; }
 
 private:
+    friend class PicaMetalNativeDrawLane;
+    // Private lexical state, never an accepted committed producer/ticket.
+    // The lane must either submit this untouched prefix on preparation error,
+    // or append its fully prepared Display suffix and submit exactly once.
+    struct SealedPrefix {
+        const PicaMetalDrawGroup* owner;
+        const PicaMetalDrawTicket* metadata;
+        std::uint64_t epoch;
+    };
+    std::optional<SealedPrefix> SealDisplayPrefix();
+    bool IsCurrentDisplayPrefix(const SealedPrefix& prefix) const;
+    bool display_sealed = false;
+    std::uint64_t display_seal_epoch = 0;
     const std::thread::id owner = std::this_thread::get_id();
     id<MTLCommandQueue> queue;
     PicaMetalUploadArena upload;
