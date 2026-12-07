@@ -31,6 +31,83 @@
 #include "video_core/renderer_metal/exporter-adapter/pica_metal_visibility_export.h"
 #include "video_core/rasterizer_interface.h"
 
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SOURCE ONLY. Observations never select/change a renderer path.
+// Inlined helper: no separate production header or layout override.
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <ostream>
+namespace Cara::JointDeclineEvidence {
+using U64 = std::uint64_t;
+enum class Reason : U64 { RecordMismatch = 1, RecordCoverage = 2, Authority = 3 };
+enum class Lookup : U64 { Unknown = 0, NoNode = 1, ExactStart = 2,
+                         Containing = 3, NextAfterGap = 4 };
+enum class Proof : U64 { Unknown = 0, Absent = 1, Present = 2 };
+enum class Materialized : U64 { Unknown = 0, Empty = 1, Nonempty = 2 };
+struct Key {
+    U64 reason{}, flags{}, source_begin{}, source_end{};
+    U64 first_color_begin{}, first_color_end{}, first_depth_begin{}, first_depth_end{};
+    U64 slot = 3; // 0/1/2 requested bounds; 3 means record-only/no authority query
+    U64 requested_begin{}, requested_end{}, lookup{};
+    U64 found_begin{}, found_end{}, native_proof{}, materialized{};
+    bool operator==(const Key&) const = default;
+};
+struct Row { Key key{}; U64 count{}; };
+struct Journal {
+    static constexpr std::size_t Capacity = 64;
+    std::array<Row, Capacity> rows{};
+    std::size_t size{};
+    U64 observation_attempts{}, retained_observations{}, unretained_observations{};
+    U64 owner_refusals{}, invalid_inputs{};
+    bool capacity_overflow{}, counter_overflow{}, unknown_owner{};
+    bool Bump(U64& value) noexcept {
+        if (value == std::numeric_limits<U64>::max()) { counter_overflow = true; return false; }
+        ++value; return true;
+    }
+    static bool Valid(const Key& k) noexcept {
+        if (k.reason < 1 || k.reason > 3 || k.slot > 3 || k.lookup > 4 ||
+            k.native_proof > 2 || k.materialized > 2) return false;
+        if (k.reason == U64(Reason::Authority) && k.slot == 3) return false;
+        const bool found = k.lookup >= U64(Lookup::ExactStart);
+        if (found) return k.found_begin < k.found_end;
+        return k.found_begin == 0 && k.found_end == 0 && k.native_proof == 0;
+    }
+    // Caller verifies owner BEFORE any authority lookup. This method only
+    // copies scalars and never allocates/calls writer, RAM, Metal, clocks or I/O.
+    void Observe(const Key& key, bool owner_thread_verified) noexcept {
+        Bump(observation_attempts);
+        if (!owner_thread_verified) { unknown_owner = true; Bump(owner_refusals); return; }
+        if (!Valid(key)) { Bump(invalid_inputs); return; }
+        for (std::size_t i = 0; i < size; ++i) if (rows[i].key == key) {
+            Bump(rows[i].count); Bump(retained_observations); return;
+        }
+        if (size == Capacity) {
+            capacity_overflow = true; Bump(unretained_observations); return;
+        }
+        rows[size] = {key, 1}; ++size; Bump(retained_observations);
+    }
+    // Post-capture Report only. Do not call this from the decline path.
+    void Dump(std::ostream& out) const {
+        out << "schema,capacity,rows,observation_attempts,retained_observations,unretained_observations,owner_refusals,invalid_inputs,capacity_overflow,counter_overflow,unknown_owner\n"
+            << "1," << Capacity << ',' << size << ',' << observation_attempts << ','
+            << retained_observations << ',' << unretained_observations << ',' << owner_refusals
+            << ',' << invalid_inputs << ',' << capacity_overflow << ',' << counter_overflow
+            << ',' << unknown_owner << '\n'
+            << "reason,flags,source_begin,source_end,first_color_begin,first_color_end,first_depth_begin,first_depth_end,slot,requested_begin,requested_end,lookup,found_begin,found_end,native_proof,materialized,count\n";
+        for (std::size_t i = 0; i < size; ++i) {
+            const auto& k = rows[i].key;
+            out << k.reason << ',' << k.flags << ',' << k.source_begin << ',' << k.source_end << ','
+                << k.first_color_begin << ',' << k.first_color_end << ',' << k.first_depth_begin << ','
+                << k.first_depth_end << ',' << k.slot << ',' << k.requested_begin << ','
+                << k.requested_end << ',' << k.lookup << ',' << k.found_begin << ',' << k.found_end << ','
+                << k.native_proof << ',' << k.materialized << ',' << rows[i].count << '\n';
+        }
+    }
+};
+} // namespace Cara::JointDeclineEvidence
+
 namespace Cara {
 id<MTLBuffer> EncodeQueuedCheckedDepthExport(
     id<MTLCommandBuffer> command, id<MTLTexture> texture,
@@ -64,6 +141,17 @@ struct DrawDisplayJointStats {
     bool invalid=false;
 };
 thread_local DrawDisplayJointStats draw_display_joint;
+namespace JDE = ::Cara::JointDeclineEvidence;
+thread_local JDE::Journal joint_declines;
+bool JointDeclineEvidenceEnabled() {
+    static const bool value = [] {
+        const auto* v = std::getenv("CARA_METAL_JOIN_DRAW_DISPLAY_DECLINE_EVIDENCE");
+        return v && std::string_view(v) == "1";
+    }();
+    return DrawDisplayJointEnabled() && value;
+}
+
+
 void AddJoint(u64& value,u64 amount=1) {
     if(amount>std::numeric_limits<u64>::max()-value) {
         draw_display_joint.invalid=true;
@@ -73,6 +161,10 @@ void AddJoint(u64& value,u64 amount=1) {
 }
 void ReportDrawDisplayJoint(const std::string& path) {
     if(!DrawDisplayJointEnabled())return;
+    if(JointDeclineEvidenceEnabled()) {
+        std::ofstream decline_out(path+"metal-draw-display-declines.csv");
+        joint_declines.Dump(decline_out);
+    }
     const auto& s=draw_display_joint;
     std::ofstream out(path+"metal-draw-display-joint.csv");
     out << "schema,enabled,invalid,candidates,shape_reject,record_reject,authority_reject,materialized_reject,committed,logical_draw_records,legacy_validation_writes,output_bytes\n";
@@ -424,6 +516,7 @@ PicaMetalNativeDrawLane::PicaMetalNativeDrawLane(id<MTLCommandQueue> owner_queue
         draw_display_geometry.owner=this;
     }
     if(DrawDisplayJointEnabled())draw_display_joint={};
+    if(JointDeclineEvidenceEnabled())joint_declines={};
 }
 
 PicaMetalNativeDrawLane::~PicaMetalNativeDrawLane() {
@@ -1374,6 +1467,52 @@ bool PicaMetalNativeDrawLane::TryJointRgb565Display(
         AddJoint(stats.shape_reject);return false;
     }
     const auto first=metadata.Publications().front();
+    const auto observe_decline = [&](JDE::Key key, bool inspect_authority) noexcept {
+        if (!JointDeclineEvidenceEnabled()) return;
+        // Required BEFORE reading regions/materialized/oldwriter identity.
+        if (std::this_thread::get_id() != authority.lane) {
+            joint_declines.Observe(key, false); return;
+        }
+        if (inspect_authority) {
+            if (key.requested_begin >= key.requested_end || key.slot > 2 ||
+                key.requested_end > std::numeric_limits<PAddr>::max()) {
+                key.reason = 0; joint_declines.Observe(key, true); return;
+            }
+            key.lookup = 0; key.found_begin = 0; key.found_end = 0; key.native_proof = 0;
+            key.materialized = JDE::U64(authority.materialized.empty()
+                ? JDE::Materialized::Empty : JDE::Materialized::Nonempty);
+            auto found = authority.regions.lower_bound(static_cast<PAddr>(key.requested_begin));
+            if (found != authority.regions.end() && found->first == key.requested_begin) {
+                key.lookup = JDE::U64(JDE::Lookup::ExactStart);
+            } else {
+                if (found != authority.regions.begin()) {
+                    const auto previous = std::prev(found);
+                    if (previous->first < key.requested_begin && key.requested_begin < previous->second.end) {
+                        found = previous; key.lookup = JDE::U64(JDE::Lookup::Containing);
+                    }
+                }
+                if (!key.lookup) key.lookup = JDE::U64(found == authority.regions.end()
+                    ? JDE::Lookup::NoNode : JDE::Lookup::NextAfterGap);
+            }
+            if (key.lookup >= JDE::U64(JDE::Lookup::ExactStart)) {
+                key.found_begin = found->first; key.found_end = found->second.end;
+                // NativePublishProof is existing NONVIRTUAL noexcept self-bound
+                // scalar access. Never call Status/Covers/Residency/Export here.
+                key.native_proof = JDE::U64(found->second.writer && found->second.writer->NativePublishProof()
+                    ? JDE::Proof::Present : JDE::Proof::Absent);
+            }
+        }
+        joint_declines.Observe(key, true);
+    };
+    const auto base_decline_key=[&] {
+        JDE::Key key{};
+        key.flags=regs.flags;key.source_begin=from->begin;key.source_end=from->end;
+        key.first_color_begin=first.color.bytes.begin;key.first_color_end=first.color.bytes.end;
+        key.first_depth_begin=first.depth_stencil.bytes.begin;
+        key.first_depth_end=first.depth_stencil.bytes.end;
+        return key;
+    };
+
     const auto equal=[](const PicaMetalWriter& a,const PicaMetalWriter& b) {
         return a.backing_generation==b.backing_generation &&
             a.bytes.begin==b.bytes.begin && a.bytes.end==b.bytes.end;
@@ -1381,12 +1520,16 @@ bool PicaMetalNativeDrawLane::TryJointRgb565Display(
     for(std::size_t i=0;i<metadata.count;++i)
         if(!equal(first.color,metadata.Publications()[i].color) ||
            !equal(first.depth_stencil,metadata.Publications()[i].depth_stencil)) {
-            AddJoint(stats.record_reject);return false;
+            AddJoint(stats.record_reject);
+            auto key=base_decline_key();key.reason=JDE::U64(JDE::Reason::RecordMismatch);
+            observe_decline(key,false);return false;
         }
     if(first.color.bytes.begin!=view.authoritative_bytes.begin ||
        first.color.bytes.end!=view.authoritative_bytes.end ||
        first.color.backing_generation!=view.backing_generation) {
-        AddJoint(stats.record_reject);return false;
+        AddJoint(stats.record_reject);
+            auto key=base_decline_key();key.reason=JDE::U64(JDE::Reason::RecordCoverage);
+            observe_decline(key,false);return false;
     }
     const auto dirty=[](const PicaMetalWriter& w) {
         return w.bytes.begin!=0 || w.bytes.end!=0;
@@ -1400,7 +1543,9 @@ bool PicaMetalNativeDrawLane::TryJointRgb565Display(
            first.depth_stencil.bytes.end!=depth.authoritative_bytes.end ||
            first.depth_stencil.backing_generation!=depth.backing_generation ||
            depth.authoritative_bytes.end>std::numeric_limits<PAddr>::max()) {
-            AddJoint(stats.record_reject);return false;
+            AddJoint(stats.record_reject);
+            auto key=base_decline_key();key.reason=JDE::U64(JDE::Reason::RecordCoverage);
+            observe_decline(key,false);return false;
         }
         bounds[draw_winners++]={static_cast<PAddr>(first.depth_stencil.bytes.begin),
                                static_cast<PAddr>(first.depth_stencil.bytes.end)};
@@ -1410,6 +1555,12 @@ bool PicaMetalNativeDrawLane::TryJointRgb565Display(
     if(!authority.CanPrepareExactBounds(std::span(bounds).first(draw_winners+1))) {
         AddJoint(stats.authority_reject);
         if(!authority.materialized.empty())AddJoint(stats.materialized_reject);
+        if(JointDeclineEvidenceEnabled())
+            for(std::size_t i=0;i<draw_winners+1;++i) {
+                auto key=base_decline_key();key.reason=JDE::U64(JDE::Reason::Authority);
+                key.slot=i;key.requested_begin=bounds[i].begin;key.requested_end=bounds[i].end;
+                observe_decline(key,true);
+            }
         return false;
     }
     // From this point no unsupported fallback is allowed. All errors retain
