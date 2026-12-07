@@ -1,0 +1,11 @@
+{
+  "baseline_engine_fingerprint": "a77e6ef63f1aa29fcd8952fa69b2339f2a633924cb636a80cddaa873353a2a3d",
+  "candidate_engine_fingerprint": "4fbb3ad514d77f0fa4bdf12bcbcc492ffa32fe0dabf014abbd9a92bd853068b0",
+  "candidate_binary_sha256": "f5ffb0704e5abc022e7f4202c7c1eac438775422874c30a76d972e40d44e3b86",
+  "files": {
+    "implementation.patch": "faae505925479f889a8a2b96da6bcc79867321d96977e9b7951701b3102162a2",
+    "cpu_fixture.cpp": "4072859978df30b317fc02ee334f7af979970933cfe2ec42cb6b10f4466db623"
+  },
+  "source_scope": "Experimental patch and authored CPU fixture only; no extracted game code or assets",
+  "integration_scope": "Patch targets the frozen performance baseline; it is not applied to the main source tree"
+}

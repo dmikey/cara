@@ -1,0 +1,14 @@
+{
+  "recommendation": "KEEP FOURPAIR OFF: no stable wall gain",
+  "engine_fingerprint": "4fbb3ad514d77f0fa4bdf12bcbcc492ffa32fe0dabf014abbd9a92bd853068b0",
+  "binary_sha256": "f5ffb0704e5abc022e7f4202c7c1eac438775422874c30a76d972e40d44e3b86",
+  "fused_entries_per_120_refreshes": {
+    "stories": 382787,
+    "luigi": 488,
+    "zelda": 5280
+  },
+  "validation_case_count": 18,
+  "final_receipt_sha256": "9c9015b405fafc29aed46bae88c3afd7609bb1f494cdb1fd79022455454455fc",
+  "Stories_counterbalanced_summary_sha256": "3dbbfcb6cd34859695c2b602e42f1107ee74901ca86424d3f4ddf9a5f03d5d6c",
+  "source_scope": "Authored generic implementation patch, fixture, and aggregate experiment results only; no ROM code or assets"
+}

@@ -4,21 +4,38 @@
 
 #include <array>
 #include <cstring>
+#include <stdexcept>
+#include <boost/serialization/array.hpp>
+#include <boost/serialization/binary_object.hpp>
 #include "audio_core/dsp_interface.h"
+#include "common/archives.h"
 #include "common/assert.h"
 #include "common/common_types.h"
 #include "common/logging/log.h"
 #include "common/swap.h"
 #include "core/arm/arm_interface.h"
 #include "core/core.h"
+#include "core/global.h"
 #include "core/hle/kernel/memory.h"
 #include "core/hle/kernel/process.h"
 #include "core/hle/lock.h"
 #include "core/memory.h"
+#include "core/settings.h"
 #include "video_core/renderer_base.h"
 #include "video_core/video_core.h"
 
+SERIALIZE_EXPORT_IMPL(Memory::MemorySystem::BackingMemImpl<Memory::Region::FCRAM>)
+SERIALIZE_EXPORT_IMPL(Memory::MemorySystem::BackingMemImpl<Memory::Region::VRAM>)
+SERIALIZE_EXPORT_IMPL(Memory::MemorySystem::BackingMemImpl<Memory::Region::DSP>)
+SERIALIZE_EXPORT_IMPL(Memory::MemorySystem::BackingMemImpl<Memory::Region::N3DS>)
+
 namespace Memory {
+
+void PageTable::Clear() {
+    pointers.raw.fill(nullptr);
+    pointers.refs.fill(MemoryRef());
+    attributes.fill(PageType::Unmapped);
+}
 
 class RasterizerCacheMarker {
 public:
@@ -52,6 +69,15 @@ private:
     std::array<bool, VRAM_SIZE / PAGE_SIZE> vram{};
     std::array<bool, LINEAR_HEAP_SIZE / PAGE_SIZE> linear_heap{};
     std::array<bool, NEW_LINEAR_HEAP_SIZE / PAGE_SIZE> new_linear_heap{};
+
+    static_assert(sizeof(bool) == 1);
+    friend class boost::serialization::access;
+    template <typename Archive>
+    void serialize(Archive& ar, const unsigned int file_version) {
+        ar& vram;
+        ar& linear_heap;
+        ar& new_linear_heap;
+    }
 };
 
 class MemorySystem::Impl {
@@ -62,26 +88,172 @@ public:
     std::unique_ptr<u8[]> vram = std::make_unique<u8[]>(Memory::VRAM_SIZE);
     std::unique_ptr<u8[]> n3ds_extra_ram = std::make_unique<u8[]>(Memory::N3DS_EXTRA_RAM_SIZE);
 
-    PageTable* current_page_table = nullptr;
+    std::shared_ptr<PageTable> current_page_table = nullptr;
     RasterizerCacheMarker cache_marker;
-    std::vector<PageTable*> page_table_list;
+    std::vector<std::shared_ptr<PageTable>> page_table_list;
 
     AudioCore::DspInterface* dsp = nullptr;
+
+    std::shared_ptr<BackingMem> fcram_mem;
+    std::shared_ptr<BackingMem> vram_mem;
+    std::shared_ptr<BackingMem> n3ds_extra_ram_mem;
+    std::shared_ptr<BackingMem> dsp_mem;
+    // Read-only while emulation runs. Owner slots stay at stable addresses even
+    // when save-state loading replaces the shared backing objects.
+    std::array<PhysMemRegionInfo,4> physical_regions;
+    void RefreshPhysicalRegions() {
+        const auto region = [](const std::shared_ptr<BackingMem>& owner, PAddr start, u32 size) {
+            if (!owner || owner->GetSize() != size)
+                throw std::runtime_error("Invalid physical memory backing size");
+            return PhysMemRegionInfo{&owner, start, start + size};
+        };
+        physical_regions = {{region(vram_mem, VRAM_PADDR, VRAM_SIZE),
+                             region(dsp_mem, DSP_RAM_PADDR, DSP_RAM_SIZE),
+                             region(fcram_mem, FCRAM_PADDR, FCRAM_N3DS_SIZE),
+                             region(n3ds_extra_ram_mem, N3DS_EXTRA_RAM_PADDR, N3DS_EXTRA_RAM_SIZE)}};
+    }
+
+    Impl();
+
+    const u8* GetPtr(Region r) const {
+        switch (r) {
+        case Region::VRAM:
+            return vram.get();
+        case Region::DSP:
+            return dsp->GetDspMemory().data();
+        case Region::FCRAM:
+            return fcram.get();
+        case Region::N3DS:
+            return n3ds_extra_ram.get();
+        default:
+            UNREACHABLE();
+        }
+    }
+
+    u8* GetPtr(Region r) {
+        switch (r) {
+        case Region::VRAM:
+            return vram.get();
+        case Region::DSP:
+            return dsp->GetDspMemory().data();
+        case Region::FCRAM:
+            return fcram.get();
+        case Region::N3DS:
+            return n3ds_extra_ram.get();
+        default:
+            UNREACHABLE();
+        }
+    }
+
+    u32 GetSize(Region r) const {
+        switch (r) {
+        case Region::VRAM:
+            return VRAM_SIZE;
+        case Region::DSP:
+            return DSP_RAM_SIZE;
+        case Region::FCRAM:
+            return FCRAM_N3DS_SIZE;
+        case Region::N3DS:
+            return N3DS_EXTRA_RAM_SIZE;
+        default:
+            UNREACHABLE();
+        }
+    }
+
+private:
+    friend class boost::serialization::access;
+    template <class Archive>
+    void serialize(Archive& ar, const unsigned int file_version) {
+        bool save_n3ds_ram = Settings::values.is_new_3ds;
+        ar& save_n3ds_ram;
+        ar& boost::serialization::make_binary_object(vram.get(), Memory::VRAM_SIZE);
+        ar& boost::serialization::make_binary_object(
+            fcram.get(), save_n3ds_ram ? Memory::FCRAM_N3DS_SIZE : Memory::FCRAM_SIZE);
+        ar& boost::serialization::make_binary_object(
+            n3ds_extra_ram.get(), save_n3ds_ram ? Memory::N3DS_EXTRA_RAM_SIZE : 0);
+        ar& cache_marker;
+        ar& page_table_list;
+        // dsp is set from Core::System at startup
+        ar& current_page_table;
+        ar& fcram_mem;
+        ar& vram_mem;
+        ar& n3ds_extra_ram_mem;
+        ar& dsp_mem;
+        if (Archive::is_loading::value) RefreshPhysicalRegions();
+    }
 };
+
+// We use this rather than BufferMem because we don't want new objects to be allocated when
+// deserializing. This avoids unnecessary memory thrashing.
+template <Region R>
+class MemorySystem::BackingMemImpl : public BackingMem {
+public:
+    BackingMemImpl() : impl(*Core::Global<Core::System>().Memory().impl) {}
+    explicit BackingMemImpl(MemorySystem::Impl& impl_) : impl(impl_) {}
+    u8* GetPtr() override {
+        return impl.GetPtr(R);
+    }
+    const u8* GetPtr() const override {
+        return impl.GetPtr(R);
+    }
+    std::size_t GetSize() const override {
+        return impl.GetSize(R);
+    }
+
+private:
+    MemorySystem::Impl& impl;
+
+    template <class Archive>
+    void serialize(Archive& ar, const unsigned int) {
+        ar& boost::serialization::base_object<BackingMem>(*this);
+    }
+    friend class boost::serialization::access;
+};
+
+MemorySystem::Impl::Impl()
+    : fcram_mem(std::make_shared<BackingMemImpl<Region::FCRAM>>(*this)),
+      vram_mem(std::make_shared<BackingMemImpl<Region::VRAM>>(*this)),
+      n3ds_extra_ram_mem(std::make_shared<BackingMemImpl<Region::N3DS>>(*this)),
+      dsp_mem(std::make_shared<BackingMemImpl<Region::DSP>>(*this)) {
+    RefreshPhysicalRegions();
+}
 
 MemorySystem::MemorySystem() : impl(std::make_unique<Impl>()) {}
 MemorySystem::~MemorySystem() = default;
 
-void MemorySystem::SetCurrentPageTable(PageTable* page_table) {
-    impl->current_page_table = page_table;
+template <class Archive>
+void MemorySystem::serialize(Archive& ar, const unsigned int file_version) {
+    if (Archive::is_loading::value) phys_mem_region_cache.store(4, std::memory_order_relaxed);
+    ar&* impl.get();
+    if (Archive::is_loading::value) {
+        // These flags describe host renderer resources, which are rebuilt after a
+        // state load. Saved VRAM/RAM is authoritative; no old GPU surface exists.
+        impl->cache_marker = {};
+        for (auto& table : impl->page_table_list) {
+            if (!table) throw std::runtime_error("Invalid saved page table");
+            for (std::size_t page=0;page<PAGE_TABLE_NUM_ENTRIES;++page) {
+                if (table->attributes[page] != PageType::RasterizerCachedMemory) continue;
+                table->attributes[page]=PageType::Memory;
+                table->pointers[page]=GetPointerForRasterizerCache(static_cast<VAddr>(page << PAGE_BITS));
+            }
+        }
+    }
 }
 
-PageTable* MemorySystem::GetCurrentPageTable() const {
+SERIALIZE_IMPL(MemorySystem)
+
+void MemorySystem::SetCurrentPageTable(std::shared_ptr<PageTable> page_table) {
+    impl->current_page_table = page_table;
+    current_page_table = page_table.get();
+}
+
+std::shared_ptr<PageTable> MemorySystem::GetCurrentPageTable() const {
     return impl->current_page_table;
 }
 
-void MemorySystem::MapPages(PageTable& page_table, u32 base, u32 size, u8* memory, PageType type) {
-    LOG_DEBUG(HW_Memory, "Mapping {} onto {:08X}-{:08X}", (void*)memory, base * PAGE_SIZE,
+void MemorySystem::MapPages(PageTable& page_table, u32 base, u32 size, MemoryRef memory,
+                            PageType type) {
+    LOG_DEBUG(HW_Memory, "Mapping {} onto {:08X}-{:08X}", (void*)memory.GetPtr(), base * PAGE_SIZE,
               (base + size) * PAGE_SIZE);
 
     RasterizerFlushVirtualRegion(base << PAGE_BITS, size * PAGE_SIZE,
@@ -101,12 +273,12 @@ void MemorySystem::MapPages(PageTable& page_table, u32 base, u32 size, u8* memor
         }
 
         base += 1;
-        if (memory != nullptr)
+        if (memory != nullptr && memory.GetSize() > PAGE_SIZE)
             memory += PAGE_SIZE;
     }
 }
 
-void MemorySystem::MapMemoryRegion(PageTable& page_table, VAddr base, u32 size, u8* target) {
+void MemorySystem::MapMemoryRegion(PageTable& page_table, VAddr base, u32 size, MemoryRef target) {
     ASSERT_MSG((size & PAGE_MASK) == 0, "non-page aligned size: {:08X}", size);
     ASSERT_MSG((base & PAGE_MASK) == 0, "non-page aligned base: {:08X}", base);
     MapPages(page_table, base / PAGE_SIZE, size / PAGE_SIZE, target, PageType::Memory);
@@ -118,31 +290,51 @@ void MemorySystem::UnmapRegion(PageTable& page_table, VAddr base, u32 size) {
     MapPages(page_table, base / PAGE_SIZE, size / PAGE_SIZE, nullptr, PageType::Unmapped);
 }
 
-u8* MemorySystem::GetPointerForRasterizerCache(VAddr addr) {
+MemoryRef MemorySystem::GetPointerForRasterizerCache(VAddr addr) {
     if (addr >= LINEAR_HEAP_VADDR && addr < LINEAR_HEAP_VADDR_END) {
-        return impl->fcram.get() + (addr - LINEAR_HEAP_VADDR);
+        return {impl->fcram_mem, addr - LINEAR_HEAP_VADDR};
     }
     if (addr >= NEW_LINEAR_HEAP_VADDR && addr < NEW_LINEAR_HEAP_VADDR_END) {
-        return impl->fcram.get() + (addr - NEW_LINEAR_HEAP_VADDR);
+        return {impl->fcram_mem, addr - NEW_LINEAR_HEAP_VADDR};
     }
     if (addr >= VRAM_VADDR && addr < VRAM_VADDR_END) {
-        return impl->vram.get() + (addr - VRAM_VADDR);
+        return {impl->vram_mem, addr - VRAM_VADDR};
     }
     UNREACHABLE();
 }
 
-void MemorySystem::RegisterPageTable(PageTable* page_table) {
-    impl->page_table_list.push_back(page_table);
+void MemorySystem::RegisterPageTable(std::shared_ptr<PageTable> page_table) {
+    if (std::find(impl->page_table_list.begin(), impl->page_table_list.end(), page_table)==impl->page_table_list.end())
+        impl->page_table_list.push_back(page_table);
 }
 
-void MemorySystem::UnregisterPageTable(PageTable* page_table) {
-    impl->page_table_list.erase(
-        std::find(impl->page_table_list.begin(), impl->page_table_list.end(), page_table));
+void MemorySystem::UnregisterPageTable(std::shared_ptr<PageTable> page_table) {
+    auto it = std::find(impl->page_table_list.begin(), impl->page_table_list.end(), page_table);
+    if (it != impl->page_table_list.end()) {
+        impl->page_table_list.erase(it);
+    }
 }
 
+static MMIORegionPointer GetMMIOHandler(const PageTable& table, VAddr addr) {
+    for (const auto& region : table.special_regions)
+        if (addr >= region.base && u64(addr) < u64(region.base) + region.size) return region.handler;
+    throw std::runtime_error("Memory-mapped IO region has no handler");
+}
+template <typename T> T ReadMMIO(MMIORegionPointer handler, VAddr addr) {
+    if constexpr (sizeof(T) == 1) return handler->Read8(addr);
+    else if constexpr (sizeof(T) == 2) return handler->Read16(addr);
+    else if constexpr (sizeof(T) == 4) return handler->Read32(addr);
+    else return handler->Read64(addr);
+}
+template <typename T> void WriteMMIO(MMIORegionPointer handler, VAddr addr, T value) {
+    if constexpr (sizeof(T) == 1) handler->Write8(addr, value);
+    else if constexpr (sizeof(T) == 2) handler->Write16(addr, value);
+    else if constexpr (sizeof(T) == 4) handler->Write32(addr, value);
+    else handler->Write64(addr, value);
+}
 template <typename T>
 T MemorySystem::Read(const VAddr vaddr) {
-    const u8* page_pointer = impl->current_page_table->pointers[vaddr >> PAGE_BITS];
+    const u8* page_pointer = current_page_table->pointers[vaddr >> PAGE_BITS];
     if (page_pointer) {
         // NOTE: Avoid adding any extra logic to this fast-path block
         T value;
@@ -150,20 +342,23 @@ T MemorySystem::Read(const VAddr vaddr) {
         return value;
     }
 
-    PageType type = impl->current_page_table->attributes[vaddr >> PAGE_BITS];
+    PageType type = current_page_table->attributes[vaddr >> PAGE_BITS];
     switch (type) {
     case PageType::Unmapped:
         LOG_ERROR(HW_Memory, "unmapped Read{} @ 0x{:08X}", sizeof(T) * 8, vaddr);
         return 0;
     case PageType::Memory:
         ASSERT_MSG(false, "Mapped memory page without a pointer @ {:08X}", vaddr);
-        return 0;
+        break;
     case PageType::RasterizerCachedMemory: {
-        T value;
         RasterizerFlushVirtualRegion(vaddr, sizeof(T), FlushMode::Flush);
+
+        T value;
         std::memcpy(&value, GetPointerForRasterizerCache(vaddr), sizeof(T));
         return value;
     }
+    case PageType::Special:
+        return ReadMMIO<T>(GetMMIOHandler(*current_page_table, vaddr), vaddr);
     default:
         UNREACHABLE();
     }
@@ -171,14 +366,14 @@ T MemorySystem::Read(const VAddr vaddr) {
 
 template <typename T>
 void MemorySystem::Write(const VAddr vaddr, const T data) {
-    u8* page_pointer = impl->current_page_table->pointers[vaddr >> PAGE_BITS];
+    u8* page_pointer = current_page_table->pointers[vaddr >> PAGE_BITS];
     if (page_pointer) {
         // NOTE: Avoid adding any extra logic to this fast-path block
         std::memcpy(&page_pointer[vaddr & PAGE_MASK], &data, sizeof(T));
         return;
     }
 
-    PageType type = impl->current_page_table->attributes[vaddr >> PAGE_BITS];
+    PageType type = current_page_table->attributes[vaddr >> PAGE_BITS];
     switch (type) {
     case PageType::Unmapped:
         LOG_ERROR(HW_Memory, "unmapped Write{} 0x{:08X} @ 0x{:08X}", sizeof(data) * 8, (u32)data,
@@ -192,13 +387,16 @@ void MemorySystem::Write(const VAddr vaddr, const T data) {
         std::memcpy(GetPointerForRasterizerCache(vaddr), &data, sizeof(T));
         break;
     }
+    case PageType::Special:
+        WriteMMIO(GetMMIOHandler(*current_page_table, vaddr), vaddr, data);
+        return;
     default:
         UNREACHABLE();
     }
 }
 
 bool IsValidVirtualAddress(const Kernel::Process& process, const VAddr vaddr) {
-    auto& page_table = process.vm_manager.page_table;
+    auto& page_table = *process.vm_manager.page_table;
 
     auto page_pointer = page_table.pointers[vaddr >> PAGE_BITS];
     if (page_pointer)
@@ -215,12 +413,12 @@ bool MemorySystem::IsValidPhysicalAddress(const PAddr paddr) {
 }
 
 u8* MemorySystem::GetPointer(const VAddr vaddr) {
-    u8* page_pointer = impl->current_page_table->pointers[vaddr >> PAGE_BITS];
+    u8* page_pointer = current_page_table->pointers[vaddr >> PAGE_BITS];
     if (page_pointer) {
         return page_pointer + (vaddr & PAGE_MASK);
     }
 
-    if (impl->current_page_table->attributes[vaddr >> PAGE_BITS] ==
+    if (current_page_table->attributes[vaddr >> PAGE_BITS] ==
         PageType::RasterizerCachedMemory) {
         return GetPointerForRasterizerCache(vaddr);
     }
@@ -229,40 +427,53 @@ u8* MemorySystem::GetPointer(const VAddr vaddr) {
     return nullptr;
 }
 
-std::string MemorySystem::ReadCString(VAddr vaddr, u32 max_length) {
-    std::string result;
-    while (max_length > 0) {
-        const u8* page_pointer = impl->current_page_table->pointers[vaddr >> PAGE_BITS];
-        if (page_pointer) {
-            char value = page_pointer[vaddr & PAGE_MASK];
-            if (value == 0) {
-                break;
-            }
-            result.push_back(value);
-        } else {
+std::string MemorySystem::ReadCString(VAddr vaddr, std::size_t max_length) {
+    std::string string;
+    string.reserve(max_length);
+    for (std::size_t i = 0; i < max_length; ++i) {
+        char c = Read8(vaddr);
+        if (c == '\0')
             break;
-        }
-        vaddr += 1;
-        max_length -= 1;
+        string.push_back(c);
+        ++vaddr;
     }
-    return result;
+    string.shrink_to_fit();
+    return string;
+}
+
+// Direct-pointer path adapted from Azahar commit 47cd41cc58a4671147ad5f7727fc7ccb0b194826.
+// Keep Cara's existing null-at-end bounds and owning MemoryRef behavior.
+MemorySystem::PhysMemRegionInfo MemorySystem::GetPhysMemRegionInfo(PAddr address) {
+    const auto& regions = impl->physical_regions;
+    const unsigned cached = phys_mem_region_cache.load(std::memory_order_relaxed);
+    if (cached < regions.size() && address >= regions[cached].region_start &&
+        address < regions[cached].region_end) return regions[cached];
+    const auto region = std::find_if(regions.begin(), regions.end(), [address](const auto& info) {
+        // Include the upper bound in the search, then preserve Cara's null-at-end
+        // behavior below without logging it as an unknown physical region.
+        return address >= info.region_start && address <= info.region_end;
+    });
+    if (region == regions.end() || address == region->region_end) {
+        if (region == regions.end())
+            LOG_ERROR(HW_Memory, "unknown GetPhysicalPointer @ 0x{:08X}", address);
+        phys_mem_region_cache.store(4, std::memory_order_relaxed);
+        return {};
+    }
+    phys_mem_region_cache.store(static_cast<unsigned>(region - regions.begin()),
+                                std::memory_order_relaxed);
+    return *region;
 }
 
 u8* MemorySystem::GetPhysicalPointer(PAddr address) {
-    if (address >= VRAM_PADDR && address <= VRAM_PADDR_END) {
-        return impl->vram.get() + (address - VRAM_PADDR);
-    }
-    if (address >= DSP_RAM_PADDR && address <= DSP_RAM_PADDR_END) {
-        return impl->dsp->GetDspMemory().data() + (address - DSP_RAM_PADDR);
-    }
-    if (address >= FCRAM_PADDR && address <= FCRAM_N3DS_PADDR_END) {
-        return impl->fcram.get() + (address - FCRAM_PADDR);
-    }
-    if (address >= N3DS_EXTRA_RAM_PADDR && address <= N3DS_EXTRA_RAM_PADDR_END) {
-        return impl->n3ds_extra_ram.get() + (address - N3DS_EXTRA_RAM_PADDR);
-    }
-    LOG_ERROR(HW_Memory, "unknown GetPhysicalPointer @ 0x{:08X}", address);
-    return nullptr;
+    const auto region = GetPhysMemRegionInfo(address);
+    if (!region.backing_mem) return nullptr;
+    return (*region.backing_mem)->GetPtr() + (address - region.region_start);
+}
+
+MemoryRef MemorySystem::GetPhysicalRef(PAddr address) {
+    const auto region = GetPhysMemRegionInfo(address);
+    if (!region.backing_mem) return {nullptr};
+    return {*region.backing_mem, address - region.region_start};
 }
 
 /// For a rasterizer-accessible PAddr, gets a list of all possible VAddr
@@ -347,7 +558,24 @@ void RasterizerFlushAndInvalidateRegion(PAddr start, u32 size) {
     VideoCore::Rasterizer()->FlushAndInvalidateRegion(start, size);
 }
 
+void RasterizerClearAll(bool flush) {
+    // Since pages are unmapped on shutdown after video core is shutdown, the renderer may be
+    // null here
+    if (VideoCore::Rasterizer() == nullptr) {
+        return;
+    }
+
+    if (flush) VideoCore::Rasterizer()->FlushAll();
+    VideoCore::Rasterizer()->InvalidateRegion(0, 0xFFFFFFFFu);
+}
+
 void RasterizerFlushVirtualRegion(VAddr start, u32 size, FlushMode mode) {
+    // Since pages are unmapped on shutdown after video core is shutdown, the renderer may be
+    // null here
+    if (VideoCore::Rasterizer() == nullptr) {
+        return;
+    }
+
     VAddr end = start + size;
 
     auto CheckRegion = [&](VAddr region_start, VAddr region_end, PAddr paddr_region_start) {
@@ -388,7 +616,7 @@ u16 MemorySystem::Read16(const VAddr addr) {
     return Read<u16_le>(addr);
 }
 
-u32 MemorySystem::Read32(const VAddr addr) {
+u32 MemorySystem::Read32Slow(const VAddr addr) {
     return Read<u32_le>(addr);
 }
 
@@ -398,7 +626,7 @@ u64 MemorySystem::Read64(const VAddr addr) {
 
 void MemorySystem::ReadBlock(const Kernel::Process& process, const VAddr src_addr,
                              void* dest_buffer, const std::size_t size) {
-    auto& page_table = process.vm_manager.page_table;
+    auto& page_table = *process.vm_manager.page_table;
 
     std::size_t remaining_size = size;
     std::size_t page_index = src_addr >> PAGE_BITS;
@@ -456,7 +684,7 @@ void MemorySystem::Write64(const VAddr addr, const u64 data) {
 
 void MemorySystem::WriteBlock(const Kernel::Process& process, const VAddr dest_addr,
                               const void* src_buffer, const std::size_t size) {
-    auto& page_table = process.vm_manager.page_table;
+    auto& page_table = *process.vm_manager.page_table;
     std::size_t remaining_size = size;
     std::size_t page_index = dest_addr >> PAGE_BITS;
     std::size_t page_offset = dest_addr & PAGE_MASK;
@@ -496,10 +724,12 @@ void MemorySystem::WriteBlock(const Kernel::Process& process, const VAddr dest_a
 
 void MemorySystem::ZeroBlock(const Kernel::Process& process, const VAddr dest_addr,
                              const std::size_t size) {
-    auto& page_table = process.vm_manager.page_table;
+    auto& page_table = *process.vm_manager.page_table;
     std::size_t remaining_size = size;
     std::size_t page_index = dest_addr >> PAGE_BITS;
     std::size_t page_offset = dest_addr & PAGE_MASK;
+
+    static const std::array<u8, PAGE_SIZE> zeros = {};
 
     while (remaining_size > 0) {
         const std::size_t copy_amount = std::min(PAGE_SIZE - page_offset, remaining_size);
@@ -515,6 +745,12 @@ void MemorySystem::ZeroBlock(const Kernel::Process& process, const VAddr dest_ad
         case PageType::Memory: {
             u8* dest_ptr = page_table.pointers[page_index] + page_offset;
             std::memset(dest_ptr, 0, copy_amount);
+            break;
+        }
+        case PageType::Special: {
+            MMIORegionPointer handler = GetMMIOHandler(page_table, current_vaddr);
+            DEBUG_ASSERT(handler);
+            handler->WriteBlock(current_vaddr, zeros.data(), copy_amount);
             break;
         }
         case PageType::RasterizerCachedMemory: {
@@ -541,7 +777,7 @@ void MemorySystem::CopyBlock(const Kernel::Process& process, VAddr dest_addr, VA
 void MemorySystem::CopyBlock(const Kernel::Process& dest_process,
                              const Kernel::Process& src_process, VAddr dest_addr, VAddr src_addr,
                              std::size_t size) {
-    auto& page_table = src_process.vm_manager.page_table;
+    auto& page_table = *src_process.vm_manager.page_table;
     std::size_t remaining_size = size;
     std::size_t page_index = src_addr >> PAGE_BITS;
     std::size_t page_offset = src_addr & PAGE_MASK;
@@ -589,8 +825,13 @@ u32 MemorySystem::GetFCRAMOffset(const u8* pointer) {
 }
 
 u8* MemorySystem::GetFCRAMPointer(u32 offset) {
-    DEBUG_ASSERT(offset <= Memory::FCRAM_N3DS_SIZE);
+    ASSERT(offset <= Memory::FCRAM_N3DS_SIZE);
     return impl->fcram.get() + offset;
+}
+
+MemoryRef MemorySystem::GetFCRAMRef(u32 offset) {
+    ASSERT(offset <= Memory::FCRAM_N3DS_SIZE);
+    return MemoryRef(impl->fcram_mem, offset);
 }
 
 void MemorySystem::SetDSP(AudioCore::DspInterface& dsp) {
@@ -598,3 +839,11 @@ void MemorySystem::SetDSP(AudioCore::DspInterface& dsp) {
 }
 
 } // namespace Memory
+
+namespace Memory {
+void MemorySystem::MapIoRegion(PageTable& table, VAddr base, u32 size, MMIORegionPointer handler) {
+    ASSERT((base & PAGE_MASK) == 0 && (size & PAGE_MASK) == 0);
+    MapPages(table, base / PAGE_SIZE, size / PAGE_SIZE, nullptr, PageType::Special);
+    table.special_regions.push_back({base, size, std::move(handler)});
+}
+}

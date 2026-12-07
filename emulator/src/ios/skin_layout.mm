@@ -10,9 +10,49 @@ CGRect CaraSkinRect(NSDictionary* value) {
     return CGRectMake([value[@"x"] doubleValue],[value[@"y"] doubleValue],
                       [value[@"width"] doubleValue],[value[@"height"] doubleValue]);
 }
+NSDictionary* CaraControllerSkinRepresentation(BOOL landscape) {
+    static NSDictionary* portrait;
+    static NSDictionary* wide;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        const auto rect=[](CGFloat x,CGFloat y,CGFloat w,CGFloat h) {
+            return @{@"x":@(x),@"y":@(y),@"width":@(w),@"height":@(h)};
+        };
+        const auto make=[&](BOOL horizontal,NSDictionary* top,NSDictionary* bottom) {
+            return @{@"mappingSize":horizontal?@{@"width":@1200,@"height":@900}:@{@"width":@900,@"height":@1200},
+                @"screens":@[@{@"outputFrame":top},@{@"outputFrame":bottom}],
+                @"items":@[@{@"frame":bottom,@"inputs":@{@"x":@"touchScreenX",@"y":@"touchScreenY"}}],
+                @"assets":@{},@"caraStatsFrame":rect(34,24,410,72)};
+        };
+        portrait=make(NO,rect(55,112,790,474),rect(130,612,640,480));
+        wide=make(YES,rect(36,260,610,366),rect(674,260,490,367.5));
+    });
+    return landscape?wide:portrait;
+}
+BOOL CaraSkinHasTouchMenu(NSDictionary* representation) {
+    for (NSDictionary* item in representation[@"items"]) {
+        NSArray* inputs=item[@"inputs"];
+        if ([inputs isKindOfClass:NSArray.class] && [inputs containsObject:@"menu"]) return YES;
+    }
+    return NO;
+}
 CGRect CaraAspectFit(CGSize source, CGRect destination) {
     const double scale=MIN(destination.size.width/source.width,destination.size.height/source.height);
     return CGRectMake(CGRectGetMidX(destination)-source.width*scale/2,CGRectGetMidY(destination)-source.height*scale/2,source.width*scale,source.height*scale);
+}
+CaraHUDLayout CaraSkinHUDLayout(NSDictionary* rep,CGRect canvas) {
+    const CGFloat width=[rep[@"mappingSize"][@"width"] doubleValue],height=[rep[@"mappingSize"][@"height"] doubleValue];
+    if (width<=0 || height<=0) return {CGRectZero,CGRectZero};
+    const auto convert=[&](CGRect r) { return CGRectMake(canvas.origin.x+r.origin.x/width*canvas.size.width,canvas.origin.y+r.origin.y/height*canvas.size.height,r.size.width/width*canvas.size.width,r.size.height/height*canvas.size.height); };
+    CGRect stats=CaraSkinRect(rep[@"caraStatsFrame"]);
+    if (CGRectIsNull(stats) || CGRectIsEmpty(stats)) stats=CGRectMake(52,50,430,102);
+    CGRect metrics=convert(stats),indicator=CaraSkinRect(rep[@"caraStatusFrame"]);
+    if (!CGRectIsNull(indicator) && !CGRectIsEmpty(indicator)) return {convert(indicator),metrics};
+    // Imported skins keep their original artwork and reserved HUD footprint.
+    const CGFloat ledWidth=MIN(24,metrics.size.width*.18),gap=MIN(8,metrics.size.width*.04);
+    indicator=CGRectMake(metrics.origin.x,metrics.origin.y,ledWidth,metrics.size.height);
+    metrics.origin.x+=ledWidth+gap; metrics.size.width=MAX(0,metrics.size.width-ledWidth-gap);
+    return {indicator,metrics};
 }
 CGPoint CaraStickPoint(CGPoint p,CGRect r) {
     if (r.size.width<=0 || r.size.height<=0) return CGPointZero;
@@ -137,15 +177,18 @@ BOOL CaraValidateRepresentation(NSDictionary* rep) {
     if (error) *error=[NSError errorWithDomain:@"CaraSkin" code:1 userInfo:@{NSLocalizedDescriptionKey:problem}];
     return nil;
 }
-- (NSDictionary*)representationForPad:(BOOL)pad landscape:(BOOL)landscape {
+- (NSDictionary*)strictRepresentationForPad:(BOOL)pad landscape:(BOOL)landscape {
     NSDictionary* devices=self.info[@"representations"];
     for (NSString* device in pad?@[@"ipad",@"iphone"]:@[@"iphone",@"ipad"]) {
         for (NSString* style in @[@"standard",@"edgeToEdge",@"splitView"]) {
             NSDictionary* orientations=devices[device][style];
-            NSDictionary* rep=orientations[landscape?@"landscape":@"portrait"]?:orientations[@"landscape"]?:orientations[@"portrait"];
+            NSDictionary* rep=orientations[landscape?@"landscape":@"portrait"];
             if (rep) return rep;
         }
     }
     return nil;
+}
+- (NSDictionary*)representationForPad:(BOOL)pad landscape:(BOOL)landscape {
+    return [self strictRepresentationForPad:pad landscape:landscape]?:[self strictRepresentationForPad:pad landscape:!landscape];
 }
 @end

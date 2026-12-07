@@ -1,113 +1,121 @@
-# Cara
+# Cara — Nintendo 3DS emulator
 
-[![No-JIT builds](https://github.com/dmikey/cara/actions/workflows/build.yml/badge.svg)](https://github.com/dmikey/cara/actions/workflows/build.yml)
+<img src="docs/artwork/cara-citrus-readme.png" alt="Cara citrus app icon" width="104" align="right">
 
-An experimental iOS port of Citra MMJ using an ARM interpreter, with software and experimental native GLES3 rendering. The emulator libraries are statically linked; Apple system frameworks remain dynamic. CPU and host shader JIT backends are excluded at build time.
+Cara is an open-source Nintendo 3DS emulator core and emulator shell. Its goal
+is to make a portable 3DS core available for reuse in Delta, alongside a
+standalone iPhone and iPad app. Cara is Apple-first, with development and
+testing centered on Apple hardware and a core designed to work across platforms.
 
-A development build has booted a user-provided game on a physical M4 iPad. The optimized software path reached 41.2 FPS in a 600-frame device test; the first native GLES3 GPU test reached 107.8 FPS uncapped in the same early scene. Direct GPU presentation followed by GPU vertex processing reached 79.5 FPS uncapped in a 3,600-frame sequence. Some frames still exceed the native frame budget; this is not a locked-60 claim. Longer gameplay compatibility is still being checked. Audio is disabled. These are bounded tests, not full-game performance claims.
+Cara builds on the mobile-focused Citra MMJ fork and uses Azahar’s FastInterp
+to run games on iPhone and iPad without CPU JIT. The project is under active
+development, and compatibility and performance vary by game.
 
-## Repository contents
+Cara aims to improve speed while preserving emulation correctness and
+stability. Guest behavior guides timing and compatibility decisions, and
+measurements on real hardware guide host-side choices. We prioritize engine
+fixes and check their effects on gameplay, rendering, and saves.
 
-- `emulator/`: the complete emulator source needed by the iOS/macOS builds, with Cara changes applied directly.
-- `emulator/src/ios/`: native app shell.
-- `emulator/externals/`: bundled library source, including the previously unavailable MMJ-specific forks.
-- `emulator/VENDORED_SOURCE.json`: original source revisions and the excluded non-source assets.
-- `tools/`: local builds, source validation, and linked-binary audits.
-- `.github/workflows/build.yml`: independent ARM64 iOS and macOS builds.
+[Build instructions](docs/build.md) ·
+[Documentation](#documentation) ·
+[Report an issue](https://github.com/dmikey/cara/issues) ·
+[Build status](https://github.com/dmikey/cara/actions/workflows/build.yml)
 
-An ordinary clone contains the emulator and dependency sources. No build step clones MMJ, downloads patches, or initializes source submodules. Xcode, Python, CMake and Ninja are standard external build tools. Their availability does not depend on the original MMJ repository.
+## Features
 
-No ROMs, game screenshots, Nintendo NAND/firmware data, shared fonts, PKSM sprite assets, signing credentials, profiles, or signed app packages belong in this repository. Upstream code and the changes here retain their applicable licenses; see [NOTICE](NOTICE), [LICENSE](LICENSE), and each dependency's license.
+- Load games from Files, with touch controls and customizable controller skins.
+- GPU-accelerated graphics and stereo audio.
+- Save states with per-game slots.
+- Sync in-game saves through a selected iCloud Drive folder.
+- Optional adaptive guest CPU clock for demanding scenes.
 
-## Build on macOS
+Game ROMs, Nintendo firmware, and keys are not included.
 
-Install full Xcode and select it, or set `DEVELOPER_DIR` to its `Contents/Developer` directory. Python 3 and Git are required. Network access is needed only to clone Cara and install standard build tools.
+## Graphics
+
+| Backend | Role in Cara |
+| --- | --- |
+| **Metal** | The native graphics direction for Apple devices, with a renderer in development and testing on Apple hardware. |
+| **OpenGL ES** | The established hardware-accelerated path for the iPhone and iPad app and a reference for renderer compatibility. |
+| **Vulkan** | A planned backend for broader cross-platform support. |
+
+Cara’s renderer work moves vertex processing and packed input decoding onto
+the GPU, keeps eligible texture conversions and presentation GPU-resident, and
+reuses prepared indices, uploads, and shader stages. Metal development also
+includes grouping compatible draws, reusing decoded textures and GPU fills,
+and loading cached shader translations off the draw thread. Surface ownership
+tracking keeps guest reads coherent when rendering and copies overlap.
+
+## FastInterp and handheld roadmap
+
+FastInterp decodes guest instructions into reusable blocks and dispatches them
+to precompiled handlers. Block chaining, predecoded operands, and fast paths
+for mapped RAM and ARM condition flags reduce work in the interpreter loop.
+Cara integrates this with guest timing, save states, and memory-coherence
+checks for GPU-visible memory.
+
+FastInterp already handles guest ARM and Thumb instructions. The Rockchip
+handheld roadmap builds on that support by expanding Thumb correctness tests
+and tuning decoding, dispatch, and memory access for low-power ARM Linux
+devices. Rockchip devices are a development target.
+
+## Building
+
+The iOS build requires macOS, Xcode, Python 3, CMake, and Ninja. Emulator and
+dependency source is bundled in this repository.
 
 ```sh
-python3 -m venv work/tools
-work/tools/bin/python -m pip install cmake==3.31.10 ninja==1.13.2
 python3 tools/prepare.py
-python3 tools/build.py ios
-python3 tools/audit_no_jit.py ios
-```
-
-For the experimental hardware renderer:
-
-```sh
 python3 tools/build.py ios --renderer gles3
 python3 tools/audit_no_jit.py ios --renderer gles3
 ```
 
-Its unsigned app is at `work/build-ios-gles3/bin/cara-ios.app`. This uses iOS's native GLES3 driver and keeps the guest ARM interpreter. GPU shader compilation is separate from CPU JIT.
+See the [build guide](docs/build.md) for tool versions, output paths, and signing
+requirements.
 
-The unsigned app is at `work/build-ios/bin/cara-ios.app`. Signing and physical-device installation are separate local steps using your own Apple development credentials. CI never signs or installs apps.
+## Documentation
 
-For the host probe and its ROM-free file I/O regression check:
+- [Save states](docs/save-states.md)
+- [Adaptive CPU clock](docs/adaptive-clock.md)
+- [Performance measurements](docs/performance.md)
+- [Core architecture and rendering](docs/technology.md)
+- [FastInterp](docs/fastinterp.md)
+- [Testing and validation](docs/validation.md)
 
-```sh
-python3 tools/build.py mac
-python3 tools/audit_no_jit.py mac
-work/build-mac/bin/cara-no-jit-probe --self-test work/io-self-test
-CARA_RASTER_THREADS=1 work/build-mac/bin/cara-raster-self-test
-CARA_RASTER_THREADS=4 work/build-mac/bin/cara-raster-self-test
-```
+## Contributing
 
-Optionally test a game you supply locally:
+Bug reports, compatibility testing, documentation, and code contributions are
+welcome. Please check [existing issues](https://github.com/dmikey/cara/issues)
+before opening a report.
 
-```sh
-work/build-mac/bin/cara-no-jit-probe /absolute/path/to/game.3ds work/local-probe 30
-```
+For game issues, include the Cara revision or build, device model, OS version,
+graphics backend, game title and region, relevant settings, and steps to
+reproduce. Include logs when available and keep game ROMs, keys, and firmware
+out of reports.
 
-The probe writes logs, isolated user data, and PPM screen captures only under the output directory you provide. `work/` is ignored. Game files are never fetched by the tools or CI.
+For code changes, describe the problem and how you tested the fix. Performance
+changes should include comparable before-and-after results and checks for
+rendering and emulation correctness. See the [validation guide](docs/validation.md).
 
-The supplied builds omit guest GDB polling from the interpreter's inner loop.
-Use `--guest-debugger` with `tools/build.py` when building for guest breakpoints.
-This setting is separate from Xcode device debugging and CPU JIT remains disabled.
+## Credits and license
 
-`python3 tools/build.py simulator` also configures an ARM64 simulator build; this target is not part of the initial CI matrix.
+Cara builds on the work of:
 
-`tools/prepare.py` validates the bundled files without fetching anything. Game-specific shader caches and proprietary system/game assets are excluded. System dumps may be imported locally when a game requires them; the loader code remains present.
+- **[Citra](https://github.com/citra-emu)** and its contributors, for the original
+  emulator and core emulation work.
+- **[Citra MMJ](https://github.com/weihuoya/citra)**, maintained by
+  [weihuoya](https://github.com/weihuoya), for the mobile-focused fork that forms
+  Cara's source foundation.
+- **[Azahar](https://github.com/azahar-emu/azahar)** and its contributors, including
+  [warmenhoven](https://github.com/warmenhoven), for
+  [FastInterp](https://github.com/azahar-emu/azahar/pull/2376) and adapted core improvements.
+- **Hamish Milne and other Citra contributors**, for the original save-state work
+  restored from MMJ and adapted for Cara.
 
-## Current limits
+Cara is licensed under **GPL-2.0-or-later**. Upstream copyright notices are
+preserved, and third-party libraries retain their respective licenses.
+See [LICENSE](LICENSE), [NOTICE](NOTICE),
+[source revisions](emulator/VENDORED_SOURCE.json), and
+[FastInterp provenance](docs/fastinterp-upstream.json).
 
-The iOS shell provides file import, both screens, basic button/circle-pad controls, lower-screen touch, Stop, and background pause. Hands-on input, saving/reloading, rotation, long sessions, and thermal behavior still need validation. Native GLES3 is experimental; direct Metal rendering and native audio are future work. See [validation notes](docs/validation.md).
-
-## GitHub builds
-
-Every push and pull request validates the bundled source and builds both unsigned ARM64 iOS renderer variants and the native macOS probe. All jobs audit the final binaries for excluded JIT and executable-memory facilities; the macOS job also runs the file I/O check and synthetic rasterization checks with one and four workers. Successful runs upload the unsigned iOS app or macOS probe plus the no-JIT audit report as workflow artifacts. No commercial game is required for CI.
-
-### Files, controller skins, and save sync
-
-Cara can open extracted `.3ds`, `.cci`, `.cxi`, `.3dsx`, and `.elf` files from
-**Menu → Open game**, or from **Open in Cara** in Files. Archives must be extracted
-first. Files are opened in place; keep the provider and original file available.
-**Open recent game** retains Files access with a system bookmark.
-
-**Menu → Choose iCloud save folder** opens the native folder picker. Select a
-folder in iCloud Drive on each device to share saves. Cara writes a `Cara Saves`
-subfolder there; iCloud Drive handles its upload and download. A successful local
-folder write does not confirm server upload. This also works with local folders
-and other writable Files providers, without CloudKit credentials.
-
-Only SD/NAND game save and extdata files are included. ROMs, title content,
-shader caches, and controller skins are excluded. Cara snapshots committed saves
-at an emulation boundary after a short quiet period and again after shutdown.
-Before opening a game, it checks cloud versions while the emulator is stopped.
-Stop the game to use **Sync saves now** or change folders. Concurrent edits prompt
-for a version; no conflict silently overwrites local saves. Checksummed immutable
-cloud snapshots and local `Documents/cara/SaveBackups` preserve recovery copies.
-History is retained rather than automatically pruned. Keep the app foregrounded
-long enough for pending provider writes; offline/provider failures remain visible
-and can be retried with Sync saves now.
-
-The included original **Carbon Duo** skin uses Delta's ZIP/`info.json`/PDF layout
-format with Cara's 3DS controls (Circle Pad, C-stick, ZL/ZR). Import `.deltaskin`
-or `.caraskin` from the menu or Files. Compatible DS layouts can be used as a
-starting point; Cara fits the native 3DS screens inside their display windows.
-This format support does not add 3DS emulation to Delta itself. Regenerate the
-bundled artwork/archive with `tools/make_skin.py` (ReportLab and Pillow required
-only for regeneration). All shipped skin assets are included in this repository.
-
-The shipping app and Cara-owned targets use the Cara name and bundle identifier
-`com.dmikey.cara`. Its bundled emulator engine is derived from Citra MMJ; upstream
-copyrights, GPL license notices, and provenance remain in the source.
+Cara is not affiliated with Nintendo.

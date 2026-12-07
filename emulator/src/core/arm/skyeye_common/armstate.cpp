@@ -182,7 +182,9 @@ void ARMul_State::ResetMPCoreCP15Registers() {
     CP15[CP15_MAIN_TLB_LOCKDOWN_ATTRIBUTE] = 0x00000000;
     CP15[CP15_TLB_DEBUG_CONTROL] = 0x00000000;
 }
-#ifdef ANDROID
+#if defined(ANDROID) || defined(CARA_NO_GUEST_DEBUGGER)
+// Release interpreters omit guest GDB polling for both instruction and RAM access.
+// --guest-debugger retains the complete breakpoint path.
 static void CheckMemoryBreakpoint(u32 address, GDBStub::BreakpointType type) {}
 #else
 static void CheckMemoryBreakpoint(u32 address, GDBStub::BreakpointType type) {

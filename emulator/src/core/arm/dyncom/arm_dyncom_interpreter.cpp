@@ -1,14 +1,16 @@
+// Modified for Cara on 2026-11-12; see NOTICE for attribution.
 // Copyright 2012 Michael Kang, 2014 Citra Emulator Project
 // Licensed under GPLv2 or any later version
 // Refer to the license.txt file included.
 
-#define CITRA_IGNORE_EXIT(x)
+#define CARA_IGNORE_EXIT(x)
 
 #include <algorithm>
 #include <cinttypes>
 #include <cstdio>
 #include <cstdlib>
 #include "common/common_types.h"
+#include "common/assert.h"
 #include "common/logging/log.h"
 #include "common/microprofile.h"
 #include "core/arm/dyncom/arm_dyncom_dec.h"
@@ -236,7 +238,7 @@ static unsigned int DPO(RotateRightByRegister)(ARMul_State* cpu, unsigned int sh
 
 #define DEBUG_MSG                                                                                  \
     LOG_DEBUG(Core_ARM11, "inst is {:x}", inst);                                                   \
-    CITRA_IGNORE_EXIT(0)
+    CARA_IGNORE_EXIT(0)
 
 #define LnSWoUB(s) glue(LnSWoUB, s)
 #define MLnS(s) glue(MLnS, s)
@@ -752,7 +754,7 @@ get_addr_fp_t GetAddressingOpLoadStoreT(unsigned int inst) {
     // of this instruction, however the 3DS CPU doesn't
     // support this variant (the 3DS CPU is only ARMv6K,
     // while this variant is added in ARMv6T2).
-    // So it's sufficient for citra to not implement this.
+    // So it's sufficient for cara to not implement this.
     return nullptr;
 }
 
@@ -836,7 +838,7 @@ static unsigned int InterpreterTranslateInstruction(const ARMul_State* cpu, cons
                   inst);
         LOG_ERROR(Core_ARM11, "cpsr={:#X}, cpu->TFlag={}, r15={:#010X}", cpu->Cpsr, cpu->TFlag,
                   cpu->Reg[15]);
-        CITRA_IGNORE_EXIT(-1);
+        CARA_IGNORE_EXIT(-1);
     }
     inst_base = arm_instruction_trans[idx](inst, idx);
 
@@ -1629,6 +1631,23 @@ unsigned InterpreterMainLoop(ARMul_State* cpu, Core::Timing::Timer* timer) {
                          &&DISPATCH,
                          &&INIT_INST_LENGTH,
                          &&END};
+    // This guarded index avoids an indirect host jump for the common CMP/Bcc pair.
+    // Both guest instructions retain their original handlers and execution checks.
+    constexpr unsigned compare_branch_index = 196;
+    static_assert(sizeof(InstLabel) / sizeof(InstLabel[0]) > compare_branch_index);
+    ASSERT(InstLabel[compare_branch_index] == &&BBL_INST);
+#ifndef PROFILE_CURRENT_DISPATCH
+#define PROFILE_CURRENT_DISPATCH
+#endif
+#define GOTO_AFTER_COMPARE                                                                        \
+    GDB_BP_CHECK;                                                                                 \
+    if (num_instrs >= cpu->NumInstrsToExecute) goto END;                                            \
+    num_instrs++;                                                                                 \
+    PROFILE_CURRENT_DISPATCH;                                                                     \
+    if (inst_base->idx == compare_branch_index) goto BBL_INST;                                      \
+    goto* InstLabel[inst_base->idx]
+#else
+#define GOTO_AFTER_COMPARE GOTO_NEXT_INST
 #endif
     arm_inst* inst_base;
     unsigned int addr;
@@ -1875,7 +1894,7 @@ BXJ_INST : {
     // According to the ARM documentation on BXJ, if setting the J bit in the APSR
     // fails, then BXJ functions identically like a regular BX instruction.
     //
-    // This is sufficient for citra, as the CPU for the 3DS does not implement Jazelle.
+    // This is sufficient for cara, as the CPU for the 3DS does not implement Jazelle.
 
     if (inst_base->cond == ConditionCode::AL || CondPassed(cpu, inst_base->cond)) {
         bx_inst* const inst_cream = (bx_inst*)inst_base->component;
@@ -1955,19 +1974,27 @@ CMP_INST : {
         if (inst_cream->Rn == 15)
             rn_val += 2 * cpu->GetInstructionSize();
 
-        bool carry;
-        bool overflow;
-        u32 result = AddWithCarry(rn_val, ~SHIFTER_OPERAND, 1, &carry, &overflow);
-
+        // CMP needs subtraction flags, not the general three-input addition helper.
+        // Keep unsigned arithmetic so wraparound is defined for every guest operand;
+        // the compiler can lower these comparisons directly to host flag operations.
+        u32 operand;
+        if (inst_cream->I) {
+            operand = inst_cream->immediate;
+            cpu->shifter_carry_out = (inst_cream->shifter_operand & 0xf00)
+                ? operand >> 31 : cpu->CFlag;
+        } else {
+            operand = SHIFTER_OPERAND;
+        }
+        const u32 result = rn_val - operand;
         UPDATE_NFLAG(result);
         UPDATE_ZFLAG(result);
-        cpu->CFlag = carry;
-        cpu->VFlag = overflow;
+        cpu->CFlag = rn_val >= operand; // ARM carry means no borrow on subtraction.
+        cpu->VFlag = ((rn_val ^ operand) & (rn_val ^ result)) >> 31;
     }
     cpu->Reg[15] += cpu->GetInstructionSize();
     INC_PC(sizeof(cmp_inst));
     FETCH_INST;
-    GOTO_NEXT_INST;
+    GOTO_AFTER_COMPARE;
 }
 CPS_INST : {
     cps_inst* inst_cream = (cps_inst*)inst_base->component;

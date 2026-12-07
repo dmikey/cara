@@ -1,0 +1,180 @@
+--- a/emulator/src/core/arm/fastinterp/fastinterp.cpp
++++ b/emulator/src/core/arm/fastinterp/fastinterp.cpp
+@@ -13,6 +13,7 @@
+ #include <arm_neon.h>
+ #endif
+ #include <cstring>
++#include <limits>
+ 
+ #include "common/assert.h"
+ #include "common/atomic_ops.h"
+@@ -177,6 +178,10 @@
+     state_.page_pointers = empty_page_table; // Never null
+     const char* bkpt = std::getenv("CARA_FASTINTERP_DECODE_BKPT");
+     decode_breakpoints_ = bkpt && std::strcmp(bkpt, "1") == 0;
++    const char* four_pairs = std::getenv("CARA_FASTINTERP_LDR_STR_FOUR_PAIRS");
++    ldr_str_four_pairs_ = four_pairs && std::strcmp(four_pairs, "1") == 0;
++    const char* four_census = std::getenv("CARA_FASTINTERP_LDR_STR_FOUR_PAIRS_CENSUS");
++    ldr_str_four_pairs_census_ = four_census && std::strcmp(four_census, "1") == 0;
+     const char* ldr_sp = std::getenv("CARA_FASTINTERP_LDR_SP_STATIC");
+     ldr_sp_static_ = ldr_sp && std::strcmp(ldr_sp, "1") == 0;
+     const char* al_dispatch = std::getenv("CARA_FASTINTERP_AL_DISPATCH");
+@@ -342,6 +347,11 @@
+            << ",\"cache_invalidated_entries\":" << cache_profile.invalidated_entries
+            << ",\"cache_mode_redecodes\":" << cache_mode_redecodes_
+            << ",\"cache_page_table_changes\":" << cache_page_table_changes_
++           << ",\"ldr_str_four_pairs_enabled\":" << (ldr_str_four_pairs_ ? "true" : "false")
++           << ",\"ldr_str_four_pairs_census_enabled\":" << (ldr_str_four_pairs_census_ ? "true" : "false")
++           << ",\"ldr_str_four_pairs_runtime_counters_available\":" << (ldr_str_four_pairs_census_ ? "true" : "false")
++           << ",\"ldr_str_four_pairs_fused\":" << ldr_str_four_pairs_fused_
++           << ",\"ldr_str_four_pairs_fallback\":" << ldr_str_four_pairs_fallback_
+            << ",\"ldr_sp_static_enabled\":" << (ldr_sp_static_ ? "true" : "false")
+            << ",\"ldr_sp_census\":{\"eligible_resident_blocks\":" << sp_blocks
+            << ",\"eligible_resident_decoded_slots\":" << sp_slots
+@@ -910,6 +920,7 @@
+         HANDLER(MovPairLslLsl),
+         HANDLER(VldrPairS),
+         HANDLER(LdrSpImm),
++        HANDLER(LdrStrFourPairsImm),
+ 
+ 
+         // AL entries share each checked handler body after its predicate gate.
+@@ -1213,6 +1224,7 @@
+         &&handle_MovPairLslLsl,
+         &&handle_VldrPairS,
+         &&handle_LdrSpImm_al,
++        &&handle_LdrStrFourPairsImm_al,
+     };
+ #undef HANDLER
+ 
+--- a/emulator/src/core/arm/fastinterp/fastinterp.h
++++ b/emulator/src/core/arm/fastinterp/fastinterp.h
+@@ -175,6 +175,9 @@
+     bool precise_block_end_{true};
+     bool al_dispatch_{false};
+     bool ldr_sp_static_{false};
++    bool ldr_str_four_pairs_{false};
++    bool ldr_str_four_pairs_census_{false};
++    u64 ldr_str_four_pairs_fused_{}, ldr_str_four_pairs_fallback_{};
+     bool secondary_link_{false};
+     static bool AluPairsEnabled();
+     void QuickenLdrSpStatic(DecodedInst& inst, bool is_thumb) const;
+--- a/emulator/src/core/arm/fastinterp/fastinterp_types.h
++++ b/emulator/src/core/arm/fastinterp/fastinterp_types.h
+@@ -510,6 +510,8 @@
+ 
+     LdrSpImm, // Opt-in ARM AL wordload: constant SP base, original scalar memory/ticks.
+ 
++    LdrStrFourPairsImm, // Eight original AL word accesses, retained slots/ticks.
++
+     OpcodeCount
+ };
+ 
+--- a/emulator/src/core/arm/fastinterp/fastinterp_decode.cpp
++++ b/emulator/src/core/arm/fastinterp/fastinterp_decode.cpp
+@@ -1654,6 +1654,33 @@
+                 first.SetOpcode(Opcode::VldrPairS);
+                 ++slot;
+             }
++        }
++    }
++
++    // Retained-slot ordered-copy quickening. Existing semantic LdrImm/StrImm
++    // classes already prove ARM P=1/W=0/word/non-PC; no extra guest code reads.
++    if (ldr_str_four_pairs_ && !is_thumb) {
++        for (unsigned slot = 0; slot + 7 < block->inst_count; ++slot) {
++            auto* first = &block->instructions[slot];
++            if (first[0].GetOpcode() != Opcode::LdrImm ||
++                first[1].GetOpcode() != Opcode::StrImm) continue;
++            const unsigned src = first[0].ls.rn, dst = first[1].ls.rn;
++            bool match = src < 15 && dst < 15;
++            for (unsigned pair = 0; pair < 4 && match; ++pair) {
++                const auto& load = first[pair * 2];
++                const auto& store = first[pair * 2 + 1];
++                match = load.GetOpcode() == Opcode::LdrImm &&
++                    store.GetOpcode() == Opcode::StrImm && load.cond == 0xE &&
++                    store.cond == 0xE && load.inst_size == 4 && store.inst_size == 4 &&
++                    load.rd == store.rd && load.rd < 15 && load.rd != dst &&
++                    (pair == 3 || load.rd != src) && load.ls.rn == src &&
++                    store.ls.rn == dst && load.ls.mode == AddrMode::Offset &&
++                    store.ls.mode == AddrMode::Offset && load.ls.rm == 0xFF &&
++                    store.ls.rm == 0xFF &&
++                    static_cast<s64>(load.ls.offset) == static_cast<s64>(first[0].ls.offset) + pair * 4 &&
++                    static_cast<s64>(store.ls.offset) == static_cast<s64>(first[1].ls.offset) + pair * 4;
++            }
++            if (match) { first[0].SetOpcode(Opcode::LdrStrFourPairsImm); slot += 7; }
+         }
+     }
+ 
+--- a/emulator/src/core/arm/fastinterp/handlers/arm_loadstore.inc
++++ b/emulator/src/core/arm/fastinterp/handlers/arm_loadstore.inc
+@@ -267,6 +267,69 @@
+ 
+ // Specialized immediate-offset load/store (decode guarantees: offset mode,
+ // immediate offset, rd != 15, rn != 15)
++
++// One guard for two 16-byte extents, followed by the original EIGHT ordered
++// scalar memory operations. Never load-four/store-four or memcpy the region.
++handle_LdrStrFourPairsImm: {
++    CHECK_COND(LdrStrFourPairsImm);
++    const u32 read_address = state_.regs[inst[0].ls.rn] + inst[0].ls.offset;
++    const u32 write_address = state_.regs[inst[1].ls.rn] + inst[1].ls.offset;
++    const auto ro = read_address & FASTINTERP_PAGE_MASK;
++    const auto wo = write_address & FASTINTERP_PAGE_MASK;
++    const auto* read_page = local_page_ptrs[read_address >> FASTINTERP_PAGE_BITS];
++    auto* write_page = local_page_ptrs[write_address >> FASTINTERP_PAGE_BITS];
++    u64 ticks = 0;
++    for (unsigned i = 0; i < 8; ++i) ticks += inst[i].ticks;
++    const s64 budget = timer->GetDowncount();
++    const bool direct = !stepping_ && !halted_ && budget > 0 &&
++        executed <= static_cast<u64>(budget) && ticks <= static_cast<u64>(budget) - executed &&
++        page_table_ && page_table_->attributes[read_address >> FASTINTERP_PAGE_BITS] == Memory::PageType::Memory &&
++        page_table_->attributes[write_address >> FASTINTERP_PAGE_BITS] == Memory::PageType::Memory &&
++        read_page && write_page && !(read_address & 3) && !(write_address & 3) &&
++        ro <= FASTINTERP_PAGE_MASK - 15 && wo <= FASTINTERP_PAGE_MASK - 15;
++    if (direct) {
++        const auto* read_ptr = read_page + ro;
++        auto* write_ptr = write_page + wo;
++        const auto disjoint = [](const void* ptr, std::size_t bytes,
++                                 const void* object, std::size_t object_bytes) {
++            const auto p = reinterpret_cast<std::uintptr_t>(ptr);
++            const auto q = reinterpret_cast<std::uintptr_t>(object);
++            const auto max = std::numeric_limits<std::uintptr_t>::max();
++            return p <= max - bytes && q <= max - object_bytes &&
++                   (p + bytes <= q || q + object_bytes <= p);
++        };
++        const auto safe = [&](const void* ptr) {
++            return disjoint(ptr,16,this,sizeof(*this)) &&
++                disjoint(ptr,16,block,sizeof(*block)) &&
++                disjoint(ptr,16,page_table_.get(),sizeof(*page_table_)) &&
++                disjoint(ptr,16,local_page_ptrs,
++                         (std::size_t(1) << (32 - FASTINTERP_PAGE_BITS)) * sizeof(*local_page_ptrs));
++        };
++        // Current guest-code page aliases also decline, including another VA
++        // mapped onto the same host code bytes. Original scalar handler remains
++        // responsible for all tracked/coherent/MMIO/invalidation paths.
++        const auto* code_page = local_page_ptrs[GET_PC() >> FASTINTERP_PAGE_BITS];
++        if (safe(read_ptr) && safe(write_ptr) &&
++            code_page && (GET_PC() & FASTINTERP_PAGE_MASK) <= FASTINTERP_PAGE_MASK - 31 &&
++            disjoint(write_ptr,16,code_page,std::size_t(1) << FASTINTERP_PAGE_BITS)) {
++            if (ldr_str_four_pairs_census_) ++ldr_str_four_pairs_fused_;
++            for (unsigned pair = 0; pair < 4; ++pair) {
++                std::memcpy(&state_.regs[inst->rd], read_ptr + pair * 4, 4);
++                executed += inst->ticks;
++                SET_PC(GET_PC() + inst->inst_size);
++                ++inst;
++                std::memcpy(write_ptr + pair * 4, &state_.regs[inst->rd], 4);
++                executed += inst->ticks;
++                SET_PC(GET_PC() + inst->inst_size);
++                ++inst;
++            }
++            --inst; // DISPATCH advances to the first unconsumed retained slot.
++            DISPATCH();
++        }
++    }
++    if (ldr_str_four_pairs_census_) ++ldr_str_four_pairs_fallback_;
++    goto handle_LdrImm_al; // no architectural effect has occurred yet
++}
+ 
+ handle_LdrImm: {
+     CHECK_COND(LdrImm);
