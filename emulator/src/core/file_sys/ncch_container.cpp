@@ -203,6 +203,7 @@ Loader::ResultStatus NCCHContainer::Load() {
 
         has_header = true;
         bool failed_to_decrypt = false;
+        bool missing_title_seed = false;
         if (!ncch_header.no_crypto) {
             is_encrypted = true;
 
@@ -214,7 +215,7 @@ Loader::ResultStatus NCCHContainer::Load() {
             } else {
                 using namespace HW::AES;
                 InitKeys();
-                std::array<u8, 16> key_y_primary, key_y_secondary;
+                std::array<u8, 16> key_y_primary{}, key_y_secondary{};
 
                 std::copy(ncch_header.signature, ncch_header.signature + key_y_primary.size(),
                           key_y_primary.begin());
@@ -226,9 +227,18 @@ Loader::ResultStatus NCCHContainer::Load() {
                     if (!opt.has_value()) {
                         LOG_ERROR(Service_FS, "Seed for program {:016X} not found",
                                   ncch_header.program_id);
-                        failed_to_decrypt = true;
+                        missing_title_seed = failed_to_decrypt = true;
                     } else {
                         auto seed{*opt};
+                        std::array<u8, 24> seed_check{};
+                        std::copy(seed.begin(), seed.end(), seed_check.begin());
+                        std::memcpy(seed_check.data() + seed.size(), &ncch_header.program_id, sizeof(ncch_header.program_id));
+                        std::array<u8, CryptoPP::SHA256::DIGESTSIZE> seed_digest{};
+                        CryptoPP::SHA256{}.CalculateDigest(seed_digest.data(), seed_check.data(), seed_check.size());
+                        if (!std::equal(std::begin(ncch_header.reserved_0), std::end(ncch_header.reserved_0), seed_digest.begin())) {
+                            LOG_ERROR(Service_FS, "Title seed checksum mismatch");
+                            missing_title_seed = failed_to_decrypt = true;
+                        }
                         std::array<u8, 32> input;
                         std::memcpy(input.data(), key_y_primary.data(), key_y_primary.size());
                         std::memcpy(input.data() + key_y_primary.size(), seed.data(), seed.size());
@@ -239,44 +249,56 @@ Loader::ResultStatus NCCHContainer::Load() {
                     }
                 }
 
-                SetKeyY(KeySlotID::NCCHSecure1, key_y_primary);
-                if (!IsNormalKeyAvailable(KeySlotID::NCCHSecure1)) {
-                    LOG_ERROR(Service_FS, "Secure1 KeyX missing");
+                const auto primary = DeriveNormalKey(KeySlotID::NCCHSecure1, key_y_primary);
+                if (!primary) {
+                    LOG_ERROR(Service_FS, "Secure1 key unavailable");
                     failed_to_decrypt = true;
                 }
-                primary_key = GetNormalKey(KeySlotID::NCCHSecure1);
+                primary_key = primary.value_or(AESKey{});
 
                 switch (ncch_header.secondary_key_slot) {
                 case 0:
                     LOG_DEBUG(Service_FS, "Secure1 crypto");
-                    secondary_key = primary_key;
+                    if (const auto key = DeriveNormalKey(KeySlotID::NCCHSecure1, key_y_secondary)) {
+                        secondary_key = *key;
+                    } else {
+                        secondary_key.fill(0);
+                        failed_to_decrypt = true;
+                    }
                     break;
                 case 1:
                     LOG_DEBUG(Service_FS, "Secure2 crypto");
-                    SetKeyY(KeySlotID::NCCHSecure2, key_y_secondary);
-                    if (!IsNormalKeyAvailable(KeySlotID::NCCHSecure2)) {
-                        LOG_ERROR(Service_FS, "Secure2 KeyX missing");
+                    if (const auto key = DeriveNormalKey(KeySlotID::NCCHSecure2, key_y_secondary)) {
+                        secondary_key = *key;
+                    } else {
+                        LOG_ERROR(Service_FS, "Secure2 key unavailable");
+                        secondary_key.fill(0);
                         failed_to_decrypt = true;
                     }
-                    secondary_key = GetNormalKey(KeySlotID::NCCHSecure2);
                     break;
                 case 10:
                     LOG_DEBUG(Service_FS, "Secure3 crypto");
-                    SetKeyY(KeySlotID::NCCHSecure3, key_y_secondary);
-                    if (!IsNormalKeyAvailable(KeySlotID::NCCHSecure3)) {
-                        LOG_ERROR(Service_FS, "Secure3 KeyX missing");
+                    if (const auto key = DeriveNormalKey(KeySlotID::NCCHSecure3, key_y_secondary)) {
+                        secondary_key = *key;
+                    } else {
+                        LOG_ERROR(Service_FS, "Secure3 key unavailable");
+                        secondary_key.fill(0);
                         failed_to_decrypt = true;
                     }
-                    secondary_key = GetNormalKey(KeySlotID::NCCHSecure3);
                     break;
                 case 11:
                     LOG_DEBUG(Service_FS, "Secure4 crypto");
-                    SetKeyY(KeySlotID::NCCHSecure4, key_y_secondary);
-                    if (!IsNormalKeyAvailable(KeySlotID::NCCHSecure4)) {
-                        LOG_ERROR(Service_FS, "Secure4 KeyX missing");
+                    if (const auto key = DeriveNormalKey(KeySlotID::NCCHSecure4, key_y_secondary)) {
+                        secondary_key = *key;
+                    } else {
+                        LOG_ERROR(Service_FS, "Secure4 key unavailable");
+                        secondary_key.fill(0);
                         failed_to_decrypt = true;
                     }
-                    secondary_key = GetNormalKey(KeySlotID::NCCHSecure4);
+                    break;
+                default:
+                    LOG_ERROR(Service_FS, "Unsupported NCCH crypto slot {}", ncch_header.secondary_key_slot);
+                    failed_to_decrypt = true;
                     break;
                 }
             }
@@ -327,6 +349,8 @@ Loader::ResultStatus NCCHContainer::Load() {
 
         // System archives and DLC don't have an extended header but have RomFS
         if (ncch_header.extended_header_size) {
+            if (ncch_header.extended_header_size > sizeof(exheader_header))
+                return Loader::ResultStatus::ErrorInvalidFormat;
             auto read_exheader = [this](FileUtil::IOFile& file) {
                 const std::size_t size = sizeof(exheader_header);
                 return file && file.ReadBytes(&exheader_header, size) == size;
@@ -347,12 +371,22 @@ Loader::ResultStatus NCCHContainer::Load() {
                 } else {
                     if (failed_to_decrypt) {
                         LOG_ERROR(Service_FS, "Failed to decrypt");
-                        return Loader::ResultStatus::ErrorEncrypted;
+                        return missing_title_seed ? Loader::ResultStatus::ErrorMissingSeed
+                                                  : Loader::ResultStatus::ErrorEncrypted;
                     }
                     CryptoPP::byte* data = reinterpret_cast<CryptoPP::byte*>(&exheader_header);
                     CryptoPP::CTR_Mode<CryptoPP::AES>::Decryption(
                         primary_key.data(), primary_key.size(), exheader_ctr.data())
                         .ProcessData(data, data, sizeof(exheader_header));
+                    // Do not use wrong-key bytes as thread/memory metadata.
+                    // The hash covers the NCCH's declared ExHeader region.
+                    std::array<u8, CryptoPP::SHA256::DIGESTSIZE> digest{};
+                    CryptoPP::SHA256{}.CalculateDigest(digest.data(), data,
+                                                       ncch_header.extended_header_size);
+                    if (!std::equal(digest.begin(), digest.end(), ncch_header.extended_header_hash)) {
+                        LOG_ERROR(Service_FS, "Encrypted ExHeader hash mismatch");
+                        return Loader::ResultStatus::ErrorEncrypted;
+                    }
                 }
             }
 
@@ -421,6 +455,9 @@ Loader::ResultStatus NCCHContainer::Load() {
                 return Loader::ResultStatus::Error;
 
             if (is_encrypted) {
+                if (failed_to_decrypt)
+                    return missing_title_seed ? Loader::ResultStatus::ErrorMissingSeed
+                                              : Loader::ResultStatus::ErrorEncrypted;
                 CryptoPP::byte* data = reinterpret_cast<CryptoPP::byte*>(&exefs_header);
                 CryptoPP::CTR_Mode<CryptoPP::AES>::Decryption(primary_key.data(),
                                                               primary_key.size(), exefs_ctr.data())
@@ -513,18 +550,27 @@ Loader::ResultStatus NCCHContainer::LoadSectionExeFS(const char* name, std::vect
         return Loader::ResultStatus::Error;
 
     LOG_DEBUG(Service_FS, "{} sections:", kMaxSections);
+    const auto valid_decrypted_section = [&](const u8* data, std::size_t size, unsigned section_number) {
+        if (!is_encrypted) return true;
+        std::array<u8, CryptoPP::SHA256::DIGESTSIZE> digest{};
+        CryptoPP::SHA256{}.CalculateDigest(digest.data(), data, size);
+        return std::equal(digest.begin(), digest.end(), exefs_header.hashes[kMaxSections - 1 - section_number]);
+    };
     // Iterate through the ExeFs archive until we find a section with the specified name...
     for (unsigned section_number = 0; section_number < kMaxSections; section_number++) {
         const auto& section = exefs_header.section[section_number];
 
         // Load the specified section...
-        if (strcmp(section.name, name) == 0) {
+        if (std::strncmp(section.name, name, sizeof(section.name)) == 0) {
             LOG_DEBUG(Service_FS, "{} - offset: 0x{:08X}, size: 0x{:08X}, name: {}", section_number,
                       section.offset, section.size, section.name);
 
             s64 section_offset =
-                (section.offset + exefs_offset + sizeof(ExeFs_Header) + ncch_offset);
-            exefs_file.Seek(section_offset, SEEK_SET);
+                (u64{section.offset} + exefs_offset + sizeof(ExeFs_Header) + ncch_offset);
+            if (section_offset < 0 || static_cast<u64>(section_offset) > exefs_file.GetSize() ||
+                section.size > exefs_file.GetSize() - static_cast<u64>(section_offset) ||
+                !exefs_file.Seek(section_offset, SEEK_SET))
+                return Loader::ResultStatus::ErrorInvalidFormat;
 
             std::array<u8, 16> key;
             if (strcmp(section.name, "icon") == 0 || strcmp(section.name, "banner") == 0) {
@@ -553,6 +599,9 @@ Loader::ResultStatus NCCHContainer::LoadSectionExeFS(const char* name, std::vect
                     dec.ProcessData(&temp_buffer[0], &temp_buffer[0], section.size);
                 }
 
+                if (!valid_decrypted_section(temp_buffer.get(), section.size, section_number))
+                    return Loader::ResultStatus::ErrorEncrypted;
+                if (section.size < 8) return Loader::ResultStatus::ErrorInvalidFormat;
                 // Decompress .code section...
                 u32 decompressed_size = LZSS_GetDecompressedSize(&temp_buffer[0], section.size);
                 buffer.resize(decompressed_size);
@@ -566,6 +615,8 @@ Loader::ResultStatus NCCHContainer::LoadSectionExeFS(const char* name, std::vect
                 if (is_encrypted) {
                     dec.ProcessData(&buffer[0], &buffer[0], section.size);
                 }
+                if (!valid_decrypted_section(buffer.data(), buffer.size(), section_number))
+                    return Loader::ResultStatus::ErrorEncrypted;
             }
 
             return Loader::ResultStatus::Success;

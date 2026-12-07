@@ -3,9 +3,12 @@
 // Refer to the license.txt file included.
 
 #include <memory>
+#include <stdexcept>
 #include <string>
+#include "common/cia_rom.h"
 #include "common/logging/log.h"
 #include "common/string_util.h"
+#include "core/file_sys/ticket.h"
 #include "core/hle/kernel/process.h"
 #include "core/loader/3dsx.h"
 #include "core/loader/elf.h"
@@ -14,6 +17,19 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
 namespace Loader {
+namespace {
+std::optional<FileUtil::CiaTitleKey> ResolveCiaTitleKey(std::span<const u8> data) {
+    FileSys::Ticket ticket;
+    if (ticket.Load(std::vector<u8>(data.begin(), data.end())) != ResultStatus::Success)
+        return {};
+    return ticket.GetTitleKey();
+}
+void RegisterRomCrypto() {
+    static const bool registered = FileUtil::RegisterCiaTitleKeyResolver(ResolveCiaTitleKey);
+    if (!registered)
+        throw std::logic_error("CIA reader core resolver registration conflict");
+}
+} // namespace
 
 FileType IdentifyFile(FileUtil::IOFile& file) {
     FileType type;
@@ -33,6 +49,7 @@ FileType IdentifyFile(FileUtil::IOFile& file) {
 }
 
 FileType IdentifyFile(const std::string& file_name) {
+    RegisterRomCrypto();
     FileUtil::IOFile file;
     if (!file.OpenRom(file_name)) {
         LOG_ERROR(Loader, "Failed to load file {}", file_name);
@@ -115,6 +132,7 @@ static std::unique_ptr<AppLoader> GetFileLoader(FileUtil::IOFile&& file, FileTyp
 }
 
 std::unique_ptr<AppLoader> GetLoader(const std::string& filename) {
+    RegisterRomCrypto();
     FileUtil::IOFile file;
     if (!file.OpenRom(filename)) {
         LOG_ERROR(Loader, "Failed to load file {}", filename);

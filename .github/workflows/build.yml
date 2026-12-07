@@ -86,6 +86,10 @@ jobs:
         run: |
           cmake --build work/build-mac-sdl --target cara-zip-rom-self-test -j2
           python3 tests/zip_rom_test.py work/build-mac-sdl/bin/cara-zip-rom-self-test
+      - name: Check encrypted CIA and cartridge reads without a ROM or GUI
+        run: |
+          cmake --build work/build-mac-sdl --target cara-cia-crypto-stream-self-test cara-encrypted-playback-core-self-test -j2
+          ctest --test-dir work/build-mac-sdl --output-on-failure -R '^cara-(cia-crypto-stream|encrypted-playback-core)$'
       - name: Retain native audit and configure command
         uses: actions/upload-artifact@v4
         with:

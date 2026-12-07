@@ -3,6 +3,7 @@
 // Refer to the license.txt file included.
 
 #include <algorithm>
+#include <string_view>
 #include <cryptopp/aes.h>
 #include <cryptopp/modes.h>
 #include "common/alignment.h"
@@ -14,6 +15,8 @@
 namespace FileSys {
 
 Loader::ResultStatus Ticket::Load(const std::vector<u8> file_data, std::size_t offset) {
+    if (offset > file_data.size())
+        return Loader::ResultStatus::Error;
     std::size_t total_size = static_cast<std::size_t>(file_data.size() - offset);
     if (total_size < sizeof(u32))
         return Loader::ResultStatus::Error;
@@ -45,12 +48,16 @@ std::optional<std::array<u8, 16>> Ticket::GetTitleKey() const {
     HW::AES::InitKeys();
     std::array<u8, 16> ctr{};
     std::memcpy(ctr.data(), &ticket_body.title_id, sizeof(u64));
-    if (!HW::AES::SelectCommonKeyIndex(ticket_body.common_key_index) ||
-        !HW::AES::IsNormalKeyAvailable(HW::AES::KeySlotID::TicketCommonKey)) {
-        LOG_ERROR(Service_FS, "CommonKey {} missing", ticket_body.common_key_index);
+    constexpr std::string_view retail_issuer = "Root-CA00000003-";
+    const bool retail =
+        std::equal(retail_issuer.begin(), retail_issuer.end(), ticket_body.issuer.begin());
+    const auto common_key = HW::AES::GetTicketCommonKey(ticket_body.common_key_index, retail);
+    if (!common_key) {
+        LOG_ERROR(Service_FS, "CommonKey {} unavailable for this ticket issuer",
+                  ticket_body.common_key_index);
         return {};
     }
-    auto key = HW::AES::GetNormalKey(HW::AES::KeySlotID::TicketCommonKey);
+    const auto& key = *common_key;
     auto title_key = ticket_body.title_key;
     CryptoPP::CBC_Mode<CryptoPP::AES>::Decryption{key.data(), key.size(), ctr.data()}.ProcessData(
         title_key.data(), title_key.data(), title_key.size());
