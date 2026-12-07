@@ -1563,11 +1563,34 @@ bool PicaMetalNativeDrawLane::TryJointRgb565Display(
             }
         return false;
     }
-    // From this point no unsupported fallback is allowed. All errors retain
-    // the original prefix/fault ownership instead of retrying the handler.
+    // PreparedExact requires native publication proofs after commit. An older
+    // generic producer is valid for the legacy path, but cannot close the native
+    // dependency graph. Reject it BEFORE sealing or allocating the snapshot.
+    // Match Predecessors/Track provenance checks without allocation or callbacks.
+    if(!submissions.native_queue_identity ||
+       submissions.native_last_serial==std::numeric_limits<u64>::max() ||
+       submissions.count>PicaMetalSubmissionQueue::MaxCapacity ||
+       submissions.first>=PicaMetalSubmissionQueue::MaxCapacity) {
+        AddJoint(stats.shape_reject);return false;
+    }
+    for(std::size_t i=0;i<submissions.count;++i) {
+        const auto k=(submissions.first+i)&(PicaMetalSubmissionQueue::MaxCapacity-1);
+        const auto& p=submissions.native_commands[k];
+        if(p.queue!=submissions.native_queue_identity || !p.serial ||
+           p.serial>submissions.native_last_serial || !submissions.in_flight[k].command ||
+           p.command==(__bridge const void*)metadata.command ||
+           p.command!=(__bridge const void*)submissions.in_flight[k].command ||
+           p.receipt!=submissions.in_flight[k].validation.get()) {
+            AddJoint(stats.shape_reject);return false;
+        }
+    }
+    // Retirement can only remove existing slots on this owner thread.
+    // No new generic producer can appear between this guard and Track.
     submissions.Retire(false);
     submissions.Reserve();
     if(submissions.Full())submissions.Fail("Joint display has no reserved draw slot");
+    // From this point no unsupported fallback is allowed. All errors retain
+    // the original prefix/fault ownership instead of retrying the handler.
     const auto before=submissions.Predecessors();
     const auto sealed=[&] {
         try {return group.SealDisplayPrefix();}
