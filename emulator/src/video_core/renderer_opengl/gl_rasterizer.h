@@ -464,6 +464,8 @@ private:
     }
     void DiscardExpiredFramebufferAttachments(); // framebuffer must already be bound
 #ifdef CARA_ANDROID_GLES_ATLAS
+    GLuint BindDepthOnlyFramebuffer(const Surface& depth);
+    void ClearDepthOnlyFramebuffer();
     GLuint BindCachedDrawFramebuffer(const Surface& color, const Surface& depth, bool stencil);
     void ClearDrawFramebufferCache();
     struct DrawFramebufferEntry {
@@ -499,6 +501,10 @@ private:
 #ifdef CARA_ANDROID_GLES_ATLAS
     // One fixed color-clear target, not a per-surface/pair FBO pool. Weak
     // allocation identity protects against reuse of a deleted numeric name.
+    OGLFramebuffer depth_only_framebuffer;
+    std::weak_ptr<CachedSurface> depth_only_surface;
+    GLuint depth_only_attachment{};
+    bool depth_only_announced{};
     OGLFramebuffer color_fill_framebuffer;
     std::weak_ptr<CachedSurface> color_fill_surface;
     GLuint color_fill_attachment{};

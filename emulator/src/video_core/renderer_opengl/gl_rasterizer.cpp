@@ -714,6 +714,7 @@ RasterizerOpenGL::RasterizerOpenGL()
 RasterizerOpenGL::~RasterizerOpenGL() {
 #ifdef CARA_ANDROID_GLES_ATLAS
     ClearDrawFramebufferCache();
+    ClearDepthOnlyFramebuffer();
 #endif
 }
 
@@ -721,6 +722,7 @@ void RasterizerOpenGL::SyncEntireState() {
     FlushSoftwareBatch(SoftwareBatching::Reason::ExplicitVisibility);
 #ifdef CARA_ANDROID_GLES_ATLAS
     ClearDrawFramebufferCache();
+    ClearDepthOnlyFramebuffer();
 #endif
 #ifdef CARA_IOS_GLES
     packed_staging_bytes = 0;
@@ -2778,6 +2780,53 @@ bool RasterizerOpenGL::BeforeNativeNearestBorrowDraw() {
 #endif
 
 #ifdef CARA_ANDROID_GLES_ATLAS
+void RasterizerOpenGL::ClearDepthOnlyFramebuffer() {
+    if (depth_only_framebuffer.handle) {
+        OpenGLState::ResetFramebuffer(depth_only_framebuffer.handle);
+        depth_only_framebuffer.Release();
+    }
+    depth_only_surface.reset();
+    depth_only_attachment = 0;
+}
+
+GLuint RasterizerOpenGL::BindDepthOnlyFramebuffer(const Surface& depth) {
+    auto& counters = Common::FrameTiming::counters;
+    if (counters.enabled) ++counters.depth_only_fbo_acquires;
+    const bool fresh = !depth_only_framebuffer.handle;
+    if (fresh) depth_only_framebuffer.Create();
+    if (!depth_only_framebuffer.handle) {
+        if (counters.enabled) ++counters.depth_only_fbo_failures;
+        return 0;
+    }
+    OpenGLState::BindDrawFramebuffer(depth_only_framebuffer.handle);
+    if (fresh) {
+        // Buffer selections belong to this FBO. The regular color FBO is untouched.
+        constexpr GLenum none = GL_NONE;
+        glDrawBuffers(1, &none);
+        const auto previous_read = OpenGLState::BindReadFramebuffer(depth_only_framebuffer.handle);
+        glReadBuffer(GL_NONE);
+        OpenGLState::BindReadFramebuffer(previous_read);
+    }
+    if (depth_only_attachment != depth->texture.handle ||
+        !SameFramebufferSurface(depth_only_surface, depth)) {
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
+                                   GL_TEXTURE_2D, depth->texture.handle, 0, __func__, depth);
+        if (counters.enabled) ++counters.depth_only_fbo_attachments;
+        if (glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+            if (counters.enabled) ++counters.depth_only_fbo_failures;
+            ClearDepthOnlyFramebuffer();
+            return 0;
+        }
+        depth_only_attachment = depth->texture.handle;
+        depth_only_surface = depth;
+    } else if (counters.enabled) ++counters.depth_only_fbo_hits;
+    if (!depth_only_announced) {
+        __android_log_write(ANDROID_LOG_INFO, "CaraPerf", "depth_only_fbo active=1 d24s8=1 scale=1");
+        depth_only_announced = true;
+    }
+    return depth_only_framebuffer.handle;
+}
+
 void RasterizerOpenGL::ClearDrawFramebufferCache() {
     for (auto& entry : draw_framebuffers) {
         if (entry.framebuffer.handle) {
@@ -3156,7 +3205,23 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
         const char* value = std::getenv("CARA_GLES_DRAW_FRAMEBUFFER_CACHE");
         return value && std::strcmp(value, "1") == 0;
     }();
-    if (reuse_draw_fbos && accelerate && color_surface && depth_surface && !shadow_rendering &&
+    static const bool depth_only_enabled = [] {
+        const char* value = std::getenv("CARA_GLES_DEPTH_ONLY_FRAMEBUFFER");
+        return value && std::strcmp(value, "1") == 0;
+    }();
+    if (depth_only_enabled || Common::FrameTiming::counters.enabled) {
+        const bool eligible = GLES && accelerate && !write_color_fb && !color_surface &&
+            depth_surface && has_stencil && !shadow_rendering && !observe_copy_attachments &&
+            !NativeNearestBorrowEnabled() && !SoftwareBatching::Active() && !CommandQueue::Enabled() &&
+            depth_surface->pixel_format == SurfaceParams::PixelFormat::D24S8 &&
+            depth_surface->type == SurfaceParams::SurfaceType::DepthStencil &&
+            depth_surface->res_scale == 1 && !depth_surface->custom_tex_info && depth_surface->texture.handle;
+        if (Common::FrameTiming::counters.enabled)
+            Common::FrameTiming::counters.depth_only_fbo_eligible += eligible;
+        if (depth_only_enabled && eligible)
+            paired_framebuffer = BindDepthOnlyFramebuffer(depth_surface);
+    }
+    if (!paired_framebuffer && reuse_draw_fbos && accelerate && color_surface && depth_surface && !shadow_rendering &&
         !observe_copy_attachments && !NativeNearestBorrowEnabled() && !SoftwareBatching::Active() &&
         !CommandQueue::Enabled()) {
         paired_framebuffer = BindCachedDrawFramebuffer(color_surface, depth_surface, has_stencil);

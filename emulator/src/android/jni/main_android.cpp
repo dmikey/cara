@@ -297,6 +297,7 @@ void BootGame(const std::string& path) {
     select_probe("trace_gles_debug", "CARA_GLES_DEBUG");
     select_probe("state_apply_cpu_profile", "CARA_STATE_APPLY_CPU_PROFILE");
     select_probe("color_fill_framebuffer", "CARA_GLES_COLOR_FILL_FRAMEBUFFER");
+    select_probe("depth_only_framebuffer", "CARA_GLES_DEPTH_ONLY_FRAMEBUFFER");
     select_probe("trace_framebuffer_transitions", "CARA_GLES_ATTACHMENT_TRACE");
     select_probe("atlas_separable_programs", "CARA_MALI_SEPARABLE_PROGRAMS");
     select_probe("adreno_separable_programs", "CARA_ADRENO_SEPARABLE_PROGRAMS");
@@ -1025,6 +1026,14 @@ void BootGame(const std::string& path) {
                                 };
                                 sample_phase("submit", phases.draw_submit_cpu_samples);
                                 sample_phase("framebuffer_attachment", phases.framebuffer_attachment_cpu_samples);
+                                __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
+                                    "depth_only_fbo end=%u eligible=%llu acquires=%llu attachments=%llu hits=%llu failures=%llu",
+                                    frame,
+                                    static_cast<unsigned long long>(phases.depth_only_fbo_eligible),
+                                    static_cast<unsigned long long>(phases.depth_only_fbo_acquires),
+                                    static_cast<unsigned long long>(phases.depth_only_fbo_attachments),
+                                    static_cast<unsigned long long>(phases.depth_only_fbo_hits),
+                                    static_cast<unsigned long long>(phases.depth_only_fbo_failures));
                                 __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
                                     "color_fill_fbo end=%u acquires=%llu attachments=%llu hits=%llu",
                                     frame,
