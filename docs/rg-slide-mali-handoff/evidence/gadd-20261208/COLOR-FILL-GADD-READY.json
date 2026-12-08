@@ -1,0 +1,11 @@
+{
+  "sha256": "dd6367f76b57faf8bf2b0f9f793fb587ffa95277234b0dfdfedcf06a6c465bd5",
+  "bytes": 28885646,
+  "engine": "bd7be8977ece6360799684c96f3da2ebcfdf066b6f0f01df4b158734f2af121e",
+  "cpu_backend": 2,
+  "payload_digest_verified": true,
+  "normalboot": "color-fill-boot-logcat.txt",
+  "scene": "Where to Luigi; both visible panels viewed; ordinary Save State UI",
+  "candidate_policy": 0,
+  "source": "ad79aab7"
+}

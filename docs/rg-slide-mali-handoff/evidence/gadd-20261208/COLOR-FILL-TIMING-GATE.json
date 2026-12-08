@@ -1,0 +1,53 @@
+{
+  "passed": false,
+  "status": "STOPPED_MEASUREMENT_INCOMPLETE",
+  "reason": "All six Android raw-frame messages truncated; each has only 76-81 of120 entries. Source valid=1 only covered local formatting, not Android transport. No ON timing case started; no p50/p99 or benefit gate from partial samples.",
+  "O1_lifecycle": "PASS; native returned and owned cached app closed",
+  "raw_coverage": [
+    {
+      "end": 121,
+      "pairs_present": 81,
+      "expected": 120,
+      "line_chars": 1058,
+      "complete": false
+    },
+    {
+      "end": 241,
+      "pairs_present": 76,
+      "expected": 120,
+      "line_chars": 1058,
+      "complete": false
+    },
+    {
+      "end": 361,
+      "pairs_present": 76,
+      "expected": 120,
+      "line_chars": 1058,
+      "complete": false
+    },
+    {
+      "end": 481,
+      "pairs_present": 76,
+      "expected": 120,
+      "line_chars": 1058,
+      "complete": false
+    },
+    {
+      "end": 601,
+      "pairs_present": 76,
+      "expected": 120,
+      "line_chars": 1058,
+      "complete": false
+    },
+    {
+      "end": 721,
+      "pairs_present": 76,
+      "expected": 120,
+      "line_chars": 1058,
+      "complete": false
+    }
+  ],
+  "remaining_cases": "S1,S2,O2 NOT RUN; no automatic retry",
+  "candidate": "OFF; not mainlined",
+  "correctness_gate": "COLOR-FILL-PAIR-GATE.json PASS"
+}

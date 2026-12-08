@@ -1,0 +1,9 @@
+{
+  "source": "ad79aab7b83bed083c9ba5385be904b25a7cef54",
+  "run": 47996420716,
+  "apk_sha256": "3eef949603c845dc58c7e88d99ddd5fca599b875def2aca40343b46d350b81ca",
+  "native_sha256": "17bee5beb2bedaa0362d8c03c5a0ce5d4fb6cec201265ff39055e6a14a95db6e",
+  "signed_apk_sha256": "0a1c57ce126bdf6d8e9622a866523fb0e87fb655e670d45320233a264199c5ca",
+  "engine": "bd7be8977ece6360799684c96f3da2ebcfdf066b6f0f01df4b158734f2af121e",
+  "both_backend_builds": "PASS"
+}

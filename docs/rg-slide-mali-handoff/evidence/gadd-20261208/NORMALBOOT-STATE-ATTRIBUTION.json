@@ -1,0 +1,28 @@
+{
+  "scope": "normalboot diagnostic, not matched optimization",
+  "pid": 13872,
+  "validated_rows": 87,
+  "summary": {
+    "full_apply": {
+      "windows": 29,
+      "calls_per_refresh": 676.9580459770115,
+      "cpu_ms_per_refresh": 0.9610860839080461,
+      "elapsed_ms_per_refresh": 0.6742533255747126,
+      "forced_calls": 0
+    },
+    "sub_apply": {
+      "windows": 29,
+      "calls_per_refresh": 417.1235632183908,
+      "cpu_ms_per_refresh": 0.9643241629310345,
+      "elapsed_ms_per_refresh": 0.8423614333333334,
+      "forced_calls": 0
+    },
+    "accepted_blit_apply": {
+      "windows": 29,
+      "calls_per_refresh": 0.0,
+      "cpu_ms_per_refresh": 0.0,
+      "elapsed_ms_per_refresh": 0.0,
+      "forced_calls": 0
+    }
+  }
+}

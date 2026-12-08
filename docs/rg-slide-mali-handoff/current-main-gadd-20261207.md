@@ -31,3 +31,8 @@ Normal-boot Gadd rows have valid owner/clock/force closure: full Apply675calls/r
 D1's ordinary checked loader reported success at frame0, but no post-load120-refresh window appeared. The native thread returned and EmulationActivity finished. The crash buffer was empty; the PID log instead shows a leaked error dialog and a later no-current-EGL-context message during cleanup. That later EGL message alone is not established as the initiating failure. No CPU or GPU observer was started by D1. Its timeout, original logs and complete receipt remain retained; it is invalid for timing/parity and was not retried. An earlier hardware collection ran only after the acquisition lease had closed the app; that CSV is idle-only and is not used as Gadd evidence.
 
 The next change logs the existing RunLoop result/details and keeps native errors visible until acknowledged, correcting the observed Activity/dialog lifetime race. It changes only Android frontend/JNI files; the engine fingerprint inputs remain byte-identical to the successfully built diagnostic. No state compatibility checks or guest behavior are changed. A further run must establish the initiating failure before any performance claim or adoption.
+
+
+## Follow-up completed
+
+See [the December8 physical attribution and fixed-FBO outcome](gadd-driver-pressure-20261208.md). D1 was a capture-directory ownership failure, corrected nondestructively before the successful D2 replay. GPU hardware intervals were recovered despite denied devfreq sysfs. The one fixed-FBO correctness pair passed; its quiet bracket stopped at O1 because Android truncated sample export. Candidate remains OFF; no speed gain established.

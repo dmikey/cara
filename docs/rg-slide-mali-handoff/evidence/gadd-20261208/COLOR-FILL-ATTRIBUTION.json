@@ -1,0 +1,41 @@
+{
+  "instrumented_not_quiet": true,
+  "per_refresh": {
+    "C0": {
+      "framebuffer_attachments": {
+        "elapsed_ms": 3.041593333333333,
+        "color": 42.0
+      },
+      "reuse": {
+        "prep_ms": 2.5281166666666666,
+        "draw_ms": 17.37235,
+        "state_apply_ms": 4.520999999999999
+      },
+      "window": {
+        "submit_ms": 4.997516666666666
+      },
+      "cpu": {
+        "execution_ms": 5.265599999999999,
+        "gpu_command_ms": 21.2171
+      }
+    },
+    "C1": {
+      "framebuffer_attachments": {
+        "elapsed_ms": 4.117728333333333,
+        "color": 43.0
+      },
+      "reuse": {
+        "prep_ms": 2.080966666666667,
+        "draw_ms": 20.399633333333334,
+        "state_apply_ms": 2.0226
+      },
+      "window": {
+        "submit_ms": 5.5663833333333335
+      },
+      "cpu": {
+        "execution_ms": 5.9687,
+        "gpu_command_ms": 20.66493333333333
+      }
+    }
+  }
+}

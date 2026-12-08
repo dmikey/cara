@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "cases": [
+    "C0",
+    "C1"
+  ],
+  "comparison": "same binary, immutable seed/cache, no input; four raw both-LCD proofs",
+  "raw_proofs": [
+    {
+      "frame": 120,
+      "raw_sha256": "e084c55b4c8818fcd3ddfb31a81b56798a2b76ce26d305e48d269a32da7764d9",
+      "guest_ticks": 31391430275
+    },
+    {
+      "frame": 240,
+      "raw_sha256": "6820638aebf824e554762070b711a0184969325ae364d19696db3b0a950a68cd",
+      "guest_ticks": 31927653995
+    },
+    {
+      "frame": 480,
+      "raw_sha256": "2370caa09cfb02be3c68ef3a7dba7cbac868f04f18d59e51bb35984cf3988ccb",
+      "guest_ticks": 33000101435
+    },
+    {
+      "frame": 720,
+      "raw_sha256": "61cf95cdc406472fbc48afcce31aa5dc99dc062da98c52280c0037f3936057c9",
+      "guest_ticks": 34072548875
+    }
+  ],
+  "guest_files_exact": true,
+  "all_logged_work_counts_exact": true,
+  "work_tags": [
+    "staging",
+    "lut_phases",
+    "lut_sources",
+    "lit_index",
+    "work",
+    "reuse"
+  ],
+  "GL_callback_errors": 0,
+  "activation": {
+    "121": {
+      "acquires": "1561",
+      "attachments": "721",
+      "hits": "840"
+    },
+    "241": {
+      "acquires": "1560",
+      "attachments": "720",
+      "hits": "840"
+    },
+    "361": {
+      "acquires": "1560",
+      "attachments": "720",
+      "hits": "840"
+    },
+    "481": {
+      "acquires": "1560",
+      "attachments": "720",
+      "hits": "840"
+    },
+    "601": {
+      "acquires": "1560",
+      "attachments": "720",
+      "hits": "840"
+    },
+    "721": {
+      "acquires": "1560",
+      "attachments": "720",
+      "hits": "840"
+    }
+  }
+}
