@@ -1,0 +1,12 @@
+{
+  "sha256": "fc9b4faef1c4e6799bb0cf72d03ec45c1c078ad8a35641506e4aea00f6322fe2",
+  "bytes": 28908661,
+  "engine": "e2fca98c509da226b64653f58686265d73e94ab8f87df1370430de9e2d178ee9",
+  "cpu_backend": 2,
+  "payload_digest_verified": true,
+  "engine_present_in_exact_apk_native": true,
+  "normalboot": "transition-boot-logcat.txt",
+  "scene": "Where to Luigi, both visible LCD panels reviewed; ordinary Save State UI",
+  "source": "fabbb1c0",
+  "policies": "all experimental optimizations OFF"
+}

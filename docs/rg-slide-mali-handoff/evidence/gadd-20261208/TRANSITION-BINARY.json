@@ -1,0 +1,12 @@
+{
+  "source": "fabbb1c0b9581231f600d9a9581cd7db749b76cf",
+  "run": 48119784043,
+  "Atlas": "PASS",
+  "GLES32": "PASS",
+  "apk_sha256": "aeb20acb0f3bcda69796666866780035f2d190f261ddec9b0af9050a44b4f7fb",
+  "signed_apk_sha256": "9207ce527b4261022633f8544a949fc4a398b7babbbb78a52176caae75deb5ad",
+  "native_sha256": "333d55585bc68ab5d8e974c7431494c8c3889f14f5dfde808bcc3e0e4321c307",
+  "engine": "e2fca98c509da226b64653f58686265d73e94ab8f87df1370430de9e2d178ee9",
+  "signer": "task-local existing identity, no secret copied",
+  "package": "org.cara.emu.debug"
+}

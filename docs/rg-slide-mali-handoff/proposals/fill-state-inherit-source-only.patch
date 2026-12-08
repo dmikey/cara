@@ -1,0 +1,115 @@
+--- a/emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp
++++ b/emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp
+@@ -6,6 +6,9 @@
+ // Refer to the license.txt file included.
+ 
+ #include <algorithm>
++#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
++#include <android/log.h>
++#endif
+ #include <array>
+ #include <atomic>
+ #include <cstring>
+@@ -478,7 +481,32 @@
+ static bool FillSurface(const Surface& surface, const u8* fill_data,
+                         const Common::Rectangle<u32>& fill_rect) {
+     OpenGLState prev_state = OpenGLState::GetCurState();
+-    OpenGLState state;
++    bool inherit_fill_state = false;
++#ifdef CARA_ANDROID_GLES_ATLAS
++    static const bool inherit_requested = [] {
++        const char* value = std::getenv("CARA_GLES_FILL_STATE_INHERIT");
++        return value && std::strcmp(value, "1") == 0;
++    }();
++    const bool inherit_eligible = GLES && surface && surface->res_scale == 1 &&
++        !surface->custom_tex_info && surface->pixel_format == SurfaceParams::PixelFormat::RGBA8 &&
++        (surface->type == SurfaceType::Color || surface->type == SurfaceType::Texture) &&
++        !SoftwareBatching::Active() && !CommandQueue::Enabled();
++    inherit_fill_state = inherit_requested && inherit_eligible;
++    auto& fill_counters = Common::FrameTiming::counters;
++    if (fill_counters.enabled) {
++        ++fill_counters.fill_state_calls;
++        fill_counters.fill_state_eligible += inherit_eligible;
++        fill_counters.fill_state_inherited += inherit_fill_state;
++    }
++    static bool announced = false;
++    if (inherit_fill_state && !announced) {
++        __android_log_write(ANDROID_LOG_INFO, "CaraPerf", "fill_state_inherit active=1 rgba8=1 scale=1");
++        announced = true;
++    }
++#endif
++    // Color clears consume the existing scissor and color write mask below.
++    // Viewport, read-FBO binding and depth/stencil masks need not be reset.
++    OpenGLState state = inherit_fill_state ? prev_state : OpenGLState{};
+     state.scissor.enabled = true;
+     state.scissor.x = static_cast<GLint>(fill_rect.left);
+     state.scissor.y = static_cast<GLint>(fill_rect.bottom);
+--- a/emulator/src/common/frame_timing.h
++++ b/emulator/src/common/frame_timing.h
+@@ -224,6 +224,9 @@
+     std::uint64_t deferred_lighting_fog_lut_syncs = 0;
+     std::uint64_t persistent_uniform_writes = 0;
+     std::uint64_t persistent_uniform_waits = 0;
++    std::uint64_t fill_state_calls = 0, fill_state_eligible = 0, fill_state_inherited = 0;
++    std::uint64_t partial_viewport_calls = 0, partial_read_binds = 0;
++    std::uint64_t partial_depth_masks = 0, partial_stencil_masks = 0;
+     std::uint64_t color_fill_fbo_acquires = 0;
+     std::uint64_t color_fill_fbo_attachments = 0;
+     std::uint64_t color_fill_fbo_hits = 0;
+--- a/emulator/src/video_core/renderer_opengl/gl_state.cpp
++++ b/emulator/src/video_core/renderer_opengl/gl_state.cpp
+@@ -436,9 +436,11 @@
+     // Clears and blits only alter this subset. Preserve the tracked values for
+     // everything else rather than claiming the whole requested state was applied.
+     if (force || depth.write_mask != cur_state.depth.write_mask) {
++        if (Common::FrameTiming::counters.enabled) ++Common::FrameTiming::counters.partial_depth_masks;
+         glDepthMask(depth.write_mask);
+     }
+     if (force || stencil.write_mask != cur_state.stencil.write_mask) {
++        if (Common::FrameTiming::counters.enabled) ++Common::FrameTiming::counters.partial_stencil_masks;
+         glStencilMask(stencil.write_mask);
+     }
+     if (force || color_mask.red_enabled != cur_state.color_mask.red_enabled ||
+@@ -449,6 +451,7 @@
+                     color_mask.alpha_enabled);
+     }
+     if (draw.read_framebuffer != cur_state.draw.read_framebuffer) {
++        if (Common::FrameTiming::counters.enabled) ++Common::FrameTiming::counters.partial_read_binds;
+         glBindFramebuffer(GL_READ_FRAMEBUFFER, draw.read_framebuffer);
+     }
+     if (draw.draw_framebuffer != cur_state.draw.draw_framebuffer) {
+@@ -467,6 +470,7 @@
+     }
+     if (force || viewport.x != cur_state.viewport.x || viewport.y != cur_state.viewport.y ||
+         viewport.width != cur_state.viewport.width || viewport.height != cur_state.viewport.height) {
++        if (Common::FrameTiming::counters.enabled) ++Common::FrameTiming::counters.partial_viewport_calls;
+         glViewport(viewport.x, viewport.y, viewport.width, viewport.height);
+     }
+ 
+--- a/emulator/src/android/jni/main_android.cpp
++++ b/emulator/src/android/jni/main_android.cpp
+@@ -297,6 +297,7 @@
+     select_probe("trace_gles_debug", "CARA_GLES_DEBUG");
+     select_probe("state_apply_cpu_profile", "CARA_STATE_APPLY_CPU_PROFILE");
+     select_probe("color_fill_framebuffer", "CARA_GLES_COLOR_FILL_FRAMEBUFFER");
++    select_probe("fill_state_inherit", "CARA_GLES_FILL_STATE_INHERIT");
+     select_probe("trace_framebuffer_transitions", "CARA_GLES_ATTACHMENT_TRACE");
+     select_probe("atlas_separable_programs", "CARA_MALI_SEPARABLE_PROGRAMS");
+     select_probe("adreno_separable_programs", "CARA_ADRENO_SEPARABLE_PROGRAMS");
+@@ -1026,6 +1027,16 @@
+                                 sample_phase("submit", phases.draw_submit_cpu_samples);
+                                 sample_phase("framebuffer_attachment", phases.framebuffer_attachment_cpu_samples);
+                                 __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
++                                    "fill_state end=%u calls=%llu eligible=%llu inherited=%llu viewport_calls=%llu read_binds=%llu depth_masks=%llu stencil_masks=%llu",
++                                    frame,
++                                    static_cast<unsigned long long>(phases.fill_state_calls),
++                                    static_cast<unsigned long long>(phases.fill_state_eligible),
++                                    static_cast<unsigned long long>(phases.fill_state_inherited),
++                                    static_cast<unsigned long long>(phases.partial_viewport_calls),
++                                    static_cast<unsigned long long>(phases.partial_read_binds),
++                                    static_cast<unsigned long long>(phases.partial_depth_masks),
++                                    static_cast<unsigned long long>(phases.partial_stencil_masks));
++                                __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
+                                     "color_fill_fbo end=%u acquires=%llu attachments=%llu hits=%llu",
+                                     frame,
+                                     static_cast<unsigned long long>(phases.color_fill_fbo_acquires),

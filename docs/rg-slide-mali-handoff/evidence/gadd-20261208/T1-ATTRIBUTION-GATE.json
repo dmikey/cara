@@ -1,0 +1,13 @@
+{
+  "passed": false,
+  "trace_passed": true,
+  "native_returned": true,
+  "runtime_callback_errors": 0,
+  "warning": "Post-stop libEGL reports GL call without current context; source releases context before core destruction. Q1 not run until repaired.",
+  "new_protocol_baseline": "NOT RUN; next private build must include cleanup repair",
+  "draw_attachment_calls_per_refresh": 33,
+  "fill_attachment_calls_per_refresh": 8,
+  "depth_clear_color_detach_per_refresh": 1,
+  "surface_identities": 5,
+  "original_candidate": "OFF"
+}
