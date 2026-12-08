@@ -991,17 +991,13 @@ void BootGame(const std::string& path) {
     if (had_worker) {
         // Give the producer a live context for resource destruction.
         s_render_window->StopSubmissionWorker();
-    } else
-#endif
-    {
-        s_render_window->DoneCurrent();
     }
-    hid.reset();
-    system.Shutdown();
-#ifdef CARA_GL_CONTEXT_DISPATCH
-    if (had_worker)
-        s_render_window->DoneCurrent();
 #endif
+    hid.reset();
+    // Renderer/resource destructors require the renderer owner's live context.
+    // The presenter is already excluded by present_lock above.
+    system.Shutdown();
+    s_render_window->DoneCurrent();
     s_render_window.reset();
     resetSearchResults();
 }
