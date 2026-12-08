@@ -1,0 +1,15 @@
+{
+  "sha256": "40e6a8511762964e80553924da4562e04f3d458c8a81efdfd42b3f573da0d98b",
+  "bytes": 28965030,
+  "engine": "6ab8af4335fb52d4e5c14591a25fccc93612e4e51573688fb8d75fa09ba50ddf",
+  "backend": 2,
+  "title": "0x4000000055f00",
+  "payload_digest_verified": true,
+  "decompressed_bytes": 165705003,
+  "genuine_normal_boot": true,
+  "scene": "Where to, Luigi? stationary lit Gadd conversation, both panels visually reviewed",
+  "header_unchanged": true,
+  "source_commit": "5f8eba87b9d2c560dbe77755c057a6bbdef07e5f",
+  "normal_boot_pid": 6842,
+  "new_state_no_old_archive_copied": true
+}

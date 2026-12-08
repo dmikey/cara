@@ -1,0 +1,48 @@
+{
+  "status": "CLOSED_OFF_NO_SAFE_ACTIVATION",
+  "full_gate_passed": false,
+  "first_failure_preserved": "READONLY-COLOR-PAIR-GATE.json",
+  "native_cases": [
+    "U0",
+    "U1"
+  ],
+  "correctness": {
+    "four_raw_proofs_and_tick_metadata_byte_exact": true,
+    "both_panels_reviewed": [
+      120,
+      240,
+      480,
+      720
+    ],
+    "guest_files_exact": true,
+    "original_work_tags_exact": [
+      "staging",
+      "lut_phases",
+      "lut_sources",
+      "lit_index",
+      "work",
+      "reuse",
+      "window(clock/draws)"
+    ],
+    "runtime_GL_errors": 0,
+    "both_native_threads_returned": true,
+    "both_postexit_context_checks_clean": true
+  },
+  "coverage": {
+    "attempts_per_refresh": 20,
+    "retained_per_refresh": 0,
+    "feedback_or_nonzero_shadow_image_guard_rejections_per_refresh": 17,
+    "other_eligibility_rejections_per_refresh": 3,
+    "unchanged_color_attachment_calls_per_refresh": 42
+  },
+  "limitation": "Aggregate guard rejection does not distinguish exact PICA sampler alias from conservative nonzero image rejection; no claim that all17 draws actually sample the color allocation. Exact binding reasons and alpha/depth dependencies need separate attribution. Do not relax feedback guard.",
+  "quiet_cases_absent": [
+    "W1",
+    "V1",
+    "V2",
+    "W2"
+  ],
+  "performance_claim": null,
+  "no_native_retry": true,
+  "source_commit": "5f8eba87b9d2c560dbe77755c057a6bbdef07e5f"
+}

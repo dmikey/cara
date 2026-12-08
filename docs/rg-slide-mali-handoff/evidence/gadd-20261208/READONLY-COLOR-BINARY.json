@@ -1,0 +1,12 @@
+{
+  "build_run": 48130024035,
+  "source_commit": "5f8eba87b9d2c560dbe77755c057a6bbdef07e5f",
+  "both_backend_builds": "PASS",
+  "files": {
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/readonly-atlas/app-debug.apk": "e6f77659e240f421204766d417921f5520f639094b05bf66f5211b06ee02a766",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/readonly-atlas/libmain.so": "3903ce5437db6b2c9b8f6dbc76705723607bfdef2ea74afef483d2ee4eb45587",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/readonly-atlas/app-local-signed.apk": "2cf01cb7ff3617853123a05d5e0da8e5fe21714ada78b659818166edf4a2049b"
+  },
+  "signature_verified": true,
+  "installed_private_package": "org.cara.emu.debug"
+}

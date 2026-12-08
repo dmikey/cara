@@ -1,0 +1,97 @@
+{
+  "120.rgba": {
+    "same": true,
+    "diff_bytes": 0,
+    "lengths": [
+      768000,
+      768000
+    ]
+  },
+  "120.json": {
+    "same": true,
+    "diff_bytes": 0,
+    "lengths": [
+      152,
+      152
+    ]
+  },
+  "240.rgba": {
+    "same": true,
+    "diff_bytes": 0,
+    "lengths": [
+      768000,
+      768000
+    ]
+  },
+  "240.json": {
+    "same": true,
+    "diff_bytes": 0,
+    "lengths": [
+      152,
+      152
+    ]
+  },
+  "480.rgba": {
+    "same": true,
+    "diff_bytes": 0,
+    "lengths": [
+      768000,
+      768000
+    ]
+  },
+  "480.json": {
+    "same": true,
+    "diff_bytes": 0,
+    "lengths": [
+      152,
+      152
+    ]
+  },
+  "720.rgba": {
+    "same": true,
+    "diff_bytes": 0,
+    "lengths": [
+      768000,
+      768000
+    ]
+  },
+  "720.json": {
+    "same": true,
+    "diff_bytes": 0,
+    "lengths": [
+      152,
+      152
+    ]
+  },
+  "nand": true,
+  "sdmc": true,
+  "sysdata": true,
+  "U0": [
+    "444168.606  8762  8808 I CaraPerf: readonly_color end=121 attempts=0 retained=0 feedback_rejects=0 alias_rejects=0",
+    "444168.606  8762  8808 I CaraPerf: framebuffer_attachments end=121 elapsed_ms=307.462 color=5040 depth_stencil=1 depth=0 stencil=0",
+    "444172.786  8762  8808 I CaraPerf: readonly_color end=241 attempts=0 retained=0 feedback_rejects=0 alias_rejects=0",
+    "444172.786  8762  8808 I CaraPerf: framebuffer_attachments end=241 elapsed_ms=311.516 color=5040 depth_stencil=0 depth=0 stencil=0",
+    "444176.940  8762  8808 I CaraPerf: readonly_color end=361 attempts=0 retained=0 feedback_rejects=0 alias_rejects=0",
+    "444176.940  8762  8808 I CaraPerf: framebuffer_attachments end=361 elapsed_ms=309.789 color=5040 depth_stencil=0 depth=0 stencil=0",
+    "444181.166  8762  8808 I CaraPerf: readonly_color end=481 attempts=0 retained=0 feedback_rejects=0 alias_rejects=0",
+    "444181.166  8762  8808 I CaraPerf: framebuffer_attachments end=481 elapsed_ms=316.726 color=5040 depth_stencil=0 depth=0 stencil=0",
+    "444185.336  8762  8808 I CaraPerf: readonly_color end=601 attempts=0 retained=0 feedback_rejects=0 alias_rejects=0",
+    "444185.336  8762  8808 I CaraPerf: framebuffer_attachments end=601 elapsed_ms=315.637 color=5040 depth_stencil=0 depth=0 stencil=0",
+    "444189.523  8762  8808 I CaraPerf: readonly_color end=721 attempts=0 retained=0 feedback_rejects=0 alias_rejects=0",
+    "444189.523  8762  8808 I CaraPerf: framebuffer_attachments end=721 elapsed_ms=315.543 color=5040 depth_stencil=0 depth=0 stencil=0"
+  ],
+  "U1": [
+    "444230.666  9489  9561 I CaraPerf: readonly_color end=121 attempts=2400 retained=0 feedback_rejects=2040 alias_rejects=0",
+    "444230.666  9489  9561 I CaraPerf: framebuffer_attachments end=121 elapsed_ms=469.802 color=5040 depth_stencil=1 depth=0 stencil=0",
+    "444234.726  9489  9561 I CaraPerf: readonly_color end=241 attempts=2400 retained=0 feedback_rejects=2040 alias_rejects=0",
+    "444234.726  9489  9561 I CaraPerf: framebuffer_attachments end=241 elapsed_ms=462.967 color=5040 depth_stencil=0 depth=0 stencil=0",
+    "444238.766  9489  9561 I CaraPerf: readonly_color end=361 attempts=2400 retained=0 feedback_rejects=2040 alias_rejects=0",
+    "444238.766  9489  9561 I CaraPerf: framebuffer_attachments end=361 elapsed_ms=419.569 color=5040 depth_stencil=0 depth=0 stencil=0",
+    "444242.844  9489  9561 I CaraPerf: readonly_color end=481 attempts=2400 retained=0 feedback_rejects=2040 alias_rejects=0",
+    "444242.844  9489  9561 I CaraPerf: framebuffer_attachments end=481 elapsed_ms=456.883 color=5040 depth_stencil=0 depth=0 stencil=0",
+    "444246.865  9489  9561 I CaraPerf: readonly_color end=601 attempts=2400 retained=0 feedback_rejects=2040 alias_rejects=0",
+    "444246.865  9489  9561 I CaraPerf: framebuffer_attachments end=601 elapsed_ms=495.382 color=5040 depth_stencil=0 depth=0 stencil=0",
+    "444250.935  9489  9561 I CaraPerf: readonly_color end=721 attempts=2400 retained=0 feedback_rejects=2040 alias_rejects=0",
+    "444250.935  9489  9561 I CaraPerf: framebuffer_attachments end=721 elapsed_ms=444.119 color=5040 depth_stencil=0 depth=0 stencil=0"
+  ]
+}
