@@ -181,6 +181,13 @@ struct Counters {
     std::uint64_t surface_read_pixels_calls = 0;
     double shader_compile_seconds = 0;
     double gpu_wait_seconds = 0;
+    // Owner-only optional boundary probe; presenter threads never write here.
+    double mailbox_total_seconds = 0, mailbox_lock_seconds = 0, mailbox_cv_seconds = 0;
+    double mailbox_compose_seconds = 0, mailbox_fence_seconds = 0;
+    double mailbox_flush_seconds = 0, mailbox_publish_seconds = 0;
+    std::uint64_t mailbox_calls = 0, mailbox_cv_calls = 0, mailbox_cv_timeouts = 0;
+    std::uint64_t mailbox_wait_present_sum = 0, mailbox_clock_failures = 0;
+
     std::uint64_t surface_download_calls = 0;
     std::uint64_t surface_download_bytes = 0;
     std::uint64_t cpu_surface_invalidations = 0;

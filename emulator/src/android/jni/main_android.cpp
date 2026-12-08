@@ -302,6 +302,7 @@ void BootGame(const std::string& path) {
     select_probe("retain_color_no_images", "CARA_GLES_RETAIN_COLOR_NO_IMAGES");
     select_probe("noop_color_dce", "CARA_GLES_NOOP_COLOR_DCE");
     select_probe("trace_framebuffer_transitions", "CARA_GLES_ATTACHMENT_TRACE");
+    select_probe("trace_gles_boundary_waits", "CARA_TRACE_GLES_BOUNDARY_WAITS");
     select_probe("atlas_separable_programs", "CARA_MALI_SEPARABLE_PROGRAMS");
     select_probe("adreno_separable_programs", "CARA_ADRENO_SEPARABLE_PROGRAMS");
     select_probe("atlas_prune_unused_quaternion", "CARA_GLES_PRUNE_UNUSED_QUATERNION");
@@ -572,6 +573,9 @@ void BootGame(const std::string& path) {
     struct TailCounters {
         u64 draws = 0, cpu_vertex_draws = 0, gpu_cpu_ns = 0, guest_cpu_ns = 0;
         double compile = 0, prepare = 0, submit = 0, lut = 0, wait = 0;
+        double draw = 0, upload = 0, state = 0, attachment = 0;
+        double mailbox = 0, lock = 0, cv = 0, compose = 0, fence = 0, flush = 0, publish = 0;
+        u64 mailbox_calls = 0, cv_calls = 0, timeouts = 0, queued = 0, failures = 0;
     };
     const auto read_tail = [&] {
         const auto cpu = cpu_categories ? Common::CPUCategoryTiming::Snapshot()
@@ -579,7 +583,13 @@ void BootGame(const std::string& path) {
         return TailCounters{phases.pica_draw_requests, phases.cpu_vertex_draws, cpu.cpu_ns[3],
                             cpu.cpu_ns[1], phases.shader_compile_seconds,
                             phases.vertex_prepare_seconds, phases.draw_submit_seconds,
-                            phases.draw_lut_upload_seconds, phases.gpu_wait_seconds};
+                            phases.draw_lut_upload_seconds, phases.gpu_wait_seconds,
+                            phases.draw_seconds, phases.vertex_upload_seconds, phases.state_apply_seconds,
+                            phases.framebuffer_attachment_seconds, phases.mailbox_total_seconds,
+                            phases.mailbox_lock_seconds, phases.mailbox_cv_seconds, phases.mailbox_compose_seconds,
+                            phases.mailbox_fence_seconds, phases.mailbox_flush_seconds, phases.mailbox_publish_seconds,
+                            phases.mailbox_calls, phases.mailbox_cv_calls, phases.mailbox_cv_timeouts,
+                            phases.mailbox_wait_present_sum, phases.mailbox_clock_failures};
     };
     struct RefreshSample {
         u32 frame = 0;
@@ -944,6 +954,19 @@ void BootGame(const std::string& path) {
                                         (a.submit - b.submit) * 1000, (a.lut - b.lut) * 1000,
                                         (a.wait - b.wait) * 1000);
                                     __android_log_write(ANDROID_LOG_INFO, "CaraPerf", report.c_str());
+                                    const char* boundary = std::getenv("CARA_TRACE_GLES_BOUNDARY_WAITS");
+                                    if (boundary && std::strcmp(boundary,"1")==0) {
+                                        const auto detail = fmt::format(
+                                            "boundary_tail end={} rank={} frame={} draw_ms={:.3f} upload_ms={:.3f} state_ms={:.3f} attachment_ms={:.3f} mailbox_ms={:.3f} lock_ms={:.3f} cv_ms={:.3f} compose_ms={:.3f} fence_ms={:.3f} flush_ms={:.3f} publish_ms={:.3f} calls={} cv_calls={} timeouts={} queued_sum={} failures={} done=1",
+                                            frame,rank+1,sample.frame,(a.draw-b.draw)*1000,(a.upload-b.upload)*1000,
+                                            (a.state-b.state)*1000,(a.attachment-b.attachment)*1000,
+                                            (a.mailbox-b.mailbox)*1000,(a.lock-b.lock)*1000,(a.cv-b.cv)*1000,
+                                            (a.compose-b.compose)*1000,(a.fence-b.fence)*1000,
+                                            (a.flush-b.flush)*1000,(a.publish-b.publish)*1000,
+                                            a.mailbox_calls-b.mailbox_calls,a.cv_calls-b.cv_calls,
+                                            a.timeouts-b.timeouts,a.queued-b.queued,a.failures-b.failures);
+                                        __android_log_write(ANDROID_LOG_INFO,"CaraPerf",detail.c_str());
+                                    }
                                 }
                                 const auto staging = fmt::format(
                                     "staging end={} repeat_candidates={} repeat_issued={} guest_index_compare_span_bytes={} "

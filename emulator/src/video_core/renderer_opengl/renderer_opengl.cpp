@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
@@ -50,6 +51,40 @@
 #include "video_core/video_core.h"
 
 namespace OpenGL {
+
+namespace {
+bool BoundaryProbeEnabled() {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    static const bool requested = [] {
+        const char* value = std::getenv("CARA_TRACE_GLES_BOUNDARY_WAITS");
+        return value && std::strcmp(value, "1") == 0;
+    }();
+#ifdef CARA_GL_CONTEXT_DISPATCH
+    if (CommandQueue::Enabled()) return false;
+#endif
+    return requested && Common::FrameTiming::counters.enabled;
+#else
+    return false;
+#endif
+}
+class BoundaryWall {
+    double* result{};
+    std::chrono::steady_clock::time_point started{};
+public:
+    BoundaryWall(double& target, bool enabled) : result(enabled ? &target : nullptr) {
+        if (result) started = std::chrono::steady_clock::now();
+    }
+    ~BoundaryWall() {
+        if (!result) return;
+        const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
+        if (seconds < 0 || !std::isfinite(seconds))
+            ++Common::FrameTiming::counters.mailbox_clock_failures;
+        else *result += seconds;
+    }
+    BoundaryWall(const BoundaryWall&) = delete;
+    BoundaryWall& operator=(const BoundaryWall&) = delete;
+};
+} // namespace
 
 #ifdef __ANDROID__
 static thread_local GLESRefreshTimer* g_command_trace = nullptr;
@@ -439,9 +474,22 @@ struct OGLTextureMailbox {
 
     /// called in core thread
     OGLFrame* GetRenderFrame(u64& generation) {
-        std::unique_lock<std::mutex> lock(swap_chain_lock);
+        const bool profile = BoundaryProbeEnabled();
+        auto& counters = Common::FrameTiming::counters;
+        std::unique_lock<std::mutex> lock(swap_chain_lock, std::defer_lock);
+        {
+            BoundaryWall timing(counters.mailbox_lock_seconds, profile);
+            lock.lock();
+        }
+        if (profile) ++counters.mailbox_calls;
         if (free_queue.empty()) {
-            free_cv.wait_for(lock, elapsed, [this] { return !free_queue.empty(); });
+            if (profile) {
+                ++counters.mailbox_cv_calls;
+                counters.mailbox_wait_present_sum += present_queue.size();
+            }
+            BoundaryWall timing(counters.mailbox_cv_seconds, profile);
+            const bool ready = free_cv.wait_for(lock, elapsed, [this] { return !free_queue.empty(); });
+            if (profile && !ready) ++counters.mailbox_cv_timeouts;
         }
         generation = presentation_generation;
         if (!free_queue.empty()) {
@@ -463,6 +511,7 @@ struct OGLTextureMailbox {
 
     // Called by the producer or by the worker after flushing the fence.
     void ReleaseRenderFrame(OGLFrame* frame, u64 generation) {
+        BoundaryWall timing(Common::FrameTiming::counters.mailbox_publish_seconds, BoundaryProbeEnabled());
         std::scoped_lock lock(swap_chain_lock);
         if (generation == presentation_generation) {
             present_queue.push_back(frame);
@@ -994,6 +1043,8 @@ void RendererOpenGL::RenderScreenshot() {
 
 /// run in core thread
 void RendererOpenGL::RenderToMailbox(const Layout::FramebufferLayout& layout, bool dual_atlas) {
+    const bool boundary_profile = BoundaryProbeEnabled();
+    BoundaryWall total_boundary(Common::FrameTiming::counters.mailbox_total_seconds, boundary_profile);
 #if defined(__ANDROID__) && defined(CARA_GL_CONTEXT_DISPATCH)
     CommandQueue::Backlog::Scope scope(CommandQueue::Backlog::Source::Display);
 #endif
@@ -1047,7 +1098,10 @@ void RendererOpenGL::RenderToMailbox(const Layout::FramebufferLayout& layout, bo
 
     // The mailbox slot owns its source layout until both presentation blits retire.
     frame->dual_atlas=dual_atlas;
-    DrawScreens(layout, dual_atlas);
+    {
+        BoundaryWall timing(Common::FrameTiming::counters.mailbox_compose_seconds, boundary_profile);
+        DrawScreens(layout, dual_atlas);
+    }
 
     // delete the draw fence if the frame wasn't presented
     if (frame->render_fence) {
@@ -1068,8 +1122,14 @@ void RendererOpenGL::RenderToMailbox(const Layout::FramebufferLayout& layout, bo
     } else
 #endif
     {
-        frame->render_fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-        glFlush();
+        {
+            BoundaryWall timing(Common::FrameTiming::counters.mailbox_fence_seconds, boundary_profile);
+            frame->render_fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+        }
+        {
+            BoundaryWall timing(Common::FrameTiming::counters.mailbox_flush_seconds, boundary_profile);
+            glFlush();
+        }
 #ifdef CARA_GL_CONTEXT_DISPATCH
         CommandQueue::Drain();
 #endif
