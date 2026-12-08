@@ -1,0 +1,19 @@
+{
+  "source": "b0f31c860fd3773be090d3a0ea1db460e2c1765e",
+  "binary_run": 48181202090,
+  "files": {
+    "REMAP-SOURCE-REVIEW.json": "a8529a8ad2b04321cc358c805fb897c3c68c5ee7c2a20059a9bf1bda7b51eae4",
+    "REMAP-ALLTHREAD-PLAN.json": "07fb70313fd4c8be8340994f10a75a57ed2739d5e5e0628f4795ccee586e32ff",
+    "REMAP-BINARY.json": "065e8a0c0c5125407e26b290f86af57af0ad42cdac7016ca882b0825e380228b",
+    "REMAP-GADD-READY.json": "a8b44f9b0867b2ac470306d604c657d8171d19397999e72932356c362aac4c7c",
+    "run_remap_allthread_case.py": "0c0b5d20be96ddca41db0950cda1c2fdd13148f890e2aa1d1d3165cc59768e89",
+    "analyze_app_thread_profile.py": "7f2ce8f478493edf4efe1fd39e26ce7be1efda1d55f4c3b68e6ebdfe42e404e1"
+  },
+  "runtime_files": {
+    "emulator/src/video_core/renderer_opengl/gl_remap_origin_profile.h": "68d7fb256352a503ad1331489555d439d71b3533218235a9ad30917a03601444",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.h": "e6ab81133d44112e2173a1698893b0f2326ecb1a5d3de6dcda043f7a8ccec346",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp": "b82ad25048974d0da24c6a62c58bed22c6415830a8dcffe5bc9ff76da9bfdbea",
+    "emulator/src/android/jni/main_android.cpp": "e54be15909fc5d017cb5aa2e2e6e474f233d421354e1ec0f73c163e4969ff43e"
+  },
+  "new_native_cases_absent": true
+}

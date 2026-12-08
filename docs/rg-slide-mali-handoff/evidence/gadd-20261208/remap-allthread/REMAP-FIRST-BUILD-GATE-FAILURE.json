@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "status": "CLOSED BEFORE INSTALL/NATIVE",
+  "source": "7b5c9a85",
+  "build_run": 48179212344,
+  "both_android_builds_passed": true,
+  "failed_gate": "Required remap_owner_window literal absent from actual Atlas ELF. Standard build.gradle defaults caraOrderedGles=OFF, so CARA_GL_CONTEXT_DISPATCH excludes both old hooks and attempted export. Source inspection did not account for this compile guard.",
+  "normal_renderer_changed": false,
+  "device_native_cases": 0,
+  "installed": false,
+  "next_revision": "b0f31c86 changes only optional observer guards/export; does not enable the ordered worker. Core source hashes change, so a new genuine matching archive is required. No old header edits/foreign state acceptance."
+}

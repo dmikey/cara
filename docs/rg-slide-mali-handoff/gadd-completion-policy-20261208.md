@@ -1,4 +1,4 @@
-# Gadd completion-policy lookup: CPU saved, frame tails regressed
+# Gadd completion-policy lookup: lower owner CPU, worse frame tails
 
 Physical RG Slide / Unisoc T820 / Mali-G57. JIT, fixed guest CPU100%,1×, sound, Performance Mode, frame skip OFF. Existing UBO/layout/state/packed-fetch reuse and private color-retention/idle-window paths stay ON in both policies. RGB8 copy-image stays OFF following its closed trial. No public app or default was changed.
 
@@ -23,9 +23,9 @@ No detailed renderer/category clocks, census, pixel readbacks or external profil
 | N6 | ON |23.918408|31.875053|30.464674|44.489076|47.708769 /211|
 | L6 | OFF |24.838146|29.780950|29.720866|34.946692|39.280384 /465|
 
-Owner CPU averages24.862845→23.913079ms, saving**.949766ms/ref (3.82%)**, beyond the.049399ms OFF drift. Whole-work wall averages29.870277→31.627571ms: a**1.757294ms regression**. The wall-minus-owner-CPU gap grows about2.707ms/ref; that gap includes off-core scheduling/blocking and is not automatically GPU execution or recoverable wait. Native launch-to-stop and lifetime-process CPU guards also fail. Lifetime CPU includes startup/teardown and other threads, so never subtract it directly from the narrower owner ROI.
+Owner CPU averages24.862845→23.913079ms, a reduction of**.949766ms/ref (3.82%)**, beyond the.049399ms OFF drift. Whole-work wall averages29.870277→31.627571ms: a**1.757294ms regression**. The wall-minus-owner-CPU gap grows about2.707ms/ref; that gap includes off-core scheduling/blocking and is not automatically GPU execution or recoverable wait. Native launch-to-stop and lifetime-process CPU guards also fail. Lifetime CPU includes startup/teardown and other threads, so never subtract it directly from the narrower owner ROI.
 
-**Adoption fails. Leave the lookup option default OFF. Do not repeat or loosen this quartet.** The CPU saving is real within this bracket but is not an end-to-end speedup. This does not reach16.7ms. [Full prospective gates, measurements and verdict](evidence/gadd-20261208/completion-policy/COMPLETION-TIMING-DECISION.json).
+**Adoption fails. Leave the lookup option default OFF. Do not repeat or loosen this quartet.** The lower owner CPU is observed within this bracket but is not an end-to-end speedup. The later direct remap trace exposes different host copy paths between controls; an isolated causal lookup saving is therefore not established. This does not reach16.7ms. [Full prospective gates, measurements and verdict](evidence/gadd-20261208/completion-policy/COMPLETION-TIMING-DECISION.json).
 
 ## The regression follows refresh parity
 
@@ -49,3 +49,7 @@ The next diagnosis must capture all **app** threads, rather than only NativeEmul
 The existing remap observer's rows were exported only inside ordered-worker mode. The first JNI-only export build7b5c9a85 passed both Android builds but failed its offline activation gate: the normal APK defaults caraOrderedGles OFF, compiling both the underlying hooks and attempted export out. No install/native case ran with that diagnostic. Corrected source b0f31c86 enables only optional Android observer definitions/hooks and moves direct export outside that worker compile guard; it does not enable a worker or change GL operations. Core hashes change, so it requires a new genuine matching archive. Old quiet211 is motivation; a new seed is not an identical guest phase for cross-source timing subtraction.
 
 Other staging failures are retained: the first audit incorrectly required an Android selftest entry that the linker legitimately strips; actual scalar CPU execution remains separately required. An ELF literal reader initially omitted SHF_ALLOC and stopped on ambiguous debug sections. The state checker initially applied backend offset180 to the Boost payload instead of the packed header; source-corrected retained-byte analysis verified header backend2. No binary/state bytes changed and no native stage was retried for these offline failures. The unregistered standalone GitHub workflow dispatch404 was replaced with a narrow job in the existing registered workflow. The early LOG_INFO-only Android activation marker was corrected before first native execution. All source/build records remain in Git history and the evidence archive.
+
+## Completed backlog follow-up
+
+[The all-thread/remap diagnosis](gadd-remap-backlog-20261208.md) is now closed: selected output and logged guest work match, but R6 performs two extra linear remaps per refresh. That physical-work mismatch must be resolved before claiming isolated policy or scheduler benefits. The follow-up records blit/clear waits, driver-thread placement, exact limits and the next bounded provenance question.
