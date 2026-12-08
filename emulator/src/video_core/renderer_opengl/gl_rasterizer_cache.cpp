@@ -489,7 +489,10 @@ static bool FillSurface(const Surface& surface, const u8* fill_data,
     surface->InvalidateAllWatcher();
 
     if (surface->type == SurfaceType::Color || surface->type == SurfaceType::Texture) {
-        rasterizer->BindFramebufferColor(state, surface);
+#ifdef CARA_ANDROID_GLES_ATLAS
+        if (!rasterizer->TryBindColorFillFramebuffer(state, surface))
+#endif
+            rasterizer->BindFramebufferColor(state, surface);
 
         Pica::Texture::TextureInfo tex_info{};
         tex_info.format = static_cast<Pica::TexturingRegs::TextureFormat>(surface->pixel_format);

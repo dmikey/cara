@@ -87,6 +87,10 @@ public:
     void OnFrameUpdate() override;
 
     void BindFramebufferColor(OpenGLState& state, const Surface& surface);
+#ifdef CARA_ANDROID_GLES_ATLAS
+    bool TryBindColorFillFramebuffer(OpenGLState& state, const Surface& surface);
+#endif
+
     void BindFramebufferDepthStencil(OpenGLState& state, const Surface& surface);
     void BindFramebufferDepth(OpenGLState& state, const Surface& surface);
 
@@ -492,6 +496,15 @@ private:
     OGLStreamBuffer texture_buffer;
     OGLStreamBuffer texture_lf_buffer;
     OGLFramebuffer framebuffer;
+#ifdef CARA_ANDROID_GLES_ATLAS
+    // One fixed color-clear target, not a per-surface/pair FBO pool. Weak
+    // allocation identity protects against reuse of a deleted numeric name.
+    OGLFramebuffer color_fill_framebuffer;
+    std::weak_ptr<CachedSurface> color_fill_surface;
+    GLuint color_fill_attachment{};
+    bool color_fill_announced{};
+#endif
+
     GLint uniform_buffer_alignment;
     VSUniformData previous_vs_uniforms{};
     bool previous_vs_uniforms_valid = false;

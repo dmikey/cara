@@ -8,6 +8,8 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <cmath>
+#include <cstdio>
 #include <condition_variable>
 #include <exception>
 #include <stdexcept>
@@ -291,6 +293,7 @@ void BootGame(const std::string& path) {
     select_probe("surface_subrect_prefilter", "CARA_SURFACE_SUBRECT_PREFILTER");
     select_probe("trace_gles_debug", "CARA_GLES_DEBUG");
     select_probe("state_apply_cpu_profile", "CARA_STATE_APPLY_CPU_PROFILE");
+    select_probe("color_fill_framebuffer", "CARA_GLES_COLOR_FILL_FRAMEBUFFER");
     select_probe("atlas_separable_programs", "CARA_MALI_SEPARABLE_PROGRAMS");
     select_probe("adreno_separable_programs", "CARA_ADRENO_SEPARABLE_PROGRAMS");
     select_probe("atlas_prune_unused_quaternion", "CARA_GLES_PRUNE_UNUSED_QUATERNION");
@@ -412,12 +415,15 @@ void BootGame(const std::string& path) {
              Settings::values.use_cpu_jit ? "Dynarmic" : "FastInterp");
     const Config::ConfigInfo<bool> shader_census{{"Debug", "trace_gl_shader_census"}, false};
     setenv("CARA_GL_SHADER_CENSUS", Config::Get(shader_census) ? "1" : "0", 1);
+    const Config::ConfigInfo<bool> frames_only_key{{"Debug", "profile_frames_only"}, false};
+    const bool frames_only = Config::Get(frames_only_key);
+    if (frames_only) setenv("CARA_STATE_APPLY_CPU_PROFILE", "0", 1);
     const Config::ConfigInfo<bool> trace_timing{{"Debug", "trace_renderer_timing"}, false};
     const Config::ConfigInfo<bool> trace_cpu{{"Debug", "trace_cpu_categories"}, false};
-    setenv("CARA_CPU_CATEGORY_TIMING", Config::Get(trace_cpu) ? "1" : "0", 1);
+    setenv("CARA_CPU_CATEGORY_TIMING", !frames_only && Config::Get(trace_cpu) ? "1" : "0", 1);
     auto& phases = Common::FrameTiming::counters;
     phases = {};
-    phases.enabled = Config::Get(trace_timing);
+    phases.enabled = !frames_only && Config::Get(trace_timing);
     const bool cpu_categories = phases.enabled && Common::CPUCategoryTiming::DiagnosticEnabled();
     if (OpenGL::StateApplyCPU::Enabled() && (!cpu_categories || !trace_render_phases))
         throw std::runtime_error("StateApply CPU diagnostic requires both phase and category counters");
@@ -545,6 +551,11 @@ void BootGame(const std::string& path) {
         (replay_slot && replay_stop < 721))
         throw std::runtime_error("Invalid private profiling replay bounds");
     bool replay_loaded = false;
+    u64 roi_cpu_start{}, roi_cpu_end{}, roi_wall_start{};
+    bool roi_cpu_valid = true;
+    bool roi_started = false;
+    unsigned roi_clock_reads = 0;
+
     auto sampled_frame = VideoCore::GetCurrentFrame();
     bool discard_next_sample = true;
     struct TailCounters {
@@ -717,10 +728,29 @@ void BootGame(const std::string& path) {
             }
             const auto frame = VideoCore::GetCurrentFrame();
             if (frame != sampled_frame) {
+
+                if (frames_only && replay_loaded && (frame == 120 || frame == 720)) {
+                    ++roi_clock_reads;
+                    u64 ns{};
+                    const bool ok = Common::CPUCategoryTiming::ReadThreadCPUTime(nullptr, ns);
+                    const auto wall = static_cast<u64>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                        std::chrono::steady_clock::now().time_since_epoch()).count());
+                    roi_cpu_valid = roi_cpu_valid && ok;
+                    if (frame == 120) { roi_started = true; roi_cpu_start = ns; roi_wall_start = wall; }
+                    else {
+                        roi_cpu_end = ns;
+                        roi_cpu_valid = roi_cpu_valid && roi_started && roi_clock_reads == 2 && roi_cpu_end >= roi_cpu_start && wall >= roi_wall_start;
+                        __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
+                            "frame_only_roi begin=120 end=720 clock_ok=%u clock_reads=%u cpu_ns=%llu wall_ns=%llu",
+                            unsigned(roi_cpu_valid), roi_clock_reads,
+                            static_cast<unsigned long long>(roi_cpu_valid ? roi_cpu_end-roi_cpu_start : 0),
+                            static_cast<unsigned long long>(wall-roi_wall_start));
+                    }
+                }
                 const auto current_tail = trace_render_phases ? read_tail() : TailCounters{};
                 const auto before_tail = std::exchange(previous_tail, current_tail);
                 if (!discard_next_sample && frame == sampled_frame + 1 &&
-                    (adaptive_clock.Enabled() || phases.enabled)) {
+                    (adaptive_clock.Enabled() || phases.enabled || frames_only)) {
                     using Seconds = std::chrono::duration<double>;
                     const auto timing = system.perf_stats->GetLastFrameTiming();
                     if (adaptive_clock.Enabled()) {
@@ -732,7 +762,7 @@ void BootGame(const std::string& path) {
                             OSD::SetGuestClockPercent(next);
                         }
                     }
-                    if (phases.enabled) {
+                    if (phases.enabled || frames_only) {
                         const auto elapsed = Seconds(timing.elapsed).count() * 1000;
                         frame_times[frame_count++] = {frame, elapsed, Seconds(timing.work).count() * 1000,
                                                        before_tail, current_tail};
@@ -749,6 +779,30 @@ void BootGame(const std::string& path) {
                             const auto guest_clock = adaptive_clock.Enabled()
                                                          ? adaptive_clock.Percent()
                                                          : ReadPlayPolicy().guest_clock;
+                            if (frames_only) {
+                                __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
+                                    "frame_only end=%u clock=%u p50_ms=%.6f p99_ms=%.6f worst_ms=%.6f worst_frame=%u",
+                                    frame, unsigned(guest_clock), frame_times[60].elapsed,
+                                    frame_times[118].elapsed, worst_time, unsigned(worst_frame));
+                                std::array<char, 3500> samples{};
+                                std::size_t used = 0;
+                                bool valid = true;
+                                for (const auto& sample : frame_times) {
+                                    if (!std::isfinite(sample.elapsed) || sample.elapsed < 0 || sample.elapsed > 150000) {
+                                        valid = false; break;
+                                    }
+                                    const auto ns = static_cast<unsigned long long>(std::llround(sample.elapsed * 1e6));
+                                    const int count = std::snprintf(samples.data()+used, samples.size()-used,
+                                        "%s%u:%llu", used ? "," : "", sample.frame, ns);
+                                    if (count < 0 || static_cast<std::size_t>(count) >= samples.size()-used) {
+                                        valid = false; break;
+                                    }
+                                    used += static_cast<std::size_t>(count);
+                                }
+                                __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
+                                    "frame_only_samples end=%u valid=%u values=%s", frame, unsigned(valid), samples.data());
+
+                            } else {
                             const auto message = fmt::format(
                                 "window end={} clock={} p50_ms={:.2f} p99_ms={:.2f} worst_ms={:.2f} worst_frame={} draws={} upload_ms={:.2f} submit_ms={:.2f} download_ms={:.2f} compile_ms={:.2f} lut_ms={:.2f} waits_ms={:.2f}",
                                 frame, guest_clock,
@@ -963,6 +1017,13 @@ void BootGame(const std::string& path) {
                                 sample_phase("submit", phases.draw_submit_cpu_samples);
                                 sample_phase("framebuffer_attachment", phases.framebuffer_attachment_cpu_samples);
                                 __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
+                                    "color_fill_fbo end=%u acquires=%llu attachments=%llu hits=%llu",
+                                    frame,
+                                    static_cast<unsigned long long>(phases.color_fill_fbo_acquires),
+                                    static_cast<unsigned long long>(phases.color_fill_fbo_attachments),
+                                    static_cast<unsigned long long>(phases.color_fill_fbo_hits));
+
+                                __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
                                     "framebuffer_attachments end=%u elapsed_ms=%.3f color=%llu depth_stencil=%llu depth=%llu stencil=%llu",
                                     frame, phases.framebuffer_attachment_seconds * 1000,
                                     static_cast<unsigned long long>(phases.framebuffer_attachment_calls[0]),
@@ -992,6 +1053,7 @@ void BootGame(const std::string& path) {
                             __android_log_write(ANDROID_LOG_INFO, "CaraPerf", work.c_str());
                             __android_log_write(ANDROID_LOG_INFO, "CaraPerf", reuse.c_str());
                             __android_log_write(ANDROID_LOG_INFO, "CaraPerf", message.c_str());
+                            } // ordinary diagnostic reports
                             reset_trace();
                         }
                     }

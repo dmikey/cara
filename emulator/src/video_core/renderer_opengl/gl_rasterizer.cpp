@@ -2422,6 +2422,44 @@ void RasterizerOpenGL::DiscardExpiredFramebufferAttachments() {
     }
 }
 
+
+#ifdef CARA_ANDROID_GLES_ATLAS
+bool RasterizerOpenGL::TryBindColorFillFramebuffer(OpenGLState& state, const Surface& surface) {
+    static const bool enabled = [] {
+        const char* value = std::getenv("CARA_GLES_COLOR_FILL_FRAMEBUFFER");
+        return value && std::strcmp(value, "1") == 0;
+    }();
+    if (!enabled || !GLES || !surface || surface->res_scale != 1 || surface->custom_tex_info ||
+        surface->pixel_format != SurfaceParams::PixelFormat::RGBA8 ||
+        (surface->type != SurfaceParams::SurfaceType::Color &&
+         surface->type != SurfaceParams::SurfaceType::Texture) ||
+        !surface->texture.handle || SoftwareBatching::Active() || CommandQueue::Enabled())
+        return false;
+    if (!color_fill_framebuffer.handle) color_fill_framebuffer.Create();
+    if (!color_fill_framebuffer.handle) return false;
+    if (!color_fill_announced) {
+        __android_log_print(ANDROID_LOG_INFO, "CaraPerf", "color_fill_fbo active=1 rgba8=1 scale=1");
+        color_fill_announced = true;
+    }
+
+    state.draw.draw_framebuffer = color_fill_framebuffer.handle;
+    OpenGLState::BindDrawFramebuffer(color_fill_framebuffer.handle);
+    auto& counters = Common::FrameTiming::counters;
+    if (counters.enabled) ++counters.color_fill_fbo_acquires;
+    if (color_fill_attachment != surface->texture.handle ||
+        !SameFramebufferSurface(color_fill_surface, surface)) {
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                                   surface->texture.handle, 0);
+        color_fill_attachment = surface->texture.handle;
+        color_fill_surface = surface;
+        if (counters.enabled) ++counters.color_fill_fbo_attachments;
+    } else if (counters.enabled) ++counters.color_fill_fbo_hits;
+    // The private FBO never acquires depth/stencil. Color glClearBufferfv
+    // ignores those tests; all original scissor, masks, clear and restore run.
+    return true;
+}
+#endif
+
 void RasterizerOpenGL::BindFramebufferColor(OpenGLState& state, const Surface& surface) {
     state.draw.draw_framebuffer = framebuffer.handle;
     OpenGLState::BindDrawFramebuffer(framebuffer.handle);
