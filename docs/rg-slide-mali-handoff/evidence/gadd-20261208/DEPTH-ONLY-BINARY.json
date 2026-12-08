@@ -1,0 +1,14 @@
+{
+  "source": "75a2a8238074e6fc6c7e148aefa33dcc37abda34",
+  "run": 48124198576,
+  "Atlas": "PASS",
+  "GLES32": "PASS",
+  "apk_sha256": "87e9557ce3e6963f27b86b6ec6e00d78af5ad1b2039ace6cf2969da28c66706e",
+  "signed_apk_sha256": "98ec923639abff430a99c2ad638797809d9cabc804d1c60c439d60adf9068155",
+  "native_sha256": "8ef39aa385855804f31e1d25e03462ec01eae0831867f5526bf613b798eade02",
+  "engine": "15853ee037d4743816ad47747a46eb53c5d496ff1980811f997648bec30697a9",
+  "activation_markers_in_actual_Atlas_native": true,
+  "signer": "task-local existing identity",
+  "package": "org.cara.emu.debug",
+  "cleanup_fix": "4ac4c5ff, common to both policies"
+}

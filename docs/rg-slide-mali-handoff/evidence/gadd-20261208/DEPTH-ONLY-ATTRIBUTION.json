@@ -1,0 +1,25 @@
+{
+  "instrumented_ordered_pair_not_quiet_gain": true,
+  "per_refresh": {
+    "B0": {
+      "cpu.gpu_command_ms": 20.819916666666664,
+      "cpu.execution_ms": 5.234616666666667,
+      "reuse.state_apply_ms": 4.475816666666666,
+      "reuse.prep_ms": 2.448183333333333,
+      "reuse.draw_ms": 17.169883333333335,
+      "window.submit_ms": 5.081216666666666,
+      "framebuffer_attachments.color": 42.0,
+      "framebuffer_attachments.elapsed_ms": 2.8549583333333337
+    },
+    "B1": {
+      "cpu.gpu_command_ms": 18.312183333333333,
+      "cpu.execution_ms": 6.126733333333333,
+      "reuse.state_apply_ms": 4.901733333333333,
+      "reuse.prep_ms": 1.8948333333333336,
+      "reuse.draw_ms": 16.10775,
+      "window.submit_ms": 3.8443499999999995,
+      "framebuffer_attachments.color": 7.0,
+      "framebuffer_attachments.elapsed_ms": 0.13548666666666667
+    }
+  }
+}

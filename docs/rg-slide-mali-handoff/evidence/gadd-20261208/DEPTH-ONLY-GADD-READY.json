@@ -1,0 +1,12 @@
+{
+  "sha256": "345ad7d113b88267a3967f200b65635a4d23bb38bb3d6667cd3b408d90612d7b",
+  "bytes": 28930455,
+  "engine": "15853ee037d4743816ad47747a46eb53c5d496ff1980811f997648bec30697a9",
+  "cpu_backend": 2,
+  "payload_digest_verified": true,
+  "engine_present_in_exact_apk_native": true,
+  "normalboot": "depth-boot-logcat.txt",
+  "scene": "Where to Luigi, both visible LCD panels reviewed; ordinary Save State UI",
+  "source": "75a2a823",
+  "acquisition_policy": 0
+}
