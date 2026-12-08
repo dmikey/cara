@@ -135,6 +135,7 @@ struct CachedSurface : SurfaceParams, std::enable_shared_from_this<CachedSurface
 
 #if defined(__ANDROID__)
     RemapOriginProfile::Owner last_remap_owner;
+    std::uint64_t remap_trace_id = 0;
 #endif
     OGLTexture texture;
     OGLTexture texture_copy;

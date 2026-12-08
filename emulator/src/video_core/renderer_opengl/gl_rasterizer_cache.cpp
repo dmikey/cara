@@ -1,3 +1,4 @@
+#include "video_core/renderer_opengl/gl_remap_layout_trace.h"
 #include "video_core/renderer_opengl/gl_driver_transactions.h"
 #include "cara/guest_gpu_trace.h"
 #include "cara/texture_copy_trace.h"
@@ -1422,6 +1423,15 @@ static Surface FindMatch(const SurfaceCache& surface_cache, const SurfaceParams&
                 if (boost::icl::length(surface_interval) > boost::icl::length(match_interval)) {
                     UpdateMatch();
                 }
+#if defined(__ANDROID__)
+                else if (match_surface && surface != match_surface &&
+                         boost::icl::length(surface_interval) == boost::icl::length(match_interval)) {
+                    RemapLayoutTrace::Tie(params, *match_surface, *surface,
+                        unsigned(find_flags), unsigned(match_scale_type),
+                        boost::icl::first(surface_interval), boost::icl::last_next(surface_interval),
+                        is_valid, VideoCore::GetCurrentFrame());
+                }
+#endif
             };
             IsMatch_Helper(std::integral_constant<MatchFlags, MatchFlags::Exact>{}, [&] {
                 return std::make_pair(surface->ExactMatch(params), surface->GetInterval());
@@ -3620,6 +3630,9 @@ SurfaceSurfaceRect_Tuple RasterizerCacheOpenGL::GetFramebufferSurfaces(
 
 Surface RasterizerCacheOpenGL::GetFillSurface(const GPU::Regs::MemoryFillConfig& config) {
     Surface new_surface = std::make_shared<CachedSurface>();
+#if defined(__ANDROID__)
+    new_surface->remap_trace_id = RemapLayoutTrace::NewID();
+#endif
 
     new_surface->addr = config.GetStartAddress();
     new_surface->end = config.GetEndAddress();
@@ -3742,6 +3755,8 @@ bool RasterizerCacheOpenGL::TryRemapSurface(const Surface& destination, const Su
 #if defined(__ANDROID__)
                 if (RemapOriginProfile::Enabled())
                     RemapOriginProfile::Observe(*source, *destination, boost::icl::first(interval), boost::icl::last_next(interval));
+                RemapLayoutTrace::Remap(*source, *destination, params,
+                    boost::icl::first(interval), boost::icl::last_next(interval), VideoCore::GetCurrentFrame());
 #endif
                 destination->InvalidateAllWatcher();
                 if (Common::FrameTiming::counters.enabled) {
@@ -3792,6 +3807,8 @@ bool RasterizerCacheOpenGL::TryRemapSurface(const Surface& destination, const Su
 #if defined(__ANDROID__)
                 if (RemapOriginProfile::Enabled())
                     RemapOriginProfile::Observe(*source, *destination, span.begin, span.end);
+                RemapLayoutTrace::Remap(*source, *destination, copy_params,
+                    span.begin, span.end, VideoCore::GetCurrentFrame());
 #endif
                 destination->InvalidateAllWatcher();
                 if (Common::FrameTiming::counters.enabled) {
@@ -4087,6 +4104,9 @@ bool RasterizerCacheOpenGL::ExportDepthForCPU(const Surface& surface, const Surf
         params.addr=0; params.width=params.stride=surface->width; params.height=surface->height;
         params.res_scale=1; params.is_tiled=false; params.pixel_format=PixelFormat::RGBA8; params.UpdateParams();
         auto staging=std::make_shared<CachedSurface>();
+#if defined(__ANDROID__)
+        staging->remap_trace_id = RemapLayoutTrace::NewID();
+#endif
         static_cast<SurfaceParams&>(*staging)=params;
         staging->texture.Create();
         GLint previous_unpack=0; glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING,&previous_unpack);
@@ -4368,6 +4388,9 @@ Surface RasterizerCacheOpenGL::CreateSurface(const SurfaceParams& params) {
     Common::FrameTiming::TextureAcquisitionScope timing(
         Common::FrameTiming::TextureAcquisitionPhase::Allocation);
     Surface surface = std::make_shared<CachedSurface>();
+#if defined(__ANDROID__)
+    surface->remap_trace_id = RemapLayoutTrace::NewID();
+#endif
     static_cast<SurfaceParams&>(*surface) = params;
 
     surface->texture.Create();
