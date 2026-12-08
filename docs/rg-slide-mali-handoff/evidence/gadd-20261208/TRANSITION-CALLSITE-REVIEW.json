@@ -1,0 +1,86 @@
+[
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0, __func__"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0, __func__"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0, __func__"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0, __func__"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,\n                                   surface->texture.handle, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,\n                                   surface->texture.handle, 0, __func__, surface"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,\n                               surface->texture.handle, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,\n                               surface->texture.handle, 0, __func__, surface"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,\n                               0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,\n                               0, __func__"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D,\n                               surface->texture.handle, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D,\n                               surface->texture.handle, 0, __func__, surface"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0, __func__"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,\n                               surface->texture.handle, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,\n                               surface->texture.handle, 0, __func__, surface"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0, __func__"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0, __func__"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,\n                           color->texture.handle, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,\n                           color->texture.handle, 0, __func__, color"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, stencil ? GL_DEPTH_STENCIL_ATTACHMENT :\n                                                        GL_DEPTH_ATTACHMENT,\n                           GL_TEXTURE_2D, depth->texture.handle, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, stencil ? GL_DEPTH_STENCIL_ATTACHMENT :\n                                                        GL_DEPTH_ATTACHMENT,\n                           GL_TEXTURE_2D, depth->texture.handle, 0, __func__, depth"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0, __func__"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,\n                               0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,\n                               0, __func__"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,\n                                   color_attachment, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,\n                                   color_attachment, 0, __func__, color_surface"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,\n                                           GL_TEXTURE_2D, depth_surface->texture.handle, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,\n                                           GL_TEXTURE_2D, depth_surface->texture.handle, 0, __func__, depth_surface"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,\n                                       depth_surface->texture.handle, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,\n                                       depth_surface->texture.handle, 0, __func__, depth_surface"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,\n                                       0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,\n                                       0, __func__"
+  },
+  {
+    "original": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,\n                                       GL_TEXTURE_2D, 0, 0",
+    "new": "GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,\n                                       GL_TEXTURE_2D, 0, 0, __func__"
+  }
+]

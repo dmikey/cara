@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "SYNTHETIC_positive": {
+    "passed": true,
+    "protocol": 2,
+    "pid": 123,
+    "owner_tid": 456,
+    "samples": 600,
+    "p50_ms": 30.4205,
+    "p99_ms": 30.714,
+    "worst_ms": 30.72,
+    "worst_refresh": 720,
+    "owner_cpu_ms_per_refresh": 20.0,
+    "wall_ms_per_refresh": 30.0,
+    "cpu_ns": 12000000000,
+    "wall_ns": 18000000000
+  },
+  "negative_cases_rejected": [
+    "missing_chunk",
+    "duplicate_chunk",
+    "truncated_chunk",
+    "wrong_pid",
+    "wrong_owner",
+    "guest_clock",
+    "NaN",
+    "bad_count",
+    "duplicate_frame",
+    "unknown_frame",
+    "huge_time",
+    "bad_clock",
+    "impossible_cpu",
+    "duplicate_roi",
+    "missing_roi",
+    "missing_summary",
+    "summary_mismatch",
+    "unknown_part",
+    "invalid_flag",
+    "legacy_retained_O1",
+    "retained_legacy_actual_owner"
+  ],
+  "longest_SYNTHETIC_line": 360,
+  "scope": "new Python reader only; no Android/GPU/native performance proof"
+}

@@ -806,7 +806,7 @@ void BootGame(const std::string& path) {
                                         used += static_cast<std::size_t>(count);
                                     }
                                     __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
-                                        "frame_samples_v2 end=%u part=%u parts=6 count=20 valid=%u values=%s",
+                                        "frame_samples_v2 end=%u part=%u parts=6 count=20 valid=%u values=%s done=1",
                                         frame, unsigned(part), unsigned(valid), samples.data());
                                     if (!valid) break;
                                 }

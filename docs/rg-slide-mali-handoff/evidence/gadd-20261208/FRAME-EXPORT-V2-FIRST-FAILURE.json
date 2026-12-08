@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "stage": "new Python negative cases, before device execution",
+  "error": "truncated final integer can retain20 comma-separated entries; count alone cannot detect shortened digits",
+  "action": "cancel owned in-progress diagnostic build48116658940, retain source d784d158, require explicit trailing done=1 marker; rerun only this new protocol CPU gate after review",
+  "no_native_execution": true
+}
