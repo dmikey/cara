@@ -53,6 +53,7 @@
 #include "video_core/renderer_opengl/gl_driver_transactions.h"
 #include "video_core/renderer_opengl/gl_ios_compat.h"
 #include "video_core/renderer_opengl/gl_rasterizer.h"
+#include "video_core/renderer_opengl/gl_attachment_trace.h"
 #include <map>
 #include <cstdio>
 #include <atomic>

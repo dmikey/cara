@@ -32,7 +32,7 @@
 #include "common/common_paths.h"
 #include "common/file_util.h"
 #ifdef CARA_ANDROID_GLES_ATLAS
-#include "video_core/renderer_opengl/gl_rasterizer.h"
+#include "video_core/renderer_opengl/gl_attachment_trace.h"
 #endif
 #include "common/frame_timing.h"
 #include "common/cpu_category_timing.h"

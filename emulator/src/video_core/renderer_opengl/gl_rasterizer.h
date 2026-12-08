@@ -40,9 +40,6 @@
 #include "video_core/renderer_opengl/gl_software_batch_policy.h"
 
 namespace OpenGL {
-#ifdef CARA_ANDROID_GLES_ATLAS
-bool ExportFramebufferTransitions(const std::string& path);
-#endif
 
 class RasterizerOpenGL : public VideoCore::RasterizerInterface {
     friend struct LUTResidencyTestAccess;

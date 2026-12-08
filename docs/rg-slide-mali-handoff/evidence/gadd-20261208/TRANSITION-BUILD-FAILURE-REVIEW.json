@@ -1,0 +1,9 @@
+{
+  "build_run": 48117301136,
+  "source": "c7925d41",
+  "Atlas": "compile failure",
+  "GLES32": "PASS",
+  "error": "main_android.cpp includes full gl_rasterizer.h, exposes nihstro/shader_bytecode.h through shader.h without JNI private include dependency",
+  "correction": "light declaration-only gl_attachment_trace.h; no algorithm, GL call or protocol change",
+  "device_execution": false
+}
