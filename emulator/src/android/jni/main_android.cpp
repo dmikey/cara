@@ -911,7 +911,14 @@ void BootGame(const std::string& path) {
                                         static_cast<unsigned long long>(t.after_driver_ns));
                                 }
                             }
-                            if (!OpenGL::CommandQueue::Enabled() && OpenGL::RemapOriginProfile::Enabled()) {
+
+#endif
+#ifdef CARA_GL_CONTEXT_DISPATCH
+                            const bool direct_remap_profile = !OpenGL::CommandQueue::Enabled();
+#else
+                            constexpr bool direct_remap_profile = true;
+#endif
+                            if (direct_remap_profile && OpenGL::RemapOriginProfile::Enabled()) {
                                 auto& rows = OpenGL::RemapOriginProfile::rows;
                                 const bool overflow = rows.size() > 128;
                                 if (!overflow) {
@@ -932,7 +939,6 @@ void BootGame(const std::string& path) {
                                     static_cast<unsigned long long>(phases.surface_remap_bytes));
                                 rows.clear();
                             }
-#endif
                             const auto reuse = fmt::format(
                                 "reuse end={} prep_ms={:.2f} draw_ms={:.2f} "
                                 "index_hits={} index_misses={} index_bytes={} "

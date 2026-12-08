@@ -133,7 +133,7 @@ struct CachedSurface : SurfaceParams, std::enable_shared_from_this<CachedSurface
     u32 fill_size = 0; /// Number of bytes to read from fill_data
     std::array<u8, 4> fill_data;
 
-#if defined(__ANDROID__) && defined(CARA_GL_CONTEXT_DISPATCH)
+#if defined(__ANDROID__)
     RemapOriginProfile::Owner last_remap_owner;
 #endif
     OGLTexture texture;

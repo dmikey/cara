@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
-#if defined(__ANDROID__) && defined(CARA_GL_CONTEXT_DISPATCH)
+#if defined(__ANDROID__)
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>

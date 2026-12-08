@@ -3739,7 +3739,7 @@ bool RasterizerCacheOpenGL::TryRemapSurface(const Surface& destination, const Su
                 if (!surface_remapper->RemapRGBA8(source->texture.handle, *source,
                                                   destination->texture.handle, *destination,
                                                   destination->GetSubRect(params), !GLES)) continue;
-#if defined(__ANDROID__) && defined(CARA_GL_CONTEXT_DISPATCH)
+#if defined(__ANDROID__)
                 if (RemapOriginProfile::Enabled())
                     RemapOriginProfile::Observe(*source, *destination, boost::icl::first(interval), boost::icl::last_next(interval));
 #endif
@@ -3789,7 +3789,7 @@ bool RasterizerCacheOpenGL::TryRemapSurface(const Surface& destination, const Su
                 if (!surface_remapper->RemapBytes(source->texture.handle, *source,
                                                   destination->texture.handle, *destination,
                                                   destination->GetSubRect(copy_params), !GLES)) continue;
-#if defined(__ANDROID__) && defined(CARA_GL_CONTEXT_DISPATCH)
+#if defined(__ANDROID__)
                 if (RemapOriginProfile::Enabled())
                     RemapOriginProfile::Observe(*source, *destination, span.begin, span.end);
 #endif
@@ -4273,7 +4273,7 @@ void RasterizerCacheOpenGL::InvalidateRegion(PAddr addr, u32 size, const Surface
         return;
     }
 
-#if defined(__ANDROID__) && defined(CARA_GL_CONTEXT_DISPATCH)
+#if defined(__ANDROID__)
     if (region_owner && RemapOriginProfile::Enabled()) {
         const bool draw = origin == SurfaceInvalidationOrigin::DrawColor ||
                           origin == SurfaceInvalidationOrigin::DrawDepth;
