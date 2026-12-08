@@ -49,6 +49,7 @@
 #include "video_core/regs_texturing.h"
 #include "video_core/renderer_base.h"
 #ifdef __ANDROID__
+#include <android/log.h>
 #include "video_core/renderer_opengl/renderer_opengl.h"
 #endif
 #ifdef CARA_EXPERIMENTAL_METAL_DRAW_BRIDGE
@@ -1229,7 +1230,12 @@ void ProcessCommandList(PAddr list, u32 size) {
     }();
     const auto* completion_policy = reuse_completion_policy ? &Cara::gpu_completion_policy : nullptr;
     static const bool completion_reference_reported = [completion_policy] {
+#ifdef __ANDROID__
+        __android_log_print(ANDROID_LOG_INFO, "CaraPerf", "PICA completion policy reference enabled=%d",
+                            completion_policy != nullptr ? 1 : 0);
+#else
         LOG_INFO(HW_GPU, "PICA completion policy reference enabled={}", completion_policy != nullptr);
+#endif
         return true;
     }();
     (void)completion_reference_reported;
