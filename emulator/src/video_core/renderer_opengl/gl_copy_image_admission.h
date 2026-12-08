@@ -4,7 +4,7 @@
 #include <limits>
 namespace OpenGL::CopyImageAdmission {
 struct Image {
-    bool registered{}, custom{}, rgba8{}, color{};
+    bool registered{}, custom{}, rgb8{}, color{};
     std::uint32_t name{}, width{}, height{}, scale{}, max_level{};
     std::uint64_t address{}, bytes{}, host{}, host_available{}, last_host{};
 };
@@ -20,7 +20,7 @@ inline bool Bounds(Rect r,Image i) {
         i.height<=std::uint32_t(std::numeric_limits<std::int32_t>::max());
 }
 inline Reject Check(Image s,Rect a,Image d,Rect b) {
-    if(!s.registered || !d.registered || s.custom || d.custom || !s.rgba8 || !d.rgba8 ||
+    if(!s.registered || !d.registered || s.custom || d.custom || !s.rgb8 || !d.rgb8 ||
        !s.color || !d.color)return Reject::ImageKind;
     if(!s.name || !d.name || s.name==d.name || s.scale!=1 || d.scale!=1 ||
        s.max_level || d.max_level)return Reject::Storage;

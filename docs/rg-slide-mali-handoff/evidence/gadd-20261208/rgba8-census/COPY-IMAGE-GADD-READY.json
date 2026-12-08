@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "sha256": "3a160803087dab3109977b2c24bdde0850d7db72652278cfcc51020939e4c8c7",
+  "bytes": 28916087,
+  "engine": "961fb1994de0bb836be4a78b8b0c2d59c87b7358eeb0093b3607b2e8ad40890a",
+  "backend": 2,
+  "genuine_normal_boot": true,
+  "payload_verified": true,
+  "decompressed_bytes": 165713481,
+  "normal_boot_pid": 3313,
+  "source_commit": "774a8cc0325b6d4f7757f583f16d1d23367ba697",
+  "scene": "Where to Luigi stationary lit Gadd lab; top content and plain maroon lower panel visually reviewed",
+  "no_foreign_archive_copied": true,
+  "setup_stop": "owned process force-stopped after completed normal SaveState, not a performance/native-return result"
+}

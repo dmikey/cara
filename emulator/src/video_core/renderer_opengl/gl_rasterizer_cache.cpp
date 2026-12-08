@@ -367,7 +367,7 @@ struct Data {
 static Data data;
 static thread_local Row* active_row{};
 static bool Requested() {
-    static const bool enabled=[] {const char* v=std::getenv("CARA_GLES_COPY_IMAGE_RGBA8");return v && std::strcmp(v,"1")==0;}();
+    static const bool enabled=[] {const char* v=std::getenv("CARA_GLES_COPY_IMAGE_RGB8");return v && std::strcmp(v,"1")==0;}();
     return enabled;
 }
 static unsigned API() {
@@ -385,7 +385,7 @@ static bool Direct() {
 static A::Image Image(const Surface& s) {
     A::Image i{};if(!s)return i;
     i.registered=s->registered;i.custom=bool(s->custom_tex_info);
-    i.rgba8=s->pixel_format==SurfaceParams::PixelFormat::RGBA8;
+    i.rgb8=s->pixel_format==SurfaceParams::PixelFormat::RGB8;
     i.color=s->type==SurfaceType::Color;
     i.name=s->texture.handle;i.width=s->width;i.height=s->height;
     i.scale=s->res_scale;i.max_level=s->max_level;i.address=s->addr;i.bytes=s->size;
@@ -418,7 +418,7 @@ public:
     ~Scope(){if(active){active_row->total=T::Difference(started,T::ReadClocks());active_row=previous;}}
 };
 static void ImageJSON(std::ostream& o,const A::Image& i) {
-    o<<"{\"registered\":"<<i.registered<<",\"custom\":"<<i.custom<<",\"rgba8\":"<<i.rgba8<<",\"color\":"<<i.color
+    o<<"{\"registered\":"<<i.registered<<",\"custom\":"<<i.custom<<",\"rgb8\":"<<i.rgb8<<",\"color\":"<<i.color
      <<",\"name\":"<<i.name<<",\"width\":"<<i.width<<",\"height\":"<<i.height<<",\"scale\":"<<i.scale
      <<",\"max_level\":"<<i.max_level<<",\"address\":"<<i.address<<",\"bytes\":"<<i.bytes
      <<",\"host\":"<<i.host<<",\"host_available\":"<<i.host_available<<",\"last_host\":"<<i.last_host<<'}';
@@ -440,7 +440,7 @@ void ConfigureGlesCopyImageTrace(bool enabled) {
 }
 bool ExportGlesCopyImageTrace(const std::string& path) {
     using namespace CopyImageTrial;
-    if(Requested())__android_log_print(ANDROID_LOG_INFO,"CaraPerf","copy_image_rgba8 applied=%llu configured_owner=%d done=1",
+    if(Requested())__android_log_print(ANDROID_LOG_INFO,"CaraPerf","copy_image_rgb8 applied=%llu configured_owner=%d done=1",
         static_cast<unsigned long long>(data.total_applied),data.tid);
     if(!data.enabled)return true;
     if(active_row || data.pid!=getpid() || data.tid!=gettid())return false;
@@ -597,7 +597,7 @@ static void BlitTextures(const Surface& src, const Common::Rectangle<u32>& src_r
         if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("GLES copy-image failed");
         if(CopyImageTrial::active_row)++CopyImageTrial::data.applied;
         if(++CopyImageTrial::data.total_applied==1)
-            __android_log_print(ANDROID_LOG_INFO,"CaraPerf","copy_image_rgba8 active=1 api=%u rgba8=1 scale=1",api);
+            __android_log_print(ANDROID_LOG_INFO,"CaraPerf","copy_image_rgb8 active=1 api=%u rgb8=1 scale=1",api);
         return;
     }
 #endif

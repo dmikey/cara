@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": 21,
+  "process_exit": 0,
+  "scope": "new actual header-only admission function CPU behavior; synthetic bounds/format/alias inputs. No GL context or gameplay proof. Closed prior suites not rerun.",
+  "source_sha256": "cee958b933ac2cab361566f7a3fa74fea2801458f297ec34b943796aa96e2467",
+  "fixture_sha256": "ece6d3bee9234eb69d5ec154e52ea88efeb0be2c0bcc47b872a4f85cac642279",
+  "binary_sha256": "24ef24353bfea46317bc54ab99fa25a294d61f864513f0179f8ff497e5213cab",
+  "host_preflight": "Both installed Cara app paths present; proper-host ps no Cara/compiler before sole compile"
+}

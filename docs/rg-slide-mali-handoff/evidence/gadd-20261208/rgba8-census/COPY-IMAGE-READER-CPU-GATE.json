@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "checks": [
+    "SYNTHETIC four-frame positive",
+    "SYNTHETIC reject wrong PID",
+    "SYNTHETIC reject wrong TID",
+    "SYNTHETIC reject dropped",
+    "SYNTHETIC reject not done",
+    "SYNTHETIC reject not complete",
+    "SYNTHETIC reject missing parent",
+    "SYNTHETIC reject bad phase",
+    "SYNTHETIC reject clock failure",
+    "SYNTHETIC reject duplicate main",
+    "SYNTHETIC reject missing record",
+    "SYNTHETIC reject format mismatch",
+    "SYNTHETIC reject bad host span",
+    "SYNTHETIC reject wrong eligible count",
+    "SYNTHETIC reject unknown route",
+    "SYNTHETIC reject disabled API used",
+    "SYNTHETIC reject wrong rect area",
+    "SYNTHETIC reject inconsistent frame offset",
+    "SYNTHETIC reject CPU impossible",
+    "SYNTHETIC reject zero API call",
+    "SYNTHETIC reject boolean uint",
+    "SYNTHETIC reject negative span",
+    "SYNTHETIC reject NaN clock"
+  ],
+  "seconds": 0.005440250000000001,
+  "source_sha256": "db88bbcf9c3139de376875fe3192c985b2919bbbcaf6455009e952c5fc4bba6a",
+  "scope": "new reader CPU-only synthetic protocol tests, no GL/native/capture/closed-fixture rerun"
+}

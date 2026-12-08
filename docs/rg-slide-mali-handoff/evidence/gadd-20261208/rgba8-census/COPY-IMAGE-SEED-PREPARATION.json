@@ -1,0 +1,93 @@
+{
+  "passed": true,
+  "phase": "prepare matching normal-boot save, no archive copied",
+  "commands": [
+    {
+      "shell": "am force-stop org.cara.emu.debug",
+      "returncode": 0
+    },
+    {
+      "shell": "pidof org.cara.emu.debug || true",
+      "returncode": 0
+    },
+    {
+      "shell": "test -d /sdcard/Android/data/org.cara.emu.debug/files/boundary-gadd-seed && echo YES",
+      "returncode": 0
+    },
+    {
+      "shell": "test ! -e /sdcard/Android/data/org.cara.emu.debug/files/before-copy-image-boot && echo YES",
+      "returncode": 0
+    },
+    {
+      "shell": "test -e /sdcard/Android/data/org.cara.emu.debug/files/cara-emu && echo YES || echo NO",
+      "returncode": 0
+    },
+    {
+      "shell": "mv /sdcard/Android/data/org.cara.emu.debug/files/cara-emu /sdcard/Android/data/org.cara.emu.debug/files/before-copy-image-boot",
+      "returncode": 0
+    },
+    {
+      "shell": "mkdir /sdcard/Android/data/org.cara.emu.debug/files/cara-emu",
+      "returncode": 0
+    },
+    {
+      "shell": "cp -R /sdcard/Android/data/org.cara.emu.debug/files/boundary-gadd-seed/nand /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/nand",
+      "returncode": 0
+    },
+    {
+      "shell": "cp -R /sdcard/Android/data/org.cara.emu.debug/files/boundary-gadd-seed/sdmc /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/sdmc",
+      "returncode": 0
+    },
+    {
+      "shell": "cp -R /sdcard/Android/data/org.cara.emu.debug/files/boundary-gadd-seed/sysdata /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/sysdata",
+      "returncode": 0
+    },
+    {
+      "shell": "cp -R /sdcard/Android/data/org.cara.emu.debug/files/boundary-gadd-seed/cache /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/cache",
+      "returncode": 0
+    },
+    {
+      "shell": "cp -R /sdcard/Android/data/org.cara.emu.debug/files/boundary-gadd-seed/shaders /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/shaders",
+      "returncode": 0
+    },
+    {
+      "shell": "cp -R /sdcard/Android/data/org.cara.emu.debug/files/boundary-gadd-seed/theme /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/theme",
+      "returncode": 0
+    },
+    {
+      "shell": "cp -R /sdcard/Android/data/org.cara.emu.debug/files/boundary-gadd-seed/config /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/config",
+      "returncode": 0
+    },
+    {
+      "shell": "run-as org.cara.emu.debug mkdir /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/states",
+      "returncode": 0
+    },
+    {
+      "shell": "run-as org.cara.emu.debug mkdir /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/proof-captures",
+      "returncode": 0
+    },
+    {
+      "shell": "run-as org.cara.emu.debug mkdir /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/log",
+      "returncode": 0
+    },
+    {
+      "shell": "find /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/states -type f",
+      "returncode": 0
+    },
+    {
+      "shell": "run-as org.cara.emu.debug sh -c \"test -w /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/states && echo YES\"",
+      "returncode": 0
+    },
+    {
+      "shell": "run-as org.cara.emu.debug sh -c \"test -w /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/proof-captures && echo YES\"",
+      "returncode": 0
+    },
+    {
+      "shell": "run-as org.cara.emu.debug sh -c \"test -w /sdcard/Android/data/org.cara.emu.debug/files/cara-emu/log && echo YES\"",
+      "returncode": 0
+    }
+  ],
+  "config_sha256": "860d4cba21bbe00ed315040b72b5b8e2197f46ab5060686df09c624f3b348cd5",
+  "source_basis": "own immutable boundary-gadd-seed without states/log/proofs",
+  "app_process_absent": true
+}

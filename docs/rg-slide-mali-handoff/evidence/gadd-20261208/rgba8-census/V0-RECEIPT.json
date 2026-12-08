@@ -1,0 +1,176 @@
+{
+  "passed": true,
+  "case": "V0",
+  "purpose": "GLES copy-image trial retaining prior color/idle CPU-saving paths census",
+  "policy": 0,
+  "mode": "census",
+  "commands": [
+    {
+      "label": "model",
+      "returncode": 0,
+      "seconds": 0.028780125
+    },
+    {
+      "label": "stop-owned-package",
+      "returncode": 0,
+      "seconds": 0.044415291999999995
+    },
+    {
+      "label": "seed-exists",
+      "returncode": 0,
+      "seconds": 0.026621875000000003
+    },
+    {
+      "label": "seed-state-hash",
+      "returncode": 0,
+      "seconds": 0.05535333299999999
+    },
+    {
+      "label": "freeze-seed",
+      "returncode": 0,
+      "seconds": 0.03920895799999999
+    },
+    {
+      "label": "clone-seed",
+      "returncode": 0,
+      "seconds": 0.07189612499999998
+    },
+    {
+      "label": "preserve-copied-proofs",
+      "returncode": 0,
+      "seconds": 0.035822625
+    },
+    {
+      "label": "create-app-owned-proof-directory",
+      "returncode": 0,
+      "seconds": 0.039878791000000025
+    },
+    {
+      "label": "capture-directory-writable",
+      "returncode": 0,
+      "seconds": 0.03876070800000003
+    },
+    {
+      "label": "preserve-copied-logs",
+      "returncode": 0,
+      "seconds": 0.03332691700000001
+    },
+    {
+      "label": "create-app-owned-log-directory",
+      "returncode": 0,
+      "seconds": 0.036310375000000006
+    },
+    {
+      "label": "log-directory-writable",
+      "returncode": 0,
+      "seconds": 0.03780441600000001
+    },
+    {
+      "label": "cloned-state-hash",
+      "returncode": 0,
+      "seconds": 0.05919370800000001
+    },
+    {
+      "label": "push-config",
+      "returncode": 0,
+      "seconds": 0.025944832999999945
+    },
+    {
+      "label": "launch",
+      "returncode": 0,
+      "seconds": 0.430261291
+    },
+    {
+      "label": "pid",
+      "returncode": 0,
+      "seconds": 0.05774779100000016
+    },
+    {
+      "label": "thread-gone-0",
+      "returncode": 0,
+      "seconds": 0.04715295799999808
+    },
+    {
+      "label": "postexit-full-pid-log",
+      "returncode": 0,
+      "seconds": 0.07514691700000142
+    },
+    {
+      "label": "postexit-process-stat",
+      "returncode": 0,
+      "seconds": 0.04353937499999816
+    },
+    {
+      "label": "process-clock-ticks",
+      "returncode": 0,
+      "seconds": 0.036141291999999936
+    },
+    {
+      "label": "final-seed-hash",
+      "returncode": 0,
+      "seconds": 0.0581019999999981
+    },
+    {
+      "label": "guest-files-nand",
+      "returncode": 0,
+      "seconds": 0.06570908300000156
+    },
+    {
+      "label": "guest-files-sdmc",
+      "returncode": 0,
+      "seconds": 0.04764237499999879
+    },
+    {
+      "label": "guest-files-sysdata",
+      "returncode": 0,
+      "seconds": 0.03364024999999771
+    },
+    {
+      "label": "pull-gles-copy-requests.json",
+      "returncode": 0,
+      "seconds": 0.02233987500000012
+    },
+    {
+      "label": "pull-gles-copy-census.json",
+      "returncode": 0,
+      "seconds": 0.021047500000001662
+    },
+    {
+      "label": "close-owned-cached-process",
+      "returncode": 0,
+      "seconds": 0.044906375000000054
+    },
+    {
+      "label": "confirm-owned-package-closed",
+      "returncode": 0,
+      "seconds": 0.03980258300000017
+    }
+  ],
+  "pid": 5644,
+  "state": {
+    "passed": true,
+    "sha256": "3a160803087dab3109977b2c24bdde0850d7db72652278cfcc51020939e4c8c7",
+    "bytes": 28916087,
+    "engine": "961fb1994de0bb836be4a78b8b0c2d59c87b7358eeb0093b3607b2e8ad40890a",
+    "backend": 2,
+    "genuine_normal_boot": true,
+    "payload_verified": true,
+    "decompressed_bytes": 165713481,
+    "normal_boot_pid": 3313,
+    "source_commit": "774a8cc0325b6d4f7757f583f16d1d23367ba697",
+    "scene": "Where to Luigi stationary lit Gadd lab; top content and plain maroon lower panel visually reviewed",
+    "no_foreign_archive_copied": true,
+    "setup_stop": "owned process force-stopped after completed normal SaveState, not a performance/native-return result"
+  },
+  "owner_tid": 5688,
+  "duration_to_stop_seconds": 25.108551875,
+  "observers_closed": true,
+  "native_thread_returned": true,
+  "process_lifetime_cpu_ticks": {
+    "user": 2457,
+    "system": 324,
+    "clock_ticks_per_second": 100,
+    "start_tick": 53645749
+  },
+  "process_lifetime_cpu_seconds": 27.81
+}

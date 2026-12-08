@@ -1,0 +1,25 @@
+{
+  "purpose": "one OFF census; positive eligible coverage releases one OFF/ON correctness pair then one quiet quartet; no auto retry",
+  "source": "774a8cc0325b6d4f7757f583f16d1d23367ba697",
+  "schedule": [
+    "V0 census OFF",
+    "Y0 correctness OFF",
+    "Y1 correctness ON",
+    "H0 quiet OFF",
+    "H1 quiet ON",
+    "H2 quiet ON",
+    "H3 quiet OFF"
+  ],
+  "prior_cpu_savings": "color retention+idle poll ON all arms, accepted UBO/state/layout/packed fetch ON",
+  "settings": "JIT100,1x,sound,Performance,AFS OFF, same genuine new-FP archive+shader seed; no draw/tick/error changes",
+  "gates": "strict actual owner-bound census, positive eligible API coverage; both-LCD bytes/metadata/ticks/full logged work/files exact; then full600 raw quiet samples, owner CPU/wall/p99/worst both ON beat both OFF beyond OFF drift, native/lifetime cost guard; stopfirstfailure",
+  "bounds": "721stop150sec/log16MiB/JSON4MiB, fixed256ledger/4VBlanks; cleanup own debug only",
+  "files": {
+    "run_copy_image_case.py": "239ffab82237cde62f9753aa5b75bbf0af945e080d94930d0e7823818b7dba70",
+    "check_copy_image_pair.py": "032635d4084a7594db05349090f5a0abe11ebb61829dd28b414717a905ccc89a",
+    "check_copy_image_baseline.py": "2e5ca104043607fcafa532223b34e6cc062890afd6be45ae76faf1d56f110ed0",
+    "decide_copy_image.py": "f0306f7bef935759be33c5405206734bf5406f8bee4c00ee5ae4b90f168d40fe",
+    "copy-image-seed.ini": "860d4cba21bbe00ed315040b72b5b8e2197f46ab5060686df09c624f3b348cd5"
+  },
+  "harness_review": "Census has zero proof requests/pulls; modes and cases whitelist; no inherited lifecycle branch; precedessor gates strict; failure preserves original receipt and only own debug cleanup."
+}

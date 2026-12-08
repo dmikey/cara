@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "new_header_sha256": "8b39024c79f8f1eb6e81958d16808aed566b778c1bbe20a0f4d23ba229417cbd",
+  "normalized_old_passed_header_sha256": "cee958b933ac2cab361566f7a3fa74fea2801458f297ec34b943796aa96e2467",
+  "prior_cpu_checks": 21,
+  "algorithm_byte_exact_under_identifier_rename": true,
+  "new_Cpp_compile_or_old_fixture_rerun": false,
+  "scope": "same pure boolean format-admission logic, new actual hook chooses only PixelFormatRGB8; native pipeline still untested"
+}

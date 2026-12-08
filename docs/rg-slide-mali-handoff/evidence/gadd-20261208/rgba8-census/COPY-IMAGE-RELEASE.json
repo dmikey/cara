@@ -1,0 +1,28 @@
+{
+  "source": "774a8cc0325b6d4f7757f583f16d1d23367ba697",
+  "build_run": 48162228081,
+  "candidate_default_OFF": true,
+  "readers_cpu_passed": true,
+  "component_cpu_passed": true,
+  "source_sha256": {
+    "emulator/src/android/jni/main_android.cpp": "db0839dec65db64632e933c35f130ed0709a53b25b386aa530eddbfc2cf96526",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp": "5a95d1be2dcdf281f50a8feacf5d78c5a51192d756a38428f9ba8e2b42d26ce0",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.h": "02fb4a14f7e57049a62db7f6482d23238ccb0ccb29a2221233507c4ed06274fb",
+    "emulator/src/video_core/renderer_opengl/gl_copy_image_admission.h": "cee958b933ac2cab361566f7a3fa74fea2801458f297ec34b943796aa96e2467",
+    "docs/rg-slide-mali-handoff/read-gles-copy-census.py": "db88bbcf9c3139de376875fe3192c985b2919bbbcaf6455009e952c5fc4bba6a"
+  },
+  "local_files": {
+    "collect_copy_image.py": "b77b47a19d8d1f1d1dadc32b8cfe4ceecad07cee51b69da056551627aae6ea45",
+    "copy_image_lease.py": "78fa0bb96441c412d1051cfdddf8df62fb45e1ff3d98af82c3f1cee0d74ae8b6",
+    "copy-image-seed.ini": "860d4cba21bbe00ed315040b72b5b8e2197f46ab5060686df09c624f3b348cd5",
+    "COPY-IMAGE-ADMISSION-CPU-GATE.json": "b989eb3b17a410ddd49439329b40d92c125dd3940174acc711b67a0a408c5218",
+    "COPY-IMAGE-READER-CPU-GATE.json": "623103bd440a40ded852ca622ed83ca2a89fc44a27aded79cc12b1c1f0bcbd6e"
+  },
+  "review": "Native behavior source frozen; census and trial never automatically enabled by setup. Actual new core fingerprint required for fresh normalboot save; no header bypass. First census OFF before correctness/performance.",
+  "revision": 2,
+  "pre_native_review": "Enable existing GLES debug callback only for genuine boot and correctness/census; no timing claim, ordinary error checks remain. No native launch yet.",
+  "released": true,
+  "genuine_state_sha256": "3a160803087dab3109977b2c24bdde0850d7db72652278cfcc51020939e4c8c7",
+  "plan_sha256": "c95ebc8fcea96a2d793677f37f96e407ea21b82728bd2d3d03f22e5afedd3cc7",
+  "reader_AST_valid": true
+}

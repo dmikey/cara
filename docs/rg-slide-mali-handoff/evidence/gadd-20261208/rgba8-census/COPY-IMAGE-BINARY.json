@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "source": "774a8cc0325b6d4f7757f583f16d1d23367ba697",
+  "build_run": 48162228081,
+  "Atlas": "PASS",
+  "GLES32": "PASS",
+  "signature_verified": true,
+  "installed_package": "org.cara.emu.debug",
+  "new_core_fingerprint_requires_genuine_state": true,
+  "files": {
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/copy-image-atlas/libmain.so": "11004835d4c11f33e45841f035cc4e0aaf2503416c7f495fb743c749e77611ac",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/copy-image-atlas/app-local-signed.apk": "8977fe241887a1506cb874cb52d591b766a3eb635fdaef27d8b1a96bd256944a",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/copy-image-atlas/app-local-signed.apk.idsig": "1ddd45bc8f82f06394729303f7a001151dc48b7ff182bd14164f7bdb30eb9907",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/copy-image-atlas/app-debug.apk": "6441e9a825ed00daf21d3cc72b8f939f1255b8ca5375a7dee3a1dc844193b834"
+  }
+}
