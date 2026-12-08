@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "owner_package": "org.cara.emu.debug",
+  "pid_absent": true,
+  "config_sha256": "29282d3b7e0a765acd534bc48e1d152e87d12e6ebad7372afb8b03f9190fb782",
+  "replay_observers_RGB8_and_completion_reference_OFF": true,
+  "earlier_color_idle_private_cpu_paths_ON": true,
+  "public_apps_changed": false
+}

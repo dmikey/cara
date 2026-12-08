@@ -1,0 +1,23 @@
+{
+  "purpose": "Distinct new odd/even pixel parity test after57 common quiet ON >40ms refreshes all odd. Existing even-frame proof does not sample these states. No quiet retry or speed inference.",
+  "installed_source": "e0c2f4b3",
+  "cases": [
+    "R7 OFF",
+    "R8 ON only after R7 full/visual PASS"
+  ],
+  "proofs": [
+    211,
+    212,
+    413,
+    414
+  ],
+  "fixed": "same immutable completion seed, JIT100/1x/Performance/sound/AFS OFF, color+idle ON, copy-image OFF; terminal721,150s active bound; all original checks/ticks/work preserved",
+  "no_retry": true,
+  "gates": "Exact raw+metadata/guest ticks/work/files; actual owner activation marker; native returned/GL0/owned cleanup. Stop first failure.",
+  "retained_evidence_sha256": "56ef2a6b62d3a8b0f1d4061e5e113641a4d82517002b31ac4bb5a033e368b58a",
+  "files": {
+    "run_completion_odd_case.py": "9d12f23966788485c85bd799c97c98e5c87dce3acb9e3b8ae6e41ecabc35988b",
+    "check_completion_odd_baseline.py": "b2f2513bbf3bd62b2dae0af6b7ee27096574cea26c64489f7f525c8e9870bba3",
+    "check_completion_odd_pair.py": "bb44fd3c7660ec2338d9860768e33defff9f6ce87ec6945e8e1215c8ff664948"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "source": "e0c2f4b3a926f9a6bce1a2c9981a5c9e6fa7cbd2",
+  "old_actual_scalar_sha256": "75850cfa65ac1bdb57fb4c45641d88e3d0a98846bcac0c52a5504e6d50f84559",
+  "normalized_new_scalar_sha256": "75850cfa65ac1bdb57fb4c45641d88e3d0a98846bcac0c52a5504e6d50f84559",
+  "scalar_algorithm_exact_after_policy_access_normalization": true,
+  "two_live_reads_at_original_points": true,
+  "reference_lifetime": "Address of same thread_local GPUCompletionPolicy object, not retained across threads or sessions; scalar reads still observe same-object assignment by hooks. Resolve after BeginPicaCommandList.",
+  "initialization": "Owner frontends initialize policy before core boot. Flag only resolves TLS earlier within a list; does not recompute env or change fields.",
+  "test_cases_expected": 104,
+  "source_staging_reviews": [
+    "613a68d6 first source; LOG_INFO was not sufficient Android activation evidence, changed before any native test",
+    "standalone new workflow dispatch404 required registration on main; moved isolated job into existing registered build workflow",
+    "old broad Mac/iOS tests fail preexisting generated GL queue drift before compilation, not a completion-runtime result"
+  ],
+  "old_android_build_cancelled": 48174360303,
+  "old_android_native_cases": 0,
+  "new_android_build": 48175184493,
+  "runtime_files": {
+    "emulator/src/video_core/command_processor.cpp": "bd3f1c7ed87189b091b612e88930c54d430bd70bbf32398cc4af81b51cf198ba",
+    "emulator/src/video_core/command_processor.h": "6ca532e9d27d9e111586e10f9f91df347750d7387845ee4b80f8d0d290e94671",
+    "emulator/src/video_core/pica_completion_reference_self_test.inc": "0178166b468552c0848fda11fee934f67a649270b56f17eb73fa2fb930fb4f7d",
+    "emulator/src/fastinterp_self_test.cpp": "9c51c7c7b455c6d7241814902524c0cac996088cf8e9d060969f440fdbc07674",
+    "emulator/src/android/jni/main_android.cpp": "fea6f247909cf0f48230fd90602a3a1ae2465357fb0fba741b26b84e9c4574b6"
+  },
+  "harness_files": {
+    "run_completion_case.py": "94303799f30f7f3cdb8e591548fa1509410eadf67107e6aee5255cc8a04bba13",
+    "check_completion_baseline.py": "080be93467985c473ccdfd16d9b60163902139daf6292a9214b5033d0cdc3adc",
+    "check_completion_pair.py": "9104caa41d5d18620a41bf55ecd20408fc3b2a8f9792421af0210ce758eb1236",
+    "decide_completion.py": "6e1316a2bc58eec16509563190858c0b6acab6dd11ecad8c8cadc926e966e56e",
+    "prepare_completion_seed.py": "27711bc303e03c1c16d872b569dce66c71061238a7d010c598282b3553359612",
+    "collect_completion.py": "a3a59b9996361d3b7ffc30e79313f665d6192e3b372bea143f71ad030e1a210f",
+    "completion_lease.py": "7cab77cfe8374995770fe88d46d325da65d0e3979b1afe2b83fd49d78d8ad734",
+    "completion_ui.py": "882bba4e1f5518eb380dad886157bd825af76f18304df4b85e04b5ea2a74f0fa"
+  }
+}
