@@ -3277,10 +3277,21 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
             const char* value = std::getenv("CARA_GLES_RETAIN_READONLY_COLOR");
             return value && std::strcmp(value, "1") == 0;
         }();
+        static const bool retain_no_image_color = [] {
+            const char* value = std::getenv("CARA_GLES_RETAIN_COLOR_NO_IMAGES");
+            return value && std::strcmp(value, "1") == 0;
+        }();
+        // The old trial stays unchanged. This separately gated correction
+        // requires the authoritative image capability to be disabled: Apply
+        // and ResetTexture then issue no image binding calls. Desired shadow
+        // names can remain stale because their post-draw clearing is also
+        // AllowShadow-gated; those names are not active image dependencies.
+        const bool retain_no_images_mode = retain_no_image_color && !retain_readonly_color;
         // Keep the existing FBO and color allocation only when every color
         // component is masked and no shader input can read that allocation.
         // GLES feedback is undefined even when color writes are masked.
-        if (retain_readonly_color && !depth_only_enabled && !reuse_draw_fbos &&
+        if ((retain_readonly_color || retain_no_images_mode) &&
+            (!retain_no_images_mode || !AllowShadow) && !depth_only_enabled && !reuse_draw_fbos &&
             GLES && accelerate && !write_color_fb && !color_surface && depth_surface &&
             has_stencil && !shadow_rendering && !observe_copy_attachments &&
             !NativeNearestBorrowEnabled() && !SoftwareBatching::Active() && !CommandQueue::Enabled()) {
@@ -3311,10 +3322,11 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                     state.texture_buffer_lut_lf.texture_buffer != name &&
                     state.texture_buffer_lut_rg.texture_buffer != name &&
                     state.texture_buffer_lut_rgba.texture_buffer != name &&
-                    !state.image_shadow_buffer && !state.image_shadow_texture_px &&
-                    !state.image_shadow_texture_nx && !state.image_shadow_texture_py &&
-                    !state.image_shadow_texture_ny && !state.image_shadow_texture_pz &&
-                    !state.image_shadow_texture_nz;
+                    (retain_no_images_mode ? !AllowShadow :
+                     (!state.image_shadow_buffer && !state.image_shadow_texture_px &&
+                      !state.image_shadow_texture_nx && !state.image_shadow_texture_py &&
+                      !state.image_shadow_texture_ny && !state.image_shadow_texture_pz &&
+                      !state.image_shadow_texture_nz));
                 if (!safe && counters.enabled) ++counters.readonly_color_feedback_rejects;
             }
             if (safe) {
@@ -3346,6 +3358,14 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
             if (safe) {
                 attachment_color_surface = color;
                 if (counters.enabled) ++counters.readonly_color_retained;
+                if (retain_no_images_mode) {
+                    static bool announced = false;
+                    if (!announced) {
+                        __android_log_write(ANDROID_LOG_INFO, "CaraPerf",
+                            "readonly_color_no_images active=1 allow_shadow=0");
+                        announced = true;
+                    }
+                }
             }
         }
 #endif

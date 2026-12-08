@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "offline source inverse, not generated GLSL/compiler or game proof",
+  "parent_source": "0860cf24",
+  "candidate_source": "5a73b66b17757ca6c2fa585d7480405ea32b6089",
+  "original_generator_sha256": "58e0852e674f82d068a9e08e8438c4fcad36da4de5f22d7fff47b32084c68c8f",
+  "candidate_generator_sha256": "b6223fcfeaf2facce2e352d8fce33990de83d00cf5a8eaf086751fe168a59851",
+  "inverse_generator_sha256": "58e0852e674f82d068a9e08e8438c4fcad36da4de5f22d7fff47b32084c68c8f",
+  "all_other_generator_bytes_exact": true,
+  "allowed_changes": [
+    "immutable policy helper include",
+    "explicit target option in normal GLES wrapper",
+    "one final color overwrite in existing nonshadow NoOp case, guarded GLES/policy/no-framebuffer-fetch"
+  ],
+  "existing_alpha_discard_scissor_depth_vertex_math_unchanged": true,
+  "fixtures_or_native_executed": false
+}

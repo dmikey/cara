@@ -1,0 +1,14 @@
+{
+  "source_commit": "5a73b66b17757ca6c2fa585d7480405ea32b6089",
+  "build_run": 48134704510,
+  "Atlas": "PASS",
+  "GLES32": "PASS",
+  "markers_present": true,
+  "files": {
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/noop-atlas/app-debug.apk": "ca84de081134e88ad58da99f6550bbc699d21abcf6c5eaa0db50aee7b82526ce",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/noop-atlas/libmain.so": "2de94cf5830bc9893efba7cb6499c94a72e2dfae363f75cb60d831271d23107e",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/noop-atlas/app-local-signed.apk": "e3ac9cd9d1f330b64603ee03e39412d061ecbe6ec84849b881bd779814427882"
+  },
+  "signature_verified": true,
+  "installed_private_package": "org.cara.emu.debug"
+}

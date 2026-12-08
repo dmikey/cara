@@ -1,0 +1,11 @@
+{
+  "engine": "92addc1ad06e5654301f43b85420f7e1ffe17e21f50f361a0dbe6eb840e33a7f",
+  "sha256": "836f22b62da9353728b6800808db9e37dbac5ea2a52263932c2ebf764bc5bf57",
+  "bytes": 28883634,
+  "backend": 2,
+  "genuine_normal_boot": true,
+  "payload_verified": true,
+  "decompressed_bytes": 165705186,
+  "normal_boot_pid": 19862,
+  "source": "5a73b66b17757ca6c2fa585d7480405ea32b6089"
+}

@@ -1,0 +1,8 @@
+{
+  "source": "c58d269fe0c7716f150c852535edfa8b9f08beb1",
+  "run": 48134469973,
+  "status": "canceled by owner during pre-runtime source review",
+  "reason": "Fragment-only policy should isolate linked-program stores while reusing byte-identical vertex-stage archives. Correct role-aware identity before first build/native trial; record shader compile-count changes separately from required guest/GPU work.",
+  "native_cases": [],
+  "failure": false
+}

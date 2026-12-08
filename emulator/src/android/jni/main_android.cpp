@@ -299,6 +299,7 @@ void BootGame(const std::string& path) {
     select_probe("color_fill_framebuffer", "CARA_GLES_COLOR_FILL_FRAMEBUFFER");
     select_probe("depth_only_framebuffer", "CARA_GLES_DEPTH_ONLY_FRAMEBUFFER");
     select_probe("retain_readonly_color", "CARA_GLES_RETAIN_READONLY_COLOR");
+    select_probe("retain_color_no_images", "CARA_GLES_RETAIN_COLOR_NO_IMAGES");
     select_probe("noop_color_dce", "CARA_GLES_NOOP_COLOR_DCE");
     select_probe("trace_framebuffer_transitions", "CARA_GLES_ATTACHMENT_TRACE");
     select_probe("atlas_separable_programs", "CARA_MALI_SEPARABLE_PROGRAMS");
