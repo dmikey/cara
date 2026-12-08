@@ -1,0 +1,44 @@
+name: PICA completion reference CPU gate
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Exact source commit to test
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  scalar:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+          persist-credentials: false
+      - name: Install pinned build tools
+        run: |
+          python3 -m venv work/tools
+          work/tools/bin/python -m pip install cmake==3.31.10 ninja==1.13.2
+          echo "$PWD/work/tools/bin" >> "$GITHUB_PATH"
+      - name: Configure actual core without a renderer or JIT runtime
+        run: |
+          python3 tools/prepare.py
+          cmake -S emulator -B work/pica -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCARA_ENABLE_JIT=OFF -DCARA_SOFTWARE_PRESENTATION=ON \
+            -DENABLE_QT=OFF -DENABLE_SDL2=OFF -DENABLE_WEB_SERVICE=OFF -DENABLE_CUBEB=OFF \
+            -DBOOST_ROOT="$PWD/emulator/externals/boost" -DBoost_NO_SYSTEM_PATHS=ON -DBoost_NO_BOOST_CMAKE=ON
+      - name: Build and run only the new actual scalar equivalence checks
+        run: |
+          cmake --build work/pica --target cara-fastinterp-self-test -j2
+          CARA_PICA_COMPLETION_REFERENCE_SELF_TEST=1 work/pica/bin/cara-fastinterp-self-test | tee work/pica/completion-reference.log
+          grep -F 'PASS completion-reference actual scalar cases=104 ' work/pica/completion-reference.log
+          git rev-parse HEAD > work/pica/source-revision.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pica-completion-reference-cpu-gate
+          path: |
+            work/pica/completion-reference.log
+            work/pica/source-revision.txt
