@@ -160,6 +160,7 @@ void EGLAndroid::UpdateSurface(ANativeWindow* surface) {
     if (use_shared_context)
         StopPresenting();
     pending_window = std::move(window);
+    has_pending_window.store(true, std::memory_order_release);
 }
 
 void EGLAndroid::UpdateWindow() {
@@ -365,9 +366,19 @@ void EGLAndroid::SwapBuffers() {
 
 void EGLAndroid::PollEvents() {
     std::optional<std::shared_ptr<ANativeWindow>> replacement;
-    {
+    static const bool idle_poll_fastpath = [] {
+        const char* value = std::getenv("CARA_GLES_IDLE_WINDOW_POLL");
+        return value && std::strcmp(value, "1") == 0;
+    }();
+    // With no published replacement there is no window ownership work to do.
+    // A later UpdateSurface is handled on the next poll. If one is published,
+    // keep the original mutex, retained window and full replacement protocol.
+    // Do not use try_lock here: pending surface loss/replacement must be serviced.
+    if (!idle_poll_fastpath || !use_shared_context ||
+        has_pending_window.load(std::memory_order_acquire)) {
         std::lock_guard lock(pending_window_mutex);
         replacement.swap(pending_window);
+        has_pending_window.store(false, std::memory_order_release);
     }
     const bool layout_dirty = pending_layout.exchange(false, std::memory_order_acq_rel);
     if (replacement) {

@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "scope": "new Python parser only; one synthetic positive,16 synthetic negatives, actual retained old N1 lacks protocol; no recorder/native/GL fixture",
+  "seconds": 0.006588041000000003,
+  "checks": {
+    "SYNTHETIC_positive": true,
+    "SYNTHETIC_reject_missing_marker": true,
+    "SYNTHETIC_reject_duplicate": true,
+    "SYNTHETIC_reject_missing_row": true,
+    "SYNTHETIC_reject_wrong_pid": true,
+    "SYNTHETIC_reject_wrong_tid": true,
+    "SYNTHETIC_reject_frame_mismatch": true,
+    "SYNTHETIC_reject_clock_failure": true,
+    "SYNTHETIC_reject_negative": true,
+    "SYNTHETIC_reject_NaN": true,
+    "SYNTHETIC_reject_queue_bounds": true,
+    "SYNTHETIC_reject_cv_calls": true,
+    "SYNTHETIC_reject_timeouts": true,
+    "SYNTHETIC_reject_subset": true,
+    "SYNTHETIC_reject_unknown_end": true,
+    "SYNTHETIC_reject_oversize": true,
+    "SYNTHETIC_reject_truncated_int": true,
+    "RETAINED_N1_no_boundary_protocol_rejected": true
+  }
+}

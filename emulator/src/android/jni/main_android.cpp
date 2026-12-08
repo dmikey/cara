@@ -303,6 +303,7 @@ void BootGame(const std::string& path) {
     select_probe("noop_color_dce", "CARA_GLES_NOOP_COLOR_DCE");
     select_probe("trace_framebuffer_transitions", "CARA_GLES_ATTACHMENT_TRACE");
     select_probe("trace_gles_boundary_waits", "CARA_TRACE_GLES_BOUNDARY_WAITS");
+    select_probe("idle_window_poll", "CARA_GLES_IDLE_WINDOW_POLL");
     select_probe("atlas_separable_programs", "CARA_MALI_SEPARABLE_PROGRAMS");
     select_probe("adreno_separable_programs", "CARA_ADRENO_SEPARABLE_PROGRAMS");
     select_probe("atlas_prune_unused_quaternion", "CARA_GLES_PRUNE_UNUSED_QUATERNION");

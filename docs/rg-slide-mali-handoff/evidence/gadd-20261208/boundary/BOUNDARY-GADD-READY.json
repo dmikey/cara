@@ -1,0 +1,13 @@
+{
+  "sha256": "9e081be6cb9ffc51ab30a63e334d2f37f458e7e0372e5009608fde7c4fe8f4b8",
+  "bytes": 28883092,
+  "engine": "bbeda66f9b4139298d1654339fadb71c426f2e66a39bfc5b05396ce33c5aedb4",
+  "backend": 2,
+  "genuine_normal_boot": true,
+  "payload_verified": true,
+  "decompressed_bytes": 165705006,
+  "normal_boot_pid": 32563,
+  "source_commit": "1349d2631227b73b2e77ec4f6a2e975d549ec544",
+  "scene": "Where to Luigi stationary lit lab; both panels reviewed",
+  "no_foreign_archive_copied": true
+}

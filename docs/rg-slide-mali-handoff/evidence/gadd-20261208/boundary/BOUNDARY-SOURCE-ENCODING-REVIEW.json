@@ -1,0 +1,5 @@
+{
+  "error": "Initial source staging stopped on existing non-UTF8 degree byte in renderer_opengl.cpp; only Counters additions had been written",
+  "correction": "Continue remaining file staging with byte-preserving latin1 decode/encode; do not transcode existing renderer bytes",
+  "build_native_cases": []
+}

@@ -86,6 +86,9 @@ private:
     std::shared_ptr<ANativeWindow> active_window;
     std::mutex pending_window_mutex;
     std::optional<std::shared_ptr<ANativeWindow>> pending_window;
+    // Published under pending_window_mutex after retaining a replacement. The
+    // idle core poll must not wait behind the presenter's eglSwapBuffers.
+    std::atomic<bool> has_pending_window{false};
     std::atomic<bool> pending_layout{false};
 
     EGLint window_width = 1;

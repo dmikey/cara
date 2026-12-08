@@ -1,0 +1,26 @@
+{
+  "case": "A3",
+  "purpose": "Identify owner and presenter off-CPU call stacks; no compile/build/new state/policy change or performance claim",
+  "source": "1349d2631227b73b2e77ec4f6a2e975d549ec544",
+  "inputs": {
+    "run_boundary_offcpu_case.py": "aba191b82a2ae1ae0fc1994355a793063f426e4a17bd9bbdea3aaed3a709e086",
+    "boundary-seed.ini": "477d6f3c4f4964933a743087d81fe0e4c7fe7372856f9bcc0352648df5d44e92",
+    "BOUNDARY-BINARY.json": "f46d72a15672678f65b03d397b3a55d7ba51dd80feb7f01acfd66f3c28901b44",
+    "BOUNDARY-GADD-READY.json": "1ec732487d8087e3fcfa8eb7766db5bfa42cda05a0a55ce11987164f9e8fc90a",
+    "A2/BOUNDARY-GATE.json": "63b29736e76a97b52e7d897d2cd66cd165b9fbc06c98526de54ba891a9bd444c",
+    "A2/RECEIPT.json": "15484c0343fb62cc1159e7c4fdf34af46320f2af73a0915ce0897a01a36f2cab"
+  },
+  "bounds": {
+    "refresh_stop": 721,
+    "deadline_s": 150,
+    "log_cap": 16777216,
+    "simpleperf_duration_s": 3,
+    "simpleperf_cap_bytes": 33554432
+  },
+  "settings": "JIT100,1x,sound,Performance,AFS OFF,retain_color_no_images ON; all original GL/fences/work retained",
+  "precondition": "A2 full PASS; immutable same-engine normal-boot boundary seed and exact local shader cache",
+  "observers": "Existing EGL swap log and full own-debug-process offCPU capture begin after refresh241. Separate diagnostic only, no screenshots; never compared as quiet gain",
+  "limits": "Existing swap log timestamps denote log emission; per-frame boundary records are aggregate. Do not infer exact API overlap from logs alone. offCPU sample attribution requires scheduler closure and exact owner/module identities",
+  "stop_first_failure": true,
+  "auto_retry": false
+}

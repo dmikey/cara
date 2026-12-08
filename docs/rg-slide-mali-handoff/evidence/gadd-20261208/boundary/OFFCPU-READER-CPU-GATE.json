@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "checks": [
+    "SYNTHETIC interleaved two-thread exact 100ns spans",
+    "SYNTHETIC reject missing owner",
+    "SYNTHETIC reject missing symbols",
+    "SYNTHETIC reject duplicate switch-out",
+    "SYNTHETIC reject sample after out",
+    "SYNTHETIC reject negative interval",
+    "SYNTHETIC reject overwritten sample",
+    "SYNTHETIC reject missing required timestamp"
+  ],
+  "seconds": 0.0008712920000000027,
+  "source_sha256": "70c897c0358d0d3e9de4537e4e96e0638c394eb572e0b33078c44c6bb98efab7",
+  "scope": "new Python reader CPU only; clearly synthetic, no emulator/GL/compiler/fixture rerun"
+}

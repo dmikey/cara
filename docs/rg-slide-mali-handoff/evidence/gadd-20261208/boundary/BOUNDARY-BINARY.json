@@ -1,0 +1,13 @@
+{
+  "source_commit": "1349d2631227b73b2e77ec4f6a2e975d549ec544",
+  "build_run": 48150534314,
+  "Atlas": "PASS",
+  "GLES32": "PASS",
+  "files": {
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/boundary-atlas/app-debug.apk": "dcac09a586e82eead78cd2cfe347efb02b4ab01c202196cf7e129dc4bc62e90f",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/boundary-atlas/libmain.so": "fd9fa7cdc09c2101bbc9f5be8b585b9b5d8197d7ca92514162ec06e9699364ff",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/boundary-atlas/app-local-signed.apk": "c1792e122811e79884bbcf4a0533415b4d1ed1915dace1839214cf8801aa1902"
+  },
+  "signature_verified": true,
+  "installed_private_package": "org.cara.emu.debug"
+}
