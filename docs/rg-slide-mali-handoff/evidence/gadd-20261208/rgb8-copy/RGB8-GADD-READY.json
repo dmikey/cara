@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "sha256": "739d9662dea03048c59d8eb0f2ea63108d284bae049e36244bb4b84f12b730b6",
+  "bytes": 28960001,
+  "engine": "8837e7e9537c3459d7f352f921b36a7fd9d00c1d7ede0d1dbdc19e4492883fcd",
+  "backend": 2,
+  "genuine_normal_boot": true,
+  "payload_verified": true,
+  "decompressed_bytes": 165709052,
+  "normal_boot_pid": 14070,
+  "source_commit": "969f37a92cb7e919a0a8a095c632a36e615fccc2",
+  "scene": "Where to Luigi stationary lit Gadd lab; both panels reviewed, lower panel expected maroon",
+  "no_foreign_archive_copied": true,
+  "setup_stop": "Owned package force-stopped after completed normal SaveState, not native-return/timing proof"
+}

@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "samples": 79,
+  "driver_interval_seconds": 7.898253893,
+  "gpu_active_million_cycles_per_wall_s": 851.3840288116958,
+  "core_active_pct_of_4_times_gpu_active": 95.10871463126749,
+  "fragment_queue_issue_wait_pct_gpu_active": 74.04958910511012,
+  "tiler_position_wait_pct_gpu_active": 54.892606592575795,
+  "external_read_MB_per_s": 1352.6111913758912,
+  "external_write_MB_per_s": 1571.0654278912784,
+  "weighted_ALU_util_reported": 21.867649351403614,
+  "scope": "devicewide incl compositor, cycles active includes stalled work; no actual GPU frequency; no percent wall utilization, bandwidth saturation or stage execution-time claim"
+}

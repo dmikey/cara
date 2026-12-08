@@ -1,0 +1,9 @@
+{
+  "passed": false,
+  "cases": [
+    "B4",
+    "B5"
+  ],
+  "comparison": "same binary, immutable seed/cache, no input; four raw both-LCD proofs",
+  "error": "FileNotFoundError(2, 'No such file or directory')"
+}

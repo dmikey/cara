@@ -1,0 +1,1509 @@
+{
+  "passed": true,
+  "owner_tid": 22223,
+  "tls_self_samples": 27,
+  "owner_cpu_samples": 1332,
+  "callers": [
+    {
+      "stack": [
+        "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+        "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+        "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+        "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      ],
+      "samples": 10
+    },
+    {
+      "stack": [
+        "thread-local initialization routine for Cara::gpu_completion_policy",
+        "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+        "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+        "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      ],
+      "samples": 9
+    },
+    {
+      "stack": [
+        "OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+        "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+        "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+        "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      ],
+      "samples": 2
+    },
+    {
+      "stack": [
+        "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)",
+        "OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool)"
+      ],
+      "samples": 2
+    },
+    {
+      "stack": [
+        "std::__ndk1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)5>(boost::icl::interval_map<unsigned int, std::__ndk1::set<std::__ndk1::shared_ptr<OpenGL::CachedSurface>, std::__ndk1::less<std::__ndk1::shared_ptr<OpenGL::CachedSurface>>, std::__ndk1::allocator<std::__ndk1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__ndk1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>, std::__ndk1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__ndk1::optional<boost::icl::right_open_interval<unsigned int, std::__ndk1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>*)",
+        "OpenGL::RasterizerCacheOpenGL::GetSurfaceSubRect(OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, bool)",
+        "OpenGL::RasterizerCacheOpenGL::GetFramebufferSurfaces(bool, bool, Common::Rectangle<int> const&)",
+        "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+      ],
+      "samples": 1
+    },
+    {
+      "stack": [
+        "Common::FrameTiming::Scope::Scope(Common::FrameTiming::Phase, bool)",
+        "OpenGL::RasterizerOpenGL::UploadUniforms(bool)",
+        "OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+        "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+      ],
+      "samples": 1
+    },
+    {
+      "stack": [
+        "OpenGL::GLESCommandTraceScope::GLESCommandTraceScope(OpenGL::GLESCommandTraceScope::Kind, bool, bool, unsigned long)",
+        "OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+        "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+        "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      ],
+      "samples": 1
+    },
+    {
+      "stack": [
+        "OpenGL::RasterizerCacheOpenGL::ValidateSurface(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, unsigned int, unsigned int)",
+        "OpenGL::RasterizerCacheOpenGL::GetFramebufferSurfaces(bool, bool, Common::Rectangle<int> const&)",
+        "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+      ],
+      "samples": 1
+    }
+  ],
+  "raw_stacks": [
+    [
+      {
+        "address": "d17c80",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "936b88",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+      },
+      {
+        "address": "9342c8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+      },
+      {
+        "address": "9166f8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "9148d0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17c80",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "964b90",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "std::__ndk1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)5>(boost::icl::interval_map<unsigned int, std::__ndk1::set<std::__ndk1::shared_ptr<OpenGL::CachedSurface>, std::__ndk1::less<std::__ndk1::shared_ptr<OpenGL::CachedSurface>>, std::__ndk1::allocator<std::__ndk1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__ndk1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>, std::__ndk1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__ndk1::optional<boost::icl::right_open_interval<unsigned int, std::__ndk1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>*)"
+      },
+      {
+        "address": "9642fc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerCacheOpenGL::GetSurfaceSubRect(OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, bool)"
+      },
+      {
+        "address": "968248",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerCacheOpenGL::GetFramebufferSurfaces(bool, bool, Common::Rectangle<int> const&)"
+      },
+      {
+        "address": "936e6c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+      },
+      {
+        "address": "9342c8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+      },
+      {
+        "address": "9166f8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "9148d0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b60",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "915808",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b60",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "769d34",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "thread-local initialization routine for Cara::gpu_completion_policy"
+      },
+      {
+        "address": "915714",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b64",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "769d34",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "thread-local initialization routine for Cara::gpu_completion_policy"
+      },
+      {
+        "address": "915714",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17c70",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "5edfdc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Common::FrameTiming::Scope::Scope(Common::FrameTiming::Phase, bool)"
+      },
+      {
+        "address": "948398",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::UploadUniforms(bool)"
+      },
+      {
+        "address": "93879c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+      },
+      {
+        "address": "9342c8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+      },
+      {
+        "address": "9166f8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "9148d0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b80",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "915808",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b48",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "769d34",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "thread-local initialization routine for Cara::gpu_completion_policy"
+      },
+      {
+        "address": "915714",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "9148d0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b68",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "9c3098",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::GLESCommandTraceScope::GLESCommandTraceScope(OpenGL::GLESCommandTraceScope::Kind, bool, bool, unsigned long)"
+      },
+      {
+        "address": "938998",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+      },
+      {
+        "address": "9342c8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+      },
+      {
+        "address": "9166f8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "9148d0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b80",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "769d34",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "thread-local initialization routine for Cara::gpu_completion_policy"
+      },
+      {
+        "address": "915714",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17c80",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "961d44",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerCacheOpenGL::ValidateSurface(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, unsigned int, unsigned int)"
+      },
+      {
+        "address": "968e08",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerCacheOpenGL::GetFramebufferSurfaces(bool, bool, Common::Rectangle<int> const&)"
+      },
+      {
+        "address": "936e6c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+      }
+    ],
+    [
+      {
+        "address": "d17b80",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "915808",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "9148d0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b68",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "915808",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b80",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "915720",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17c70",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "93b618",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)"
+      },
+      {
+        "address": "93514c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool)"
+      }
+    ],
+    [
+      {
+        "address": "d17b68",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "93aa34",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)"
+      },
+      {
+        "address": "93514c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool)"
+      }
+    ],
+    [
+      {
+        "address": "d17b68",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "915808",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17c80",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "915808",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17c70",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "769d34",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "thread-local initialization routine for Cara::gpu_completion_policy"
+      },
+      {
+        "address": "915714",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17c70",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "936bc0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+      },
+      {
+        "address": "9342c8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+      },
+      {
+        "address": "9166f8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "9148d0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17c70",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "769d34",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "thread-local initialization routine for Cara::gpu_completion_policy"
+      },
+      {
+        "address": "915714",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b7c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "915720",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "9148d0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17c80",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "769d34",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "thread-local initialization routine for Cara::gpu_completion_policy"
+      },
+      {
+        "address": "915714",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b68",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "769d34",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "thread-local initialization routine for Cara::gpu_completion_policy"
+      },
+      {
+        "address": "915714",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "9148d0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b80",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "769d34",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "thread-local initialization routine for Cara::gpu_completion_policy"
+      },
+      {
+        "address": "915714",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17b68",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "915720",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ],
+    [
+      {
+        "address": "d17c70",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "__emutls_get_address"
+      },
+      {
+        "address": "915720",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)"
+      },
+      {
+        "address": "914b58",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+      },
+      {
+        "address": "8a0ca8",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+      },
+      {
+        "address": "76c7f4",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+      },
+      {
+        "address": "6abf3c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b14cc",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)"
+      },
+      {
+        "address": "6b8d0c",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVC::SendSyncRequest(unsigned int)"
+      },
+      {
+        "address": "6c0ca0",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()"
+      },
+      {
+        "address": "6c1764",
+        "file": "/data/app/~~CWgeBsqIocLjLYkOhhiC6Q==/org.cara.emu.debug-TCpmTCe4DSM_nEAGPl30Lg==/base.apk!/lib/arm64-v8a/libmain.so",
+        "name": "Kernel::SVCContext::CallSVC(unsigned int)"
+      }
+    ]
+  ],
+  "limits": "Diagnostic sampled CPU context; no timing win or causal proof. Return PCs and exact sized ELF function membership; no source line inference."
+}

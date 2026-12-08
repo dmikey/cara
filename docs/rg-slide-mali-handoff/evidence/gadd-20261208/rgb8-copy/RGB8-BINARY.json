@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "source": "969f37a92cb7e919a0a8a095c632a36e615fccc2",
+  "build_run": 48166091671,
+  "Atlas": "PASS",
+  "GLES32": "PASS",
+  "signature_verified": true,
+  "installed_package": "org.cara.emu.debug",
+  "files": {
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/rgb8-atlas/libmain.so": "c2e335b113611d330682d7e57985d9c251a8447962d9a267f1930df6e16a7e3a",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/rgb8-atlas/app-local-signed.apk": "aa7e9d55978b80d074a5786127a75760d2cd245a2ffc73f770a478c01248dc50",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/rgb8-atlas/app-local-signed.apk.idsig": "5f56b99390269a0e3a15ae6d815fdc20dfc0e50f80262d1920b05a2009b651fd",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/rgb8-atlas/app-debug.apk": "6d3e76694ded6d0ff3868ecb416bdde35d566c82e4dd72073172ccc69acb27e4"
+  },
+  "new_genuine_state_required": true
+}

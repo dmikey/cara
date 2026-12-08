@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "cases": [
+    "B4",
+    "B5"
+  ],
+  "comparison": "same binary, immutable seed/cache, no input; four raw both-LCD proofs",
+  "raw_proofs": [
+    {
+      "frame": 120,
+      "raw_sha256": "46cdf9650a5d729c9550b024d4fa3fa8df78cf1b7caeb07530dee009b9700a4e",
+      "guest_ticks": 14370795696
+    },
+    {
+      "frame": 240,
+      "raw_sha256": "63ff88874b628c656925da6f6bc06c3f9caa10e0ab87c2c73dc57c9c91e95120",
+      "guest_ticks": 14907019416
+    },
+    {
+      "frame": 480,
+      "raw_sha256": "f8f5267d461d28ec7234e6ce5d415f25edfbc7e8fc1c0b9d7761bcae442ef37a",
+      "guest_ticks": 15979466856
+    },
+    {
+      "frame": 720,
+      "raw_sha256": "fd0452efcead2ac42b6566b9a789cd922adcc695ffafe231bc3ee8d4d5425f9a",
+      "guest_ticks": 17051914296
+    }
+  ],
+  "guest_files_exact": true,
+  "all_logged_work_counts_exact": true,
+  "work_tags": [
+    "staging",
+    "lut_phases",
+    "lut_sources",
+    "lit_index",
+    "work",
+    "reuse"
+  ],
+  "GL_callback_errors": 0,
+  "activation": {
+    "121": {
+      "attempts": "2420",
+      "retained": "2299",
+      "feedback_rejects": "0",
+      "alias_rejects": "0"
+    },
+    "241": {
+      "attempts": "2400",
+      "retained": "2280",
+      "feedback_rejects": "0",
+      "alias_rejects": "0"
+    },
+    "361": {
+      "attempts": "2400",
+      "retained": "2280",
+      "feedback_rejects": "0",
+      "alias_rejects": "0"
+    },
+    "481": {
+      "attempts": "2400",
+      "retained": "2280",
+      "feedback_rejects": "0",
+      "alias_rejects": "0"
+    },
+    "601": {
+      "attempts": "2400",
+      "retained": "2280",
+      "feedback_rejects": "0",
+      "alias_rejects": "0"
+    },
+    "721": {
+      "attempts": "2400",
+      "retained": "2280",
+      "feedback_rejects": "0",
+      "alias_rejects": "0"
+    }
+  }
+}

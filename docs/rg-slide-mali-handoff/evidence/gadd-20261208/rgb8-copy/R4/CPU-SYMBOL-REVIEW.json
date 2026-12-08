@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "native_rerun": false,
+  "reason": "Nearest exported/text labels misnamed a local emulated-TLS function as preceding __udivti3. Use exact matching unstripped ELF STT_FUNC sizes before accepting native labels. Original draft retained; API and DSO counts unchanged.",
+  "draft_tls_alias": "__udivti3",
+  "actual_sized_function": "__emutls_get_address",
+  "self_percent": 2.027027027027027,
+  "identity": "SYMBOL-IDENTITY.json",
+  "all_owner_self_dso_counts_unchanged": true
+}

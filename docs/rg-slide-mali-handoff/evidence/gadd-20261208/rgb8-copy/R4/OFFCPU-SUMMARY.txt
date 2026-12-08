@@ -1,0 +1,136 @@
+{
+  "targets": {
+    "22223": {
+      "thread": "NativeEmulation",
+      "matched_switch_intervals": 2487,
+      "switch_samples": 2487,
+      "off_ms": 1323.392007,
+      "largest_off_ms": 12.429077,
+      "top_cara_frames_ms": [
+        [
+          "OpenGL::SurfaceRemapper::RemapBytes(unsigned int, OpenGL::SurfaceParams const&, unsigned int, OpenGL::SurfaceParams const&, Common::Rectangle<unsigned int> const&, bool)::$_4::operator()() const+0x124",
+          688.768845
+        ],
+        [
+          "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x714",
+          567.071706
+        ],
+        [
+          "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)+0x1cdc",
+          13.001733
+        ],
+        [
+          "OpenGL::RasterizerCacheOpenGL::CopySurface(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>)+0x5b4",
+          9.412536
+        ],
+        [
+          "detail::ScopeExitHelper<OpenGL::SurfaceRemapper::RemapBytes(unsigned int, OpenGL::SurfaceParams const&, unsigned int, OpenGL::SurfaceParams const&, Common::Rectangle<unsigned int> const&, bool)::$_3>::~ScopeExitHelper()+0x28",
+          9.180732
+        ],
+        [
+          "OpenGL::OpenGLState::SubApply() const+0x280",
+          8.839809
+        ],
+        [
+          "<no Cara frame>",
+          5.973381
+        ],
+        [
+          "OpenGL::RendererOpenGL::DrawScreens(Layout::FramebufferLayout const&, bool)+0x50",
+          5.571114
+        ],
+        [
+          "OpenGL::RasterizerCacheOpenGL::CopySurface(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>)+0x414",
+          4.959348
+        ],
+        [
+          "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)+0x1a7c",
+          4.719575
+        ],
+        [
+          "OpenGL::OpenGLState::Apply() const+0xacc",
+          1.855577
+        ],
+        [
+          "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)+0x1100",
+          1.483077
+        ],
+        [
+          "OpenGL::RendererOpenGL::RenderToMailbox(Layout::FramebufferLayout const&, bool)+0xcc",
+          0.561308
+        ],
+        [
+          "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)+0x13c0",
+          0.315538
+        ],
+        [
+          "OpenGL::RendererOpenGL::DrawLCDTextures(Layout::FramebufferLayout const&, bool)+0x1dc",
+          0.315309
+        ],
+        [
+          "OpenGL::RendererOpenGL::DrawLCDTextures(Layout::FramebufferLayout const&, bool)+0x2a0",
+          0.23569
+        ],
+        [
+          "OpenGL::ProfileFramebufferTexture2D(unsigned int, unsigned int, unsigned int, unsigned int, int, char const*, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&)+0x3ec",
+          0.176844
+        ],
+        [
+          "OpenGL::RendererOpenGL::RenderToMailbox(Layout::FramebufferLayout const&, bool)+0x27c",
+          0.172116
+        ],
+        [
+          "OSD::RasterFont::DrawText(std::__ndk1::basic_string_view<char, std::__ndk1::char_traits<char>>, unsigned int)+0x1f8",
+          0.137426
+        ],
+        [
+          "OpenGL::RendererOpenGL::RenderToMailbox(Layout::FramebufferLayout const&, bool)+0x2b0",
+          0.127999
+        ]
+      ]
+    },
+    "22176": {
+      "thread": "org.cara.emu.debug",
+      "matched_switch_intervals": 504,
+      "switch_samples": 505,
+      "off_ms": 7672.923685,
+      "largest_off_ms": 59.876923,
+      "top_cara_frames_ms": [
+        [
+          "EGLAndroid::TryPresenting()+0x98",
+          7587.572696
+        ],
+        [
+          "OpenGL::RendererOpenGL::TryPresent()+0x6c",
+          77.97749
+        ],
+        [
+          "<no Cara frame>",
+          6.175692
+        ],
+        [
+          "OpenGL::RendererOpenGL::TryPresent()+0x230",
+          0.674461
+        ],
+        [
+          "OpenGL::RendererOpenGL::TryPresent()+0x120",
+          0.348654
+        ],
+        [
+          "__aarch64_ldadd8_relax+0x0",
+          0.124423
+        ],
+        [
+          "OpenGL::RendererOpenGL::TryPresent()+0x218",
+          0.050269
+        ]
+      ]
+    }
+  },
+  "observed_ns": 8012295994,
+  "max_sample_to_switch_ns": 47538,
+  "unmatched": {},
+  "pending_edge_samples": 0,
+  "open_edge_switches": 1,
+  "scope": "Only complete sampled off-core spans. No kernel symbols; cannot separate runnable preemption from blocked sleeps. Not GPU execution, exact cross-thread GL overlap, or performance savings."
+}

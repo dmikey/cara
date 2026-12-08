@@ -1,0 +1,129 @@
+{
+  "valid_quartet": true,
+  "adopt": false,
+  "checks": {
+    "owner_cpu_ms_per_refresh": false,
+    "wall_ms_per_refresh": true,
+    "p99_ms": false,
+    "worst_ms": false,
+    "native_launch_to_stop_seconds": true,
+    "process_lifetime_cpu_seconds": true
+  },
+  "metrics": {
+    "owner_cpu_ms_per_refresh": {
+      "off_min": 23.171011963333335,
+      "off_max": 23.723631855,
+      "off_drift": 0.5526198916666658,
+      "on_min": 22.87983389,
+      "on_max": 24.181378773333332
+    },
+    "wall_ms_per_refresh": {
+      "off_min": 29.7686328,
+      "off_max": 30.107409723333333,
+      "off_drift": 0.3387769233333344,
+      "on_min": 29.309062863333335,
+      "on_max": 29.36478344
+    },
+    "p99_ms": {
+      "off_min": 35.267424,
+      "off_max": 36.962846,
+      "off_drift": 1.6954220000000007,
+      "on_min": 36.395885,
+      "on_max": 36.951654
+    },
+    "worst_ms": {
+      "off_min": 40.495193,
+      "off_max": 41.711654,
+      "off_drift": 1.2164610000000025,
+      "on_min": 40.134231,
+      "on_max": 42.847769
+    },
+    "native_launch_to_stop_seconds": {
+      "off_min": 24.815410042,
+      "off_max": 25.036169208,
+      "off_drift": 0.22075916600000056,
+      "on_min": 24.524771625,
+      "on_max": 24.532099791
+    },
+    "process_lifetime_cpu_seconds": {
+      "off_min": 26.9,
+      "off_max": 27.66,
+      "off_drift": 0.7600000000000016,
+      "on_min": 25.95,
+      "on_max": 27.09
+    }
+  },
+  "cases": {
+    "J3": {
+      "passed": true,
+      "protocol": 2,
+      "pid": 18038,
+      "owner_tid": 18094,
+      "samples": 600,
+      "p50_ms": 29.6648075,
+      "p99_ms": 35.267424,
+      "worst_ms": 40.495193,
+      "worst_refresh": 263,
+      "owner_cpu_ms_per_refresh": 23.171011963333335,
+      "wall_ms_per_refresh": 29.7686328,
+      "cpu_ns": 13902607178,
+      "wall_ns": 17861179680,
+      "native_launch_to_stop_seconds": 24.815410042,
+      "process_lifetime_cpu_seconds": 26.9
+    },
+    "K3": {
+      "passed": true,
+      "protocol": 2,
+      "pid": 18415,
+      "owner_tid": 18457,
+      "samples": 600,
+      "p50_ms": 29.7101545,
+      "p99_ms": 36.951654,
+      "worst_ms": 42.847769,
+      "worst_refresh": 331,
+      "owner_cpu_ms_per_refresh": 22.87983389,
+      "wall_ms_per_refresh": 29.36478344,
+      "cpu_ns": 13727900334,
+      "wall_ns": 17618870064,
+      "native_launch_to_stop_seconds": 24.524771625,
+      "process_lifetime_cpu_seconds": 25.95
+    },
+    "K4": {
+      "passed": true,
+      "protocol": 2,
+      "pid": 18786,
+      "owner_tid": 18828,
+      "samples": 600,
+      "p50_ms": 29.469346,
+      "p99_ms": 36.395885,
+      "worst_ms": 40.134231,
+      "worst_refresh": 485,
+      "owner_cpu_ms_per_refresh": 24.181378773333332,
+      "wall_ms_per_refresh": 29.309062863333335,
+      "cpu_ns": 14508827264,
+      "wall_ns": 17585437718,
+      "native_launch_to_stop_seconds": 24.532099791,
+      "process_lifetime_cpu_seconds": 27.09
+    },
+    "J4": {
+      "passed": true,
+      "protocol": 2,
+      "pid": 19152,
+      "owner_tid": 19196,
+      "samples": 600,
+      "p50_ms": 29.985288,
+      "p99_ms": 36.962846,
+      "worst_ms": 41.711654,
+      "worst_refresh": 263,
+      "owner_cpu_ms_per_refresh": 23.723631855,
+      "wall_ms_per_refresh": 30.107409723333333,
+      "cpu_ns": 14234179113,
+      "wall_ns": 18064445834,
+      "native_launch_to_stop_seconds": 25.036169208,
+      "process_lifetime_cpu_seconds": 27.66
+    }
+  },
+  "decision": "CLOSED OFF; no repeat or default change",
+  "all_native_and_transport_gates_pass": true,
+  "full_protocol": "36chunks+600scored raw frames each; no proof readbacks, per-draw/category clocks or external observers"
+}

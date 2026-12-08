@@ -1,0 +1,177 @@
+{
+  "passed": true,
+  "case": "R4",
+  "purpose": "production-like RGB8 owner/presenter CPU/offCPU+GPU pressure diagnostic; not performance retry diagnostic",
+  "policy": 1,
+  "mode": "diagnostic",
+  "commands": [
+    {
+      "label": "model",
+      "returncode": 0,
+      "seconds": 0.030177000000000002
+    },
+    {
+      "label": "stop-owned-package",
+      "returncode": 0,
+      "seconds": 0.042662333000000004
+    },
+    {
+      "label": "seed-exists",
+      "returncode": 0,
+      "seconds": 0.026815958
+    },
+    {
+      "label": "seed-state-hash",
+      "returncode": 0,
+      "seconds": 0.05396558400000001
+    },
+    {
+      "label": "current-exists",
+      "returncode": 0,
+      "seconds": 0.027091666999999986
+    },
+    {
+      "label": "preserve-previous",
+      "returncode": 0,
+      "seconds": 0.03266733299999999
+    },
+    {
+      "label": "clone-seed",
+      "returncode": 0,
+      "seconds": 0.06928841699999999
+    },
+    {
+      "label": "preserve-copied-proofs",
+      "returncode": 0,
+      "seconds": 0.03483487499999999
+    },
+    {
+      "label": "create-app-owned-proof-directory",
+      "returncode": 0,
+      "seconds": 0.03845529200000003
+    },
+    {
+      "label": "capture-directory-writable",
+      "returncode": 0,
+      "seconds": 0.039505875000000024
+    },
+    {
+      "label": "preserve-copied-logs",
+      "returncode": 0,
+      "seconds": 0.03381266700000002
+    },
+    {
+      "label": "create-app-owned-log-directory",
+      "returncode": 0,
+      "seconds": 0.036305332999999995
+    },
+    {
+      "label": "log-directory-writable",
+      "returncode": 0,
+      "seconds": 0.038873833000000024
+    },
+    {
+      "label": "cloned-state-hash",
+      "returncode": 0,
+      "seconds": 0.057590209
+    },
+    {
+      "label": "push-config",
+      "returncode": 0,
+      "seconds": 0.02408408299999998
+    },
+    {
+      "label": "launch",
+      "returncode": 0,
+      "seconds": 0.468058584
+    },
+    {
+      "label": "pid",
+      "returncode": 0,
+      "seconds": 0.051363666999999946
+    },
+    {
+      "label": "pull-offcpu",
+      "returncode": 0,
+      "seconds": 0.08296508300000127
+    },
+    {
+      "label": "thread-gone-0",
+      "returncode": 0,
+      "seconds": 0.044304415999999236
+    },
+    {
+      "label": "postexit-full-pid-log",
+      "returncode": 0,
+      "seconds": 0.04567916700000296
+    },
+    {
+      "label": "postexit-process-stat",
+      "returncode": 0,
+      "seconds": 0.04118704200000067
+    },
+    {
+      "label": "process-clock-ticks",
+      "returncode": 0,
+      "seconds": 0.03364583299999779
+    },
+    {
+      "label": "final-seed-hash",
+      "returncode": 0,
+      "seconds": 0.055532292000002315
+    },
+    {
+      "label": "guest-files-nand",
+      "returncode": 0,
+      "seconds": 0.06495845799999955
+    },
+    {
+      "label": "guest-files-sdmc",
+      "returncode": 0,
+      "seconds": 0.046351333000000494
+    },
+    {
+      "label": "guest-files-sysdata",
+      "returncode": 0,
+      "seconds": 0.03333583299999887
+    },
+    {
+      "label": "close-owned-cached-process",
+      "returncode": 0,
+      "seconds": 0.045919542000000035
+    },
+    {
+      "label": "confirm-owned-package-closed",
+      "returncode": 0,
+      "seconds": 0.040127458000000615
+    }
+  ],
+  "pid": 22176,
+  "state": {
+    "passed": true,
+    "sha256": "739d9662dea03048c59d8eb0f2ea63108d284bae049e36244bb4b84f12b730b6",
+    "bytes": 28960001,
+    "engine": "8837e7e9537c3459d7f352f921b36a7fd9d00c1d7ede0d1dbdc19e4492883fcd",
+    "backend": 2,
+    "genuine_normal_boot": true,
+    "payload_verified": true,
+    "decompressed_bytes": 165709052,
+    "normal_boot_pid": 14070,
+    "source_commit": "969f37a92cb7e919a0a8a095c632a36e615fccc2",
+    "scene": "Where to Luigi stationary lit Gadd lab; both panels reviewed, lower panel expected maroon",
+    "no_foreign_archive_copied": true,
+    "setup_stop": "Owned package force-stopped after completed normal SaveState, not native-return/timing proof"
+  },
+  "owner_tid": 22223,
+  "observer_start_after_refresh": 241,
+  "duration_to_stop_seconds": 24.376223,
+  "observers_closed": true,
+  "native_thread_returned": true,
+  "process_lifetime_cpu_ticks": {
+    "user": 2389,
+    "system": 283,
+    "clock_ticks_per_second": 100,
+    "start_tick": 53819905
+  },
+  "process_lifetime_cpu_seconds": 26.72
+}

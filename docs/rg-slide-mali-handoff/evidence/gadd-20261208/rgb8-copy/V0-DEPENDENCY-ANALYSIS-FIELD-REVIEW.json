@@ -1,0 +1,6 @@
+{
+  "original_failure": "KeyError download_bytes on per-request object before report write",
+  "correction": "Actual schema has global download_bytes and per-request download_count plus complete downloads[].bytes. Sum only complete details with dropped=0; no data rewriting",
+  "retained_analysis_only": true,
+  "no_native_retry": true
+}

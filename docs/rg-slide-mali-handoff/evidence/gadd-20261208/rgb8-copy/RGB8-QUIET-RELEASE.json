@@ -1,0 +1,14 @@
+{
+  "source": "969f37a92cb7e919a0a8a095c632a36e615fccc2",
+  "released": true,
+  "quiet_schedule": [
+    "J3",
+    "K3",
+    "K4",
+    "J4"
+  ],
+  "plan_unchanged_sha256": "9bee363c641f2937909df2f03dc7fafda3ebeb656f6cfdecfabf5207d726cd99",
+  "retained_pair_checker_path_only_fix_review_sha256": "bb7579828c128243330a79cf1e200fc499552864476648e2b7eaa6df4c1118e3",
+  "pair_gate_sha256": "a0d0f96e5ffc6ca80f71eb6dc155539cc5777b565baad3eca1b714808b1d0dcd",
+  "stop_first_failure_no_auto_retry": true
+}

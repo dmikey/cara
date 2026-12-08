@@ -1,0 +1,26 @@
+{
+  "source": "969f37a9",
+  "purpose": "target actual dominant RGB8 format, not repeat prior RGBA trial or closed timing quartets",
+  "native_cases": [
+    "B4correctness+censusOFF",
+    "B5correctness+censusON",
+    "J3quietOFF",
+    "K3quietON",
+    "K4quietON",
+    "J4quietOFF"
+  ],
+  "all_prior_Y_H_cases_remain_absent": true,
+  "settings": "JIT100%,1x,sound,Performance,AFS OFF, earlier color+idle CPU-saving guards ON, accepted UBO/state/layout/packed fetch ON",
+  "adoption": "both ON CPU/full-work wall/p99/worst beat both OFF beyond OFF drift; native/lifetime CPU guards; full600 samples each; no moved wait or omissions",
+  "bounds": "150s native721stop/16MiBlog/4MiBJSON, own debug only, stopfirstfailure/noautoretry",
+  "files": {
+    "run_rgb8_case.py": "a98faff8a98413915afa436c863040e3b230ac843edfc2246b87064b5e109e0d",
+    "check_rgb8_pair.py": "e1a9a2da56d53049b49b023b51646b7f67100e02bf08a8d8e0b42474683754c7",
+    "check_rgb8_baseline.py": "2c6540c4f29d1f056574a88f97055b11f135bbeca134e88ec04d1a6d5fb9e645",
+    "decide_rgb8.py": "6b9e5b9a5019ffb3f9f0dbf7f8d177c20579308a37c493c5c3e4fbf45e2680ed",
+    "prepare_rgb8_seed.py": "35c5da10b3744c055bf35b9c3bdbcb423e4386d68ac6213916797e9f75bdd888",
+    "collect_rgb8.py": "4deb7835075a4e07abc36ce2cc7adf07770939ac34e6981f5a765c7b950f49df",
+    "rgb8_lease.py": "7c18245e23547edbdaf4ef059f0633137c97a22a02f8ffc6d403a52497ac6401",
+    "rgb8-seed.ini": "9ed9511c25c2a442c9fe36d0a6aa741ea7dae733113a77c80e1ddc7300af4be7"
+  }
+}

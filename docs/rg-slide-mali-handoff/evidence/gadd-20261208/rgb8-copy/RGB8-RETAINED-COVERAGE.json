@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "pid": 5644,
+  "tid": 5688,
+  "actual_api": 1,
+  "version": "OpenGL ES 3.2 v1.r40p0-01eac0.b0251c048237dcd59e6be15fba11a31a",
+  "requests": 20,
+  "surface_blits": 20,
+  "eligible": 8,
+  "applied": 0,
+  "video_minus_parent_frame": 1,
+  "driver_host_ms": 5.386962,
+  "eligible_driver_host_ms": 4.942617,
+  "formats_phase_rejection": [
+    {
+      "source_format": 0,
+      "destination_format": 0,
+      "phase": 4,
+      "reject": 1,
+      "calls": 12
+    },
+    {
+      "source_format": 1,
+      "destination_format": 1,
+      "phase": 4,
+      "reject": 0,
+      "calls": 8
+    }
+  ],
+  "scope": "four observed request frames; nested host blocking, not GPU execution, missing-scene coverage or quiet performance",
+  "kind": "OFFLINE_RECLASSIFICATION_OF_RETAINED_V0_NOT_A_NEW_NATIVE_CAPTURE",
+  "actual_old_source": "774a8cc0325b6d4f7757f583f16d1d23367ba697",
+  "original_census_sha256": "00bc3cf3194ac259fb45bd4e6e76d6204ae9b7cb76032f6cb4484d9a5d2231c6",
+  "new_route_executed": false,
+  "driver_time_is_old_glBlitFramebuffer": true
+}

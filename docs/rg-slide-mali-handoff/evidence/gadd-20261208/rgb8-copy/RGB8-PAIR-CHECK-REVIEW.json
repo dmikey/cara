@@ -1,0 +1,9 @@
+{
+  "phase": "retained-data analysis only",
+  "failure": "owner assertion retained the old unexecuted Y1 receipt path while adapting case names, causing FileNotFoundError before pixel/work comparisons",
+  "correction": "point that one lookup at actual B5/RECEIPT.json, preserving exact owner equality test and all remaining gates",
+  "old_sha256": "e1a9a2da56d53049b49b023b51646b7f67100e02bf08a8d8e0b42474683754c7",
+  "new_sha256": "51790eaca91839eff795a922b24f0c92021022bd2f3c1387876fed28c65c0aa4",
+  "no_native_retry_or_source_binary_seed_change": true,
+  "prior_failure_preserved": "RGB8-PAIR-CHECK-v1-FAILURE.json"
+}

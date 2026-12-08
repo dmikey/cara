@@ -1,0 +1,21 @@
+{
+  "status": "SOURCE ONLY, NOT APPLIED OR COMPILED",
+  "base_runtime_source": "969f37a92cb7e919a0a8a095c632a36e615fccc2",
+  "base_file_sha256": "61d7611f2fa67cabd50cabbfa9d38dba6c7bfe7dfdbf9541e79ec04d178f547a",
+  "candidate_file_sha256": "c08bb0635163019e76c0443f86d58568c6e0c9cacb5e1f8068f2663e85f00797",
+  "patch_sha256": "2ae11357af7464b0046f34d4b1d4ed447596c32f56f5862a1c0136ec0117e526",
+  "original_scalar_accounting_checks": 2,
+  "new_scalar_checks_same_locations": 2,
+  "production_scalar_call_sites": 2,
+  "legacy_selftest_default_null_unchanged": true,
+  "direct_thread_local_object_live_reference_not_policy_snapshot": true,
+  "guard": "exact1 CARA_PICA_COMPLETION_POLICY_REFERENCE, default OFF; no frontend switch yet",
+  "required_before_runtime": [
+    "Review actual AArch64 code generation and pointer lifetime",
+    "New targeted actual scalar oracle comparing null vs reference including changed policy at callback boundaries and partial command counter overflow",
+    "Build exact binary and new genuine matching normal-boot archive, no header edit",
+    "Same-binary proof pair: all guest state/ticks/work and both LCD pixels",
+    "One new quiet full-coverage control quartet, reject relocated wait or tails regression"
+  ],
+  "limits": "No source parser or patch text proves execution equivalence. Current runtime remains unchanged; no measured speedup, public/default promotion or GPU workload reduction."
+}

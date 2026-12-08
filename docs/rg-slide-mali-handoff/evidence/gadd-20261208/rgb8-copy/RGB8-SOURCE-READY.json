@@ -1,0 +1,22 @@
+{
+  "source": "969f37a92cb7e919a0a8a095c632a36e615fccc2",
+  "build_run": 48166091671,
+  "runtime_frozen": true,
+  "source_sha256": {
+    "emulator/src/android/jni/main_android.cpp": "fd96c7679256854451c65a7acb26ae87d521230c018829aabdeaa78f19a6d8c7",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp": "ef5f665c470e1fcab78809ed474a2e08e4d5a646221f675a1cd3ed8344478bd3",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.h": "02fb4a14f7e57049a62db7f6482d23238ccb0ccb29a2221233507c4ed06274fb",
+    "emulator/src/video_core/renderer_opengl/gl_copy_image_admission.h": "8b39024c79f8f1eb6e81958d16808aed566b778c1bbe20a0f4d23ba229417cbd",
+    "docs/rg-slide-mali-handoff/read-gles-rgb8-copy-census.py": "e991348ed9ca593ccf2aba2b5c09b30a3a17f3afaa12deaf5476c641d0387fcb"
+  },
+  "new_RGB8_reader_checks": 5,
+  "closed_original_admission_CPU_checks": 21,
+  "admission_alpha_equivalent_to_passed_header": true,
+  "files": {
+    "RGB8-PLAN.json": "9bee363c641f2937909df2f03dc7fafda3ebeb656f6cfdecfabf5207d726cd99",
+    "RGB8-SOURCE-REVIEW.json": "d9f3b3c25bada99eec324dc36842c6d351cabe467d83d9b3e9a6d1b87e6d06ac",
+    "RGB8-ADMISSION-REVIEW-GATE.json": "cef13baa057374a2694c8300eac8945d7cac693bfa2cf900122e78d0449f53d0",
+    "RGB8-READER-CPU-GATE.json": "60c3b5d28b1c7199e673ff7339b93860347eef2531eaa93adad4c8314abcc498",
+    "RGB8-RETAINED-COVERAGE.json": "33653a76b1c040fe8ea438f7e19e4fbff0bb068f6fe067b34c72ea33ae0df875"
+  }
+}

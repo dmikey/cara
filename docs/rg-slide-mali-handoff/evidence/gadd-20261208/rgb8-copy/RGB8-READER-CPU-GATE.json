@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": [
+    "SYNTHETIC RGB8 OFF exact3-byte coverage",
+    "SYNTHETIC RGB8 ON supported API positive",
+    "SYNTHETIC reject old four-byte size",
+    "SYNTHETIC reject mixed RGB/RGBA format",
+    "SYNTHETIC reject RGBA must not be RGB eligible"
+  ],
+  "seconds": 0.001176416999999999,
+  "source_sha256": "e991348ed9ca593ccf2aba2b5c09b30a3a17f3afaa12deaf5476c641d0387fcb",
+  "scope": "only5new RGB8-specific reader CPU checks, not repeated prior23 closure/negative suite or native/GL"
+}

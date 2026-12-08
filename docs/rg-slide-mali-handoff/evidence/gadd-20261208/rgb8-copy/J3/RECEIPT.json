@@ -1,0 +1,171 @@
+{
+  "passed": true,
+  "case": "J3",
+  "purpose": "GLES RGB8-only copy-image trial retaining prior color/idle CPU-saving paths quiet",
+  "policy": 0,
+  "mode": "quiet",
+  "commands": [
+    {
+      "label": "model",
+      "returncode": 0,
+      "seconds": 0.030464290999999998
+    },
+    {
+      "label": "stop-owned-package",
+      "returncode": 0,
+      "seconds": 0.041782166999999995
+    },
+    {
+      "label": "seed-exists",
+      "returncode": 0,
+      "seconds": 0.026622875000000004
+    },
+    {
+      "label": "seed-state-hash",
+      "returncode": 0,
+      "seconds": 0.05253829099999999
+    },
+    {
+      "label": "current-exists",
+      "returncode": 0,
+      "seconds": 0.025748541000000014
+    },
+    {
+      "label": "preserve-previous",
+      "returncode": 0,
+      "seconds": 0.0317945
+    },
+    {
+      "label": "clone-seed",
+      "returncode": 0,
+      "seconds": 0.069371292
+    },
+    {
+      "label": "preserve-copied-proofs",
+      "returncode": 0,
+      "seconds": 0.034967707999999986
+    },
+    {
+      "label": "create-app-owned-proof-directory",
+      "returncode": 0,
+      "seconds": 0.037856208
+    },
+    {
+      "label": "capture-directory-writable",
+      "returncode": 0,
+      "seconds": 0.03907349999999998
+    },
+    {
+      "label": "preserve-copied-logs",
+      "returncode": 0,
+      "seconds": 0.03582833299999999
+    },
+    {
+      "label": "create-app-owned-log-directory",
+      "returncode": 0,
+      "seconds": 0.03572908399999997
+    },
+    {
+      "label": "log-directory-writable",
+      "returncode": 0,
+      "seconds": 0.03742716700000004
+    },
+    {
+      "label": "cloned-state-hash",
+      "returncode": 0,
+      "seconds": 0.05415295799999997
+    },
+    {
+      "label": "push-config",
+      "returncode": 0,
+      "seconds": 0.023781249999999976
+    },
+    {
+      "label": "launch",
+      "returncode": 0,
+      "seconds": 0.4391005
+    },
+    {
+      "label": "pid",
+      "returncode": 0,
+      "seconds": 0.0575215
+    },
+    {
+      "label": "thread-gone-0",
+      "returncode": 0,
+      "seconds": 0.06428100000000114
+    },
+    {
+      "label": "postexit-full-pid-log",
+      "returncode": 0,
+      "seconds": 0.07286937499999979
+    },
+    {
+      "label": "postexit-process-stat",
+      "returncode": 0,
+      "seconds": 0.049996916999997865
+    },
+    {
+      "label": "process-clock-ticks",
+      "returncode": 0,
+      "seconds": 0.037255082999998024
+    },
+    {
+      "label": "final-seed-hash",
+      "returncode": 0,
+      "seconds": 0.055931792000002645
+    },
+    {
+      "label": "guest-files-nand",
+      "returncode": 0,
+      "seconds": 0.06423537500000265
+    },
+    {
+      "label": "guest-files-sdmc",
+      "returncode": 0,
+      "seconds": 0.04884674999999916
+    },
+    {
+      "label": "guest-files-sysdata",
+      "returncode": 0,
+      "seconds": 0.0349136250000015
+    },
+    {
+      "label": "close-owned-cached-process",
+      "returncode": 0,
+      "seconds": 0.04731966599999993
+    },
+    {
+      "label": "confirm-owned-package-closed",
+      "returncode": 0,
+      "seconds": 0.0404640839999999
+    }
+  ],
+  "pid": 18038,
+  "state": {
+    "passed": true,
+    "sha256": "739d9662dea03048c59d8eb0f2ea63108d284bae049e36244bb4b84f12b730b6",
+    "bytes": 28960001,
+    "engine": "8837e7e9537c3459d7f352f921b36a7fd9d00c1d7ede0d1dbdc19e4492883fcd",
+    "backend": 2,
+    "genuine_normal_boot": true,
+    "payload_verified": true,
+    "decompressed_bytes": 165709052,
+    "normal_boot_pid": 14070,
+    "source_commit": "969f37a92cb7e919a0a8a095c632a36e615fccc2",
+    "scene": "Where to Luigi stationary lit Gadd lab; both panels reviewed, lower panel expected maroon",
+    "no_foreign_archive_copied": true,
+    "setup_stop": "Owned package force-stopped after completed normal SaveState, not native-return/timing proof"
+  },
+  "owner_tid": 18094,
+  "duration_to_stop_seconds": 24.815410042,
+  "observers_closed": true,
+  "native_thread_returned": true,
+  "process_lifetime_cpu_ticks": {
+    "user": 2386,
+    "system": 304,
+    "clock_ticks_per_second": 100,
+    "start_tick": 53777834
+  },
+  "process_lifetime_cpu_seconds": 26.9
+}

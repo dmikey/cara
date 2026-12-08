@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "protocol": 2,
+  "pid": 22176,
+  "owner_tid": 22223,
+  "samples": 600,
+  "p50_ms": 29.238231,
+  "p99_ms": 36.482615,
+  "worst_ms": 40.060154,
+  "worst_refresh": 639,
+  "owner_cpu_ms_per_refresh": 24.037614743333332,
+  "wall_ms_per_refresh": 29.041228376666666,
+  "cpu_ns": 14422568846,
+  "wall_ns": 17424737026,
+  "scope": "R4 observer-present diagnostic closure only; not a quiet performance arm or adoption result"
+}
