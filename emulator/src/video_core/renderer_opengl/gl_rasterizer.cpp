@@ -3241,6 +3241,38 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
         OpenGLState::BindDrawFramebuffer(framebuffer.handle);
         DiscardExpiredFramebufferAttachments();
 #ifdef CARA_ANDROID_GLES_ATLAS
+        // Attribution only. No GL queries, extra draws or surface validation.
+        // Full counters are disabled in quiet timing arms.
+        if (Common::FrameTiming::counters.enabled && GLES && accelerate && !write_color_fb &&
+            !color_surface && depth_surface && !shadow_rendering) {
+            auto& c = Common::FrameTiming::counters;
+            ++c.masked_color_draws;
+            const auto& merger = regs.framebuffer.output_merger;
+            const bool noop = !merger.alphablend_enable &&
+                merger.logic_op == Pica::FramebufferRegs::LogicOp::NoOp;
+            const bool always = !merger.alpha_test.enable ||
+                merger.alpha_test.func == Pica::FramebufferRegs::CompareFunc::Always;
+            c.masked_color_noop += noop;
+            c.masked_color_alpha_always += always;
+            c.masked_color_alpha_never += merger.alpha_test.enable &&
+                merger.alpha_test.func == Pica::FramebufferRegs::CompareFunc::Never;
+            c.masked_color_noop_alpha_always += noop && always;
+            c.masked_color_lit += !regs.lighting.disable;
+            if (const auto color = framebuffer_info.color_surface.lock(); color &&
+                color->texture.handle == framebuffer_info.color_attachment && color->texture.handle) {
+                ++c.masked_color_existing;
+                const auto name = color->texture.handle;
+                for (unsigned i = 0; i < 3; ++i)
+                    c.masked_color_sampler_alias[i] += state.texture_units[i].texture_2d == name;
+                c.masked_color_cube_alias += state.texture_cube_unit.texture_cube == name;
+                c.masked_color_lut_alias += state.texture_buffer_lut_lf.texture_buffer == name ||
+                    state.texture_buffer_lut_rg.texture_buffer == name ||
+                    state.texture_buffer_lut_rgba.texture_buffer == name;
+            }
+            c.masked_color_nonzero_images += state.image_shadow_buffer || state.image_shadow_texture_px ||
+                state.image_shadow_texture_nx || state.image_shadow_texture_py || state.image_shadow_texture_ny ||
+                state.image_shadow_texture_pz || state.image_shadow_texture_nz;
+        }
         static const bool retain_readonly_color = [] {
             const char* value = std::getenv("CARA_GLES_RETAIN_READONLY_COLOR");
             return value && std::strcmp(value, "1") == 0;

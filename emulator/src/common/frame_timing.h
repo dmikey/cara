@@ -224,6 +224,12 @@ struct Counters {
     std::uint64_t deferred_lighting_fog_lut_syncs = 0;
     std::uint64_t persistent_uniform_writes = 0;
     std::uint64_t persistent_uniform_waits = 0;
+    std::uint64_t masked_color_draws = 0, masked_color_noop = 0;
+    std::uint64_t masked_color_alpha_always = 0, masked_color_alpha_never = 0;
+    std::uint64_t masked_color_noop_alpha_always = 0, masked_color_lit = 0;
+    std::uint64_t masked_color_existing = 0, masked_color_cube_alias = 0;
+    std::uint64_t masked_color_lut_alias = 0, masked_color_nonzero_images = 0;
+    std::array<std::uint64_t, 3> masked_color_sampler_alias{};
     std::uint64_t readonly_color_attempts = 0, readonly_color_retained = 0;
     std::uint64_t readonly_color_feedback_rejects = 0, readonly_color_alias_rejects = 0;
     std::uint64_t depth_only_fbo_eligible = 0;

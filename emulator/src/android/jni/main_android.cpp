@@ -299,6 +299,7 @@ void BootGame(const std::string& path) {
     select_probe("color_fill_framebuffer", "CARA_GLES_COLOR_FILL_FRAMEBUFFER");
     select_probe("depth_only_framebuffer", "CARA_GLES_DEPTH_ONLY_FRAMEBUFFER");
     select_probe("retain_readonly_color", "CARA_GLES_RETAIN_READONLY_COLOR");
+    select_probe("noop_color_dce", "CARA_GLES_NOOP_COLOR_DCE");
     select_probe("trace_framebuffer_transitions", "CARA_GLES_ATTACHMENT_TRACE");
     select_probe("atlas_separable_programs", "CARA_MALI_SEPARABLE_PROGRAMS");
     select_probe("adreno_separable_programs", "CARA_ADRENO_SEPARABLE_PROGRAMS");
@@ -1027,6 +1028,22 @@ void BootGame(const std::string& path) {
                                 };
                                 sample_phase("submit", phases.draw_submit_cpu_samples);
                                 sample_phase("framebuffer_attachment", phases.framebuffer_attachment_cpu_samples);
+                                __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
+                                    "masked_color end=%u draws=%llu noop=%llu alpha_always=%llu alpha_never=%llu noop_alpha_always=%llu lit=%llu existing=%llu alias0=%llu alias1=%llu alias2=%llu cube_alias=%llu lut_alias=%llu nonzero_images=%llu",
+                                    frame,
+                                    static_cast<unsigned long long>(phases.masked_color_draws),
+                                    static_cast<unsigned long long>(phases.masked_color_noop),
+                                    static_cast<unsigned long long>(phases.masked_color_alpha_always),
+                                    static_cast<unsigned long long>(phases.masked_color_alpha_never),
+                                    static_cast<unsigned long long>(phases.masked_color_noop_alpha_always),
+                                    static_cast<unsigned long long>(phases.masked_color_lit),
+                                    static_cast<unsigned long long>(phases.masked_color_existing),
+                                    static_cast<unsigned long long>(phases.masked_color_sampler_alias[0]),
+                                    static_cast<unsigned long long>(phases.masked_color_sampler_alias[1]),
+                                    static_cast<unsigned long long>(phases.masked_color_sampler_alias[2]),
+                                    static_cast<unsigned long long>(phases.masked_color_cube_alias),
+                                    static_cast<unsigned long long>(phases.masked_color_lut_alias),
+                                    static_cast<unsigned long long>(phases.masked_color_nonzero_images));
                                 __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
                                     "readonly_color end=%u attempts=%llu retained=%llu feedback_rejects=%llu alias_rejects=%llu",
                                     frame,

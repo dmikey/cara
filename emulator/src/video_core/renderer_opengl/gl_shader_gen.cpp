@@ -1,3 +1,4 @@
+#include "video_core/renderer_opengl/gl_noop_color.h"
 #include "video_core/renderer_opengl/metal_runtime_tev_glsl.h"
 #include "gl_native_quaternion_geometry.h"
 #include "gl_shader_suffix_sharing.h"
@@ -1613,7 +1614,8 @@ std::string GenerateFragmentShader(const PicaFSConfig& config, bool separable_sh
     return GenerateFragmentShader(config, separable_shader,
                                   {.gles = GLES,
                                    .allow_shadow = AllowShadow,
-                                   .elide_dead_combiner_buffer = GLES});
+                                   .elide_dead_combiner_buffer = GLES,
+                                   .elide_noop_color = NoOpColor::Enabled()});
 }
 
 std::string GenerateFragmentShader(const PicaFSConfig& config, bool separable_shader,
@@ -2043,6 +2045,11 @@ gl_FragDepth = uintBitsToFloat(cara_depth_float_bits);
         case FramebufferRegs::LogicOp::NoOp:
             // We need to discard the color, but not necessarily the depth. This is not possible
             // with fragment shader alone, so we emulate this behavior on GLES with glColorMask.
+            // Retain all original alpha/scissor discard and fragment-depth code.
+            // An explicit dead color lets the compiler discard RGB calculations
+            // that cannot affect those required outputs. No vertex work changes.
+            if (target.gles && target.elide_noop_color && !shader_logic_ops)
+                out += "color = vec4(0.0); // CARA_NOOP_COLOR_V1\n";
             break;
         }
     }
