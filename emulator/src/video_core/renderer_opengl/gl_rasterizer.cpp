@@ -53,6 +53,12 @@
 #include "video_core/renderer_opengl/gl_driver_transactions.h"
 #include "video_core/renderer_opengl/gl_ios_compat.h"
 #include "video_core/renderer_opengl/gl_rasterizer.h"
+#include <map>
+#include <cstdio>
+#include <atomic>
+#if defined(__ANDROID__)
+#include <unistd.h>
+#endif
 #include "video_core/renderer_opengl/gl_scissor_damage.h"
 #include "video_core/renderer_opengl/gl_host_scissor.h"
 #include "video_core/renderer_opengl/gl_vertex_input_layout.h"
@@ -76,8 +82,70 @@ namespace OpenGL {
 
 // Private diagnostic: preserve every original attachment call and argument.
 // Sampling includes clock overhead; sampled CPU must not be extrapolated.
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+namespace {
+struct AttachmentTraceRow {
+    u32 frame{}, framebuffer{}, target{}, attachment{}, textarget{}, texture{}, surface{};
+    s32 level{};
+    u32 address{}, end{}, format{}, type{}, width{}, height{}, stride{}, scale{}, tiled{};
+    u64 cpu_ns{}, wall_ns{};
+    const char* site{};
+};
+struct AttachmentTraceData {
+    std::array<AttachmentTraceRow, 8192> rows{};
+    std::map<std::weak_ptr<CachedSurface>, u32, std::owner_less<std::weak_ptr<CachedSurface>>> surfaces;
+    std::size_t count{};
+    std::atomic<int> owner{};
+    std::atomic<u32> foreign{};
+    u32 overflow{}, unknown{}, clock_failures{};
+};
+bool AttachmentTraceEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("CARA_GLES_ATTACHMENT_TRACE");
+        return value && std::strcmp(value, "1") == 0;
+    }();
+    return enabled;
+}
+AttachmentTraceData& AttachmentTrace() {
+    static AttachmentTraceData data;
+    return data;
+}
+u64 AttachmentWallNS() {
+    return static_cast<u64>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count());
+}
+}
+
+bool ExportFramebufferTransitions(const std::string& path) {
+    if (!AttachmentTraceEnabled()) return true;
+    auto& data = AttachmentTrace();
+    // Only the renderer owner exports after RunLoop; no live reader or GL query.
+    if (data.owner.load() != gettid()) return false;
+    auto* file = std::fopen(path.c_str(), "wx");
+    if (!file) return false;
+    bool ok = std::fprintf(file,
+        "{\"schema\":1,\"begin\":120,\"end_exclusive\":240,\"owner\":%d,\"count\":%zu,\"surfaces\":%zu,\"overflow\":%u,\"foreign\":%u,\"unknown\":%u,\"clock_failures\":%u}\n",
+        data.owner.load(), data.count, data.surfaces.size(), data.overflow,
+        data.foreign.load(), data.unknown, data.clock_failures) > 0;
+    for (std::size_t i = 0; ok && i < data.count; ++i) {
+        const auto& v = data.rows[i];
+        ok = std::fprintf(file,
+            "{\"seq\":%zu,\"frame\":%u,\"site\":\"%s\",\"fbo\":%u,\"target\":%u,\"attachment\":%u,\"textarget\":%u,\"texture\":%u,\"level\":%d,\"surface\":%u,\"address\":%u,\"end\":%u,\"format\":%u,\"type\":%u,\"width\":%u,\"height\":%u,\"stride\":%u,\"scale\":%u,\"tiled\":%u,\"cpu_ns\":%llu,\"wall_ns\":%llu}\n",
+            i, v.frame, v.site, v.framebuffer, v.target, v.attachment, v.textarget,
+            v.texture, v.level, v.surface, v.address, v.end, v.format, v.type,
+            v.width, v.height, v.stride, v.scale, v.tiled,
+            static_cast<unsigned long long>(v.cpu_ns), static_cast<unsigned long long>(v.wall_ns)) > 0;
+    }
+    if (ok) ok = std::fprintf(file, "{\"complete\":true,\"count\":%zu}\n", data.count) > 0;
+    if (std::fflush(file) != 0) ok = false;
+    if (std::fclose(file) != 0) ok = false;
+    return ok && !data.overflow && !data.foreign.load() && !data.unknown && !data.clock_failures;
+}
+#endif
+
 static void ProfileFramebufferTexture2D(GLenum target, GLenum attachment, GLenum textarget,
-                                       GLuint texture, GLint level) {
+                                       GLuint texture, GLint level, const char* site,
+                                       const Surface& surface = {}) {
     auto& profile = Common::FrameTiming::counters;
     if (profile.enabled) {
         const unsigned index = attachment == GL_COLOR_ATTACHMENT0 ? 0 :
@@ -85,8 +153,57 @@ static void ProfileFramebufferTexture2D(GLenum target, GLenum attachment, GLenum
                                attachment == GL_DEPTH_ATTACHMENT ? 2 : 3;
         ++profile.framebuffer_attachment_calls[index];
     }
-    Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::FramebufferAttachment);
-    glFramebufferTexture2D(target, attachment, textarget, texture, level);
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    AttachmentTraceRow* row = nullptr;
+    u64 cpu_start{}, wall_start{};
+    bool clock_ok = false;
+    const auto frame = AttachmentTraceEnabled() ? VideoCore::GetCurrentFrame() : 0;
+    if (AttachmentTraceEnabled() && frame >= 120 && frame < 240) {
+        auto& data = AttachmentTrace();
+        const int tid = gettid();
+        int unset = 0;
+        data.owner.compare_exchange_strong(unset, tid);
+        if (data.owner.load() != tid) ++data.foreign;
+        else if (data.count == data.rows.size()) ++data.overflow;
+        else {
+            row = &data.rows[data.count++];
+            row->frame = frame; row->site = site;
+            row->framebuffer = OpenGLState::GetCurState().draw.draw_framebuffer;
+            row->target = target; row->attachment = attachment; row->textarget = textarget;
+            row->texture = texture; row->level = level;
+            if (surface) {
+                auto it = data.surfaces.find(std::weak_ptr<CachedSurface>(surface));
+                if (it == data.surfaces.end() && data.surfaces.size() < 256)
+                    it = data.surfaces.emplace(std::weak_ptr<CachedSurface>(surface),
+                                              static_cast<u32>(data.surfaces.size()+1)).first;
+                if (it == data.surfaces.end()) ++data.unknown;
+                else row->surface = it->second;
+                row->address = surface->addr; row->end = surface->end;
+                row->format = static_cast<u32>(surface->pixel_format);
+                row->type = static_cast<u32>(surface->type);
+                row->width = surface->width; row->height = surface->height;
+                row->stride = surface->stride; row->scale = surface->res_scale;
+                row->tiled = surface->is_tiled;
+                if (texture != surface->texture.handle) ++data.unknown;
+            } else if (texture) ++data.unknown;
+            clock_ok = Common::CPUCategoryTiming::ReadThreadCPUTime(nullptr, cpu_start);
+            wall_start = AttachmentWallNS();
+        }
+    }
+#endif
+    {
+        Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::FramebufferAttachment);
+        glFramebufferTexture2D(target, attachment, textarget, texture, level);
+    }
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if (row) {
+        const auto wall_end = AttachmentWallNS();
+        u64 cpu_end{};
+        clock_ok = Common::CPUCategoryTiming::ReadThreadCPUTime(nullptr, cpu_end) && clock_ok;
+        if (!clock_ok || cpu_end < cpu_start || wall_end < wall_start) ++AttachmentTrace().clock_failures;
+        else { row->cpu_ns = cpu_end-cpu_start; row->wall_ns = wall_end-wall_start; }
+    }
+#endif
 }
 
 // Diagnostics suppress final raster submission only. CPU VS/GS, primitive
@@ -1555,8 +1672,8 @@ void RasterizerOpenGL::CheckForConfigChanges() {
     u16 scale_factor = VideoCore::GetResolutionScaleFactor();
     if (res_cache.GetScaleFactor() != scale_factor) {
         OpenGLState::BindDrawFramebuffer(framebuffer.handle);
-        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
-        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0, __func__);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0, __func__);
         framebuffer_info = {};
         res_cache.SetScaleFactor(scale_factor);
     }
@@ -2406,7 +2523,7 @@ void RasterizerOpenGL::PrePicaRegisterWrite(u32 id,u32 value,u32 mask) {
 
 void RasterizerOpenGL::DiscardExpiredFramebufferAttachments() {
     if (framebuffer_info.color_attachment && framebuffer_info.color_surface.expired()) {
-        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0, __func__);
         framebuffer_info.color_attachment = 0;
         framebuffer_info.color_width = framebuffer_info.color_height = 0;
         framebuffer_info.color_surface.reset();
@@ -2414,7 +2531,7 @@ void RasterizerOpenGL::DiscardExpiredFramebufferAttachments() {
     if (framebuffer_info.depth_attachment && framebuffer_info.depth_surface.expired()) {
         // Deletion may auto-detach only a currently bound FBO. Explicitly clear
         // both slots, also releasing an orphan object retained by an unbound FBO.
-        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0, __func__);
         framebuffer_info.depth_attachment = 0;
         framebuffer_info.depth_width = framebuffer_info.depth_height = 0;
         framebuffer_info.depth_surface.reset();
@@ -2449,7 +2566,7 @@ bool RasterizerOpenGL::TryBindColorFillFramebuffer(OpenGLState& state, const Sur
     if (color_fill_attachment != surface->texture.handle ||
         !SameFramebufferSurface(color_fill_surface, surface)) {
         ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                                   surface->texture.handle, 0);
+                                   surface->texture.handle, 0, __func__, surface);
         color_fill_attachment = surface->texture.handle;
         color_fill_surface = surface;
         if (counters.enabled) ++counters.color_fill_fbo_attachments;
@@ -2467,7 +2584,7 @@ void RasterizerOpenGL::BindFramebufferColor(OpenGLState& state, const Surface& s
     if (framebuffer_info.color_attachment != surface->texture.handle ||
         !SameFramebufferSurface(framebuffer_info.color_surface, surface)) {
         ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                               surface->texture.handle, 0);
+                               surface->texture.handle, 0, __func__, surface);
         framebuffer_info.color_attachment = surface->texture.handle;
         framebuffer_info.color_surface = surface;
         framebuffer_info.color_width = surface->width;
@@ -2478,7 +2595,7 @@ void RasterizerOpenGL::BindFramebufferColor(OpenGLState& state, const Surface& s
         (framebuffer_info.color_width > framebuffer_info.depth_width ||
          framebuffer_info.color_height > framebuffer_info.depth_height)) {
         ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,
-                               0);
+                               0, __func__);
         framebuffer_info.depth_attachment = 0;
         framebuffer_info.depth_surface.reset();
         framebuffer_info.depth_stencil = false;
@@ -2493,7 +2610,7 @@ void RasterizerOpenGL::BindFramebufferDepthStencil(OpenGLState& state, const Sur
         !SameFramebufferSurface(framebuffer_info.depth_surface, surface) ||
         framebuffer_info.depth_stencil != true) {
         ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D,
-                               surface->texture.handle, 0);
+                               surface->texture.handle, 0, __func__, surface);
         framebuffer_info.depth_attachment = surface->texture.handle;
         framebuffer_info.depth_surface = surface;
         framebuffer_info.depth_stencil = true;
@@ -2504,7 +2621,7 @@ void RasterizerOpenGL::BindFramebufferDepthStencil(OpenGLState& state, const Sur
     if (framebuffer_info.color_attachment &&
         (framebuffer_info.depth_width > framebuffer_info.color_width ||
          framebuffer_info.depth_height > framebuffer_info.color_height)) {
-        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0, __func__);
         framebuffer_info.color_attachment = 0;
         framebuffer_info.color_surface.reset();
     }
@@ -2518,8 +2635,8 @@ void RasterizerOpenGL::BindFramebufferDepth(OpenGLState& state, const Surface& s
         !SameFramebufferSurface(framebuffer_info.depth_surface, surface) ||
         framebuffer_info.depth_stencil != false) {
         ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,
-                               surface->texture.handle, 0);
-        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
+                               surface->texture.handle, 0, __func__, surface);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0, __func__);
         framebuffer_info.depth_attachment = surface->texture.handle;
         framebuffer_info.depth_surface = surface;
         framebuffer_info.depth_stencil = false;
@@ -2530,7 +2647,7 @@ void RasterizerOpenGL::BindFramebufferDepth(OpenGLState& state, const Surface& s
     if (framebuffer_info.color_attachment &&
         (framebuffer_info.depth_width > framebuffer_info.color_width ||
          framebuffer_info.depth_height > framebuffer_info.color_height)) {
-        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0, __func__);
         framebuffer_info.color_attachment = 0;
         framebuffer_info.color_surface.reset();
     }
@@ -2693,10 +2810,10 @@ GLuint RasterizerOpenGL::BindCachedDrawFramebuffer(const Surface& color, const S
         return 0;
     OpenGLState::BindDrawFramebuffer(entry.framebuffer.handle);
     ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                           color->texture.handle, 0);
+                           color->texture.handle, 0, __func__, color);
     ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, stencil ? GL_DEPTH_STENCIL_ATTACHMENT :
                                                         GL_DEPTH_ATTACHMENT,
-                           GL_TEXTURE_2D, depth->texture.handle, 0);
+                           GL_TEXTURE_2D, depth->texture.handle, 0, __func__, depth);
     if (Common::FrameTiming::counters.enabled)
         ++Common::FrameTiming::counters.draw_fbo_builds;
     if (glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
@@ -3069,15 +3186,15 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                                 color_surface->GetScaledWidth());
         glFramebufferParameteri(GL_DRAW_FRAMEBUFFER, GL_FRAMEBUFFER_DEFAULT_HEIGHT,
                                 color_surface->GetScaledHeight());
-        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0, __func__);
         ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,
-                               0);
+                               0, __func__);
         state.image_shadow_buffer = color_surface->texture.handle;
     } else if (!paired_framebuffer) {
         if (framebuffer_info.color_attachment != color_attachment ||
             !SameFramebufferSurface(framebuffer_info.color_surface, color_surface)) {
             ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                                   color_attachment, 0);
+                                   color_attachment, 0, __func__, color_surface);
             framebuffer_info.color_attachment = color_attachment;
             framebuffer_info.color_surface = color_surface;
             framebuffer_info.color_width = color_surface ? color_surface->width : 0;
@@ -3090,7 +3207,7 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                     framebuffer_info.depth_stencil != has_stencil) {
                     // attach both depth and stencil
                     ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
-                                           GL_TEXTURE_2D, depth_surface->texture.handle, 0);
+                                           GL_TEXTURE_2D, depth_surface->texture.handle, 0, __func__, depth_surface);
                     framebuffer_info.depth_attachment = depth_surface->texture.handle;
                 framebuffer_info.depth_surface = depth_surface;
                 framebuffer_info.depth_stencil = has_stencil;
@@ -3102,10 +3219,10 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                     framebuffer_info.depth_stencil != has_stencil) {
                 // attach depth
                 ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,
-                                       depth_surface->texture.handle, 0);
+                                       depth_surface->texture.handle, 0, __func__, depth_surface);
                 // clear stencil attachment
                 ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,
-                                       0);
+                                       0, __func__);
                 framebuffer_info.depth_attachment = depth_surface->texture.handle;
                 framebuffer_info.depth_surface = depth_surface;
                 framebuffer_info.depth_stencil = has_stencil;
@@ -3117,7 +3234,7 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                 framebuffer_info.depth_height < surfaces_rect.top / res_scale) {
                 // clear both depth and stencil attachment
                 ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
-                                       GL_TEXTURE_2D, 0, 0);
+                                       GL_TEXTURE_2D, 0, 0, __func__);
                 framebuffer_info.depth_attachment = 0;
                 framebuffer_info.depth_surface.reset();
                 framebuffer_info.depth_stencil = false;

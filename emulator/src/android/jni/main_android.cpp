@@ -31,6 +31,9 @@
 #include "cara/play_profile.h"
 #include "common/common_paths.h"
 #include "common/file_util.h"
+#ifdef CARA_ANDROID_GLES_ATLAS
+#include "video_core/renderer_opengl/gl_rasterizer.h"
+#endif
 #include "common/frame_timing.h"
 #include "common/cpu_category_timing.h"
 #include "core/cheats/cheats.h"
@@ -294,6 +297,7 @@ void BootGame(const std::string& path) {
     select_probe("trace_gles_debug", "CARA_GLES_DEBUG");
     select_probe("state_apply_cpu_profile", "CARA_STATE_APPLY_CPU_PROFILE");
     select_probe("color_fill_framebuffer", "CARA_GLES_COLOR_FILL_FRAMEBUFFER");
+    select_probe("trace_framebuffer_transitions", "CARA_GLES_ATTACHMENT_TRACE");
     select_probe("atlas_separable_programs", "CARA_MALI_SEPARABLE_PROGRAMS");
     select_probe("adreno_separable_programs", "CARA_ADRENO_SEPARABLE_PROGRAMS");
     select_probe("atlas_prune_unused_quaternion", "CARA_GLES_PRUNE_UNUSED_QUATERNION");
@@ -417,6 +421,9 @@ void BootGame(const std::string& path) {
     setenv("CARA_GL_SHADER_CENSUS", Config::Get(shader_census) ? "1" : "0", 1);
     const Config::ConfigInfo<bool> frames_only_key{{"Debug", "profile_frames_only"}, false};
     const bool frames_only = Config::Get(frames_only_key);
+    const char* attachment_trace = std::getenv("CARA_GLES_ATTACHMENT_TRACE");
+    if (frames_only && attachment_trace && std::strcmp(attachment_trace, "1") == 0)
+        throw std::runtime_error("Framebuffer attribution cannot run during quiet timing");
     if (frames_only) setenv("CARA_STATE_APPLY_CPU_PROFILE", "0", 1);
     const Config::ConfigInfo<bool> trace_timing{{"Debug", "trace_renderer_timing"}, false};
     const Config::ConfigInfo<bool> trace_cpu{{"Debug", "trace_cpu_categories"}, false};
@@ -784,23 +791,25 @@ void BootGame(const std::string& path) {
                                     "frame_only end=%u clock=%u p50_ms=%.6f p99_ms=%.6f worst_ms=%.6f worst_frame=%u",
                                     frame, unsigned(guest_clock), frame_times[60].elapsed,
                                     frame_times[118].elapsed, worst_time, unsigned(worst_frame));
-                                std::array<char, 3500> samples{};
-                                std::size_t used = 0;
+                                constexpr std::size_t chunk_size = 20;
                                 bool valid = true;
-                                for (const auto& sample : frame_times) {
-                                    if (!std::isfinite(sample.elapsed) || sample.elapsed < 0 || sample.elapsed > 150000) {
-                                        valid = false; break;
+                                for (std::size_t part = 0; part < frame_times.size()/chunk_size; ++part) {
+                                    std::array<char, 640> samples{};
+                                    std::size_t used = 0;
+                                    for (std::size_t j = 0; j < chunk_size; ++j) {
+                                        const auto& sample = frame_times[part*chunk_size+j];
+                                        if (!std::isfinite(sample.elapsed) || sample.elapsed < 0 || sample.elapsed > 150000) { valid=false; break; }
+                                        const auto ns = static_cast<unsigned long long>(std::llround(sample.elapsed*1e6));
+                                        const int count = std::snprintf(samples.data()+used, samples.size()-used,
+                                            "%s%u:%llu", used ? "," : "", sample.frame, ns);
+                                        if (count < 0 || static_cast<std::size_t>(count) >= samples.size()-used) { valid=false; break; }
+                                        used += static_cast<std::size_t>(count);
                                     }
-                                    const auto ns = static_cast<unsigned long long>(std::llround(sample.elapsed * 1e6));
-                                    const int count = std::snprintf(samples.data()+used, samples.size()-used,
-                                        "%s%u:%llu", used ? "," : "", sample.frame, ns);
-                                    if (count < 0 || static_cast<std::size_t>(count) >= samples.size()-used) {
-                                        valid = false; break;
-                                    }
-                                    used += static_cast<std::size_t>(count);
+                                    __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
+                                        "frame_samples_v2 end=%u part=%u parts=6 count=20 valid=%u values=%s",
+                                        frame, unsigned(part), unsigned(valid), samples.data());
+                                    if (!valid) break;
                                 }
-                                __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
-                                    "frame_only_samples end=%u valid=%u values=%s", frame, unsigned(valid), samples.data());
 
                             } else {
                             const auto message = fmt::format(
@@ -1095,6 +1104,11 @@ void BootGame(const std::string& path) {
         }
         Config::Save();
     }
+
+#ifdef CARA_ANDROID_GLES_ATLAS
+    if (!OpenGL::ExportFramebufferTransitions(FileUtil::GetUserPath(FileUtil::UserPath::LogDir)+"framebuffer-transitions.jsonl"))
+        __android_log_write(ANDROID_LOG_ERROR, "CaraPerf", "attachment_trace export_failed");
+#endif
 
     // Finish any in-flight presentation before releasing the renderer.
     s_is_running = false;
