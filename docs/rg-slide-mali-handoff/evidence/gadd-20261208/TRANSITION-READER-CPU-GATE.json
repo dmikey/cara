@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "positive": "SYNTHETIC120-row trace, not a real 5040-event Gadd trace",
+  "negative_cases_rejected": [
+    "owner",
+    "schema",
+    "overflow",
+    "foreign",
+    "unknown",
+    "clock",
+    "header_boolean",
+    "count",
+    "surfaces",
+    "footer_flag",
+    "footer_numeric_flag",
+    "footer_count",
+    "sequence",
+    "frame",
+    "target",
+    "texture_owner",
+    "missing_extent",
+    "event_boolean",
+    "negative_cpu",
+    "empty_site",
+    "attachment",
+    "missing_footer",
+    "empty",
+    "duplicate_json_key"
+  ],
+  "scope": "new Python reader only"
+}

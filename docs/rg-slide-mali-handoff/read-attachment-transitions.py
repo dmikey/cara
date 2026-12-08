@@ -5,7 +5,17 @@ from pathlib import Path
 def read_trace(path,owner):
     raw=Path(path).read_bytes()
     if len(raw)>4*1024*1024:raise ValueError('trace exceeds byte cap')
-    values=[json.loads(x) for x in raw.splitlines()];h,footer=values[0],values[-1];rows=values[1:-1]
+    def unique(pairs):
+        d={}
+        for k,v in pairs:
+            if k in d:raise ValueError('duplicate JSON key')
+            d[k]=v
+        return d
+    values=[json.loads(x,object_pairs_hook=unique) for x in raw.splitlines()]
+    if len(values)<3:raise ValueError('empty/incomplete trace')
+    h,footer=values[0],values[-1];rows=values[1:-1]
+    if set(h)!={'schema','begin','end_exclusive','owner','count','surfaces','overflow','foreign','unknown','clock_failures'} or any(type(v)!=int for v in h.values()):raise ValueError('invalid header integer/schema')
+    if set(footer)!={'complete','count'} or type(footer['complete'])!=bool or type(footer['count'])!=int:raise ValueError('invalid footer')
     if h['schema']!=1 or h['begin']!=120 or h['end_exclusive']!=240 or h['owner']!=owner:raise ValueError('wrong owner/protocol/bounds')
     if any(h[k]!=0 for k in ['overflow','foreign','unknown','clock_failures']):raise ValueError('failed trace accounting')
     if not 0<h['count']==len(rows)<=8192 or footer!={'complete':True,'count':len(rows)}:raise ValueError('missing completion/count')
