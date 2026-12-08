@@ -857,7 +857,10 @@ public:
         identity += "\nbackend=native-mac-atlas-gl41";
 #elif defined(CARA_ANDROID_GLES_ATLAS)
         identity += "\nbackend=android-gles-atlas";
-        identity += NoOpColor::Enabled() ? "\nnoop-color-dce-v1=1" : "\nnoop-color-dce-v1=0";
+        // Fragment-only policy cannot change a vertex-stage-only archive.
+        // Linked program stores must bind the exact fragment algorithm.
+        if (ios_archive_kind == IOSPipelineCache::ArchiveKind::LinkedPrograms)
+            identity += NoOpColor::Enabled() ? "\nnoop-color-dce-v1=1" : "\nnoop-color-dce-v1=0";
         const char* fetch_reuse = std::getenv("CARA_GPU_PACKED_FETCH_REUSE");
         identity += fetch_reuse && std::strcmp(fetch_reuse, "1") == 0
                         ? "\npacked-fetch-reuse=1" : "\npacked-fetch-reuse=0";
@@ -918,7 +921,7 @@ public:
             suffix += ".quaternion-slice";
         if (prune && std::strcmp(prune, "1") == 0)
             suffix += ".prune-unused-quaternion";
-        if (NoOpColor::Enabled()) suffix += ".noop-color-v1";
+        if (!vertex_archive && NoOpColor::Enabled()) suffix += ".noop-color-v1";
         const char* expanded = std::getenv("CARA_MALI_EXTENDED_PROGRAM_CACHE");
         const auto* renderer = reinterpret_cast<const char*>(glGetString(GL_RENDERER));
         if (expanded && std::strcmp(expanded, "1") == 0 && renderer &&
