@@ -1,6 +1,11 @@
 #include "video_core/renderer_opengl/gl_driver_transactions.h"
 #include "cara/guest_gpu_trace.h"
 #include "cara/texture_copy_trace.h"
+#include "video_core/renderer_opengl/gl_copy_image_admission.h"
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+#include <unistd.h>
+#include <android/log.h>
+#endif
 // Copyright 2015 Citra Emulator Project
 // Licensed under GPLv2 or any later version
 // Refer to the license.txt file included.
@@ -343,6 +348,121 @@ static bool NativeCopyRuntimeQueriesEnabled() {
     return enabled;
 }
 
+
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+namespace CopyImageTrial {
+namespace T = Cara::TextureCopyTrace;
+namespace A = CopyImageAdmission;
+struct Row {
+    u64 parent{}, parent_frame{}, video_frame{}; unsigned phase{}, reject{}, api{};
+    A::Image source{}, destination{}; A::Rect src{}, dst{};
+    u32 source_format{}, destination_format{};
+    T::Time total{}, driver{};
+};
+struct Data {
+    bool enabled{}; int pid{}, tid{}; u64 rows{}, dropped{}, calls{}, eligible{}, applied{};
+    u64 failures{}, total_applied{}; unsigned api{}; char version[256]{};
+    std::array<Row,256> records{};
+};
+static Data data;
+static thread_local Row* active_row{};
+static bool Requested() {
+    static const bool enabled=[] {const char* v=std::getenv("CARA_GLES_COPY_IMAGE_RGBA8");return v && std::strcmp(v,"1")==0;}();
+    return enabled;
+}
+static unsigned API() {
+    if(GLAD_GL_ES_VERSION_3_2 && glCopyImageSubData)return 1;
+    if(GLAD_GL_EXT_copy_image && glCopyImageSubDataEXT)return 2;
+    if(GLAD_GL_OES_copy_image && glCopyImageSubDataOES)return 3;
+    return 0;
+}
+static bool Direct() {
+#ifdef CARA_GL_CONTEXT_DISPATCH
+    if(CommandQueue::Enabled())return false;
+#endif
+    return GLES && !DriverTransactions::Pending();
+}
+static A::Image Image(const Surface& s) {
+    A::Image i{};if(!s)return i;
+    i.registered=s->registered;i.custom=bool(s->custom_tex_info);
+    i.rgba8=s->pixel_format==SurfaceParams::PixelFormat::RGBA8;
+    i.color=s->type==SurfaceType::Color;
+    i.name=s->texture.handle;i.width=s->width;i.height=s->height;
+    i.scale=s->res_scale;i.max_level=s->max_level;i.address=s->addr;i.bytes=s->size;
+    // Prove backing-span continuity and guest/host disjointness; do not replace
+    // any cache validity/ownership decision made by the original caller.
+    if(i.bytes && s->end>s->addr && u64(s->end)-s->addr==i.bytes) {
+        const auto first=VideoCore::Memory()->GetPhysicalRef(s->addr);
+        const auto last=VideoCore::Memory()->GetPhysicalRef(s->end-1);
+        if(first && last){i.host=reinterpret_cast<std::uintptr_t>(first.GetPtr());
+            i.host_available=first.GetSize();i.last_host=reinterpret_cast<std::uintptr_t>(last.GetPtr());}
+    }
+    return i;
+}
+static A::Rect Rect(const Common::Rectangle<u32>& r){return {r.left,r.bottom,r.right,r.top};}
+class Scope {
+    Row* previous{};T::Clocks started{};bool active{};
+public:
+    Scope(A::Image a,A::Rect ar,A::Image b,A::Rect br,unsigned reject,u32 sf,u32 df) {
+        if(!data.enabled || !T::Enabled() || !T::current)return;
+        if(data.pid!=getpid() || data.tid!=gettid() || active_row){++data.failures;return;}
+        ++data.calls;if(reject==0 && API())++data.eligible;
+        if(data.rows==data.records.size()){++data.dropped;return;}
+        auto& row=data.records[data.rows++];
+        row={};row.parent=T::current->sequence;row.parent_frame=T::current->frame;
+        row.video_frame=VideoCore::GetCurrentFrame();row.phase=unsigned(T::current_phase);
+        row.source=a;row.destination=b;row.src=ar;row.dst=br;row.reject=reject;
+        row.source_format=sf;row.destination_format=df;
+        previous=active_row;active_row=&row;active=true;started=T::ReadClocks();
+    }
+    ~Scope(){if(active){active_row->total=T::Difference(started,T::ReadClocks());active_row=previous;}}
+};
+static void ImageJSON(std::ostream& o,const A::Image& i) {
+    o<<"{\"registered\":"<<i.registered<<",\"custom\":"<<i.custom<<",\"rgba8\":"<<i.rgba8<<",\"color\":"<<i.color
+     <<",\"name\":"<<i.name<<",\"width\":"<<i.width<<",\"height\":"<<i.height<<",\"scale\":"<<i.scale
+     <<",\"max_level\":"<<i.max_level<<",\"address\":"<<i.address<<",\"bytes\":"<<i.bytes
+     <<",\"host\":"<<i.host<<",\"host_available\":"<<i.host_available<<",\"last_host\":"<<i.last_host<<'}';
+}
+static void RectJSON(std::ostream& o,A::Rect r){o<<'['<<r.left<<','<<r.bottom<<','<<r.right<<','<<r.top<<']';}
+} // namespace CopyImageTrial
+
+void ConfigureGlesCopyImageTrace(bool enabled) {
+    using namespace CopyImageTrial;
+    data={};active_row=nullptr;data.enabled=enabled;
+    if(!enabled && !Requested())return;
+    data.pid=getpid();data.tid=gettid();
+    if(!enabled)return;
+    data.api=API();
+    const auto* v=glGetString(GL_VERSION);
+    if(v)std::strncpy(data.version,reinterpret_cast<const char*>(v),sizeof(data.version)-1);
+    else ++data.failures;
+    if(!Direct())++data.failures;
+}
+bool ExportGlesCopyImageTrace(const std::string& path) {
+    using namespace CopyImageTrial;
+    if(Requested())__android_log_print(ANDROID_LOG_INFO,"CaraPerf","copy_image_rgba8 applied=%llu configured_owner=%d done=1",
+        static_cast<unsigned long long>(data.total_applied),data.tid);
+    if(!data.enabled)return true;
+    if(active_row || data.pid!=getpid() || data.tid!=gettid())return false;
+    std::ofstream o(path);if(!o)return false;
+    o<<"{\"schema\":1,\"pid\":"<<data.pid<<",\"tid\":"<<data.tid<<",\"api\":"<<data.api
+     <<",\"version\":"<<std::quoted(data.version)<<",\"requested\":"<<Requested()<<",\"calls\":"<<data.calls
+     <<",\"eligible\":"<<data.eligible<<",\"applied\":"<<data.applied<<",\"dropped\":"<<data.dropped
+     <<",\"failures\":"<<data.failures<<",\"records\":[";
+    for(u64 n=0;n<data.rows;++n){if(n)o<<',';const auto& r=data.records[n];
+        o<<"{\"parent\":"<<r.parent<<",\"parent_frame\":"<<r.parent_frame<<",\"video_frame\":"<<r.video_frame
+         <<",\"phase\":"<<r.phase<<",\"reject\":"<<r.reject<<",\"api\":"<<r.api
+         <<",\"source_format\":"<<r.source_format<<",\"destination_format\":"<<r.destination_format<<",\"source\":";
+        ImageJSON(o,r.source);o<<",\"destination\":";ImageJSON(o,r.destination);
+        o<<",\"source_rect\":";RectJSON(o,r.src);o<<",\"destination_rect\":";RectJSON(o,r.dst);
+        o<<",\"total_wall_ns\":"<<r.total.wall<<",\"total_cpu_ns\":"<<r.total.cpu
+         <<",\"total_failures\":"<<r.total.clock_failures<<",\"driver_wall_ns\":"<<r.driver.wall
+         <<",\"driver_cpu_ns\":"<<r.driver.cpu<<",\"driver_calls\":"<<r.driver.calls
+         <<",\"driver_failures\":"<<r.driver.clock_failures<<'}';}
+    o<<"],\"done\":true}\n";o.flush();return bool(o);
+}
+#endif
+
 static void BlitTextures(GLuint src_tex, const Common::Rectangle<u32>& src_rect, GLuint dst_tex,
                          const Common::Rectangle<u32>& dst_rect, SurfaceType type,
                          bool checked_copy = false) {
@@ -434,9 +554,16 @@ static void BlitTextures(GLuint src_tex, const Common::Rectangle<u32>& src_rect,
     // GLES validation blits must preserve bytes at equal size. Keep linear down/upscaling.
     const bool same_size = src_rect.GetWidth() == dst_rect.GetWidth() &&
                            src_rect.GetHeight() == dst_rect.GetHeight();
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    const auto copy_driver_start=CopyImageTrial::active_row ? Cara::TextureCopyTrace::ReadClocks() : Cara::TextureCopyTrace::Clocks{};
+#endif
     glBlitFramebuffer(src_rect.left, src_rect.bottom, src_rect.right, src_rect.top, dst_rect.left,
                       dst_rect.bottom, dst_rect.right, dst_rect.top, buffers,
                       buffers == GL_COLOR_BUFFER_BIT && !(GLES && same_size) ? GL_LINEAR : GL_NEAREST);
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if(CopyImageTrial::active_row)Cara::TextureCopyTrace::Add(CopyImageTrial::active_row->driver,
+        Cara::TextureCopyTrace::Difference(copy_driver_start,Cara::TextureCopyTrace::ReadClocks()));
+#endif
     if (checked_queries && glGetError() != GL_NO_ERROR)
         throw std::runtime_error("Native framebuffer texture copy failed");
     if (producer_recording)
@@ -445,6 +572,35 @@ static void BlitTextures(GLuint src_tex, const Common::Rectangle<u32>& src_rect,
 
 static void BlitTextures(const Surface& src, const Common::Rectangle<u32>& src_rect,
                          const Surface& dst, const Common::Rectangle<u32>& dst_rect) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    // Default OFF. No queries, clocks, proof scans or allocations when neither
+    // the trial nor its bounded census is enabled. Other dispatchers retain GL.
+    const bool trace_needed=CopyImageTrial::data.enabled && Cara::TextureCopyTrace::Enabled() && Cara::TextureCopyTrace::current;
+    const bool trial_needed=(CopyImageTrial::Requested() || trace_needed) && CopyImageTrial::Direct();
+    const auto trial_src=trial_needed ? CopyImageTrial::Image(src) : CopyImageAdmission::Image{};
+    const auto trial_dst=trial_needed ? CopyImageTrial::Image(dst) : CopyImageAdmission::Image{};
+    const auto trial_reject=trial_needed ? CopyImageAdmission::Check(trial_src,CopyImageTrial::Rect(src_rect),
+        trial_dst,CopyImageTrial::Rect(dst_rect)) : CopyImageAdmission::Reject::ImageKind;
+    CopyImageTrial::Scope copy_trace(trial_src,CopyImageTrial::Rect(src_rect),trial_dst,
+        CopyImageTrial::Rect(dst_rect),unsigned(trial_reject),unsigned(src->pixel_format),unsigned(dst->pixel_format));
+    if(trial_needed && CopyImageTrial::Requested() && trial_reject==CopyImageAdmission::Reject::None && CopyImageTrial::API()) {
+        if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("GLES copy-image rejected preexisting error");
+        const auto started=CopyImageTrial::active_row ? Cara::TextureCopyTrace::ReadClocks() : Cara::TextureCopyTrace::Clocks{};
+        const unsigned api=CopyImageTrial::API();
+        const auto fn=api==1 ? glCopyImageSubData : api==2 ? glCopyImageSubDataEXT : glCopyImageSubDataOES;
+        fn(src->texture.handle,GL_TEXTURE_2D,0,src_rect.left,src_rect.bottom,0,
+           dst->texture.handle,GL_TEXTURE_2D,0,dst_rect.left,dst_rect.bottom,0,
+           src_rect.right-src_rect.left,src_rect.top-src_rect.bottom,1);
+        if(CopyImageTrial::active_row){CopyImageTrial::active_row->api=api;
+            Cara::TextureCopyTrace::Add(CopyImageTrial::active_row->driver,
+                Cara::TextureCopyTrace::Difference(started,Cara::TextureCopyTrace::ReadClocks()));}
+        if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("GLES copy-image failed");
+        if(CopyImageTrial::active_row)++CopyImageTrial::data.applied;
+        if(++CopyImageTrial::data.total_applied==1)
+            __android_log_print(ANDROID_LOG_INFO,"CaraPerf","copy_image_rgba8 active=1 api=%u rgba8=1 scale=1",api);
+        return;
+    }
+#endif
 #ifndef CARA_IOS_GLES
     if (GLAD_GL_ARB_copy_image && glCopyImageSubData && src->pixel_format == dst->pixel_format &&
         src->pixel_format < SurfaceParams::PixelFormat::IA8 && src_rect.bottom < src_rect.top) {

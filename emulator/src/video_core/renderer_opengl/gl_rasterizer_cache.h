@@ -11,6 +11,7 @@
 #include <list>
 #include <memory>
 #include <set>
+#include <string>
 #include <tuple>
 #ifdef __GNUC__
 #pragma GCC diagnostic push
@@ -36,6 +37,11 @@
 #include "video_core/texture/texture_decode.h"
 
 namespace OpenGL {
+
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+void ConfigureGlesCopyImageTrace(bool enabled);
+bool ExportGlesCopyImageTrace(const std::string& path);
+#endif
 
 class FormatReinterpreterOpenGL;
 class SurfaceRemapper;

@@ -1,3 +1,5 @@
+#include "cara/texture_copy_trace.h"
+#include "video_core/renderer_opengl/gl_rasterizer_cache.h"
 #include "video_core/renderer_opengl/gl_state_apply_cpu.h"
 #include "video_core/renderer_opengl/gl_shader_unused_quaternion.h"
 #include "video_core/renderer_opengl/gl_backlog_profile.h"
@@ -304,6 +306,7 @@ void BootGame(const std::string& path) {
     select_probe("trace_framebuffer_transitions", "CARA_GLES_ATTACHMENT_TRACE");
     select_probe("trace_gles_boundary_waits", "CARA_TRACE_GLES_BOUNDARY_WAITS");
     select_probe("idle_window_poll", "CARA_GLES_IDLE_WINDOW_POLL");
+    select_probe("gles_copy_image_rgba8", "CARA_GLES_COPY_IMAGE_RGBA8");
     select_probe("atlas_separable_programs", "CARA_MALI_SEPARABLE_PROGRAMS");
     select_probe("adreno_separable_programs", "CARA_ADRENO_SEPARABLE_PROGRAMS");
     select_probe("atlas_prune_unused_quaternion", "CARA_GLES_PRUNE_UNUSED_QUATERNION");
@@ -630,11 +633,21 @@ void BootGame(const std::string& path) {
         discard_next_sample = true;
         reset_trace();
     };
+    const auto configure_copy_trace = [&] {
+#ifdef CARA_ANDROID_GLES_ATLAS
+        const Config::ConfigInfo<bool> flag{{"Debug", "gles_copy_image_census"}, false};
+        const bool enabled=Config::Get(flag);
+        Cara::TextureCopyTrace::Configure(enabled,FileUtil::GetUserPath(FileUtil::UserPath::LogDir)+"gles-copy-requests.json",241,4);
+        OpenGL::ConfigureGlesCopyImageTrace(enabled);
+#endif
+    };
+    configure_copy_trace();
     const auto rebind_after_load = [&] {
         hid = system.ServiceManager().GetService<Service::HID::Module::Interface>("hid:USER")
                   ->GetModule();
         system.perf_stats->SetBoundedFramePacing(true);
         apply_play_policy();
+        configure_copy_trace();
         // The restored guest timestamp is the origin of the new sampling epoch.
         system.GetAndResetPerfStats();
         OSD::SetShowFPS(Config::Get(Config::SHOW_FPS));
@@ -1165,6 +1178,11 @@ void BootGame(const std::string& path) {
     }
 
 #ifdef CARA_ANDROID_GLES_ATLAS
+    Cara::TextureCopyTrace::Flush();
+    if(Cara::TextureCopyTrace::TakeExportError())
+        __android_log_write(ANDROID_LOG_ERROR,"CaraPerf","copy_request export_failed");
+    if(!OpenGL::ExportGlesCopyImageTrace(FileUtil::GetUserPath(FileUtil::UserPath::LogDir)+"gles-copy-census.json"))
+        __android_log_write(ANDROID_LOG_ERROR,"CaraPerf","copy_census export_failed");
     if (!OpenGL::ExportFramebufferTransitions(FileUtil::GetUserPath(FileUtil::UserPath::LogDir)+"framebuffer-transitions.jsonl"))
         __android_log_write(ANDROID_LOG_ERROR, "CaraPerf", "attachment_trace export_failed");
 #endif
