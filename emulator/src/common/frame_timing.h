@@ -224,6 +224,8 @@ struct Counters {
     std::uint64_t deferred_lighting_fog_lut_syncs = 0;
     std::uint64_t persistent_uniform_writes = 0;
     std::uint64_t persistent_uniform_waits = 0;
+    std::uint64_t readonly_color_attempts = 0, readonly_color_retained = 0;
+    std::uint64_t readonly_color_feedback_rejects = 0, readonly_color_alias_rejects = 0;
     std::uint64_t depth_only_fbo_eligible = 0;
     std::uint64_t depth_only_fbo_acquires = 0, depth_only_fbo_attachments = 0;
     std::uint64_t depth_only_fbo_hits = 0, depth_only_fbo_failures = 0;

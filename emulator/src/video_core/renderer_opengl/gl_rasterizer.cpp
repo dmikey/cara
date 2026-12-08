@@ -3197,6 +3197,9 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
     }
 #endif
 
+    // Logical guest color ownership stays absent on color-masked draws. The
+    // optional retained attachment below is only a host framebuffer lifetime.
+    Surface attachment_color_surface = color_surface;
     // The paired route owns only complete color/depth draws. Clear and copy
     // paths retain the regular FBO and its separate attachment bookkeeping.
     GLuint paired_framebuffer = 0;
@@ -3237,6 +3240,83 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
         }
         OpenGLState::BindDrawFramebuffer(framebuffer.handle);
         DiscardExpiredFramebufferAttachments();
+#ifdef CARA_ANDROID_GLES_ATLAS
+        static const bool retain_readonly_color = [] {
+            const char* value = std::getenv("CARA_GLES_RETAIN_READONLY_COLOR");
+            return value && std::strcmp(value, "1") == 0;
+        }();
+        // Keep the existing FBO and color allocation only when every color
+        // component is masked and no shader input can read that allocation.
+        // GLES feedback is undefined even when color writes are masked.
+        if (retain_readonly_color && !depth_only_enabled && !reuse_draw_fbos &&
+            GLES && accelerate && !write_color_fb && !color_surface && depth_surface &&
+            has_stencil && !shadow_rendering && !observe_copy_attachments &&
+            !NativeNearestBorrowEnabled() && !SoftwareBatching::Active() && !CommandQueue::Enabled()) {
+            auto& counters = Common::FrameTiming::counters;
+            if (counters.enabled) ++counters.readonly_color_attempts;
+            const auto color = framebuffer_info.color_surface.lock();
+            const auto normal = [](const Surface& surface) {
+                return surface && surface->registered && !surface->custom_tex_info &&
+                       surface->res_scale == 1 && surface->texture.handle &&
+                       surface->addr && surface->end > surface->addr &&
+                       surface->size == surface->end - surface->addr;
+            };
+            bool safe = normal(color) && normal(depth_surface) &&
+                color->texture.handle == framebuffer_info.color_attachment &&
+                color->texture.handle != depth_surface->texture.handle &&
+                color->pixel_format == SurfaceParams::PixelFormat::RGBA8 &&
+                color->type == SurfaceParams::SurfaceType::Color &&
+                depth_surface->pixel_format == SurfaceParams::PixelFormat::D24S8 &&
+                depth_surface->type == SurfaceParams::SurfaceType::DepthStencil &&
+                color->width == framebuffer_info.color_width &&
+                color->height == framebuffer_info.color_height &&
+                depth_surface->width && depth_surface->height &&
+                color->width >= depth_surface->width && color->height >= depth_surface->height;
+            if (safe) {
+                const GLuint name = color->texture.handle;
+                for (const auto& unit : state.texture_units) safe &= unit.texture_2d != name;
+                safe &= state.texture_cube_unit.texture_cube != name &&
+                    state.texture_buffer_lut_lf.texture_buffer != name &&
+                    state.texture_buffer_lut_rg.texture_buffer != name &&
+                    state.texture_buffer_lut_rgba.texture_buffer != name &&
+                    !state.image_shadow_buffer && !state.image_shadow_texture_px &&
+                    !state.image_shadow_texture_nx && !state.image_shadow_texture_py &&
+                    !state.image_shadow_texture_ny && !state.image_shadow_texture_pz &&
+                    !state.image_shadow_texture_nz;
+                if (!safe && counters.enabled) ++counters.readonly_color_feedback_rejects;
+            }
+            if (safe) {
+                const auto disjoint = [](std::uintptr_t a, std::size_t na,
+                                         std::uintptr_t b, std::size_t nb) {
+                    const auto max = std::numeric_limits<std::uintptr_t>::max();
+                    return na && nb && na <= max-a && nb <= max-b &&
+                           (a+na <= b || b+nb <= a);
+                };
+                // Check both guest intervals and actual backing spans: physical
+                // aliases must not turn the retained color into a depth writer.
+                const auto a = VideoCore::Memory()->GetPhysicalRef(color->addr);
+                const auto b = VideoCore::Memory()->GetPhysicalRef(depth_surface->addr);
+                const auto ae = VideoCore::Memory()->GetPhysicalRef(color->end-1);
+                const auto be = VideoCore::Memory()->GetPhysicalRef(depth_surface->end-1);
+                const auto ap = reinterpret_cast<std::uintptr_t>(a.GetPtr());
+                const auto bp = reinterpret_cast<std::uintptr_t>(b.GetPtr());
+                safe = a && b && ae && be && a.GetSize() >= color->size &&
+                    b.GetSize() >= depth_surface->size &&
+                    disjoint(color->addr,color->size,depth_surface->addr,depth_surface->size) &&
+                    disjoint(ap,color->size,bp,depth_surface->size) &&
+                    reinterpret_cast<std::uintptr_t>(ae.GetPtr()) == ap+color->size-1 &&
+                    reinterpret_cast<std::uintptr_t>(be.GetPtr()) == bp+depth_surface->size-1;
+                if (!safe && counters.enabled) ++counters.readonly_color_alias_rejects;
+            }
+            // Private packed-input samplers (7/8) and feedback sampler (9) own
+            // separate OGLTexture objects, never a CachedSurface allocation.
+            // Holding color strongly through this Draw prevents name recycling.
+            if (safe) {
+                attachment_color_surface = color;
+                if (counters.enabled) ++counters.readonly_color_retained;
+            }
+        }
+#endif
     }
 
     if (shadow_rendering) {
@@ -3257,14 +3337,15 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                                0, __func__);
         state.image_shadow_buffer = color_surface->texture.handle;
     } else if (!paired_framebuffer) {
-        if (framebuffer_info.color_attachment != color_attachment ||
-            !SameFramebufferSurface(framebuffer_info.color_surface, color_surface)) {
+        const GLuint attachment_color_name = attachment_color_surface ? attachment_color_surface->texture.handle : 0;
+        if (framebuffer_info.color_attachment != attachment_color_name ||
+            !SameFramebufferSurface(framebuffer_info.color_surface, attachment_color_surface)) {
             ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                                   color_attachment, 0, __func__, color_surface);
-            framebuffer_info.color_attachment = color_attachment;
-            framebuffer_info.color_surface = color_surface;
-            framebuffer_info.color_width = color_surface ? color_surface->width : 0;
-            framebuffer_info.color_height = color_surface ? color_surface->height : 0;
+                                   attachment_color_name, 0, __func__, attachment_color_surface);
+            framebuffer_info.color_attachment = attachment_color_name;
+            framebuffer_info.color_surface = attachment_color_surface;
+            framebuffer_info.color_width = attachment_color_surface ? attachment_color_surface->width : 0;
+            framebuffer_info.color_height = attachment_color_surface ? attachment_color_surface->height : 0;
         }
         if (depth_surface != nullptr) {
             if (has_stencil) {
