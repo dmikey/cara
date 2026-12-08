@@ -469,6 +469,8 @@ public final class EmulationFragment extends Fragment implements SurfaceHolder.C
         mState = EmulationState.STOPPED;
         if (afterStop != null) {
             afterStop.run();
+        } else if (getActivity() instanceof EmulationActivity) {
+            ((EmulationActivity)getActivity()).onNativeRunReturned();
         } else if (getActivity() != null) {
             getActivity().finish();
         }

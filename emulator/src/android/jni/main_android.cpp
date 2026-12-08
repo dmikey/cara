@@ -703,10 +703,12 @@ void BootGame(const std::string& path) {
         if (s_is_running) {
             result = system.RunLoop();
             if (result == Core::System::ResultStatus::ShutdownRequested) {
+                __android_log_print(ANDROID_LOG_INFO, "CaraReplay", "guest_shutdown frame=%u", VideoCore::GetCurrentFrame());
                 // End emulation execution
                 s_render_window->UpdateSurface(nullptr);
                 break;
             } else if (result != Core::System::ResultStatus::Success) {
+                __android_log_print(ANDROID_LOG_ERROR, "CaraReplay", "run_error status=%u frame=%u detail=%s", static_cast<unsigned>(result), VideoCore::GetCurrentFrame(), system.GetStatusDetails().c_str());
                 s_stop_running = true;
                 NativeLibrary::ShowMessageDialog(0, fmt::format("Error {}: {}",
                                                                 static_cast<u32>(result),

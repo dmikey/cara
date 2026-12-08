@@ -110,6 +110,10 @@ public final class EmulationActivity extends AppCompatActivity {
     private AlertDialog mSwitchGameDialog;
     private EmulationFragment mEmulationFragment;
     private SaveStateMenu mSaveStateMenu;
+    private volatile boolean mNativeErrorPending;
+    private boolean mNativeRunReturned;
+    private AlertDialog mNativeErrorDialog;
+
     private Map<Integer, Bitmap> mBitmaps;
 
     private int mSafeInsetLeft = 0;
@@ -265,6 +269,7 @@ public final class EmulationActivity extends AppCompatActivity {
     }
 
     private void prepareGame() {
+        mNativeRunReturned = false;
         if (mEmulationFragment == null) {
             findViewById(R.id.game_open_progress).setVisibility(View.VISIBLE);
         }
@@ -303,6 +308,36 @@ public final class EmulationActivity extends AppCompatActivity {
             mSaveStateMenu.complete(request, operation, slot, error, timestamps);
     }
 
+    // Native Run can return immediately after reporting a fatal error. Keep
+    // its screen alive until the user reads the message instead of leaking the
+    // dialog onto an Activity that the completion callback just destroyed.
+    public void showNativeError(String message) {
+        mNativeErrorPending = true;
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (mNativeErrorDialog != null) {
+                mNativeErrorDialog.setMessage(message);
+                return;
+            }
+            mNativeErrorDialog = new AlertDialog.Builder(this)
+                    .setTitle(R.string.error)
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .create();
+            mNativeErrorDialog.setOnDismissListener(dialog -> {
+                mNativeErrorDialog = null;
+                mNativeErrorPending = false;
+                if (mNativeRunReturned && !isFinishing()) finish();
+            });
+            mNativeErrorDialog.show();
+        });
+    }
+
+    void onNativeRunReturned() {
+        mNativeRunReturned = true;
+        if (!mNativeErrorPending) finish();
+    }
+
     public void exitGame() {
         if (mEmulationFragment == null) {
             finish();
@@ -330,6 +365,11 @@ public final class EmulationActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (mNativeErrorDialog != null) {
+            mNativeErrorDialog.setOnDismissListener(null);
+            mNativeErrorDialog.dismiss();
+            mNativeErrorDialog = null;
+        }
         if (mSaveStateMenu != null)
             mSaveStateMenu.close();
         super.onDestroy();

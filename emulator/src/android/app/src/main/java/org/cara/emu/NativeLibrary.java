@@ -161,6 +161,12 @@ public final class NativeLibrary {
     }
 
     public static void showMessageDialog(int type, String msg) {
+        Log.e("cara", "showMessageDialog: " + msg);
+        EmulationActivity emulation = EmulationActivity.get();
+        if (emulation != null && !emulation.isFinishing() && !emulation.isDestroyed()) {
+            emulation.showNativeError(msg);
+            return;
+        }
         Context context = getMainContext();
         if (context == null) {
             context = getEmulationContext();
