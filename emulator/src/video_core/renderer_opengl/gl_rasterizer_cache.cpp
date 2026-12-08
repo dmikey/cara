@@ -1,3 +1,4 @@
+#include "video_core/renderer_opengl/gl_stable_subrect_tie.h"
 #include "video_core/renderer_opengl/gl_remap_layout_trace.h"
 #include "video_core/renderer_opengl/gl_driver_transactions.h"
 #include "cara/guest_gpu_trace.h"
@@ -1330,6 +1331,12 @@ static Surface FindMatch(const SurfaceCache& surface_cache, const SurfaceParams&
         if (selected_copy_interval) *selected_copy_interval = {};
     }
 
+    static const bool stable_subrect_ties = [] {
+        if constexpr (find_flags == (MatchFlags::SubRect | MatchFlags::Invalid)) {
+            return StableSubrectTiesEnabled();
+        }
+        return false;
+    }();
     const bool subrect_prefilter = [] {
         if constexpr (find_flags == (MatchFlags::SubRect | MatchFlags::Invalid)) {
             static const bool enabled = [] {
@@ -1423,15 +1430,17 @@ static Surface FindMatch(const SurfaceCache& surface_cache, const SurfaceParams&
                 if (boost::icl::length(surface_interval) > boost::icl::length(match_interval)) {
                     UpdateMatch();
                 }
-#if defined(__ANDROID__)
                 else if (match_surface && surface != match_surface &&
                          boost::icl::length(surface_interval) == boost::icl::length(match_interval)) {
+#if defined(__ANDROID__)
                     RemapLayoutTrace::Tie(params, *match_surface, *surface,
                         unsigned(find_flags), unsigned(match_scale_type),
                         boost::icl::first(surface_interval), boost::icl::last_next(surface_interval),
                         is_valid, VideoCore::GetCurrentFrame());
-                }
 #endif
+                    if (stable_subrect_ties && PreferStableSubrectTie(*surface, *match_surface))
+                        UpdateMatch();
+                }
             };
             IsMatch_Helper(std::integral_constant<MatchFlags, MatchFlags::Exact>{}, [&] {
                 return std::make_pair(surface->ExactMatch(params), surface->GetInterval());

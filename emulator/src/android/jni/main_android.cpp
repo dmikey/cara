@@ -1,3 +1,4 @@
+#include "video_core/renderer_opengl/gl_stable_subrect_tie.h"
 #include <fstream>
 #include <unistd.h>
 #include "video_core/renderer_opengl/gl_remap_layout_trace.h"
@@ -295,6 +296,7 @@ void BootGame(const std::string& path) {
     select_probe("trace_gles_swap_timing", "CARA_TRACE_GLES_SWAP_TIMING");
     select_probe("remap_origin_profile", "CARA_REMAP_ORIGIN_PROFILE");
     select_probe("remap_layout_trace", "CARA_REMAP_LAYOUT_TRACE");
+    select_probe("surface_stable_subrect_ties", "CARA_SURFACE_STABLE_SUBRECT_TIES");
     select_probe("remap_texel_pair", "CARA_REMAP_TEXEL_PAIR");
     select_probe("checked_remap_packet", "CARA_CHECKED_REMAP_PACKET");
     select_probe("texture_lookup_reuse", "CARA_TEXTURE_LOOKUP_REUSE");
@@ -577,6 +579,8 @@ void BootGame(const std::string& path) {
     bool roi_started = false;
     unsigned roi_clock_reads = 0;
 
+    __android_log_print(ANDROID_LOG_INFO, "CaraPerf", "stable_subrect_ties enabled=%d",
+                        int(OpenGL::StableSubrectTiesEnabled()));
     auto sampled_frame = VideoCore::GetCurrentFrame();
     bool discard_next_sample = true;
     struct TailCounters {
