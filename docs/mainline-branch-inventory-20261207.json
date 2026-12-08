@@ -1,0 +1,973 @@
+{
+  "base_main": "fe875265e805050a75e056ea74c3c444b340f4cf",
+  "scope": "Remote branch tips retained; patch-unmatched does not mean an accepted missing feature. Rebased, rejected, diagnostic and archived work remain identifiable by immutable commit.",
+  "branches": [
+    {
+      "ref": "origin",
+      "sha": "fe875265e805050a75e056ea74c3c444b340f4cf",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/archive/m1-metal-profile-20261127",
+      "sha": "9fd006320a4ed8b0c3175331cf098e5206813909",
+      "unmatched_commits": [
+        "7d69a16e8b83263c813e3b01fd60a82daccd622c",
+        "d465a5b21c48e8f29415f1f16fc72e2085ffcf73",
+        "4909e846d9d19866a74d427a87983d432355b86a",
+        "92b79c4a957306ed83d416560b83ce877e0cb190",
+        "515c7bee193d2095e961c9efdb34c666f82a1910",
+        "f56f2b73c64161cc3feedd4d2df2bb2ba83e71c9",
+        "f92f49bac027f0aea08621703d01cb18fa4c2479",
+        "cde0aa06fd1081290f43551820ace838fd1960af",
+        "5af605852d9b04a8d9a92fe210cd2fc56f75b216",
+        "686b7ca07402d169312990037667ca345aa9d1b2",
+        "ac299877230566bdef9bd1ce3c8d2998d1b78770",
+        "04f5b307ba85422a8afb93b9dfdb544bcf628189",
+        "3b0d8910bc18b3d73a5682363167a76fb9046ba5",
+        "6b2bd51cc6a34fa79dbd18df2d5bf98025d237de",
+        "db208d1c70cde08779a523f836d19a75dd5521b3",
+        "d3a33c781dfd980f92bf33c78e1b8c444123d073",
+        "cfda7dbe9ce0ec813a5538e2f9d479877a749464",
+        "c81835f308796a30f6ac7560a907c0bf43c90cb1",
+        "e6f6c86bd5436ba9005a82a7afb8a5337f05e032",
+        "36c38a17f01bd40f069ede008b1a874417d6bfc3",
+        "fb3617f53d43ebd4c879f92142bfcb89296d538a",
+        "ba5c108f127828fbfb625768897d56a36fd14cb7",
+        "a35f415e9991e700dba071d99d140a022b77779d",
+        "a1e8e7a1bd889619a390d803c553134186f313ff",
+        "c37cd8cb821076d1d8526847fa328990ab8ab760",
+        "220c7005363b2e9b210583be0e7e0095102b9f41",
+        "4626230136c2bb1781f441c85b65389c4a6c05f3",
+        "3a25a40dd525608a11a88c1797d59c76af5834cd",
+        "459b6b7fe8d235c6f71fef80fdd774bee29cc14b",
+        "e3b9ca2db035903d3ab2ffa644fed842fc59f794",
+        "d14b78afbfcf1d017ac187a8e3eee65d54631f79",
+        "14771018ff807ae057b14c4074be1c06a3b56fb8",
+        "b58011f856945526125010d94067eef203509b77",
+        "2120d47bd5d5298809943d6ebed1340ed0775ba9",
+        "9fd006320a4ed8b0c3175331cf098e5206813909"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/codex/metal-retile-profiling",
+      "sha": "16a18ae17c42db115508a78d3140db6eb092697d",
+      "unmatched_commits": [
+        "83aaa249330b90e7c4510f0a9c504751a50751eb",
+        "d907aafe181f2ab55eedc5d08ca48ce3cc1b2419",
+        "16a18ae17c42db115508a78d3140db6eb092697d"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/codex/metal-retile-raw-coalescing",
+      "sha": "30309847a22c069a8654782a7307f63cced73abd",
+      "unmatched_commits": [
+        "83aaa249330b90e7c4510f0a9c504751a50751eb",
+        "d907aafe181f2ab55eedc5d08ca48ce3cc1b2419",
+        "30309847a22c069a8654782a7307f63cced73abd"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/codex/metal-retile-shape",
+      "sha": "ecca07cc4c6f1880fd6c40d821737b8f7cc818a6",
+      "unmatched_commits": [
+        "83aaa249330b90e7c4510f0a9c504751a50751eb",
+        "d907aafe181f2ab55eedc5d08ca48ce3cc1b2419",
+        "ecca07cc4c6f1880fd6c40d821737b8f7cc818a6"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/codex/metal-retile-texture-fusion",
+      "sha": "511473e351248be5546ef0f82fcfe0b8b848192d",
+      "unmatched_commits": [
+        "83aaa249330b90e7c4510f0a9c504751a50751eb",
+        "d907aafe181f2ab55eedc5d08ca48ce3cc1b2419",
+        "511473e351248be5546ef0f82fcfe0b8b848192d"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/codex/metal-retile-two-buffer",
+      "sha": "9833625e006b175e01147f2bfd1b3f0259b5abfc",
+      "unmatched_commits": [
+        "83aaa249330b90e7c4510f0a9c504751a50751eb",
+        "d907aafe181f2ab55eedc5d08ca48ce3cc1b2419",
+        "9833625e006b175e01147f2bfd1b3f0259b5abfc"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/codex/signed-distribution",
+      "sha": "80fe05494336bb45fd00328c258e9d5a79d85bd3",
+      "unmatched_commits": [
+        "56b6b9b9a57c1e7ac88ace16353133bf4e62f5da",
+        "3cbcc7faaca4f10aa7c13fc9ec944cc45368f482",
+        "f2da08af560b8d59b15138a71856272e4a01ebd5",
+        "8b9a998e6419ee5362f9147288a56e2f74f332dd",
+        "b4e37172e8301f1e834f00079ede29407e342eef",
+        "80fe05494336bb45fd00328c258e9d5a79d85bd3"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/adreno-vertex-atlas-lifetime",
+      "sha": "aa7595b3238470b829833a7680806290e6b6526e",
+      "unmatched_commits": [],
+      "equivalent_commits": [
+        "aa7595b3238470b829833a7680806290e6b6526e"
+      ]
+    },
+    {
+      "ref": "origin/dmikey/android-adreno-draw-lists",
+      "sha": "466e928642f0ac98c983efe4afd28f09056a681d",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-cpu-jit",
+      "sha": "367a2788d45530d36705ddcf3d7826b3f2179583",
+      "unmatched_commits": [
+        "367a2788d45530d36705ddcf3d7826b3f2179583"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-daijisho-device",
+      "sha": "03285538fadce912bffcb408da03253012df6474",
+      "unmatched_commits": [
+        "79cbb4aa3ad181953d11beac0460267620dcb9bc",
+        "0d830251e16fa7cc9a0bb154933144d06a767c55",
+        "aae77adc4f9f02b8ee7184d0c33a425b83956b28"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-daijisho-launch",
+      "sha": "31c2cd8c52da69db8debb8b04fab99d73b5f77b6",
+      "unmatched_commits": [
+        "79cbb4aa3ad181953d11beac0460267620dcb9bc",
+        "0d830251e16fa7cc9a0bb154933144d06a767c55",
+        "234837c985c06d44286f278a0d18f69a5ab7df0b",
+        "a04ea341d50e31fa3106f501e0e0bf589bf718e5"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-display-parity",
+      "sha": "4db638478e801aa9586ca405b778d33d73318c25",
+      "unmatched_commits": [
+        "3c32d1a49fb5cf20f3638ef403a0fc874f7325e5",
+        "70d4380d44f7fd32f843d374d854e743f7603a00",
+        "b7cdf84a4640d53e84c10bcc249e324817674151",
+        "773370e44037dec1f29a99b90e8d2df3445c0774",
+        "2bcc5b83dfdc860f5187fb352e4ef2b5d9eac401",
+        "f62095816d4f8b0167d19e4f2bf1ae1dfb370436",
+        "d895e5eb4eb1b6d8ec672a8d8f844c2bee9f61ae",
+        "b4bdde6d21b6f4e7b480caf8bf3b1eb75524385d",
+        "4ed92091d105fcd048a7bbbd522bd9e625555427",
+        "853b75ae627007565ac3046dd760d9249253fe3c",
+        "0f79ca39802d746b8c06bfc31561b4fdfaf18b10",
+        "ba8abfe66d00b35d8f7a03808fbb2d93571ce823",
+        "4db638478e801aa9586ca405b778d33d73318c25"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-drive-save-sync",
+      "sha": "e1597af547677d52581387fed6bcc19524c68e26",
+      "unmatched_commits": [
+        "03fee15de029f2603057f3ea51a65173c4438770",
+        "c2e8d320ccdf4ab4b1afdeba3027f994e500bca5",
+        "797f454091a85f4a623f93ca02c18d2ffa4acef9",
+        "e1597af547677d52581387fed6bcc19524c68e26"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-dual-display",
+      "sha": "34bfb74654659dad4a19da451d728e7cc0247e2c",
+      "unmatched_commits": [
+        "243637bb8f89ba42866f59dcac4497240f9bc543",
+        "9ca443d851775c47f70b8abc19f244410860b5c6",
+        "34bfb74654659dad4a19da451d728e7cc0247e2c"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-gles-fog-lut",
+      "sha": "e96cf0984786adf0cf57967b3b249612174ace58",
+      "unmatched_commits": [
+        "130bfe7bbf824cb47fdeba6ffbaf5ba1a2c707fa",
+        "2d8e639fa9f87ac18063489caa38f511ee225e72",
+        "f463f76476ac1dc0ff2235ec734189214e2cf9df",
+        "9de4143172e4e2b791763df0c749d5088513a740",
+        "63bffd4477a7b581a3799002466c44752b748b7a",
+        "e96cf0984786adf0cf57967b3b249612174ace58"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-gles-lut-pbo",
+      "sha": "557d729836ab5042306581a51b69b2073b8520c0",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-gles-lut-trace",
+      "sha": "4c9563a29bd7ececaa23a5a0c0dd48f7b5e04623",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-gles-tail-timing",
+      "sha": "4b3d7f6eb1ed1ddf445dac119ba745505a862580",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-indexed-draw-timing",
+      "sha": "b0e7f96e586d39707abd70f77ea02520bac8cc52",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-jit-preview",
+      "sha": "2845801601667b228b1986888a586cf8c14f8f42",
+      "unmatched_commits": [
+        "2845801601667b228b1986888a586cf8c14f8f42"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-knit-icons",
+      "sha": "df9c1d208513a4af558b3342706e43caefd197e8",
+      "unmatched_commits": [
+        "df9c1d208513a4af558b3342706e43caefd197e8"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-lut-residency",
+      "sha": "a2733cc905be35886c8b872d60e203773f380bca",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-mailbox-flicker",
+      "sha": "ebbe4e2e2c8b5f514c3327fd05d5cd57a189d789",
+      "unmatched_commits": [
+        "130bfe7bbf824cb47fdeba6ffbaf5ba1a2c707fa",
+        "2d8e639fa9f87ac18063489caa38f511ee225e72",
+        "f463f76476ac1dc0ff2235ec734189214e2cf9df",
+        "9de4143172e4e2b791763df0c749d5088513a740",
+        "63bffd4477a7b581a3799002466c44752b748b7a",
+        "e96cf0984786adf0cf57967b3b249612174ace58",
+        "5cbbf68897e58779727f5a5ac037604879a2751c",
+        "07c5d902f9f2707cb6f9ae1f12d7f4be48e7b7fd",
+        "c190bec383b104a98b8cd2ba4c26ada11d537963",
+        "3586abfa196246a8d051d444acb755cc964acd9d",
+        "a56d310b75b7c42050711fbc18e3e320876666ca",
+        "1fe2ff705520bca83bc0bd612e918a75baaa08a0",
+        "bf783a17b2b6cb3edfd0fd19a975c88d8a26c957",
+        "ead939b468e7ca98c9ab904f577148cbd813256d",
+        "ebbe4e2e2c8b5f514c3327fd05d5cd57a189d789"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-mali-single-vertex-dispatch",
+      "sha": "70d4380d44f7fd32f843d374d854e743f7603a00",
+      "unmatched_commits": [
+        "3c32d1a49fb5cf20f3638ef403a0fc874f7325e5",
+        "70d4380d44f7fd32f843d374d854e743f7603a00"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-mali-unused-quaternion",
+      "sha": "773370e44037dec1f29a99b90e8d2df3445c0774",
+      "unmatched_commits": [
+        "3c32d1a49fb5cf20f3638ef403a0fc874f7325e5",
+        "70d4380d44f7fd32f843d374d854e743f7603a00",
+        "b7cdf84a4640d53e84c10bcc249e324817674151",
+        "773370e44037dec1f29a99b90e8d2df3445c0774"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-painted-icons",
+      "sha": "593329c85cc1497eb09ca42c85975bd641525e74",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-refresh-p95",
+      "sha": "07c5d902f9f2707cb6f9ae1f12d7f4be48e7b7fd",
+      "unmatched_commits": [
+        "130bfe7bbf824cb47fdeba6ffbaf5ba1a2c707fa",
+        "2d8e639fa9f87ac18063489caa38f511ee225e72",
+        "f463f76476ac1dc0ff2235ec734189214e2cf9df",
+        "9de4143172e4e2b791763df0c749d5088513a740",
+        "63bffd4477a7b581a3799002466c44752b748b7a",
+        "e96cf0984786adf0cf57967b3b249612174ace58",
+        "5cbbf68897e58779727f5a5ac037604879a2751c",
+        "07c5d902f9f2707cb6f9ae1f12d7f4be48e7b7fd"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/android-single-render-thread",
+      "sha": "ec018da4eb22762a68135f74ca4678068aa72000",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/clear-encrypted-dump-error",
+      "sha": "0bed84f42b8bda7c7d0dff4654d6b8aa1a739a04",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/cross-platform-rc",
+      "sha": "90c9892e7841a266e8621e70bd79371eb9647dd5",
+      "unmatched_commits": [
+        "7fd1592cf4bc5635b43d0e1ece64825ffdb2177f",
+        "99239f8f94b2ac880a66b4d4080c032c8dffd5f4",
+        "5dcd10f7048de4d425311d83e6bac3d5fc65a499",
+        "654b22bf4981d780116128416c85845136347902",
+        "84476d8345597731c367fb687c9567797822ed37",
+        "e9e43205cb90a4c732e97dad95415cb9891e2fa0",
+        "0cf6954fb8ce0f4119a7d8ab6ca0758cf7cbf969",
+        "dc2808ea087d0dd494d68d7cd1e9a26c40bb4c9f",
+        "9445009ee1fe3578235f5ee4c178ae44ecdf8c11",
+        "0d6a3f1f39bc6f8fd99d57277e8f8d30a66da9d2",
+        "a5475bccd85aad7bde295e865e603910880bc3c6",
+        "9343f9e9ed641255edd71814b9e381707ee61117",
+        "e0535367fb43ac18705b965faeeb7464982e8472",
+        "1c1024e493b841f517ef9c0e0e3db6dcbb736f53",
+        "0b3c2f8fa5455c54f7b0711dbdb675234b9bd448",
+        "f6d306fed258c40d8e149614c4b5fdad3fa93b4b",
+        "e797cb1c7b7dffed37aa5ae43c7c1abec4e2fa5e",
+        "90c9892e7841a266e8621e70bd79371eb9647dd5"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/fix-gles-screenshot-state",
+      "sha": "4c8e1f991efec0f7f96ce9e534be2e3873e26c07",
+      "unmatched_commits": [
+        "f0904546c14f0dc2e10df3a9122080b1279bc489",
+        "ebca1d7467a9fc9017d936b55bdb2882c63fb783"
+      ],
+      "equivalent_commits": [
+        "4c8e1f991efec0f7f96ce9e534be2e3873e26c07"
+      ]
+    },
+    {
+      "ref": "origin/dmikey/gcloud-gles-clip-distance",
+      "sha": "9a097470dfc951f5dcda0b33383bb85358a2ae92",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/gcloud-ready-shader-fallback",
+      "sha": "c054846b55678abea5a88fa8162cfe03ceba2931",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/gcloud-shader-burst-findings",
+      "sha": "3ef0833610a1e864e0eb2b254d5daa45940ce7ae",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/gles-async-exact-fallback",
+      "sha": "ba8abfe66d00b35d8f7a03808fbb2d93571ce823",
+      "unmatched_commits": [
+        "3c32d1a49fb5cf20f3638ef403a0fc874f7325e5",
+        "70d4380d44f7fd32f843d374d854e743f7603a00",
+        "b7cdf84a4640d53e84c10bcc249e324817674151",
+        "773370e44037dec1f29a99b90e8d2df3445c0774",
+        "2bcc5b83dfdc860f5187fb352e4ef2b5d9eac401",
+        "f62095816d4f8b0167d19e4f2bf1ae1dfb370436",
+        "d895e5eb4eb1b6d8ec672a8d8f844c2bee9f61ae",
+        "b4bdde6d21b6f4e7b480caf8bf3b1eb75524385d",
+        "4ed92091d105fcd048a7bbbd522bd9e625555427",
+        "853b75ae627007565ac3046dd760d9249253fe3c",
+        "0f79ca39802d746b8c06bfc31561b4fdfaf18b10",
+        "ba8abfe66d00b35d8f7a03808fbb2d93571ce823"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/gles-screenshot-state-fix",
+      "sha": "da1fe02225da4bce7a9209844ea547b5394ec104",
+      "unmatched_commits": [
+        "130bfe7bbf824cb47fdeba6ffbaf5ba1a2c707fa",
+        "2d8e639fa9f87ac18063489caa38f511ee225e72",
+        "f463f76476ac1dc0ff2235ec734189214e2cf9df",
+        "9de4143172e4e2b791763df0c749d5088513a740",
+        "63bffd4477a7b581a3799002466c44752b748b7a",
+        "e96cf0984786adf0cf57967b3b249612174ace58",
+        "5cbbf68897e58779727f5a5ac037604879a2751c",
+        "07c5d902f9f2707cb6f9ae1f12d7f4be48e7b7fd",
+        "c190bec383b104a98b8cd2ba4c26ada11d537963",
+        "3586abfa196246a8d051d444acb755cc964acd9d",
+        "a56d310b75b7c42050711fbc18e3e320876666ca",
+        "1fe2ff705520bca83bc0bd612e918a75baaa08a0",
+        "bf783a17b2b6cb3edfd0fd19a975c88d8a26c957",
+        "ead939b468e7ca98c9ab904f577148cbd813256d",
+        "da1fe02225da4bce7a9209844ea547b5394ec104"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/ios-cover-art-catalog-fallback",
+      "sha": "96dbd51ed66566f5cfc4e45d6b77e62b565e5c99",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/m1-local-work-snapshot",
+      "sha": "ed023fd95f6e62e47161ca05b395c2a8db3e96b5",
+      "unmatched_commits": [
+        "ed023fd95f6e62e47161ca05b395c2a8db3e96b5"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-exact-geometry",
+      "sha": "d5a3e2a7090c7eb39809d9cb203415f487bb3ddd",
+      "unmatched_commits": [
+        "7249f2b9d43631f069df0dbf88645070fc92f551",
+        "272da98346b4bf569b2bd5696301e52ed9f34cd2",
+        "f14ca6954b020c1334010d7990f1895a445ff289",
+        "d5a3e2a7090c7eb39809d9cb203415f487bb3ddd"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-exact-geometry-qa",
+      "sha": "202569b67a7ff48947da84881b642e16335a9b18",
+      "unmatched_commits": [
+        "7249f2b9d43631f069df0dbf88645070fc92f551",
+        "525ceda5b12dedd6968ffadb7ecdb500cb4ca884",
+        "202569b67a7ff48947da84881b642e16335a9b18"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-exact-vertex-fallback",
+      "sha": "a56d310b75b7c42050711fbc18e3e320876666ca",
+      "unmatched_commits": [
+        "130bfe7bbf824cb47fdeba6ffbaf5ba1a2c707fa",
+        "2d8e639fa9f87ac18063489caa38f511ee225e72",
+        "f463f76476ac1dc0ff2235ec734189214e2cf9df",
+        "9de4143172e4e2b791763df0c749d5088513a740",
+        "63bffd4477a7b581a3799002466c44752b748b7a",
+        "e96cf0984786adf0cf57967b3b249612174ace58",
+        "5cbbf68897e58779727f5a5ac037604879a2751c",
+        "07c5d902f9f2707cb6f9ae1f12d7f4be48e7b7fd",
+        "c190bec383b104a98b8cd2ba4c26ada11d537963",
+        "3586abfa196246a8d051d444acb755cc964acd9d",
+        "a56d310b75b7c42050711fbc18e3e320876666ca"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-fog-residency",
+      "sha": "9ed87921889dbba810ba82b734d6016b9780d617",
+      "unmatched_commits": [
+        "9ed87921889dbba810ba82b734d6016b9780d617"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-fog-smoke-followup",
+      "sha": "d22784373f6e4c04709b7a699e157998bb9b6f5b",
+      "unmatched_commits": [
+        "130bfe7bbf824cb47fdeba6ffbaf5ba1a2c707fa",
+        "2d8e639fa9f87ac18063489caa38f511ee225e72",
+        "d22784373f6e4c04709b7a699e157998bb9b6f5b"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-gadd-draw-followup",
+      "sha": "37f44ff5eda69c5827c909cdf6af5d88ddb035c2",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-gles-packet-census",
+      "sha": "1fb11c0ba1ac1c169c59be2b44a09f0c12eee92f",
+      "unmatched_commits": [
+        "b1f4ebc31bc2344e9c6687dfcc32b70354d33aba",
+        "39b02a10306fe0e4f9ad91fea0e444afb8204788",
+        "1fb11c0ba1ac1c169c59be2b44a09f0c12eee92f"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-packed-snapshot-test",
+      "sha": "84c8ae72e00088011c3b3b3ed68a6afe8c6e04a6",
+      "unmatched_commits": [
+        "84c8ae72e00088011c3b3b3ed68a6afe8c6e04a6"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-pica-interpreter-fixture",
+      "sha": "bf783a17b2b6cb3edfd0fd19a975c88d8a26c957",
+      "unmatched_commits": [
+        "130bfe7bbf824cb47fdeba6ffbaf5ba1a2c707fa",
+        "2d8e639fa9f87ac18063489caa38f511ee225e72",
+        "f463f76476ac1dc0ff2235ec734189214e2cf9df",
+        "9de4143172e4e2b791763df0c749d5088513a740",
+        "63bffd4477a7b581a3799002466c44752b748b7a",
+        "e96cf0984786adf0cf57967b3b249612174ace58",
+        "5cbbf68897e58779727f5a5ac037604879a2751c",
+        "07c5d902f9f2707cb6f9ae1f12d7f4be48e7b7fd",
+        "c190bec383b104a98b8cd2ba4c26ada11d537963",
+        "3586abfa196246a8d051d444acb755cc964acd9d",
+        "a56d310b75b7c42050711fbc18e3e320876666ca",
+        "1fe2ff705520bca83bc0bd612e918a75baaa08a0",
+        "bf783a17b2b6cb3edfd0fd19a975c88d8a26c957"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-resident-ordinal",
+      "sha": "a54853413d08bd8114eae902af3b6d7995e086a8",
+      "unmatched_commits": [
+        "a54853413d08bd8114eae902af3b6d7995e086a8"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-separable-fragment-cache",
+      "sha": "ece6e79fc1775767195422049f5c2a16d8b9607e",
+      "unmatched_commits": [
+        "130bfe7bbf824cb47fdeba6ffbaf5ba1a2c707fa",
+        "2d8e639fa9f87ac18063489caa38f511ee225e72",
+        "f463f76476ac1dc0ff2235ec734189214e2cf9df",
+        "9de4143172e4e2b791763df0c749d5088513a740",
+        "63bffd4477a7b581a3799002466c44752b748b7a",
+        "e96cf0984786adf0cf57967b3b249612174ace58",
+        "5cbbf68897e58779727f5a5ac037604879a2751c",
+        "07c5d902f9f2707cb6f9ae1f12d7f4be48e7b7fd",
+        "c190bec383b104a98b8cd2ba4c26ada11d537963",
+        "3586abfa196246a8d051d444acb755cc964acd9d",
+        "a56d310b75b7c42050711fbc18e3e320876666ca",
+        "1fe2ff705520bca83bc0bd612e918a75baaa08a0",
+        "bf783a17b2b6cb3edfd0fd19a975c88d8a26c957",
+        "ead939b468e7ca98c9ab904f577148cbd813256d",
+        "da1fe02225da4bce7a9209844ea547b5394ec104",
+        "8cbddd1d392a9a3306f5c1a94080515ca108a7a4",
+        "1c797952b65a09f995eca8c5b9e37b7e24c11569",
+        "ece6e79fc1775767195422049f5c2a16d8b9607e"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-structured-shader-dispatch",
+      "sha": "33d9aaba3079ab154769183bfee696b374964205",
+      "unmatched_commits": [
+        "be21236cf6a8a90add3d4c4cd2362a700c3e3989",
+        "7259be6770dda3682f912ae8235be4510314e871",
+        "33d9aaba3079ab154769183bfee696b374964205"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/mali-vertex-stage-priority",
+      "sha": "c0a625b3a69e6e7aff275e3c43189230376e5d60",
+      "unmatched_commits": [
+        "130bfe7bbf824cb47fdeba6ffbaf5ba1a2c707fa",
+        "2d8e639fa9f87ac18063489caa38f511ee225e72",
+        "f463f76476ac1dc0ff2235ec734189214e2cf9df",
+        "9de4143172e4e2b791763df0c749d5088513a740",
+        "63bffd4477a7b581a3799002466c44752b748b7a",
+        "e96cf0984786adf0cf57967b3b249612174ace58",
+        "5cbbf68897e58779727f5a5ac037604879a2751c",
+        "07c5d902f9f2707cb6f9ae1f12d7f4be48e7b7fd",
+        "87e54254b08d7e19e8c3c0a6df91b0d98a05901d",
+        "62bf2a8a9a20abc65b3d571cb9c356d5fcaef9c2",
+        "c0a625b3a69e6e7aff275e3c43189230376e5d60"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/metal-stagein-runtime-tev",
+      "sha": "f025eb4e9e4ffea65c993f4ab1831d27658af2b1",
+      "unmatched_commits": [
+        "f025eb4e9e4ffea65c993f4ab1831d27658af2b1"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/nightly-signed-release",
+      "sha": "9b0b5015e0d2700c414f0c5508260bb18d5910b2",
+      "unmatched_commits": [
+        "46829b69dc3cf89f293842991964ea4f951bba97",
+        "f199c681be0b8ada3a202d1dc0ecbd3bf5cde864",
+        "911e3af76179e2ce22a5b92937d3467264acf658",
+        "3c99e0fa169d436f6c1e31badd2b326aa11cf738",
+        "85ed6b67710037898dcc88a5457b56e2997add65",
+        "70553d7e6beb699dd3c25b68758f1c2117972615",
+        "56b0641c094286b25e4c075d36dae77175c5b155",
+        "87dca534362219e0a1a2bd5b2175d82ea2a7b0ba",
+        "5ba393e964a8a984126f3a12b71d22d05dd24a1f",
+        "0e6df326cb7341fc0118bb071002dd37d4e118e0",
+        "a763155da70bafe2aadee1d0873114733d91036a",
+        "a40c222f8fe6317ed40877d64c4992ddc32c67c8",
+        "e9003f8f497f6995d0411ddc6d96c048f6c6e655",
+        "7037f6668ed1c2a704ef7e047d15ba9fee2977e7",
+        "77a77d5edb742e1fdb14296287d693ead79fc244",
+        "9b0b5015e0d2700c414f0c5508260bb18d5910b2"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rc-release-index",
+      "sha": "90c9892e7841a266e8621e70bd79371eb9647dd5",
+      "unmatched_commits": [
+        "7fd1592cf4bc5635b43d0e1ece64825ffdb2177f",
+        "99239f8f94b2ac880a66b4d4080c032c8dffd5f4",
+        "5dcd10f7048de4d425311d83e6bac3d5fc65a499",
+        "654b22bf4981d780116128416c85845136347902",
+        "84476d8345597731c367fb687c9567797822ed37",
+        "e9e43205cb90a4c732e97dad95415cb9891e2fa0",
+        "0cf6954fb8ce0f4119a7d8ab6ca0758cf7cbf969",
+        "dc2808ea087d0dd494d68d7cd1e9a26c40bb4c9f",
+        "9445009ee1fe3578235f5ee4c178ae44ecdf8c11",
+        "0d6a3f1f39bc6f8fd99d57277e8f8d30a66da9d2",
+        "a5475bccd85aad7bde295e865e603910880bc3c6",
+        "9343f9e9ed641255edd71814b9e381707ee61117",
+        "e0535367fb43ac18705b965faeeb7464982e8472",
+        "1c1024e493b841f517ef9c0e0e3db6dcbb736f53",
+        "0b3c2f8fa5455c54f7b0711dbdb675234b9bd448",
+        "f6d306fed258c40d8e149614c4b5fdad3fa93b4b",
+        "e797cb1c7b7dffed37aa5ae43c7c1abec4e2fa5e",
+        "90c9892e7841a266e8621e70bd79371eb9647dd5"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-apple-gles-test-apk",
+      "sha": "ade002e118e4049f9a2c3dc8a730e58301118959",
+      "unmatched_commits": [
+        "618303c879805bb3c88bc65c4eac1ba961ca47a2",
+        "3fba549f239973af8cb75274fce14b1f39e235c8",
+        "1de808d649307aea7432a5572da71e102ad14912",
+        "e8d0b99cf5b248b4d589feb9236cb5cf78c6b279",
+        "9139f55e8a23004707bd39f7d6284a0eec228223",
+        "88b08c56f6d31a852629e39e173af67ac870e17c",
+        "ade002e118e4049f9a2c3dc8a730e58301118959"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-darkmoon-link-device",
+      "sha": "b15db5f6da6c6acef7e6767780a10f0dc5a7cbcb",
+      "unmatched_commits": [
+        "d3105de89d93c20f3b5405a2a3faa0b31412ce85",
+        "044091aa5c214f5b4947406f6abc38be71f0f203",
+        "ae10de7f8b147391744f68ab7c2d16be5d09b2d5",
+        "b15db5f6da6c6acef7e6767780a10f0dc5a7cbcb"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-darkmoon-shader-profile",
+      "sha": "4006d3f1907ae7d87e18d863c458102d3e4be017",
+      "unmatched_commits": [
+        "d3105de89d93c20f3b5405a2a3faa0b31412ce85",
+        "044091aa5c214f5b4947406f6abc38be71f0f203",
+        "ae10de7f8b147391744f68ab7c2d16be5d09b2d5",
+        "d4b8f325c740c440b3675427afbfb7a6a4ff63b4",
+        "a4d3b70cd7753715beae3fd17a4d6dc97a8aba52",
+        "4006d3f1907ae7d87e18d863c458102d3e4be017"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-dynarmic-profile",
+      "sha": "9f3fdda34204bd859649cc6e3eb40140c008278f",
+      "unmatched_commits": [
+        "c68e36122af937bc3d3e2271355b6a98c102c32a",
+        "9f3fdda34204bd859649cc6e3eb40140c008278f"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-gles-depth-verification",
+      "sha": "61819fb2ed67416a8f737d310cfae02c310903df",
+      "unmatched_commits": [
+        "c026cb663ce711fd06ba5da4d9b02043c936c1db",
+        "61819fb2ed67416a8f737d310cfae02c310903df"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-indexed-async-apk",
+      "sha": "001bddf467d35f6a08b9ef75f2127ea8897f1e3e",
+      "unmatched_commits": [
+        "83c0ccc5df092aa4b72b4e6c4b3b29bc42fcb1ce",
+        "9ced71842a6b170ecfb1a3b2efb6032213644fdc",
+        "001bddf467d35f6a08b9ef75f2127ea8897f1e3e"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-indexed-test-apk",
+      "sha": "1b6c4fa68b779b5350dda8911bfa242c65e9855a",
+      "unmatched_commits": [
+        "cd8a30523dcdafd01120408866ef737941756a07",
+        "1b6c4fa68b779b5350dda8911bfa242c65e9855a"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-main-apk",
+      "sha": "9139f55e8a23004707bd39f7d6284a0eec228223",
+      "unmatched_commits": [
+        "618303c879805bb3c88bc65c4eac1ba961ca47a2",
+        "3fba549f239973af8cb75274fce14b1f39e235c8",
+        "1de808d649307aea7432a5572da71e102ad14912",
+        "e8d0b99cf5b248b4d589feb9236cb5cf78c6b279",
+        "9139f55e8a23004707bd39f7d6284a0eec228223"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-native-readback-fixed",
+      "sha": "f33d2dc3f8ea727473ec4860c78e5fee3a142369",
+      "unmatched_commits": [
+        "e5ff616efd7512f857332e090b58c2a250dcc3e9",
+        "4892403947a9a2d0906bd9ad1823c8c429b3c362",
+        "d2123fd3315731f1ddd33b07f91076c8b4e681e6",
+        "033dffcd95cc11420523dfa93cd378134a858e16",
+        "2a629e589c5fd56875ae2faad1da50e2758d8339",
+        "e48c299830a24f1caeb5ab01b59a66591db346e2",
+        "f33d2dc3f8ea727473ec4860c78e5fee3a142369"
+      ],
+      "equivalent_commits": [
+        "5bc9ef300c55a4ca2d1f90cc08741fcf6e886d93"
+      ]
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-native-readback-probe",
+      "sha": "033dffcd95cc11420523dfa93cd378134a858e16",
+      "unmatched_commits": [
+        "e5ff616efd7512f857332e090b58c2a250dcc3e9",
+        "4892403947a9a2d0906bd9ad1823c8c429b3c362",
+        "d2123fd3315731f1ddd33b07f91076c8b4e681e6",
+        "033dffcd95cc11420523dfa93cd378134a858e16"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-phase-profiling",
+      "sha": "d2123fd3315731f1ddd33b07f91076c8b4e681e6",
+      "unmatched_commits": [
+        "e5ff616efd7512f857332e090b58c2a250dcc3e9",
+        "4892403947a9a2d0906bd9ad1823c8c429b3c362",
+        "d2123fd3315731f1ddd33b07f91076c8b4e681e6"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-pica-cpu",
+      "sha": "ae49c76cc42ee63388cb690af9998ba2ae635780",
+      "unmatched_commits": [],
+      "equivalent_commits": [
+        "ae49c76cc42ee63388cb690af9998ba2ae635780"
+      ]
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-rolling-fetch-probe",
+      "sha": "a8630a49dad5d1f07a3e30e097760ec3df3ad660",
+      "unmatched_commits": [
+        "e5ff616efd7512f857332e090b58c2a250dcc3e9",
+        "4892403947a9a2d0906bd9ad1823c8c429b3c362",
+        "d2123fd3315731f1ddd33b07f91076c8b4e681e6",
+        "3fc2def15081ccfc820576cbaa198560094eb1b3",
+        "a8630a49dad5d1f07a3e30e097760ec3df3ad660"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/rg-slide-scissor-probe",
+      "sha": "8fa0afc71aabbd5f8ee5831107f821258c4bec1c",
+      "unmatched_commits": [
+        "e5ff616efd7512f857332e090b58c2a250dcc3e9",
+        "4892403947a9a2d0906bd9ad1823c8c429b3c362",
+        "7681ee6bc1899fc56b102711c71f5764810ac623",
+        "8fa0afc71aabbd5f8ee5831107f821258c4bec1c"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/shader-hint-prototype",
+      "sha": "4810f5139fe7d81c23db915f588b7dcde7be3e2a",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/dmikey/slide-used-vertex-inputs",
+      "sha": "3da7a43c73fa3da08e235710fc7aa909a610bfd7",
+      "unmatched_commits": [
+        "f0904546c14f0dc2e10df3a9122080b1279bc489",
+        "ebca1d7467a9fc9017d936b55bdb2882c63fb783",
+        "25f72b52d9e06601874a14ef9d8b2a9f7f7ab57b",
+        "3da7a43c73fa3da08e235710fc7aa909a610bfd7"
+      ],
+      "equivalent_commits": [
+        "4c8e1f991efec0f7f96ce9e534be2e3873e26c07"
+      ]
+    },
+    {
+      "ref": "origin/feature/mobile-cia-conversion-20261128",
+      "sha": "e8a0e7d54a7c770d6a3c635d0a0c934a06c33ddd",
+      "unmatched_commits": [
+        "dee2ef6f04c907bd15605eb24198cc7cf244318a",
+        "e8a0e7d54a7c770d6a3c635d0a0c934a06c33ddd"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/fix/android-data-write-recovery-20261125",
+      "sha": "5bec423f2e1e37da57f7df560589bb145a285683",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/fix/android-guest-write-preflight-20261125",
+      "sha": "2b186451bcf5e61bfef1732b92a73c9650283f2b",
+      "unmatched_commits": [],
+      "equivalent_commits": [
+        "2b186451bcf5e61bfef1732b92a73c9650283f2b"
+      ]
+    },
+    {
+      "ref": "origin/fix/android-state-seek",
+      "sha": "3c54c4949aaebc4c900aee7f52aa1c4b055a1505",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/fix/guest-write-preflight-main",
+      "sha": "08dc3874375982b8b9b49c136515ebdc301ddffc",
+      "unmatched_commits": [],
+      "equivalent_commits": [
+        "08dc3874375982b8b9b49c136515ebdc301ddffc"
+      ]
+    },
+    {
+      "ref": "origin/fix/nojit-source-validation-20261125",
+      "sha": "55b70d70cf94f72ee57ad8b37e23f0962ba1bacc",
+      "unmatched_commits": [
+        "55b70d70cf94f72ee57ad8b37e23f0962ba1bacc"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/perf/m1-accepted-metal-restore-20261202",
+      "sha": "9b439b80e057c1783359e50b119a9f7ed9268de5",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/perf/m1-metal-draw-encoding-20261127",
+      "sha": "19ba3ba3988dc0bcb157b65d42e1e8c6be87bb09",
+      "unmatched_commits": [
+        "56c20b90537c0953c6a1b9a994025fae75ea0a1e",
+        "19ba3ba3988dc0bcb157b65d42e1e8c6be87bb09"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/perf/m1-metal-index-snapshot-20261127",
+      "sha": "0925789e8ebf7cff8163de31853083cb3af146a0",
+      "unmatched_commits": [
+        "9f7d946e8614bc3348866d09f2b4432ada7f15fd",
+        "a83c2b966df33673fb0397b879310199c1fe62b5",
+        "23e9b9a392764f3fa92f1798b2f2bc4065ae5a4c",
+        "bba21a509be055c6ad0e0071f76e651c66721a63",
+        "eb158e2bbf0f44df1cc4da5f350e66a8c1f20026",
+        "f126686795e8512fab75de0afd20f1c81e6ed638",
+        "84e8db800b84c6af3d8725fd76ca5ffc27b29774",
+        "37b860299cb9e97479578b29823be518a49fc6e3",
+        "8274834662873e2b55aca29a2a4b773d85eaa935",
+        "db113b30970d9f97e2c4e906733513a3f316e507",
+        "e2f1f580e7c8201694893d5b72cdd12155a31f9f",
+        "9ee8ad3f3e9b86d92fe33cf1338b0622cbfb8d1d",
+        "a4b5c7c443ce11316778ed2c119d1b1c9fb13120",
+        "2d1c420ccdd56b82c31e5a27bbe9dc5798c4f079",
+        "f4df914dcdd197f798a7ce58569dbea119f11cd7",
+        "b60260f66f467eb4a8d4d09c77e90a9a03a81ec4",
+        "ddb6357676403f0232eb50a1082ae4e8770bc1d5",
+        "4c472387744317cd9d7ecfec2f332a542dcc29c8",
+        "e7978c7d0116067c20029877c5791674e7d5ad1a",
+        "af3fccd30279476afcf23f5b07f8b6acf201d3a8",
+        "e3b3da54ef559b0c11cbd6537566b04408744c30",
+        "3d9da2d539db691ec40dcd25b0dffff06ed2b60c",
+        "5663906c7a17a63b5fa59f64b340144825ecde1d",
+        "375c0e7f5d2394b63c451bda6569a73ac94be520",
+        "69a2c775062590366dd0149d83f1ea5eed3dd28c",
+        "4fc430352d9ec6d794a857e92be03e9d11aa1bb5",
+        "340020d742ecee6082ecd7c17e8606542560f158",
+        "0925789e8ebf7cff8163de31853083cb3af146a0"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/perf/m1-metal-owner-20261127",
+      "sha": "6016c48af467c1f119d7931d31ebb7cb571fa6d0",
+      "unmatched_commits": [
+        "75f1f3851a655ad8a2ca55401b71915ff8cf5f1b",
+        "5259e487011e7962006187be6e03e71af83c27c8",
+        "6016c48af467c1f119d7931d31ebb7cb571fa6d0"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/perf/m1-metal-raw-resolve-20261127",
+      "sha": "f66e3b28ffe3ae767ec6827f4061ae58cd3ee7c0",
+      "unmatched_commits": [
+        "f66e3b28ffe3ae767ec6827f4061ae58cd3ee7c0"
+      ],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/perf/rg-slide-persistent-uniform-default",
+      "sha": "8418e29faef42cdaa7eb8b27c0c3dc17d53a7824",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    },
+    {
+      "ref": "origin/private/gcloud-unused-quaternion-v1",
+      "sha": "0eac87331b69afc744e3a9215c2b499038aabc11",
+      "unmatched_commits": [],
+      "equivalent_commits": []
+    }
+  ],
+  "local_recovered_work": [
+    {
+      "ref": "archive/local-checkout-20261207",
+      "sha": "5e5e5a04ca94a9da25c478507e76812b999190fe",
+      "status": "historical source preserved, not active main implementation"
+    },
+    {
+      "ref": "perf/m1-draw-display-composite-20261207",
+      "sha": "fc0790d839c53b0e6e8044230fffe542b647d351",
+      "status": "closed unsuccessful optimization; default off/source patch retained"
+    }
+  ]
+}

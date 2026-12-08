@@ -76,6 +76,7 @@ enum class ResultStatus {
     ErrorMemoryAllocationFailed,
     ErrorEncrypted,
     ErrorNoEntryPoint,
+    ErrorMissingSeed, // Appended to preserve existing status values.
 };
 
 constexpr u32 MakeMagic(char a, char b, char c, char d) {

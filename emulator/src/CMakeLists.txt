@@ -50,7 +50,6 @@ if (MSVC)
         /Zo
         /permissive-
         /EHsc
-        /std:c++latest
         /volatile:iso
         /Zc:externConstexpr
         /Zc:inline
@@ -148,10 +147,20 @@ if ((CARA_SOFTWARE_PRESENTATION OR CARA_MAC_SDL_DEV_HOST) AND NOT CMAKE_SYSTEM_N
     add_test(NAME cara-guest-fs-host-failure COMMAND cara-guest-fs-host-failure-self-test)
     add_executable(cara-save-archive-relocation-self-test save_archive_relocation_self_test.cpp)
     target_link_libraries(cara-save-archive-relocation-self-test PRIVATE core common ${PLATFORM_LIBRARIES} Threads::Threads)
+    add_executable(cara-encrypted-playback-core-self-test ../../tests/encrypted_playback_core_test.cpp)
+    target_compile_options(cara-encrypted-playback-core-self-test PRIVATE -UNDEBUG)
+    target_link_libraries(cara-encrypted-playback-core-self-test PRIVATE core common cryptopp ${PLATFORM_LIBRARIES} Threads::Threads)
+    add_executable(cara-cia-crypto-stream-self-test ../../tests/cia_crypto_stream_test.cpp)
+    target_compile_options(cara-cia-crypto-stream-self-test PRIVATE -UNDEBUG)
+    target_link_libraries(cara-cia-crypto-stream-self-test PRIVATE common cryptopp ${PLATFORM_LIBRARIES} Threads::Threads)
+    add_test(NAME cara-cia-crypto-stream COMMAND cara-cia-crypto-stream-self-test)
     add_executable(cara-zip-rom-self-test ../../tests/zip_rom_test.cpp)
     target_link_libraries(cara-zip-rom-self-test PRIVATE common ${PLATFORM_LIBRARIES} Threads::Threads)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if (Python3_Interpreter_FOUND)
+        add_test(NAME cara-encrypted-playback-core
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/encrypted_playback_core_test.py"
+                $<TARGET_FILE:cara-encrypted-playback-core-self-test>)
         add_test(NAME cara-zip-rom
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/zip_rom_test.py"
                 $<TARGET_FILE:cara-zip-rom-self-test>)
@@ -328,6 +337,9 @@ if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
     file(GLOB CARA_BUNDLED_SKINS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/ios/skins/*.deltaskin")
     add_executable(cara-ios MACOSX_BUNDLE ios/main.mm ios/action_layout.mm ios/library_store.mm ios/artwork_store.mm ios/shell_controllers.mm ios/network_controller.mm ios/input_hub.mm ios/state_catalog.mm ios/feature_controllers.mm ios/configuration_store.mm ios/save_sync.mm ios/skin_layout.mm ios/skin_controls.mm ${CARA_BUNDLED_SKINS})
     cara_bundle_sevenzip_licenses(cara-ios)
+    set(cara_retail_crypto_notice "${CMAKE_CURRENT_SOURCE_DIR}/../../LICENSES/Project_CTR-MIT.txt")
+    target_sources(cara-ios PRIVATE "${cara_retail_crypto_notice}")
+    set_source_files_properties("${cara_retail_crypto_notice}" PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/Licenses")
     set_source_files_properties(${CARA_BUNDLED_SKINS} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     file(GLOB CARA_MENU_SOUNDS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/ios/MenuSounds/*.caf")
     target_sources(cara-ios PRIVATE ${CARA_MENU_SOUNDS} ios/MenuSounds/NOTICE)

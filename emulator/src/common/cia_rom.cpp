@@ -3,14 +3,21 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstring>
 #include <limits>
+#include <mutex>
 #include <optional>
 #include <vector>
+#include <cryptopp/aes.h>
+#include <cryptopp/modes.h>
 #include "common/file_util.h"
+#include "common/scope_exit.h"
 
 namespace FileUtil {
 namespace {
+std::atomic<CiaTitleKeyResolver> title_key_resolver{nullptr};
+
 constexpr u64 Align64(u64 n) {
     return (n + 63) & ~u64(63);
 }
@@ -53,6 +60,8 @@ struct Package {
     u64 title;
     Region main;
     bool encrypted;
+    Region ticket;
+    u16 main_index;
 };
 
 template <typename Read>
@@ -138,28 +147,106 @@ std::optional<Package> ReadPackage(u64 physical, Read read) {
     if (!consumed || ((title >> 32) == 0x0004000e && !main.length) || consumed != total ||
         std::any_of(header.begin() + 0x20, header.end(), [](u8 mask) { return mask != 0; }))
         return {};
-    return Package{title, main, encrypted};
+    return Package{
+        title, main, encrypted, {ticket, Little(&header[12], 4)}, static_cast<u16>(boot_index)};
 }
 
-std::optional<Region> MainContent(IOHandler& file) {
-    const auto physical = file.GetSize();
-    const auto read = [&](u64 offset, auto& buffer) {
-        return offset <= physical && buffer.size() <= physical - offset &&
-               file.Seek(static_cast<s64>(offset), SEEK_SET) &&
-               file.Read(buffer.data(), 1, buffer.size()) == buffer.size();
-    };
-    const auto package = ReadPackage(physical, read);
-    if (!package || (package->title >> 32) != 0x00040000 || package->encrypted)
-        return {};
-    const auto& main = package->main;
-    std::array<u8, 0x200> ncch;
-    if (main.length < ncch.size() || !read(main.offset, ncch) ||
-        std::memcmp(ncch.data() + 0x100, "NCCH", 4) || !(ncch[0x18d] & 2) ||
-        Little(&ncch[0x118], 8) != package->title || ncch[0x18e] != 0 ||
-        Little(&ncch[0x104], 4) * 0x200 != main.length)
-        return {};
-    return main;
+bool ExecutableHeader(std::span<const u8> ncch, const Package& package) {
+    return ncch.size() == 0x200 && std::memcmp(ncch.data() + 0x100, "NCCH", 4) == 0 &&
+           (ncch[0x18d] & 2) && Little(ncch.data() + 0x118, 8) == package.title &&
+           ncch[0x18e] == 0 && Little(ncch.data() + 0x104, 4) * 0x200 == package.main.length;
 }
+
+// CBC permits independent reads when each request starts at a block boundary
+// with the preceding ciphertext block as its IV. The content's first block uses
+// the TMD content index (big endian, NOT the ordinal or content ID) followed by zeros.
+// Each reader owns its source, cipher, cursor and bounded scratch allocation.
+class EncryptedCiaReader final : public IOHandler {
+public:
+    EncryptedCiaReader(std::unique_ptr<IOHandler> file, const Package& package,
+                       const CiaTitleKey& key)
+        : source(std::move(file)), region(package.main) {
+        first_iv[0] = static_cast<u8>(package.main_index >> 8);
+        first_iv[1] = static_cast<u8>(package.main_index);
+        cipher.SetKeyWithIV(key.data(), key.size(), first_iv.data());
+    }
+    std::size_t Read(void* buffer, std::size_t size, std::size_t count) override {
+        std::lock_guard lock(mutex);
+        if (!buffer || !size || count > std::numeric_limits<std::size_t>::max() / size)
+            return 0;
+        const u64 wanted = std::min<u64>(region.length - position, size * count);
+        auto* destination = static_cast<u8*>(buffer);
+        u64 done = 0;
+        while (done < wanted) {
+            const u64 block = position & ~u64(15);
+            const auto skip = static_cast<std::size_t>(position - block);
+            const auto bytes =
+                static_cast<std::size_t>(std::min<u64>(wanted - done, scratch.size() - skip));
+            const auto encrypted_bytes = (skip + bytes + 15) & ~std::size_t(15);
+            auto iv = first_iv;
+            if (block && !ReadAt(region.offset + block - iv.size(), iv.data(), iv.size()))
+                break;
+            if (encrypted_bytes > region.length - block ||
+                !ReadAt(region.offset + block, scratch.data(), encrypted_bytes))
+                break;
+            cipher.Resynchronize(iv.data());
+            cipher.ProcessData(scratch.data(), scratch.data(), encrypted_bytes);
+            std::memcpy(destination + done, scratch.data() + skip, bytes);
+            position += bytes;
+            done += bytes;
+        }
+        return static_cast<std::size_t>(done) / size;
+    }
+    bool Seek(s64 offset, int whence) override {
+        std::lock_guard lock(mutex);
+        s64 origin = 0;
+        switch (whence) {
+        case SEEK_SET:
+            break;
+        case SEEK_CUR:
+            origin = static_cast<s64>(position);
+            break;
+        case SEEK_END:
+            origin = static_cast<s64>(region.length);
+            break;
+        default:
+            return false;
+        }
+        if (offset < -origin || offset > static_cast<s64>(region.length) - origin)
+            return false;
+        position = static_cast<u64>(origin + offset);
+        return true;
+    }
+    u64 Tell() override {
+        std::lock_guard lock(mutex);
+        return position;
+    }
+    u64 GetSize() override {
+        return region.length;
+    }
+    std::size_t Write(const void*, std::size_t, std::size_t) override {
+        return 0;
+    }
+    bool Resize(u64) override {
+        return false;
+    }
+    bool Flush() override {
+        return true;
+    }
+
+private:
+    bool ReadAt(u64 offset, u8* buffer, std::size_t bytes) {
+        return source->Seek(static_cast<s64>(offset), SEEK_SET) &&
+               source->Read(buffer, 1, bytes) == bytes;
+    }
+    std::unique_ptr<IOHandler> source;
+    const Region region;
+    std::array<u8, 16> first_iv{};
+    std::array<u8, 64 * 1024> scratch{};
+    CryptoPP::CBC_Mode<CryptoPP::AES>::Decryption cipher;
+    std::mutex mutex;
+    u64 position = 0;
+};
 
 class CiaReader final : public IOHandler {
 public:
@@ -242,10 +329,52 @@ bool IsEncryptedCia(const std::string& path) {
     return package && package->encrypted;
 }
 
+bool RegisterCiaTitleKeyResolver(CiaTitleKeyResolver resolver) {
+    if (!resolver)
+        return false;
+    CiaTitleKeyResolver expected = nullptr;
+    return title_key_resolver.compare_exchange_strong(expected, resolver, std::memory_order_release,
+                                                      std::memory_order_acquire) ||
+           expected == resolver;
+}
+
 std::unique_ptr<IOHandler> OpenCiaRom(std::unique_ptr<IOHandler> source) {
-    const auto region = MainContent(*source);
-    if (!region || !source->Seek(static_cast<s64>(region->offset), SEEK_SET))
+    if (!source)
         return {};
-    return std::make_unique<CiaReader>(std::move(source), *region);
+    const auto physical = source->GetSize();
+    const auto read = [&](u64 offset, auto& buffer) {
+        return offset <= physical && buffer.size() <= physical - offset &&
+               source->Seek(static_cast<s64>(offset), SEEK_SET) &&
+               source->Read(buffer.data(), 1, buffer.size()) == buffer.size();
+    };
+    const auto package = ReadPackage(physical, read);
+    if (!package || (package->title >> 32) != 0x00040000 || package->main.length < 0x200)
+        return {};
+    std::array<u8, 0x200> ncch;
+    if (!package->encrypted) {
+        if (!read(package->main.offset, ncch) || !ExecutableHeader(ncch, *package) ||
+            !source->Seek(static_cast<s64>(package->main.offset), SEEK_SET))
+            return {};
+        return std::make_unique<CiaReader>(std::move(source), package->main);
+    }
+    const auto resolver = title_key_resolver.load(std::memory_order_acquire);
+    if (!resolver)
+        return {};
+    std::vector<u8> ticket(static_cast<std::size_t>(package->ticket.length));
+    if (!read(package->ticket.offset, ticket))
+        return {};
+    auto key = resolver(ticket);
+    if (!key)
+        return {};
+    SCOPE_EXIT({ CryptoPP::SecureWipeBuffer(key->data(), key->size()); });
+    try {
+        auto result = std::make_unique<EncryptedCiaReader>(std::move(source), *package, *key);
+        if (result->Read(ncch.data(), 1, ncch.size()) != ncch.size() ||
+            !ExecutableHeader(ncch, *package) || !result->Seek(0, SEEK_SET))
+            return {};
+        return result;
+    } catch (const CryptoPP::Exception&) {
+        return {};
+    }
 }
 } // namespace FileUtil

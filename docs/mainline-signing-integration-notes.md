@@ -1,0 +1,1 @@
+The consolidation retains the current per-platform download links and official TestFlight link. RC automation builds all five platforms with signing/receipt checks. Historical signing helpers and their authored policy suites are retained.

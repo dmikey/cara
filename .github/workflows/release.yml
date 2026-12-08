@@ -11,6 +11,13 @@ on:
       - 'tools/audit_no_jit.py'
       - 'tools/package_*.py'
       - 'tools/sign_nightly.py'
+      - 'tools/sign_android_nightly.py'
+      - 'tools/verify_signed_release.py'
+      - 'tools/upload_testflight.py'
+      - 'tools/verify_release_candidate.py'
+      - '.github/workflows/android-release.yml'
+      - '.github/workflows/linux-opengl.yml'
+      - '.github/workflows/windows-opengl.yml'
       - 'tools/mac_bundle.py'
       - 'tools/mac_app_launcher.mm'
       - 'tools/mac_runtime.json'
@@ -22,15 +29,25 @@ on:
     - cron: '23 8 * * *'
   workflow_dispatch:
     inputs:
+      testflight:
+        description: 'Build, sign and upload the current main iOS app privately to TestFlight'
+        required: false
+        type: boolean
+        default: false
       nightly:
         description: 'Build signed prerelease packages from main'
         required: false
         type: boolean
         default: false
       release_candidate:
-        description: 'RC version (Cara.RC.YYYYMMDDNN, e.g. Cara.RC.2026112301); build from main'
+        description: 'RC version (Cara.RC.YYYYMMDDNN, e.g. Cara.RC.2026112301)'
         required: false
         type: string
+      candidate_packages_only:
+        description: 'Build all candidate packages as Actions artifacts without release signing or publication'
+        required: false
+        type: boolean
+        default: false
       release_tag:
         description: 'Existing release tag to build and attach to; leave empty for build artifacts only'
         required: false
@@ -42,22 +59,43 @@ concurrency:
   cancel-in-progress: false
 jobs:
   source:
-    name: Pin one source commit for both binaries
+    name: Pin one source commit for release packages
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.source.outputs.sha }}
     steps:
+      - name: Validate private TestFlight request
+        if: inputs.testflight
+        env:
+          NIGHTLY: ${{ inputs.nightly }}
+          RC: ${{ inputs.release_candidate }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          PACKAGES_ONLY: ${{ inputs.candidate_packages_only }}
+        run: |
+          test "$GITHUB_REPOSITORY" = dmikey/cara
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$NIGHTLY" = false
+          test -z "$RC"
+          test -z "$RELEASE_TAG"
+          test "$PACKAGES_ONLY" = false
+      - name: Require a numbered tag for package-only builds
+        if: github.event_name == 'workflow_dispatch' && inputs.candidate_packages_only
+        env:
+          RC_TAG: ${{ inputs.release_candidate }}
+        run: test -n "$RC_TAG"
       - name: Validate release candidate request
         if: github.event_name == 'workflow_dispatch' && inputs.release_candidate != ''
         env:
           RC_TAG: ${{ inputs.release_candidate }}
           EXISTING_TAG: ${{ inputs.release_tag }}
           NIGHTLY: ${{ inputs.nightly }}
+          PACKAGES_ONLY: ${{ inputs.candidate_packages_only }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           test "$GITHUB_REPOSITORY" = dmikey/cara
-          test "$GITHUB_REF" = refs/heads/main
+          test "$PACKAGES_ONLY" = true || test "$GITHUB_REF" = refs/heads/main
           test -z "$EXISTING_TAG"
           test "$NIGHTLY" = false
           python3 - <<'PYCODE'
@@ -97,6 +135,7 @@ jobs:
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   mac:
     needs: source
+    if: ${{ !inputs.testflight }}
     name: Self-contained macOS arm64 / optional CPU JIT included
     runs-on: macos-15
     timeout-minutes: 45
@@ -207,7 +246,7 @@ jobs:
   nightly-sign:
     name: Sign the audited Apple prerelease packages
     needs: [source, mac, ios]
-    if: github.repository == 'dmikey/cara' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.nightly || inputs.release_candidate != '')))
+    if: github.repository == 'dmikey/cara' && github.ref == 'refs/heads/main' && !inputs.candidate_packages_only && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.nightly || inputs.release_candidate != '')))
     runs-on: macos-15
     timeout-minutes: 35
     environment: nightly-signing
@@ -256,65 +295,221 @@ jobs:
       - id: result
         if: steps.mac.outputs.signed == 'true' && (inputs.release_candidate != '' || steps.ios.outputs.signed == 'true')
         run: echo "signed=true" >> "$GITHUB_OUTPUT"
-  nightly-publish:
-    name: Publish signed Apple prerelease
-    needs: [source, nightly-sign]
-    if: github.repository == 'dmikey/cara' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.nightly || inputs.release_candidate != ''))) && needs.nightly-sign.outputs.signed == 'true'
+  testflight-upload:
+    name: Sign and privately upload iOS to TestFlight
+    needs: [source, ios]
+    if: github.repository == 'dmikey/cara' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.testflight
+    runs-on: macos-15
+    timeout-minutes: 30
+    environment: nightly-signing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cara-iOS-arm64-GLES3-unsigned
+          path: work/unsigned-ios
+      - name: Sign with the Cara App Store profile
+        env:
+          CARA_IOS_CERTIFICATE_BASE64: ${{ secrets.CARA_IOS_CERTIFICATE_BASE64 }}
+          CARA_IOS_CERTIFICATE_PASSWORD: ${{ secrets.CARA_IOS_CERTIFICATE_PASSWORD }}
+          CARA_IOS_APP_STORE_PROFILE_BASE64: ${{ secrets.CARA_IOS_APP_STORE_PROFILE_BASE64 }}
+        run: |
+          python3 tools/sign_nightly.py ios --artifact-dir work/unsigned-ios \
+            --output work/testflight/Cara-iOS-arm64-GLES3-signed.ipa
+      - name: Verify exact source and no-JIT policy, then upload privately
+        env:
+          EXPECTED_SHA: ${{ needs.source.outputs.sha }}
+          CARA_ASC_UPLOAD_KEY_BASE64: ${{ secrets.CARA_ASC_UPLOAD_KEY_BASE64 }}
+          CARA_ASC_UPLOAD_KEY_ID: ${{ secrets.CARA_ASC_UPLOAD_KEY_ID }}
+          CARA_ASC_UPLOAD_ISSUER_ID: ${{ secrets.CARA_ASC_UPLOAD_ISSUER_ID }}
+        run: |
+          python3 tools/upload_testflight.py work/testflight/Cara-iOS-arm64-GLES3-signed.ipa "$EXPECTED_SHA"
+      - name: Remove the transient signed IPA
+        if: always()
+        run: rm -rf work/testflight
+
+  rc-android:
+    name: Build Android release candidate
+    needs: source
+    if: github.repository == 'dmikey/cara' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.release_candidate != '' || inputs.nightly)))
+    uses: ./.github/workflows/android-release.yml
+    with:
+      source_sha: ${{ needs.source.outputs.sha }}
+
+  rc-linux:
+    name: Build Linux release candidate
+    needs: source
+    if: github.repository == 'dmikey/cara' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.release_candidate != '' || inputs.nightly)))
+    uses: ./.github/workflows/linux-opengl.yml
+    with:
+      source_sha: ${{ needs.source.outputs.sha }}
+
+  rc-windows:
+    name: Build Windows release candidate
+    needs: source
+    if: github.repository == 'dmikey/cara' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.release_candidate != '' || inputs.nightly)))
+    uses: ./.github/workflows/windows-opengl.yml
+    with:
+      source_sha: ${{ needs.source.outputs.sha }}
+
+  rc-sign-android:
+    name: Sign and audit Android release candidate
+    needs: [source, rc-android]
+    if: github.ref == 'refs/heads/main' && !inputs.candidate_packages_only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: nightly-signing
+    outputs:
+      certificate: ${{ steps.sign.outputs.certificate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.source.outputs.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cara-Android-arm64-unsigned
+          path: work/unsigned-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - run: sdkmanager 'build-tools;36.0.0'
+      - name: Sign matching APK and App Bundle
+        id: sign
+        env:
+          EXPECTED_SHA: ${{ needs.source.outputs.sha }}
+          CARA_ANDROID_KEYSTORE_BASE64: ${{ secrets.CARA_ANDROID_KEYSTORE_BASE64 }}
+          CARA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.CARA_ANDROID_KEYSTORE_PASSWORD }}
+          CARA_ANDROID_KEY_ALIAS: ${{ secrets.CARA_ANDROID_KEY_ALIAS }}
+          CARA_ANDROID_KEY_PASSWORD: ${{ secrets.CARA_ANDROID_KEY_PASSWORD }}
+          CARA_ANDROID_UPLOAD_CERT_SHA256: ${{ vars.CARA_ANDROID_UPLOAD_CERT_SHA256 }}
+        run: |
+          python3 tools/sign_android_nightly.py --artifact-dir work/unsigned-android \
+            --output work/signed-android --source-revision "$EXPECTED_SHA"
+          certificate=$(jq -er '.certificate_sha256' work/signed-android/android-signed.json)
+          [[ "$certificate" =~ ^[0-9a-f]{64}$ ]]
+          echo "certificate=$certificate" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc-signed-android
+          path: work/signed-android/*
+          if-no-files-found: error
+
+  rc-publish:
+    name: Publish verified numbered candidate
+    needs: [source, ios, nightly-sign, rc-sign-android, rc-linux, rc-windows]
+    if: github.repository == 'dmikey/cara' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.release_candidate != '' && needs.nightly-sign.outputs.signed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.source.outputs.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
           name: nightly-signed
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cara-iOS-arm64-GLES3-unsigned
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc-signed-android
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cara-Linux-x86_64-OpenGL
+          path: work/linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cara-Windows-x86_64-OpenGL
+          path: work/windows
+      - name: Verify exact packages and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EXPECTED_SHA: ${{ needs.source.outputs.sha }}
+          RC_TAG: ${{ inputs.release_candidate }}
+          ANDROID_CERT_SHA256: ${{ needs.rc-sign-android.outputs.certificate }}
+        run: |
+          cp work/linux/Cara-Linux-x86_64-OpenGL.tar.gz work/linux/linux-build.json dist/
+          cp work/windows/Cara-Windows-x86_64-OpenGL.zip work/windows/windows-build.json dist/
+          python3 tools/verify_release_candidate.py dist --source-revision "$EXPECTED_SHA" \
+            --android-cert-sha256 "$ANDROID_CERT_SHA256"
+          (cd dist && sha256sum -- * > ../SHA256SUMS.txt)
+          cat > notes.md <<EOF
+          Cara release candidate from $EXPECTED_SHA.
+
+          - macOS: Developer ID-signed and notarized arm64 app with optional CPU JIT.
+          - iPhone and iPad: unsigned arm64 GLES3 IPA for personal sideloading. Re-sign before installing. TestFlight remains a separate Apple distribution channel.
+          - Android: ARM64 APK for direct installation and AAB for Play Console, both signed with the configured upload key. An APK signed by the upload key can differ from the key Play uses for installs.
+          - Linux: x86-64 SDL/OpenGL FastInterp build for Ubuntu 24.04.
+          - Windows: unsigned x86-64 SDL/OpenGL FastInterp ZIP.
+
+          Verify downloads using SHA256SUMS.txt.
+          EOF
+          # Reserve the tag atomically so GitHub cannot reuse one created during the build.
+          gh api --method POST "repos/$GH_REPO/git/refs" \
+            -f ref="refs/tags/$RC_TAG" -f sha="$EXPECTED_SHA" >/dev/null
+          gh release create "$RC_TAG" dist/* SHA256SUMS.txt --draft --prerelease --latest=false \
+            --verify-tag --title "$RC_TAG" --notes-file notes.md
+          gh release edit "$RC_TAG" --draft=false --latest=false
+          url=$(gh release view "$RC_TAG" --json url,isDraft,isPrerelease \
+            --jq 'select(.isDraft == false and .isPrerelease == true) | .url')
+          test -n "$url"
+          printf '%s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+
+  nightly-publish:
+    name: Publish verified five-platform nightly
+    needs: [source, nightly-sign, rc-sign-android, rc-linux, rc-windows]
+    if: github.repository == 'dmikey/cara' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.nightly)) && needs.nightly-sign.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: nightly-signed
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc-signed-android
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cara-Linux-x86_64-OpenGL
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cara-Windows-x86_64-OpenGL
           path: dist
       - name: Verify and publish matching signed products
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           EXPECTED_SHA: ${{ needs.source.outputs.sha }}
-          RC_TAG: ${{ inputs.release_candidate }}
+          ANDROID_CERT_SHA256: ${{ needs.rc-sign-android.outputs.certificate }}
         run: |
-          python3 - <<'PYCODE'
-          import hashlib
-          import json
-          import os
-          from pathlib import Path
-
-          assets = {
-              'Cara-macOS-arm64-JIT-signed.zip': {'signing':'developer-id','notarized':True,'cpu_jit':True},
-          }
-          if not os.environ['RC_TAG']:
-              assets['Cara-iOS-arm64-GLES3-signed.ipa'] = {
-                  'signing':'apple-distribution','distribution':'app-store-connect','cpu_jit':False,
-              }
-          assert {p.name for p in Path('dist').iterdir()} == {
-              name + ext for name in assets for ext in ('', '.json')}, 'Unexpected release assets'
-          versions = set()
-          for name, requirements in assets.items():
-              path = Path('dist') / name
-              manifest = json.loads(path.with_suffix(path.suffix + '.json').read_text())
-              assert manifest['source_revision'] == os.environ['EXPECTED_SHA'], name
-              assert manifest['shader_jit'] is False, name
-              assert all(manifest.get(k) == v for k,v in requirements.items()), name
-              with path.open('rb') as asset:
-                  assert manifest['asset_sha256'] == hashlib.file_digest(asset, 'sha256').hexdigest(), name
-              versions.add(manifest['build_version'])
-          assert len(versions) == 1
-          PYCODE
-          if [[ -n "$RC_TAG" ]]; then
-            mac=Cara-macOS-arm64-JIT-signed.zip
-            (cd dist && sha256sum -- "$mac" "$mac.json" > ../SHA256SUMS.txt)
-            gh release create "$RC_TAG" "dist/$mac" "dist/$mac.json" SHA256SUMS.txt \
-              --draft --prerelease --latest=false --target "$EXPECTED_SHA" --title "$RC_TAG" \
-              --notes "Cara release candidate from $EXPECTED_SHA. The arm64 Mac app is signed and notarized with optional CPU JIT. iOS distribution is through TestFlight."
-            gh release edit "$RC_TAG" --draft=false --latest=false
-            url=$(gh release view "$RC_TAG" --json url,isDraft,isPrerelease \
-              --jq 'select(.isDraft == false and .isPrerelease == true) | .url')
-            test -n "$url"
-            printf '%s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
+          python3 tools/verify_signed_release.py dist --source-revision "$EXPECTED_SHA" \
+            --android-cert-sha256 "$ANDROID_CERT_SHA256" --include-desktop
           (cd dist && sha256sum -- * > ../SHA256SUMS.txt)
           stamp=$(date -u +%Y%m%d)
           tag="nightly-$stamp-${EXPECTED_SHA:0:12}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
@@ -322,6 +517,8 @@ jobs:
             "Automated Cara nightly from commit $EXPECTED_SHA." \
             "The macOS app is Developer ID-signed and notarized, with optional ARM64 CPU JIT." \
             "The iOS IPA uses App Store distribution signing for App Store Connect. It requires separate installation or distribution through Apple." \
+            "Android APK and AAB use the configured upload key. Play installs update through Play." \
+            "Linux and Windows packages use the SDL/OpenGL host and FastInterp; desktop packages are unsigned." \
             "Verify downloaded files using SHA256SUMS.txt." > notes.md
           gh release create "$tag" dist/* SHA256SUMS.txt --draft --prerelease --latest=false \
             --target "$EXPECTED_SHA" --title "Cara Nightly $stamp · ${EXPECTED_SHA:0:12}" --notes-file notes.md

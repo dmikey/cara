@@ -1,0 +1,9 @@
+{
+  "upstream": "https://github.com/Hinoaaaaaf212/cia3ds-android",
+  "revision": "bd34fc356f84fc655aa3b79964027b8f8eeeee99",
+  "adapted_source": "native/third_party/Project_CTR/makerom/src/pki/prod.h",
+  "source_sha256": "f1a193fa4b2fbe63663f31e0f8cf2994c494e433ed8de9465fb270f2f66e1b6f",
+  "license": "MIT",
+  "license_file": "LICENSES/Project_CTR-MIT.txt",
+  "scope": "Only four retail NCCH KeyX and six retail direct ticket common keys; no executables, firmware, community seeds, RSA/signing keys or development keys copied. Reader/crypto code uses existing Cara/Citra algorithms and Crypto++."
+}

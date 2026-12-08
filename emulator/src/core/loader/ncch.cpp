@@ -83,8 +83,11 @@ ResultStatus AppLoader_NCCH::LoadExec(std::shared_ptr<Kernel::Process>& process)
 
     std::vector<u8> code;
     u64_le program_id;
-    if (ResultStatus::Success == ReadCode(code) &&
-        ResultStatus::Success == ReadProgramId(program_id)) {
+    const auto code_status = ReadCode(code);
+    if (code_status != ResultStatus::Success) return code_status;
+    const auto id_status = ReadProgramId(program_id);
+    if (id_status != ResultStatus::Success) return id_status;
+    {
         std::string process_name = Common::StringFromFixedZeroTerminatedBuffer(
             (const char*)overlay_ncch->exheader_header.codeset_info.name, 8);
 

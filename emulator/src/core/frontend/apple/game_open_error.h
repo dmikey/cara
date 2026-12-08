@@ -26,8 +26,10 @@ inline const char* GameOpenError(Core::System::ResultStatus status, const std::s
             return "Cara couldn’t read a 3DS cartridge image from this archive. Extract a supported cartridge dump and open it directly.";
         return "Cara couldn’t recognize a playable 3DS game in this file. Choose a cartridge dump, a playable base-game CIA, or a supported homebrew file.";
     }
+    case Status::ErrorLoader_ErrorMissingSeed:
+        return "This game needs a matching title seed. Add its seed to Cara’s system data, or use a complete decrypted dump.";
     case Status::ErrorLoader_ErrorEncrypted:
-        return "ENCRYPTED DUMP NOT PLAYABLE";
+        return "Cara could not decrypt this game. A required key or title seed is missing, or the encrypted dump is invalid.";
     case Status::ErrorLoader_ErrorInvalidFormat:
         return "This file is incomplete or has an invalid 3DS format. Copy or dump the original game again.";
     case Status::ErrorSystemMode:

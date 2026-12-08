@@ -1,0 +1,3 @@
+# Historical experiment orchestration source
+
+Exact authored/copied Python and JavaScript used during the December7 recovery, guarded builds, CPU gates and closed M1 comparisons. Files are preserved byte-for-byte with their original source hashes. They retain explicit historical paths and artifact dependencies; do not run them as general build or launch tools. Some are failed/pre-review revisions, whose failures and later corrections are documented in the reports. No ROMs, user data, private keys or native binaries are included. Runtime/build safety and authorization gates must be re-reviewed for any future use; do not strip them merely to replay an old script.

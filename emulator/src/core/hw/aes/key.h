@@ -6,6 +6,7 @@
 
 #include <array>
 #include <cstddef>
+#include <optional>
 #include "common/common_types.h"
 
 namespace HW::AES {
@@ -63,5 +64,10 @@ bool IsNormalKeyAvailable(std::size_t slot_id);
 AESKey GetNormalKey(std::size_t slot_id);
 
 bool SelectCommonKeyIndex(u8 index);
+// Derive from a local slot snapshot: concurrent metadata/ROM opens must not
+// overwrite the shared KeyY selector of another title.
+std::optional<AESKey> DeriveNormalKey(std::size_t slot_id, const AESKey& key_y);
+// Direct numeric fallback is allowed only for a recognized retail ticket issuer.
+std::optional<AESKey> GetTicketCommonKey(u8 index, bool allow_retail_fallback);
 
 } // namespace HW::AES

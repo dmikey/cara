@@ -101,6 +101,22 @@ extern "C" int __llvm_profile_write_file(void);
 #include "video_core/video_core.h"
 
 static std::atomic<u64> displayLinkSequence{0};
+// Shared by software, GLES and private Metal launch/metadata paths.
+static std::string CaraCoreUserPath() {
+    NSString* documents=NSSearchPathForDirectoriesInDomains(NSDocumentDirectory,NSUserDomainMask,YES).firstObject;
+    std::string user=std::string(documents.UTF8String)+"/cara/";
+#ifdef CARA_PRIVATE_IOS_METAL_LCD
+    if (const auto* compat=std::getenv("CARA_METAL_COMPAT_CASE");
+        compat && std::getenv("CARA_BENCHMARK_FRAMES")) {
+        const std::string_view name(compat);
+        if (!name.empty() && name.size()<=48 &&
+            name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-")==std::string_view::npos)
+            user=std::string(documents.UTF8String)+"/metal-compat-"+std::string(name)+"/";
+    }
+#endif
+    return user;
+}
+
 #ifdef CARA_IOS_GLES
 @interface CaraDisplayClock : NSObject
 - (void)tick:(CADisplayLink*)link;
@@ -947,6 +963,9 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     }
 }
 - (void)viewDidLoad {
+    // Crypto/header previews can precede the first emulation session. Initialize
+    // their normal profile path before dispatching library work.
+    FileUtil::SetUserPath(CaraCoreUserPath());
     [super viewDidLoad]; self.view.backgroundColor=UIColor.blackColor;
     relayClient=Network::RelayClient::Create();
     Network::InstallRelaySession(relayClient);
@@ -2125,8 +2144,7 @@ static std::filesystem::path PedometerHistoryPath() {
                     if (self->worker.joinable()) self->worker.join();
                     self->status.text=@"Installing game update…";
                     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0), ^{
-                        NSURL* documents=[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
-                        FileUtil::SetUserPath(std::string(documents.fileSystemRepresentation)+"/cara/");
+                        FileUtil::SetUserPath(CaraCoreUserPath());
                         __block NSString* failure=@"Choose an accessible copy of the update in Files.";
                         [[[NSFileCoordinator alloc] initWithFilePresenter:nil] coordinateReadingItemAtURL:url options:0 error:nil byAccessor:^(NSURL* file) {
                             const char* error=Frontend::Apple::InstallUpdate(file.fileSystemRepresentation,selection.title);
@@ -2338,18 +2356,7 @@ static std::filesystem::path PedometerHistoryPath() {
     UIApplication.sharedApplication.idleTimerDisabled = YES;
     [self updateSessionPresentation];
     std::string rom = url.path.UTF8String;
-    NSString* documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory,NSUserDomainMask,YES).firstObject;
-    std::string user = std::string(documents.UTF8String) + "/cara/";
-#ifdef CARA_PRIVATE_IOS_METAL_LCD
-    if (const auto* compat = std::getenv("CARA_METAL_COMPAT_CASE");
-        compat && std::getenv("CARA_BENCHMARK_FRAMES")) {
-        const std::string_view name(compat);
-        if (!name.empty() && name.size() <= 48 &&
-            name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-") == std::string_view::npos) {
-            user = std::string(documents.UTF8String) + "/metal-compat-" + std::string(name) + "/";
-        }
-    }
-#endif
+    std::string user = CaraCoreUserPath();
     __weak EmulatorController* weakSelf = self;
     emuWindow.reset();
     unsigned presentationScale = 1;
