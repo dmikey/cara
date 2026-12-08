@@ -911,6 +911,27 @@ void BootGame(const std::string& path) {
                                         static_cast<unsigned long long>(t.after_driver_ns));
                                 }
                             }
+                            if (!OpenGL::CommandQueue::Enabled() && OpenGL::RemapOriginProfile::Enabled()) {
+                                auto& rows = OpenGL::RemapOriginProfile::rows;
+                                const bool overflow = rows.size() > 128;
+                                if (!overflow) {
+                                    for (const auto& [key, count] : rows) {
+                                        const auto& [origin, entry, covered, src_bpp, dst_bpp, tiled_src, tiled_dst] = key;
+                                        __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
+                                            "remap_owner end=%u origin=%u vs_entry=%d covers=%d src_bpp=%u dst_bpp=%u src_tiled=%d dst_tiled=%d calls=%llu bytes=%llu",
+                                            frame, origin, entry, int(covered), src_bpp, dst_bpp,
+                                            int(tiled_src), int(tiled_dst),
+                                            static_cast<unsigned long long>(count.calls),
+                                            static_cast<unsigned long long>(count.bytes));
+                                    }
+                                }
+                                __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
+                                    "remap_owner_window end=%u direct=1 rows=%zu overflow=%d total_calls=%llu total_bytes=%llu done=1",
+                                    frame, rows.size(), int(overflow),
+                                    static_cast<unsigned long long>(phases.surface_remap_calls),
+                                    static_cast<unsigned long long>(phases.surface_remap_bytes));
+                                rows.clear();
+                            }
 #endif
                             const auto reuse = fmt::format(
                                 "reuse end={} prep_ms={:.2f} draw_ms={:.2f} "
