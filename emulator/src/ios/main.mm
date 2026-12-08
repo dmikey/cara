@@ -101,7 +101,7 @@ extern "C" int __llvm_profile_write_file(void);
 #include "video_core/video_core.h"
 
 static std::atomic<u64> displayLinkSequence{0};
-#ifdef CARA_IOS_GLES
+// Shared by software, GLES and private Metal launch/metadata paths.
 static std::string CaraCoreUserPath() {
     NSString* documents=NSSearchPathForDirectoriesInDomains(NSDocumentDirectory,NSUserDomainMask,YES).firstObject;
     std::string user=std::string(documents.UTF8String)+"/cara/";
@@ -117,6 +117,7 @@ static std::string CaraCoreUserPath() {
     return user;
 }
 
+#ifdef CARA_IOS_GLES
 @interface CaraDisplayClock : NSObject
 - (void)tick:(CADisplayLink*)link;
 @end
