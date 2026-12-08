@@ -38,5 +38,6 @@ void ProcessCommandList(PAddr list, u32 size);
 u64 TakeExperimentalP3DNanoseconds();
 void WriteShaderStreamBatchJSON(std::ostream& out);
 bool RunShaderStreamBatchSelfTest(std::string& result);
+bool RunCompletionPolicyReferenceSelfTest(std::string& result);
 
 } // namespace Pica::CommandProcessor

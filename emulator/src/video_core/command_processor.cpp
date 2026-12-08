@@ -648,7 +648,7 @@ static const u32* FindRepeatedTrigger(u32 trigger) {
 }
 #endif
 
-static void WritePicaReg(u32 id, u32 value, u32 mask, VideoCore::RasterizerInterface* command_hooks, bool scalar_packet = false) {
+static void WritePicaReg(u32 id, u32 value, u32 mask, VideoCore::RasterizerInterface* command_hooks, bool scalar_packet = false, const Cara::GPUCompletionPolicy* completion_policy = nullptr) {
     auto& regs = g_state.regs;
 
     if (id >= Regs::NUM_REGS) {
@@ -659,7 +659,7 @@ static void WritePicaReg(u32 id, u32 value, u32 mask, VideoCore::RasterizerInter
         return;
     }
 
-    if (Cara::ExperimentalP3DCompletionEnabled()) g_state.experimental_p3d_work.Command();
+    if ((completion_policy ? completion_policy->render : Cara::ExperimentalP3DCompletionEnabled())) g_state.experimental_p3d_work.Command();
 
     // Expand a 4-bit mask to 4-byte mask, e.g. 0b0101 -> 0x00FF00FF
     static const u32 expand_bits_to_bytes[] = {
@@ -876,7 +876,7 @@ static void WritePicaReg(u32 id, u32 value, u32 mask, VideoCore::RasterizerInter
             }
             Cara::GuestGPUTrace::AppendCommandOrigin(draw_anchor);
         }
-        if (Cara::ExperimentalP3DCompletionEnabled())
+        if ((completion_policy ? completion_policy->render : Cara::ExperimentalP3DCompletionEnabled()))
             g_state.experimental_p3d_work.Draw(regs.pipeline.num_vertices,
                                              static_cast<unsigned>(regs.pipeline.triangle_topology.Value()));
         Common::GuestReplayCounts::Observe(Common::GuestReplayCounts::Draw);
@@ -1220,6 +1220,19 @@ void ProcessCommandList(PAddr list, u32 size) {
     });
     const bool collect_shader_packets = CommandProfileEnabled();
     const bool batch_shader_streams = ShaderStreamBatchEnabled();
+    // Private experiment: resolve Android emulated TLS once per list, but read
+    // the actual same policy object at EACH original scalar accounting point.
+    // This is a reference, not a snapshot of render/transfer timing policy.
+    static const bool reuse_completion_policy = [] {
+        const char* value = std::getenv("CARA_PICA_COMPLETION_POLICY_REFERENCE");
+        return value && std::strcmp(value, "1") == 0;
+    }();
+    const auto* completion_policy = reuse_completion_policy ? &Cara::gpu_completion_policy : nullptr;
+    static const bool completion_reference_reported = [completion_policy] {
+        LOG_INFO(HW_GPU, "PICA completion policy reference enabled={}", completion_policy != nullptr);
+        return true;
+    }();
+    (void)completion_reference_reported;
     while (g_state.cmd_list.current_ptr < g_state.cmd_list.head_ptr + g_state.cmd_list.length) {
         // Align read pointer to 8 bytes
         g_state.cmd_list.current_ptr +=
@@ -1237,7 +1250,7 @@ void ProcessCommandList(PAddr list, u32 size) {
             Cara::GuestGPUTrace::ObserveCommandParameter(origin_scope, g_state.cmd_list.head_ptr,
                 g_state.cmd_list.current_ptr, g_state.cmd_list.length, 0, cmd_id, true);
         }
-        WritePicaReg(cmd_id, value, header.parameter_mask, command_hooks, header.extra_data_length == 0);
+        WritePicaReg(cmd_id, value, header.parameter_mask, command_hooks, header.extra_data_length == 0, completion_policy);
         // Observe only metadata AFTER the original scalar header. In particular,
         // never read ahead, move the cursor, or reject legacy truncated packets.
         if (collect_shader_packets) {
@@ -1265,7 +1278,7 @@ void ProcessCommandList(PAddr list, u32 size) {
             if (origin_scope)
                 Cara::GuestGPUTrace::ObserveCommandParameter(origin_scope, g_state.cmd_list.head_ptr,
                     g_state.cmd_list.current_ptr, g_state.cmd_list.length, i + 1, cmd_id, false);
-            WritePicaReg(cmd_id, extra_value, header.parameter_mask, command_hooks);
+            WritePicaReg(cmd_id, extra_value, header.parameter_mask, command_hooks, false, completion_policy);
         }
     }
     command_list_ended = true;
@@ -1286,5 +1299,6 @@ void ProcessCommandList(PAddr list, u32 size) {
 }
 
 #include "video_core/pica_shader_stream_batch_self_test.inc"
+#include "video_core/pica_completion_reference_self_test.inc"
 
 } // namespace Pica::CommandProcessor

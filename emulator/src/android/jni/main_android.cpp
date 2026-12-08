@@ -274,6 +274,7 @@ void BootGame(const std::string& path) {
         setenv(variable, Config::Get(option) ? "1" : "0", 1);
     };
     select_probe("pica_shader_stream_batch", "CARA_PICA_SHADER_STREAM_BATCH");
+    select_probe("pica_completion_policy_reference", "CARA_PICA_COMPLETION_POLICY_REFERENCE");
     select_probe("lut_effective_change", "CARA_LUT_EFFECTIVE_CHANGE");
     select_probe("packed_staging_reuse", "CARA_PACKED_STAGING_REUSE");
     select_probe("mailbox_fence_packet", "CARA_MAILBOX_FENCE_PACKET");

@@ -131,6 +131,11 @@ static int VerifyDecodedMetadata(Core::System& system) {
 }
 
 int main() {
+    if (std::getenv("CARA_PICA_COMPLETION_REFERENCE_SELF_TEST")) {
+        std::string result;
+        const bool ok = Pica::CommandProcessor::RunCompletionPolicyReferenceSelfTest(result);
+        std::cout << result << "\n"; return ok ? 0 : 1;
+    }
     if(std::getenv("CARA_PICA_SHADER_STREAM_SELF_TEST")) {
         std::string result;
         const bool ok=Pica::CommandProcessor::RunShaderStreamBatchSelfTest(result);
