@@ -75,6 +75,12 @@ jobs:
           grep -F 'AArch64' android-native-header.txt
           grep -F 'ARM_Dynarmic::Run()' "$RUNNER_TEMP/android-native-symbols.txt"
           grep -F 'ARM_FastInterp::Run()' "$RUNNER_TEMP/android-native-symbols.txt"
+          mkdir -p "$RUNNER_TEMP/slide-symbols"
+          gzip -c "$RUNNER_TEMP/android-native-symbols.txt" > "$RUNNER_TEMP/slide-symbols/native-symbols.txt.gz"
+          cp "$native" "$RUNNER_TEMP/slide-symbols/libmain.so"
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" "$RUNNER_TEMP/slide-symbols/"
+          git rev-parse HEAD > "$RUNNER_TEMP/slide-symbols/source-revision.txt"
+
           if grep -Eq 'JitShader::|ShaderJit::' "$RUNNER_TEMP/android-native-symbols.txt"; then
             exit 1
           fi
@@ -83,6 +89,12 @@ jobs:
           name: cara-android-arm64-${{ matrix.renderer }}-cpu-jit${{ inputs.preview && '-preview' || '' }}
           if-no-files-found: error
           path: emulator/src/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slide-native-symbols-${{ matrix.renderer }}
+          if-no-files-found: error
+          path: ${{ runner.temp }}/slide-symbols/*
 
   device-release:
     if: ${{ inputs.device_release }}

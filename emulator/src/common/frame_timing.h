@@ -81,6 +81,9 @@ struct Counters {
     std::uint64_t contiguous_transfer_stores = 0;
     std::uint64_t contiguous_transfer_bytes = 0;
 
+    double framebuffer_attachment_seconds = 0;
+    PhaseCPUSamples framebuffer_attachment_cpu_samples;
+    std::array<std::uint64_t, 4> framebuffer_attachment_calls{}; // color, depth+stencil, depth, stencil
     PhaseCPUSamples draw_submit_cpu_samples;
     PhaseCPUSamples vertex_orphan_cpu_samples;
     PhaseCPUSamples stream_map_cpu_samples;
@@ -318,7 +321,7 @@ inline bool RenderBookkeepingProfileEnabled() {
 }
 
 enum class Phase { SurfaceRemap, SurfacePack, UniformUpload, LUTUpload, StreamMap, StreamUnmap, StateApply, Shader, Readback, Present, GuestCPU, Draw, VertexPrepare, VertexUpload, VertexReuseCheck, VertexOrphanUpload, VertexStorageAllocate, VertexSubImageUpload, DrawSubmit, SurfaceDownload, SurfaceReadPixels, ShaderCompile, GPUWait, DrawFramebufferAcquire, DrawTextureAcquire, TextureFeedbackCopy, DrawShaderSetup, DrawDirtyInvalidate, ReinterpretCheck, LightingFogLUT, ProceduralLUT,
-                   LUTTextureSetup, LUTTextureTransfer, LUTTextureRestore };
+                   LUTTextureSetup, LUTTextureTransfer, LUTTextureRestore, FramebufferAttachment };
 class Scope {
 public:
     explicit Scope(Phase phase_, bool enabled = true) : phase(phase_), active(counters.enabled && enabled) {
@@ -333,13 +336,15 @@ public:
         else if (phase == Phase::VertexSubImageUpload) sample_phase = 5;
         else if (phase == Phase::SurfaceDownload) sample_phase = 6;
         else if (phase == Phase::SurfaceReadPixels) sample_phase = 7;
+        else if (phase == Phase::FramebufferAttachment) sample_phase = 8;
         if (sample_phase < 0 || !CPUSamplingEnabled()) return;
-        static thread_local std::array<std::uint64_t, 8> sample_sequence{};
+        static thread_local std::array<std::uint64_t, 9> sample_sequence{};
         // Use high bits of a multiplicative hash, avoiding a fixed draw-slot
         // pattern when a frame repeatedly submits a multiple of 64 draws.
         const auto mixed = std::uint32_t(++sample_sequence[sample_phase]) * 0x9E3779B9u;
         if ((mixed >> 26) != 0) return;
-        cpu_sample = sample_phase == 0 ? &counters.draw_submit_cpu_samples
+        cpu_sample = sample_phase == 8 ? &counters.framebuffer_attachment_cpu_samples
+                   : sample_phase == 0 ? &counters.draw_submit_cpu_samples
                    : sample_phase == 1 ? &counters.vertex_orphan_cpu_samples
                                        : sample_phase == 2 ? &counters.stream_map_cpu_samples
                    : sample_phase == 3 ? &counters.stream_unmap_cpu_samples
@@ -364,7 +369,9 @@ public:
                 ++cpu_sample->samples;
             } else ++cpu_sample->clock_failures;
         }
-        if (phase == Phase::SurfaceRemap) {
+        if (phase == Phase::FramebufferAttachment) {
+            counters.framebuffer_attachment_seconds += seconds;
+        } else if (phase == Phase::SurfaceRemap) {
             counters.surface_remap_seconds += seconds;
         } else if (phase == Phase::SurfacePack) {
             counters.surface_pack_seconds += seconds;

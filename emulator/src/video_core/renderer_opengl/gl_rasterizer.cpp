@@ -73,6 +73,22 @@
 #endif
 
 namespace OpenGL {
+
+// Private diagnostic: preserve every original attachment call and argument.
+// Sampling includes clock overhead; sampled CPU must not be extrapolated.
+static void ProfileFramebufferTexture2D(GLenum target, GLenum attachment, GLenum textarget,
+                                       GLuint texture, GLint level) {
+    auto& profile = Common::FrameTiming::counters;
+    if (profile.enabled) {
+        const unsigned index = attachment == GL_COLOR_ATTACHMENT0 ? 0 :
+                               attachment == GL_DEPTH_STENCIL_ATTACHMENT ? 1 :
+                               attachment == GL_DEPTH_ATTACHMENT ? 2 : 3;
+        ++profile.framebuffer_attachment_calls[index];
+    }
+    Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::FramebufferAttachment);
+    glFramebufferTexture2D(target, attachment, textarget, texture, level);
+}
+
 // Diagnostics suppress final raster submission only. CPU VS/GS, primitive
 // assembly, uploads, state validation, batch clear and dirty bookkeeping run.
 // PICA command_processor invokes DrawTriangles synchronously before the draw
@@ -1539,8 +1555,8 @@ void RasterizerOpenGL::CheckForConfigChanges() {
     u16 scale_factor = VideoCore::GetResolutionScaleFactor();
     if (res_cache.GetScaleFactor() != scale_factor) {
         OpenGLState::BindDrawFramebuffer(framebuffer.handle);
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
         framebuffer_info = {};
         res_cache.SetScaleFactor(scale_factor);
     }
@@ -2390,7 +2406,7 @@ void RasterizerOpenGL::PrePicaRegisterWrite(u32 id,u32 value,u32 mask) {
 
 void RasterizerOpenGL::DiscardExpiredFramebufferAttachments() {
     if (framebuffer_info.color_attachment && framebuffer_info.color_surface.expired()) {
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
         framebuffer_info.color_attachment = 0;
         framebuffer_info.color_width = framebuffer_info.color_height = 0;
         framebuffer_info.color_surface.reset();
@@ -2398,7 +2414,7 @@ void RasterizerOpenGL::DiscardExpiredFramebufferAttachments() {
     if (framebuffer_info.depth_attachment && framebuffer_info.depth_surface.expired()) {
         // Deletion may auto-detach only a currently bound FBO. Explicitly clear
         // both slots, also releasing an orphan object retained by an unbound FBO.
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
         framebuffer_info.depth_attachment = 0;
         framebuffer_info.depth_width = framebuffer_info.depth_height = 0;
         framebuffer_info.depth_surface.reset();
@@ -2412,7 +2428,7 @@ void RasterizerOpenGL::BindFramebufferColor(OpenGLState& state, const Surface& s
     DiscardExpiredFramebufferAttachments();
     if (framebuffer_info.color_attachment != surface->texture.handle ||
         !SameFramebufferSurface(framebuffer_info.color_surface, surface)) {
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
                                surface->texture.handle, 0);
         framebuffer_info.color_attachment = surface->texture.handle;
         framebuffer_info.color_surface = surface;
@@ -2423,7 +2439,7 @@ void RasterizerOpenGL::BindFramebufferColor(OpenGLState& state, const Surface& s
     if (framebuffer_info.depth_attachment &&
         (framebuffer_info.color_width > framebuffer_info.depth_width ||
          framebuffer_info.color_height > framebuffer_info.depth_height)) {
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,
                                0);
         framebuffer_info.depth_attachment = 0;
         framebuffer_info.depth_surface.reset();
@@ -2438,7 +2454,7 @@ void RasterizerOpenGL::BindFramebufferDepthStencil(OpenGLState& state, const Sur
     if (framebuffer_info.depth_attachment != surface->texture.handle ||
         !SameFramebufferSurface(framebuffer_info.depth_surface, surface) ||
         framebuffer_info.depth_stencil != true) {
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D,
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D,
                                surface->texture.handle, 0);
         framebuffer_info.depth_attachment = surface->texture.handle;
         framebuffer_info.depth_surface = surface;
@@ -2450,7 +2466,7 @@ void RasterizerOpenGL::BindFramebufferDepthStencil(OpenGLState& state, const Sur
     if (framebuffer_info.color_attachment &&
         (framebuffer_info.depth_width > framebuffer_info.color_width ||
          framebuffer_info.depth_height > framebuffer_info.color_height)) {
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
         framebuffer_info.color_attachment = 0;
         framebuffer_info.color_surface.reset();
     }
@@ -2463,9 +2479,9 @@ void RasterizerOpenGL::BindFramebufferDepth(OpenGLState& state, const Surface& s
     if (framebuffer_info.depth_attachment != surface->texture.handle ||
         !SameFramebufferSurface(framebuffer_info.depth_surface, surface) ||
         framebuffer_info.depth_stencil != false) {
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,
                                surface->texture.handle, 0);
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
         framebuffer_info.depth_attachment = surface->texture.handle;
         framebuffer_info.depth_surface = surface;
         framebuffer_info.depth_stencil = false;
@@ -2476,7 +2492,7 @@ void RasterizerOpenGL::BindFramebufferDepth(OpenGLState& state, const Surface& s
     if (framebuffer_info.color_attachment &&
         (framebuffer_info.depth_width > framebuffer_info.color_width ||
          framebuffer_info.depth_height > framebuffer_info.color_height)) {
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
         framebuffer_info.color_attachment = 0;
         framebuffer_info.color_surface.reset();
     }
@@ -2638,9 +2654,9 @@ GLuint RasterizerOpenGL::BindCachedDrawFramebuffer(const Surface& color, const S
     if (!entry.framebuffer.handle)
         return 0;
     OpenGLState::BindDrawFramebuffer(entry.framebuffer.handle);
-    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+    ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
                            color->texture.handle, 0);
-    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, stencil ? GL_DEPTH_STENCIL_ATTACHMENT :
+    ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, stencil ? GL_DEPTH_STENCIL_ATTACHMENT :
                                                         GL_DEPTH_ATTACHMENT,
                            GL_TEXTURE_2D, depth->texture.handle, 0);
     if (Common::FrameTiming::counters.enabled)
@@ -3015,14 +3031,14 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                                 color_surface->GetScaledWidth());
         glFramebufferParameteri(GL_DRAW_FRAMEBUFFER, GL_FRAMEBUFFER_DEFAULT_HEIGHT,
                                 color_surface->GetScaledHeight());
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+        ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,
                                0);
         state.image_shadow_buffer = color_surface->texture.handle;
     } else if (!paired_framebuffer) {
         if (framebuffer_info.color_attachment != color_attachment ||
             !SameFramebufferSurface(framebuffer_info.color_surface, color_surface)) {
-            glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+            ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
                                    color_attachment, 0);
             framebuffer_info.color_attachment = color_attachment;
             framebuffer_info.color_surface = color_surface;
@@ -3035,7 +3051,7 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                     !SameFramebufferSurface(framebuffer_info.depth_surface, depth_surface) ||
                     framebuffer_info.depth_stencil != has_stencil) {
                     // attach both depth and stencil
-                    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
+                    ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
                                            GL_TEXTURE_2D, depth_surface->texture.handle, 0);
                     framebuffer_info.depth_attachment = depth_surface->texture.handle;
                 framebuffer_info.depth_surface = depth_surface;
@@ -3047,10 +3063,10 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                     !SameFramebufferSurface(framebuffer_info.depth_surface, depth_surface) ||
                     framebuffer_info.depth_stencil != has_stencil) {
                 // attach depth
-                glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,
+                ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,
                                        depth_surface->texture.handle, 0);
                 // clear stencil attachment
-                glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,
+                ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0,
                                        0);
                 framebuffer_info.depth_attachment = depth_surface->texture.handle;
                 framebuffer_info.depth_surface = depth_surface;
@@ -3062,7 +3078,7 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
             if (framebuffer_info.depth_width < surfaces_rect.right / res_scale ||
                 framebuffer_info.depth_height < surfaces_rect.top / res_scale) {
                 // clear both depth and stencil attachment
-                glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
+                ProfileFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
                                        GL_TEXTURE_2D, 0, 0);
                 framebuffer_info.depth_attachment = 0;
                 framebuffer_info.depth_surface.reset();

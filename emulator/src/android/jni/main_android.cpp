@@ -1,3 +1,4 @@
+#include "video_core/renderer_opengl/gl_state_apply_cpu.h"
 #include "video_core/renderer_opengl/gl_shader_unused_quaternion.h"
 #include "video_core/renderer_opengl/gl_backlog_profile.h"
 #include "video_core/renderer_opengl/gl_remap_origin_profile.h"
@@ -289,6 +290,7 @@ void BootGame(const std::string& path) {
     select_probe("texture_exact_prefilter", "CARA_TEXTURE_EXACT_PREFILTER");
     select_probe("surface_subrect_prefilter", "CARA_SURFACE_SUBRECT_PREFILTER");
     select_probe("trace_gles_debug", "CARA_GLES_DEBUG");
+    select_probe("state_apply_cpu_profile", "CARA_STATE_APPLY_CPU_PROFILE");
     select_probe("atlas_separable_programs", "CARA_MALI_SEPARABLE_PROGRAMS");
     select_probe("adreno_separable_programs", "CARA_ADRENO_SEPARABLE_PROGRAMS");
     select_probe("atlas_prune_unused_quaternion", "CARA_GLES_PRUNE_UNUSED_QUATERNION");
@@ -417,6 +419,10 @@ void BootGame(const std::string& path) {
     phases = {};
     phases.enabled = Config::Get(trace_timing);
     const bool cpu_categories = phases.enabled && Common::CPUCategoryTiming::DiagnosticEnabled();
+    if (OpenGL::StateApplyCPU::Enabled() && (!cpu_categories || !trace_render_phases))
+        throw std::runtime_error("StateApply CPU diagnostic requires both phase and category counters");
+    OpenGL::StateApplyCPU::BeginSession();
+
     const auto gpu_policy = Cara::GetGPUCompletionPolicy(ReadPlayMode() == Cara::PlayMode::Performance);
     Cara::gpu_completion_policy = gpu_policy;
     if (phases.enabled) {
@@ -529,6 +535,16 @@ void BootGame(const std::string& path) {
     s_is_running = true;
     system.perf_stats->SetBoundedFramePacing(true);
     Cara::AdaptiveClock adaptive_clock;
+
+    // Private, explicit bounded replay. Uses the ordinary checked state loader.
+    const Config::ConfigInfo<u32> replay_slot_key{{"Debug", "profile_replay_slot"}, 0};
+    const Config::ConfigInfo<u32> replay_stop_key{{"Debug", "profile_replay_stop"}, 0};
+    const u32 replay_slot = Config::Get(replay_slot_key);
+    const u32 replay_stop = Config::Get(replay_stop_key);
+    if ((replay_slot && replay_slot > Core::SaveStateSlotCount) || replay_stop > 12000 ||
+        (replay_slot && replay_stop < 721))
+        throw std::runtime_error("Invalid private profiling replay bounds");
+    bool replay_loaded = false;
     auto sampled_frame = VideoCore::GetCurrentFrame();
     bool discard_next_sample = true;
     struct TailCounters {
@@ -560,6 +576,7 @@ void BootGame(const std::string& path) {
         const bool enabled = phases.enabled;
         phases = {};
         phases.enabled = enabled;
+        OpenGL::StateApplyCPU::Reset();
         if (cpu_categories) Common::CPUCategoryTiming::Reset();
         previous_tail = {};
     };
@@ -591,6 +608,29 @@ void BootGame(const std::string& path) {
     };
     apply_play_policy();
     while (!s_stop_running) {
+        if (replay_slot && !replay_loaded && VideoCore::GetCurrentFrame() >= 1) {
+            std::lock_guard lock{s_present_mutex};
+            hid.reset();
+            try {
+                system.LoadState(replay_slot);
+                rebind_after_load();
+                replay_loaded = true;
+                __android_log_print(ANDROID_LOG_INFO, "CaraReplay",
+                    "load_ok slot=%u frame=%u engine=%s", replay_slot,
+                    VideoCore::GetCurrentFrame(), Core::GetSaveStateBuildFingerprint());
+            } catch (const std::exception& failure) {
+                __android_log_print(ANDROID_LOG_ERROR, "CaraReplay", "load_failed %s", failure.what());
+                s_stop_running = true;
+                break;
+            }
+        }
+        if (replay_stop && (!replay_slot || replay_loaded) &&
+            VideoCore::GetCurrentFrame() >= replay_stop) {
+            __android_log_print(ANDROID_LOG_INFO, "CaraReplay",
+                "stop frame=%u loaded=%u", VideoCore::GetCurrentFrame(), unsigned(replay_loaded));
+            s_stop_running = true;
+            break;
+        }
         std::optional<StateRequest> state_request;
         {
             std::lock_guard lock{s_running_mutex};
@@ -703,6 +743,7 @@ void BootGame(const std::string& path) {
                                       [](const auto& left, const auto& right) {
                                 return std::tie(left.elapsed, left.frame) < std::tie(right.elapsed, right.frame);
                             });
+                            OpenGL::StateApplyCPU::Report(frame);
                             const auto guest_clock = adaptive_clock.Enabled()
                                                          ? adaptive_clock.Percent()
                                                          : ReadPlayPolicy().guest_clock;
@@ -918,6 +959,15 @@ void BootGame(const std::string& path) {
                                     __android_log_write(ANDROID_LOG_INFO, "CaraPerf", report.c_str());
                                 };
                                 sample_phase("submit", phases.draw_submit_cpu_samples);
+                                sample_phase("framebuffer_attachment", phases.framebuffer_attachment_cpu_samples);
+                                __android_log_print(ANDROID_LOG_INFO, "CaraPerf",
+                                    "framebuffer_attachments end=%u elapsed_ms=%.3f color=%llu depth_stencil=%llu depth=%llu stencil=%llu",
+                                    frame, phases.framebuffer_attachment_seconds * 1000,
+                                    static_cast<unsigned long long>(phases.framebuffer_attachment_calls[0]),
+                                    static_cast<unsigned long long>(phases.framebuffer_attachment_calls[1]),
+                                    static_cast<unsigned long long>(phases.framebuffer_attachment_calls[2]),
+                                    static_cast<unsigned long long>(phases.framebuffer_attachment_calls[3]));
+
                                 sample_phase("uniform_upload", phases.uniform_upload_cpu_samples);
                                 sample_phase("stream_map", phases.stream_map_cpu_samples);
                                 sample_phase("stream_unmap", phases.stream_unmap_cpu_samples);

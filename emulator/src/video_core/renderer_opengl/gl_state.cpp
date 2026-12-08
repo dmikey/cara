@@ -1,3 +1,4 @@
+#include "video_core/renderer_opengl/gl_state_apply_cpu.h"
 #include "video_core/renderer_opengl/gl_ios_compat.h"
 // Copyright 2015 Citra Emulator Project
 // Licensed under GPLv2 or any later version
@@ -162,7 +163,9 @@ OpenGLState::OpenGLState() {
 
 void OpenGLState::Apply() const {
     Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::StateApply);
+    StateApplyCPU::Scope cpu_profile(StateApplyCPU::Site::FullApply);
     const bool force = !ReuseRasterState() || !raster_state_valid;
+    cpu_profile.Force(force);
     // Culling
     if (force || cull.enabled != cur_state.cull.enabled) {
         if (cull.enabled) {
@@ -426,7 +429,9 @@ void OpenGLState::Apply() const {
 
 void OpenGLState::SubApply() const {
     Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::StateApply);
+    StateApplyCPU::Scope cpu_profile(StateApplyCPU::Site::SubApply);
     const bool force = !ReuseRasterState() || !raster_state_valid;
+    cpu_profile.Force(force);
 
     // Clears and blits only alter this subset. Preserve the tracked values for
     // everything else rather than claiming the whole requested state was applied.
@@ -476,9 +481,12 @@ void OpenGLState::SubApply() const {
 }
 
 bool OpenGLState::TryApplyBlitState() const {
-    if (!raster_state_valid)
+    if (!raster_state_valid) {
+        StateApplyCPU::InvalidBlitFallback();
         return false;
+    }
     Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::StateApply);
+    StateApplyCPU::Scope cpu_profile(StateApplyCPU::Site::AcceptedBlitApply);
     if (draw.read_framebuffer != cur_state.draw.read_framebuffer)
         glBindFramebuffer(GL_READ_FRAMEBUFFER, draw.read_framebuffer);
     if (draw.draw_framebuffer != cur_state.draw.draw_framebuffer)
