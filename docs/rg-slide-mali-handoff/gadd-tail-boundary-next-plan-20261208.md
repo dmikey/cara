@@ -1,0 +1,9 @@
+# Next measurement: unassigned Gadd frame-wall tails
+
+SOURCE-ONLY PLAN; no new probe, build or native case has run under this plan. Prior quiet quartet and N1 are closed. No adoption/default change.
+
+Use retained N1 evidence first. The next instrumentation should add the already accumulated per-frame total Draw, vertex upload, StateApply and attachment wall counters to the tail snapshot, plus separate producer mailbox mutex acquisition, CV wait (queue sizes and predicate/timeout outcome), core DrawScreens and core glFlush spans. Distinguish callback/presenter progress from GPU completion; do not add racing presenter writes to the owner counters. Existing optional EGL swap trace can supply presenter timing only if explicitly bounded and owner/context identified. Bind every record to process, owner, refresh and source; fixed bounded storage and postexit export, reject overflow/unknown metadata.
+
+The source mailbox timeout can be50ms at cap100 and its CV acquisition is outside GPUWait. This remains an unmeasured hypothesis. Existing producer glFlush/fence publication already exists. Preserve the queue's lifetime/generation/reset invariants, complete errors and all fences. Do not change FIFO/latest-frame behavior, frame skip, ring capacity or introduce extra flushes as a surrogate for attribution. Existing nonnegative scoped totals must not be double counted; CPU vs wall vs GPU completion remain separate.
+
+A future reviewed probe may use the same Gadd composition, JIT100%,1x,sound,Performance,AFS OFF and no proof readbacks. New fingerprint requires a genuine matching normal-boot state. One diagnostic per explicit new question, stop on failure, own debug package only. Correctness and quiet timing are separate gates after any actual fix; never rerun the closed quartet unchanged or dilute its tail failure. The goal remains10ms graphics CPU with improved full workload and tails, not fewer instructions alone.

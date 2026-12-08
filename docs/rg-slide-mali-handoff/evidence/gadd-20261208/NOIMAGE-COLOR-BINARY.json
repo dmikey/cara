@@ -1,0 +1,14 @@
+{
+  "source_commit": "284de72cfe2b6c2ea44e6072e6160317bcd5f77b",
+  "build_run": 48138337934,
+  "Atlas": "PASS",
+  "GLES32": "PASS",
+  "markers_present": true,
+  "files": {
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/noimage-atlas/app-debug.apk": "1e004cebafd39d1b0023546511c0b4b8f9d95618cd5b1df7bf007f7d55d374e3",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/noimage-atlas/libmain.so": "2df79926047d3a3ea7f6b8feeb07b7e8cd62dff20fb93eabd0b1c4c63664406c",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/noimage-atlas/app-local-signed.apk": "9a61e60fd35257163a12a266a92e5a6ca2d0e9fd802fcf6829a14c99fe097c6b"
+  },
+  "signature_verified": true,
+  "installed_private_package": "org.cara.emu.debug"
+}

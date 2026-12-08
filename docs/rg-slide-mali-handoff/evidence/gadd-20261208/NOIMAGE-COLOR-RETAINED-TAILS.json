@@ -1,0 +1,226 @@
+{
+  "scope": "offline complete raw quiet transport; no native retry",
+  "cases": {
+    "F1": {
+      "top12": [
+        {
+          "refresh": 475,
+          "ms": 44.994153
+        },
+        {
+          "refresh": 375,
+          "ms": 42.048192
+        },
+        {
+          "refresh": 161,
+          "ms": 41.718923
+        },
+        {
+          "refresh": 268,
+          "ms": 40.917385
+        },
+        {
+          "refresh": 342,
+          "ms": 40.195808
+        },
+        {
+          "refresh": 589,
+          "ms": 40.134
+        },
+        {
+          "refresh": 482,
+          "ms": 39.655
+        },
+        {
+          "refresh": 556,
+          "ms": 39.606577
+        },
+        {
+          "refresh": 704,
+          "ms": 39.277115
+        },
+        {
+          "refresh": 523,
+          "ms": 39.047731
+        },
+        {
+          "refresh": 190,
+          "ms": 39.033847
+        },
+        {
+          "refresh": 533,
+          "ms": 38.826577
+        }
+      ],
+      ">40ms": 6,
+      ">45ms": 0,
+      ">50ms": 0
+    },
+    "M1": {
+      "top12": [
+        {
+          "refresh": 551,
+          "ms": 62.317461
+        },
+        {
+          "refresh": 712,
+          "ms": 50.686577
+        },
+        {
+          "refresh": 242,
+          "ms": 48.959385
+        },
+        {
+          "refresh": 655,
+          "ms": 46.0635
+        },
+        {
+          "refresh": 235,
+          "ms": 45.938193
+        },
+        {
+          "refresh": 423,
+          "ms": 45.593462
+        },
+        {
+          "refresh": 693,
+          "ms": 45.5205
+        },
+        {
+          "refresh": 373,
+          "ms": 45.327308
+        },
+        {
+          "refresh": 191,
+          "ms": 45.272615
+        },
+        {
+          "refresh": 606,
+          "ms": 44.903615
+        },
+        {
+          "refresh": 147,
+          "ms": 44.728193
+        },
+        {
+          "refresh": 361,
+          "ms": 44.567884
+        }
+      ],
+      ">40ms": 39,
+      ">45ms": 9,
+      ">50ms": 2
+    },
+    "M2": {
+      "top12": [
+        {
+          "refresh": 637,
+          "ms": 45.877923
+        },
+        {
+          "refresh": 655,
+          "ms": 44.800346
+        },
+        {
+          "refresh": 386,
+          "ms": 44.234846
+        },
+        {
+          "refresh": 276,
+          "ms": 44.076539
+        },
+        {
+          "refresh": 704,
+          "ms": 43.984654
+        },
+        {
+          "refresh": 512,
+          "ms": 43.506884
+        },
+        {
+          "refresh": 248,
+          "ms": 43.472884
+        },
+        {
+          "refresh": 361,
+          "ms": 43.294347
+        },
+        {
+          "refresh": 556,
+          "ms": 43.285462
+        },
+        {
+          "refresh": 618,
+          "ms": 43.193539
+        },
+        {
+          "refresh": 154,
+          "ms": 43.056962
+        },
+        {
+          "refresh": 336,
+          "ms": 42.652347
+        }
+      ],
+      ">40ms": 44,
+      ">45ms": 1,
+      ">50ms": 0
+    },
+    "F2": {
+      "top12": [
+        {
+          "refresh": 189,
+          "ms": 44.564346
+        },
+        {
+          "refresh": 375,
+          "ms": 43.703616
+        },
+        {
+          "refresh": 589,
+          "ms": 42.752192
+        },
+        {
+          "refresh": 671,
+          "ms": 42.184846
+        },
+        {
+          "refresh": 482,
+          "ms": 41.230961
+        },
+        {
+          "refresh": 235,
+          "ms": 40.965884
+        },
+        {
+          "refresh": 393,
+          "ms": 40.682654
+        },
+        {
+          "refresh": 128,
+          "ms": 40.516693
+        },
+        {
+          "refresh": 704,
+          "ms": 40.334423
+        },
+        {
+          "refresh": 607,
+          "ms": 40.332308
+        },
+        {
+          "refresh": 613,
+          "ms": 40.26623
+        },
+        {
+          "refresh": 205,
+          "ms": 39.946115
+        }
+      ],
+      ">40ms": 11,
+      ">45ms": 0,
+      ">50ms": 0
+    }
+  },
+  "limits": "No per-frame CPU or GPU timings in quiet capture. These positions alone cannot identify driver, GPU stall, scheduler or submission boundary. Do not map profiling readback tails to these quiet cases."
+}

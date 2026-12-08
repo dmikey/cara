@@ -1,0 +1,14 @@
+{
+  "sha256": "1b803900ee11824efdd6fe19d84fd70dab28959a3d4469e12108b1fb332d8bdd",
+  "bytes": 28860696,
+  "engine": "c98f594a80f35ba0509e2e64d23bb4e6622ab9d1ab1d4504de53d1fd03b6e9e0",
+  "backend": 2,
+  "genuine_normal_boot": true,
+  "title": "0x4000000055f00",
+  "payload_verified": true,
+  "decompressed_bytes": 165709540,
+  "normal_boot_pid": 30018,
+  "source_commit": "284de72cfe2b6c2ea44e6072e6160317bcd5f77b",
+  "scene": "stationary Where to Luigi lit Gadd lab; both panels reviewed",
+  "no_foreign_archive_copied": true
+}

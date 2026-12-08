@@ -1,0 +1,19 @@
+{
+  "purpose": "one diagnostic ON replay, not a performance retry or default activation",
+  "prerequisite": "completed F1/M1/M2/F2 quiet transport; CPU+mean wall pass, tail regression fails adoption",
+  "case": "N1",
+  "same_binary_seed_cache": true,
+  "source_commit": "284de72cfe2b6c2ea44e6072e6160317bcd5f77b",
+  "NoOp_and_legacy_FBO_flags": false,
+  "JIT_CLK": 100,
+  "AFS": false,
+  "refreshes": 721,
+  "proof_readbacks": false,
+  "full_existing_category_and_phase_clocks": true,
+  "external_observers": false,
+  "new_source_build_reader_seed": false,
+  "native_deadline_seconds": 150,
+  "cleanup": "only owned debug package and collector; confirm no PID remains; no retry",
+  "interpretation": "Use within-replay frame tail phase/CPU attribution only; observer overhead unknown, do not compare timings to quiet or capture-present pair or claim performance gain. Cannot prove GPU time or scheduler cause from wall alone.",
+  "runner_sha256": "14ac62c2c520a3b8a3d2fc4ea2d7f87042605b500fc942766a2484237845a1a2"
+}
