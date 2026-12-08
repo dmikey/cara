@@ -1,0 +1,19 @@
+{
+  "case": "A4",
+  "released": true,
+  "source": "0b13795f08e253e12e02df14a398d38d772899ac",
+  "question": "Did the idle-window PollEvents mutex wait disappear, and where do remaining owner off-CPU intervals land with color+idle ON?",
+  "not_a_retry": "Closed O3/C3/C4/O4 failed strict tails; no further quiet comparison or adoption. L1 withheld. One new attribution question only.",
+  "settings": "JIT100,1x,sound,Performance,AFS OFF; same genuine boundary state and immutable shader seed; color retention+idle poll ON",
+  "observer": "After241 capture exactly owner+presenter TIDs, cpu-clock199Hz+switch-out Dwarf8192,8sec/32MiB, existing bounded EGL swap logger and source-reviewed boundary counters",
+  "bounds": "721stop/150sec deadline/log16MiB; explicit debug package only; cleanup independent; stopfailure/noautomaticretry",
+  "limits": "Diagnostic overhead and selected sample bounds; no quiet gain/tail proof. Kernel symbols restricted, no GPU execution-time claim.",
+  "files": {
+    "run_idle_offcpu_case.py": "41cc707847f1e7c933be3b3bb21f2afb5c12fa29c172bfdfa4bc0d7b7cc13ea5",
+    "IDLE-BINARY.json": "a2ab8d0b5cbf9005f2d9de12254b5b95d7b7e8b35f9d6bb0d29febd0525cdfc5",
+    "IDLE-GADD-READY.json": "8c322bd58283748445871fbe32bb92baa2e8e3d7b3f25187fb8a966aa804b2b4",
+    "IDLE-POLL-PAIR-GATE.json": "620dfc39dfe99dbec30fb5f4fd4fbe625999b754190e89f3ef91bc203eac4db1",
+    "IDLE-TIMING-DECISION.json": "828c849b578545b005a9d23459a536c7be4492b0578adde3d00e2968dd31a838",
+    "boundary-seed.ini": "477d6f3c4f4964933a743087d81fe0e4c7fe7372856f9bcc0352648df5d44e92"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "phase": "before install/no native execution",
+  "failure": "apksigner PasswordRetriever reused same single-line password file for explicit ks-pass and key-pass; second read reached EOF. No password output or key mutation",
+  "correction": "omit explicit key-pass; apksigner uses same store credential for PKCS12 private key. Existing task key unchanged",
+  "not_native_retry": true
+}

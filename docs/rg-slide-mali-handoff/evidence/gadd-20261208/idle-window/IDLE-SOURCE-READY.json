@@ -1,0 +1,18 @@
+{
+  "released": true,
+  "source": "0b13795f08e253e12e02df14a398d38d772899ac",
+  "files": {
+    "run_idle_case.py": "2603c0a93c0742da31bbd856537936a9177fd4c0aa49c498d2021c255cbab5b4",
+    "check_idle_color_pair.py": "df947128b56754828eaa33b6af8bc10d7cbe40c895ead1f5f0df373dd2d405cb",
+    "check_idle_poll_pair.py": "587f7e8c7ee19cb9c8413a8b8f2711bc2a4adadf0df306bbb83d36c86f11e41d",
+    "boundary-seed.ini": "477d6f3c4f4964933a743087d81fe0e4c7fe7372856f9bcc0352648df5d44e92",
+    "check_idle_baseline.py": "b0ce87a814c3e3e79aea8e9ed89e813578addf88e1fe2faf2f67a0e9163dcfb1",
+    "decide_idle_poll.py": "f3893f31f4eebee74d814513fd33351ca2fdf820f046308696516627c93b6787",
+    "IDLE-BINARY.json": "a2ab8d0b5cbf9005f2d9de12254b5b95d7b7e8b35f9d6bb0d29febd0525cdfc5",
+    "IDLE-GADD-READY.json": "8c322bd58283748445871fbe32bb92baa2e8e3d7b3f25187fb8a966aa804b2b4",
+    "IDLE-PLAN.json": "d447734a92747ae572492ebfed2c99e472deccb9f0ed181a1c3c3fe29db160e3"
+  },
+  "schedule": "W0 W1 W2 O3 C3 C4 O4; L1 lifecycle",
+  "all_prior_native_cases_closed": true,
+  "stop_first_failure_no_auto_retry": true
+}

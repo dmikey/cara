@@ -1,0 +1,7 @@
+{
+  "phase": "offline/retained-data review after all own jobs closed",
+  "read_only_property_ro_opengles_version": 196610,
+  "meaning": "device advertises GLES3.2; does not verify actual current-context copy-image support or eligibility",
+  "retained_log_read": "normal-boot immutable seed log directory has no citra_log.txt; pull failed before reading bytes. No app started, retried capture or data mutation",
+  "source_lead": "Surface BlitTextures desktop copy-image route checks GLAD_GL_ARB_copy_image. Generated GLES loader also has core3.2, EXT and OES entry points. Those need actual in-context capability and format/rect/dependency census before any new path."
+}

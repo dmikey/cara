@@ -1,0 +1,3707 @@
+{
+  "targets": {
+    "19421": {
+      "thread": "NativeEmulation",
+      "matched_switch_intervals": 1343,
+      "switch_samples": 1343,
+      "off_ms": 1302.277641,
+      "largest_off_ms": 15.97523,
+      "top_cara_frames_ms": [
+        [
+          "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8",
+          1117.507754
+        ],
+        [
+          "OpenGL::RasterizerCacheOpenGL::CopySurface(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>)+0x418",
+          60.587502
+        ],
+        [
+          "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)+0x1cdc",
+          42.252698
+        ],
+        [
+          "OpenGL::RendererOpenGL::DrawScreens(Layout::FramebufferLayout const&, bool)+0x50",
+          34.352266
+        ],
+        [
+          "OpenGL::OpenGLState::SubApply() const+0x280",
+          27.995534
+        ],
+        [
+          "OpenGL::RasterizerCacheOpenGL::CopySurface(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>)+0x5b8",
+          11.550196
+        ],
+        [
+          "detail::ScopeExitHelper<OpenGL::SurfaceRemapper::RemapBytes(unsigned int, OpenGL::SurfaceParams const&, unsigned int, OpenGL::SurfaceParams const&, Common::Rectangle<unsigned int> const&, bool)::$_3>::~ScopeExitHelper()+0x28",
+          1.266036
+        ],
+        [
+          "OpenGL::ProfileFramebufferTexture2D(unsigned int, unsigned int, unsigned int, unsigned int, int, char const*, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&)+0x3ec",
+          1.183539
+        ],
+        [
+          "OpenGL::RendererOpenGL::RenderToMailbox(Layout::FramebufferLayout const&, bool)+0x2b0",
+          0.996
+        ],
+        [
+          "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)+0x13c0",
+          0.77327
+        ],
+        [
+          "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)+0x1100",
+          0.685999
+        ],
+        [
+          "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)+0x1a7c",
+          0.626848
+        ],
+        [
+          "<no Cara frame>",
+          0.557652
+        ],
+        [
+          "OpenGL::OGLStreamBuffer::Map(long, long)+0xf0",
+          0.216731
+        ],
+        [
+          "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)+0x40",
+          0.159269
+        ],
+        [
+          "Kernel::WaitObject::WakeupAllWaitingThreads()+0x2a8",
+          0.150385
+        ],
+        [
+          "std::__ndk1::chrono::steady_clock::now()+0x18",
+          0.074038
+        ],
+        [
+          "OpenGL::RendererOpenGL::DrawLCDTextures(Layout::FramebufferLayout const&, bool)+0x1dc",
+          0.066845
+        ],
+        [
+          "OpenGL::SurfaceRemapper::RemapBytes(unsigned int, OpenGL::SurfaceParams const&, unsigned int, OpenGL::SurfaceParams const&, Common::Rectangle<unsigned int> const&, bool)::$_4::operator()() const+0x124",
+          0.061461
+        ],
+        [
+          "std::__ndk1::__hash_iterator<std::__ndk1::__hash_node<std::__ndk1::__hash_value_type<OpenGL::IOSVertexIndexCache::Key, OpenGL::IOSVertexIndexCache::Entry>, void*>*> std::__ndk1::__hash_table<std::__ndk1::__hash_value_type<OpenGL::IOSVertexIndexCache::Key, OpenGL::IOSVertexIndexCache::Entry>, std::__ndk1::__unordered_map_hasher<OpenGL::IOSVertexIndexCache::Key, std::__ndk1::__hash_value_type<OpenGL::IOSVertexIndexCache::Key, OpenGL::IOSVertexIndexCache::Entry>, OpenGL::IOSVertexIndexCache::Hash, std::__ndk1::equal_to<OpenGL::IOSVertexIndexCache::Key>, true>, std::__ndk1::__unordered_map_equal<OpenGL::IOSVertexIndexCache::Key, std::__ndk1::__hash_value_type<OpenGL::IOSVertexIndexCache::Key, OpenGL::IOSVertexIndexCache::Entry>, std::__ndk1::equal_to<OpenGL::IOSVertexIndexCache::Key>, OpenGL::IOSVertexIndexCache::Hash, true>, std::__ndk1::allocator<std::__ndk1::__hash_value_type<OpenGL::IOSVertexIndexCache::Key, OpenGL::IOSVertexIndexCache::Entry>>>::find<OpenGL::IOSVertexIndexCache::Key>(OpenGL::IOSVertexIndexCache::Key const&)+0xa8",
+          0.060653
+        ]
+      ],
+      "largest_intervals": [
+        {
+          "tid": 19421,
+          "start_ns": 452144056066714,
+          "end_ns": 452144072041944,
+          "off_ns": 15975230,
+          "sample_to_switch_ns": 8731,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "809690",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+809690]"
+            },
+            {
+              "address": "796390",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+796390]"
+            },
+            {
+              "address": "7955b0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7955b0]"
+            },
+            {
+              "address": "784468",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glBlitFramebuffer"
+            },
+            {
+              "address": "954b10",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8"
+            },
+            {
+              "address": "95c560",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&)+0x124"
+            },
+            {
+              "address": "947f18",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerOpenGL::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)+0x4c0"
+            },
+            {
+              "address": "89e9f0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)+0x400"
+            },
+            {
+              "address": "76a218",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)+0xb20"
+            },
+            {
+              "address": "6a9960",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x14c"
+            },
+            {
+              "address": "6aeef0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x60"
+            },
+            {
+              "address": "6b6730",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)+0x18c"
+            },
+            {
+              "address": "6be6c4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()+0x30"
+            },
+            {
+              "address": "6bf188",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVCContext::CallSVC(unsigned int)+0x68"
+            }
+          ]
+        },
+        {
+          "tid": 19421,
+          "start_ns": 452141991930369,
+          "end_ns": 452142006088023,
+          "off_ns": 14157654,
+          "sample_to_switch_ns": 7615,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "809690",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+809690]"
+            },
+            {
+              "address": "796390",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+796390]"
+            },
+            {
+              "address": "7955b0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7955b0]"
+            },
+            {
+              "address": "784468",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glBlitFramebuffer"
+            },
+            {
+              "address": "954b10",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8"
+            },
+            {
+              "address": "95c560",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&)+0x124"
+            },
+            {
+              "address": "947f18",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerOpenGL::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)+0x4c0"
+            },
+            {
+              "address": "89e9f0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)+0x400"
+            },
+            {
+              "address": "76a218",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)+0xb20"
+            },
+            {
+              "address": "6a9960",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x14c"
+            },
+            {
+              "address": "6aeef0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x60"
+            },
+            {
+              "address": "6b6730",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)+0x18c"
+            },
+            {
+              "address": "6be6c4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()+0x30"
+            },
+            {
+              "address": "6bf188",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVCContext::CallSVC(unsigned int)+0x68"
+            }
+          ]
+        },
+        {
+          "tid": 19421,
+          "start_ns": 452137895382872,
+          "end_ns": 452137906564718,
+          "off_ns": 11181846,
+          "sample_to_switch_ns": 8692,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "809690",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+809690]"
+            },
+            {
+              "address": "796390",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+796390]"
+            },
+            {
+              "address": "7955b0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7955b0]"
+            },
+            {
+              "address": "784468",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glBlitFramebuffer"
+            },
+            {
+              "address": "954b10",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8"
+            },
+            {
+              "address": "95c560",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&)+0x124"
+            },
+            {
+              "address": "947698",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerOpenGL::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)+0x494"
+            },
+            {
+              "address": "89e7d0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)+0x1e0"
+            },
+            {
+              "address": "76a218",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)+0xb20"
+            },
+            {
+              "address": "6a9960",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x14c"
+            },
+            {
+              "address": "6aeef0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x60"
+            },
+            {
+              "address": "6b6730",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)+0x18c"
+            },
+            {
+              "address": "6be6c4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()+0x30"
+            },
+            {
+              "address": "6bf188",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVCContext::CallSVC(unsigned int)+0x68"
+            }
+          ]
+        },
+        {
+          "tid": 19421,
+          "start_ns": 452139938326717,
+          "end_ns": 452139946165486,
+          "off_ns": 7838769,
+          "sample_to_switch_ns": 14616,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "809690",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+809690]"
+            },
+            {
+              "address": "796390",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+796390]"
+            },
+            {
+              "address": "7955b0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7955b0]"
+            },
+            {
+              "address": "784468",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glBlitFramebuffer"
+            },
+            {
+              "address": "954b10",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8"
+            },
+            {
+              "address": "95c560",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&)+0x124"
+            },
+            {
+              "address": "947698",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerOpenGL::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)+0x494"
+            },
+            {
+              "address": "89e7d0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)+0x1e0"
+            },
+            {
+              "address": "76a218",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)+0xb20"
+            },
+            {
+              "address": "6a9960",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x14c"
+            },
+            {
+              "address": "6aeef0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x60"
+            },
+            {
+              "address": "6b6730",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)+0x18c"
+            },
+            {
+              "address": "6be6c4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()+0x30"
+            },
+            {
+              "address": "6bf188",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVCContext::CallSVC(unsigned int)+0x68"
+            }
+          ]
+        },
+        {
+          "tid": 19421,
+          "start_ns": 452138736140333,
+          "end_ns": 452138743429794,
+          "off_ns": 7289461,
+          "sample_to_switch_ns": 14423,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "809690",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+809690]"
+            },
+            {
+              "address": "796390",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+796390]"
+            },
+            {
+              "address": "7955b0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7955b0]"
+            },
+            {
+              "address": "784468",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glBlitFramebuffer"
+            },
+            {
+              "address": "954b10",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8"
+            },
+            {
+              "address": "95c560",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&)+0x124"
+            },
+            {
+              "address": "947f18",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerOpenGL::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)+0x4c0"
+            },
+            {
+              "address": "89e9f0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)+0x400"
+            },
+            {
+              "address": "76a218",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)+0xb20"
+            },
+            {
+              "address": "6a9960",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x14c"
+            },
+            {
+              "address": "6aeef0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x60"
+            },
+            {
+              "address": "6b6730",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)+0x18c"
+            },
+            {
+              "address": "6be6c4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()+0x30"
+            },
+            {
+              "address": "6bf188",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVCContext::CallSVC(unsigned int)+0x68"
+            }
+          ]
+        },
+        {
+          "tid": 19421,
+          "start_ns": 452140754945062,
+          "end_ns": 452140762103716,
+          "off_ns": 7158654,
+          "sample_to_switch_ns": 6615,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "809690",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+809690]"
+            },
+            {
+              "address": "796390",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+796390]"
+            },
+            {
+              "address": "7955b0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7955b0]"
+            },
+            {
+              "address": "784468",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glBlitFramebuffer"
+            },
+            {
+              "address": "954b10",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8"
+            },
+            {
+              "address": "95c560",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&)+0x124"
+            },
+            {
+              "address": "947698",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerOpenGL::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)+0x494"
+            },
+            {
+              "address": "89e7d0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)+0x1e0"
+            },
+            {
+              "address": "76a218",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)+0xb20"
+            },
+            {
+              "address": "6a9960",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x14c"
+            },
+            {
+              "address": "6aeef0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x60"
+            },
+            {
+              "address": "6b6730",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)+0x18c"
+            },
+            {
+              "address": "6be6c4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()+0x30"
+            },
+            {
+              "address": "6bf188",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVCContext::CallSVC(unsigned int)+0x68"
+            }
+          ]
+        },
+        {
+          "tid": 19421,
+          "start_ns": 452139515897794,
+          "end_ns": 452139522970448,
+          "off_ns": 7072654,
+          "sample_to_switch_ns": 8769,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "809690",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+809690]"
+            },
+            {
+              "address": "796390",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+796390]"
+            },
+            {
+              "address": "7955b0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7955b0]"
+            },
+            {
+              "address": "784468",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glBlitFramebuffer"
+            },
+            {
+              "address": "954b10",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8"
+            },
+            {
+              "address": "95c560",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&)+0x124"
+            },
+            {
+              "address": "947f18",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerOpenGL::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)+0x4c0"
+            },
+            {
+              "address": "89e9f0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)+0x400"
+            },
+            {
+              "address": "76a218",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)+0xb20"
+            },
+            {
+              "address": "6a9960",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x14c"
+            },
+            {
+              "address": "6aeef0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x60"
+            },
+            {
+              "address": "6b6730",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)+0x18c"
+            },
+            {
+              "address": "6be6c4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()+0x30"
+            },
+            {
+              "address": "6bf188",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVCContext::CallSVC(unsigned int)+0x68"
+            }
+          ]
+        },
+        {
+          "tid": 19421,
+          "start_ns": 452143636687291,
+          "end_ns": 452143643667406,
+          "off_ns": 6980115,
+          "sample_to_switch_ns": 16154,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "809690",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+809690]"
+            },
+            {
+              "address": "796390",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+796390]"
+            },
+            {
+              "address": "7955b0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7955b0]"
+            },
+            {
+              "address": "784468",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glBlitFramebuffer"
+            },
+            {
+              "address": "954b10",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8"
+            },
+            {
+              "address": "95c560",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&)+0x124"
+            },
+            {
+              "address": "947698",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerOpenGL::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)+0x494"
+            },
+            {
+              "address": "89e7d0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)+0x1e0"
+            },
+            {
+              "address": "76a218",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)+0xb20"
+            },
+            {
+              "address": "6a9960",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x14c"
+            },
+            {
+              "address": "6aeef0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x60"
+            },
+            {
+              "address": "6b6730",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)+0x18c"
+            },
+            {
+              "address": "6be6c4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()+0x30"
+            },
+            {
+              "address": "6bf188",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVCContext::CallSVC(unsigned int)+0x68"
+            }
+          ]
+        },
+        {
+          "tid": 19421,
+          "start_ns": 452142973914099,
+          "end_ns": 452142980005099,
+          "off_ns": 6091000,
+          "sample_to_switch_ns": 15423,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "809690",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+809690]"
+            },
+            {
+              "address": "796390",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+796390]"
+            },
+            {
+              "address": "7955b0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7955b0]"
+            },
+            {
+              "address": "784468",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glBlitFramebuffer"
+            },
+            {
+              "address": "954b10",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8"
+            },
+            {
+              "address": "95c560",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&)+0x124"
+            },
+            {
+              "address": "947f18",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerOpenGL::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)+0x4c0"
+            },
+            {
+              "address": "89e9f0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)+0x400"
+            },
+            {
+              "address": "76a218",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)+0xb20"
+            },
+            {
+              "address": "6a9960",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x14c"
+            },
+            {
+              "address": "6aeef0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x60"
+            },
+            {
+              "address": "6b6730",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)+0x18c"
+            },
+            {
+              "address": "6be6c4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()+0x30"
+            },
+            {
+              "address": "6bf188",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVCContext::CallSVC(unsigned int)+0x68"
+            }
+          ]
+        },
+        {
+          "tid": 19421,
+          "start_ns": 452141470684946,
+          "end_ns": 452141476605908,
+          "off_ns": 5920962,
+          "sample_to_switch_ns": 4038,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "802330",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+802330]"
+            },
+            {
+              "address": "799664",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+799664]"
+            },
+            {
+              "address": "7950a0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7950a0]"
+            },
+            {
+              "address": "7846ac",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glClearBufferfi"
+            },
+            {
+              "address": "95217c",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::CopySurface(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>)+0x418"
+            },
+            {
+              "address": "95ebf4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::ValidateSurface(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, unsigned int, unsigned int)+0x868"
+            }
+          ]
+        },
+        {
+          "tid": 19421,
+          "start_ns": 452138287417256,
+          "end_ns": 452138293335141,
+          "off_ns": 5917885,
+          "sample_to_switch_ns": 18038,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "809690",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+809690]"
+            },
+            {
+              "address": "796390",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+796390]"
+            },
+            {
+              "address": "7955b0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7955b0]"
+            },
+            {
+              "address": "784468",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glBlitFramebuffer"
+            },
+            {
+              "address": "954b10",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8"
+            },
+            {
+              "address": "95c560",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&)+0x124"
+            },
+            {
+              "address": "947698",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerOpenGL::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)+0x494"
+            },
+            {
+              "address": "89e7d0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)+0x1e0"
+            },
+            {
+              "address": "76a218",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)+0xb20"
+            },
+            {
+              "address": "6a9960",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x14c"
+            },
+            {
+              "address": "6aeef0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x60"
+            },
+            {
+              "address": "6b6730",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)+0x18c"
+            },
+            {
+              "address": "6be6c4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()+0x30"
+            },
+            {
+              "address": "6bf188",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVCContext::CallSVC(unsigned int)+0x68"
+            }
+          ]
+        },
+        {
+          "tid": 19421,
+          "start_ns": 452136673072719,
+          "end_ns": 452136678698488,
+          "off_ns": 5625769,
+          "sample_to_switch_ns": 12846,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "62038",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "sem_wait"
+            },
+            {
+              "address": "814168",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+814168]"
+            },
+            {
+              "address": "80e650",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+80e650]"
+            },
+            {
+              "address": "807de4",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+807de4]"
+            },
+            {
+              "address": "804504",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+804504]"
+            },
+            {
+              "address": "809690",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+809690]"
+            },
+            {
+              "address": "796390",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+796390]"
+            },
+            {
+              "address": "7955b0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+7955b0]"
+            },
+            {
+              "address": "784468",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "glBlitFramebuffer"
+            },
+            {
+              "address": "954b10",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)+0x5b8"
+            },
+            {
+              "address": "95c560",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&)+0x124"
+            },
+            {
+              "address": "947f18",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "OpenGL::RasterizerOpenGL::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)+0x4c0"
+            },
+            {
+              "address": "89e9f0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)+0x400"
+            },
+            {
+              "address": "76a218",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)+0xb20"
+            },
+            {
+              "address": "6a9960",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x14c"
+            },
+            {
+              "address": "6aeef0",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::ClientSession::SendSyncRequest(std::__ndk1::shared_ptr<Kernel::Thread>)+0x60"
+            },
+            {
+              "address": "6b6730",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)+0x18c"
+            },
+            {
+              "address": "6be6c4",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()+0x30"
+            },
+            {
+              "address": "6bf188",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Kernel::SVCContext::CallSVC(unsigned int)+0x68"
+            }
+          ]
+        }
+      ]
+    },
+    "19372": {
+      "thread": "org.cara.emu.debug",
+      "matched_switch_intervals": 1197,
+      "switch_samples": 1198,
+      "off_ms": 7598.698678,
+      "largest_off_ms": 55.756577,
+      "top_cara_frames_ms": [
+        [
+          "SwapWithTiming(void*, void*, char const*)+0x48",
+          5739.94226
+        ],
+        [
+          "OpenGL::RendererOpenGL::TryPresent()+0x6c",
+          1778.407841
+        ],
+        [
+          "<no Cara frame>",
+          37.221391
+        ],
+        [
+          "SwapWithTiming(void*, void*, char const*)+0x90",
+          31.891575
+        ],
+        [
+          "OpenGL::RendererOpenGL::TryPresent()+0x230",
+          9.441344
+        ],
+        [
+          "OpenGL::RendererOpenGL::TryPresent()+0x68",
+          0.568539
+        ],
+        [
+          "OpenGL::OGLTextureMailbox::GetPresentFrame()+0xb0",
+          0.310808
+        ],
+        [
+          "OpenGL::RendererOpenGL::TryPresent()+0x218",
+          0.31073
+        ],
+        [
+          "EGLAndroid::TryPresenting()+0x64",
+          0.252384
+        ],
+        [
+          "OpenGL::RendererOpenGL::TryPresent()+0x120",
+          0.154961
+        ],
+        [
+          "__aarch64_ldadd8_relax+0x0",
+          0.093192
+        ],
+        [
+          "OpenGL::OGLTextureMailbox::GetPresentFrame()+0x1c",
+          0.049461
+        ],
+        [
+          "EGLAndroid::ExternalDisplayMode() const+0x8",
+          0.029269
+        ],
+        [
+          "EGLAndroid::TryPresenting()+0x38",
+          0.024923
+        ]
+      ],
+      "largest_intervals": [
+        {
+          "tid": 19372,
+          "start_ns": 452139856977640,
+          "end_ns": 452139912734217,
+          "off_ns": 55756577,
+          "sample_to_switch_ns": 10423,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "157386c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "tid": 19372,
+          "start_ns": 452136777865873,
+          "end_ns": 452136829832911,
+          "off_ns": 51967038,
+          "sample_to_switch_ns": 9616,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1573a78",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "tid": 19372,
+          "start_ns": 452140255883216,
+          "end_ns": 452140307757370,
+          "off_ns": 51874154,
+          "sample_to_switch_ns": 8538,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "157386c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "tid": 19372,
+          "start_ns": 452140921494754,
+          "end_ns": 452140972718716,
+          "off_ns": 51223962,
+          "sample_to_switch_ns": 9961,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "157386c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "tid": 19372,
+          "start_ns": 452143051514368,
+          "end_ns": 452143102435291,
+          "off_ns": 50920923,
+          "sample_to_switch_ns": 8808,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "157386c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "tid": 19372,
+          "start_ns": 452141987369023,
+          "end_ns": 452142035689254,
+          "off_ns": 48320231,
+          "sample_to_switch_ns": 10769,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "157386c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "tid": 19372,
+          "start_ns": 452142719173215,
+          "end_ns": 452142767407099,
+          "off_ns": 48233884,
+          "sample_to_switch_ns": 8808,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "157386c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "tid": 19372,
+          "start_ns": 452138725018756,
+          "end_ns": 452138772360179,
+          "off_ns": 47341423,
+          "sample_to_switch_ns": 8692,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1573a78",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "tid": 19372,
+          "start_ns": 452142203496176,
+          "end_ns": 452142250602984,
+          "off_ns": 47106808,
+          "sample_to_switch_ns": 8461,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "157386c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "tid": 19372,
+          "start_ns": 452144350138829,
+          "end_ns": 452144396220790,
+          "off_ns": 46081961,
+          "sample_to_switch_ns": 8731,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "157386c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "tid": 19372,
+          "start_ns": 452139623762063,
+          "end_ns": 452139668869371,
+          "off_ns": 45107308,
+          "sample_to_switch_ns": 8923,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "157386c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "tid": 19372,
+          "start_ns": 452136995181065,
+          "end_ns": 452137039880680,
+          "off_ns": 44699615,
+          "sample_to_switch_ns": 8423,
+          "stack": [
+            {
+              "address": "4f560",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "syscall"
+            },
+            {
+              "address": "53e40",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)"
+            },
+            {
+              "address": "c0968",
+              "file": "/apex/com.android.runtime/lib64/bionic/libc.so",
+              "symbol": "pthread_cond_wait"
+            },
+            {
+              "address": "1a38d20",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "osup_sync_object_wait"
+            },
+            {
+              "address": "83bc0c",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83bc0c]"
+            },
+            {
+              "address": "83f710",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83f710]"
+            },
+            {
+              "address": "83ebd0",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "*libGLES_mali.so[+83ebd0]"
+            },
+            {
+              "address": "83e970",
+              "file": "/vendor/lib64/egl/libGLES_mali.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "204e4",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)"
+            },
+            {
+              "address": "1cc44",
+              "file": "/system/lib64/libEGL.so",
+              "symbol": "eglSwapBuffers"
+            },
+            {
+              "address": "57c700",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "SwapWithTiming(void*, void*, char const*)+0x48"
+            },
+            {
+              "address": "57c2b8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "EGLAndroid::TryPresenting()+0x98"
+            },
+            {
+              "address": "58bfe8",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/lib/arm64-v8a/libmain.so",
+              "symbol": "Java_org_cara_emu_NativeLibrary_DoFrame+0x44"
+            },
+            {
+              "address": "1083a",
+              "file": "/data/app/~~W0sCERSoHOG6O52YXu4aNQ==/org.cara.emu.debug-a-ae1TQGprqeetKvNdP9PQ==/base.apk!/classes4.dex",
+              "symbol": "org.cara.emu.ui.EmulationFragment.doFrame"
+            },
+            {
+              "address": "1572efc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1572ecc",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$CallbackRecord.run"
+            },
+            {
+              "address": "1573a78",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doCallbacks"
+            },
+            {
+              "address": "1573b94",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer.doFrame"
+            },
+            {
+              "address": "157323a",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.view.Choreographer$FrameDisplayEventReceiver.run"
+            },
+            {
+              "address": "db72f8",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.handleCallback"
+            },
+            {
+              "address": "db714c",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Handler.dispatchMessage"
+            },
+            {
+              "address": "dd9944",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loopOnce"
+            },
+            {
+              "address": "dda13e",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.os.Looper.loop"
+            },
+            {
+              "address": "1c5c16",
+              "file": "/system/framework/framework.jar",
+              "symbol": "android.app.ActivityThread.main"
+            },
+            {
+              "address": "5a2490",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)"
+            },
+            {
+              "address": "1e406c2",
+              "file": "/system/framework/framework.jar",
+              "symbol": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run"
+            },
+            {
+              "address": "7c526c",
+              "file": "/system/framework/arm64/boot-framework.oat",
+              "symbol": "com.android.internal.os.ZygoteInit.main"
+            },
+            {
+              "address": "210c00",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art_quick_invoke_static_stub"
+            },
+            {
+              "address": "279e1c",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)"
+            },
+            {
+              "address": "621a40",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, std::__va_list)"
+            },
+            {
+              "address": "621fec",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "509cb8",
+              "file": "/apex/com.android.art/lib64/libart.so",
+              "symbol": "art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, std::__va_list)"
+            },
+            {
+              "address": "bcce8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)"
+            },
+            {
+              "address": "c8bf8",
+              "file": "/system/lib64/libandroid_runtime.so",
+              "symbol": "android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)"
+            },
+            {
+              "address": "2560",
+              "file": "/system/bin/app_process64",
+              "symbol": "main"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "observed_ns": 8010198187,
+  "max_sample_to_switch_ns": 54000,
+  "unmatched": {},
+  "pending_edge_samples": 0,
+  "open_edge_switches": 1,
+  "scope": "Only complete sampled off-core spans. No kernel symbols; cannot separate runnable preemption from blocked sleeps. Not GPU execution, exact cross-thread GL overlap, or performance savings.",
+  "sampled_owner_poll_intervals": 0,
+  "sampled_owner_poll_off_ms": 0.0,
+  "raw_perf_sha256": "9ec9865fce2e4237ecd676919e1518acea346facaac9db36f3ecba4fecc01dcd"
+}

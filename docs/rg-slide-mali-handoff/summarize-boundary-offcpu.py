@@ -61,10 +61,19 @@ def analyze(text,symbols,owner,presenter):
     return {'targets':targets,'observed_ns':max(times)-min(times),'max_sample_to_switch_ns':maxdelay,'unmatched':dict(unmatched),'pending_edge_samples':len(pending),'open_edge_switches':len(out),'spans':spans,'scope':'Only complete sampled off-core spans. No kernel symbols; cannot separate runnable preemption from blocked sleeps. Not GPU execution, exact cross-thread GL overlap, or performance savings.'}
 
 if __name__=='__main__':
-    p=Path(__file__).resolve().parent;case=p/'A3';r=json.loads((case/'RECEIPT.json').read_text());assert r['passed']
+    import argparse
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('output_root',type=Path)
+    cli.add_argument('--case',required=True)
+    cli.add_argument('--symbols',type=Path,required=True)
+    args=cli.parse_args()
+    if not re.fullmatch(r'[A-Z][0-9]',args.case):raise ValueError('case name')
+    case=args.output_root/args.case
+    r=json.loads((case/'RECEIPT.json').read_text());assert r['passed'] and not r.get('cleanup_error')
+    identity=json.loads((case/'SYMBOL-IDENTITY.json').read_text());assert identity['passed'] and identity['recorded_build_id_verified']
     text=(case/'offcpu-samples.txt').read_text()
     assert 'lost_count: 0' in text and not re.search(r'lost_count: [1-9]',text)
-    symbols=gzip.decompress(Path('/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/boundary-symbols/native-symbols.txt.gz').read_bytes()).decode()
+    symbols=gzip.decompress(args.symbols.read_bytes()).decode()
     result=analyze(text,symbols,r['owner_tid'],r['pid'])
     (case/'OFFCPU-GATE.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({**{k:v for k,v in result.items() if k!='spans'},'targets':{k:{a:b for a,b in v.items() if a!='largest_intervals'} for k,v in result['targets'].items()}},indent=2))

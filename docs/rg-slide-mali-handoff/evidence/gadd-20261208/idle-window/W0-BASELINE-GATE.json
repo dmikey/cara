@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "case": "W0",
+  "native_return": true,
+  "runtime_callback_errors": 0,
+  "no_cleanup_context_warning": true,
+  "both_panels_visually_reviewed": [
+    120,
+    240,
+    480,
+    720
+  ],
+  "lower_panel": "same plain maroon game output as retained normal-boot Gadd reference; no bottom game UI in this scene",
+  "original_policy": true,
+  "checker_sha256": "b0ce87a814c3e3e79aea8e9ed89e813578addf88e1fe2faf2f67a0e9163dcfb1"
+}

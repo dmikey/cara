@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "change": "Portable explicit root/case/symbol path; require clean native receipt and recorded build-ID identity. Same tested analyze function AST exact.",
+  "old_sha256": "70c897c0358d0d3e9de4537e4e96e0638c394eb572e0b33078c44c6bb98efab7",
+  "new_sha256": "387d3c59a03ea4ba81e37169db29560587e1128ac680520f5cb6a5e1bde1d0e3",
+  "analysis_algorithm_AST_unchanged": true,
+  "no_fixture_or_native_rerun": true
+}

@@ -1,0 +1,217 @@
+{
+  "passed": true,
+  "case": "W1",
+  "purpose": "idle pending-window poll combined with capability-aware color retention correctness",
+  "policy": 1,
+  "mode": "correctness",
+  "commands": [
+    {
+      "label": "model",
+      "returncode": 0,
+      "seconds": 0.030516625
+    },
+    {
+      "label": "stop-owned-package",
+      "returncode": 0,
+      "seconds": 0.04356775
+    },
+    {
+      "label": "seed-exists",
+      "returncode": 0,
+      "seconds": 0.02657308400000001
+    },
+    {
+      "label": "seed-state-hash",
+      "returncode": 0,
+      "seconds": 0.054321290999999994
+    },
+    {
+      "label": "current-exists",
+      "returncode": 0,
+      "seconds": 0.028166750000000018
+    },
+    {
+      "label": "preserve-previous",
+      "returncode": 0,
+      "seconds": 0.034112458999999984
+    },
+    {
+      "label": "clone-seed",
+      "returncode": 0,
+      "seconds": 0.07599933300000003
+    },
+    {
+      "label": "preserve-copied-proofs",
+      "returncode": 0,
+      "seconds": 0.034190416
+    },
+    {
+      "label": "create-app-owned-proof-directory",
+      "returncode": 0,
+      "seconds": 0.03935979099999998
+    },
+    {
+      "label": "capture-directory-writable",
+      "returncode": 0,
+      "seconds": 0.03865562499999997
+    },
+    {
+      "label": "preserve-copied-logs",
+      "returncode": 0,
+      "seconds": 0.033956417000000017
+    },
+    {
+      "label": "create-app-owned-log-directory",
+      "returncode": 0,
+      "seconds": 0.03971616699999997
+    },
+    {
+      "label": "log-directory-writable",
+      "returncode": 0,
+      "seconds": 0.04011766699999997
+    },
+    {
+      "label": "cloned-state-hash",
+      "returncode": 0,
+      "seconds": 0.062118125000000024
+    },
+    {
+      "label": "push-config",
+      "returncode": 0,
+      "seconds": 0.025007957999999997
+    },
+    {
+      "label": "launch",
+      "returncode": 0,
+      "seconds": 0.43915000000000004
+    },
+    {
+      "label": "pid",
+      "returncode": 0,
+      "seconds": 0.05397829199999982
+    },
+    {
+      "label": "thread-gone-0",
+      "returncode": 0,
+      "seconds": 0.04490999999999801
+    },
+    {
+      "label": "thread-gone-1",
+      "returncode": 0,
+      "seconds": 0.052843208000002306
+    },
+    {
+      "label": "postexit-full-pid-log",
+      "returncode": 0,
+      "seconds": 0.048389499999998975
+    },
+    {
+      "label": "postexit-process-stat",
+      "returncode": 0,
+      "seconds": 0.04099324999999965
+    },
+    {
+      "label": "process-clock-ticks",
+      "returncode": 0,
+      "seconds": 0.03342629099999783
+    },
+    {
+      "label": "pull-frame-120.json",
+      "returncode": 0,
+      "seconds": 0.022895415999997226
+    },
+    {
+      "label": "pull-frame-120.rgba",
+      "returncode": 0,
+      "seconds": 0.045728833999998386
+    },
+    {
+      "label": "pull-frame-240.json",
+      "returncode": 0,
+      "seconds": 0.02298474999999911
+    },
+    {
+      "label": "pull-frame-240.rgba",
+      "returncode": 0,
+      "seconds": 0.039978375000000455
+    },
+    {
+      "label": "pull-frame-480.json",
+      "returncode": 0,
+      "seconds": 0.022293666999999573
+    },
+    {
+      "label": "pull-frame-480.rgba",
+      "returncode": 0,
+      "seconds": 0.03987633299999871
+    },
+    {
+      "label": "pull-frame-720.json",
+      "returncode": 0,
+      "seconds": 0.02248091599999924
+    },
+    {
+      "label": "pull-frame-720.rgba",
+      "returncode": 0,
+      "seconds": 0.0463210000000025
+    },
+    {
+      "label": "final-seed-hash",
+      "returncode": 0,
+      "seconds": 0.054672000000000054
+    },
+    {
+      "label": "guest-files-nand",
+      "returncode": 0,
+      "seconds": 0.06109916699999829
+    },
+    {
+      "label": "guest-files-sdmc",
+      "returncode": 0,
+      "seconds": 0.05205349999999953
+    },
+    {
+      "label": "guest-files-sysdata",
+      "returncode": 0,
+      "seconds": 0.03285512499999754
+    },
+    {
+      "label": "close-owned-cached-process",
+      "returncode": 0,
+      "seconds": 0.04530904199999952
+    },
+    {
+      "label": "confirm-owned-package-closed",
+      "returncode": 0,
+      "seconds": 0.03818433400000032
+    }
+  ],
+  "pid": 15104,
+  "state": {
+    "sha256": "9e081be6cb9ffc51ab30a63e334d2f37f458e7e0372e5009608fde7c4fe8f4b8",
+    "bytes": 28883092,
+    "engine": "bbeda66f9b4139298d1654339fadb71c426f2e66a39bfc5b05396ce33c5aedb4",
+    "backend": 2,
+    "genuine_normal_boot": true,
+    "payload_verified": true,
+    "decompressed_bytes": 165705006,
+    "normal_boot_pid": 32563,
+    "source_commit": "1349d2631227b73b2e77ec4f6a2e975d549ec544",
+    "scene": "Where to Luigi stationary lit lab; both panels reviewed",
+    "no_foreign_archive_copied": true,
+    "frontend_source": "0b13795f08e253e12e02df14a398d38d772899ac",
+    "engine_unchanged_verified_in_actual_APK": true,
+    "archive_source": "1349d2631227b73b2e77ec4f6a2e975d549ec544"
+  },
+  "owner_tid": 15168,
+  "duration_to_stop_seconds": 24.983558249999998,
+  "observers_closed": true,
+  "native_thread_returned": true,
+  "process_lifetime_cpu_ticks": {
+    "user": 2405,
+    "system": 325,
+    "clock_ticks_per_second": 100,
+    "start_tick": 53408851
+  },
+  "process_lifetime_cpu_seconds": 27.3
+}

@@ -1,0 +1,10 @@
+{
+  "all_native_jobs_closed": true,
+  "private_config_restored_sha256": "6c87b92164d5b7ccf3d32b348812c404fc947da626c704f3704470d5b6752b6d",
+  "task_package": "org.cara.emu.debug",
+  "public_apps_and_data_untouched": true,
+  "quiet_quartet_closed": true,
+  "adopt": false,
+  "L1_not_run": "Tail adoption gate failed; no lifecycle promotion test or repeat under closed plan",
+  "next_only_new_source_reviewed_diagnostic": "A4 completed once with exact sampled owner-bound closure; report remaining BlitFramebuffer wait before any new change"
+}

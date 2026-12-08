@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "owner_tid": 6268,
+  "presenter_tid": 6221,
+  "owner_poll_intervals": 70,
+  "owner_poll_off_ms": 342.115041,
+  "simultaneous_presenter_swap_off_ms": 301.680035,
+  "scope": "Intersection of complete same-clock off-core intervals with PollEvents and SwapWithTiming stack frames, not GPU time or a forecast saving. Source confirms same mutex held across presentation."
+}

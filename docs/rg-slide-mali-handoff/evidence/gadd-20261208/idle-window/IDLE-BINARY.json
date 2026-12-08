@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "source": "0b13795f08e253e12e02df14a398d38d772899ac",
+  "build_run": 48155376170,
+  "Atlas": "PASS",
+  "GLES32": "PASS",
+  "private_package": "org.cara.emu.debug",
+  "signature_verified": true,
+  "fingerprint": "bbeda66f9b4139298d1654339fadb71c426f2e66a39bfc5b05396ce33c5aedb4",
+  "same_genuine_core_seed": true,
+  "files": {
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/idle-atlas/libmain.so": "c62460a8f726d37e1774957722b0694ce8d2efd62b83aa57febdf0a3ba218920",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/idle-atlas/app-local-signed.apk": "3eae8805913b012892d19df5f1ad81e75897c280070d32abfa83ab9479ab90b0",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/idle-atlas/app-local-signed.apk.idsig": "4863b344ce97d486763c2fb335b540313daee7f70fb91067c00f4ff7634cadf6",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/idle-atlas/app-debug.apk": "b8477cd58f3ddb70aaaf91bb637361d0b061a51f54210025365c8e8686a0c05d"
+  }
+}

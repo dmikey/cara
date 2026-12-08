@@ -1,0 +1,36 @@
+{
+  "source": "0b13795f08e253e12e02df14a398d38d772899ac",
+  "settings": "JIT100,1x,sound,Performance,AFS OFF; accepted persistent UBO/state/packed fetch ON; no hidden checks disabled",
+  "case_schedule": [
+    "W0 original correctness",
+    "W1 color-only correctness",
+    "W2 color+idle correctness",
+    "O3 original quiet",
+    "C3 combined quiet",
+    "C4 combined quiet",
+    "O4 original quiet",
+    "L1 combined lifecycle after quiet closure"
+  ],
+  "checks": "strict old pixel/metadata/work/guest-files/core-return/error gates, prior gates required before next case; quiet complete600 actual samples, owner CPU+wall and p99/worst beyond OFF drift",
+  "seed": "Reuse genuine boundary seed ONLY if exact built core fingerprint remains bbeda66...; CMake core fingerprint excludes Android frontend. No header changes or unnecessary new seed acquisition",
+  "runtime_build": "Both Android backends once; exact own-debug signed APK audit before native",
+  "bounds": "150s native active percase; hostlog16MiB, deterministic slot1 stop721, boundedcleanup, stopfirstfailure/noautoretry",
+  "notes": "Quiet schedule compares original policy with combined color+idle fix, so CPU saving and tail repair are measured together on same binary/cache/state; correctness W1/W2 isolates idle change. Existing failed quartet remains closed; no claim from attribution timings",
+  "files": {
+    "run_idle_case.py": "2603c0a93c0742da31bbd856537936a9177fd4c0aa49c498d2021c255cbab5b4",
+    "check_idle_color_pair.py": "df947128b56754828eaa33b6af8bc10d7cbe40c895ead1f5f0df373dd2d405cb",
+    "check_idle_poll_pair.py": "587f7e8c7ee19cb9c8413a8b8f2711bc2a4adadf0df306bbb83d36c86f11e41d",
+    "boundary-seed.ini": "477d6f3c4f4964933a743087d81fe0e4c7fe7372856f9bcc0352648df5d44e92",
+    "check_idle_baseline.py": "b0ce87a814c3e3e79aea8e9ed89e813578addf88e1fe2faf2f67a0e9163dcfb1",
+    "decide_idle_poll.py": "f3893f31f4eebee74d814513fd33351ca2fdf820f046308696516627c93b6787"
+  },
+  "source_review": {
+    "pending_flag_publish": "UpdateSurface only, retained request under original mutex before release-store true",
+    "consume": "PollEvents only, full original lock+swap before release-store false",
+    "idle": "shared context and flag false only; no window request is consumed; concurrent future publication observed on next poll",
+    "fallback": "feature OFF or inline uses original blocking path; no guest timing, GL, shader, queue, fence or presentation work changed",
+    "seed": "Android-only changes excluded from serialized engine source glob; verify exact actual fingerprint before using retained archive",
+    "correctness_checker_review": "Fixed source-only result-label substitution before any new case; actual W1/W2 reads and comparisons unchanged"
+  },
+  "quiet_gates": "Both ON owner CPU, full-work wall, p99 and worst must beat both OFF with margin larger than OFF drift; launch wall and lifetime CPU no regression beyond OFF spread+drift. Prespecified strict tail-improvement gates, do not weaken after results."
+}
