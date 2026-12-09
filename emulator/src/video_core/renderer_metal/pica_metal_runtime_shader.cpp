@@ -425,14 +425,14 @@ std::string_view FragmentContract(std::string_view source) {
 
 // Diagnostic identities use full owned key bytes, not a hash-only equality.
 // Keys are thread-local and strictly bounded; IDs have no cross-process meaning.
-struct LinkedTraceTicket {u64 thread=0,key=0,sequence=0;};
+struct LinkedTraceTicket {std::uint64_t thread=0,key=0,sequence=0;};
 LinkedTraceTicket TraceLinkedRequest(std::string_view vertex,std::string_view prefix,
     RuntimeMetalVertexMode mode,bool raw,bool constants) {
     static const bool enabled=[] {const auto* v=std::getenv("CARA_METAL_TRACE_LINKED_KEYS");return v && std::string_view(v)=="1";}();
     if(!enabled || prefix.empty())return {};
-    static std::atomic<u64> next_thread{0};
-    struct Trace {u64 thread=++next_thread,sequence=0;std::size_t bytes=0;
-        std::map<std::tuple<std::string,std::string,RuntimeMetalVertexMode,bool,bool>,u64> keys;};
+    static std::atomic<std::uint64_t> next_thread{0};
+    struct Trace {std::uint64_t thread=++next_thread,sequence=0;std::size_t bytes=0;
+        std::map<std::tuple<std::string,std::string,RuntimeMetalVertexMode,bool,bool>,std::uint64_t> keys;};
     thread_local Trace trace;
     const auto key=std::tuple{std::string(vertex),std::string(prefix),mode,raw,constants};
     auto it=trace.keys.find(key);
