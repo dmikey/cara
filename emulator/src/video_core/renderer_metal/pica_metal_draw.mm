@@ -384,7 +384,7 @@ std::optional<DrawUploads> UploadDraw(id<MTLCommandBuffer> commands, PicaMetalUp
     if (!stage_in) {
         const auto format = packed ? MTLPixelFormatRGBA32Uint : MTLPixelFormatRGBA32Float;
         vertices = arena.Copy2D(d.packed_vertices, format, row_width,
-                                d.packed_vertices.size() / vertex_row_bytes, vertex_row_bytes);
+                                d.packed_vertices.size() / vertex_row_bytes, vertex_row_bytes, d.validated_vertex_image);
         const auto index_width = raw_indices ? MetalRawIndexRow : row_width;
         const auto index_bytes = index_width * sizeof(std::uint16_t);
         indices = paired ? d.pair_indices->pair_texture :

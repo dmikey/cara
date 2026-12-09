@@ -1442,7 +1442,9 @@ std::optional<NativePicaDrawBindings> PicaMetalNativeBindings::Prepare(
             elements |= static_cast<std::int32_t>((mode << 3) | (first << 7));
             out.draw.unique_source_vertices = vertices.unique_dense_vertices;
         }
-        out.draw.packed_vertices = std::as_bytes(std::span(vertices.vertices));
+        out.draw.validated_vertex_image = vertices.validated_vertices;
+        out.draw.packed_vertices = vertices.validated_vertices ? vertices.validated_vertices->Bytes()
+            : std::as_bytes(std::span(vertices.vertices));
         out.draw.expanded_indices = std::as_bytes(std::span(vertices.indices));
         if (pica.vertex_mode == Mode::PairIndexed)
             vertices.layout = OpenGL::CanonicalPackedVertexLayout(vertices.layout);

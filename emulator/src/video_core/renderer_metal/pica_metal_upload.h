@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
+#include "pica_metal_validated_vertex_image.h"
 
 #import <Metal/Metal.h>
 #include <array>
@@ -29,7 +30,8 @@ public:
     bool Begin(id<MTLCommandBuffer> command);
     std::optional<Range> Copy(std::span<const std::byte> source, NSUInteger alignment);
     id<MTLTexture> Copy2D(std::span<const std::byte> source, MTLPixelFormat format,
-                         NSUInteger width, NSUInteger height, NSUInteger source_row_bytes);
+                         NSUInteger width, NSUInteger height, NSUInteger source_row_bytes,
+                         const std::shared_ptr<const ValidatedVertexImage>& image = {});
     bool Submit();
     void Cancel();
     bool Failed() const { return failed; }

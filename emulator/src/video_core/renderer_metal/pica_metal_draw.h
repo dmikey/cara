@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
+#include "pica_metal_validated_vertex_image.h"
 
 #include "pica_metal_upload.h"
 #include "pica_metal_batch_program.h"
@@ -76,6 +77,7 @@ struct TexturedMetalDraw {
     std::array<float,4> blend_color;
     NSUInteger vertex_count;
     std::span<const std::byte> packed_vertices, expanded_indices;
+    std::shared_ptr<const ValidatedVertexImage> validated_vertex_image;
     std::span<const std::byte> layout_uniform, vs_uniform, common_uniform, light_uniform;
     unsigned primary_material_unit = NoMaterialUnit;
     bool primary_material_cube = false;

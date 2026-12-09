@@ -43,9 +43,16 @@ inline std::optional<PicaMetalPackedInputs> CaptureMetalRawIndices(
     const unsigned width = indexed ? (pipe.index_array.format ? 2 : 1) : 0;
     const auto index_bytes = std::size_t{count} * width;
     const auto index_words = MetalRawIndexHeader + (index_bytes + 1) / 2;
+    static const bool validate_image = [] {
+        const auto* value = std::getenv("CARA_METAL_VALIDATED_VERTEX_IMAGE");
+        return value && std::string_view(value) == "1";
+    }();
     PicaMetalPackedInputs result;
     if (staging) {
-        result.vertices.swap(staging->vertices);
+        if (validate_image)
+            ValidatedVertexImage::Reclaim(staging->validated_vertices, result.vertices);
+        if (result.vertices.empty())
+            result.vertices.swap(staging->vertices);
         result.indices.swap(staging->indices);
     }
     result.vertex_count = expanded ? (count - 2) * 3 : active_count;
@@ -384,6 +391,18 @@ inline std::optional<PicaMetalPackedInputs> CaptureMetalRawIndices(
     }
     if (staging)
         std::fill(result.vertices.begin() + written, result.vertices.end(), u8{});
+    if (validate_image) {
+        std::vector<ValidatedVertexImage::Range> coverage;
+        coverage.reserve(1 + std::distance(selected.ranges.begin(), selected.ranges.end()));
+        coverage.push_back({0, sizeof(constants)});
+        for (const auto& range : selected.ranges)
+            coverage.push_back({range.destination, range.end-range.begin});
+        // Fresh vectors are zero initialized. Reclaimed vectors have every
+        // gap/tail zeroed above; callbacks write only these exact ranges.
+        // No certificate is created before a failed authoritative read.
+        result.validated_vertices = std::shared_ptr<const ValidatedVertexImage>(
+            new ValidatedVertexImage(std::move(result.vertices), std::move(coverage)));
+    }
     return result;
 }
 

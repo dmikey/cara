@@ -3,6 +3,8 @@
 
 #include <array>
 #include <optional>
+#include <memory>
+#include "pica_metal_validated_vertex_image.h"
 #include <vector>
 #include "video_core/renderer_metal/pica_metal_guest_authority.h"
 
@@ -14,6 +16,7 @@ namespace Cara {
 
 struct PicaMetalPackedInputs {
     std::vector<u8> vertices;
+    std::shared_ptr<const ValidatedVertexImage> validated_vertices;
     std::vector<u16> indices;
     std::array<std::array<s32, 4>, 16> layout{};
     u32 vertex_count = 0;

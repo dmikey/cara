@@ -5,6 +5,8 @@
 #include "video_core/video_core.h"
 
 #include <algorithm>
+#include <cstdio>
+#include <stdexcept>
 #include <cstring>
 #include <limits>
 #include <vector>
@@ -85,11 +87,27 @@ NSUInteger LinearTextureAlignment(id<MTLDevice> device, MTLPixelFormat format) {
     return alignment;
 }
 
+struct VertexImageWitness {
+    bool enabled = [] { const auto* v=std::getenv("CARA_METAL_VERTEX_IMAGE_WITNESS"); return v && std::string_view(v)=="1"; }();
+    u64 projected=0, compared=0, avoided=0, verified=0, failures=0;
+    ~VertexImageWitness() {
+        if (enabled) std::fprintf(stderr,"Validated vertex witness projected=%llu compared=%llu avoided=%llu verified=%llu failures=%llu\n",
+            (unsigned long long)projected,(unsigned long long)compared,(unsigned long long)avoided,
+            (unsigned long long)verified,(unsigned long long)failures);
+    }
+};
+thread_local VertexImageWitness vertex_image_witness;
+bool VerifyVertexImage() {
+    static const bool value=[] { const auto* v=std::getenv("CARA_METAL_VERIFY_VERTEX_IMAGE"); return v && std::string_view(v)=="1"; }();
+    return value;
+}
+
 // Input textures are snapshots, independent of the command's arena page.
 // Equality covers every consumed source byte before a texture can be reused.
 id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std::byte> source,
                                     MTLPixelFormat format, NSUInteger width, NSUInteger height,
-                                    NSUInteger source_pitch, NSUInteger pitch) {
+                                    NSUInteger source_pitch, NSUInteger pitch,
+                                    const std::shared_ptr<const ValidatedVertexImage>& image) {
     struct Entry {
         id<MTLTexture> texture;
         std::vector<std::byte> data;
@@ -98,6 +116,7 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
         std::uint64_t use;
         std::size_t hash;
         std::uint64_t identity;
+        std::vector<ValidatedVertexImage::Range> coverage;
     };
     struct Cache {
         struct Hint { std::size_t hash{}; std::uint64_t identity{}; };
@@ -159,10 +178,33 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
         return entry.format == format && entry.width == width && entry.height == height &&
                entry.source_pitch == source_pitch && entry.data.size() == source.size();
     };
-    const auto matches_bytes = [&](const Entry& entry) {
+    const auto matches_bytes = [&](Entry& entry) {
         NativeMetalCost::Scope cost(NativeMetalCost::VertexCacheCompare);
-        NativeMetalCost::Count(NativeMetalCost::VertexCacheCompareBytes, source.size_bytes());
-        return std::memcmp(entry.data.data(), source.data(), source.size()) == 0;
+        const bool projected = image && image->SameCoverage(entry.coverage);
+        const auto bytes = projected ? image->PopulatedBytes() : source.size_bytes();
+        NativeMetalCost::Count(NativeMetalCost::VertexCacheCompareBytes, bytes);
+        const bool equal = projected ? image->EqualPopulated(entry.data)
+            : std::memcmp(entry.data.data(), source.data(), source.size()) == 0;
+        if (projected) {
+            if (vertex_image_witness.enabled) {
+                ++vertex_image_witness.projected;
+                vertex_image_witness.compared += bytes;
+                vertex_image_witness.avoided += source.size_bytes()-bytes;
+            }
+            if (VerifyVertexImage()) {
+                const bool full = std::memcmp(entry.data.data(), source.data(), source.size()) == 0;
+                if (vertex_image_witness.enabled) ++vertex_image_witness.verified;
+                if (equal != full) {
+                    if (vertex_image_witness.enabled) ++vertex_image_witness.failures;
+                    throw std::runtime_error("Validated vertex image differs from complete byte comparison");
+                }
+            }
+        } else if (equal && image) {
+            // Full equality proves this existing shadow has the same zero
+            // complement too. Device, format and full shape still match first.
+            entry.coverage.assign(image->Coverage().begin(), image->Coverage().end());
+        }
+        return equal;
     };
     const auto remember_ordinal = [&](const Entry& entry) {
         if (ordinal_hint)
@@ -267,6 +309,7 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
     }
     const auto inserted = cache->entries.emplace(hash, Entry{texture, {source.begin(), source.end()}, format,
         width, height, source_pitch, cost, ++cache->time, hash, ++cache->next_identity});
+    if (image) inserted->second.coverage.assign(image->Coverage().begin(), image->Coverage().end());
     remember_ordinal(inserted->second);
     if (reuse_recent)
         cache->recent[recent_slot] = &inserted->second;
@@ -361,7 +404,9 @@ std::optional<PicaMetalUploadArena::Range> PicaMetalUploadArena::Copy(
 
 id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, MTLPixelFormat format,
                                            NSUInteger width, NSUInteger height,
-                                           NSUInteger source_row_bytes) {
+                                           NSUInteger source_row_bytes,
+                                           const std::shared_ptr<const ValidatedVertexImage>& image) {
+    if (image && !image->Matches(source)) return nil;
     if (!active || !width || !height) {
         return nil;
     }
@@ -381,7 +426,7 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
     }
     if (NativeMetalCost::ReuseDrawInputs() && active->command.retainedReferences) {
         if (const auto resident = ImmutableVertexTexture(device, source, format, width, height,
-                                                        source_row_bytes, *row_bytes))
+                                                        source_row_bytes, *row_bytes, image))
             return resident;
     }
     const auto previous = active->next;
