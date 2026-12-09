@@ -1,0 +1,16 @@
+{
+  "released": true,
+  "source_ready_sha256": "836339f1ec7cd88ddc27798eba2b6f215a0ad6cc8b62ea84496245814a7fd200",
+  "gates": {
+    "COMPLETION-CPU-GATE.json": "3223c11d8193e425d0510427f056ee33cbb7d09975fafa62c3b0e7ef2e4ee275",
+    "COMPLETION-CODEGEN-GATE.json": "b0bb6fd84e0f35e089befd995383ff12978c3abaaea100e25293a78c77dfeec5",
+    "COMPLETION-BINARY.json": "69eb8a545a709231811b026939f3c153c043b2bb49ef85fe8d6d62507f1b202d",
+    "COMPLETION-GADD-READY.json": "b89e2b3dbacc8a745b8bed8c48c1c0e20c0693928b9d3a360731373ec69717f6"
+  },
+  "case_schedule": [
+    "I5 OFF correctness",
+    "I6 ON correctness, only after I5 full pass",
+    "L5/N5/N6/L6 quiet only after pair pass; previous full native/measurement pass gates each next case"
+  ],
+  "no_retry": true
+}

@@ -1,0 +1,9 @@
+{
+  "review": "Original conditions/returns/GL calls/invalidations unchanged; only new default-OFF metadata calls/creation IDs and explicit owner export. New standalone recorder CPU check passed once: counts/grouping/serials/2048 cap/dropped3. Not runtime or fake GL correctness proof.",
+  "files": {
+    "emulator/src/video_core/renderer_opengl/gl_remap_layout_trace.h": "352bd028f4bb0d314bbc72f94649b608a3b1354cbf20cfd10e83146634c019e0",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.h": "8bf7e602fb6e6678a71e96c2b6a3fc355ed07460ef75dfa5b92650af69d3f1ce",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp": "a339f9d4c4de654c475b70217040c2d7428dcbfbad6ef1bbb915dfa7e89329f0",
+    "emulator/src/android/jni/main_android.cpp": "c32eb1954b6884260a13f6d1e37da7c862d7e623fe08192dbe294b6ac15da652"
+  }
+}

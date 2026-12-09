@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "source": "e0c2f4b3a926f9a6bce1a2c9981a5c9e6fa7cbd2",
+  "unstripped_sha256": "63aea6f312f162a792c14c25fb2566be7bba417c55e5cc69a76b548427e3ed2c",
+  "disassembly_sha256": "58432925dd7e53369bba0f91265d8468ddcb31950bbdc44cf6b44c4cf0f03af9",
+  "actual_engine": "81acdbbdc6abed7b550774d18d5b9f66e8bb030a4ea6451839cc1697bb172908",
+  "getter_address": "0x8cb438",
+  "getter_literal_address": "0x24d224",
+  "review": "ProcessCommandList resolves emulated TLS once on selected flag at91492c/914938 and holds x22, passes x5 at scalar call sites914b38/914d8c/914dc8. WritePicaReg saves incoming x5 in x23. Valid-register command check915a38 branches null to original init/get_address; nonnull915a3c reads live render byte then same checked command add112. Draw check916494 branches null to original TLS fallback91676c; nonnull916498 reloads same live render byte after hook. Invalid id early return precedes policy access. No policy-value snapshot or new guest memory/tick operation.",
+  "offline_reader_review": "First section match omitted SHF_ALLOC, so debug sections with address0 made membership ambiguous; assertion stopped before a gate or native launch. Require exactly one allocated non-NOBITS section and64hex+NUL at the actual getter target. No binary change.",
+  "limits": "Static exact-binary review, not physical equivalence or speed proof. CPU oracle and physical pair still required."
+}

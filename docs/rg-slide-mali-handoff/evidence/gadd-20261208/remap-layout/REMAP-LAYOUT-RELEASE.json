@@ -1,0 +1,12 @@
+{
+  "released": true,
+  "source": "31d1dceb8142298e242b7365e8cb908cf8a6a6da",
+  "files": {
+    "REMAP-LAYOUT-SOURCE-READY.json": "1d4967aad63f8b9657bc89eeb57614d20293b95d5eff101e9368cd3f8b9a13fd",
+    "REMAP-LAYOUT-HARNESS-READY.json": "d935c90e96e4bda8080218258a2041676b408646bd744bac13c05ad235fef7a7",
+    "REMAP-LAYOUT-BINARY.json": "62eff44758b615beb12d929969d6d5eb31cf20a8690c2242db62462da09f866f",
+    "REMAP-LAYOUT-GADD-READY.json": "dd7975e50b51dd5ec2d2dce65bb39a2246d91a6a36f4d9d89e81f3691d33739d",
+    "REMAP-LAYOUT-PLAN.json": "baeff806f613f9d71fface11dd957f9062463e93d8c0ad5e6ed2c6f35970c56d"
+  },
+  "cases": "R9 OFF once, R10 ON once only after full R9 PASS; stop first failure; diagnostic only"
+}

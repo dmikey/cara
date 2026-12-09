@@ -1,0 +1,20 @@
+{
+  "status": "SOURCE_REVIEW_ONLY_NOT_RELEASED",
+  "native_cases_authorized_by_this_plan": false,
+  "trigger": "R5 and R6 same selected pixels/ticks/logged work but 3 versus5 physical remaps/ref",
+  "source_facts": [
+    "SurfaceSet is std::set<shared_ptr<CachedSurface>>, default shared-ownership-order comparator (owner_before), not stable layout order",
+    "FindMatch keeps first tied scale/validity/interval-length winner",
+    "TryRemapSurface also accepts first valid rectangle/source in interval and set traversal",
+    "CanCopy accepts CanSubRect or CanFill; CanSubRect additionally constrains format, tiling, stride, address alignment and rectangle bounds"
+  ],
+  "not_proven": "Which tied choice, rejected CanCopy layout, invalidation or earlier acquisition caused the two extra linear remaps. Do not change tie ranking based only on this evidence.",
+  "next_bounded_observation": [
+    "Stable creation serials and all layout fields for each remap source/destination; guest interval and actual span; no cross-process GL-number identity",
+    "Earliest surface acquisition ties, winning rank and logical layouts; exact CanCopy rejection predicates; source-valid intervals and last writer provenance",
+    "Fixed-cap records with explicit overflow and independent count/byte closure; reject incomplete causal analysis",
+    "Both policies same observers/work/seed with selected both-LCD checks; retain normal GL checks/work; no shader/cache/default changes"
+  ],
+  "why_not_affinity_first": "Backend already nice-10. Its observed small-core placement is a lead, not proof. First remove/measure physical remap-path confound before attributing a scheduler experiment.",
+  "no_new_runtime": "This file stages the next question only; no build, new seed, fixture or replay was run for it."
+}

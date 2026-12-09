@@ -1,0 +1,174 @@
+{
+  "passed": true,
+  "case": "N5",
+  "purpose": "Live completion-policy reference trial retaining prior color/idle CPU-saving paths quiet",
+  "policy": 1,
+  "mode": "quiet",
+  "commands": [
+    {
+      "label": "model",
+      "returncode": 0,
+      "seconds": 0.032696041
+    },
+    {
+      "label": "stop-owned-package",
+      "returncode": 0,
+      "seconds": 0.04428825
+    },
+    {
+      "label": "seed-exists",
+      "returncode": 0,
+      "seconds": 0.026256500000000002
+    },
+    {
+      "label": "seed-state-hash",
+      "returncode": 0,
+      "seconds": 0.05427737500000002
+    },
+    {
+      "label": "current-exists",
+      "returncode": 0,
+      "seconds": 0.027944332999999988
+    },
+    {
+      "label": "preserve-previous",
+      "returncode": 0,
+      "seconds": 0.03379545899999997
+    },
+    {
+      "label": "clone-seed",
+      "returncode": 0,
+      "seconds": 0.069354792
+    },
+    {
+      "label": "preserve-copied-proofs",
+      "returncode": 0,
+      "seconds": 0.035812584000000036
+    },
+    {
+      "label": "create-app-owned-proof-directory",
+      "returncode": 0,
+      "seconds": 0.03905045899999998
+    },
+    {
+      "label": "capture-directory-writable",
+      "returncode": 0,
+      "seconds": 0.04012033300000001
+    },
+    {
+      "label": "preserve-copied-logs",
+      "returncode": 0,
+      "seconds": 0.04171920800000001
+    },
+    {
+      "label": "create-app-owned-log-directory",
+      "returncode": 0,
+      "seconds": 0.12225445900000004
+    },
+    {
+      "label": "log-directory-writable",
+      "returncode": 0,
+      "seconds": 0.046633167000000086
+    },
+    {
+      "label": "cloned-state-hash",
+      "returncode": 0,
+      "seconds": 0.06409125000000004
+    },
+    {
+      "label": "push-config",
+      "returncode": 0,
+      "seconds": 0.02695920899999993
+    },
+    {
+      "label": "launch",
+      "returncode": 0,
+      "seconds": 0.44621191699999996
+    },
+    {
+      "label": "pid",
+      "returncode": 0,
+      "seconds": 0.048992334000000026
+    },
+    {
+      "label": "thread-gone-0",
+      "returncode": 0,
+      "seconds": 0.053040124999998994
+    },
+    {
+      "label": "postexit-full-pid-log",
+      "returncode": 0,
+      "seconds": 0.05401654199999939
+    },
+    {
+      "label": "postexit-process-stat",
+      "returncode": 0,
+      "seconds": 0.042841333999998454
+    },
+    {
+      "label": "process-clock-ticks",
+      "returncode": 0,
+      "seconds": 0.03954458300000141
+    },
+    {
+      "label": "final-seed-hash",
+      "returncode": 0,
+      "seconds": 0.05917612500000047
+    },
+    {
+      "label": "guest-files-nand",
+      "returncode": 0,
+      "seconds": 0.06708595799999983
+    },
+    {
+      "label": "guest-files-sdmc",
+      "returncode": 0,
+      "seconds": 0.043865709000002084
+    },
+    {
+      "label": "guest-files-sysdata",
+      "returncode": 0,
+      "seconds": 0.03621354200000226
+    },
+    {
+      "label": "close-owned-cached-process",
+      "returncode": 0,
+      "seconds": 0.04745875000000055
+    },
+    {
+      "label": "confirm-owned-package-closed",
+      "returncode": 0,
+      "seconds": 0.041455916000000315
+    }
+  ],
+  "pid": 14841,
+  "state": {
+    "passed": true,
+    "engine": "81acdbbdc6abed7b550774d18d5b9f66e8bb030a4ea6451839cc1697bb172908",
+    "sha256": "8ecdfcd94699df84d0bba5545544556ad88d7bf876cb32c024ac594b108c5085",
+    "bytes": 28937106,
+    "decompressed_bytes": 165718191,
+    "title": "0004000000055F00",
+    "backend": 2,
+    "method": "Actual same-binary normal boot title/file1/start/Where to Luigi; Save State to previously empty own slot1; final atomic archive verified. No foreign state/header modification.",
+    "native_pid": 11102,
+    "native_normal_exit": false,
+    "forced_own_process_after_completed_save": true,
+    "both_panels_visually_reviewed": true,
+    "lower_panel_expected_maroon": true,
+    "binary_source": "e0c2f4b3",
+    "selected_phase": "stationary Gadd Where to Luigi; not the mansion gate",
+    "collector_and_lease_reaped": true
+  },
+  "owner_tid": 14897,
+  "duration_to_stop_seconds": 25.957351292,
+  "observers_closed": true,
+  "native_thread_returned": true,
+  "process_lifetime_cpu_ticks": {
+    "user": 2490,
+    "system": 322,
+    "clock_ticks_per_second": 100,
+    "start_tick": 54086305
+  },
+  "process_lifetime_cpu_seconds": 28.12
+}

@@ -1,0 +1,284 @@
+dmesg: klogctl: Permission denied
+--------- beginning of main
+462473.205 19807 19829 E cara    : Skipping invalid config line ""
+462473.206 19807 19829 E cara    : Skipping invalid config line ""
+462473.206 19807 19829 E cara    : Skipping invalid config line ""
+462473.209 19807 19829 E cara    : Skipping invalid config line ""
+462473.209 19807 19829 E cara    : Skipping invalid config line ""
+462473.347 19807 19829 E cara    : loadInputOverlay error
+462473.347 19807 19829 E cara    : java.io.EOFException: Unexpected end of ZLIB input stream
+462473.347 19807 19829 E cara    : 	at java.util.zip.InflaterInputStream.fill(InflaterInputStream.java:265)
+462473.347 19807 19829 E cara    : 	at java.util.zip.InflaterInputStream.read(InflaterInputStream.java:178)
+462473.347 19807 19829 E cara    : 	at java.util.zip.ZipInputStream.read(ZipInputStream.java:209)
+462473.347 19807 19829 E cara    : 	at java.util.zip.ZipInputStream.closeEntry(ZipInputStream.java:148)
+462473.347 19807 19829 E cara    : 	at java.util.zip.ZipInputStream.getNextEntry(ZipInputStream.java:121)
+462473.347 19807 19829 E cara    : 	at org.cara.emu.utils.CaraDirectory.loadInputOverlay(CaraDirectory.java:375)
+462473.347 19807 19829 E cara    : 	at org.cara.emu.ui.EmulationActivity$InitTask.doInBackground(EmulationActivity.java:76)
+462473.347 19807 19829 E cara    : 	at org.cara.emu.ui.EmulationActivity$InitTask.doInBackground(EmulationActivity.java:58)
+462473.347 19807 19829 E cara    : 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+462473.347 19807 19829 E cara    : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+462473.347 19807 19829 E cara    : 	at android.os.AsyncTask$SerialExecutor$1.run(AsyncTask.java:305)
+462473.347 19807 19829 E cara    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+462473.347 19807 19829 E cara    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+462473.347 19807 19829 E cara    : 	at java.lang.Thread.run(Thread.java:1023)
+462473.411 19807 19807 E cara    : Skipping invalid config line ""
+462473.411 19807 19807 E cara    : Skipping invalid config line ""
+462473.411 19807 19807 E cara    : Skipping invalid config line ""
+462473.413 19807 19807 E cara    : Skipping invalid config line ""
+462473.413 19807 19807 E cara    : Skipping invalid config line ""
+462473.449 19807 19850 I CaraPerf: atlas_ubo_default_probe model=RG Slide product=ums9620_2h10_native device=ums9620_2h10 vendor=ARM renderer=Mali-G57 buffer_storage=1 performance=1 worker=0 automatic=1
+462473.449 19807 19850 I CaraPerf: atlas_validated_reuse hardware=1 ubo=1 layout=1 state=1 packed_fetch=1
+462473.450 19807 19850 I CaraPerf: atlas_persistent_uniforms requested=1 automatic=0 configured=1
+462473.450 19807 19850 I CaraPerf: session mode=performance cpu=Dynarmic renderer=atlas native_luts=0 resolution=1 p3d=1 ppf=1 soft_knee=1
+462473.613 19807 19850 I CaraGLES: GLES debug observer installed on renderer context
+462473.627 19807 19850 I CaraPerf: android_unused_quaternion target=0 enabled=0 device=unsupported
+462474.993 19807 19850 I CaraGLES: GLES debug observer installed on renderer context
+462474.995 19807 19850 I CaraPerf: android_unused_quaternion target=0 enabled=0 device=unsupported
+462475.419 19807 19850 I CaraReplay: load_ok slot=1 frame=0 engine=ab8a75c3cd65edc0e4c28647aaf4a4c77c885f19fa23f24c921ecdaed9adb498
+462475.776 19807 19850 I CaraPerf: PICA completion policy reference enabled=1
+462475.900 19807 19850 I CaraPerf: readonly_color_no_images active=1 allow_shadow=0
+462480.013 19807 19850 I CaraLCDProof: frame=120 ticks=25072927441 bytes=768000
+462480.039 19807 19850 I CaraPerf: remap_owner end=121 origin=0 vs_entry=-1 covers=0 src_bpp=32 dst_bpp=32 src_tiled=1 dst_tiled=0 calls=1 bytes=32
+462480.039 19807 19850 I CaraPerf: remap_owner end=121 origin=2 vs_entry=159 covers=1 src_bpp=32 dst_bpp=32 src_tiled=1 dst_tiled=0 calls=360 bytes=23592960
+462480.039 19807 19850 I CaraPerf: remap_owner end=121 origin=5 vs_entry=-1 covers=0 src_bpp=24 dst_bpp=24 src_tiled=0 dst_tiled=0 calls=2 bytes=307518
+462480.039 19807 19850 I CaraPerf: remap_owner end=121 origin=5 vs_entry=-1 covers=1 src_bpp=24 dst_bpp=24 src_tiled=0 dst_tiled=0 calls=1 bytes=11520
+462480.039 19807 19850 I CaraPerf: remap_owner end=121 origin=5 vs_entry=-1 covers=1 src_bpp=32 dst_bpp=32 src_tiled=0 dst_tiled=0 calls=241 bytes=51207680
+462480.039 19807 19850 I CaraPerf: remap_owner_window end=121 direct=1 rows=5 overflow=0 total_calls=605 total_bytes=75119710 done=1
+462480.039 19807 19850 I CaraPerf: cpu end=121 other_ms=98.95 execution_ms=1292.84 svc_ms=395.30 gpu_command_ms=2063.32 dsp_ms=14.67 failures=0 overflows=0
+462480.039 19807 19850 I CaraPerf: tail end=121 rank=115 frame=75 elapsed_ms=41.05 work_ms=41.05 draws=355 cpu_vertex_draws=0 gpu_cpu_ms=14.28 guest_cpu_ms=6.56 compile_ms=0.00 prepare_ms=1.87 submit_ms=3.09 lut_ms=0.13 wait_ms=0.01
+462480.039 19807 19850 I CaraPerf: boundary_tail end=121 rank=115 frame=75 draw_ms=21.715 upload_ms=1.256 state_ms=1.806 attachment_ms=0.394 mailbox_ms=0.232 lock_ms=0.001 cv_ms=0.000 compose_ms=0.115 fence_ms=0.095 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462480.039 19807 19850 I CaraPerf: tail end=121 rank=116 frame=117 elapsed_ms=42.68 work_ms=42.68 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.16 guest_cpu_ms=6.78 compile_ms=0.00 prepare_ms=1.73 submit_ms=3.06 lut_ms=0.12 wait_ms=0.01
+462480.039 19807 19850 I CaraPerf: boundary_tail end=121 rank=116 frame=117 draw_ms=20.941 upload_ms=1.291 state_ms=1.843 attachment_ms=0.251 mailbox_ms=0.191 lock_ms=0.000 cv_ms=0.000 compose_ms=0.086 fence_ms=0.088 flush_ms=0.001 publish_ms=0.002 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462480.039 19807 19850 I CaraPerf: tail end=121 rank=117 frame=4 elapsed_ms=52.80 work_ms=52.80 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=36.83 guest_cpu_ms=6.98 compile_ms=0.00 prepare_ms=2.33 submit_ms=4.78 lut_ms=0.13 wait_ms=0.00
+462480.039 19807 19850 I CaraPerf: boundary_tail end=121 rank=117 frame=4 draw_ms=32.807 upload_ms=15.270 state_ms=2.121 attachment_ms=0.284 mailbox_ms=2.525 lock_ms=0.001 cv_ms=0.000 compose_ms=0.126 fence_ms=0.115 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462480.039 19807 19850 I CaraPerf: tail end=121 rank=118 frame=3 elapsed_ms=60.74 work_ms=60.74 draws=353 cpu_vertex_draws=0 gpu_cpu_ms=40.13 guest_cpu_ms=11.64 compile_ms=0.00 prepare_ms=2.19 submit_ms=5.52 lut_ms=0.14 wait_ms=0.00
+462480.039 19807 19850 I CaraPerf: boundary_tail end=121 rank=118 frame=3 draw_ms=36.162 upload_ms=15.967 state_ms=2.136 attachment_ms=0.484 mailbox_ms=2.917 lock_ms=0.001 cv_ms=0.000 compose_ms=0.138 fence_ms=0.072 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462480.039 19807 19850 I CaraPerf: tail end=121 rank=119 frame=120 elapsed_ms=73.08 work_ms=73.08 draws=349 cpu_vertex_draws=0 gpu_cpu_ms=14.79 guest_cpu_ms=6.08 compile_ms=0.00 prepare_ms=1.82 submit_ms=3.33 lut_ms=0.11 wait_ms=0.00
+462480.039 19807 19850 I CaraPerf: boundary_tail end=121 rank=119 frame=120 draw_ms=11.317 upload_ms=1.383 state_ms=1.449 attachment_ms=0.248 mailbox_ms=0.255 lock_ms=0.000 cv_ms=0.000 compose_ms=0.137 fence_ms=0.104 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462480.039 19807 19850 I CaraPerf: tail end=121 rank=120 frame=2 elapsed_ms=411.40 work_ms=411.40 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=245.23 guest_cpu_ms=148.81 compile_ms=19.58 prepare_ms=39.82 submit_ms=15.63 lut_ms=0.24 wait_ms=0.00
+462480.039 19807 19850 I CaraPerf: boundary_tail end=121 rank=120 frame=2 draw_ms=145.292 upload_ms=16.087 state_ms=10.765 attachment_ms=1.411 mailbox_ms=0.248 lock_ms=0.000 cv_ms=0.000 compose_ms=0.164 fence_ms=0.060 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462480.039 19807 19850 I CaraPerf: staging end=121 repeat_candidates=0 repeat_issued=0 guest_index_compare_span_bytes=47481042 guest_vertex_copy_bytes=329428736 constants_bytes=10305792 resize_zero_bytes=251873280 clear_bytes=391432192 leased_bytes=0 shared_upload_bytes=0 feedback_copies=0 feedback_bytes=0 feedback_ms=0.00
+462480.039 19807 19850 I CaraPerf: draw_phases end=121 framebuffer_ms=383.74 textures_ms=209.60 shader_setup_ms=58.87 invalidation_ms=80.11 index_reuse_ms=167.73 stream_map_ms=5.71 stream_unmap_ms=2.83 remap_ms=93.12
+462480.039 19807 19850 I CaraPerf: lut_phases end=121 lighting_fog_ms=11.52 procedural_ms=0.08 texture_setup_ms=0.02 texture_transfer_ms=0.15 texture_restore_ms=0.00 uploads=4 bytes=82944 pbo_uploads=0 pbo_fallbacks=0
+462480.039 19807 19850 I CaraPerf: lut_sources end=121 lit_draws=14880 fog_draws=0 lit_fog_draws=0 light_bytes=59392 fog_bytes=1024 light_uploads=1 fog_uploads=0 mixed_uploads=1 light_wall_ms=0.04 fog_wall_ms=0.00 mixed_wall_ms=0.07
+462480.040 19807 19850 I CaraPerf: texture_phase end=121 phase=acquire calls=82290 samples=1285 sample_cpu_ms=2.92 sample_wall_ms=4.13 failures=0
+462480.040 19807 19850 I CaraPerf: texture_phase end=121 phase=selection calls=23982 samples=375 sample_cpu_ms=0.79 sample_wall_ms=1.23 failures=0
+462480.040 19807 19850 I CaraPerf: texture_phase end=121 phase=validation calls=82445 samples=1288 sample_cpu_ms=1.49 sample_wall_ms=3.11 failures=0
+462480.040 19807 19850 I CaraPerf: texture_phase end=121 phase=reinterpretation calls=456 samples=7 sample_cpu_ms=0.01 sample_wall_ms=0.03 failures=0
+462480.040 19807 19850 I CaraPerf: texture_phase end=121 phase=allocation calls=230 samples=3 sample_cpu_ms=0.04 sample_wall_ms=0.04 failures=0
+462480.040 19807 19850 I CaraPerf: texture_phase end=121 phase=load calls=228 samples=3 sample_cpu_ms=0.33 sample_wall_ms=0.34 failures=0
+462480.040 19807 19850 I CaraPerf: texture_phase end=121 phase=upload calls=228 samples=3 sample_cpu_ms=0.09 sample_wall_ms=0.09 failures=0
+462480.040 19807 19850 I CaraPerf: texture_phase end=121 phase=mipmap calls=44008 samples=687 sample_cpu_ms=2.27 sample_wall_ms=3.05 failures=0
+462480.040 19807 19850 I CaraPerf: draw_sample end=121 phase=submit samples=630 sample_cpu_ms=6.24 sample_wall_ms=6.56 failures=0
+462480.040 19807 19850 I CaraPerf: draw_sample end=121 phase=framebuffer_attachment samples=15 sample_cpu_ms=0.22 sample_wall_ms=0.23 failures=0
+462480.040 19807 19850 I CaraPerf: masked_color end=121 draws=2400 noop=0 alpha_always=2400 alpha_never=0 noop_alpha_always=0 lit=240 existing=2400 alias0=0 alias1=0 alias2=0 cube_alias=0 lut_alias=0 nonzero_images=2400
+462480.040 19807 19850 I CaraPerf: readonly_color end=121 attempts=2400 retained=2280 feedback_rejects=0 alias_rejects=0
+462480.040 19807 19850 I CaraPerf: depth_only_fbo end=121 eligible=2400 acquires=0 attachments=0 hits=0 failures=0
+462480.040 19807 19850 I CaraPerf: color_fill_fbo end=121 acquires=0 attachments=0 hits=0
+462480.040 19807 19850 I CaraPerf: framebuffer_attachments end=121 elapsed_ms=32.479 color=961 depth_stencil=1 depth=0 stencil=0
+462480.040 19807 19850 I CaraPerf: draw_sample end=121 phase=uniform_upload samples=630 sample_cpu_ms=2.02 sample_wall_ms=2.72 failures=0
+462480.040 19807 19850 I CaraPerf: draw_sample end=121 phase=stream_map samples=630 sample_cpu_ms=0.21 sample_wall_ms=0.43 failures=0
+462480.040 19807 19850 I CaraPerf: draw_sample end=121 phase=stream_unmap samples=630 sample_cpu_ms=0.19 sample_wall_ms=0.42 failures=0
+462480.040 19807 19850 I CaraPerf: draw_sample end=121 phase=vertex_subimage samples=288 sample_cpu_ms=2.55 sample_wall_ms=2.88 failures=0
+462480.040 19807 19850 I CaraPerf: lit_index end=121 list=0 strip=0 fan=0 shader_topology=14880 need_packed=0 shadow_guard=0 feedback=0 missing_pairs=0 low_reuse=14880 selected=0 program_pending=0
+462480.040 19807 19850 I CaraPerf: work end=121 pica_lists=601 shader_stream_packets=0 shader_stream_words=0 texture_lookup_checks=82461 texture_lookup_hits=59202 texture_verify_mismatches=0 subrect_candidates=0 subrect_rejected=0
+462480.040 19807 19850 I CaraPerf: reuse end=121 prep_ms=273.14 draw_ms=1798.74 index_hits=40056 index_misses=201 index_bytes=1894020 reused_upload_bytes=402199552 vertex_upload_bytes=48538880 index_upload_bytes=3808512 packed_draws=40257 indexed_direct=25377 indexed_lit=0 indexed_lit_vertices=0 indexed_lit_ids=0 indexed_fallbacks=0 native_elements=0 native_indices_saved=0 runtime_tev_selections=0 shader_compiles=49 uniform_ms=55.27 state_apply_ms=208.27 deferred_lut_syncs=0 persistent_uniform_writes=40257 persistent_uniform_waits=0 draw_fbo_hits=0 draw_fbo_builds=0
+462480.040 19807 19850 I CaraPerf: window end=121 clock=100 p50_ms=29.51 p99_ms=73.08 worst_ms=411.40 worst_frame=2 draws=42297 upload_ms=206.49 submit_ms=400.87 download_ms=0.00 compile_ms=20.60 lut_ms=15.94 waits_ms=0.81
+462483.811 19807 19850 I CaraPerf: remap_owner end=241 origin=2 vs_entry=159 covers=1 src_bpp=32 dst_bpp=32 src_tiled=1 dst_tiled=0 calls=360 bytes=23592960
+462483.811 19807 19850 I CaraPerf: remap_owner end=241 origin=5 vs_entry=-1 covers=1 src_bpp=32 dst_bpp=32 src_tiled=0 dst_tiled=0 calls=240 bytes=50995200
+462483.811 19807 19850 I CaraPerf: remap_owner_window end=241 direct=1 rows=2 overflow=0 total_calls=600 total_bytes=74588160 done=1
+462483.811 19807 19850 I CaraPerf: cpu end=241 other_ms=77.48 execution_ms=775.19 svc_ms=361.12 gpu_command_ms=1745.05 dsp_ms=14.24 failures=0 overflows=0
+462483.811 19807 19850 I CaraPerf: tail end=241 rank=115 frame=201 elapsed_ms=40.82 work_ms=40.82 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=15.04 guest_cpu_ms=7.35 compile_ms=0.00 prepare_ms=1.85 submit_ms=3.71 lut_ms=0.14 wait_ms=0.01
+462483.811 19807 19850 I CaraPerf: boundary_tail end=241 rank=115 frame=201 draw_ms=20.519 upload_ms=1.211 state_ms=2.328 attachment_ms=0.270 mailbox_ms=0.299 lock_ms=0.001 cv_ms=0.000 compose_ms=0.157 fence_ms=0.108 flush_ms=0.002 publish_ms=0.002 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462483.811 19807 19850 I CaraPerf: tail end=241 rank=116 frame=143 elapsed_ms=41.03 work_ms=41.03 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.48 guest_cpu_ms=6.76 compile_ms=0.00 prepare_ms=2.11 submit_ms=3.07 lut_ms=0.12 wait_ms=0.01
+462483.811 19807 19850 I CaraPerf: boundary_tail end=241 rank=116 frame=143 draw_ms=21.589 upload_ms=1.285 state_ms=1.774 attachment_ms=0.263 mailbox_ms=0.223 lock_ms=0.000 cv_ms=0.000 compose_ms=0.118 fence_ms=0.087 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462483.811 19807 19850 I CaraPerf: tail end=241 rank=117 frame=167 elapsed_ms=41.17 work_ms=41.17 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.54 guest_cpu_ms=6.82 compile_ms=0.00 prepare_ms=1.88 submit_ms=3.16 lut_ms=0.15 wait_ms=0.01
+462483.811 19807 19850 I CaraPerf: boundary_tail end=241 rank=117 frame=167 draw_ms=21.812 upload_ms=1.190 state_ms=1.829 attachment_ms=0.271 mailbox_ms=0.271 lock_ms=0.000 cv_ms=0.000 compose_ms=0.144 fence_ms=0.097 flush_ms=0.002 publish_ms=0.003 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462483.811 19807 19850 I CaraPerf: tail end=241 rank=118 frame=189 elapsed_ms=41.37 work_ms=41.37 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.39 guest_cpu_ms=6.92 compile_ms=0.00 prepare_ms=1.80 submit_ms=3.10 lut_ms=0.14 wait_ms=0.01
+462483.811 19807 19850 I CaraPerf: boundary_tail end=241 rank=118 frame=189 draw_ms=11.217 upload_ms=1.186 state_ms=1.882 attachment_ms=0.211 mailbox_ms=0.318 lock_ms=0.000 cv_ms=0.000 compose_ms=0.213 fence_ms=0.078 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462483.811 19807 19850 I CaraPerf: tail end=241 rank=119 frame=233 elapsed_ms=41.53 work_ms=41.53 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.35 guest_cpu_ms=7.05 compile_ms=0.00 prepare_ms=1.79 submit_ms=3.20 lut_ms=0.13 wait_ms=0.01
+462483.811 19807 19850 I CaraPerf: boundary_tail end=241 rank=119 frame=233 draw_ms=10.957 upload_ms=1.327 state_ms=1.920 attachment_ms=0.248 mailbox_ms=0.236 lock_ms=0.001 cv_ms=0.000 compose_ms=0.119 fence_ms=0.085 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462483.811 19807 19850 I CaraPerf: tail end=241 rank=120 frame=205 elapsed_ms=44.16 work_ms=44.16 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.28 guest_cpu_ms=7.07 compile_ms=0.00 prepare_ms=2.00 submit_ms=2.99 lut_ms=0.14 wait_ms=0.01
+462483.811 19807 19850 I CaraPerf: boundary_tail end=241 rank=120 frame=205 draw_ms=20.265 upload_ms=1.207 state_ms=2.148 attachment_ms=0.206 mailbox_ms=0.397 lock_ms=0.000 cv_ms=0.000 compose_ms=0.197 fence_ms=0.168 flush_ms=0.004 publish_ms=0.007 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462483.811 19807 19850 I CaraPerf: staging end=241 repeat_candidates=0 repeat_issued=0 guest_index_compare_span_bytes=47721600 guest_vertex_copy_bytes=329696736 constants_bytes=10229760 resize_zero_bytes=251658240 clear_bytes=391004160 leased_bytes=0 shared_upload_bytes=0 feedback_copies=0 feedback_bytes=0 feedback_ms=0.00
+462483.811 19807 19850 I CaraPerf: draw_phases end=241 framebuffer_ms=426.16 textures_ms=131.44 shader_setup_ms=35.41 invalidation_ms=78.03 index_reuse_ms=162.86 stream_map_ms=5.88 stream_unmap_ms=2.80 remap_ms=80.04
+462483.811 19807 19850 I CaraPerf: lut_phases end=241 lighting_fog_ms=10.86 procedural_ms=0.00 texture_setup_ms=0.00 texture_transfer_ms=0.00 texture_restore_ms=0.00 uploads=0 bytes=0 pbo_uploads=0 pbo_fallbacks=0
+462483.811 19807 19850 I CaraPerf: lut_sources end=241 lit_draws=14880 fog_draws=0 lit_fog_draws=0 light_bytes=0 fog_bytes=0 light_uploads=0 fog_uploads=0 mixed_uploads=0 light_wall_ms=0.00 fog_wall_ms=0.00 mixed_wall_ms=0.00
+462483.811 19807 19850 I CaraPerf: texture_phase end=241 phase=acquire calls=82080 samples=1283 sample_cpu_ms=3.01 sample_wall_ms=4.35 failures=0
+462483.811 19807 19850 I CaraPerf: texture_phase end=241 phase=selection calls=23040 samples=360 sample_cpu_ms=0.76 sample_wall_ms=1.17 failures=0
+462483.811 19807 19850 I CaraPerf: texture_phase end=241 phase=validation calls=82080 samples=1282 sample_cpu_ms=1.60 sample_wall_ms=3.12 failures=0
+462483.811 19807 19850 I CaraPerf: texture_phase end=241 phase=mipmap calls=43800 samples=685 sample_cpu_ms=0.91 sample_wall_ms=1.63 failures=0
+462483.811 19807 19850 I CaraPerf: draw_sample end=241 phase=submit samples=622 sample_cpu_ms=6.21 sample_wall_ms=6.54 failures=0
+462483.812 19807 19850 I CaraPerf: draw_sample end=241 phase=framebuffer_attachment samples=16 sample_cpu_ms=0.69 sample_wall_ms=0.76 failures=0
+462483.812 19807 19850 I CaraPerf: masked_color end=241 draws=2400 noop=0 alpha_always=2400 alpha_never=0 noop_alpha_always=0 lit=240 existing=2400 alias0=0 alias1=0 alias2=0 cube_alias=0 lut_alias=0 nonzero_images=2400
+462483.812 19807 19850 I CaraPerf: readonly_color end=241 attempts=2400 retained=2280 feedback_rejects=0 alias_rejects=0
+462483.812 19807 19850 I CaraPerf: depth_only_fbo end=241 eligible=2400 acquires=0 attachments=0 hits=0 failures=0
+462483.812 19807 19850 I CaraPerf: color_fill_fbo end=241 acquires=0 attachments=0 hits=0
+462483.812 19807 19850 I CaraPerf: framebuffer_attachments end=241 elapsed_ms=31.389 color=960 depth_stencil=0 depth=0 stencil=0
+462483.812 19807 19850 I CaraPerf: draw_sample end=241 phase=uniform_upload samples=622 sample_cpu_ms=1.98 sample_wall_ms=2.65 failures=0
+462483.812 19807 19850 I CaraPerf: draw_sample end=241 phase=stream_map samples=622 sample_cpu_ms=0.21 sample_wall_ms=0.43 failures=0
+462483.812 19807 19850 I CaraPerf: draw_sample end=241 phase=stream_unmap samples=622 sample_cpu_ms=0.19 sample_wall_ms=0.41 failures=0
+462483.812 19807 19850 I CaraPerf: draw_sample end=241 phase=vertex_subimage samples=266 sample_cpu_ms=2.20 sample_wall_ms=2.53 failures=0
+462483.812 19807 19850 I CaraPerf: lit_index end=241 list=0 strip=0 fan=0 shader_topology=14880 need_packed=0 shadow_guard=0 feedback=0 missing_pairs=0 low_reuse=14880 selected=0 program_pending=0
+462483.812 19807 19850 I CaraPerf: work end=241 pica_lists=600 shader_stream_packets=0 shader_stream_words=0 texture_lookup_checks=82080 texture_lookup_hits=59280 texture_verify_mismatches=0 subrect_candidates=0 subrect_rejected=0
+462483.812 19807 19850 I CaraPerf: reuse end=241 prep_ms=229.62 draw_ms=1646.17 index_hits=39909 index_misses=51 index_bytes=1895956 reused_upload_bytes=413160960 vertex_upload_bytes=37163520 index_upload_bytes=2265600 packed_draws=39960 indexed_direct=25080 indexed_lit=0 indexed_lit_vertices=0 indexed_lit_ids=0 indexed_fallbacks=0 native_elements=0 native_indices_saved=0 runtime_tev_selections=0 shader_compiles=0 uniform_ms=54.38 state_apply_ms=196.17 deferred_lut_syncs=0 persistent_uniform_writes=39960 persistent_uniform_waits=0 draw_fbo_hits=0 draw_fbo_builds=0
+462483.812 19807 19850 I CaraPerf: window end=241 clock=100 p50_ms=29.14 p99_ms=41.53 worst_ms=44.16 worst_frame=205 draws=42000 upload_ms=156.67 submit_ms=381.89 download_ms=0.00 compile_ms=0.00 lut_ms=15.08 waits_ms=0.86
+462487.650 19807 19850 I CaraPerf: remap_owner end=361 origin=2 vs_entry=159 covers=1 src_bpp=32 dst_bpp=32 src_tiled=1 dst_tiled=0 calls=360 bytes=23592960
+462487.650 19807 19850 I CaraPerf: remap_owner end=361 origin=5 vs_entry=-1 covers=1 src_bpp=32 dst_bpp=32 src_tiled=0 dst_tiled=0 calls=240 bytes=50995200
+462487.650 19807 19850 I CaraPerf: remap_owner_window end=361 direct=1 rows=2 overflow=0 total_calls=600 total_bytes=74588160 done=1
+462487.650 19807 19850 I CaraPerf: cpu end=361 other_ms=77.44 execution_ms=778.00 svc_ms=361.52 gpu_command_ms=1761.66 dsp_ms=14.22 failures=0 overflows=0
+462487.650 19807 19850 I CaraPerf: tail end=361 rank=115 frame=343 elapsed_ms=41.66 work_ms=41.66 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.23 guest_cpu_ms=6.93 compile_ms=0.00 prepare_ms=1.73 submit_ms=3.14 lut_ms=0.14 wait_ms=0.01
+462487.650 19807 19850 I CaraPerf: boundary_tail end=361 rank=115 frame=343 draw_ms=20.458 upload_ms=1.326 state_ms=1.902 attachment_ms=0.214 mailbox_ms=0.287 lock_ms=0.001 cv_ms=0.000 compose_ms=0.191 fence_ms=0.064 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462487.650 19807 19850 I CaraPerf: tail end=361 rank=116 frame=277 elapsed_ms=41.73 work_ms=41.73 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.25 guest_cpu_ms=6.66 compile_ms=0.00 prepare_ms=1.87 submit_ms=3.05 lut_ms=0.13 wait_ms=0.02
+462487.650 19807 19850 I CaraPerf: boundary_tail end=361 rank=116 frame=277 draw_ms=11.119 upload_ms=1.156 state_ms=2.078 attachment_ms=0.243 mailbox_ms=0.368 lock_ms=0.001 cv_ms=0.000 compose_ms=0.270 fence_ms=0.066 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462487.650 19807 19850 I CaraPerf: tail end=361 rank=117 frame=255 elapsed_ms=42.69 work_ms=42.69 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.44 guest_cpu_ms=6.97 compile_ms=0.00 prepare_ms=1.90 submit_ms=3.19 lut_ms=0.13 wait_ms=0.02
+462487.650 19807 19850 I CaraPerf: boundary_tail end=361 rank=117 frame=255 draw_ms=20.702 upload_ms=1.227 state_ms=1.799 attachment_ms=0.279 mailbox_ms=0.389 lock_ms=0.000 cv_ms=0.000 compose_ms=0.286 fence_ms=0.068 flush_ms=0.001 publish_ms=0.003 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462487.650 19807 19850 I CaraPerf: tail end=361 rank=118 frame=263 elapsed_ms=43.49 work_ms=43.49 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.08 guest_cpu_ms=6.84 compile_ms=0.00 prepare_ms=1.71 submit_ms=3.17 lut_ms=0.12 wait_ms=0.01
+462487.650 19807 19850 I CaraPerf: boundary_tail end=361 rank=118 frame=263 draw_ms=13.644 upload_ms=1.360 state_ms=1.685 attachment_ms=0.206 mailbox_ms=0.251 lock_ms=0.000 cv_ms=0.000 compose_ms=0.168 fence_ms=0.065 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462487.650 19807 19850 I CaraPerf: tail end=361 rank=119 frame=327 elapsed_ms=44.35 work_ms=44.35 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.20 guest_cpu_ms=6.58 compile_ms=0.00 prepare_ms=1.78 submit_ms=3.10 lut_ms=0.13 wait_ms=0.01
+462487.650 19807 19850 I CaraPerf: boundary_tail end=361 rank=119 frame=327 draw_ms=10.839 upload_ms=1.292 state_ms=1.946 attachment_ms=0.274 mailbox_ms=0.199 lock_ms=0.000 cv_ms=0.000 compose_ms=0.116 fence_ms=0.069 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462487.650 19807 19850 I CaraPerf: tail end=361 rank=120 frame=249 elapsed_ms=46.44 work_ms=46.44 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.25 guest_cpu_ms=7.02 compile_ms=0.00 prepare_ms=1.91 submit_ms=3.07 lut_ms=0.13 wait_ms=0.00
+462487.650 19807 19850 I CaraPerf: boundary_tail end=361 rank=120 frame=249 draw_ms=22.906 upload_ms=1.186 state_ms=1.845 attachment_ms=0.250 mailbox_ms=0.226 lock_ms=0.000 cv_ms=0.000 compose_ms=0.100 fence_ms=0.111 flush_ms=0.002 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462487.650 19807 19850 I CaraPerf: staging end=361 repeat_candidates=0 repeat_issued=0 guest_index_compare_span_bytes=47722188 guest_vertex_copy_bytes=329701152 constants_bytes=10229760 resize_zero_bytes=251658240 clear_bytes=391004160 leased_bytes=0 shared_upload_bytes=0 feedback_copies=0 feedback_bytes=0 feedback_ms=0.00
+462487.650 19807 19850 I CaraPerf: draw_phases end=361 framebuffer_ms=438.00 textures_ms=133.09 shader_setup_ms=35.29 invalidation_ms=78.16 index_reuse_ms=165.14 stream_map_ms=5.74 stream_unmap_ms=2.82 remap_ms=80.86
+462487.650 19807 19850 I CaraPerf: lut_phases end=361 lighting_fog_ms=11.22 procedural_ms=0.00 texture_setup_ms=0.00 texture_transfer_ms=0.00 texture_restore_ms=0.00 uploads=0 bytes=0 pbo_uploads=0 pbo_fallbacks=0
+462487.650 19807 19850 I CaraPerf: lut_sources end=361 lit_draws=14880 fog_draws=0 lit_fog_draws=0 light_bytes=0 fog_bytes=0 light_uploads=0 fog_uploads=0 mixed_uploads=0 light_wall_ms=0.00 fog_wall_ms=0.00 mixed_wall_ms=0.00
+462487.650 19807 19850 I CaraPerf: texture_phase end=361 phase=acquire calls=82080 samples=1282 sample_cpu_ms=3.03 sample_wall_ms=4.37 failures=0
+462487.650 19807 19850 I CaraPerf: texture_phase end=361 phase=selection calls=23040 samples=360 sample_cpu_ms=0.74 sample_wall_ms=1.14 failures=0
+462487.650 19807 19850 I CaraPerf: texture_phase end=361 phase=validation calls=82080 samples=1282 sample_cpu_ms=1.89 sample_wall_ms=3.44 failures=0
+462487.650 19807 19850 I CaraPerf: texture_phase end=361 phase=mipmap calls=43800 samples=684 sample_cpu_ms=0.91 sample_wall_ms=1.64 failures=0
+462487.650 19807 19850 I CaraPerf: draw_sample end=361 phase=submit samples=625 sample_cpu_ms=6.45 sample_wall_ms=6.99 failures=0
+462487.650 19807 19850 I CaraPerf: draw_sample end=361 phase=framebuffer_attachment samples=14 sample_cpu_ms=0.29 sample_wall_ms=0.30 failures=0
+462487.650 19807 19850 I CaraPerf: masked_color end=361 draws=2400 noop=0 alpha_always=2400 alpha_never=0 noop_alpha_always=0 lit=240 existing=2400 alias0=0 alias1=0 alias2=0 cube_alias=0 lut_alias=0 nonzero_images=2400
+462487.650 19807 19850 I CaraPerf: readonly_color end=361 attempts=2400 retained=2280 feedback_rejects=0 alias_rejects=0
+462487.650 19807 19850 I CaraPerf: depth_only_fbo end=361 eligible=2400 acquires=0 attachments=0 hits=0 failures=0
+462487.650 19807 19850 I CaraPerf: color_fill_fbo end=361 acquires=0 attachments=0 hits=0
+462487.650 19807 19850 I CaraPerf: framebuffer_attachments end=361 elapsed_ms=31.383 color=960 depth_stencil=0 depth=0 stencil=0
+462487.650 19807 19850 I CaraPerf: draw_sample end=361 phase=uniform_upload samples=625 sample_cpu_ms=2.01 sample_wall_ms=2.68 failures=0
+462487.650 19807 19850 I CaraPerf: draw_sample end=361 phase=stream_map samples=625 sample_cpu_ms=0.21 sample_wall_ms=0.43 failures=0
+462487.650 19807 19850 I CaraPerf: draw_sample end=361 phase=stream_unmap samples=625 sample_cpu_ms=0.19 sample_wall_ms=0.41 failures=0
+462487.650 19807 19850 I CaraPerf: draw_sample end=361 phase=vertex_subimage samples=267 sample_cpu_ms=2.28 sample_wall_ms=3.10 failures=0
+462487.650 19807 19850 I CaraPerf: lit_index end=361 list=0 strip=0 fan=0 shader_topology=14880 need_packed=0 shadow_guard=0 feedback=0 missing_pairs=0 low_reuse=14880 selected=0 program_pending=0
+462487.650 19807 19850 I CaraPerf: work end=361 pica_lists=600 shader_stream_packets=0 shader_stream_words=0 texture_lookup_checks=82080 texture_lookup_hits=59280 texture_verify_mismatches=0 subrect_candidates=0 subrect_rejected=0
+462487.650 19807 19850 I CaraPerf: reuse end=361 prep_ms=233.21 draw_ms=1672.63 index_hits=39910 index_misses=50 index_bytes=1896924 reused_upload_bytes=413172224 vertex_upload_bytes=37152256 index_upload_bytes=2254336 packed_draws=39960 indexed_direct=25080 indexed_lit=0 indexed_lit_vertices=0 indexed_lit_ids=0 indexed_fallbacks=0 native_elements=0 native_indices_saved=0 runtime_tev_selections=0 shader_compiles=0 uniform_ms=54.45 state_apply_ms=196.58 deferred_lut_syncs=0 persistent_uniform_writes=39960 persistent_uniform_waits=0 draw_fbo_hits=0 draw_fbo_builds=0
+462487.650 19807 19850 I CaraPerf: window end=361 clock=100 p50_ms=30.72 p99_ms=44.35 worst_ms=46.44 worst_frame=249 draws=42000 upload_ms=159.14 submit_ms=389.08 download_ms=0.00 compile_ms=0.00 lut_ms=15.43 waits_ms=0.83
+462491.477 19807 19850 I CaraPerf: remap_owner end=481 origin=2 vs_entry=159 covers=1 src_bpp=32 dst_bpp=32 src_tiled=1 dst_tiled=0 calls=360 bytes=23592960
+462491.477 19807 19850 I CaraPerf: remap_owner end=481 origin=5 vs_entry=-1 covers=1 src_bpp=32 dst_bpp=32 src_tiled=0 dst_tiled=0 calls=240 bytes=50995200
+462491.477 19807 19850 I CaraPerf: remap_owner_window end=481 direct=1 rows=2 overflow=0 total_calls=600 total_bytes=74588160 done=1
+462491.477 19807 19850 I CaraPerf: cpu end=481 other_ms=75.92 execution_ms=780.75 svc_ms=366.41 gpu_command_ms=1767.22 dsp_ms=14.81 failures=0 overflows=0
+462491.477 19807 19850 I CaraPerf: tail end=481 rank=115 frame=389 elapsed_ms=41.90 work_ms=41.90 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.24 guest_cpu_ms=6.82 compile_ms=0.00 prepare_ms=1.96 submit_ms=3.06 lut_ms=0.14 wait_ms=0.01
+462491.477 19807 19850 I CaraPerf: boundary_tail end=481 rank=115 frame=389 draw_ms=23.131 upload_ms=1.188 state_ms=1.873 attachment_ms=0.373 mailbox_ms=0.163 lock_ms=0.000 cv_ms=0.000 compose_ms=0.077 fence_ms=0.068 flush_ms=0.001 publish_ms=0.005 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462491.477 19807 19850 I CaraPerf: tail end=481 rank=116 frame=475 elapsed_ms=42.53 work_ms=42.53 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=15.39 guest_cpu_ms=6.77 compile_ms=0.00 prepare_ms=2.02 submit_ms=3.45 lut_ms=0.16 wait_ms=0.02
+462491.477 19807 19850 I CaraPerf: boundary_tail end=481 rank=116 frame=475 draw_ms=19.461 upload_ms=1.452 state_ms=2.082 attachment_ms=0.268 mailbox_ms=0.289 lock_ms=0.003 cv_ms=0.000 compose_ms=0.172 fence_ms=0.070 flush_ms=0.001 publish_ms=0.002 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462491.477 19807 19850 I CaraPerf: tail end=481 rank=117 frame=427 elapsed_ms=42.96 work_ms=42.96 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.36 guest_cpu_ms=6.81 compile_ms=0.00 prepare_ms=1.86 submit_ms=3.23 lut_ms=0.12 wait_ms=0.01
+462491.477 19807 19850 I CaraPerf: boundary_tail end=481 rank=117 frame=427 draw_ms=23.398 upload_ms=1.276 state_ms=1.807 attachment_ms=0.405 mailbox_ms=0.157 lock_ms=0.000 cv_ms=0.000 compose_ms=0.073 fence_ms=0.067 flush_ms=0.001 publish_ms=0.003 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462491.477 19807 19850 I CaraPerf: tail end=481 rank=118 frame=431 elapsed_ms=43.84 work_ms=43.84 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.88 guest_cpu_ms=6.76 compile_ms=0.00 prepare_ms=1.75 submit_ms=3.33 lut_ms=0.12 wait_ms=0.08
+462491.477 19807 19850 I CaraPerf: boundary_tail end=481 rank=118 frame=431 draw_ms=19.862 upload_ms=1.191 state_ms=2.282 attachment_ms=0.310 mailbox_ms=0.460 lock_ms=0.001 cv_ms=0.000 compose_ms=0.256 fence_ms=0.088 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462491.477 19807 19850 I CaraPerf: tail end=481 rank=119 frame=403 elapsed_ms=44.26 work_ms=44.26 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.42 guest_cpu_ms=6.98 compile_ms=0.00 prepare_ms=1.74 submit_ms=3.04 lut_ms=0.12 wait_ms=0.04
+462491.477 19807 19850 I CaraPerf: boundary_tail end=481 rank=119 frame=403 draw_ms=11.295 upload_ms=1.476 state_ms=1.861 attachment_ms=0.227 mailbox_ms=0.295 lock_ms=0.001 cv_ms=0.000 compose_ms=0.156 fence_ms=0.080 flush_ms=0.000 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462491.477 19807 19850 I CaraPerf: tail end=481 rank=120 frame=409 elapsed_ms=47.16 work_ms=47.16 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.42 guest_cpu_ms=6.83 compile_ms=0.00 prepare_ms=1.82 submit_ms=3.16 lut_ms=0.12 wait_ms=0.01
+462491.477 19807 19850 I CaraPerf: boundary_tail end=481 rank=120 frame=409 draw_ms=10.852 upload_ms=1.142 state_ms=2.022 attachment_ms=0.220 mailbox_ms=0.228 lock_ms=0.000 cv_ms=0.000 compose_ms=0.144 fence_ms=0.065 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462491.477 19807 19850 I CaraPerf: staging end=481 repeat_candidates=0 repeat_issued=0 guest_index_compare_span_bytes=47722008 guest_vertex_copy_bytes=329700000 constants_bytes=10229760 resize_zero_bytes=251658240 clear_bytes=391004160 leased_bytes=0 shared_upload_bytes=0 feedback_copies=0 feedback_bytes=0 feedback_ms=0.00
+462491.477 19807 19850 I CaraPerf: draw_phases end=481 framebuffer_ms=449.20 textures_ms=135.50 shader_setup_ms=36.07 invalidation_ms=78.34 index_reuse_ms=165.92 stream_map_ms=6.00 stream_unmap_ms=2.82 remap_ms=82.60
+462491.477 19807 19850 I CaraPerf: lut_phases end=481 lighting_fog_ms=11.10 procedural_ms=0.00 texture_setup_ms=0.00 texture_transfer_ms=0.00 texture_restore_ms=0.00 uploads=0 bytes=0 pbo_uploads=0 pbo_fallbacks=0
+462491.477 19807 19850 I CaraPerf: lut_sources end=481 lit_draws=14880 fog_draws=0 lit_fog_draws=0 light_bytes=0 fog_bytes=0 light_uploads=0 fog_uploads=0 mixed_uploads=0 light_wall_ms=0.00 fog_wall_ms=0.00 mixed_wall_ms=0.00
+462491.477 19807 19850 I CaraPerf: texture_phase end=481 phase=acquire calls=82080 samples=1283 sample_cpu_ms=2.89 sample_wall_ms=4.21 failures=0
+462491.477 19807 19850 I CaraPerf: texture_phase end=481 phase=selection calls=23040 samples=359 sample_cpu_ms=0.79 sample_wall_ms=1.21 failures=0
+462491.477 19807 19850 I CaraPerf: texture_phase end=481 phase=validation calls=82080 samples=1283 sample_cpu_ms=2.06 sample_wall_ms=3.58 failures=0
+462491.477 19807 19850 I CaraPerf: texture_phase end=481 phase=mipmap calls=43800 samples=684 sample_cpu_ms=0.89 sample_wall_ms=1.62 failures=0
+462491.477 19807 19850 I CaraPerf: draw_sample end=481 phase=submit samples=624 sample_cpu_ms=6.50 sample_wall_ms=6.85 failures=0
+462491.477 19807 19850 I CaraPerf: draw_sample end=481 phase=framebuffer_attachment samples=15 sample_cpu_ms=0.46 sample_wall_ms=0.60 failures=0
+462491.477 19807 19850 I CaraPerf: masked_color end=481 draws=2400 noop=0 alpha_always=2400 alpha_never=0 noop_alpha_always=0 lit=240 existing=2400 alias0=0 alias1=0 alias2=0 cube_alias=0 lut_alias=0 nonzero_images=2400
+462491.477 19807 19850 I CaraPerf: readonly_color end=481 attempts=2400 retained=2280 feedback_rejects=0 alias_rejects=0
+462491.477 19807 19850 I CaraPerf: depth_only_fbo end=481 eligible=2400 acquires=0 attachments=0 hits=0 failures=0
+462491.477 19807 19850 I CaraPerf: color_fill_fbo end=481 acquires=0 attachments=0 hits=0
+462491.477 19807 19850 I CaraPerf: framebuffer_attachments end=481 elapsed_ms=33.031 color=960 depth_stencil=0 depth=0 stencil=0
+462491.477 19807 19850 I CaraPerf: draw_sample end=481 phase=uniform_upload samples=624 sample_cpu_ms=2.00 sample_wall_ms=2.67 failures=0
+462491.477 19807 19850 I CaraPerf: draw_sample end=481 phase=stream_map samples=624 sample_cpu_ms=0.21 sample_wall_ms=0.43 failures=0
+462491.477 19807 19850 I CaraPerf: draw_sample end=481 phase=stream_unmap samples=624 sample_cpu_ms=0.19 sample_wall_ms=0.41 failures=0
+462491.477 19807 19850 I CaraPerf: draw_sample end=481 phase=vertex_subimage samples=266 sample_cpu_ms=2.16 sample_wall_ms=2.46 failures=0
+462491.477 19807 19850 I CaraPerf: lit_index end=481 list=0 strip=0 fan=0 shader_topology=14880 need_packed=0 shadow_guard=0 feedback=0 missing_pairs=0 low_reuse=14880 selected=0 program_pending=0
+462491.477 19807 19850 I CaraPerf: work end=481 pica_lists=600 shader_stream_packets=0 shader_stream_words=0 texture_lookup_checks=82080 texture_lookup_hits=59280 texture_verify_mismatches=0 subrect_candidates=0 subrect_rejected=0
+462491.477 19807 19850 I CaraPerf: reuse end=481 prep_ms=230.30 draw_ms=1691.61 index_hits=39916 index_misses=44 index_bytes=1898060 reused_upload_bytes=413168640 vertex_upload_bytes=37155840 index_upload_bytes=2257920 packed_draws=39960 indexed_direct=25080 indexed_lit=0 indexed_lit_vertices=0 indexed_lit_ids=0 indexed_fallbacks=0 native_elements=0 native_indices_saved=0 runtime_tev_selections=0 shader_compiles=0 uniform_ms=54.87 state_apply_ms=198.81 deferred_lut_syncs=0 persistent_uniform_writes=39960 persistent_uniform_waits=0 draw_fbo_hits=0 draw_fbo_builds=0
+462491.477 19807 19850 I CaraPerf: window end=481 clock=100 p50_ms=30.11 p99_ms=44.26 worst_ms=47.16 worst_frame=409 draws=42000 upload_ms=161.24 submit_ms=388.40 download_ms=0.00 compile_ms=0.00 lut_ms=15.32 waits_ms=0.98
+462495.316 19807 19850 I CaraPerf: remap_owner end=601 origin=2 vs_entry=159 covers=1 src_bpp=32 dst_bpp=32 src_tiled=1 dst_tiled=0 calls=360 bytes=23592960
+462495.316 19807 19850 I CaraPerf: remap_owner end=601 origin=5 vs_entry=-1 covers=1 src_bpp=32 dst_bpp=32 src_tiled=0 dst_tiled=0 calls=240 bytes=50995200
+462495.316 19807 19850 I CaraPerf: remap_owner_window end=601 direct=1 rows=2 overflow=0 total_calls=600 total_bytes=74588160 done=1
+462495.316 19807 19850 I CaraPerf: cpu end=601 other_ms=77.37 execution_ms=784.50 svc_ms=366.25 gpu_command_ms=1779.04 dsp_ms=14.00 failures=0 overflows=0
+462495.316 19807 19850 I CaraPerf: tail end=601 rank=115 frame=533 elapsed_ms=40.73 work_ms=40.73 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.19 guest_cpu_ms=6.66 compile_ms=0.00 prepare_ms=1.85 submit_ms=3.06 lut_ms=0.12 wait_ms=0.02
+462495.316 19807 19850 I CaraPerf: boundary_tail end=601 rank=115 frame=533 draw_ms=20.819 upload_ms=1.186 state_ms=1.779 attachment_ms=0.261 mailbox_ms=0.287 lock_ms=0.002 cv_ms=0.000 compose_ms=0.176 fence_ms=0.076 flush_ms=0.001 publish_ms=0.002 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462495.316 19807 19850 I CaraPerf: tail end=601 rank=116 frame=521 elapsed_ms=40.76 work_ms=40.76 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.26 guest_cpu_ms=7.00 compile_ms=0.00 prepare_ms=1.83 submit_ms=3.11 lut_ms=0.13 wait_ms=0.01
+462495.316 19807 19850 I CaraPerf: boundary_tail end=601 rank=116 frame=521 draw_ms=21.010 upload_ms=1.227 state_ms=1.810 attachment_ms=0.284 mailbox_ms=0.291 lock_ms=0.000 cv_ms=0.000 compose_ms=0.156 fence_ms=0.114 flush_ms=0.001 publish_ms=0.002 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462495.316 19807 19850 I CaraPerf: tail end=601 rank=117 frame=497 elapsed_ms=40.93 work_ms=40.93 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.67 guest_cpu_ms=6.73 compile_ms=0.00 prepare_ms=1.78 submit_ms=3.41 lut_ms=0.12 wait_ms=0.01
+462495.316 19807 19850 I CaraPerf: boundary_tail end=601 rank=117 frame=497 draw_ms=11.631 upload_ms=1.330 state_ms=1.939 attachment_ms=0.323 mailbox_ms=0.242 lock_ms=0.000 cv_ms=0.000 compose_ms=0.127 fence_ms=0.093 flush_ms=0.001 publish_ms=0.004 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462495.316 19807 19850 I CaraPerf: tail end=601 rank=118 frame=565 elapsed_ms=41.07 work_ms=41.07 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.16 guest_cpu_ms=6.95 compile_ms=0.00 prepare_ms=1.72 submit_ms=3.15 lut_ms=0.13 wait_ms=0.02
+462495.316 19807 19850 I CaraPerf: boundary_tail end=601 rank=118 frame=565 draw_ms=20.775 upload_ms=1.307 state_ms=1.777 attachment_ms=0.227 mailbox_ms=0.369 lock_ms=0.000 cv_ms=0.000 compose_ms=0.267 fence_ms=0.063 flush_ms=0.001 publish_ms=0.002 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462495.316 19807 19850 I CaraPerf: tail end=601 rank=119 frame=515 elapsed_ms=41.08 work_ms=41.08 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=15.18 guest_cpu_ms=7.08 compile_ms=0.00 prepare_ms=1.90 submit_ms=3.34 lut_ms=0.15 wait_ms=0.01
+462495.316 19807 19850 I CaraPerf: boundary_tail end=601 rank=119 frame=515 draw_ms=21.482 upload_ms=1.332 state_ms=2.171 attachment_ms=0.291 mailbox_ms=0.518 lock_ms=0.000 cv_ms=0.000 compose_ms=0.312 fence_ms=0.176 flush_ms=0.003 publish_ms=0.006 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462495.316 19807 19850 I CaraPerf: tail end=601 rank=120 frame=585 elapsed_ms=41.15 work_ms=41.15 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.60 guest_cpu_ms=6.74 compile_ms=0.00 prepare_ms=1.87 submit_ms=3.16 lut_ms=0.16 wait_ms=0.01
+462495.316 19807 19850 I CaraPerf: boundary_tail end=601 rank=120 frame=585 draw_ms=11.675 upload_ms=1.307 state_ms=1.843 attachment_ms=0.228 mailbox_ms=0.260 lock_ms=0.000 cv_ms=0.000 compose_ms=0.145 fence_ms=0.101 flush_ms=0.001 publish_ms=0.002 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462495.316 19807 19850 I CaraPerf: staging end=601 repeat_candidates=0 repeat_issued=0 guest_index_compare_span_bytes=47721576 guest_vertex_copy_bytes=329695968 constants_bytes=10229760 resize_zero_bytes=251658240 clear_bytes=391004160 leased_bytes=0 shared_upload_bytes=0 feedback_copies=0 feedback_bytes=0 feedback_ms=0.00
+462495.316 19807 19850 I CaraPerf: draw_phases end=601 framebuffer_ms=440.24 textures_ms=134.84 shader_setup_ms=36.04 invalidation_ms=78.52 index_reuse_ms=167.98 stream_map_ms=5.91 stream_unmap_ms=2.80 remap_ms=81.17
+462495.316 19807 19850 I CaraPerf: lut_phases end=601 lighting_fog_ms=11.17 procedural_ms=0.00 texture_setup_ms=0.00 texture_transfer_ms=0.00 texture_restore_ms=0.00 uploads=0 bytes=0 pbo_uploads=0 pbo_fallbacks=0
+462495.316 19807 19850 I CaraPerf: lut_sources end=601 lit_draws=14880 fog_draws=0 lit_fog_draws=0 light_bytes=0 fog_bytes=0 light_uploads=0 fog_uploads=0 mixed_uploads=0 light_wall_ms=0.00 fog_wall_ms=0.00 mixed_wall_ms=0.00
+462495.316 19807 19850 I CaraPerf: texture_phase end=601 phase=acquire calls=82080 samples=1282 sample_cpu_ms=2.34 sample_wall_ms=3.64 failures=0
+462495.316 19807 19850 I CaraPerf: texture_phase end=601 phase=selection calls=23040 samples=360 sample_cpu_ms=0.76 sample_wall_ms=1.17 failures=0
+462495.316 19807 19850 I CaraPerf: texture_phase end=601 phase=validation calls=82080 samples=1282 sample_cpu_ms=1.17 sample_wall_ms=3.05 failures=0
+462495.316 19807 19850 I CaraPerf: texture_phase end=601 phase=mipmap calls=43800 samples=685 sample_cpu_ms=0.89 sample_wall_ms=1.60 failures=0
+462495.316 19807 19850 I CaraPerf: draw_sample end=601 phase=submit samples=625 sample_cpu_ms=6.36 sample_wall_ms=6.67 failures=0
+462495.316 19807 19850 I CaraPerf: draw_sample end=601 phase=framebuffer_attachment samples=15 sample_cpu_ms=0.96 sample_wall_ms=0.98 failures=0
+462495.316 19807 19850 I CaraPerf: masked_color end=601 draws=2400 noop=0 alpha_always=2400 alpha_never=0 noop_alpha_always=0 lit=240 existing=2400 alias0=0 alias1=0 alias2=0 cube_alias=0 lut_alias=0 nonzero_images=2400
+462495.317 19807 19850 I CaraPerf: readonly_color end=601 attempts=2400 retained=2280 feedback_rejects=0 alias_rejects=0
+462495.317 19807 19850 I CaraPerf: depth_only_fbo end=601 eligible=2400 acquires=0 attachments=0 hits=0 failures=0
+462495.317 19807 19850 I CaraPerf: color_fill_fbo end=601 acquires=0 attachments=0 hits=0
+462495.317 19807 19850 I CaraPerf: framebuffer_attachments end=601 elapsed_ms=32.157 color=960 depth_stencil=0 depth=0 stencil=0
+462495.317 19807 19850 I CaraPerf: draw_sample end=601 phase=uniform_upload samples=625 sample_cpu_ms=1.98 sample_wall_ms=2.65 failures=0
+462495.317 19807 19850 I CaraPerf: draw_sample end=601 phase=stream_map samples=625 sample_cpu_ms=0.21 sample_wall_ms=0.43 failures=0
+462495.317 19807 19850 I CaraPerf: draw_sample end=601 phase=stream_unmap samples=625 sample_cpu_ms=0.19 sample_wall_ms=0.41 failures=0
+462495.317 19807 19850 I CaraPerf: draw_sample end=601 phase=vertex_subimage samples=266 sample_cpu_ms=2.22 sample_wall_ms=2.54 failures=0
+462495.317 19807 19850 I CaraPerf: lit_index end=601 list=0 strip=0 fan=0 shader_topology=14880 need_packed=0 shadow_guard=0 feedback=0 missing_pairs=0 low_reuse=14880 selected=0 program_pending=0
+462495.317 19807 19850 I CaraPerf: work end=601 pica_lists=600 shader_stream_packets=0 shader_stream_words=0 texture_lookup_checks=82080 texture_lookup_hits=59280 texture_verify_mismatches=0 subrect_candidates=0 subrect_rejected=0
+462495.317 19807 19850 I CaraPerf: reuse end=601 prep_ms=236.41 draw_ms=1688.25 index_hits=39916 index_misses=44 index_bytes=1898060 reused_upload_bytes=413159424 vertex_upload_bytes=37165056 index_upload_bytes=2267136 packed_draws=39960 indexed_direct=25080 indexed_lit=0 indexed_lit_vertices=0 indexed_lit_ids=0 indexed_fallbacks=0 native_elements=0 native_indices_saved=0 runtime_tev_selections=0 shader_compiles=0 uniform_ms=54.94 state_apply_ms=198.96 deferred_lut_syncs=0 persistent_uniform_writes=39960 persistent_uniform_waits=0 draw_fbo_hits=0 draw_fbo_builds=0
+462495.317 19807 19850 I CaraPerf: window end=601 clock=100 p50_ms=30.47 p99_ms=41.08 worst_ms=41.15 worst_frame=585 draws=42000 upload_ms=159.74 submit_ms=394.16 download_ms=0.00 compile_ms=0.00 lut_ms=15.37 waits_ms=0.82
+462499.157 19807 19850 I CaraLCDProof: frame=720 ticks=27754046041 bytes=768000
+462499.184 19807 19850 I CaraPerf: remap_owner end=721 origin=2 vs_entry=159 covers=1 src_bpp=32 dst_bpp=32 src_tiled=1 dst_tiled=0 calls=360 bytes=23592960
+462499.184 19807 19850 I CaraPerf: remap_owner end=721 origin=5 vs_entry=-1 covers=1 src_bpp=32 dst_bpp=32 src_tiled=0 dst_tiled=0 calls=240 bytes=50995200
+462499.184 19807 19850 I CaraPerf: remap_owner_window end=721 direct=1 rows=2 overflow=0 total_calls=600 total_bytes=74588160 done=1
+462499.184 19807 19850 I CaraPerf: cpu end=721 other_ms=85.75 execution_ms=786.12 svc_ms=365.72 gpu_command_ms=1768.70 dsp_ms=14.70 failures=0 overflows=0
+462499.184 19807 19850 I CaraPerf: tail end=721 rank=115 frame=707 elapsed_ms=42.70 work_ms=42.70 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.11 guest_cpu_ms=6.74 compile_ms=0.00 prepare_ms=1.75 submit_ms=3.10 lut_ms=0.13 wait_ms=0.01
+462499.184 19807 19850 I CaraPerf: boundary_tail end=721 rank=115 frame=707 draw_ms=23.555 upload_ms=1.254 state_ms=1.815 attachment_ms=0.337 mailbox_ms=0.217 lock_ms=0.000 cv_ms=0.000 compose_ms=0.139 fence_ms=0.063 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462499.184 19807 19850 I CaraPerf: tail end=721 rank=116 frame=701 elapsed_ms=43.01 work_ms=43.01 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.49 guest_cpu_ms=6.92 compile_ms=0.00 prepare_ms=1.67 submit_ms=3.62 lut_ms=0.14 wait_ms=0.01
+462499.184 19807 19850 I CaraPerf: boundary_tail end=721 rank=116 frame=701 draw_ms=21.546 upload_ms=1.218 state_ms=1.904 attachment_ms=0.194 mailbox_ms=0.367 lock_ms=0.000 cv_ms=0.000 compose_ms=0.245 fence_ms=0.095 flush_ms=0.002 publish_ms=0.002 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462499.184 19807 19850 I CaraPerf: tail end=721 rank=117 frame=607 elapsed_ms=43.01 work_ms=43.01 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.28 guest_cpu_ms=6.78 compile_ms=0.00 prepare_ms=1.92 submit_ms=3.17 lut_ms=0.15 wait_ms=0.01
+462499.184 19807 19850 I CaraPerf: boundary_tail end=721 rank=117 frame=607 draw_ms=20.837 upload_ms=1.219 state_ms=1.753 attachment_ms=0.222 mailbox_ms=0.235 lock_ms=0.000 cv_ms=0.000 compose_ms=0.158 fence_ms=0.053 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462499.184 19807 19850 I CaraPerf: tail end=721 rank=118 frame=683 elapsed_ms=43.26 work_ms=43.26 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=13.74 guest_cpu_ms=6.85 compile_ms=0.00 prepare_ms=1.64 submit_ms=3.09 lut_ms=0.12 wait_ms=0.01
+462499.184 19807 19850 I CaraPerf: boundary_tail end=721 rank=118 frame=683 draw_ms=13.694 upload_ms=1.252 state_ms=1.708 attachment_ms=0.204 mailbox_ms=0.188 lock_ms=0.000 cv_ms=0.000 compose_ms=0.089 fence_ms=0.081 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462499.184 19807 19850 I CaraPerf: tail end=721 rank=119 frame=613 elapsed_ms=43.51 work_ms=43.51 draws=351 cpu_vertex_draws=0 gpu_cpu_ms=14.74 guest_cpu_ms=7.01 compile_ms=0.00 prepare_ms=1.87 submit_ms=3.24 lut_ms=0.14 wait_ms=0.01
+462499.184 19807 19850 I CaraPerf: boundary_tail end=721 rank=119 frame=613 draw_ms=21.146 upload_ms=1.291 state_ms=1.927 attachment_ms=0.281 mailbox_ms=0.190 lock_ms=0.000 cv_ms=0.000 compose_ms=0.111 fence_ms=0.059 flush_ms=0.001 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462499.184 19807 19850 I CaraPerf: tail end=721 rank=120 frame=720 elapsed_ms=67.30 work_ms=67.30 draws=349 cpu_vertex_draws=0 gpu_cpu_ms=14.96 guest_cpu_ms=6.31 compile_ms=0.00 prepare_ms=1.85 submit_ms=3.41 lut_ms=0.14 wait_ms=0.01
+462499.184 19807 19850 I CaraPerf: boundary_tail end=721 rank=120 frame=720 draw_ms=11.476 upload_ms=1.418 state_ms=1.527 attachment_ms=0.210 mailbox_ms=0.252 lock_ms=0.000 cv_ms=0.000 compose_ms=0.130 fence_ms=0.105 flush_ms=0.002 publish_ms=0.001 calls=1 cv_calls=0 timeouts=0 queued_sum=0 failures=0 done=1
+462499.184 19807 19850 I CaraPerf: staging end=721 repeat_candidates=0 repeat_issued=0 guest_index_compare_span_bytes=47721984 guest_vertex_copy_bytes=329699232 constants_bytes=10229760 resize_zero_bytes=251658240 clear_bytes=391004160 leased_bytes=0 shared_upload_bytes=0 feedback_copies=0 feedback_bytes=0 feedback_ms=0.00
+462499.184 19807 19850 I CaraPerf: draw_phases end=721 framebuffer_ms=428.34 textures_ms=132.78 shader_setup_ms=35.88 invalidation_ms=78.27 index_reuse_ms=166.67 stream_map_ms=5.85 stream_unmap_ms=2.84 remap_ms=80.46
+462499.184 19807 19850 I CaraPerf: lut_phases end=721 lighting_fog_ms=11.34 procedural_ms=0.00 texture_setup_ms=0.00 texture_transfer_ms=0.00 texture_restore_ms=0.00 uploads=0 bytes=0 pbo_uploads=0 pbo_fallbacks=0
+462499.184 19807 19850 I CaraPerf: lut_sources end=721 lit_draws=14880 fog_draws=0 lit_fog_draws=0 light_bytes=0 fog_bytes=0 light_uploads=0 fog_uploads=0 mixed_uploads=0 light_wall_ms=0.00 fog_wall_ms=0.00 mixed_wall_ms=0.00
+462499.184 19807 19850 I CaraPerf: texture_phase end=721 phase=acquire calls=82080 samples=1283 sample_cpu_ms=2.25 sample_wall_ms=3.56 failures=0
+462499.184 19807 19850 I CaraPerf: texture_phase end=721 phase=selection calls=23040 samples=360 sample_cpu_ms=0.78 sample_wall_ms=1.20 failures=0
+462499.184 19807 19850 I CaraPerf: texture_phase end=721 phase=validation calls=82080 samples=1283 sample_cpu_ms=0.98 sample_wall_ms=2.50 failures=0
+462499.184 19807 19850 I CaraPerf: texture_phase end=721 phase=mipmap calls=43800 samples=683 sample_cpu_ms=0.90 sample_wall_ms=1.64 failures=0
+462499.184 19807 19850 I CaraPerf: draw_sample end=721 phase=submit samples=623 sample_cpu_ms=6.54 sample_wall_ms=6.94 failures=0
+462499.184 19807 19850 I CaraPerf: draw_sample end=721 phase=framebuffer_attachment samples=14 sample_cpu_ms=0.06 sample_wall_ms=0.07 failures=0
+462499.184 19807 19850 I CaraPerf: masked_color end=721 draws=2400 noop=0 alpha_always=2400 alpha_never=0 noop_alpha_always=0 lit=240 existing=2400 alias0=0 alias1=0 alias2=0 cube_alias=0 lut_alias=0 nonzero_images=2400
+462499.184 19807 19850 I CaraPerf: readonly_color end=721 attempts=2400 retained=2280 feedback_rejects=0 alias_rejects=0
+462499.184 19807 19850 I CaraPerf: depth_only_fbo end=721 eligible=2400 acquires=0 attachments=0 hits=0 failures=0
+462499.184 19807 19850 I CaraPerf: color_fill_fbo end=721 acquires=0 attachments=0 hits=0
+462499.184 19807 19850 I CaraPerf: framebuffer_attachments end=721 elapsed_ms=31.192 color=960 depth_stencil=0 depth=0 stencil=0
+462499.184 19807 19850 I CaraPerf: draw_sample end=721 phase=uniform_upload samples=623 sample_cpu_ms=2.09 sample_wall_ms=2.79 failures=0
+462499.184 19807 19850 I CaraPerf: draw_sample end=721 phase=stream_map samples=623 sample_cpu_ms=0.28 sample_wall_ms=0.50 failures=0
+462499.184 19807 19850 I CaraPerf: draw_sample end=721 phase=stream_unmap samples=623 sample_cpu_ms=0.20 sample_wall_ms=0.43 failures=0
+462499.184 19807 19850 I CaraPerf: draw_sample end=721 phase=vertex_subimage samples=266 sample_cpu_ms=2.27 sample_wall_ms=2.66 failures=0
+462499.184 19807 19850 I CaraPerf: lit_index end=721 list=0 strip=0 fan=0 shader_topology=14880 need_packed=0 shadow_guard=0 feedback=0 missing_pairs=0 low_reuse=14880 selected=0 program_pending=0
+462499.184 19807 19850 I CaraPerf: work end=721 pica_lists=600 shader_stream_packets=0 shader_stream_words=0 texture_lookup_checks=82080 texture_lookup_hits=59280 texture_verify_mismatches=0 subrect_candidates=0 subrect_rejected=0
+462499.184 19807 19850 I CaraPerf: reuse end=721 prep_ms=233.35 draw_ms=1667.55 index_hits=39911 index_misses=49 index_bytes=1898060 reused_upload_bytes=413162496 vertex_upload_bytes=37161984 index_upload_bytes=2264064 packed_draws=39960 indexed_direct=25080 indexed_lit=0 indexed_lit_vertices=0 indexed_lit_ids=0 indexed_fallbacks=0 native_elements=0 native_indices_saved=0 runtime_tev_selections=0 shader_compiles=0 uniform_ms=54.91 state_apply_ms=197.46 deferred_lut_syncs=0 persistent_uniform_writes=39960 persistent_uniform_waits=0 draw_fbo_hits=0 draw_fbo_builds=0
+462499.184 19807 19850 I CaraPerf: window end=721 clock=100 p50_ms=30.00 p99_ms=43.51 worst_ms=67.30 worst_frame=720 draws=42000 upload_ms=161.00 submit_ms=387.56 download_ms=0.00 compile_ms=0.00 lut_ms=15.59 waits_ms=0.84
+462499.184 19807 19850 I CaraReplay: stop frame=721 loaded=1
+462499.185 19807 19850 I CaraPerf: remap_layout_export ok=1 closed=1 owner_tid=19850

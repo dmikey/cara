@@ -1,0 +1,21 @@
+{
+  "released": true,
+  "source": "328f12fcc4cb620367ac66002309a0b3396e3ddb",
+  "cases": [
+    "CSO1 OFF",
+    "CSN1 ON",
+    "CSN2 ON",
+    "CSO2 OFF"
+  ],
+  "one_execution_each": true,
+  "next_only_after_previous_fullPASS": true,
+  "no_proof_readbacks_perdraw_clocks_or_external_profilers": true,
+  "files": {
+    "STABLE-SUBRECT-SOURCE-READY.json": "3716f429af64c9e23962d2f98c1fa7b13e198601fead8a6b012f3130f8b1261d",
+    "STABLE-SUBRECT-QUIET-HARNESS-READY.json": "c1457b597a8fe7326148b8bf92112d4ff62ccaabaf818c5284fb695ecdbef4d9",
+    "STABLE-SUBRECT-PAIR-GATE.json": "c907dee82a63b01e706bc6adf925ea84a195c2ef29afab741bf4b059409e4c60",
+    "STABLE-SUBRECT-BINARY.json": "7dbadaaf2d29963f3cb68dcd05e1e048267e1a98e3bc0aab8091fc1328d13d57",
+    "STABLE-SUBRECT-GADD-READY.json": "6f9f7e93eb7bd2561934e0336f19846d5d3b62af47b4acc6e80d45f399356e1a",
+    "STABLE-SUBRECT-PLAN.json": "5586c7b03be8bff35584661b587f81d655788b32842c5a5fef510cbbab59a881"
+  }
+}

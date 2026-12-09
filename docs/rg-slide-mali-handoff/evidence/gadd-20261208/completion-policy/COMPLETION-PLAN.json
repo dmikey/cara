@@ -1,0 +1,63 @@
+{
+  "runtime_source": "e0c2f4b3",
+  "android_build": 48175184493,
+  "purpose": "Remove per-register emulated TLS lookup using a live policy-object reference, all command/draw charges unchanged. RGB8 candidate remains OFF.",
+  "required_before_first_native": [
+    "new actual scalar CPU gate PASS",
+    "Atlas and GLES32 builds PASS, exact source/APK/signature audit",
+    "AArch64 code generation confirms live object reads, default branch and two accounting points",
+    "new genuine normal-boot matching archive, no header edits"
+  ],
+  "correctness_cases": {
+    "I5": [
+      0,
+      "correctness"
+    ],
+    "I6": [
+      1,
+      "correctness"
+    ]
+  },
+  "quiet_cases": {
+    "L5": [
+      0,
+      "quiet"
+    ],
+    "N5": [
+      1,
+      "quiet"
+    ],
+    "N6": [
+      1,
+      "quiet"
+    ],
+    "L6": [
+      0,
+      "quiet"
+    ]
+  },
+  "stop_first_failure": true,
+  "native_retries": false,
+  "references": {
+    "start": 120,
+    "stop": 720,
+    "native_terminal": 721,
+    "scored_refreshes": 600
+  },
+  "fixed": {
+    "cpu": "Dynarmic JIT",
+    "guest_clock": 100,
+    "resolution": 1,
+    "speed_cap": 100,
+    "frame_skip": false,
+    "sound": true,
+    "color_retention_private": true,
+    "idle_window_private": true,
+    "RGB8_copy_image": false,
+    "all_required_gpu_work": true
+  },
+  "correctness": "Four both-LCD raw+metadata proofs120/240/480/720, guest ticks, files, original required logged draw/upload/LUT/index/work vectors exact, real enable marker on actual owner, GL0, clean native return. Later stages only after prior full PASS.",
+  "quiet": "No per-draw/category clocks/census/readback/external observers. Exactly600 raw frames from36 chunks. OFF/ON/ON/OFF once, each case complete gate before next.",
+  "adoption": "Both ON owner CPU and full-work wall below both OFF by more than OFF drift; p99 and worst likewise, with native wall/lifetime CPU guards. No helper/API-only win. No public promotion until full gates pass.",
+  "bounds": "150s active deadline plus independently bounded cleanup of owned package/collectors only. Preserve every seed/previous root/error receipt."
+}

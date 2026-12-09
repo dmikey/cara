@@ -1,0 +1,203 @@
+{
+  "archived": {
+    "REMAP-ALLTHREAD-PLAN.json": {
+      "sha256": "07fb70313fd4c8be8340994f10a75a57ed2739d5e5e0628f4795ccee586e32ff",
+      "bytes": 2648
+    },
+    "REMAP-SOURCE-REVIEW.json": {
+      "sha256": "a8529a8ad2b04321cc358c805fb897c3c68c5ee7c2a20059a9bf1bda7b51eae4",
+      "bytes": 937
+    },
+    "REMAP-DIAGNOSTIC-SOURCE-READY.json": {
+      "sha256": "8d93b3a025be1eb7ab4000b3853de32d1c344a5ca6ccde16f691df02cb4340f0",
+      "bytes": 1298
+    },
+    "REMAP-DIAGNOSTIC-RELEASE.json": {
+      "sha256": "78b79c47832046e0a72f430b1a1d3ee722a05ae7ac4ad08b07d48eba2b2bc6d5",
+      "bytes": 243
+    },
+    "REMAP-BINARY.json": {
+      "sha256": "065e8a0c0c5125407e26b290f86af57af0ad42cdac7016ca882b0825e380228b",
+      "bytes": 938
+    },
+    "REMAP-ARTIFACT-AUDIT.json": {
+      "sha256": "19ca4736f9c340edce6d5cb240d59962e0fb1ec8f790ecf06b8a52825fdef4a0",
+      "bytes": 717
+    },
+    "REMAP-GADD-READY.json": {
+      "sha256": "a8b44f9b0867b2ac470306d604c657d8171d19397999e72932356c362aac4c7c",
+      "bytes": 665
+    },
+    "REMAP-FIRST-BUILD-GATE-FAILURE.json": {
+      "sha256": "9e5dac9a99e44257a8232536425462b2d533578d0de575625b2c5ebea29ee1d6",
+      "bytes": 745
+    },
+    "REMAP-ALLTHREAD-PAIR-GATE.json": {
+      "sha256": "704a444a1ea14bff1c1c307caaed52e8e591bf34f0efa9d8fe4efc12f08631c3",
+      "bytes": 382
+    },
+    "REMAP-PRIVATE-CLOSURE.json": {
+      "sha256": "95d798f94ffc3f82dd76c57a3ce8d6522bc1941d248a4b512caf571c123ce55f",
+      "bytes": 395
+    },
+    "run_remap_allthread_case.py": {
+      "sha256": "0c0b5d20be96ddca41db0950cda1c2fdd13148f890e2aa1d1d3165cc59768e89",
+      "bytes": 12265
+    },
+    "analyze_app_thread_profile.py": {
+      "sha256": "7f2ce8f478493edf4efe1fd39e26ce7be1efda1d55f4c3b68e6ebdfe42e404e1",
+      "bytes": 7112
+    },
+    "check_remap_diagnostic.py": {
+      "sha256": "e79d92d941310fa2802e415c85885ba196a9c0a9aacaf646085fa68a04e47615",
+      "bytes": 5111
+    },
+    "read_gpu_pressure.py": {
+      "sha256": "58a37846d73bce44da3caae8efd6a9b3fe139b4a793cdd2dca8685916c69b8c3",
+      "bytes": 1746
+    },
+    "capture_r6_postprofile_threads.py": {
+      "sha256": "3b97d38eefd244899b15d822e7c1e7ca4daf4ff69e2af90a14acfd0a4e845be2",
+      "bytes": 1796
+    },
+    "restore_remap_private_config.py": {
+      "sha256": "1dec4c2ee380afd8c4f7b43a40050f306c167052d979226966b2c1df823d417b",
+      "bytes": 2167
+    },
+    "R5/DIAGNOSTIC-GATE.json": {
+      "sha256": "f19b7cd45aa7b230a45ae980c6728e0c3c99dbf871d727838192564ecfe632a0",
+      "bytes": 849
+    },
+    "R5/APP-THREAD-PROFILE-GATE.json": {
+      "sha256": "23c3a4cc9de7935511c86364218a6f4087012686127ace47d0caa00a70b2120c",
+      "bytes": 33557
+    },
+    "R5/GPU-PRESSURE-GATE.json": {
+      "sha256": "79d29d5a9d25ee691324fc726db784ddd8c694669e963154e2d4a3d86e3426a9",
+      "bytes": 783
+    },
+    "R5/SYMBOL-IDENTITY.json": {
+      "sha256": "5ed8843d7652135838f97401a004e1b8fc8640c709d80e0710616614a9494c00",
+      "bytes": 353
+    },
+    "R5/RECEIPT.json": {
+      "sha256": "922309e4202f1b6a8ac896a695e610774df5675227476e109d84f9a57feed835",
+      "bytes": 4681
+    },
+    "R5/frame-120.json": {
+      "sha256": "8499ac2f1cae396ac2d8e5753ba5e7b688f9cecd969afacee514eea7bc5f8c9f",
+      "bytes": 152
+    },
+    "R5/frame-720.json": {
+      "sha256": "27b6b26d0d7a4baf4b31a75e81631867df44aa2d2329dcc1d1223d25782bfa5f",
+      "bytes": 152
+    },
+    "R5/profile.ini": {
+      "sha256": "4acc50700c1de371a9a64f019a3323e377b06ad4a8fa165ad29db5d7f7c8d6fb",
+      "bytes": 1895
+    },
+    "R5/logcat.txt": {
+      "sha256": "18cdd3e51d42c0e063984f8edd5123c5c433fe35aa9f2a0d15d7261e534aa19c",
+      "bytes": 52958
+    },
+    "R5/offcpu-record.stderr": {
+      "sha256": "b70818ef8f5e8165992989d5e45a0f346473306de0122eee638504a877bceb51",
+      "bytes": 699
+    },
+    "R6/DIAGNOSTIC-GATE.json": {
+      "sha256": "cfa1f1536f87117e7bb6998e6c7df14143545b89a04f5f4384efdb3b74aed957",
+      "bytes": 1156
+    },
+    "R6/APP-THREAD-PROFILE-GATE.json": {
+      "sha256": "55cb986555e7bdd330a25e5f43da3af51834786497e6ef864726afaee848809c",
+      "bytes": 32408
+    },
+    "R6/GPU-PRESSURE-GATE.json": {
+      "sha256": "66b794bbc83d6711719085fb708fde70fc6b07d88d6e7c79d83718198653a2d8",
+      "bytes": 776
+    },
+    "R6/SYMBOL-IDENTITY.json": {
+      "sha256": "5ed8843d7652135838f97401a004e1b8fc8640c709d80e0710616614a9494c00",
+      "bytes": 353
+    },
+    "R6/RECEIPT.json": {
+      "sha256": "8f013e4a33a8d57f008f1333ef21cefd562cd386d326c1501965dd771d3eaa61",
+      "bytes": 4764
+    },
+    "R6/frame-120.json": {
+      "sha256": "8499ac2f1cae396ac2d8e5753ba5e7b688f9cecd969afacee514eea7bc5f8c9f",
+      "bytes": 152
+    },
+    "R6/frame-720.json": {
+      "sha256": "27b6b26d0d7a4baf4b31a75e81631867df44aa2d2329dcc1d1223d25782bfa5f",
+      "bytes": 152
+    },
+    "R6/profile.ini": {
+      "sha256": "aa063499d3bce794ec070231cf0ef5ad32a4c91ca4631fb58b85b6bbfacfb2af",
+      "bytes": 1896
+    },
+    "R6/logcat.txt": {
+      "sha256": "f9e1f3740747d40a51570742ce98eee9af20f932cd2068cbdb35bf99fd5d2f57",
+      "bytes": 53744
+    },
+    "R6/offcpu-record.stderr": {
+      "sha256": "2122c1da78b5a2423f9c1d146aba1182f6717276b34fadcc2e4961d5bef33041",
+      "bytes": 699
+    },
+    "R6/POSTPROFILE-TASK-PRIORITY.json": {
+      "sha256": "03c123de94b953ae1c8d9bfc4246ec92751f72712c674d9541905648dd6b3b8e",
+      "bytes": 7381
+    }
+  },
+  "retained_local_only": {
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R5/perf.data": {
+      "sha256": "8f059fb6b024f3b29934245585bf826009362d84d2b552cee6e993ab25bb758f",
+      "bytes": 5699765
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R5/offcpu-dump.txt": {
+      "sha256": "9cd64b9ea755ca584858d9e100779d2fa51237c90b1d04ddd3b7bd0d47575c5c",
+      "bytes": 43629959
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R5/offcpu-samples.txt": {
+      "sha256": "774f4a102dcb61c8c770a003a52d6153755f4a4ae0ca81598542cd8d93baf9a2",
+      "bytes": 39998891
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R5/gpu-counters.txt": {
+      "sha256": "dfdbf6a462d8bfc1153404866acf799e671ff92b6a642a5e164d4c4fc2dfa351",
+      "bytes": 45591
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R5/frame-120.rgba": {
+      "sha256": "5c23b7cbbd4e3cac31115830dfc2928e3a9f6b9787fec76dde9f40de56ec2e70",
+      "bytes": 768000
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R5/frame-720.rgba": {
+      "sha256": "64a69ccecf61f7756bc6795c36324567a30301660276ce6b1694b4ba689ad167",
+      "bytes": 768000
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R6/perf.data": {
+      "sha256": "acc65eaa0e09799d8b2229aa0ea0aed3d44a451dac0d8557c9ac78f9593d43a4",
+      "bytes": 6256040
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R6/offcpu-dump.txt": {
+      "sha256": "e1c3d70c1652d75a9b41ae0434462756deb9f0ff15748dee46dd32603f17e567",
+      "bytes": 47889911
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R6/offcpu-samples.txt": {
+      "sha256": "af0aeba00120a9929b52fa8c52458b1663c9a7268a33cad1dd4f860eaf3258bb",
+      "bytes": 44461259
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R6/gpu-counters.txt": {
+      "sha256": "1e051cc71d5d8759ac25a23721edb22d2319a6677edbe5915a2413f85d5f8562",
+      "bytes": 45650
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R6/frame-120.rgba": {
+      "sha256": "5c23b7cbbd4e3cac31115830dfc2928e3a9f6b9787fec76dde9f40de56ec2e70",
+      "bytes": 768000
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R6/frame-720.rgba": {
+      "sha256": "64a69ccecf61f7756bc6795c36324567a30301660276ce6b1694b4ba689ad167",
+      "bytes": 768000
+    }
+  },
+  "excluded": "No ROM, archive, raw pixels/perf, APK, signing key or password in Git. Native logs only in this archive."
+}

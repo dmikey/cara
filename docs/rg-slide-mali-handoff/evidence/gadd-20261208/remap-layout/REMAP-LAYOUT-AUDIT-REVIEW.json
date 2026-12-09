@@ -1,0 +1,7 @@
+{
+  "failure": "Offline checker required only global T/W fingerprint symbol; exact nm uses local text t. Android linker visibility is not missing code.",
+  "action": "Accept actual text symbols t/T/w/W, still require exact unique getter name/address and disassemble its actual return literal.",
+  "native_executed": false,
+  "binary_changed": false,
+  "rebuild": false
+}

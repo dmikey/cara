@@ -1,0 +1,9 @@
+{
+  "released": true,
+  "source_ready_sha256": "8d93b3a025be1eb7ab4000b3853de32d1c344a5ca6ccde16f691df02cb4340f0",
+  "cases": [
+    "R5 referenceON diagnostic",
+    "R6 referenceOFF diagnostic only after R5 fullpass"
+  ],
+  "no_retry": true
+}

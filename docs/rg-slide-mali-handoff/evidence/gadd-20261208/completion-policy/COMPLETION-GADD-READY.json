@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "engine": "81acdbbdc6abed7b550774d18d5b9f66e8bb030a4ea6451839cc1697bb172908",
+  "sha256": "8ecdfcd94699df84d0bba5545544556ad88d7bf876cb32c024ac594b108c5085",
+  "bytes": 28937106,
+  "decompressed_bytes": 165718191,
+  "title": "0004000000055F00",
+  "backend": 2,
+  "method": "Actual same-binary normal boot title/file1/start/Where to Luigi; Save State to previously empty own slot1; final atomic archive verified. No foreign state/header modification.",
+  "native_pid": 11102,
+  "native_normal_exit": false,
+  "forced_own_process_after_completed_save": true,
+  "both_panels_visually_reviewed": true,
+  "lower_panel_expected_maroon": true,
+  "binary_source": "e0c2f4b3",
+  "selected_phase": "stationary Gadd Where to Luigi; not the mansion gate",
+  "collector_and_lease_reaped": true
+}

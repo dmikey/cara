@@ -1,0 +1,17 @@
+{
+  "source": "b0f31c860fd3773be090d3a0ea1db460e2c1765e",
+  "build_run": 48181202090,
+  "both_android_builds_PASS": true,
+  "actual_export_literal_present": true,
+  "actual_remap_owner_TLS_symbols_present": true,
+  "actual_engine": "449f6d5fc0094c2621ae1bf30a417f2463e2fedb48e930215e5493899799ba78",
+  "new_genuine_seed_required": true,
+  "stripped_sha256": "84873a6d00c6baa6e94bf65a6b37662762bb0d0253bb22815a3a487e7e3443f9",
+  "unstripped_sha256": "4cf32691c130789f71f05490df143235ffd885769a70e04d75e105bb885c2c71",
+  "getter": "<Core::GetSaveStateBuildFingerprint()>:\n  8cb998:      \tadrp\tx0, 0x268000 <OpenGL::fragment_shader_precision_OES+0x3701>\n  8cb99c:      \tadd\tx0, x0, #0x3b7\n  8cb9a0:      \tret",
+  "passed": true,
+  "signature_verified": true,
+  "installed_package": "org.cara.emu.debug",
+  "normal_ordered_worker_OFF": true,
+  "signed_apk_sha256": "a3b3a02ae2566806374e1462c4f4e1f2974f16fe3078a32cb2512899bf32098f"
+}

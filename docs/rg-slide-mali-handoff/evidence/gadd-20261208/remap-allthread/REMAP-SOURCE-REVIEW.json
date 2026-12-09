@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "source": "b0f31c860fd3773be090d3a0ea1db460e2c1765e",
+  "run": 48181202090,
+  "three_core_files_exact_after_guard_normalization": true,
+  "normal_ordered_worker_stays_OFF": true,
+  "native_renderer_or_guest_timing_changes": false,
+  "observer_default_OFF": true,
+  "fresh_genuine_seed_required": true,
+  "actual_ELF_marker_required_before_install": true,
+  "runtime_files": {
+    "emulator/src/video_core/renderer_opengl/gl_remap_origin_profile.h": "68d7fb256352a503ad1331489555d439d71b3533218235a9ad30917a03601444",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.h": "e6ab81133d44112e2173a1698893b0f2326ecb1a5d3de6dcda043f7a8ccec346",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp": "b82ad25048974d0da24c6a62c58bed22c6415830a8dcffe5bc9ff76da9bfdbea",
+    "emulator/src/android/jni/main_android.cpp": "e54be15909fc5d017cb5aa2e2e6e474f233d421354e1ec0f73c163e4969ff43e"
+  }
+}

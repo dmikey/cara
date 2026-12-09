@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "cases": [
+    "R5",
+    "R6"
+  ],
+  "diagnostic_only": true,
+  "selected_both_LCD_bytes_metadata_ticks_exact": true,
+  "guest_files_exact": true,
+  "work_differences": {},
+  "limits": "New matching-source/seed diagnostic pair; no comparison of timings to prior source/seed quiet quartet. Extra R6 task-priority read occurred only after perf capture ended."
+}

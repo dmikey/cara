@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "protocol": 2,
+  "pid": 31854,
+  "owner_tid": 31901,
+  "samples": 600,
+  "p50_ms": 29.787789,
+  "p99_ms": 35.459538,
+  "worst_ms": 39.273154,
+  "worst_refresh": 411,
+  "owner_cpu_ms_per_refresh": 23.690978185,
+  "wall_ms_per_refresh": 29.95224453,
+  "cpu_ns": 14214586911,
+  "wall_ns": 17971346718
+}

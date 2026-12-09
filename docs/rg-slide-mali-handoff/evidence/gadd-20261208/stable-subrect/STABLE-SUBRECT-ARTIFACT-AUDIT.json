@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "source": "328f12fcc4cb620367ac66002309a0b3396e3ddb",
+  "build_run": 48190128962,
+  "both_android_builds_PASS": true,
+  "build_id": "ea051b7497bd3a47dc8127d0071419f9396eea77",
+  "actual_export_and_TLS_present": true,
+  "actual_engine": "bf77c21ae36197674f82845ca56dc22e3a9ba7e116643cf7b3c9e15659648b87",
+  "stripped_sha256": "a051a46a4b4bc9f8b6d2ffcfdee2aee43d34f780633d66f271436222e5b4120b",
+  "unstripped_sha256": "5a9ea37038e9e677d1710c90e09d550fed373aa8fffffd3d02349c20ac813dad",
+  "new_genuine_seed_required": true,
+  "old_matching_seed_not_accepted": true
+}
