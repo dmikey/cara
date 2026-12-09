@@ -170,3 +170,43 @@ but its magnitude is scoped to these controls and does not revise older results.
 Local `FINAL-GATE.json` binds source, correctness, six-case results and both
 analyses in outputs/cara-m1-single-pass-vertex-20261209. The `repro` subfolder
 preserves exact orchestration and analysis scripts with SHA256 hashes.
+
+## Follow-up profile and immutable Shared comparison backing
+
+One diagnostic OFF/ON pair of the exact frozenff574e29 binary passed all
+state/work/files and selected both-LCD checks. An owned sampler observed each
+private native process for8seconds at a requested1ms interval after capture2400;
+native and sampler children exited0/reaped without cleanup. FRAME_COST,
+EARLY_PROFILE, witness and every200-refresh captures were enabled. These timings
+must not be compared directly with quiet controls, nor interpreted as isolated
+CPU cycles. Sample counts are observations, not memory latency or cache counters.
+
+For2401–2800, vertex capture elapsed cost was2.425ms OFF versus3.526ms ON;
+its guest-read scope1.488 versus2.149ms. Draw upload was2.976 versus1.566ms,
+with original upload comparisons1.125 versus0.247ms and requested comparison
+span12.276MB versus1.560MB per refresh. Those comparisons moved into current
+capture; they did not disappear. The ON sample stack under CaptureMetalRawIndices
+included164 samples in SinglePassVertexBuilder::Range,112 in its native compare's
+memcmp. No evidence identified cache eviction scanning as the largest overhead.
+Queue-pressure waits also differed0.216 versus5.198ms in these diagnostics;
+there is no isolated causal attribution from that pair.
+
+A new private option CARA_METAL_CAPTURE_SHARED_SHADOW=1 lets an image compare
+against the existing immutable Metal input buffer instead of its separately
+allocated CPU shadow. Identical payloads already resolve to the same independent
+buffer in the original upload cache, which may improve comparison locality.
+This is a hypothesis, not a demonstrated cache-miss reduction. The original CPU
+shadow stays retained and remains the exact output proof. Every current guest
+range and constant is still checked, with the same publication, ownership and
+error rules. Only buffers admitted by the existing device/format/pitch/length,
+Shared/Tracked/ShaderRead/noheap guards can supply the view. Strong texture
+ownership retains the buffer after command completion or ordinary-cache eviction;
+no upload-arena page, borrowed RAM or mutable GPU output is admitted. No wait,
+validation or GPU work is removed.
+
+New focused actual M1 ASan/UBSan+Metal-validation component PASS: four probes
+covering hit, identical separate capture, changed current data and post-eviction
+retention;420 synthetic churn allocations and one exact GPU readback. Original
+CPU output addresses remain unchanged. This fixture performs no game draw and
+its fixed frame selector is never linked into the emulator. Engine correctness
+and quiet performance of this new option remain pending; default OFF.

@@ -49,6 +49,13 @@ class CapturedVertexImage {
     // Only the upload arena can attach a proven independent immutable texture.
     // Never an arena-page view. The opaque child cannot own its parent.
     mutable std::shared_ptr<const CapturedVertexGpuUpload> uploaded;
+    // Arena-only, immutable Shared/Tracked input buffer owned by uploaded.
+    // Original CPU shadow stays retained and remains the output proof. This
+    // view is only a byte-for-byte comparison backing, never guest ownership.
+    mutable std::span<const u8> comparison_bytes;
+    std::span<const u8> ComparisonBytes() const {
+        return comparison_bytes.empty() ? std::span<const u8>(bytes) : comparison_bytes;
+    }
 };
 // Value proof: no per-hit allocation. Minted only after every required current
 // guest read and constant comparison succeeds. Strong ownership survives cache
@@ -86,7 +93,7 @@ public:
         count=ranges.size();std::copy(ranges.begin(),ranges.end(),coverage.begin());
         if(candidate && candidate->image && candidate->image->bytes.size()==size && candidate->image->ranges==count &&
             std::equal(ranges.begin(),ranges.end(),candidate->image->coverage.begin()) &&
-            !std::memcmp(constants.data(),candidate->image->bytes.data(),constants.size()))
+            !std::memcmp(constants.data(),candidate->image->ComparisonBytes().data(),constants.size()))
             previous=candidate->image;
         if(!previous) {owned.resize(total);std::memcpy(owned.data(),constants.data(),constants.size());}
         if(verify) {oracle.resize(total);std::memcpy(oracle.data(),constants.data(),constants.size());}
@@ -96,7 +103,7 @@ public:
             range.size>std::numeric_limits<PAddr>::max()-address) {failed=true;return false;}
         try {
             if(previous && owned.empty()) {
-                const auto expected=std::span(previous->bytes).subspan(range.offset,range.size);
+                const auto expected=previous->ComparisonBytes().subspan(range.offset,range.size);
                 std::vector<u8> observed;std::optional<bool> equal;
                 if(compare) equal=compare(address,expected,observed);
                 if(!equal.has_value()) {

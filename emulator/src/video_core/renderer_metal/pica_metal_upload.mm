@@ -447,6 +447,17 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
                 resident.usage==MTLTextureUsageShaderRead && !resident.buffer.heap) {
                 captured->image->uploaded=std::make_shared<CapturedVertexGpuUpload>(
                     CapturedVertexGpuUpload{resident,device,format,width,height,source_row_bytes,std::move(usage)});
+                static const bool shared_shadow=[] {
+                    const auto* v=std::getenv("CARA_METAL_CAPTURE_SHARED_SHADOW");
+                    return v && std::string_view(v)=="1";
+                }();
+                // All source bytes were just checked/copied by the independent
+                // immutable cache. Strong texture ownership retains its Shared
+                // read-only buffer after cache eviction and command completion.
+                // Keep the CPU output shadow too; no borrowed guest RAM survives.
+                if(shared_shadow && resident.buffer.contents)
+                    captured->image->comparison_bytes={
+                        static_cast<const u8*>(resident.buffer.contents),source.size_bytes()};
                 if(single_pass_vertex_witness.enabled) ++single_pass_vertex_witness.gpu_binds;
             }
             return resident;
