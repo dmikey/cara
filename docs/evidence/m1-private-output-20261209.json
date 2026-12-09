@@ -1,0 +1,597 @@
+{
+  "tested_revision": "b18025c65fdadd8f8bfa9d4d1cfc5ceca625ec4b",
+  "status": "CLOSED_DEFAULT_OFF_NO_ACCEPTED_SPEED_WIN",
+  "component": {
+    "positives": 9,
+    "negatives": 17,
+    "device": "Apple M1",
+    "passed": true
+  },
+  "correctness": {
+    "passed": true,
+    "outputs": 5798,
+    "output_requested_bytes": 890572800,
+    "observed_cpu_exports": 0,
+    "full_selected_ledger_and_work_exact": true,
+    "four_selected_both_lcds_exact": true,
+    "persistent_guest_files_exact": true,
+    "original_user_data_unchanged": true
+  },
+  "performance": {
+    "correctness_pass": true,
+    "cases": {
+      "G1": {
+        "windows": {
+          "main": {
+            "mean": 18.0876225,
+            "p50": 16.6597505,
+            "p99": 38.243167,
+            "max": 215.13675,
+            "worst_refresh": 2667,
+            "worst_rolling_120": 20.966094441666666,
+            "process_cpu_ms_per_refresh": 19.0482775,
+            "owner_cpu_ms_per_refresh": 9.986328645
+          },
+          "late": {
+            "mean": 29.568332084999998,
+            "p50": 18.353875,
+            "p99": 84.075042,
+            "max": 1814.003,
+            "worst_refresh": 2857,
+            "worst_rolling_120": 36.15405069166667,
+            "process_cpu_ms_per_refresh": 27.608495,
+            "owner_cpu_ms_per_refresh": 10.78671375
+          },
+          "whole": {
+            "mean": 23.456838819333335,
+            "p50": 16.697396,
+            "p99": 84.075042,
+            "max": 3249.045291,
+            "worst_refresh": 516,
+            "worst_rolling_120": 63.21417743333333,
+            "process_cpu_ms_per_refresh": 20.92239233333333,
+            "owner_cpu_ms_per_refresh": 8.707886847333333
+          }
+        },
+        "lifetime_cpu_s": 63.83166,
+        "native_wall_s": 72.90185699999999,
+        "lifetime_user_cpu_s": 54.413455,
+        "lifetime_kernel_cpu_s": 9.418205
+      },
+      "O1": {
+        "windows": {
+          "main": {
+            "mean": 19.40416698,
+            "p50": 18.878812500000002,
+            "p99": 28.190375,
+            "max": 40.188625,
+            "worst_refresh": 2799,
+            "worst_rolling_120": 20.183851041666667,
+            "process_cpu_ms_per_refresh": 22.45182,
+            "owner_cpu_ms_per_refresh": 16.4112328125
+          },
+          "late": {
+            "mean": 20.20662646,
+            "p50": 18.310875,
+            "p99": 25.204,
+            "max": 287.24575,
+            "worst_refresh": 2857,
+            "worst_rolling_120": 21.684783683333333,
+            "process_cpu_ms_per_refresh": 24.1048,
+            "owner_cpu_ms_per_refresh": 18.050199585
+          },
+          "whole": {
+            "mean": 20.566611972333334,
+            "p50": 17.641,
+            "p99": 49.169125,
+            "max": 1201.566959,
+            "worst_refresh": 516,
+            "worst_rolling_120": 39.961305558333336,
+            "process_cpu_ms_per_refresh": 22.33451733333333,
+            "owner_cpu_ms_per_refresh": 16.282600639
+          }
+        },
+        "lifetime_cpu_s": 68.00614,
+        "native_wall_s": 63.89008279100001,
+        "lifetime_user_cpu_s": 50.249029,
+        "lifetime_kernel_cpu_s": 17.757111
+      },
+      "P1": {
+        "windows": {
+          "main": {
+            "mean": 17.68125646,
+            "p50": 17.3068545,
+            "p99": 21.7005,
+            "max": 22.272625,
+            "worst_refresh": 2758,
+            "worst_rolling_120": 18.193560416666667,
+            "process_cpu_ms_per_refresh": 19.8433325,
+            "owner_cpu_ms_per_refresh": 14.73996552
+          },
+          "late": {
+            "mean": 19.685545625,
+            "p50": 18.306124500000003,
+            "p99": 21.662958,
+            "max": 261.988791,
+            "worst_refresh": 2857,
+            "worst_rolling_120": 20.662483675,
+            "process_cpu_ms_per_refresh": 22.99635,
+            "owner_cpu_ms_per_refresh": 17.32635354
+          },
+          "whole": {
+            "mean": 19.050429944666668,
+            "p50": 16.797062500000003,
+            "p99": 42.213417,
+            "max": 1351.108916,
+            "worst_refresh": 516,
+            "worst_rolling_120": 38.934940624999996,
+            "process_cpu_ms_per_refresh": 19.597777333333333,
+            "owner_cpu_ms_per_refresh": 14.446508277666668
+          }
+        },
+        "lifetime_cpu_s": 59.54122100000001,
+        "native_wall_s": 58.857980707999985,
+        "lifetime_user_cpu_s": 44.328076,
+        "lifetime_kernel_cpu_s": 15.213145
+      },
+      "P2": {
+        "windows": {
+          "main": {
+            "mean": 19.19234,
+            "p50": 18.267021,
+            "p99": 24.433042,
+            "max": 174.504125,
+            "worst_refresh": 2556,
+            "worst_rolling_120": 20.549420483333332,
+            "process_cpu_ms_per_refresh": 22.836,
+            "owner_cpu_ms_per_refresh": 16.522546355
+          },
+          "late": {
+            "mean": 19.880085415,
+            "p50": 18.419125,
+            "p99": 25.100208,
+            "max": 272.124583,
+            "worst_refresh": 2857,
+            "worst_rolling_120": 20.957469791666668,
+            "process_cpu_ms_per_refresh": 24.489175,
+            "owner_cpu_ms_per_refresh": 18.094287915
+          },
+          "whole": {
+            "mean": 19.288995486,
+            "p50": 17.0855625,
+            "p99": 35.478875,
+            "max": 1281.192084,
+            "worst_refresh": 516,
+            "worst_rolling_120": 37.55331389166667,
+            "process_cpu_ms_per_refresh": 21.036478,
+            "owner_cpu_ms_per_refresh": 15.260749625
+          }
+        },
+        "lifetime_cpu_s": 63.868864,
+        "native_wall_s": 59.59838141700001,
+        "lifetime_user_cpu_s": 46.870863,
+        "lifetime_kernel_cpu_s": 16.998001
+      },
+      "O2": {
+        "windows": {
+          "main": {
+            "mean": 18.67242052,
+            "p50": 18.2697705,
+            "p99": 24.346209,
+            "max": 25.644416,
+            "worst_refresh": 2729,
+            "worst_rolling_120": 19.788934716666667,
+            "process_cpu_ms_per_refresh": 22.987245,
+            "owner_cpu_ms_per_refresh": 16.5573475
+          },
+          "late": {
+            "mean": 20.4772425,
+            "p50": 18.592666,
+            "p99": 29.008167,
+            "max": 279.565583,
+            "worst_refresh": 2857,
+            "worst_rolling_120": 21.88341285,
+            "process_cpu_ms_per_refresh": 24.928325,
+            "owner_cpu_ms_per_refresh": 18.57376146
+          },
+          "whole": {
+            "mean": 19.318697722,
+            "p50": 17.031416999999998,
+            "p99": 38.790333,
+            "max": 1194.66725,
+            "worst_refresh": 516,
+            "worst_rolling_120": 33.39755278333333,
+            "process_cpu_ms_per_refresh": 21.078449666666668,
+            "owner_cpu_ms_per_refresh": 15.359076944666667
+          }
+        },
+        "lifetime_cpu_s": 64.12602799999999,
+        "native_wall_s": 59.85094570800004,
+        "lifetime_user_cpu_s": 47.127649,
+        "lifetime_kernel_cpu_s": 16.998379
+      },
+      "G2": {
+        "windows": {
+          "main": {
+            "mean": 19.9779780225,
+            "p50": 16.713479,
+            "p99": 59.022833,
+            "max": 176.552875,
+            "worst_refresh": 2448,
+            "worst_rolling_120": 21.491695141666668,
+            "process_cpu_ms_per_refresh": 22.2934325,
+            "owner_cpu_ms_per_refresh": 11.080428125
+          },
+          "late": {
+            "mean": 24.12465354,
+            "p50": 16.663978999999998,
+            "p99": 57.200417,
+            "max": 1298.315625,
+            "worst_refresh": 2857,
+            "worst_rolling_120": 28.757752083333333,
+            "process_cpu_ms_per_refresh": 26.275695,
+            "owner_cpu_ms_per_refresh": 10.470669375
+          },
+          "whole": {
+            "mean": 21.609391305666666,
+            "p50": 16.668646,
+            "p99": 59.921667,
+            "max": 3231.850167,
+            "worst_refresh": 516,
+            "worst_rolling_120": 60.161882291666664,
+            "process_cpu_ms_per_refresh": 20.356962333333332,
+            "owner_cpu_ms_per_refresh": 8.670651916666666
+          }
+        },
+        "lifetime_cpu_s": 62.093334999999996,
+        "native_wall_s": 66.90798725000002,
+        "lifetime_user_cpu_s": 52.986362,
+        "lifetime_kernel_cpu_s": 9.106973
+      }
+    },
+    "primary": {
+      "off": [
+        22.45182,
+        22.987245
+      ],
+      "on": [
+        19.8433325,
+        22.836
+      ],
+      "off_drift": 0.535425,
+      "closest_margin": -0.3841799999999971,
+      "both_on_beyond_off_drift": false,
+      "on_beyond_off_worst_plus_drift": false
+    },
+    "guards": {
+      "main/mean": {
+        "off": [
+          19.40416698,
+          18.67242052
+        ],
+        "on": [
+          17.68125646,
+          19.19234
+        ],
+        "off_drift": 0.7317464600000001,
+        "closest_margin": -0.5199194800000022,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "main/p99": {
+        "off": [
+          28.190375,
+          24.346209
+        ],
+        "on": [
+          21.7005,
+          24.433042
+        ],
+        "off_drift": 3.8441659999999978,
+        "closest_margin": -0.0868329999999986,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "main/max": {
+        "off": [
+          40.188625,
+          25.644416
+        ],
+        "on": [
+          22.272625,
+          174.504125
+        ],
+        "off_drift": 14.544209000000002,
+        "closest_margin": -148.85970899999998,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": true
+      },
+      "main/worst_rolling_120": {
+        "off": [
+          20.183851041666667,
+          19.788934716666667
+        ],
+        "on": [
+          18.193560416666667,
+          20.549420483333332
+        ],
+        "off_drift": 0.3949163250000005,
+        "closest_margin": -0.7604857666666653,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "main/process_cpu_ms_per_refresh": {
+        "off": [
+          22.45182,
+          22.987245
+        ],
+        "on": [
+          19.8433325,
+          22.836
+        ],
+        "off_drift": 0.535425,
+        "closest_margin": -0.3841799999999971,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "late/mean": {
+        "off": [
+          20.20662646,
+          20.4772425
+        ],
+        "on": [
+          19.685545625,
+          19.880085415
+        ],
+        "off_drift": 0.27061604000000017,
+        "closest_margin": 0.32654104499999903,
+        "both_on_beyond_off_drift": true,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "late/p99": {
+        "off": [
+          25.204,
+          29.008167
+        ],
+        "on": [
+          21.662958,
+          25.100208
+        ],
+        "off_drift": 3.8041669999999996,
+        "closest_margin": 0.1037920000000021,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "late/max": {
+        "off": [
+          287.24575,
+          279.565583
+        ],
+        "on": [
+          261.988791,
+          272.124583
+        ],
+        "off_drift": 7.680166999999983,
+        "closest_margin": 7.441000000000031,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "late/worst_rolling_120": {
+        "off": [
+          21.684783683333333,
+          21.88341285
+        ],
+        "on": [
+          20.662483675,
+          20.957469791666668
+        ],
+        "off_drift": 0.19862916666666663,
+        "closest_margin": 0.7273138916666646,
+        "both_on_beyond_off_drift": true,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "late/process_cpu_ms_per_refresh": {
+        "off": [
+          24.1048,
+          24.928325
+        ],
+        "on": [
+          22.99635,
+          24.489175
+        ],
+        "off_drift": 0.8235250000000001,
+        "closest_margin": -0.3843749999999986,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "whole/mean": {
+        "off": [
+          20.566611972333334,
+          19.318697722
+        ],
+        "on": [
+          19.050429944666668,
+          19.288995486
+        ],
+        "off_drift": 1.2479142503333343,
+        "closest_margin": 0.02970223599999855,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "whole/p99": {
+        "off": [
+          49.169125,
+          38.790333
+        ],
+        "on": [
+          42.213417,
+          35.478875
+        ],
+        "off_drift": 10.378792000000004,
+        "closest_margin": -3.423084000000003,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "whole/max": {
+        "off": [
+          1201.566959,
+          1194.66725
+        ],
+        "on": [
+          1351.108916,
+          1281.192084
+        ],
+        "off_drift": 6.89970900000003,
+        "closest_margin": -156.44166599999994,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": true
+      },
+      "whole/worst_rolling_120": {
+        "off": [
+          39.961305558333336,
+          33.39755278333333
+        ],
+        "on": [
+          38.934940624999996,
+          37.55331389166667
+        ],
+        "off_drift": 6.563752775000005,
+        "closest_margin": -5.537387841666664,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "whole/process_cpu_ms_per_refresh": {
+        "off": [
+          22.33451733333333,
+          21.078449666666668
+        ],
+        "on": [
+          19.597777333333333,
+          21.036478
+        ],
+        "off_drift": 1.256067666666663,
+        "closest_margin": 0.04197166666666874,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "lifetime_cpu_s": {
+        "off": [
+          68.00614,
+          64.12602799999999
+        ],
+        "on": [
+          59.54122100000001,
+          63.868864
+        ],
+        "off_drift": 3.880112000000011,
+        "closest_margin": 0.25716399999998885,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      },
+      "native_wall_s": {
+        "off": [
+          63.89008279100001,
+          59.85094570800004
+        ],
+        "on": [
+          58.857980707999985,
+          59.59838141700001
+        ],
+        "off_drift": 4.0391370829999715,
+        "closest_margin": 0.2525642910000272,
+        "both_on_beyond_off_drift": false,
+        "on_beyond_off_worst_plus_drift": false
+      }
+    },
+    "support": false,
+    "regression": true,
+    "performance_gate_pass": false,
+    "scope": "One six-case OpenGL/MetalOFF/ON/ON/OFF/OpenGL bracket. Normal boot intro/title/Gadd selected captures exact within renderer; unknown private driver cache warmth. CPU scopes overlap wall and are not added. Private output mode admission proved in separate same-binary correctness run; no hard GPU timing or cold-driver claim. Primary process CPU must beat both OFFs beyond drift, with native wall or lifetime CPU support and no guarded tails/wait shift regression."
+  },
+  "phase_profile": {
+    "scope": "Instrumented elapsed HOST scopes, not exclusive CPU time; parent/child scopes overlap and are never summed. Existing retired-command GPU spans overlap too; their sum is not GPU utilization, nor exclusive vertex/tiling/fragment time. Selected-submit union is coverage for these tracked commands only, not utilization over all system GPU work. Captures/counter clocks and incidence branches add work. Do not compare these timings directly to quiet controls. Guest ledger/work/files and four both-LCD captures exact against quiet O1.",
+    "window": [
+      2400,
+      2800
+    ],
+    "phases": {
+      "bind_total": {
+        "calls_per_refresh": 695.3825,
+        "elapsed_ms_per_refresh": 3.991322915
+      },
+      "vertex_inputs": {
+        "calls_per_refresh": 695.3825,
+        "elapsed_ms_per_refresh": 1.286992855
+      },
+      "record_total": {
+        "calls_per_refresh": 695.3825,
+        "elapsed_ms_per_refresh": 3.5356096200000002
+      },
+      "draw_upload": {
+        "calls_per_refresh": 695.3825,
+        "elapsed_ms_per_refresh": 1.34886411
+      },
+      "vertex_cache_compare": {
+        "calls_per_refresh": 1400.8375,
+        "elapsed_ms_per_refresh": 0.66018873
+      },
+      "vertex_cache_compare_bytes": {
+        "calls_per_refresh": 12275710.72,
+        "elapsed_ms_per_refresh": 0.0
+      },
+      "vertex_cache_hash": {
+        "calls_per_refresh": 12.405,
+        "elapsed_ms_per_refresh": 0.00327779
+      },
+      "vertex_cache_hash_bytes": {
+        "calls_per_refresh": 29532.16,
+        "elapsed_ms_per_refresh": 0.0
+      },
+      "vertex_upload_hits": {
+        "calls_per_refresh": 1384.7875,
+        "elapsed_ms_per_refresh": 0.0
+      },
+      "vertex_upload_misses": {
+        "calls_per_refresh": 5.9775,
+        "elapsed_ms_per_refresh": 0.0
+      },
+      "native_transfer": {
+        "calls_per_refresh": 37.8575,
+        "elapsed_ms_per_refresh": 3.13106777
+      },
+      "native_present": {
+        "calls_per_refresh": 1.0,
+        "elapsed_ms_per_refresh": 1.8636823200000001
+      },
+      "submission_pressure_wait": {
+        "calls_per_refresh": 0.005,
+        "elapsed_ms_per_refresh": 0.0017942725000000001
+      },
+      "upload_arena_wait": {
+        "calls_per_refresh": 0.0275,
+        "elapsed_ms_per_refresh": 0.0231334375
+      }
+    },
+    "tracked_gpu_timeline": {
+      "selected_submit_records": 17137,
+      "sum_ms_per_refresh": 31.046074479381787,
+      "union_ms_per_refresh": 17.170908436382888,
+      "terminal_metadata": {
+        "retained": 119349,
+        "missing": 3,
+        "dropped": 0,
+        "submission_window": 8,
+        "capacity": 262144,
+        "scope": "Retired tracked command GPU start/end coverage; overlapping command intervals are not exclusive GPU utilization."
+      },
+      "producer_sum_ms_per_refresh": {
+        "1": 27.82042124781583,
+        "4": 1.5372716670390218,
+        "2": 0.7535381278285058,
+        "5": 0.6967682285176124,
+        "6": 0.23807520818081684
+      }
+    }
+  },
+  "scope": "Normal boot/title/intro/Gadd lab 3000 refreshes,19 A presses, JIT100/all4timers/sound/1x/pacing100/frameSkipOFF. No full Gate traversal, all-frame or whole-VRAM claim. No public/default activation. Performance scopes overlap; not GPU utilization."
+}
