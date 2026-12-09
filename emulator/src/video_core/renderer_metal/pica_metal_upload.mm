@@ -12,8 +12,29 @@
 #include <memory>
 #include <functional>
 #include <unordered_map>
+#include <mach/mach_time.h>
 
 namespace Cara {
+namespace {
+bool UploadArenaTraceEnabled() {
+    static const bool value=[] {const auto* v=std::getenv("CARA_METAL_UPLOAD_ARENA_TRACE");return v && std::string_view(v)=="1";}();
+    return value;
+}
+struct UploadArenaTrace {
+    struct Wait {u32 refresh=0;u64 ns=0,used=0;double gpu_ms=0,after_gpu_ms=0;unsigned draws=0;};
+    std::array<Wait,16> worst{};
+    u64 submits=0,bytes=0,peak=0,waits=0,wait_ns=0,small=0,begin=0;
+    ~UploadArenaTrace() {
+        if(!UploadArenaTraceEnabled())return;
+        std::fprintf(stderr,"UPLOAD_ARENA_TRACE begins=%llu submits=%llu used_bytes=%llu peak=%llu small64k=%llu waits=%llu wait_ns=%llu\n",
+            (unsigned long long)begin,(unsigned long long)submits,(unsigned long long)bytes,(unsigned long long)peak,
+            (unsigned long long)small,(unsigned long long)waits,(unsigned long long)wait_ns);
+        for(const auto& x:worst)if(x.ns)std::fprintf(stderr,"UPLOAD_ARENA_WAIT refresh=%u ns=%llu used=%llu draws=%u gpu_ms=%.6f after_gpu_ms=%.6f\n",x.refresh,(unsigned long long)x.ns,(unsigned long long)x.used,x.draws,x.gpu_ms,x.after_gpu_ms);
+    }
+};
+thread_local UploadArenaTrace upload_trace;
+bool UploadTraceWindow() {const auto f=VideoCore::GetCurrentFrame();return f>2400 && f<=2800;}
+}
 // Usage metadata is strongly retained independently from cache nodes. A lease
 // may outlive eviction/device-cache replacement: touching a detached stamp is
 // harmless and never certifies data or dereferences a dead node.
@@ -322,6 +343,7 @@ bool PicaMetalUploadArena::Begin(id<MTLCommandBuffer> command) {
         command.status != MTLCommandBufferStatusNotEnqueued) {
         return false;
     }
+    if(UploadArenaTraceEnabled() && UploadTraceWindow())++upload_trace.begin;
     // The control uses the original three pages. The private native Metal
     // arm can use all eight while retaining the same completion checks.
     static const bool wide = [] {
@@ -364,7 +386,21 @@ bool PicaMetalUploadArena::Begin(id<MTLCommandBuffer> command) {
         NativeMetalCost::Scope cost(NativeMetalCost::ArenaWait);
         const auto start = Clock::now();
         [oldest.command waitUntilCompleted];
-        wait_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - start).count();
+        const auto elapsed=std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - start).count();
+        wait_ns += elapsed;
+        if(UploadArenaTraceEnabled() && UploadTraceWindow()) {
+            auto& trace=upload_trace;++trace.waits;trace.wait_ns+=elapsed;
+            auto slot=std::min_element(trace.worst.begin(),trace.worst.end(),[](const auto& a,const auto& b){return a.ns<b.ns;});
+            if(u64(elapsed)>slot->ns) {
+                mach_timebase_info_data_t base{};mach_timebase_info(&base);
+                const double now=double(mach_absolute_time())*double(base.numer)/double(base.denom)*1e-9;
+                const double first=oldest.command.GPUStartTime,last=oldest.command.GPUEndTime;
+                *slot={VideoCore::GetCurrentFrame(),u64(elapsed),oldest.next,
+                    first>0 && last>=first?(last-first)*1000:-1,
+                    last>0 && last<=now?(now-last)*1000:-1,
+                    oldest.command.label?[oldest.command.label intValue]:0};
+            }
+        }
     }
     if (oldest.command.status != MTLCommandBufferStatusCompleted || oldest.command.error) {
         failed = true;
@@ -500,6 +536,11 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
 bool PicaMetalUploadArena::Submit() {
     if (!active || active->command.status != MTLCommandBufferStatusNotEnqueued) {
         return false;
+    }
+    if(UploadArenaTraceEnabled() && UploadTraceWindow()) {
+        ++upload_trace.submits;upload_trace.bytes+=active->next;
+        upload_trace.peak=std::max<u64>(upload_trace.peak,active->next);
+        upload_trace.small+=active->next<=65536;
     }
     [active->command commit];
     active = nullptr;
