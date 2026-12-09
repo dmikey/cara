@@ -1,0 +1,12 @@
+{
+  "status": "SOURCE_REVIEWED_NO_NATIVE_RELEASE",
+  "source": "328f12fc",
+  "diagnostic_cases": [
+    "R11 original tie OFF",
+    "R12 canonical tie ON only after R11 fullPASS"
+  ],
+  "fixed": "same new genuine seed/cache; completion-policy reference OFF both; JIT100/1x/sound/Performance/AFS OFF; accepted UBO/layout/state/packedfetch ON; color+idle private ON; RGB8 OFF; no input; four selected LCD captures120/240/480/720; stop721/deadline150s; no external profilers",
+  "gates": "actual builds/ELF/engine/owner enable marker; raw LCD/ticks/files/all logged guest work exact; no metadata drop; remap count/bytes independent closure; native0/GL0/cleanup; retain3 required tiled-linear remaps; reject other missing required work",
+  "performance": "Only after correctness and actual extra-copy avoidance, one separately released originalOFF/canonicalON/canonicalON/originalOFF quiet quartet with full600 raw frames, ROI ownerCPU/wall, lifetimeCPU, no screenshots/perdraw clocks/profilers. Each once, next only fullPASS, stopfirstfailure. Same source/seed, all guestwork retained. No claim if controls already3 or no beyond-drift benefit.",
+  "closed_route": "R9/R10 attribution pair closed. No retry/boot chase; new source/fix uses separate prospective gate."
+}

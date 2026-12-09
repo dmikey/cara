@@ -1,0 +1,181 @@
+{
+  "passed": true,
+  "case": "CSO2",
+  "purpose": "Canonical tied subrect reuse, completion referenceOFF, no detailed observers quiet",
+  "policy": 0,
+  "mode": "quiet",
+  "commands": [
+    {
+      "label": "model",
+      "returncode": 0,
+      "seconds": 0.028223708
+    },
+    {
+      "label": "other-Cara-quiet",
+      "returncode": 0,
+      "seconds": 0.038314084
+    },
+    {
+      "label": "stop-owned-package",
+      "returncode": 0,
+      "seconds": 0.043103417000000005
+    },
+    {
+      "label": "seed-exists",
+      "returncode": 0,
+      "seconds": 0.02727099999999999
+    },
+    {
+      "label": "seed-state-hash",
+      "returncode": 0,
+      "seconds": 0.053664875
+    },
+    {
+      "label": "current-exists",
+      "returncode": 0,
+      "seconds": 0.027127958000000008
+    },
+    {
+      "label": "preserve-previous",
+      "returncode": 0,
+      "seconds": 0.032169208000000005
+    },
+    {
+      "label": "clone-seed",
+      "returncode": 0,
+      "seconds": 0.06892958399999999
+    },
+    {
+      "label": "preserve-copied-proofs",
+      "returncode": 0,
+      "seconds": 0.034687875000000035
+    },
+    {
+      "label": "create-app-owned-proof-directory",
+      "returncode": 0,
+      "seconds": 0.038402665999999974
+    },
+    {
+      "label": "capture-directory-writable",
+      "returncode": 0,
+      "seconds": 0.039295915999999986
+    },
+    {
+      "label": "preserve-copied-logs",
+      "returncode": 0,
+      "seconds": 0.033400333999999976
+    },
+    {
+      "label": "create-app-owned-log-directory",
+      "returncode": 0,
+      "seconds": 0.03621025
+    },
+    {
+      "label": "log-directory-writable",
+      "returncode": 0,
+      "seconds": 0.03796554200000002
+    },
+    {
+      "label": "cloned-state-hash",
+      "returncode": 0,
+      "seconds": 0.05473658300000006
+    },
+    {
+      "label": "push-config",
+      "returncode": 0,
+      "seconds": 0.02488612499999998
+    },
+    {
+      "label": "launch",
+      "returncode": 0,
+      "seconds": 0.43506520800000004
+    },
+    {
+      "label": "pid",
+      "returncode": 0,
+      "seconds": 0.051403832999999954
+    },
+    {
+      "label": "thread-gone-0",
+      "returncode": 0,
+      "seconds": 0.05517658399999803
+    },
+    {
+      "label": "thread-gone-1",
+      "returncode": 0,
+      "seconds": 0.06343737499999946
+    },
+    {
+      "label": "postexit-full-pid-log",
+      "returncode": 0,
+      "seconds": 0.048622999999999195
+    },
+    {
+      "label": "postexit-process-stat",
+      "returncode": 0,
+      "seconds": 0.04364308400000283
+    },
+    {
+      "label": "process-clock-ticks",
+      "returncode": 0,
+      "seconds": 0.03415133400000059
+    },
+    {
+      "label": "final-seed-hash",
+      "returncode": 0,
+      "seconds": 0.056289708000001326
+    },
+    {
+      "label": "guest-files-nand",
+      "returncode": 0,
+      "seconds": 0.06805895800000172
+    },
+    {
+      "label": "guest-files-sdmc",
+      "returncode": 0,
+      "seconds": 0.048338375000000156
+    },
+    {
+      "label": "guest-files-sysdata",
+      "returncode": 0,
+      "seconds": 0.0333954580000011
+    },
+    {
+      "label": "close-owned-cached-process",
+      "returncode": 0,
+      "seconds": 0.05582275000000081
+    },
+    {
+      "label": "confirm-owned-package-closed",
+      "returncode": 0,
+      "seconds": 0.042101541000000964
+    }
+  ],
+  "pid": 31854,
+  "state": {
+    "passed": true,
+    "engine": "bf77c21ae36197674f82845ca56dc22e3a9ba7e116643cf7b3c9e15659648b87",
+    "sha256": "7e3392003ee4facd8a3712e921c8b00f71cf7f7126dccd5038f580434cb17e3e",
+    "bytes": 28968429,
+    "decompressed_bytes": 165722601,
+    "backend": 2,
+    "title": "0004000000055F00",
+    "method": "Genuine normal boot/file1/start/Gadd Where to Luigi, normal empty own slot1 save. No foreign archive or header edits.",
+    "boot_pid": 26329,
+    "both_panels_visually_reviewed": true,
+    "forced_owned_boot_after_completed_save": true,
+    "normal_native_return_claim": false,
+    "collector_and_lease_reaped": true
+  },
+  "owner_tid": 31901,
+  "duration_to_stop_seconds": 24.921600833,
+  "observers_closed": true,
+  "native_thread_returned": true,
+  "process_lifetime_cpu_ticks": {
+    "user": 2447,
+    "system": 298,
+    "clock_ticks_per_second": 100,
+    "start_tick": 54607128
+  },
+  "process_lifetime_cpu_seconds": 27.45
+}

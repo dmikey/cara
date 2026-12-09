@@ -1,0 +1,13 @@
+{
+  "status": "SOURCE_REVIEWED_NO_NATIVE_RELEASE",
+  "question": "Explain 5 vs3 remaps by full logical layouts, process-local creation IDs and equally ranked FindMatch candidates. No selection or GL decision changed.",
+  "cases": [
+    "R9 lookupOFF diagnostic",
+    "R10 lookupON only after R9 fullPASS, diagnostic not quiet retry"
+  ],
+  "fixed": "new genuine matching-source Gadd seed/cache shared between cases; JIT100/1x/sound/Performance/AFS OFF; accepted reuse ON; color+idle private ON; RGB8 OFF; no inputs; capture120/720; stop721; deadline150s",
+  "bound": "2048 unique remap keys and2048 tie keys; explicit dropped counters; no surface lifetime retention; no extra GL/error/fence/flush/copy work; export at owner stop only",
+  "required": "both Android builds PASS, exact installed binary/engine/marker/ELF identity; new genuine matching FP seed; raw bothLCD/ticks/files/logged work parity; native returned/GL0/owned cleanup; zero recorder drop before causal selection claims",
+  "stop": "one execution per case, first failure stops; if extra linear remaps do not occur, record occurrence gap rather than retry/boot chase",
+  "limits": "Diagnostic instrumentation and changed allocation size can change cache ordering. Both policies same build; no direct timing subtraction against old FP or quiet quartet. Process-local numeric IDs are not cross-process identity. No performance adoption or fix preselected."
+}

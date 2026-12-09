@@ -1,0 +1,219 @@
+{
+  "passed": true,
+  "case": "R8",
+  "purpose": "New odd/even pixel correctness after parity-specific quiet regression; no performance retry correctness",
+  "policy": 1,
+  "mode": "correctness",
+  "commands": [
+    {
+      "label": "model",
+      "returncode": 0,
+      "seconds": 0.032661959000000004
+    },
+    {
+      "label": "stop-owned-package",
+      "returncode": 0,
+      "seconds": 0.04150916700000001
+    },
+    {
+      "label": "seed-exists",
+      "returncode": 0,
+      "seconds": 0.024985667000000003
+    },
+    {
+      "label": "seed-state-hash",
+      "returncode": 0,
+      "seconds": 0.05362004200000001
+    },
+    {
+      "label": "current-exists",
+      "returncode": 0,
+      "seconds": 0.02586454199999999
+    },
+    {
+      "label": "preserve-previous",
+      "returncode": 0,
+      "seconds": 0.03183108399999998
+    },
+    {
+      "label": "clone-seed",
+      "returncode": 0,
+      "seconds": 0.075178875
+    },
+    {
+      "label": "preserve-copied-proofs",
+      "returncode": 0,
+      "seconds": 0.03506862500000002
+    },
+    {
+      "label": "create-app-owned-proof-directory",
+      "returncode": 0,
+      "seconds": 0.03689358300000001
+    },
+    {
+      "label": "capture-directory-writable",
+      "returncode": 0,
+      "seconds": 0.03893729200000001
+    },
+    {
+      "label": "preserve-copied-logs",
+      "returncode": 0,
+      "seconds": 0.03335258400000002
+    },
+    {
+      "label": "create-app-owned-log-directory",
+      "returncode": 0,
+      "seconds": 0.03563737499999997
+    },
+    {
+      "label": "log-directory-writable",
+      "returncode": 0,
+      "seconds": 0.03707858299999994
+    },
+    {
+      "label": "cloned-state-hash",
+      "returncode": 0,
+      "seconds": 0.05739908299999996
+    },
+    {
+      "label": "push-config",
+      "returncode": 0,
+      "seconds": 0.021408917000000027
+    },
+    {
+      "label": "launch",
+      "returncode": 0,
+      "seconds": 0.4398120830000001
+    },
+    {
+      "label": "pid",
+      "returncode": 0,
+      "seconds": 0.05179299999999998
+    },
+    {
+      "label": "thread-gone-0",
+      "returncode": 0,
+      "seconds": 0.04494612499999917
+    },
+    {
+      "label": "thread-gone-1",
+      "returncode": 0,
+      "seconds": 0.061864207999999365
+    },
+    {
+      "label": "postexit-full-pid-log",
+      "returncode": 0,
+      "seconds": 0.05854183399999968
+    },
+    {
+      "label": "postexit-process-stat",
+      "returncode": 0,
+      "seconds": 0.042467166000001555
+    },
+    {
+      "label": "process-clock-ticks",
+      "returncode": 0,
+      "seconds": 0.03365025000000088
+    },
+    {
+      "label": "pull-frame-211.json",
+      "returncode": 0,
+      "seconds": 0.021639667000002305
+    },
+    {
+      "label": "pull-frame-211.rgba",
+      "returncode": 0,
+      "seconds": 0.040969540999999055
+    },
+    {
+      "label": "pull-frame-212.json",
+      "returncode": 0,
+      "seconds": 0.02208679099999955
+    },
+    {
+      "label": "pull-frame-212.rgba",
+      "returncode": 0,
+      "seconds": 0.03923925000000139
+    },
+    {
+      "label": "pull-frame-413.json",
+      "returncode": 0,
+      "seconds": 0.021746083000000027
+    },
+    {
+      "label": "pull-frame-413.rgba",
+      "returncode": 0,
+      "seconds": 0.04632779199999959
+    },
+    {
+      "label": "pull-frame-414.json",
+      "returncode": 0,
+      "seconds": 0.022515499999997246
+    },
+    {
+      "label": "pull-frame-414.rgba",
+      "returncode": 0,
+      "seconds": 0.03919595800000053
+    },
+    {
+      "label": "final-seed-hash",
+      "returncode": 0,
+      "seconds": 0.05744529200000059
+    },
+    {
+      "label": "guest-files-nand",
+      "returncode": 0,
+      "seconds": 0.06612983300000153
+    },
+    {
+      "label": "guest-files-sdmc",
+      "returncode": 0,
+      "seconds": 0.04696629199999691
+    },
+    {
+      "label": "guest-files-sysdata",
+      "returncode": 0,
+      "seconds": 0.0330022920000026
+    },
+    {
+      "label": "close-owned-cached-process",
+      "returncode": 0,
+      "seconds": 0.04527783299999655
+    },
+    {
+      "label": "confirm-owned-package-closed",
+      "returncode": 0,
+      "seconds": 0.0431209999999993
+    }
+  ],
+  "pid": 19915,
+  "state": {
+    "passed": true,
+    "engine": "81acdbbdc6abed7b550774d18d5b9f66e8bb030a4ea6451839cc1697bb172908",
+    "sha256": "8ecdfcd94699df84d0bba5545544556ad88d7bf876cb32c024ac594b108c5085",
+    "bytes": 28937106,
+    "decompressed_bytes": 165718191,
+    "title": "0004000000055F00",
+    "backend": 2,
+    "method": "Actual same-binary normal boot title/file1/start/Where to Luigi; Save State to previously empty own slot1; final atomic archive verified. No foreign state/header modification.",
+    "native_pid": 11102,
+    "native_normal_exit": false,
+    "forced_own_process_after_completed_save": true,
+    "both_panels_visually_reviewed": true,
+    "lower_panel_expected_maroon": true,
+    "binary_source": "e0c2f4b3",
+    "selected_phase": "stationary Gadd Where to Luigi; not the mansion gate",
+    "collector_and_lease_reaped": true
+  },
+  "owner_tid": 19959,
+  "duration_to_stop_seconds": 26.134531333,
+  "observers_closed": true,
+  "native_thread_returned": true,
+  "process_lifetime_cpu_ticks": {
+    "user": 2511,
+    "system": 333,
+    "clock_ticks_per_second": 100,
+    "start_tick": 54138842
+  },
+  "process_lifetime_cpu_seconds": 28.44
+}

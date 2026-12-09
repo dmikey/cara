@@ -1,0 +1,12 @@
+{
+  "source": "328f12fc",
+  "question": "Prevent the proven212480-byte shifted-view ping-pong by canonicalizing only eligible, equally ranked SubRect|Invalid matches. No game hashes or addresses hardcoded.",
+  "review": "Original scale/validity/coverage rankings and all match predicates/Copy/Exact/Expand/TexCopy behavior unchanged. Only equal SubRect ties can update to lower logical-layout tuple. Ownership and validation run as before.",
+  "default": "OFF; immutable exact1 opt-in private Android key surface_stable_subrect_ties; shared helper read once; actual native owner marker required",
+  "component_gate": "Actual helper passed retained aligned/shifted pair, reverse order, identity and both iteration orders once; not a GPU or game proof.",
+  "files": {
+    "emulator/src/video_core/renderer_opengl/gl_stable_subrect_tie.h": "a8a0e653481ee702c638e040f89216d29365b765bc82fc0addec3753ca268113",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp": "3e211d3260f5ae08721ee106c937bb020ab07f43079bf4320d39a337ee9cba71",
+    "emulator/src/android/jni/main_android.cpp": "ff00d89094ae4b39d7d45790d58fa597eb78c847ad95baf1959e7927f259a936"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "failure": "Offline audit expected a ROM-free selftest symbol in the Android shared library. Linker drops the unreferenced test entry on Android; it runs in the separately built actual scalar CPU target.",
+  "correction": "Do not require the unused test entry in the gameplay library. Still require actual scalar CPU gate, actual WritePicaReg/ProcessCommandList code generation, both Android builds, same source, JIT/FI/no shader JIT, activation literal and parity.",
+  "device_mutations": false,
+  "native_retries": 0
+}

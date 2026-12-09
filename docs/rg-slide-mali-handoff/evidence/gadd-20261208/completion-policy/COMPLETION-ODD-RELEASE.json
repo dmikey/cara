@@ -1,0 +1,6 @@
+{
+  "released": true,
+  "plan_sha256": "17d29cba6dce9c4c3072c1d50184a6aa7494db45da5a7bf5d23f053ebc24ea0f",
+  "reason": "new parity-specific correctness question, no policy promotion/performance retry",
+  "actual_old_installed_binary_still_e0c2f4b3": true
+}

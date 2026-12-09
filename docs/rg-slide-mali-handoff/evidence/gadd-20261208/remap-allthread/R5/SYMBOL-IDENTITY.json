@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "source": "b0f31c860fd3773be090d3a0ea1db460e2c1765e",
+  "build_id": "07d9458015f63533290cf41deddb7364c84870c8",
+  "unstripped_sha256": "4cf32691c130789f71f05490df143235ffd885769a70e04d75e105bb885c2c71",
+  "stripped_sha256": "84873a6d00c6baa6e94bf65a6b37662762bb0d0253bb22815a3a487e7e3443f9",
+  "recorded_build_id_verified": true
+}

@@ -1,0 +1,5 @@
+{
+  "issue": "Local initial preview decoded .rgba as RGBA; existing LCD proof writer calls FlipPixels, which swaps R/B as well as rows. Metadata label RGBA8-top-down is inaccurate for this diagnostic writer.",
+  "action": "Render retained bytes as top-down BGRA for visual review. No raw/native/file hashes or comparisons changed; source not altered during frozen cases. Existing R5 preview used same BGRA decode.",
+  "scope": "Private proof channel label is a documentation defect, not an observed live rendering regression."
+}

@@ -1,0 +1,11 @@
+{
+  "preflight_stopped": "Prior experiments already own T1/U1/U2/T2 names; no quiet release or new native case was started and nothing was overwritten.",
+  "new_cases": [
+    "CSO1",
+    "CSN1",
+    "CSN2",
+    "CSO2"
+  ],
+  "policy_order": "OFF ON ON OFF, unchanged",
+  "all_historical_cases_preserved": true
+}

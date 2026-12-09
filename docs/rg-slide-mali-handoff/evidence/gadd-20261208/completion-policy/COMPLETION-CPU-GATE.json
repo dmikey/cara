@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "source": "e0c2f4b3a926f9a6bce1a2c9981a5c9e6fa7cbd2",
+  "workflow_run": 48175182082,
+  "job": 147863417959,
+  "cases": 104,
+  "actual_unchanged_scalar_oracle_vs_live_reference": true,
+  "result": "PASS completion-reference actual scalar cases=104 whole-PICA/live-policy/hooks/command-and-draw-overflow; no ROM/GPU",
+  "log_sha256": "8b1ed1147af074e46b0e05169c35ec3fb16a708b54146e871c9562f3f1ab4356",
+  "scope": "Actual scalar whole-PICA serialization, policy changes from actual callback, hook count/order, command overflow before stores/hooks, draw overflow after live policy hook, invalid register decline. CPU-only Mac target; not Android gameplay, GPU output or speed."
+}

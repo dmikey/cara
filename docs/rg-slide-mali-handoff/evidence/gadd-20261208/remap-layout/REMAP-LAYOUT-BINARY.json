@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "source": "31d1dceb8142298e242b7365e8cb908cf8a6a6da",
+  "build_run": 48186871936,
+  "both_android_builds_PASS": true,
+  "build_id": "a00c8f7312a0410c80bbac47fc764f36d7189f41",
+  "actual_export_and_TLS_present": true,
+  "actual_engine": "ab8a75c3cd65edc0e4c28647aaf4a4c77c885f19fa23f24c921ecdaed9adb498",
+  "stripped_sha256": "a95a637f9f93a6001a8e6245797001231a9f7c9d5906fad1e8169510c5da4daa",
+  "unstripped_sha256": "935a46424b200023eaa08434fc3083f54e53f9ce7d6a52b0bba17b34c753ea29",
+  "new_genuine_seed_required": true,
+  "old_matching_seed_not_accepted": true,
+  "signature_verified": true,
+  "installed_package": "org.cara.emu.debug",
+  "signed_apk_sha256": "10d5605f5cda3595a073292740fedaeea556c47f212b21203d43c1b455293fe5",
+  "properhost_both_apps_present_and_quiet": true
+}

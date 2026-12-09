@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "samples": 79,
+  "driver_interval_seconds": 7.897802617,
+  "gpu_active_million_cycles_per_wall_s": 850.714110724654,
+  "core_active_pct_of_4_times_gpu_active": 94.57882516399614,
+  "fragment_queue_issue_wait_pct_gpu_active": 62.427114342393985,
+  "tiler_position_wait_pct_gpu_active": 41.4994731634097,
+  "external_read_MB_per_s": 1074.2855200935442,
+  "external_write_MB_per_s": 1240.7324532152206,
+  "interval_weighted_reported_ALU_util": 20.528847079385102,
+  "scope": "Devicewide incl compositor. GPU-active includes stalled work; no actual GPU frequency, wall-utilization percentage, exclusive stage time or bandwidth-saturation claim. Ratios overlap. ALU number is interval-weighted reported metric, not a new independently derived utilization."
+}

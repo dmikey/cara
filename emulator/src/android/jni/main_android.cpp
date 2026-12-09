@@ -1,3 +1,4 @@
+#include "video_core/renderer_opengl/gl_stable_subrect_tie.h"
 #include "video_core/renderer_opengl/gl_shader_unused_quaternion.h"
 #include "video_core/renderer_opengl/gl_backlog_profile.h"
 #include "video_core/renderer_opengl/gl_remap_origin_profile.h"
@@ -288,6 +289,7 @@ void BootGame(const std::string& path) {
     select_probe("texture_lookup_verify", "CARA_TEXTURE_LOOKUP_VERIFY");
     select_probe("texture_exact_prefilter", "CARA_TEXTURE_EXACT_PREFILTER");
     select_probe("surface_subrect_prefilter", "CARA_SURFACE_SUBRECT_PREFILTER");
+    select_probe("surface_stable_subrect_ties", "CARA_SURFACE_STABLE_SUBRECT_TIES");
     select_probe("trace_gles_debug", "CARA_GLES_DEBUG");
     select_probe("atlas_separable_programs", "CARA_MALI_SEPARABLE_PROGRAMS");
     select_probe("adreno_separable_programs", "CARA_ADRENO_SEPARABLE_PROGRAMS");
@@ -529,6 +531,8 @@ void BootGame(const std::string& path) {
     s_is_running = true;
     system.perf_stats->SetBoundedFramePacing(true);
     Cara::AdaptiveClock adaptive_clock;
+    __android_log_print(ANDROID_LOG_INFO, "CaraPerf", "stable_subrect_ties enabled=%d",
+                        int(OpenGL::StableSubrectTiesEnabled()));
     auto sampled_frame = VideoCore::GetCurrentFrame();
     bool discard_next_sample = true;
     struct TailCounters {

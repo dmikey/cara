@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "cases": [
+    "R9",
+    "R10"
+  ],
+  "both_LCD_raw_metadata_ticks_exact": true,
+  "guest_files_exact": true,
+  "all_logged_required_work_exact": true,
+  "metadata_no_overflow_and_independent_totals": true,
+  "selected_proof_frames": [
+    120,
+    720
+  ],
+  "physical_host_remap_work_equal": false,
+  "host_work": "3vs5 steady remaps/ref; one tied pair of overlapping RGBA8 linear views offset32 bytes; extra212480-byte remaps each direction per refresh",
+  "causal_limit": "Diagnostic source/layout can change allocations; this is evidence for canonical tie fix, not a policy-only speedup."
+}

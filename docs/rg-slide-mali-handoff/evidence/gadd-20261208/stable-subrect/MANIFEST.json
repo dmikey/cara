@@ -1,0 +1,275 @@
+{
+  "archived": {
+    "STABLE-SUBRECT-SOURCE-READY.json": {
+      "bytes": 1166,
+      "sha256": "3716f429af64c9e23962d2f98c1fa7b13e198601fead8a6b012f3130f8b1261d"
+    },
+    "STABLE-SUBRECT-HARNESS-READY.json": {
+      "bytes": 1432,
+      "sha256": "b8a7c79f441ed2dc69a8d14603d5678ae3b2f833b498838dd01e2cefe539bfea"
+    },
+    "STABLE-SUBRECT-PLAN.json": {
+      "bytes": 1264,
+      "sha256": "5586c7b03be8bff35584661b587f81d655788b32842c5a5fef510cbbab59a881"
+    },
+    "STABLE-SUBRECT-RELEASE.json": {
+      "bytes": 742,
+      "sha256": "d16cd72e2ce260733c0818cbbb74d4e882270934b5e6860b4b5cdd6a12cbfad1"
+    },
+    "STABLE-SUBRECT-BINARY.json": {
+      "bytes": 752,
+      "sha256": "7dbadaaf2d29963f3cb68dcd05e1e048267e1a98e3bc0aab8091fc1328d13d57"
+    },
+    "STABLE-SUBRECT-ARTIFACT-AUDIT.json": {
+      "bytes": 586,
+      "sha256": "96fc8f79e60474f6e04c3298db37727abfc1b0dd631a2b74314d47c896ca5c3f"
+    },
+    "STABLE-SUBRECT-GADD-READY.json": {
+      "bytes": 606,
+      "sha256": "6f9f7e93eb7bd2561934e0336f19846d5d3b62af47b4acc6e80d45f399356e1a"
+    },
+    "STABLE-SUBRECT-PAIR-GATE.json": {
+      "bytes": 795,
+      "sha256": "c907dee82a63b01e706bc6adf925ea84a195c2ef29afab741bf4b059409e4c60"
+    },
+    "STABLE-SUBRECT-QUIET-HARNESS-READY.json": {
+      "bytes": 1432,
+      "sha256": "c1457b597a8fe7326148b8bf92112d4ff62ccaabaf818c5284fb695ecdbef4d9"
+    },
+    "STABLE-SUBRECT-QUIET-RELEASE.json": {
+      "bytes": 953,
+      "sha256": "490652fee2ddebc382add3fa7e822c9e6db8c0c495bd42cc2003bb898b78be99"
+    },
+    "STABLE-SUBRECT-TIMING-DECISION.json": {
+      "bytes": 3677,
+      "sha256": "425e4f6cb95d25dc6b2cfa3df96b340fa52741b930e0edc6146a2457abce0212"
+    },
+    "STABLE-SUBRECT-SETUP-CLOSURE-REVIEW.json": {
+      "bytes": 473,
+      "sha256": "e3a15f62995c6747cc97e5f0d74e9b51ba5a576bafccb466a2f11c3d3a0f274a"
+    },
+    "STABLE-SUBRECT-QUIET-NAME-REVIEW.json": {
+      "bytes": 312,
+      "sha256": "d20c85feb4de6ef6bf0a0ed9d4a4238c657eb64d207bc1559cf050f129ebc307"
+    },
+    "STABLE-SUBRECT-PRIVATE-CLOSURE.json": {
+      "bytes": 414,
+      "sha256": "a2fac4755362051c44425ba7fcf659ddf0def9f19c617228656a491038e6830d"
+    },
+    "run_stable_subrect_case.py": {
+      "bytes": 12209,
+      "sha256": "1a7b0245bbefc18cc4dc637e53f90706c09c1673fb571947a0e5d2c122743830"
+    },
+    "check_stable_subrect_case.py": {
+      "bytes": 3355,
+      "sha256": "27898a02941cc7e428a287d87852f9071b53e2584c0fbdaf6e9eb304c80fc9bd"
+    },
+    "check_stable_subrect_pair.py": {
+      "bytes": 2918,
+      "sha256": "01eac94e8954f6d44abec6a70beb8cfcf5bc36d24227786bd52c784c3c6c874e"
+    },
+    "run_stable_subrect_quiet_case.py": {
+      "bytes": 12683,
+      "sha256": "29bfc4a20955afec4b80cec0c87bf6235ac39a0d58a18c23046303d3226796a0"
+    },
+    "decide_stable_subrect.py": {
+      "bytes": 1723,
+      "sha256": "f835b7662e6b0469a1cd652f302497571904e11f8110e17d930894ef9e0df98e"
+    },
+    "restore_stable_subrect_private_config.py": {
+      "bytes": 2257,
+      "sha256": "028d01a3589a407b2b5a6b1964993f91853abb89dbc2ce6c30dfa4dedb61deec"
+    },
+    "stable-subrect-tie-test.cpp": {
+      "bytes": 721,
+      "sha256": "3058aae73a093e6df4533f14e25917c5a253bd7da65b69d3ae7e1a285ec8a252"
+    },
+    "R11/RECEIPT.json": {
+      "bytes": 5312,
+      "sha256": "aa12384bce64f9e50af9e8322e2d0a08202753ad05880a76f0b5d6786ec57cf1"
+    },
+    "R11/LAYOUT-GATE.json": {
+      "bytes": 418,
+      "sha256": "59c7d5c006b9b10d02fdf5e8e86cd8aa2398d12f4bfd2dfddbf5b72754003df0"
+    },
+    "R11/remap-layout.json": {
+      "bytes": 3320,
+      "sha256": "f1d2802b9134eb36f0a05342e3036e5b76137180d876cf10d2c1a466356f1c41"
+    },
+    "R11/REMAP-EXPLANATION.json": {
+      "bytes": 7497,
+      "sha256": "d51f86c36a8d46fec94011df02c22480f24bff61a26dd540d8745058beab6e80"
+    },
+    "R11/logcat.txt": {
+      "bytes": 54053,
+      "sha256": "66654506c3803028970066cedb9f6c45b98609e48ba54761de207b9139a3f311"
+    },
+    "R11/profile.ini": {
+      "bytes": 1966,
+      "sha256": "37d40c319e191c9bc60b7135beeb73c2ce4b72eedcd8da29db9427aef7b2056b"
+    },
+    "R11/frame-120.json": {
+      "bytes": 152,
+      "sha256": "8fa3913a7a2d8d4cd79dc4ec86974fb8d0a8a15b2a8377cdd0b895a0160d5e85"
+    },
+    "R11/frame-240.json": {
+      "bytes": 152,
+      "sha256": "c0b5424efdb39ad045003eb7cfb67b0937690c231a3f50c62e201648ab187f69"
+    },
+    "R11/frame-480.json": {
+      "bytes": 152,
+      "sha256": "e6fdddd42e856680aa3bc90fa54e89862d33741bd8fcb63c8d57f73ea10cca4c"
+    },
+    "R11/frame-720.json": {
+      "bytes": 152,
+      "sha256": "25c1fdd1f73f9c00ea5b28f74eb37e963af54af21206976a51d27968bdad5a19"
+    },
+    "R12/RECEIPT.json": {
+      "bytes": 5397,
+      "sha256": "c64e95e16a969c12b82d394620c2c3d2f02f8bdaed639a337d5f2ca83f89240f"
+    },
+    "R12/LAYOUT-GATE.json": {
+      "bytes": 418,
+      "sha256": "f10a8346dafe8ebbfee62c1b0ebcac7e5e7982c4bf64becd2b5a6d4ffc92662c"
+    },
+    "R12/remap-layout.json": {
+      "bytes": 3283,
+      "sha256": "dd2741eb9f4b7b8e1ff9706d3302e929f800c3e14bfc79fcc85f7d1c7d3f09f0"
+    },
+    "R12/REMAP-EXPLANATION.json": {
+      "bytes": 6651,
+      "sha256": "42d9cb81eeea92ceead8e69f138463e45cc33b008e21075cc0c622feb9575ee5"
+    },
+    "R12/logcat.txt": {
+      "bytes": 53265,
+      "sha256": "1384f0197b585ce97a29783cc216a9a0041dfc18f37bc9c555b069e54fcd859e"
+    },
+    "R12/profile.ini": {
+      "bytes": 1965,
+      "sha256": "3bfdafa4510ea35b9ada960e9b2def42d6fbaf29c1ce5389d90f79e37e8a260c"
+    },
+    "R12/frame-120.json": {
+      "bytes": 152,
+      "sha256": "8fa3913a7a2d8d4cd79dc4ec86974fb8d0a8a15b2a8377cdd0b895a0160d5e85"
+    },
+    "R12/frame-240.json": {
+      "bytes": 152,
+      "sha256": "c0b5424efdb39ad045003eb7cfb67b0937690c231a3f50c62e201648ab187f69"
+    },
+    "R12/frame-480.json": {
+      "bytes": 152,
+      "sha256": "e6fdddd42e856680aa3bc90fa54e89862d33741bd8fcb63c8d57f73ea10cca4c"
+    },
+    "R12/frame-720.json": {
+      "bytes": 152,
+      "sha256": "25c1fdd1f73f9c00ea5b28f74eb37e963af54af21206976a51d27968bdad5a19"
+    },
+    "CSO1/RECEIPT.json": {
+      "bytes": 4209,
+      "sha256": "619caa5ec04d637cd603c10464a1b8c4afaa0787ff25970a418c12fe96b2a21f"
+    },
+    "CSO1/MEASUREMENT-GATE.json": {
+      "bytes": 335,
+      "sha256": "0d1f288c3d916259132c50e0bcd35145691c7cf7282a565c61d3f0a775a9a1d6"
+    },
+    "CSO1/logcat.txt": {
+      "bytes": 17393,
+      "sha256": "34736d1146e438dd4021a70d6ffa376109cc80e2fd0a60426290eb50a1445db4"
+    },
+    "CSO1/profile.ini": {
+      "bytes": 1957,
+      "sha256": "551e64919ce1e653cba430e1d73349192faa9c799a4bc8c79241b884d0ebe0cb"
+    },
+    "CSN1/RECEIPT.json": {
+      "bytes": 4177,
+      "sha256": "3b63d614b86cbcd7e1a8d3a37a8aff80170ce999ef967cb6ba3e7fb15ce6f809"
+    },
+    "CSN1/MEASUREMENT-GATE.json": {
+      "bytes": 323,
+      "sha256": "d55690efbbfa3bcef56b6f7fdb623702d8c6c4732da146420a49baf6f9341e10"
+    },
+    "CSN1/logcat.txt": {
+      "bytes": 17393,
+      "sha256": "1690ef8e7fc6a5fa8e92baed4cce01dfa76bdfdebae53ba47550c22595513aed"
+    },
+    "CSN1/profile.ini": {
+      "bytes": 1956,
+      "sha256": "6e8f03f739058159546b6d2cc01d950223ba3fb490df96c7a02930b6e3351c60"
+    },
+    "CSN2/RECEIPT.json": {
+      "bytes": 4294,
+      "sha256": "ce6ba933f5faf9efcfe6e363d8da5fd2d0ad56d04b7f5f927cf0623e10824249"
+    },
+    "CSN2/MEASUREMENT-GATE.json": {
+      "bytes": 335,
+      "sha256": "397c1d5f3ce4da7056a40589b875366ca32efc9f9c6aa8d516d32256df13a8c5"
+    },
+    "CSN2/logcat.txt": {
+      "bytes": 17393,
+      "sha256": "2e206f78c522e9198d7f2d601a0a170ceb54c26860195b09ea4ad4a9fa74e720"
+    },
+    "CSN2/profile.ini": {
+      "bytes": 1956,
+      "sha256": "6e8f03f739058159546b6d2cc01d950223ba3fb490df96c7a02930b6e3351c60"
+    },
+    "CSO2/RECEIPT.json": {
+      "bytes": 4308,
+      "sha256": "759c939e4fcc7d25299d88a7d4434e974bac8442931e4e14094523880111b59c"
+    },
+    "CSO2/MEASUREMENT-GATE.json": {
+      "bytes": 321,
+      "sha256": "5f4b8e64633b7b24781276595819a28be55ed077615635a47c0739a14567fd5c"
+    },
+    "CSO2/logcat.txt": {
+      "bytes": 17393,
+      "sha256": "11681e919416774f0c53daafe5f6c9318850b18354e1b4956bfb2d73fa694574"
+    },
+    "CSO2/profile.ini": {
+      "bytes": 1957,
+      "sha256": "551e64919ce1e653cba430e1d73349192faa9c799a4bc8c79241b884d0ebe0cb"
+    },
+    "run_stable_subrect_quiet_case.pre-name-review.py": {
+      "bytes": 12663,
+      "sha256": "07ca4271d9edded86f13e8163c50267487fcee0f3e5e834453ec9c36fc9bff7d"
+    },
+    "decide_stable_subrect.pre-name-review.py": {
+      "bytes": 1707,
+      "sha256": "e244526e9d4ede277f1fe620b8091ccded9b77f228e788f5f0881c23df1de763"
+    }
+  },
+  "retained_local_raw_proofs": {
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R11/frame-120.rgba": {
+      "bytes": 768000,
+      "sha256": "dda2fd79e57c0bd106a2f1626aa4f17b84bca74487d23744935172bd0156b558"
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R11/frame-240.rgba": {
+      "bytes": 768000,
+      "sha256": "83b17aa57f67e0fc6b4030e9886b4f69358fda777c01f047d791b041ddd18cb6"
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R11/frame-480.rgba": {
+      "bytes": 768000,
+      "sha256": "52e82c0243ae1a1f4f3d0fab55f9ba6fea65a11052b651df9be740621db30037"
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R11/frame-720.rgba": {
+      "bytes": 768000,
+      "sha256": "6e9f1cf48adbd2ad80941b99f576aa4410454918143783936564f688a20070d6"
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R12/frame-120.rgba": {
+      "bytes": 768000,
+      "sha256": "dda2fd79e57c0bd106a2f1626aa4f17b84bca74487d23744935172bd0156b558"
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R12/frame-240.rgba": {
+      "bytes": 768000,
+      "sha256": "83b17aa57f67e0fc6b4030e9886b4f69358fda777c01f047d791b041ddd18cb6"
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R12/frame-480.rgba": {
+      "bytes": 768000,
+      "sha256": "52e82c0243ae1a1f4f3d0fab55f9ba6fea65a11052b651df9be740621db30037"
+    },
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-main-profile-20261208/R12/frame-720.rgba": {
+      "bytes": 768000,
+      "sha256": "6e9f1cf48adbd2ad80941b99f576aa4410454918143783936564f688a20070d6"
+    }
+  },
+  "excluded": "No ROM, save archive, APK, signing data or raw pixels in Git."
+}

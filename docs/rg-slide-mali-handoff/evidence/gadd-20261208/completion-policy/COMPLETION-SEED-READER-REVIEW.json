@@ -1,0 +1,7 @@
+{
+  "original_failure": "Offline checker applied backend offset180 to decompressed Boost payload instead of CARAST01 header. Assertion stopped before any replay/release.",
+  "source_contract": "Packed Header in actual savestate.cpp: backend u32 at header180; actual value2. Compressed size32/archive size40/engine48/digest112 all verified.",
+  "header_or_payload_changed": false,
+  "native_or_seed_retry": false,
+  "passed": true
+}

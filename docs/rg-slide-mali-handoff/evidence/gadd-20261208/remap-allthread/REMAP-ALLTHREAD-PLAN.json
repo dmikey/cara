@@ -1,0 +1,20 @@
+{
+  "source": "b0f31c860fd3773be090d3a0ea1db460e2c1765e",
+  "build_run": 48181202090,
+  "question": "Where are proven0.95ms/ref owner-CPU savings lost? Identify direct-mode remap formats/last-writer coverage and all app-thread CPU/offcore contexts, not just owner/presenter.",
+  "cases": [
+    "R5 referenceON diagnostic",
+    "R6 referenceOFF diagnostic control, only after R5 fullPASS"
+  ],
+  "new_quiet_performance_retry": false,
+  "order_limit": "ON then OFF; diagnostic pair only, no new adoption inference",
+  "fixed": "same new genuine matching archive/own shader seed within R5/R6, JIT100/1x/sound/Performance/AFS OFF, color+idle ON, RGB8 copy OFF, no guest input, stop721/deadline150s",
+  "observer": "One8-second process-wide simpleperf CPU-clock199Hz +sched switch capture after121;32MiB cap; existing devicewide100ms GPU sampler8s. Actual ELF/binary IDs, zero lost, all owned observers reaped. No glFinish/forced flush/GPU query changes.",
+  "pictures": "Only120 and720 both-LCD raw readbacks; reject production-like attribution if profiler interval overlaps either capture. Exact raw+metadata/ticks match closed I5/I6 and each diagnostic control. Prior four-checkpoint pair remains closed.",
+  "remap_protocol": "Direct-mode six remap_owner_window rows121..721, rows<=128/overflow0/done1/actual owner. From end241 onward, unique grouped rows and integer calls/bytes sum exactly to independent FrameTiming counters. First window disclosed boot/state-reset edge. Unknown last-writer/partial covers reported, not fabricated.",
+  "limits": "Counts/bytes not per-remap GPU durations. Last marked owner/VS entry not complete source identity. Sampled CPU and scheduler spans do not establish GPU shader execution or frequency. Detailed instrumentation diagnostic only.",
+  "new_trigger_evidence": "57 quiet ON over40ms refreshes shared across both runs are all odd. Both worst at211. Start after121 to include211; odd/even pixels separately gated at211/212/413/414 before this attribution.",
+  "boundary_probe": "Use already tested trace_gles_boundary_waits in both diagnostic arms to retain owner-tagged six slowest boundary rows per120. Same instrumentation both; not quiet timings.",
+  "required_before_native": "Odd/even CPU-policy pair PASS, both Android builds PASS, actual new hook/export literals and matching symbols, new genuine same-build normal-boot archive; no old81ac archive acceptance if FP changes",
+  "source_scope_limit": "New observer guards change source FP. R5/R6 compare only their new same-seed diagnostic arms; old quiet211 is motivation, not a promised identical guest phase/source or directly comparable timing."
+}

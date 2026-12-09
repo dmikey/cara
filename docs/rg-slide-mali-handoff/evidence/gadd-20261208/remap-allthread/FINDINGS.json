@@ -1,0 +1,808 @@
+{
+  "R5": {
+    "reference": true,
+    "remaps": [
+      {
+        "origin": 2,
+        "vs_entry": 159,
+        "last_owner_covers": 1,
+        "source_bpp": 32,
+        "destination_bpp": 32,
+        "source_tiled": 1,
+        "destination_tiled": 0,
+        "calls": 1800,
+        "bytes": 117964800,
+        "calls_per_refresh": 3.0,
+        "bytes_per_refresh": 196608.0
+      }
+    ],
+    "owner_CPU": {
+      "tid": 29956,
+      "thread": "NativeEmulation",
+      "samples": 1284,
+      "estimated_sample_cpu_ms": 6452.2605,
+      "share_of_captured_CPU_percent": 72.01346045989905,
+      "cpu_ids_percent": {
+        "4": 1.1682242990654206,
+        "5": 1.9470404984423677,
+        "6": 1.557632398753894,
+        "7": 95.32710280373831
+      },
+      "self_dso": [
+        {
+          "name": "/data/app/~~I8O9vXfIoujgXoDLCUOG0g==/org.cara.emu.debug-rb6FcOJ54lW26rL5Y5SpPg==/base.apk!/lib/arm64-v8a/libmain.so",
+          "percent_of_thread_samples": 30.685358255451714
+        },
+        {
+          "name": "/vendor/lib64/egl/libGLES_mali.so",
+          "percent_of_thread_samples": 30.29595015576324
+        },
+        {
+          "name": "unknown",
+          "percent_of_thread_samples": 17.133956386292834
+        },
+        {
+          "name": "/apex/com.android.runtime/lib64/bionic/libc.so",
+          "percent_of_thread_samples": 16.35514018691589
+        },
+        {
+          "name": "[kernel.kallsyms]",
+          "percent_of_thread_samples": 3.115264797507788
+        },
+        {
+          "name": "[vdso]",
+          "percent_of_thread_samples": 2.102803738317757
+        },
+        {
+          "name": "/system/lib64/libGLESv2.so",
+          "percent_of_thread_samples": 0.3115264797507788
+        }
+      ],
+      "self_symbol": [
+        {
+          "name": "memcmp",
+          "percent_of_thread_samples": 6.308411214953271
+        },
+        {
+          "name": "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+          "percent_of_thread_samples": 4.595015576323988
+        },
+        {
+          "name": "memset",
+          "percent_of_thread_samples": 3.5825545171339566
+        },
+        {
+          "name": "__memcpy",
+          "percent_of_thread_samples": 3.3489096573208723
+        },
+        {
+          "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+          "percent_of_thread_samples": 2.959501557632399
+        },
+        {
+          "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool, Cara::GPUCompletionPolicy const*)",
+          "percent_of_thread_samples": 2.4143302180685358
+        },
+        {
+          "name": "__kernel_clock_gettime",
+          "percent_of_thread_samples": 2.102803738317757
+        },
+        {
+          "name": "*libGLES_mali.so[+79f724]",
+          "percent_of_thread_samples": 1.0903426791277258
+        },
+        {
+          "name": "__emutls_get_address",
+          "percent_of_thread_samples": 1.0124610591900312
+        },
+        {
+          "name": "std::__ndk1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)5>(boost::icl::interval_map<unsigned int, std::__ndk1::set<std::__ndk1::shared_ptr<OpenGL::CachedSurface>, std::__ndk1::less<std::__ndk1::shared_ptr<OpenGL::CachedSurface>>, std::__ndk1::allocator<std::__ndk1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__ndk1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>, std::__ndk1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__ndk1::optional<boost::icl::right_open_interval<unsigned int, std::__ndk1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>*)",
+          "percent_of_thread_samples": 0.9345794392523364
+        },
+        {
+          "name": "std::__ndk1::__hash_iterator<std::__ndk1::__hash_node<std::__ndk1::__hash_value_type<OpenGL::IOSVertexIndexCache::Key, OpenGL::IOSVertexIndexCache::Entry>, void*>*> std::__ndk1::__hash_table<std::__ndk1::__hash_value_type<OpenGL::IOSVertexIndexCache::Key, OpenGL::IOSVertexIndexCache::Entry>, std::__ndk1::__unordered_map_hasher<OpenGL::IOSVertexIndexCache::Key, std::__ndk1::__hash_value_type<OpenGL::IOSVertexIndexCache::Key, OpenGL::IOSVertexIndexCache::Entry>, OpenGL::IOSVertexIndexCache::Hash, std::__ndk1::equal_to<OpenGL::IOSVertexIndexCache::Key>, true>, std::__ndk1::__unordered_map_equal<OpenGL::IOSVertexIndexCache::Key, std::__ndk1::__hash_value_type<OpenGL::IOSVertexIndexCache::Key, OpenGL::IOSVertexIndexCache::Entry>, std::__ndk1::equal_to<OpenGL::IOSVertexIndexCache::Key>, OpenGL::IOSVertexIndexCache::Hash, true>, std::__ndk1::allocator<std::__ndk1::__hash_value_type<OpenGL::IOSVertexIndexCache::Key, OpenGL::IOSVertexIndexCache::Entry>>>::find<OpenGL::IOSVertexIndexCache::Key>(OpenGL::IOSVertexIndexCache::Key const&)",
+          "percent_of_thread_samples": 0.8566978193146417
+        },
+        {
+          "name": "*libGLES_mali.so[+18cc69c]",
+          "percent_of_thread_samples": 0.778816199376947
+        }
+      ],
+      "first_native": [
+        {
+          "name": "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+          "percent_of_thread_samples": 21.573208722741434
+        },
+        {
+          "name": "<no native frame>",
+          "percent_of_thread_samples": 18.146417445482864
+        },
+        {
+          "name": "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)",
+          "percent_of_thread_samples": 4.750778816199377
+        },
+        {
+          "name": "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+          "percent_of_thread_samples": 4.595015576323988
+        },
+        {
+          "name": "OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::Find<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__ndk1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__ndk1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7)::'lambda'(unsigned long, bool)::operator()(unsigned long, bool) const",
+          "percent_of_thread_samples": 4.517133956386293
+        },
+        {
+          "name": "OpenGL::OpenGLState::SubApply() const",
+          "percent_of_thread_samples": 3.115264797507788
+        },
+        {
+          "name": "OpenGL::OpenGLState::Apply() const",
+          "percent_of_thread_samples": 2.959501557632399
+        },
+        {
+          "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+          "percent_of_thread_samples": 2.959501557632399
+        },
+        {
+          "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool, Cara::GPUCompletionPolicy const*)",
+          "percent_of_thread_samples": 2.4143302180685358
+        },
+        {
+          "name": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)",
+          "percent_of_thread_samples": 2.2585669781931466
+        },
+        {
+          "name": "std::__ndk1::chrono::steady_clock::now()",
+          "percent_of_thread_samples": 2.102803738317757
+        },
+        {
+          "name": "Common::CPUCategoryTiming::ReadThreadCPUTime(void*, unsigned long&)",
+          "percent_of_thread_samples": 2.102803738317757
+        }
+      ],
+      "GL": [
+        {
+          "name": "glDrawElements",
+          "percent_of_thread_samples": 6.853582554517134
+        },
+        {
+          "name": "glDrawArrays",
+          "percent_of_thread_samples": 5.29595015576324
+        },
+        {
+          "name": "glTexSubImage2D",
+          "percent_of_thread_samples": 5.062305295950155
+        },
+        {
+          "name": "glBindFramebuffer",
+          "percent_of_thread_samples": 3.2710280373831777
+        },
+        {
+          "name": "glBindTexture",
+          "percent_of_thread_samples": 3.0373831775700935
+        },
+        {
+          "name": "glBlitFramebuffer",
+          "percent_of_thread_samples": 2.0249221183800623
+        },
+        {
+          "name": "glFramebufferTexture2D",
+          "percent_of_thread_samples": 1.7912772585669783
+        },
+        {
+          "name": "glBindBuffer",
+          "percent_of_thread_samples": 1.2461059190031152
+        },
+        {
+          "name": "glClearBufferfv",
+          "percent_of_thread_samples": 0.9345794392523364
+        },
+        {
+          "name": "glBindBufferRange",
+          "percent_of_thread_samples": 0.8566978193146417
+        },
+        {
+          "name": "glBufferData",
+          "percent_of_thread_samples": 0.6230529595015576
+        },
+        {
+          "name": "glClearBufferfi",
+          "percent_of_thread_samples": 0.5451713395638629
+        }
+      ]
+    },
+    "backend_CPU": {
+      "tid": 29947,
+      "thread": "mali-cmar-backe",
+      "samples": 322,
+      "estimated_sample_cpu_ms": 1618.09025,
+      "share_of_captured_CPU_percent": 18.059450364554124,
+      "cpu_ids_percent": {
+        "0": 13.354037267080745,
+        "1": 8.695652173913043,
+        "2": 22.049689440993788,
+        "3": 54.037267080745345,
+        "4": 0.9316770186335404,
+        "5": 0.9316770186335404
+      },
+      "self_dso": [
+        {
+          "name": "/vendor/lib64/egl/libGLES_mali.so",
+          "percent_of_thread_samples": 51.24223602484472
+        },
+        {
+          "name": "[kernel.kallsyms]",
+          "percent_of_thread_samples": 30.124223602484474
+        },
+        {
+          "name": "/apex/com.android.runtime/lib64/bionic/libc.so",
+          "percent_of_thread_samples": 15.217391304347826
+        },
+        {
+          "name": "[vdso]",
+          "percent_of_thread_samples": 3.4161490683229814
+        }
+      ],
+      "self_symbol": [
+        {
+          "name": "pthread_mutex_lock",
+          "percent_of_thread_samples": 4.968944099378882
+        },
+        {
+          "name": "*[kernel.kallsyms][+ffffffc0101f322c]",
+          "percent_of_thread_samples": 4.037267080745342
+        },
+        {
+          "name": "__kernel_clock_gettime",
+          "percent_of_thread_samples": 3.4161490683229814
+        },
+        {
+          "name": "*[kernel.kallsyms][+ffffffc0101ebf00]",
+          "percent_of_thread_samples": 3.1055900621118013
+        },
+        {
+          "name": "*libGLES_mali.so[+18c429c]",
+          "percent_of_thread_samples": 2.1739130434782608
+        },
+        {
+          "name": "pthread_mutex_unlock",
+          "percent_of_thread_samples": 2.1739130434782608
+        },
+        {
+          "name": "memset",
+          "percent_of_thread_samples": 1.5527950310559007
+        },
+        {
+          "name": "pthread_mutex_destroy",
+          "percent_of_thread_samples": 1.5527950310559007
+        },
+        {
+          "name": "*libGLES_mali.so[+17dc828]",
+          "percent_of_thread_samples": 1.2422360248447204
+        },
+        {
+          "name": "*libGLES_mali.so[+17dddec]",
+          "percent_of_thread_samples": 1.2422360248447204
+        },
+        {
+          "name": "*libGLES_mali.so[+17de474]",
+          "percent_of_thread_samples": 1.2422360248447204
+        },
+        {
+          "name": "*libGLES_mali.so[+17df404]",
+          "percent_of_thread_samples": 1.2422360248447204
+        }
+      ],
+      "first_native": [
+        {
+          "name": "<no native frame>",
+          "percent_of_thread_samples": 100.0
+        }
+      ],
+      "GL": []
+    },
+    "owner_offcore": {
+      "tid": 29956,
+      "thread": "NativeEmulation",
+      "complete_sampled_intervals": 1529,
+      "off_ms": 1565.238088,
+      "max_ms": 16.93323,
+      "first_native": [
+        {
+          "name": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)",
+          "off_ms": 1272.727599
+        },
+        {
+          "name": "OpenGL::RasterizerCacheOpenGL::CopySurface(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>)",
+          "off_ms": 124.03885
+        },
+        {
+          "name": "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+          "off_ms": 79.926314
+        },
+        {
+          "name": "OpenGL::RendererOpenGL::DrawScreens(Layout::FramebufferLayout const&, bool)",
+          "off_ms": 50.150887
+        },
+        {
+          "name": "OpenGL::OpenGLState::SubApply() const",
+          "off_ms": 31.71366
+        },
+        {
+          "name": "detail::ScopeExitHelper<OpenGL::SurfaceRemapper::RemapBytes(unsigned int, OpenGL::SurfaceParams const&, unsigned int, OpenGL::SurfaceParams const&, Common::Rectangle<unsigned int> const&, bool)::$_3>::~ScopeExitHelper()",
+          "off_ms": 1.779115
+        },
+        {
+          "name": "OpenGL::ProfileFramebufferTexture2D(unsigned int, unsigned int, unsigned int, unsigned int, int, char const*, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&)",
+          "off_ms": 1.533271
+        },
+        {
+          "name": "OpenGL::RendererOpenGL::RenderToMailbox(Layout::FramebufferLayout const&, bool)",
+          "off_ms": 0.97919
+        },
+        {
+          "name": "<no native frame>",
+          "off_ms": 0.512848
+        },
+        {
+          "name": "OpenGL::SurfaceRemapper::RemapBytes(unsigned int, OpenGL::SurfaceParams const&, unsigned int, OpenGL::SurfaceParams const&, Common::Rectangle<unsigned int> const&, bool)::$_4::operator()() const",
+          "off_ms": 0.503154
+        }
+      ],
+      "GL": [
+        {
+          "name": "glBlitFramebuffer",
+          "off_ms": 1272.727599
+        },
+        {
+          "name": "glClearBufferfi",
+          "off_ms": 94.804503
+        },
+        {
+          "name": "glDrawArrays",
+          "off_ms": 77.783772
+        },
+        {
+          "name": "glClear",
+          "off_ms": 50.150887
+        },
+        {
+          "name": "glBindFramebuffer",
+          "off_ms": 31.753929
+        },
+        {
+          "name": "glClearBufferfv",
+          "off_ms": 29.234347
+        },
+        {
+          "name": "glFramebufferTexture2D",
+          "off_ms": 3.312386
+        },
+        {
+          "name": "glTexSubImage2D",
+          "off_ms": 1.49258
+        },
+        {
+          "name": "glFenceSync",
+          "off_ms": 0.868883
+        },
+        {
+          "name": "glBufferData",
+          "off_ms": 0.626577
+        }
+      ]
+    }
+  },
+  "R6": {
+    "reference": false,
+    "remaps": [
+      {
+        "origin": 2,
+        "vs_entry": 159,
+        "last_owner_covers": 1,
+        "source_bpp": 32,
+        "destination_bpp": 32,
+        "source_tiled": 1,
+        "destination_tiled": 0,
+        "calls": 1800,
+        "bytes": 117964800,
+        "calls_per_refresh": 3.0,
+        "bytes_per_refresh": 196608.0
+      },
+      {
+        "origin": 5,
+        "vs_entry": -1,
+        "last_owner_covers": 1,
+        "source_bpp": 32,
+        "destination_bpp": 32,
+        "source_tiled": 0,
+        "destination_tiled": 0,
+        "calls": 1200,
+        "bytes": 254976000,
+        "calls_per_refresh": 2.0,
+        "bytes_per_refresh": 424960.0
+      }
+    ],
+    "owner_CPU": {
+      "tid": 32648,
+      "thread": "NativeEmulation",
+      "samples": 1257,
+      "estimated_sample_cpu_ms": 6316.582125,
+      "share_of_captured_CPU_percent": 69.48590381426202,
+      "cpu_ids_percent": {
+        "4": 0.39777247414478917,
+        "5": 0.954653937947494,
+        "6": 0.31821797931583135,
+        "7": 98.32935560859188
+      },
+      "self_dso": [
+        {
+          "name": "/data/app/~~I8O9vXfIoujgXoDLCUOG0g==/org.cara.emu.debug-rb6FcOJ54lW26rL5Y5SpPg==/base.apk!/lib/arm64-v8a/libmain.so",
+          "percent_of_thread_samples": 30.469371519490853
+        },
+        {
+          "name": "/vendor/lib64/egl/libGLES_mali.so",
+          "percent_of_thread_samples": 29.03739061256961
+        },
+        {
+          "name": "unknown",
+          "percent_of_thread_samples": 17.820206841686556
+        },
+        {
+          "name": "/apex/com.android.runtime/lib64/bionic/libc.so",
+          "percent_of_thread_samples": 17.58154335719968
+        },
+        {
+          "name": "[kernel.kallsyms]",
+          "percent_of_thread_samples": 2.9435163086714398
+        },
+        {
+          "name": "[vdso]",
+          "percent_of_thread_samples": 1.8297533810660302
+        },
+        {
+          "name": "/system/lib64/libGLESv2.so",
+          "percent_of_thread_samples": 0.2386634844868735
+        },
+        {
+          "name": "/apex/com.android.runtime/lib64/bionic/libdl.so",
+          "percent_of_thread_samples": 0.07955449482895784
+        }
+      ],
+      "self_symbol": [
+        {
+          "name": "memcmp",
+          "percent_of_thread_samples": 5.727923627684964
+        },
+        {
+          "name": "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+          "percent_of_thread_samples": 4.6937151949085125
+        },
+        {
+          "name": "__memcpy",
+          "percent_of_thread_samples": 3.6595067621320605
+        },
+        {
+          "name": "memset",
+          "percent_of_thread_samples": 2.7844073190135243
+        },
+        {
+          "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool, Cara::GPUCompletionPolicy const*)",
+          "percent_of_thread_samples": 2.307080350039777
+        },
+        {
+          "name": "__kernel_clock_gettime",
+          "percent_of_thread_samples": 1.8297533810660302
+        },
+        {
+          "name": "pthread_getspecific",
+          "percent_of_thread_samples": 1.7501988862370723
+        },
+        {
+          "name": "__emutls_get_address",
+          "percent_of_thread_samples": 1.431980906921241
+        },
+        {
+          "name": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+          "percent_of_thread_samples": 1.3524264120922833
+        },
+        {
+          "name": "std::__ndk1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)5>(boost::icl::interval_map<unsigned int, std::__ndk1::set<std::__ndk1::shared_ptr<OpenGL::CachedSurface>, std::__ndk1::less<std::__ndk1::shared_ptr<OpenGL::CachedSurface>>, std::__ndk1::allocator<std::__ndk1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__ndk1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>, std::__ndk1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__ndk1::optional<boost::icl::right_open_interval<unsigned int, std::__ndk1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>*)",
+          "percent_of_thread_samples": 0.8750994431185362
+        },
+        {
+          "name": "<outside sized native function>",
+          "percent_of_thread_samples": 0.7955449482895783
+        },
+        {
+          "name": "pthread_mutex_unlock",
+          "percent_of_thread_samples": 0.7955449482895783
+        }
+      ],
+      "first_native": [
+        {
+          "name": "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+          "percent_of_thread_samples": 21.241050119331742
+        },
+        {
+          "name": "<no native frame>",
+          "percent_of_thread_samples": 18.77486077963405
+        },
+        {
+          "name": "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+          "percent_of_thread_samples": 4.6937151949085125
+        },
+        {
+          "name": "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)",
+          "percent_of_thread_samples": 3.898170246618934
+        },
+        {
+          "name": "OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::Find<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__ndk1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__ndk1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7)::'lambda'(unsigned long, bool)::operator()(unsigned long, bool) const",
+          "percent_of_thread_samples": 3.5003977724741446
+        },
+        {
+          "name": "__emutls_get_address",
+          "percent_of_thread_samples": 3.2617342879872715
+        },
+        {
+          "name": "OpenGL::OpenGLState::SubApply() const",
+          "percent_of_thread_samples": 3.2617342879872715
+        },
+        {
+          "name": "OpenGL::OpenGLState::Apply() const",
+          "percent_of_thread_samples": 2.5457438345266508
+        },
+        {
+          "name": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool, Cara::GPUCompletionPolicy const*)",
+          "percent_of_thread_samples": 2.307080350039777
+        },
+        {
+          "name": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)",
+          "percent_of_thread_samples": 2.1479713603818618
+        },
+        {
+          "name": "Common::CPUCategoryTiming::ReadThreadCPUTime(void*, unsigned long&)",
+          "percent_of_thread_samples": 2.1479713603818618
+        },
+        {
+          "name": "std::__ndk1::chrono::steady_clock::now()",
+          "percent_of_thread_samples": 1.7501988862370723
+        }
+      ],
+      "GL": [
+        {
+          "name": "glDrawElements",
+          "percent_of_thread_samples": 7.080350039777247
+        },
+        {
+          "name": "glDrawArrays",
+          "percent_of_thread_samples": 6.125696101829753
+        },
+        {
+          "name": "glTexSubImage2D",
+          "percent_of_thread_samples": 4.375497215592681
+        },
+        {
+          "name": "glBindFramebuffer",
+          "percent_of_thread_samples": 3.2617342879872715
+        },
+        {
+          "name": "glBindTexture",
+          "percent_of_thread_samples": 2.5457438345266508
+        },
+        {
+          "name": "glFramebufferTexture2D",
+          "percent_of_thread_samples": 2.307080350039777
+        },
+        {
+          "name": "glBlitFramebuffer",
+          "percent_of_thread_samples": 1.8297533810660302
+        },
+        {
+          "name": "glBufferData",
+          "percent_of_thread_samples": 1.0342084327764518
+        },
+        {
+          "name": "glBindBuffer",
+          "percent_of_thread_samples": 0.8750994431185362
+        },
+        {
+          "name": "glClearBufferfv",
+          "percent_of_thread_samples": 0.7955449482895783
+        },
+        {
+          "name": "glBindBufferRange",
+          "percent_of_thread_samples": 0.6364359586316627
+        },
+        {
+          "name": "glUseProgramStages",
+          "percent_of_thread_samples": 0.39777247414478917
+        }
+      ]
+    },
+    "backend_CPU": {
+      "tid": 32634,
+      "thread": "mali-cmar-backe",
+      "samples": 358,
+      "estimated_sample_cpu_ms": 1798.99475,
+      "share_of_captured_CPU_percent": 19.78993919292427,
+      "cpu_ids_percent": {
+        "0": 19.273743016759777,
+        "1": 14.804469273743017,
+        "2": 26.536312849162012,
+        "3": 37.70949720670391,
+        "4": 1.1173184357541899,
+        "5": 0.27932960893854747,
+        "6": 0.27932960893854747
+      },
+      "self_dso": [
+        {
+          "name": "/vendor/lib64/egl/libGLES_mali.so",
+          "percent_of_thread_samples": 46.36871508379888
+        },
+        {
+          "name": "[kernel.kallsyms]",
+          "percent_of_thread_samples": 33.5195530726257
+        },
+        {
+          "name": "/apex/com.android.runtime/lib64/bionic/libc.so",
+          "percent_of_thread_samples": 18.435754189944134
+        },
+        {
+          "name": "[vdso]",
+          "percent_of_thread_samples": 1.675977653631285
+        }
+      ],
+      "self_symbol": [
+        {
+          "name": "pthread_mutex_lock",
+          "percent_of_thread_samples": 7.5418994413407825
+        },
+        {
+          "name": "pthread_mutex_unlock",
+          "percent_of_thread_samples": 5.027932960893855
+        },
+        {
+          "name": "*[kernel.kallsyms][+ffffffc0101ebf00]",
+          "percent_of_thread_samples": 3.631284916201117
+        },
+        {
+          "name": "*[kernel.kallsyms][+ffffffc0101f322c]",
+          "percent_of_thread_samples": 2.793296089385475
+        },
+        {
+          "name": "*[kernel.kallsyms][+ffffffc01165eac4]",
+          "percent_of_thread_samples": 2.2346368715083798
+        },
+        {
+          "name": "*libGLES_mali.so[+18c429c]",
+          "percent_of_thread_samples": 1.9553072625698324
+        },
+        {
+          "name": "*libGLES_mali.so[+17dd0c8]",
+          "percent_of_thread_samples": 1.9553072625698324
+        },
+        {
+          "name": "__kernel_clock_gettime",
+          "percent_of_thread_samples": 1.675977653631285
+        },
+        {
+          "name": "*libGLES_mali.so[+177ea54]",
+          "percent_of_thread_samples": 1.3966480446927374
+        },
+        {
+          "name": "*[kernel.kallsyms][+ffffffc0102227b8]",
+          "percent_of_thread_samples": 1.1173184357541899
+        },
+        {
+          "name": "*[kernel.kallsyms][+ffffffc01023db0c]",
+          "percent_of_thread_samples": 1.1173184357541899
+        },
+        {
+          "name": "scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::deallocate(void*, scudo::Chunk::Origin, unsigned long, unsigned long)",
+          "percent_of_thread_samples": 1.1173184357541899
+        }
+      ],
+      "first_native": [
+        {
+          "name": "<no native frame>",
+          "percent_of_thread_samples": 100.0
+        }
+      ],
+      "GL": []
+    },
+    "owner_offcore": {
+      "tid": 32648,
+      "thread": "NativeEmulation",
+      "complete_sampled_intervals": 1590,
+      "off_ms": 1696.344288,
+      "max_ms": 15.743616,
+      "first_native": [
+        {
+          "name": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)",
+          "off_ms": 762.03846
+        },
+        {
+          "name": "OpenGL::RasterizerCacheOpenGL::CopySurface(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, boost::icl::right_open_interval<unsigned int, std::__ndk1::less>)",
+          "off_ms": 706.115618
+        },
+        {
+          "name": "OpenGL::RendererOpenGL::DrawScreens(Layout::FramebufferLayout const&, bool)",
+          "off_ms": 196.571231
+        },
+        {
+          "name": "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+          "off_ms": 17.168745
+        },
+        {
+          "name": "OpenGL::OpenGLState::SubApply() const",
+          "off_ms": 6.731037
+        },
+        {
+          "name": "OpenGL::ProfileFramebufferTexture2D(unsigned int, unsigned int, unsigned int, unsigned int, int, char const*, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&)",
+          "off_ms": 2.720768
+        },
+        {
+          "name": "detail::ScopeExitHelper<OpenGL::SurfaceRemapper::RemapBytes(unsigned int, OpenGL::SurfaceParams const&, unsigned int, OpenGL::SurfaceParams const&, Common::Rectangle<unsigned int> const&, bool)::$_3>::~ScopeExitHelper()",
+          "off_ms": 2.245847
+        },
+        {
+          "name": "OpenGL::RendererOpenGL::DrawLCDTextures(Layout::FramebufferLayout const&, bool)",
+          "off_ms": 0.658347
+        },
+        {
+          "name": "OpenGL::RendererOpenGL::RenderToMailbox(Layout::FramebufferLayout const&, bool)",
+          "off_ms": 0.54754
+        },
+        {
+          "name": "OpenGL::SurfaceRemapper::RemapBytes(unsigned int, OpenGL::SurfaceParams const&, unsigned int, OpenGL::SurfaceParams const&, Common::Rectangle<unsigned int> const&, bool)::$_4::operator()() const",
+          "off_ms": 0.532579
+        }
+      ],
+      "GL": [
+        {
+          "name": "glBlitFramebuffer",
+          "off_ms": 762.03846
+        },
+        {
+          "name": "glClearBufferfv",
+          "off_ms": 703.361922
+        },
+        {
+          "name": "glClear",
+          "off_ms": 196.571231
+        },
+        {
+          "name": "glTexSubImage2D",
+          "off_ms": 7.20831
+        },
+        {
+          "name": "glBindFramebuffer",
+          "off_ms": 6.758344
+        },
+        {
+          "name": "glBufferData",
+          "off_ms": 5.563854
+        },
+        {
+          "name": "glFramebufferTexture2D",
+          "off_ms": 4.925884
+        },
+        {
+          "name": "glDrawArrays",
+          "off_ms": 4.682313
+        },
+        {
+          "name": "glClearBufferfi",
+          "off_ms": 2.753696
+        },
+        {
+          "name": "glDrawElements",
+          "off_ms": 1.068963
+        }
+      ]
+    }
+  },
+  "physical_host_work_equal": false,
+  "same_selected_pixels_ticks_guest_files_and_logged_work": true,
+  "causal_policy_or_scheduler_performance_conclusion": false,
+  "decision": "No new remap/blit/default change. Resolve divergent surface/view selection before adopting or attributing policy speed differences."
+}

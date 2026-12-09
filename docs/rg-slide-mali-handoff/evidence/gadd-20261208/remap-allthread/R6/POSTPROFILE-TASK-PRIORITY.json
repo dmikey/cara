@@ -1,0 +1,388 @@
+{
+  "available": true,
+  "scope": "One read-only app task snapshot after all process perf recording ended, not an added observer inside the matched8-second profile.",
+  "pid": 32586,
+  "tasks": [
+    {
+      "tid": 32586,
+      "name": ".cara.emu.debug",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 2,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32594,
+      "name": "Signal Catcher",
+      "state": "S",
+      "priority": 0,
+      "nice": -20,
+      "last_cpu": 4,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32595,
+      "name": "perfetto_hprof_",
+      "state": "S",
+      "priority": 0,
+      "nice": -20,
+      "last_cpu": 7,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32599,
+      "name": "ADB-JDWP Connec",
+      "state": "S",
+      "priority": 0,
+      "nice": -20,
+      "last_cpu": 6,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32600,
+      "name": "Jit thread pool",
+      "state": "S",
+      "priority": 29,
+      "nice": 9,
+      "last_cpu": 5,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32601,
+      "name": "HeapTaskDaemon",
+      "state": "S",
+      "priority": 24,
+      "nice": 4,
+      "last_cpu": 5,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32602,
+      "name": "ReferenceQueueD",
+      "state": "S",
+      "priority": 24,
+      "nice": 4,
+      "last_cpu": 4,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32603,
+      "name": "FinalizerDaemon",
+      "state": "S",
+      "priority": 24,
+      "nice": 4,
+      "last_cpu": 3,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32604,
+      "name": "FinalizerWatchd",
+      "state": "S",
+      "priority": 24,
+      "nice": 4,
+      "last_cpu": 6,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32605,
+      "name": "binder:32586_1",
+      "state": "S",
+      "priority": 20,
+      "nice": 0,
+      "last_cpu": 6,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32606,
+      "name": "binder:32586_2",
+      "state": "S",
+      "priority": 20,
+      "nice": 0,
+      "last_cpu": 5,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32612,
+      "name": "Profile Saver",
+      "state": "S",
+      "priority": 29,
+      "nice": 9,
+      "last_cpu": 7,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32614,
+      "name": "RenderThread",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 4,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32623,
+      "name": "binder:32586_3",
+      "state": "S",
+      "priority": 20,
+      "nice": 0,
+      "last_cpu": 2,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32625,
+      "name": "mali-mem-purge",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 0,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32626,
+      "name": "mali-utility-wo",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 6,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32627,
+      "name": "mali-utility-wo",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 6,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32628,
+      "name": "mali-utility-wo",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 6,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32629,
+      "name": "mali-utility-wo",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 3,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32630,
+      "name": "mali-utility-wo",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 6,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32631,
+      "name": "mali-utility-wo",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 6,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32632,
+      "name": "mali-utility-wo",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 4,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32633,
+      "name": "mali-utility-wo",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 0,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32634,
+      "name": "mali-cmar-backe",
+      "state": "R",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 1,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32636,
+      "name": "hwuiTask0",
+      "state": "S",
+      "priority": 18,
+      "nice": -2,
+      "last_cpu": 4,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32637,
+      "name": "hwuiTask1",
+      "state": "S",
+      "priority": 18,
+      "nice": -2,
+      "last_cpu": 4,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32638,
+      "name": "binder:32586_3",
+      "state": "S",
+      "priority": 20,
+      "nice": 0,
+      "last_cpu": 2,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32645,
+      "name": "binder:32586_4",
+      "state": "S",
+      "priority": 20,
+      "nice": 0,
+      "last_cpu": 2,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32647,
+      "name": "AsyncTask #2",
+      "state": "S",
+      "priority": 20,
+      "nice": 0,
+      "last_cpu": 0,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32648,
+      "name": "NativeEmulation",
+      "state": "R",
+      "priority": 20,
+      "nice": 0,
+      "last_cpu": 7,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32650,
+      "name": "CCodecWatchdog",
+      "state": "S",
+      "priority": 20,
+      "nice": 0,
+      "last_cpu": 7,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32651,
+      "name": "NDK MediaCodec_",
+      "state": "S",
+      "priority": 4,
+      "nice": -16,
+      "last_cpu": 2,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32652,
+      "name": "NDK MediaCodec_",
+      "state": "S",
+      "priority": 4,
+      "nice": -16,
+      "last_cpu": 6,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32653,
+      "name": "HwBinder:32586_",
+      "state": "S",
+      "priority": 10,
+      "nice": -10,
+      "last_cpu": 4,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32671,
+      "name": "NDK MediaCodec_",
+      "state": "S",
+      "priority": 4,
+      "nice": -16,
+      "last_cpu": 6,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32673,
+      "name": "AudioTrack",
+      "state": "S",
+      "priority": 4,
+      "nice": -16,
+      "last_cpu": 0,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32674,
+      "name": "NativeEmulation",
+      "state": "S",
+      "priority": 20,
+      "nice": 0,
+      "last_cpu": 3,
+      "rt_priority": 0,
+      "policy": 0
+    },
+    {
+      "tid": 32675,
+      "name": "NativeEmulation",
+      "state": "S",
+      "priority": 20,
+      "nice": 0,
+      "last_cpu": 3,
+      "rt_priority": 0,
+      "policy": 0
+    }
+  ],
+  "elapsed_seconds": 12.520787125
+}

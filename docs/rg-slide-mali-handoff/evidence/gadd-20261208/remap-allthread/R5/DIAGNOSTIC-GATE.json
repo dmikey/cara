@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "case": "R5",
+  "owner_tid": 29956,
+  "native_and_cleanup_PASS": true,
+  "windows": 6,
+  "steady_refreshes": 600,
+  "steady_remaps": [
+    {
+      "origin": 2,
+      "vs_entry": 159,
+      "last_owner_covers": 1,
+      "source_bpp": 32,
+      "destination_bpp": 32,
+      "source_tiled": 1,
+      "destination_tiled": 0,
+      "calls": 1800,
+      "bytes": 117964800,
+      "calls_per_refresh": 3.0,
+      "bytes_per_refresh": 196608.0
+    }
+  ],
+  "recorder_calls_bytes_match_independent_frame_counters": true,
+  "GL_errors": 0,
+  "profile_does_not_overlap_LCD_captures": true,
+  "actual_ELF_identity_PASS": true,
+  "sample_lost": 0,
+  "limits": "Six full diagnostic windows, not full raw quiet frame coverage. Last owner coverage is not every writer/source identity. Counts and offcore contexts are not isolated GPU time."
+}

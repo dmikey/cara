@@ -1,0 +1,19 @@
+{
+  "source": "31d1dceb",
+  "original_source_lines_removed_or_changed": false,
+  "metadata_recorder_CPU_gate": "passed once, grouping/count/serial/2048-cap/overflow; no emulator/GPU test",
+  "codegen_native_build_pending": true,
+  "plan_sha256": "baeff806f613f9d71fface11dd957f9062463e93d8c0ad5e6ed2c6f35970c56d",
+  "files": {
+    "run_remap_layout_case.py": "00af09b2532aea3f5384852df9d59960296e350b1a1914efc8dcba448e6210e7",
+    "check_remap_layout_case.py": "cc8c868761cd66fbc446cb2e483b8774fc070ed34474ed213e555140131bccb7",
+    "prepare_remap_layout_seed.py": "813a1bcba3bedefddad600eec52b76ec3af38ad4807715a5cbd96569c4259ccb",
+    "audit_remap_layout_binary.py": "3a90f59c1c0d6b660b764fc323b4259890ea21b6fb7b44d86afbd07a10c2613a",
+    "remap-layout-seed.ini": "cdf6cea4bf3d675eaad5552e292693a0e155b5788bff2b44ae0b7b2553341c01",
+    "explain_remap_layout.py": "4fb6738d45d4f88c0b6725ef26902a596e3e6b601e578075110f592d8eabeb0b",
+    "collect_remap_layout.py": "f970bd0c74682cc90addbbf86c35b82440185dac8801974974f814e263740199",
+    "remap_layout_lease.py": "dd33f95adab2faf0379495165a53269606b1586b2ac02a6de97979f3352c5978"
+  },
+  "released": false,
+  "review": "Layout predicates independently decoded from actual SurfaceParams::CanSubRect; selected IDs process-local; no cross-build timing comparison; no profiler children in R9/R10; stop/export/cleanup independently gated. CPU fixture is metadata-only."
+}
