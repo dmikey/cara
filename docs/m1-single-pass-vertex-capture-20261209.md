@@ -1,6 +1,6 @@
 # M1 single-pass vertex capture and upload validation
 
-Status: new CPU/GPU component gates passed; engine/game/timing pending.
+Status: component and actual game correctness PASS; quiet CPU/tail gates FAIL. Closed OFF.
 Opt-in only: `CARA_METAL_SINGLE_PASS_VERTEX=1`; default OFF.
 The preceding zero-padding experiment remains closed OFF and is absent here.
 
@@ -106,3 +106,67 @@ actual eviction after touches stop, and correct next-frame ordinal behavior with
 recent hints disabled. CPU builder/cache algorithms were unchanged; their closed
 component tests were not repeated. The corrected engine needs its own OFF/ON
 current-read/oracle/screens gate before the first quiet timing bracket.
+
+## Corrected source and actual timing result: closed OFF
+
+Measured source `ff574e29d5ded066d84ba888924c38d8fd5b89d9` built cleanly
+with JIT enabled. The corrected OFF/ON diagnostic pair passed again with exactly
+3114508 current read ranges and21441703910 observed bytes in each process.
+All1535912 completed ON images passed the complete assembly oracle;1378079
+capture/GPU lease hits,157833 misses,0 oracle failures. All3001 ledger states and
+work records, persistent guest bytes, and both LCDs at800/1600/2400/3000 matched
+within Metal. Uploads were43435/94568960B OFF and43436/94571008B ON: one extra
+2048B allocation remains in the original independent cache's history. This was
+counted, not hidden or treated as omitted required work.
+
+One six-process bracket then ran, each case only after the preceding full PASS:
+OpenGL, Metal OFF, Metal ON, Metal ON, Metal OFF, OpenGL. All used JIT, guestCLK100,
+all four timers, SDL sound,1x,100% pacing and frame skip OFF. Diagnostic oracle,
+witness and Metal API validation were disabled for timing. Private local shader
+caches started fresh; Apple's private driver cache warmth is unknown. The replay
+is normal boot through title/intro/Gadd lab, not a full mansion Gate traversal.
+
+Main window refreshes2401–2800,400 refreshes; milliseconds per refresh:
+
+| Case | Process CPU | Owner CPU | Mean elapsed | p99 | Worst | Slowest120 mean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| OpenGL G1 |22.454|11.432|20.637|42.014|56.830|22.475|
+| Metal O1 |31.723|22.134|38.142|114.178|136.827|57.814|
+| Metal S1 |32.101|22.795|27.961|36.472|41.795|28.355|
+| Metal S2 |32.201|23.322|30.246|43.911|47.802|31.694|
+| Metal O2 |29.793|21.000|29.950|73.526|94.967|36.758|
+| OpenGL G2 |24.833|12.307|23.448|74.563|186.417|27.318|
+
+These are overlapping CPU/elapsed scopes, never added. Both ON CPU values were
+above both OFF controls; the closest margin was -2.408ms, with1.930ms OFF drift.
+Native process launch-to-reap wall seconds were72.880/93.221/78.049/83.547/
+80.814/74.448 respectively; process-lifetime CPU seconds68.607/92.836/87.027/
+90.772/84.981/70.192. Neither complementary metric supplied a beyond-OFF-drift
+activation benefit. Late-window CPU and worst-frame guards and whole-run worst
+also failed. Smoother main-window tails alone do not justify activation.
+
+Existing adaptive-queue policy CSVs cover two complete120-sample windows fully
+inside the main window,2450–2689 (240 of400 refreshes). Queue-capacity wait /
+upload-arena wait means in ms per accepted sample were O1:16.013/0,
+S1:0/0.8435, S2:4.9925/0, O2:0/1.4573. These fields already contain per-sample
+means; they are not cumulative counters. The policy changes where waits occur.
+No extrapolation to the uncovered160 refreshes, final drain, all GPU waits or
+hardware utilization is valid. This evidence does not establish total wait
+savings and does not rescue the CPU regression. It also does not isolate which
+new bookkeeping operation consumed the extra CPU; that needs a separate profile.
+
+Every case exited0, was reaped unforced with its owned group empty, and preserved
+original installed apps/data. Every required work vector matched, with0 skipped
+and0 software vertex draws. Both selected LCDs were byte-exact within each
+renderer. Cross-renderer output retains existing differences: top RGB mean
+absolute error0.098–0.303 levels, maxima1–65; bottom exact after800, which differed
+in9 channels (max4). Do not claim exact Metal-versus-OpenGL pixel equivalence.
+
+Decision: correctness PASS, performance FAIL, default OFF. Preserve this research
+branch, source, failed/rejected receipts and exact tested products. No mainline
+or installed-app promotion, repeat bracket, or performance claim. The remaining
+Metal CPU gap in this bracket is real enough to reject this implementation,
+but its magnitude is scoped to these controls and does not revise older results.
+Local `FINAL-GATE.json` binds source, correctness, six-case results and both
+analyses in outputs/cara-m1-single-pass-vertex-20261209. The `repro` subfolder
+preserves exact orchestration and analysis scripts with SHA256 hashes.
