@@ -1,0 +1,3622 @@
+{
+  "source_revision": "c9f09a1b3ac282328d326670e5aa13c2fe0cabad",
+  "scope": "Fixed refresh2857 elapsed+ownerCPU+processCPU are co-primary for this hitch task,each bothON below bothOFF beyond OFF drift. Same pre-existing main/late/whole mean,p99,worst,rolling120,processCPU/nativewall/lifetimeCPU guards prohibit cost shifts beyond OFF spread. No requirement of positive warm-window CPU or whole-minute saving to claim local hitch benefit; no whole-workload gain claim from local result. CPU scopes overlap elapsed,never added. Policy sample coverage reported,not extrapolated or treated as all driver/GPU waits. One bracket,unknown driver warmth,not statistical certainty.",
+  "targeted_hitch_gate_pass": true,
+  "primary": {
+    "elapsed_ms": {
+      "off": [
+        252.612667,
+        239.137792
+      ],
+      "on": [
+        156.864541,
+        158.022834
+      ],
+      "off_drift": 13.474874999999997,
+      "closest_margin": 81.114958,
+      "both_on_beyond_off_drift": true
+    },
+    "owner_cpu_ms": {
+      "off": [
+        248.247792,
+        236.812333
+      ],
+      "on": [
+        154.486667,
+        155.225292
+      ],
+      "off_drift": 11.435459000000009,
+      "closest_margin": 81.587041,
+      "both_on_beyond_off_drift": true
+    },
+    "process_cpu_ms": {
+      "off": [
+        260.405,
+        247.673
+      ],
+      "on": [
+        164.301,
+        165.319
+      ],
+      "off_drift": 12.731999999999971,
+      "closest_margin": 82.35400000000001,
+      "both_on_beyond_off_drift": true
+    }
+  },
+  "guard_regressions": {},
+  "oracle": {
+    "O1": {
+      "proof": {
+        "hits": 51,
+        "checked": 51,
+        "failures": 0
+      },
+      "late": {
+        "runtime_linked_vertex_hit": {
+          "calls": 11,
+          "ms": 0.0
+        },
+        "runtime_shader_translate": {
+          "calls": 17,
+          "ms": 613.247625
+        },
+        "render_pipeline_create": {
+          "calls": 18,
+          "ms": 8.557623
+        }
+      }
+    },
+    "S1": {
+      "proof": {
+        "hits": 89,
+        "checked": 89,
+        "failures": 0
+      },
+      "late": {
+        "runtime_linked_vertex_hit": {
+          "calls": 16,
+          "ms": 0.0
+        },
+        "runtime_shader_translate": {
+          "calls": 17,
+          "ms": 714.221541
+        },
+        "render_pipeline_create": {
+          "calls": 18,
+          "ms": 6.577498
+        }
+      }
+    }
+  },
+  "cases": {
+    "G1": {
+      "hitch": {
+        "elapsed_ms": 1122.277416,
+        "owner_cpu_ms": 13.077833,
+        "process_cpu_ms": 1106.525
+      },
+      "windows": {
+        "main": {
+          "mean": 16.9705598975,
+          "p50": 16.650833499999997,
+          "p99": 30.771375,
+          "max": 36.753417,
+          "worst_refresh": 2721,
+          "worst_rolling_120": 17.294617708333334,
+          "process_cpu_ms_per_refresh": 17.492195,
+          "owner_cpu_ms_per_refresh": 9.3419621875
+        },
+        "late": {
+          "mean": 23.25457229,
+          "p50": 16.659,
+          "p99": 55.367042,
+          "max": 1122.277416,
+          "worst_refresh": 2857,
+          "worst_rolling_120": 27.3260809,
+          "process_cpu_ms_per_refresh": 23.792355,
+          "owner_cpu_ms_per_refresh": 9.78337917
+        },
+        "whole": {
+          "mean": 19.943971055666665,
+          "p50": 16.661291499999997,
+          "p99": 48.48625,
+          "max": 2436.319083,
+          "worst_refresh": 516,
+          "worst_rolling_120": 47.11803333333333,
+          "process_cpu_ms_per_refresh": 17.36016933333333,
+          "owner_cpu_ms_per_refresh": 7.701268625
+        }
+      },
+      "native_wall_s": 62.350504292,
+      "lifetime_cpu_s": 52.931485,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "1cbf73df2deca9dfd51cc36a8502747f0865100575f9175523c6719a699fa9ab",
+          "top": "c014cc4b2a2eaf6c4f6aa0138d2456e46a03ee48c79869ca72f26f1e4aaf8957",
+          "bottom": "38f74bc7a7fecdfa542016d641a59c047de804f6a092c3dd1781a60e7df4c06b",
+          "nonblack_top": 56444,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "9858c9d5bbb14f67ce209ce7a0a98f6bc5d497077c306c82df5d1f55b3953cba",
+          "top": "76faf1b7e95d3089398efb3a0bdecbccd00d6b4730e5907fd48b45f55f133d96",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "3d0ae458d234724864c584479c587e65ebb910d77d3e4b31ffc3e97c12261524",
+          "top": "e2f281305e303c87c31b9ffd66cedf3e48bc97b5535d6df48ca83d3ac5ecac88",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90037,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "1a6ab3edef026596b175746fe108c10a23036ee235e2222f81bef3f193d381f2",
+          "top": "77c107142d34d8bf455efc5b2bb33b5b165f1092ad5aa96bf3f35711aa118f6d",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94397,
+          "nonblack_bottom": 76800
+        }
+      },
+      "native_exit0_reaped_unforced": true
+    },
+    "O1": {
+      "hitch": {
+        "elapsed_ms": 252.612667,
+        "owner_cpu_ms": 248.247792,
+        "process_cpu_ms": 260.405,
+        "covering_policy": [
+          {
+            "refresh": "2916",
+            "slots": "16",
+            "next_slots": "16",
+            "p99_ns": "23821167",
+            "queue_wait_ns": "71585",
+            "upload_wait_ns": "0",
+            "pressure": "0",
+            "reason": "hold"
+          }
+        ]
+      },
+      "windows": {
+        "main": {
+          "mean": 16.7308075,
+          "p50": 16.676417,
+          "p99": 18.444666,
+          "max": 20.289667,
+          "worst_refresh": 2688,
+          "worst_rolling_120": 16.898029858333334,
+          "process_cpu_ms_per_refresh": 18.25256,
+          "owner_cpu_ms_per_refresh": 13.8042909375
+        },
+        "late": {
+          "mean": 18.583576045,
+          "p50": 17.1719795,
+          "p99": 23.336458,
+          "max": 252.612667,
+          "worst_refresh": 2857,
+          "worst_rolling_120": 19.560648266666668,
+          "process_cpu_ms_per_refresh": 22.479685,
+          "owner_cpu_ms_per_refresh": 17.0360175
+        },
+        "whole": {
+          "mean": 17.971480861333333,
+          "p50": 16.670479,
+          "p99": 31.8085,
+          "max": 1105.277,
+          "worst_refresh": 516,
+          "worst_rolling_120": 33.3922375,
+          "process_cpu_ms_per_refresh": 17.822200666666667,
+          "owner_cpu_ms_per_refresh": 13.334254847333332
+        }
+      },
+      "native_wall_s": 54.933291249999996,
+      "lifetime_cpu_s": 54.034319,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+          "top": "15f6b2fd0e2ab463e3bd9a810177d5b0a6248254c724645b0214472aac97d770",
+          "bottom": "1de2bbb370ffbf710189ff2e68ab701fc82b1e2bf0c6fd11090497ccf4cb642c",
+          "nonblack_top": 54760,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+          "top": "bfcf68222b537d136d545aad54b9a0257d207a4a96302ace6e8367c5eec6c557",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+          "top": "cac9f01f62fd7ccf064e4e0ac0a760ff45fd569fb9557a418e34517c4e64e3b8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90022,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+          "top": "3299d2c3b66536aae9c2822eae76b8554a45becaaf4ff93d4b2fa21601ecfaf8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94396,
+          "nonblack_bottom": 76800
+        }
+      },
+      "native_exit0_reaped_unforced": true
+    },
+    "S1": {
+      "hitch": {
+        "elapsed_ms": 156.864541,
+        "owner_cpu_ms": 154.486667,
+        "process_cpu_ms": 164.301,
+        "covering_policy": [
+          {
+            "refresh": "2916",
+            "slots": "16",
+            "next_slots": "16",
+            "p99_ns": "22376167",
+            "queue_wait_ns": "78587",
+            "upload_wait_ns": "0",
+            "pressure": "0",
+            "reason": "hold"
+          }
+        ]
+      },
+      "windows": {
+        "main": {
+          "mean": 16.8125327075,
+          "p50": 16.7015415,
+          "p99": 18.686791,
+          "max": 21.879875,
+          "worst_refresh": 2537,
+          "worst_rolling_120": 17.002511458333334,
+          "process_cpu_ms_per_refresh": 19.4007225,
+          "owner_cpu_ms_per_refresh": 14.4903917725
+        },
+        "late": {
+          "mean": 17.77397646,
+          "p50": 17.0566665,
+          "p99": 19.757708,
+          "max": 156.864541,
+          "worst_refresh": 2857,
+          "worst_rolling_120": 18.366490625,
+          "process_cpu_ms_per_refresh": 21.08278,
+          "owner_cpu_ms_per_refresh": 16.038425625
+        },
+        "whole": {
+          "mean": 17.909513903,
+          "p50": 16.6897705,
+          "p99": 30.497,
+          "max": 1062.957959,
+          "worst_refresh": 516,
+          "worst_rolling_120": 32.362146525,
+          "process_cpu_ms_per_refresh": 17.93689966666667,
+          "owner_cpu_ms_per_refresh": 13.338927375
+        }
+      },
+      "native_wall_s": 54.831764957999994,
+      "lifetime_cpu_s": 54.35403,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+          "top": "15f6b2fd0e2ab463e3bd9a810177d5b0a6248254c724645b0214472aac97d770",
+          "bottom": "1de2bbb370ffbf710189ff2e68ab701fc82b1e2bf0c6fd11090497ccf4cb642c",
+          "nonblack_top": 54760,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+          "top": "bfcf68222b537d136d545aad54b9a0257d207a4a96302ace6e8367c5eec6c557",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+          "top": "cac9f01f62fd7ccf064e4e0ac0a760ff45fd569fb9557a418e34517c4e64e3b8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90022,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+          "top": "3299d2c3b66536aae9c2822eae76b8554a45becaaf4ff93d4b2fa21601ecfaf8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94396,
+          "nonblack_bottom": 76800
+        }
+      },
+      "native_exit0_reaped_unforced": true
+    },
+    "S2": {
+      "hitch": {
+        "elapsed_ms": 158.022834,
+        "owner_cpu_ms": 155.225292,
+        "process_cpu_ms": 165.319,
+        "covering_policy": [
+          {
+            "refresh": "2916",
+            "slots": "32",
+            "next_slots": "32",
+            "p99_ns": "22674458",
+            "queue_wait_ns": "0",
+            "upload_wait_ns": "0",
+            "pressure": "0",
+            "reason": "hold"
+          }
+        ]
+      },
+      "windows": {
+        "main": {
+          "mean": 16.78937427,
+          "p50": 16.6906045,
+          "p99": 18.947166,
+          "max": 21.342292,
+          "worst_refresh": 2523,
+          "worst_rolling_120": 16.965530208333334,
+          "process_cpu_ms_per_refresh": 19.3069125,
+          "owner_cpu_ms_per_refresh": 14.421213332499999
+        },
+        "late": {
+          "mean": 17.71776271,
+          "p50": 16.98925,
+          "p99": 18.966917,
+          "max": 158.022834,
+          "worst_refresh": 2857,
+          "worst_rolling_120": 18.271003125,
+          "process_cpu_ms_per_refresh": 20.932115,
+          "owner_cpu_ms_per_refresh": 15.929962085000001
+        },
+        "whole": {
+          "mean": 17.797316666666667,
+          "p50": 16.674562,
+          "p99": 30.591541,
+          "max": 1089.206375,
+          "worst_refresh": 516,
+          "worst_rolling_120": 33.079646875,
+          "process_cpu_ms_per_refresh": 17.55294466666667,
+          "owner_cpu_ms_per_refresh": 13.084486319666667
+        }
+      },
+      "native_wall_s": 54.579322875,
+      "lifetime_cpu_s": 53.230335999999994,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+          "top": "15f6b2fd0e2ab463e3bd9a810177d5b0a6248254c724645b0214472aac97d770",
+          "bottom": "1de2bbb370ffbf710189ff2e68ab701fc82b1e2bf0c6fd11090497ccf4cb642c",
+          "nonblack_top": 54760,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+          "top": "bfcf68222b537d136d545aad54b9a0257d207a4a96302ace6e8367c5eec6c557",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+          "top": "cac9f01f62fd7ccf064e4e0ac0a760ff45fd569fb9557a418e34517c4e64e3b8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90022,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+          "top": "3299d2c3b66536aae9c2822eae76b8554a45becaaf4ff93d4b2fa21601ecfaf8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94396,
+          "nonblack_bottom": 76800
+        }
+      },
+      "native_exit0_reaped_unforced": true
+    },
+    "O2": {
+      "hitch": {
+        "elapsed_ms": 239.137792,
+        "owner_cpu_ms": 236.812333,
+        "process_cpu_ms": 247.673,
+        "covering_policy": [
+          {
+            "refresh": "2929",
+            "slots": "16",
+            "next_slots": "16",
+            "p99_ns": "21641375",
+            "queue_wait_ns": "263162",
+            "upload_wait_ns": "0",
+            "pressure": "0",
+            "reason": "hold"
+          }
+        ]
+      },
+      "windows": {
+        "main": {
+          "mean": 16.8535269775,
+          "p50": 16.6787295,
+          "p99": 21.545417,
+          "max": 25.642084,
+          "worst_refresh": 2796,
+          "worst_rolling_120": 17.144734375,
+          "process_cpu_ms_per_refresh": 19.6900175,
+          "owner_cpu_ms_per_refresh": 14.715242602499998
+        },
+        "late": {
+          "mean": 17.83306625,
+          "p50": 16.762104,
+          "p99": 18.034292,
+          "max": 239.137792,
+          "worst_refresh": 2857,
+          "worst_rolling_120": 18.584880908333332,
+          "process_cpu_ms_per_refresh": 19.90606,
+          "owner_cpu_ms_per_refresh": 15.525398335
+        },
+        "whole": {
+          "mean": 17.985098930333333,
+          "p50": 16.674229,
+          "p99": 28.8875,
+          "max": 1092.243042,
+          "worst_refresh": 516,
+          "worst_rolling_120": 30.5856691,
+          "process_cpu_ms_per_refresh": 18.483687,
+          "owner_cpu_ms_per_refresh": 13.742229222333332
+        }
+      },
+      "native_wall_s": 55.01532874999998,
+      "lifetime_cpu_s": 55.994511,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+          "top": "15f6b2fd0e2ab463e3bd9a810177d5b0a6248254c724645b0214472aac97d770",
+          "bottom": "1de2bbb370ffbf710189ff2e68ab701fc82b1e2bf0c6fd11090497ccf4cb642c",
+          "nonblack_top": 54760,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+          "top": "bfcf68222b537d136d545aad54b9a0257d207a4a96302ace6e8367c5eec6c557",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+          "top": "cac9f01f62fd7ccf064e4e0ac0a760ff45fd569fb9557a418e34517c4e64e3b8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90022,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+          "top": "3299d2c3b66536aae9c2822eae76b8554a45becaaf4ff93d4b2fa21601ecfaf8",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94396,
+          "nonblack_bottom": 76800
+        }
+      },
+      "native_exit0_reaped_unforced": true
+    },
+    "G2": {
+      "hitch": {
+        "elapsed_ms": 1313.843417,
+        "owner_cpu_ms": 15.826584,
+        "process_cpu_ms": 1308.938
+      },
+      "windows": {
+        "main": {
+          "mean": 33.890483335,
+          "p50": 20.1112085,
+          "p99": 392.772083,
+          "max": 952.761708,
+          "worst_refresh": 2566,
+          "worst_rolling_120": 65.20671735833334,
+          "process_cpu_ms_per_refresh": 25.1808925,
+          "owner_cpu_ms_per_refresh": 11.60264448
+        },
+        "late": {
+          "mean": 25.84989958,
+          "p50": 17.735104,
+          "p99": 67.004291,
+          "max": 1313.843417,
+          "worst_refresh": 2857,
+          "worst_rolling_120": 30.823019791666667,
+          "process_cpu_ms_per_refresh": 29.61391,
+          "owner_cpu_ms_per_refresh": 11.410128960000002
+        },
+        "whole": {
+          "mean": 23.969034625,
+          "p50": 16.684229000000002,
+          "p99": 115.480125,
+          "max": 2329.367792,
+          "worst_refresh": 516,
+          "worst_rolling_120": 65.20671735833334,
+          "process_cpu_ms_per_refresh": 20.001803666666667,
+          "owner_cpu_ms_per_refresh": 8.455040528000001
+        }
+      },
+      "native_wall_s": 73.42940445899995,
+      "lifetime_cpu_s": 60.764102,
+      "work": {
+        "draw_requests": 278153,
+        "command_lists": 4782,
+        "display_transfers": 4782,
+        "texture_copies": 3985,
+        "fills": 6376,
+        "software_vertex_draws": 0,
+        "skipped_draws": 0
+      },
+      "panels": {
+        "800": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "1cbf73df2deca9dfd51cc36a8502747f0865100575f9175523c6719a699fa9ab",
+          "top": "c014cc4b2a2eaf6c4f6aa0138d2456e46a03ee48c79869ca72f26f1e4aaf8957",
+          "bottom": "38f74bc7a7fecdfa542016d641a59c047de804f6a092c3dd1781a60e7df4c06b",
+          "nonblack_top": 56444,
+          "nonblack_bottom": 76800
+        },
+        "1600": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "9858c9d5bbb14f67ce209ce7a0a98f6bc5d497077c306c82df5d1f55b3953cba",
+          "top": "76faf1b7e95d3089398efb3a0bdecbccd00d6b4730e5907fd48b45f55f133d96",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 96000,
+          "nonblack_bottom": 76800
+        },
+        "2400": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "3d0ae458d234724864c584479c587e65ebb910d77d3e4b31ffc3e97c12261524",
+          "top": "e2f281305e303c87c31b9ffd66cedf3e48bc97b5535d6df48ca83d3ac5ecac88",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 90037,
+          "nonblack_bottom": 76800
+        },
+        "3000": {
+          "width": 400,
+          "height": 480,
+          "scale": 1,
+          "source_sha256": "1a6ab3edef026596b175746fe108c10a23036ee235e2222f81bef3f193d381f2",
+          "top": "77c107142d34d8bf455efc5b2bb33b5b165f1092ad5aa96bf3f35711aa118f6d",
+          "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+          "nonblack_top": 94397,
+          "nonblack_bottom": 76800
+        }
+      },
+      "native_exit0_reaped_unforced": true
+    }
+  },
+  "diagnostics": {
+    "before": {
+      "bind_total": {
+        "calls": 375,
+        "ms": 236.889715
+      },
+      "fragment_source": {
+        "calls": 375,
+        "ms": 0.505373
+      },
+      "vertex_source": {
+        "calls": 375,
+        "ms": 0.05446
+      },
+      "vertex_inputs": {
+        "calls": 375,
+        "ms": 0.657586
+      },
+      "pipeline_and_catalog": {
+        "calls": 750,
+        "ms": 233.57357
+      },
+      "attachments_and_lut": {
+        "calls": 752,
+        "ms": 0.626202
+      },
+      "sampled_textures": {
+        "calls": 481,
+        "ms": 1.018508
+      },
+      "mip_level_lookup_and_decode": {
+        "calls": 481,
+        "ms": 0.788573
+      },
+      "mip_chain_build": {
+        "calls": 2,
+        "ms": 0.114791
+      },
+      "mip_chain_wait": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "color_acquire": {
+        "calls": 375,
+        "ms": 0.301827
+      },
+      "depth_acquire": {
+        "calls": 375,
+        "ms": 0.212546
+      },
+      "lut_refresh": {
+        "calls": 2,
+        "ms": 0.085042
+      },
+      "record_total": {
+        "calls": 375,
+        "ms": 2.636498
+      },
+      "encode_total": {
+        "calls": 375,
+        "ms": 2.162383
+      },
+      "draw_upload": {
+        "calls": 375,
+        "ms": 1.241207
+      },
+      "encoder_open": {
+        "calls": 375,
+        "ms": 0.234526
+      },
+      "encoder_starts": {
+        "calls": 10,
+        "ms": 0.0
+      },
+      "encode_state_and_draw": {
+        "calls": 375,
+        "ms": 0.559299
+      },
+      "record_retire": {
+        "calls": 375,
+        "ms": 0.011484
+      },
+      "record_append": {
+        "calls": 379,
+        "ms": 2.356412
+      },
+      "record_invalidate": {
+        "calls": 375,
+        "ms": 0.028219
+      },
+      "record_write_notice": {
+        "calls": 375,
+        "ms": 0.010122
+      },
+      "page_range_hits": {
+        "calls": 2150,
+        "ms": 0.0
+      },
+      "submission_pressure_wait": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "upload_arena_wait": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_upload_hits": {
+        "calls": 730,
+        "ms": 0.0
+      },
+      "vertex_upload_misses": {
+        "calls": 20,
+        "ms": 0.0
+      },
+      "catalog_pair_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "fragment_source_hits": {
+        "calls": 365,
+        "ms": 0.0
+      },
+      "retired_metal_command_gpu_span": {
+        "calls": 32,
+        "ms": 16.627567
+      },
+      "retired_metal_command_gpu_span_missing": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "exact_depth_clear_hits": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "material_recipe_hits": {
+        "calls": 358,
+        "ms": 0.0
+      },
+      "pipeline_selection_hits": {
+        "calls": 344,
+        "ms": 0.0
+      },
+      "untracked_snapshot_hits": {
+        "calls": 605,
+        "ms": 0.0
+      },
+      "snapshot_hit_without_publish": {
+        "calls": 604,
+        "ms": 0.0
+      },
+      "unrelated_invalidate_without_publish": {
+        "calls": 6,
+        "ms": 0.0
+      },
+      "unrelated_flush_without_publish": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "publish_pending": {
+        "calls": 98,
+        "ms": 0.53033
+      },
+      "draw_group_submits": {
+        "calls": 10,
+        "ms": 0.0
+      },
+      "published_draws": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "vertex_guest_read": {
+        "calls": 750,
+        "ms": 0.353074
+      },
+      "native_present": {
+        "calls": 1,
+        "ms": 2.710875
+      },
+      "native_transfer": {
+        "calls": 19,
+        "ms": 1.134415
+      },
+      "guest_flush": {
+        "calls": 27,
+        "ms": 0.059499
+      },
+      "fill_host": {
+        "calls": 8,
+        "ms": 0.135041
+      },
+      "texture_copy_host": {
+        "calls": 5,
+        "ms": 0.321042
+      },
+      "display_transfer_host": {
+        "calls": 6,
+        "ms": 0.677541
+      },
+      "retile_host": {
+        "calls": 1,
+        "ms": 0.414167
+      },
+      "raw_detile_host": {
+        "calls": 2,
+        "ms": 0.096417
+      },
+      "native_color_transfer_host": {
+        "calls": 3,
+        "ms": 0.108083
+      },
+      "generic_display_host": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "publish_bytes_host": {
+        "calls": 11,
+        "ms": 0.321667
+      },
+      "resolve_bytes_host": {
+        "calls": 23,
+        "ms": 0.795708
+      },
+      "export_span_host": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_register_classification": {
+        "calls": 375,
+        "ms": 0.039248
+      },
+      "draw_sampler_planning": {
+        "calls": 375,
+        "ms": 0.033546
+      },
+      "draw_uniform_snapshot": {
+        "calls": 375,
+        "ms": 0.134538
+      },
+      "draw_write_footprint": {
+        "calls": 375,
+        "ms": 0.014333
+      },
+      "queued_color_export_host": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "copy_publish_pending": {
+        "calls": 5,
+        "ms": 0.122543
+      },
+      "copy_reserve": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "copy_plan": {
+        "calls": 5,
+        "ms": 0.000331
+      },
+      "copy_allocate": {
+        "calls": 5,
+        "ms": 0.065459
+      },
+      "copy_resolve": {
+        "calls": 5,
+        "ms": 0.006084
+      },
+      "copy_encode": {
+        "calls": 5,
+        "ms": 0.026375
+      },
+      "copy_publish": {
+        "calls": 5,
+        "ms": 0.263876
+      },
+      "copy_dense": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_reserve_full": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_track_full": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_drain": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "snapshot_reserve_avoided": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "depth_clear_fused": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "direct_tiled_color_export": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "queued_mip_build": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "late_transfer_reserve": {
+        "calls": 11,
+        "ms": 0.001874
+      },
+      "render_pipeline_create": {
+        "calls": 18,
+        "ms": 4.0495
+      },
+      "render_pipeline_create_validated": {
+        "calls": 18,
+        "ms": 0.0
+      },
+      "render_pipeline_reuse": {
+        "calls": 12,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_open": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_open_success": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_record": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_record_success": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_hit": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_miss": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_serialize": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_serialize_success": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "uniform_common_upload_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "uniform_common_upload_hits": {
+        "calls": 270,
+        "ms": 0.0
+      },
+      "uniform_common_requested_bytes": {
+        "calls": 108000,
+        "ms": 0.0
+      },
+      "uniform_common_copied_bytes": {
+        "calls": 30240,
+        "ms": 0.0
+      },
+      "uniform_light_upload_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "uniform_light_upload_hits": {
+        "calls": 364,
+        "ms": 0.0
+      },
+      "uniform_light_requested_bytes": {
+        "calls": 390000,
+        "ms": 0.0
+      },
+      "uniform_light_copied_bytes": {
+        "calls": 11440,
+        "ms": 0.0
+      },
+      "uniform_vs_upload_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "uniform_vs_upload_hits": {
+        "calls": 165,
+        "ms": 0.0
+      },
+      "uniform_vs_requested_bytes": {
+        "calls": 696000,
+        "ms": 0.0
+      },
+      "uniform_vs_copied_bytes": {
+        "calls": 389760,
+        "ms": 0.0
+      },
+      "queue_wait_site_other": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_draw": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_copy": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_fill": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_display": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_sample": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_present": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_drain": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_other": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_draw": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_copy": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_fill": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_display": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_sample": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_present": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "texture_copy_commands": {
+        "calls": 5,
+        "ms": 0.0
+      },
+      "texture_copy_payload_bytes": {
+        "calls": 539136,
+        "ms": 0.0
+      },
+      "texture_copy_batch_queued": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "texture_copy_batch_commits": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "texture_copy_batch_copies_committed": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "texture_copy_batch_command_buffers_saved": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "texture_copy_batch_hazards": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "texture_copy_batch_full": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "texture_copy_batch_abandoned": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "isolated_blend_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "batched_vertex_dispatches": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "batched_vertex_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "batched_vertex_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "batched_unique_vertex_transforms": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_publish": {
+        "calls": 27,
+        "ms": 0.050586
+      },
+      "flush_find_owners": {
+        "calls": 27,
+        "ms": 0.005458
+      },
+      "flush_export_guest": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_write_ram": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_native_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_export_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_ram_reuse_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_scaled_crop_rgb565": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_readback_hit": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_readback_fill": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_readback_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_packed_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_rgba_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_depth_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_other_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_queued_packed_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_queued_packed_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_shader_translate": {
+        "calls": 17,
+        "ms": 219.341042
+      },
+      "runtime_vertex_library": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_fragment_library": {
+        "calls": 10,
+        "ms": 2.782792
+      },
+      "large_snapshot_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "large_snapshot_misses": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "snapshot_native_owners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "snapshot_outside_limits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "snapshot_compared_bytes": {
+        "calls": 1372032,
+        "ms": 0.0
+      },
+      "keyed_snapshot_hits": {
+        "calls": 605,
+        "ms": 0.0
+      },
+      "keyed_snapshot_key_misses": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "keyed_snapshot_bytes_changed": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "keyed_snapshot_evictions": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "fill_backing_hits": {
+        "calls": 8,
+        "ms": 0.0
+      },
+      "fill_backing_misses": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "direct_queued_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "direct_queued_export_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "export_fallback_depth": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "export_fallback_color": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "export_fallback_raw_buffer": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "export_fallback_other": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_msl_disk_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "index_scan_eight_bit": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "index_scan_sixteen_bit": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "index_memo_hits": {
+        "calls": 371,
+        "ms": 0.0
+      },
+      "index_memo_misses": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "runtime_msl_load_host": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_writes_elided": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_groups_at_capacity": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "draw_publish_other": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "draw_publish_from_draw": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_publish_from_copy": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_publish_from_fill": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "draw_publish_from_display": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "draw_publish_from_sample": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "draw_publish_from_present": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_publish_from_drain": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_publish_authority": {
+        "calls": 10,
+        "ms": 0.17525
+      },
+      "draw_encode_while_queue_full": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_boundary_capacity": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "draw_boundary_backing": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "fill_lease_full_queue": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "exact_write_node_reuse": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "texture_copy_striped_source_reuse": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "texture_copy_staging_bytes_avoided": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_cache_hash": {
+        "calls": 274,
+        "ms": 0.154001
+      },
+      "vertex_cache_hash_bytes": {
+        "calls": 2461696,
+        "ms": 0.0
+      },
+      "vertex_cache_compare": {
+        "calls": 890,
+        "ms": 0.277739
+      },
+      "vertex_cache_compare_bytes": {
+        "calls": 6426624,
+        "ms": 0.0
+      },
+      "vertex_cache_transport": {
+        "calls": 20,
+        "ms": 0.001459
+      },
+      "vertex_cache_transport_bytes": {
+        "calls": 37376,
+        "ms": 0.0
+      },
+      "vertex_cache_evictions": {
+        "calls": 20,
+        "ms": 0.0
+      },
+      "vertex_cache_evicted_bytes": {
+        "calls": 81920,
+        "ms": 0.0
+      },
+      "vertex_arena_transport": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_arena_transport_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_cache_recent_probes": {
+        "calls": 380,
+        "ms": 0.0
+      },
+      "vertex_cache_recent_hits": {
+        "calls": 106,
+        "ms": 0.0
+      },
+      "vertex_transform_dedup_candidates": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_transform_dedup_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_transforms_avoided": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_source_logical_bytes": {
+        "calls": 3955172,
+        "ms": 0.0
+      },
+      "runtime_source_unique_bytes": {
+        "calls": 383414,
+        "ms": 0.0
+      },
+      "runtime_source_intern_hits": {
+        "calls": 46,
+        "ms": 0.0
+      },
+      "simd_reference_requests": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "simd_reference_compiled": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "simd_reference_rejected": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "simd_reference_fallbacks": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "simd_reference_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_rgb8_candidates": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_rgb565_candidates": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_owner_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_owner_misses": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_fused": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_source_bytes_avoided": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_rgb8_retile_candidates": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_rgb8_retile_owner_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_linear_buffer_only": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_linear_texture_bytes_avoided": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "linear_texture_alignment_queries": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "linear_texture_alignment_hits": {
+        "calls": 750,
+        "ms": 0.0
+      },
+      "shader_identity_full_checks": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "shader_identity_compared_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "shader_identity_fast_hits": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "shader_identity_validation_failures": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "async_depth_imports": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "async_depth_checks_passed": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "async_depth_checks_failed": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queued_pending_depth_exports": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "pica_list_to_first_shader_translation": {
+        "calls": 2,
+        "ms": 0.564333
+      },
+      "pica_first_shader_within_100us": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pica_first_shader_within_1ms": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "pica_first_shader_within_5ms": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pica_first_shader_after_5ms": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_vertex_spirv_msl_hit": {
+        "calls": 5,
+        "ms": 0.0
+      },
+      "general_fragment_draws": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "vertex_upload_to_draw": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_any_upload_to_draw": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_upload_unobserved": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_fallback_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_linked_vertex_hit": {
+        "calls": 11,
+        "ms": 0.0
+      },
+      "resolve_row_gather_plans": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "resolve_row_gather_copies": {
+        "calls": 1632,
+        "ms": 0.0
+      },
+      "resolve_row_gather_dispatches": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "resolve_shared_row_gather_plans": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "color_import_fused": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "color_import_proven_clear": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "deferred_admission_no_retained_command": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_simd_reference": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_depth_clear": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "deferred_admission_uniform_reuse": {
+        "calls": 372,
+        "ms": 0.0
+      },
+      "deferred_admission_no_program": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_wrong_mode": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_invalid_unique_count": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_transform_limit": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_raster_corner_limit": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_legacy_corner_limit": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_ungrouped": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_admitted": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_singleton_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_raster_only_packets": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_max_output_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le1": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le2": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le4": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le8": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le16": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le32": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le64": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u0_draws": {
+        "calls": 24,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u0_corners": {
+        "calls": 144,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u0_unique": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u32_draws": {
+        "calls": 39,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u32_corners": {
+        "calls": 270,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u32_unique": {
+        "calls": 180,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u0_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u0_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u0_unique": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u32_draws": {
+        "calls": 44,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u32_corners": {
+        "calls": 1320,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u32_unique": {
+        "calls": 548,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u0_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u0_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u0_unique": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u32_draws": {
+        "calls": 6,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u32_corners": {
+        "calls": 504,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u32_unique": {
+        "calls": 110,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u128_draws": {
+        "calls": 34,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u128_corners": {
+        "calls": 5082,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u128_unique": {
+        "calls": 2076,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u128_draws": {
+        "calls": 38,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u128_corners": {
+        "calls": 8892,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u128_unique": {
+        "calls": 2954,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u512_draws": {
+        "calls": 54,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u512_corners": {
+        "calls": 26214,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u512_unique": {
+        "calls": 12218,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u2048_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u2048_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u2048_unique": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u512_draws": {
+        "calls": 50,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u512_corners": {
+        "calls": 53136,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u512_unique": {
+        "calls": 13966,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u2048_draws": {
+        "calls": 48,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u2048_corners": {
+        "calls": 94758,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u2048_unique": {
+        "calls": 43858,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u2048_draws": {
+        "calls": 32,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u2048_corners": {
+        "calls": 122436,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u2048_unique": {
+        "calls": 33432,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u8192_draws": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u8192_corners": {
+        "calls": 16962,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u8192_unique": {
+        "calls": 10784,
+        "ms": 0.0
+      },
+      "deferred_hist_c16384_u8192_draws": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "deferred_hist_c16384_u8192_corners": {
+        "calls": 20070,
+        "ms": 0.0
+      },
+      "deferred_hist_c16384_u8192_unique": {
+        "calls": 9780,
+        "ms": 0.0
+      },
+      "deferred_hist_c65536_u65536_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c65536_u65536_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c65536_u65536_unique": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_misses": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_declined_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_admissions": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_evictions": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_cache_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_build": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_compared_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_selected_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_selected_pairs": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_predicted_baseline_runs": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_predicted_pair_runs": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "fog_bindings": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "mip_chain_hits": {
+        "calls": 318,
+        "ms": 0.0
+      },
+      "mip_chain_misses": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "raw_index_draws": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raw_index_vertices": {
+        "calls": 349788,
+        "ms": 0.0
+      },
+      "raw_read_plan_hits": {
+        "calls": 133,
+        "ms": 0.0
+      },
+      "raw_read_plan_misses": {
+        "calls": 242,
+        "ms": 0.0
+      },
+      "vertex_source_lookup_probes": {
+        "calls": 1501,
+        "ms": 0.0
+      },
+      "vertex_source_recent_hits": {
+        "calls": 297,
+        "ms": 0.0
+      },
+      "vertex_source_fallback_hits": {
+        "calls": 78,
+        "ms": 0.0
+      },
+      "vertex_source_generations": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "packed_layout_admissions": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "packed_layout_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "packed_layout_declines": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_pipeline_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_pipeline_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_depth_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_depth_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_stencil_ref_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_stencil_ref_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_blend_color_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_blend_color_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_viewport_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_viewport_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_scissor_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_scissor_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_cull_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_cull_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_winding_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_winding_skips": {
+        "calls": 0,
+        "ms": 0.0
+      }
+    },
+    "after": {
+      "bind_total": {
+        "calls": 375,
+        "ms": 150.232418
+      },
+      "fragment_source": {
+        "calls": 375,
+        "ms": 0.556249
+      },
+      "vertex_source": {
+        "calls": 375,
+        "ms": 0.060905
+      },
+      "vertex_inputs": {
+        "calls": 375,
+        "ms": 0.690003
+      },
+      "pipeline_and_catalog": {
+        "calls": 750,
+        "ms": 146.717343
+      },
+      "attachments_and_lut": {
+        "calls": 752,
+        "ms": 0.64605
+      },
+      "sampled_textures": {
+        "calls": 481,
+        "ms": 1.062003
+      },
+      "mip_level_lookup_and_decode": {
+        "calls": 481,
+        "ms": 0.827873
+      },
+      "mip_chain_build": {
+        "calls": 2,
+        "ms": 0.116583
+      },
+      "mip_chain_wait": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "color_acquire": {
+        "calls": 375,
+        "ms": 0.307259
+      },
+      "depth_acquire": {
+        "calls": 375,
+        "ms": 0.240542
+      },
+      "lut_refresh": {
+        "calls": 2,
+        "ms": 0.071042
+      },
+      "record_total": {
+        "calls": 375,
+        "ms": 2.928583
+      },
+      "encode_total": {
+        "calls": 375,
+        "ms": 2.380392
+      },
+      "draw_upload": {
+        "calls": 375,
+        "ms": 1.340033
+      },
+      "encoder_open": {
+        "calls": 375,
+        "ms": 0.319577
+      },
+      "encoder_starts": {
+        "calls": 10,
+        "ms": 0.0
+      },
+      "encode_state_and_draw": {
+        "calls": 375,
+        "ms": 0.57996
+      },
+      "record_retire": {
+        "calls": 375,
+        "ms": 0.012384
+      },
+      "record_append": {
+        "calls": 379,
+        "ms": 2.616917
+      },
+      "record_invalidate": {
+        "calls": 375,
+        "ms": 0.03059
+      },
+      "record_write_notice": {
+        "calls": 375,
+        "ms": 0.012453
+      },
+      "page_range_hits": {
+        "calls": 2150,
+        "ms": 0.0
+      },
+      "submission_pressure_wait": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "upload_arena_wait": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_upload_hits": {
+        "calls": 730,
+        "ms": 0.0
+      },
+      "vertex_upload_misses": {
+        "calls": 20,
+        "ms": 0.0
+      },
+      "catalog_pair_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "fragment_source_hits": {
+        "calls": 365,
+        "ms": 0.0
+      },
+      "retired_metal_command_gpu_span": {
+        "calls": 34,
+        "ms": 16.028191
+      },
+      "retired_metal_command_gpu_span_missing": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "exact_depth_clear_hits": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "material_recipe_hits": {
+        "calls": 358,
+        "ms": 0.0
+      },
+      "pipeline_selection_hits": {
+        "calls": 344,
+        "ms": 0.0
+      },
+      "untracked_snapshot_hits": {
+        "calls": 605,
+        "ms": 0.0
+      },
+      "snapshot_hit_without_publish": {
+        "calls": 604,
+        "ms": 0.0
+      },
+      "unrelated_invalidate_without_publish": {
+        "calls": 6,
+        "ms": 0.0
+      },
+      "unrelated_flush_without_publish": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "publish_pending": {
+        "calls": 98,
+        "ms": 0.576999
+      },
+      "draw_group_submits": {
+        "calls": 10,
+        "ms": 0.0
+      },
+      "published_draws": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "vertex_guest_read": {
+        "calls": 750,
+        "ms": 0.365537
+      },
+      "native_present": {
+        "calls": 1,
+        "ms": 2.331417
+      },
+      "native_transfer": {
+        "calls": 19,
+        "ms": 1.263999
+      },
+      "guest_flush": {
+        "calls": 27,
+        "ms": 0.074165
+      },
+      "fill_host": {
+        "calls": 8,
+        "ms": 0.159
+      },
+      "texture_copy_host": {
+        "calls": 5,
+        "ms": 0.356707
+      },
+      "display_transfer_host": {
+        "calls": 6,
+        "ms": 0.747665
+      },
+      "retile_host": {
+        "calls": 1,
+        "ms": 0.439792
+      },
+      "raw_detile_host": {
+        "calls": 2,
+        "ms": 0.127042
+      },
+      "native_color_transfer_host": {
+        "calls": 3,
+        "ms": 0.126124
+      },
+      "generic_display_host": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "publish_bytes_host": {
+        "calls": 11,
+        "ms": 0.363
+      },
+      "resolve_bytes_host": {
+        "calls": 23,
+        "ms": 0.862832
+      },
+      "export_span_host": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_register_classification": {
+        "calls": 375,
+        "ms": 0.041119
+      },
+      "draw_sampler_planning": {
+        "calls": 375,
+        "ms": 0.052417
+      },
+      "draw_uniform_snapshot": {
+        "calls": 375,
+        "ms": 0.140747
+      },
+      "draw_write_footprint": {
+        "calls": 375,
+        "ms": 0.015624
+      },
+      "queued_color_export_host": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "copy_publish_pending": {
+        "calls": 5,
+        "ms": 0.122916
+      },
+      "copy_reserve": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "copy_plan": {
+        "calls": 5,
+        "ms": 0.000291
+      },
+      "copy_allocate": {
+        "calls": 5,
+        "ms": 0.070876
+      },
+      "copy_resolve": {
+        "calls": 5,
+        "ms": 0.006042
+      },
+      "copy_encode": {
+        "calls": 5,
+        "ms": 0.027875
+      },
+      "copy_publish": {
+        "calls": 5,
+        "ms": 0.290249
+      },
+      "copy_dense": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_reserve_full": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_track_full": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_drain": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "snapshot_reserve_avoided": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "depth_clear_fused": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "direct_tiled_color_export": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "queued_mip_build": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "late_transfer_reserve": {
+        "calls": 11,
+        "ms": 0.002543
+      },
+      "render_pipeline_create": {
+        "calls": 18,
+        "ms": 4.489333
+      },
+      "render_pipeline_create_validated": {
+        "calls": 18,
+        "ms": 0.0
+      },
+      "render_pipeline_reuse": {
+        "calls": 12,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_open": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_open_success": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_record": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_record_success": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_hit": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_miss": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_serialize": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "render_pipeline_archive_serialize_success": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "uniform_common_upload_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "uniform_common_upload_hits": {
+        "calls": 270,
+        "ms": 0.0
+      },
+      "uniform_common_requested_bytes": {
+        "calls": 108000,
+        "ms": 0.0
+      },
+      "uniform_common_copied_bytes": {
+        "calls": 30240,
+        "ms": 0.0
+      },
+      "uniform_light_upload_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "uniform_light_upload_hits": {
+        "calls": 364,
+        "ms": 0.0
+      },
+      "uniform_light_requested_bytes": {
+        "calls": 390000,
+        "ms": 0.0
+      },
+      "uniform_light_copied_bytes": {
+        "calls": 11440,
+        "ms": 0.0
+      },
+      "uniform_vs_upload_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "uniform_vs_upload_hits": {
+        "calls": 165,
+        "ms": 0.0
+      },
+      "uniform_vs_requested_bytes": {
+        "calls": 696000,
+        "ms": 0.0
+      },
+      "uniform_vs_copied_bytes": {
+        "calls": 389760,
+        "ms": 0.0
+      },
+      "queue_wait_site_other": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_draw": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_copy": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_fill": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_display": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_sample": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_present": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_site_drain": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_other": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_draw": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_copy": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_fill": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_display": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_sample": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queue_wait_oldest_present": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "texture_copy_commands": {
+        "calls": 5,
+        "ms": 0.0
+      },
+      "texture_copy_payload_bytes": {
+        "calls": 539136,
+        "ms": 0.0
+      },
+      "texture_copy_batch_queued": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "texture_copy_batch_commits": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "texture_copy_batch_copies_committed": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "texture_copy_batch_command_buffers_saved": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "texture_copy_batch_hazards": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "texture_copy_batch_full": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "texture_copy_batch_abandoned": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "isolated_blend_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "batched_vertex_dispatches": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "batched_vertex_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "batched_vertex_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "batched_unique_vertex_transforms": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_publish": {
+        "calls": 27,
+        "ms": 0.066587
+      },
+      "flush_find_owners": {
+        "calls": 27,
+        "ms": 0.00462
+      },
+      "flush_export_guest": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_write_ram": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_native_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_export_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_ram_reuse_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_scaled_crop_rgb565": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_readback_hit": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_readback_fill": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "flush_readback_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_packed_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_rgba_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_depth_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_other_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_queued_packed_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_queued_packed_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_shader_translate": {
+        "calls": 17,
+        "ms": 131.52104
+      },
+      "runtime_vertex_library": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_fragment_library": {
+        "calls": 10,
+        "ms": 3.045875
+      },
+      "large_snapshot_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "large_snapshot_misses": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "snapshot_native_owners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "snapshot_outside_limits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "snapshot_compared_bytes": {
+        "calls": 1372032,
+        "ms": 0.0
+      },
+      "keyed_snapshot_hits": {
+        "calls": 605,
+        "ms": 0.0
+      },
+      "keyed_snapshot_key_misses": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "keyed_snapshot_bytes_changed": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "keyed_snapshot_evictions": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "fill_backing_hits": {
+        "calls": 8,
+        "ms": 0.0
+      },
+      "fill_backing_misses": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "direct_queued_export": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "direct_queued_export_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "export_fallback_depth": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "export_fallback_color": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "export_fallback_raw_buffer": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "export_fallback_other": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_msl_disk_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "index_scan_eight_bit": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "index_scan_sixteen_bit": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "index_memo_hits": {
+        "calls": 371,
+        "ms": 0.0
+      },
+      "index_memo_misses": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "runtime_msl_load_host": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_writes_elided": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_groups_at_capacity": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "draw_publish_other": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "draw_publish_from_draw": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_publish_from_copy": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_publish_from_fill": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "draw_publish_from_display": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "draw_publish_from_sample": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "draw_publish_from_present": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_publish_from_drain": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_publish_authority": {
+        "calls": 10,
+        "ms": 0.20379
+      },
+      "draw_encode_while_queue_full": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "draw_boundary_capacity": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "draw_boundary_backing": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "fill_lease_full_queue": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "exact_write_node_reuse": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "texture_copy_striped_source_reuse": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "texture_copy_staging_bytes_avoided": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_cache_hash": {
+        "calls": 274,
+        "ms": 0.15782
+      },
+      "vertex_cache_hash_bytes": {
+        "calls": 2461696,
+        "ms": 0.0
+      },
+      "vertex_cache_compare": {
+        "calls": 890,
+        "ms": 0.278372
+      },
+      "vertex_cache_compare_bytes": {
+        "calls": 6426624,
+        "ms": 0.0
+      },
+      "vertex_cache_transport": {
+        "calls": 20,
+        "ms": 0.002127
+      },
+      "vertex_cache_transport_bytes": {
+        "calls": 37376,
+        "ms": 0.0
+      },
+      "vertex_cache_evictions": {
+        "calls": 20,
+        "ms": 0.0
+      },
+      "vertex_cache_evicted_bytes": {
+        "calls": 81920,
+        "ms": 0.0
+      },
+      "vertex_arena_transport": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_arena_transport_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_cache_recent_probes": {
+        "calls": 380,
+        "ms": 0.0
+      },
+      "vertex_cache_recent_hits": {
+        "calls": 106,
+        "ms": 0.0
+      },
+      "vertex_transform_dedup_candidates": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_transform_dedup_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_transforms_avoided": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_source_logical_bytes": {
+        "calls": 3955172,
+        "ms": 0.0
+      },
+      "runtime_source_unique_bytes": {
+        "calls": 383414,
+        "ms": 0.0
+      },
+      "runtime_source_intern_hits": {
+        "calls": 46,
+        "ms": 0.0
+      },
+      "simd_reference_requests": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "simd_reference_compiled": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "simd_reference_rejected": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "simd_reference_fallbacks": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "simd_reference_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_rgb8_candidates": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_rgb565_candidates": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_owner_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_owner_misses": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_fused": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_crop_source_bytes_avoided": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_rgb8_retile_candidates": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_rgb8_retile_owner_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_linear_buffer_only": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "display_linear_texture_bytes_avoided": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "linear_texture_alignment_queries": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "linear_texture_alignment_hits": {
+        "calls": 750,
+        "ms": 0.0
+      },
+      "shader_identity_full_checks": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "shader_identity_compared_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "shader_identity_fast_hits": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "shader_identity_validation_failures": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "async_depth_imports": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "async_depth_checks_passed": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "async_depth_checks_failed": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "queued_pending_depth_exports": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "pica_list_to_first_shader_translation": {
+        "calls": 2,
+        "ms": 0.622084
+      },
+      "pica_first_shader_within_100us": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pica_first_shader_within_1ms": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "pica_first_shader_within_5ms": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pica_first_shader_after_5ms": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_vertex_spirv_msl_hit": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "general_fragment_draws": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "vertex_upload_to_draw": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_any_upload_to_draw": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_upload_unobserved": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "vertex_fallback_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "runtime_linked_vertex_hit": {
+        "calls": 16,
+        "ms": 0.0
+      },
+      "resolve_row_gather_plans": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "resolve_row_gather_copies": {
+        "calls": 1632,
+        "ms": 0.0
+      },
+      "resolve_row_gather_dispatches": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "resolve_shared_row_gather_plans": {
+        "calls": 1,
+        "ms": 0.0
+      },
+      "color_import_fused": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "color_import_proven_clear": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "deferred_admission_no_retained_command": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_simd_reference": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_depth_clear": {
+        "calls": 3,
+        "ms": 0.0
+      },
+      "deferred_admission_uniform_reuse": {
+        "calls": 372,
+        "ms": 0.0
+      },
+      "deferred_admission_no_program": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_wrong_mode": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_invalid_unique_count": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_transform_limit": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_raster_corner_limit": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_legacy_corner_limit": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_ungrouped": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_admitted": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_singleton_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_raster_only_packets": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_admission_max_output_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le1": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le2": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le4": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le8": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le16": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le32": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_group_draws_le64": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u0_draws": {
+        "calls": 24,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u0_corners": {
+        "calls": 144,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u0_unique": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u32_draws": {
+        "calls": 39,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u32_corners": {
+        "calls": 270,
+        "ms": 0.0
+      },
+      "deferred_hist_c12_u32_unique": {
+        "calls": 180,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u0_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u0_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u0_unique": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u32_draws": {
+        "calls": 44,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u32_corners": {
+        "calls": 1320,
+        "ms": 0.0
+      },
+      "deferred_hist_c48_u32_unique": {
+        "calls": 548,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u0_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u0_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u0_unique": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u32_draws": {
+        "calls": 6,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u32_corners": {
+        "calls": 504,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u32_unique": {
+        "calls": 110,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u128_draws": {
+        "calls": 34,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u128_corners": {
+        "calls": 5082,
+        "ms": 0.0
+      },
+      "deferred_hist_c192_u128_unique": {
+        "calls": 2076,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u128_draws": {
+        "calls": 38,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u128_corners": {
+        "calls": 8892,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u128_unique": {
+        "calls": 2954,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u512_draws": {
+        "calls": 54,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u512_corners": {
+        "calls": 26214,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u512_unique": {
+        "calls": 12218,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u2048_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u2048_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c768_u2048_unique": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u512_draws": {
+        "calls": 50,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u512_corners": {
+        "calls": 53136,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u512_unique": {
+        "calls": 13966,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u2048_draws": {
+        "calls": 48,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u2048_corners": {
+        "calls": 94758,
+        "ms": 0.0
+      },
+      "deferred_hist_c3072_u2048_unique": {
+        "calls": 43858,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u2048_draws": {
+        "calls": 32,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u2048_corners": {
+        "calls": 122436,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u2048_unique": {
+        "calls": 33432,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u8192_draws": {
+        "calls": 4,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u8192_corners": {
+        "calls": 16962,
+        "ms": 0.0
+      },
+      "deferred_hist_c8192_u8192_unique": {
+        "calls": 10784,
+        "ms": 0.0
+      },
+      "deferred_hist_c16384_u8192_draws": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "deferred_hist_c16384_u8192_corners": {
+        "calls": 20070,
+        "ms": 0.0
+      },
+      "deferred_hist_c16384_u8192_unique": {
+        "calls": 9780,
+        "ms": 0.0
+      },
+      "deferred_hist_c65536_u65536_draws": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c65536_u65536_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "deferred_hist_c65536_u65536_unique": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_misses": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_declined_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_admissions": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_evictions": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_cache_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_build": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_compared_bytes": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_selected_corners": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_selected_pairs": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_predicted_baseline_runs": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "pair_index_predicted_pair_runs": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "fog_bindings": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "mip_chain_hits": {
+        "calls": 318,
+        "ms": 0.0
+      },
+      "mip_chain_misses": {
+        "calls": 2,
+        "ms": 0.0
+      },
+      "raw_index_draws": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raw_index_vertices": {
+        "calls": 349788,
+        "ms": 0.0
+      },
+      "raw_read_plan_hits": {
+        "calls": 133,
+        "ms": 0.0
+      },
+      "raw_read_plan_misses": {
+        "calls": 242,
+        "ms": 0.0
+      },
+      "vertex_source_lookup_probes": {
+        "calls": 1501,
+        "ms": 0.0
+      },
+      "vertex_source_recent_hits": {
+        "calls": 297,
+        "ms": 0.0
+      },
+      "vertex_source_fallback_hits": {
+        "calls": 78,
+        "ms": 0.0
+      },
+      "vertex_source_generations": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "packed_layout_admissions": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "packed_layout_hits": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "packed_layout_declines": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_pipeline_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_pipeline_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_depth_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_depth_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_stencil_ref_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_stencil_ref_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_blend_color_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_blend_color_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_viewport_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_viewport_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_scissor_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_scissor_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_cull_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_cull_skips": {
+        "calls": 0,
+        "ms": 0.0
+      },
+      "raster_state_winding_requests": {
+        "calls": 375,
+        "ms": 0.0
+      },
+      "raster_state_winding_skips": {
+        "calls": 0,
+        "ms": 0.0
+      }
+    }
+  },
+  "retained_receipt_hashes": {
+    "FINAL-GATE.json": "a82af0ffbd49986f89c0fd906b52eb36b012019f3ecf5e94e19671ccbddf55e7",
+    "CONTRACT-ENGINE-SOURCE-READY.json": "53bcaadcdb1217504aed7508d9c4fcff293ce904aa4f634e4843f1633cbde32d",
+    "CONTRACT-CORRECTNESS-GATE.json": "94449bdd1ae36c0a56b9ccb58146eff567970cdf01b420e9f63bc4b6c6a17210",
+    "contract-comparison-attempt-1/REPORT.json": "648349300d1c54a0703cfa6a76346aef6088ad1f1b3deeef7ac2b5f231be4b99",
+    "contract-comparison-attempt-1/HITCH-ANALYSIS.json": "1af00a783b220ae54b71b830a77f775a64880e99766acc9d89fbe16a7913d8f5",
+    "contract-comparison-attempt-1/WAIT-ANALYSIS.json": "2ca857902107ba68eba19028f6ca158f1f0f3118553fd46dfe407b3565268d36"
+  },
+  "public_defaults_changed": false,
+  "private_profile": {
+    "packing": "1",
+    "linked_contract_cache24": "1"
+  }
+}
