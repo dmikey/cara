@@ -72,3 +72,37 @@ sound,1x,pacing100,frameSkipOFF. Inspect total/owner CPU, native wall/lifetime C
 frame tails and existing queue/arena waits together; never hide a shifted wait.
 
 Local receipts: workspace outputs/cara-m1-single-pass-vertex-20261209.
+
+## First actual correctness pair, before timing release
+
+b4055ec0 passed the normal-boot OFF/ON pair. Both observed exactly3114508
+successful current ranges and21441703910 bytes. All1535912 completed ON images
+matched independent complete assembly;1378079 capture/GPU-lease hits,
+157833 misses,1467043 borrowed ranges,0 unavailable-view fallbacks and0 oracle
+failures. Payload copy accounting was1173639892 bytes against19037793494
+observed vertex bytes (diagnostic oracle copies excluded, not bandwidth).
+Selected both screens, every selected ledger/work state and persistent bytes
+matched, and original data was unchanged. No quiet timing was released.
+
+The same witness caught a work shift: actual input texture uploads rose from
+43435/94568960 bytes to47482/156469248 bytes. A direct lease bypassed the old
+cache's LRU and per-format ordinal maintenance as well as its redundant byte
+comparison. Correct this cache interaction before judging performance.
+
+## Usage/ordinal accounting correction
+
+A captured GPU lease now retains a small usage stamp, sharing a clock and ordinal
+ordering metadata with the original cache. It updates recency and consumes the
+same per-format ordinal position as the original lookup. It never holds a raw
+cache-node pointer or validity callback. Eviction can detach the stamp safely;
+the texture/CPU shadow still have independent strong ownership. Touching detached
+metadata does not assert cache membership or byte validity. Original cache ID,
+shape and complete-byte checks remain whenever a real lookup is needed. Source
+bytes, all current guest reads, GPU command/error work and shaders are unchanged.
+
+New actual M1 GPU test passed with ASan/UBSan and Metal validation:840 churn
+allocations,53 direct-lease touches,2 exact readbacks, retained node while touched,
+actual eviction after touches stop, and correct next-frame ordinal behavior with
+recent hints disabled. CPU builder/cache algorithms were unchanged; their closed
+component tests were not repeated. The corrected engine needs its own OFF/ON
+current-read/oracle/screens gate before the first quiet timing bracket.

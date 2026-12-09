@@ -14,11 +14,40 @@
 #include <unordered_map>
 
 namespace Cara {
+// Usage metadata is strongly retained independently from cache nodes. A lease
+// may outlive eviction/device-cache replacement: touching a detached stamp is
+// harmless and never certifies data or dereferences a dead node.
+struct VertexUseClock {
+    struct Hint { std::size_t hash{}; u64 identity{}; };
+    u64 time=0,cancel_epoch=0;bool ordinal_enabled=false;
+    std::array<std::array<Hint,1024>,3> ordinal{};
+    std::array<std::size_t,3> next{};
+    std::optional<u32> frame;
+    Hint* NextOrdinal(unsigned slot,u32 now,u64 epoch) {
+        if(!ordinal_enabled)return nullptr;
+        if(cancel_epoch!=epoch) {ordinal={};frame.reset();cancel_epoch=epoch;}
+        if(frame!=now) {
+            if(frame && now<*frame)ordinal={};
+            frame=now;next={};
+        }
+        auto& n=next[slot];
+        return n<ordinal[slot].size()?&ordinal[slot][n++]:nullptr;
+    }
+};
+struct VertexUseStamp {
+    std::shared_ptr<VertexUseClock> clock;
+    u64 value;std::size_t hash;u64 identity;
+    void Touch(unsigned slot,u32 frame,u64 epoch) {
+        value=++clock->time;
+        if(auto* hint=clock->NextOrdinal(slot,frame,epoch))*hint={hash,identity};
+    }
+};
 struct CapturedVertexGpuUpload {
     id<MTLTexture> texture;
     id<MTLDevice> device;
     MTLPixelFormat format;
     NSUInteger width,height,source_pitch;
+    std::shared_ptr<VertexUseStamp> usage;
 };
 namespace {
 
@@ -95,7 +124,8 @@ NSUInteger LinearTextureAlignment(id<MTLDevice> device, MTLPixelFormat format) {
 // Equality covers every consumed source byte before a texture can be reused.
 id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std::byte> source,
                                     MTLPixelFormat format, NSUInteger width, NSUInteger height,
-                                    NSUInteger source_pitch, NSUInteger pitch) {
+                                    NSUInteger source_pitch, NSUInteger pitch,
+                                    std::shared_ptr<VertexUseStamp>* capture_usage=nullptr) {
     struct Entry {
         id<MTLTexture> texture;
         std::vector<std::byte> data;
@@ -104,22 +134,21 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
         std::uint64_t use;
         std::size_t hash;
         std::uint64_t identity;
+        std::shared_ptr<VertexUseStamp> lease_use;
+        u64 RecentUse() const { return lease_use ? lease_use->value : use; }
     };
     struct Cache {
-        struct Hint { std::size_t hash{}; std::uint64_t identity{}; };
+
         id<MTLDevice> device;
         std::unordered_multimap<std::size_t, Entry> entries;
         // References survive unordered-map rehash. Erasing their entry must
         // clear the hints first; a device change replaces the whole cache.
         std::array<Entry*, 3> recent{};
-        // No resource ownership and no raw node pointers. An evicted identity
-        // cannot match a newly allocated node, even if its address is recycled.
-        std::array<std::array<Hint, 1024>, 3> ordinal{};
-        std::array<std::size_t, 3> ordinal_next{};
-        std::optional<std::uint32_t> frame;
-        std::uint64_t cancel_epoch = 0, next_identity = 0;
+        // Ordinal ordering and use clocks are retained value metadata,
+        // independent from nodes; old leases cannot dereference evicted nodes.
+        std::uint64_t next_identity = 0;
         NSUInteger used = 0;
-        std::uint64_t time = 0;
+        std::shared_ptr<VertexUseClock> clock=std::make_shared<VertexUseClock>();
     };
     constexpr NSUInteger budget = 24 * 1024 * 1024;
     const NSUInteger allocation = height * pitch;
@@ -133,6 +162,14 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
         cache = std::make_unique<Cache>();
         cache->device = device;
     }
+    const auto remember_usage=[&](Entry& entry) {
+        if(entry.lease_use) entry.lease_use->value=entry.use;
+        if(capture_usage) {
+            if(!entry.lease_use)
+                entry.lease_use=std::make_shared<VertexUseStamp>(VertexUseStamp{cache->clock,entry.use,entry.hash,entry.identity});
+            *capture_usage=entry.lease_use;
+        }
+    };
     static const bool reuse_recent = [] {
         const auto* option = std::getenv("CARA_METAL_VERTEX_TEXTURE_RECENT_LOOKUP");
         return option && std::string_view(option) == "1";
@@ -143,24 +180,8 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
     }();
     const unsigned recent_slot = format == MTLPixelFormatR16Uint ? 0
                                   : format == MTLPixelFormatRGBA32Uint ? 1 : 2;
-    Cache::Hint* ordinal_hint = nullptr;
-    if (reuse_ordinal) {
-        const auto frame = VideoCore::GetCurrentFrame();
-        if (cache->cancel_epoch != vertex_ordinal_cancel_epoch) {
-            cache->ordinal = {};
-            cache->frame.reset();
-            cache->cancel_epoch = vertex_ordinal_cancel_epoch;
-        }
-        if (cache->frame != frame) {
-            if (cache->frame && frame < *cache->frame)
-                cache->ordinal = {};
-            cache->frame = frame;
-            cache->ordinal_next = {};
-        }
-        auto& next = cache->ordinal_next[recent_slot];
-        if (next < cache->ordinal[recent_slot].size())
-            ordinal_hint = &cache->ordinal[recent_slot][next++];
-    }
+    cache->clock->ordinal_enabled=reuse_ordinal;
+    auto* ordinal_hint=cache->clock->NextOrdinal(recent_slot,VideoCore::GetCurrentFrame(),vertex_ordinal_cancel_epoch);
     const auto matches_shape = [&](const Entry& entry) {
         return entry.format == format && entry.width == width && entry.height == height &&
                entry.source_pitch == source_pitch && entry.data.size() == source.size();
@@ -185,7 +206,8 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
                 continue;
             ordinal_candidate = &entry;
             if (matches_shape(entry) && matches_bytes(entry)) {
-                entry.use = ++cache->time;
+                entry.use = ++cache->clock->time;
+                remember_usage(entry);
                 if (reuse_recent)
                     cache->recent[recent_slot] = &entry;
                 NativeMetalCost::Count(NativeMetalCost::VertexUploadHits, 1);
@@ -200,7 +222,8 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
             // This is only a candidate-order hint. Every consumed byte, even
             // source-row padding, must match before bypassing the hash lookup.
             if (candidate != ordinal_candidate && matches_shape(*candidate) && matches_bytes(*candidate)) {
-                candidate->use = ++cache->time;
+                candidate->use = ++cache->clock->time;
+                remember_usage(*candidate);
                 remember_ordinal(*candidate);
                 NativeMetalCost::Count(NativeMetalCost::VertexCacheRecentHits, 1);
                 NativeMetalCost::Count(NativeMetalCost::VertexUploadHits, 1);
@@ -220,7 +243,8 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
         if (matches_shape(entry)) {
             if (!matches_bytes(entry))
                 continue;
-            entry.use = ++cache->time;
+            entry.use = ++cache->clock->time;
+            remember_usage(entry);
             remember_ordinal(entry);
             if (reuse_recent)
                 cache->recent[recent_slot] = &entry;
@@ -253,7 +277,7 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
     constexpr std::size_t entry_limit = 384;
     while (cache->entries.size() >= entry_limit || cost > budget - cache->used) {
         const auto victim = std::min_element(cache->entries.begin(), cache->entries.end(),
-            [](const auto& a, const auto& b) { return a.second.use < b.second.use; });
+            [](const auto& a, const auto& b) { return a.second.RecentUse() < b.second.RecentUse(); });
         NativeMetalCost::Count(NativeMetalCost::VertexCacheEvictions, 1);
         NativeMetalCost::Count(NativeMetalCost::VertexCacheEvictedBytes, victim->second.allocation);
         cache->used -= victim->second.allocation;
@@ -265,14 +289,17 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
     if (cache->next_identity == std::numeric_limits<std::uint64_t>::max()) {
         // Invalidate all hints before recycling IDs; existing entries cannot
         // accidentally acquire the identity of a future insertion.
-        cache->ordinal = {};
+        cache->clock->ordinal = {};
         std::uint64_t identity = 0;
-        for (auto& [key, entry] : cache->entries)
+        for (auto& [key, entry] : cache->entries) {
             entry.identity = ++identity;
+            if(entry.lease_use)entry.lease_use->identity=entry.identity;
+        }
         cache->next_identity = identity;
     }
     const auto inserted = cache->entries.emplace(hash, Entry{texture, {source.begin(), source.end()}, format,
-        width, height, source_pitch, cost, ++cache->time, hash, ++cache->next_identity});
+        width, height, source_pitch, cost, ++cache->clock->time, hash, ++cache->next_identity, {}});
+    remember_usage(inserted->second);
     remember_ordinal(inserted->second);
     if (reuse_recent)
         cache->recent[recent_slot] = &inserted->second;
@@ -397,16 +424,20 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
             const auto& lease=*captured->image->uploaded;
             if(lease.device==device && lease.format==format && lease.width==width &&
                 lease.height==height && lease.source_pitch==source_row_bytes) {
+                const unsigned slot=format==MTLPixelFormatR16Uint?0:
+                    format==MTLPixelFormatRGBA32Uint?1:2;
+                lease.usage->Touch(slot,VideoCore::GetCurrentFrame(),vertex_ordinal_cancel_epoch);
                 if(single_pass_vertex_witness.enabled) ++single_pass_vertex_witness.gpu_hits;
                 return lease.texture;
             }
         }
 
+        std::shared_ptr<VertexUseStamp> usage;
         if (const auto resident = ImmutableVertexTexture(device, source, format, width, height,
-                                                        source_row_bytes, *row_bytes)) {
+                                                        source_row_bytes, *row_bytes, captured ? &usage : nullptr)) {
             // This branch alone proves independent immutable backing. Arena
             // fallbacks below can rotate, so MUST NOT become capture leases.
-            if(captured && *row_bytes==source_row_bytes &&
+            if(captured && usage && *row_bytes==source_row_bytes &&
                 resident.device==device && resident.pixelFormat==format &&
                 resident.width==width && resident.height==height && resident.buffer &&
                 resident.buffer.length==source.size_bytes() && resident.bufferOffset==0 &&
@@ -415,7 +446,7 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
                 resident.buffer.hazardTrackingMode==MTLHazardTrackingModeTracked &&
                 resident.usage==MTLTextureUsageShaderRead && !resident.buffer.heap) {
                 captured->image->uploaded=std::make_shared<CapturedVertexGpuUpload>(
-                    CapturedVertexGpuUpload{resident,device,format,width,height,source_row_bytes});
+                    CapturedVertexGpuUpload{resident,device,format,width,height,source_row_bytes,std::move(usage)});
                 if(single_pass_vertex_witness.enabled) ++single_pass_vertex_witness.gpu_binds;
             }
             return resident;
