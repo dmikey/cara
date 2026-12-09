@@ -398,7 +398,7 @@ bool PicaMetalUploadArena::Begin(id<MTLCommandBuffer> command) {
                 *slot={VideoCore::GetCurrentFrame(),u64(elapsed),oldest.next,
                     first>0 && last>=first?(last-first)*1000:-1,
                     last>0 && last<=now?(now-last)*1000:-1,
-                    oldest.command.label?[oldest.command.label intValue]:0};
+                    oldest.command.label?static_cast<unsigned>([oldest.command.label intValue]):0U};
             }
         }
     }

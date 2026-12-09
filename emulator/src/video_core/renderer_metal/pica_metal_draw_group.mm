@@ -391,7 +391,7 @@ std::optional<PicaMetalDrawTicket> PicaMetalDrawGroup::Commit() {
         return std::nullopt;
     }
     static const bool trace_upload=[] {const auto* v=std::getenv("CARA_METAL_UPLOAD_ARENA_TRACE");return v && std::string_view(v)=="1";}();
-    if(trace_upload)pending.command.label=[NSString stringWithFormat:@"%u",pending.count];
+    if(trace_upload)pending.command.label=[NSString stringWithFormat:@"%u",unsigned(pending.count)];
     if (!CloseGroupedMetalDraw(pending.command) ||
         (scaled_group && !resolution.Resolve(pending.command)) || !upload.Submit()) {
         // The pre-encoded prefix has no valid writer ticket and may not be
