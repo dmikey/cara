@@ -16,6 +16,10 @@
 
 namespace Cara {
 namespace {
+bool PackUploadRanges() {
+    static const bool value=[] {const auto* v=std::getenv("CARA_METAL_PACK_UPLOAD_RANGES");return v && std::string_view(v)=="1";}();
+    return value;
+}
 bool UploadArenaTraceEnabled() {
     static const bool value=[] {const auto* v=std::getenv("CARA_METAL_UPLOAD_ARENA_TRACE");return v && std::string_view(v)=="1";}();
     return value;
@@ -23,12 +27,12 @@ bool UploadArenaTraceEnabled() {
 struct UploadArenaTrace {
     struct Wait {u32 refresh=0;u64 ns=0,used=0;double gpu_ms=0,after_gpu_ms=0;unsigned draws=0;};
     std::array<Wait,16> worst{};
-    u64 submits=0,bytes=0,peak=0,waits=0,wait_ns=0,small=0,begin=0;
+    u64 submits=0,bytes=0,peak=0,waits=0,wait_ns=0,small=0,begin=0,appends=0;
     ~UploadArenaTrace() {
         if(!UploadArenaTraceEnabled())return;
-        std::fprintf(stderr,"UPLOAD_ARENA_TRACE begins=%llu submits=%llu used_bytes=%llu peak=%llu small64k=%llu waits=%llu wait_ns=%llu\n",
+        std::fprintf(stderr,"UPLOAD_ARENA_TRACE begins=%llu submits=%llu used_bytes=%llu peak=%llu small64k=%llu waits=%llu wait_ns=%llu appends=%llu\n",
             (unsigned long long)begin,(unsigned long long)submits,(unsigned long long)bytes,(unsigned long long)peak,
-            (unsigned long long)small,(unsigned long long)waits,(unsigned long long)wait_ns);
+            (unsigned long long)small,(unsigned long long)waits,(unsigned long long)wait_ns,(unsigned long long)appends);
         for(const auto& x:worst)if(x.ns)std::fprintf(stderr,"UPLOAD_ARENA_WAIT refresh=%u ns=%llu used=%llu draws=%u gpu_ms=%.6f after_gpu_ms=%.6f\n",x.refresh,(unsigned long long)x.ns,(unsigned long long)x.used,x.draws,x.gpu_ms,x.after_gpu_ms);
     }
 };
@@ -338,12 +342,17 @@ PicaMetalUploadArena::PicaMetalUploadArena(id<MTLDevice> device_, NSUInteger pag
     : device(device_), page_bytes(page_bytes_) {}
 
 bool PicaMetalUploadArena::Begin(id<MTLCommandBuffer> command) {
-    if (!device || !command || command.device != device || active || failed || !page_bytes ||
+    if (!device || !command || command.device != device || active || range_command || failed || !page_bytes ||
         page_bytes > device.maxBufferLength ||
         command.status != MTLCommandBufferStatusNotEnqueued) {
         return false;
     }
     if(UploadArenaTraceEnabled() && UploadTraceWindow())++upload_trace.begin;
+    if(PackUploadRanges()) {
+        for(auto& page:pages)if(!PollRangeReaders(page))return false;
+        range_command=command;
+        return true;
+    }
     // The control uses the original three pages. The private native Metal
     // arm can use all eight while retaining the same completion checks.
     static const bool wide = [] {
@@ -409,8 +418,74 @@ bool PicaMetalUploadArena::Begin(id<MTLCommandBuffer> command) {
     return Begin(command);
 }
 
+// CPU writes append to disjoint ranges only. A page is reset only after ALL
+// retained readers complete successfully; the source bytes are never rewritten
+// while any command can read them. Eight original buffers, bounded reader slots.
+bool PicaMetalUploadArena::PollRangeReaders(Page& page) {
+    std::size_t keep=0;
+    for(std::size_t i=0;i<page.reader_count;++i) {
+        const auto reader=page.readers[i];const auto status=reader.status;
+        if(!reader || status<MTLCommandBufferStatusCommitted || status==MTLCommandBufferStatusError ||
+            (status==MTLCommandBufferStatusCompleted && reader.error)) {failed=true;return false;}
+        if(status!=MTLCommandBufferStatusCompleted)page.readers[keep++]=reader;
+    }
+    for(auto i=keep;i<page.reader_count;++i)page.readers[i]=nil;
+    page.reader_count=keep;
+    const auto index=std::size_t(&page-pages.data());
+    if(!keep && !range_starts[index]) {page.next=0;page.command=nil;}
+    return true;
+}
+std::optional<PicaMetalUploadArena::Range> PicaMetalUploadArena::ReservePacked(
+    NSUInteger bytes,NSUInteger alignment) {
+    if(!range_command || failed || !bytes || bytes>page_bytes || !PowerOfTwo(alignment))return std::nullopt;
+    static const std::size_t page_count=[] {const auto* v=std::getenv("CARA_METAL_EIGHT_UPLOAD_PAGES");return v && std::string_view(v)=="1"?std::size_t{8}:std::size_t{3};}();
+    const auto reserve=[&](std::size_t index)->std::optional<Range> {
+        auto& page=pages[index];
+        if(page.reader_count==page.readers.size())return std::nullopt;
+        // Separate commands start on disjoint4KiB boundaries; never share
+        // a partial upload cache line with a still-reading command.
+        const auto begin=range_starts[index]?std::optional<NSUInteger>(page.next):Align(page.next,4096);
+        const auto offset=begin?Align(*begin,alignment):std::nullopt;
+        if(!offset || *offset>page_bytes || bytes>page_bytes-*offset)return std::nullopt;
+        if(!page.buffer) {
+            page.buffer=[device newBufferWithLength:page_bytes options:UploadSourceOptions()];
+            if(!page.buffer)return std::nullopt;
+        }
+        if(!range_starts[index]) {
+            if(page.reader_count && UploadArenaTraceEnabled() && UploadTraceWindow())++upload_trace.appends;
+            range_starts[index]=page.next;
+        }
+        page.next=*offset+bytes;active=&page;next_page=index;
+        return Range{page.buffer,*offset,bytes};
+    };
+    if(active)if(auto result=reserve(std::size_t(active-pages.data())))return result;
+    for(std::size_t j=0;j<page_count;++j) {
+        const auto i=(next_page+j)%page_count;
+        if(!PollRangeReaders(pages[i]))return std::nullopt;
+        if(auto result=reserve(i))return result;
+    }
+    // Do not wait for our own uncommitted ranges. If every byte belongs to
+    // this command, it exceeded the original bounded arena capacity.
+    Page* earliest=nullptr;
+    for(std::size_t i=0;i<page_count;++i)if(!range_starts[i] && pages[i].reader_count &&
+        (!earliest || pages[i].serial<earliest->serial))earliest=&pages[i];
+    if(!earliest)return std::nullopt;
+    const auto last=earliest->readers[earliest->reader_count-1];
+    if(!last || last.status<MTLCommandBufferStatusCommitted) {failed=true;return std::nullopt;}
+    {
+        NativeMetalCost::Scope cost(NativeMetalCost::ArenaWait);
+        const auto start=std::chrono::steady_clock::now();[last waitUntilCompleted];
+        const auto elapsed=std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now()-start).count();
+        wait_ns+=elapsed;
+        if(UploadArenaTraceEnabled() && UploadTraceWindow()) {++upload_trace.waits;upload_trace.wait_ns+=elapsed;}
+    }
+    if(!PollRangeReaders(*earliest) || earliest->reader_count)return std::nullopt;
+    return reserve(std::size_t(earliest-pages.data()));
+}
+
 std::optional<PicaMetalUploadArena::Range> PicaMetalUploadArena::Reserve(NSUInteger bytes,
                                                                         NSUInteger alignment) {
+    if(PackUploadRanges())return ReservePacked(bytes,alignment);
     if (!active || !bytes) {
         return std::nullopt;
     }
@@ -438,7 +513,7 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
                                            const CapturedVertexInput* captured) {
     if(captured && (captured->Bytes().data()!=source.data() || captured->Bytes().size()!=source.size()))
         return nil;
-    if (!active || !width || !height) {
+    if ((!active && !range_command) || !width || !height) {
         return nil;
     }
     const NSUInteger texel_bytes = (format == MTLPixelFormatRGBA32Uint ||
@@ -455,7 +530,7 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
     if (!row_bytes || height > std::numeric_limits<NSUInteger>::max() / *row_bytes) {
         return nil;
     }
-    if (NativeMetalCost::ReuseDrawInputs() && active->command.retainedReferences) {
+    if (NativeMetalCost::ReuseDrawInputs() && (range_command ? range_command : active->command).retainedReferences) {
         if(captured && captured->image->uploaded) {
             const auto& lease=*captured->image->uploaded;
             if(lease.device==device && lease.format==format && lease.width==width &&
@@ -499,7 +574,8 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
             return resident;
         }
     }
-    const auto previous = active->next;
+    auto* previous_page=active;
+    const auto previous = active ? active->next : 0;
     const auto range = Reserve(height * *row_bytes, alignment);
     if (!range) {
         return nil;
@@ -513,7 +589,7 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
     id<MTLTexture> view = [range->buffer newTextureWithDescriptor:descriptor
                                                         offset:range->offset bytesPerRow:*row_bytes];
     if (!view) {
-        active->next = previous;
+        active->next = previous_page==active ? previous : range->offset;
         return nil;
     }
     const auto meaningful = width * texel_bytes;
@@ -534,6 +610,21 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
 }
 
 bool PicaMetalUploadArena::Submit() {
+    if(PackUploadRanges()) {
+        if(!range_command || range_command.status!=MTLCommandBufferStatusNotEnqueued || failed)return false;
+        for(std::size_t i=0;i<pages.size();++i)
+            if(range_starts[i] && pages[i].reader_count==pages[i].readers.size()) {failed=true;return false;}
+        u64 used=0;
+        for(std::size_t i=0;i<pages.size();++i)if(range_starts[i]) {
+            auto& page=pages[i];used+=page.next-*range_starts[i];
+            page.readers[page.reader_count++]=range_command;page.command=range_command;page.serial=++range_serial;
+        }
+        if(UploadArenaTraceEnabled() && UploadTraceWindow()) {
+            ++upload_trace.submits;upload_trace.bytes+=used;
+            upload_trace.peak=std::max(upload_trace.peak,used);upload_trace.small+=used<=65536;
+        }
+        [range_command commit];range_command=nil;range_starts={};active=nullptr;return true;
+    }
     if (!active || active->command.status != MTLCommandBufferStatusNotEnqueued) {
         return false;
     }
@@ -549,6 +640,12 @@ bool PicaMetalUploadArena::Submit() {
 
 void PicaMetalUploadArena::Cancel() {
     ++vertex_ordinal_cancel_epoch;
+    if(PackUploadRanges()) {
+        if(!range_command)return;
+        if(range_command.status!=MTLCommandBufferStatusNotEnqueued)failed=true;
+        else for(std::size_t i=0;i<pages.size();++i)if(range_starts[i])pages[i].next=*range_starts[i];
+        range_command=nil;range_starts={};active=nullptr;return;
+    }
     if (!active) {
         return;
     }

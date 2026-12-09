@@ -12,8 +12,8 @@
 
 namespace Cara {
 
-// One page is leased to one uncommitted render/transfer command buffer. A page
-// cannot be used by another submission until Metal has completed that buffer.
+// Original mode leases one page per command. Private packed mode appends
+// disjoint command ranges; a page resets only after ALL readers complete.
 // All access, including completion polling, is on the renderer owner thread.
 class PicaMetalUploadArena {
 public:
@@ -42,6 +42,9 @@ private:
         id<MTLBuffer> buffer = nil;
         id<MTLCommandBuffer> command = nil;
         NSUInteger next = 0;
+        std::array<id<MTLCommandBuffer>,16> readers{};
+        std::size_t reader_count=0;
+        std::uint64_t serial=0; // Scheduling hint only, never resource validity.
     };
 
     std::array<Page, 8> pages{};
@@ -51,6 +54,11 @@ private:
     Page* active = nullptr;
     bool failed = false;
     std::uint64_t wait_ns = 0;
+    id<MTLCommandBuffer> range_command=nil;
+    std::array<std::optional<NSUInteger>,8> range_starts{};
+    std::uint64_t range_serial=0;
+    bool PollRangeReaders(Page& page);
+    std::optional<Range> ReservePacked(NSUInteger bytes,NSUInteger alignment);
 
     std::optional<Range> Reserve(NSUInteger bytes, NSUInteger alignment);
 };
