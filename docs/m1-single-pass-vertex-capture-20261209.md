@@ -210,3 +210,56 @@ retention;420 synthetic churn allocations and one exact GPU readback. Original
 CPU output addresses remain unchanged. This fixture performs no game draw and
 its fixed frame selector is never linked into the emulator. Engine correctness
 and quiet performance of this new option remain pending; default OFF.
+
+## Shared-backing engine result: correct, no reliable activation benefit
+
+Measured source `44cd22dddbae428a560b2acfbdaa063765dc494c` built cleanly with JIT.
+The OFF/ON pair passed all1535912 independent complete-image checks, with1378079
+capture/GPU lease hits,157833 misses and0 failures. Both observed3114508 current
+ranges and21441703910 bytes. All3001 ledger states/work records, persistent bytes
+and both selected LCDs matched. Upload counts/bytes stayed43435/94568960 OFF versus
+43436/94571008 ON; the same extra2048B allocation remains included.
+
+One new six-case bracket, with all diagnostic clocks/oracles/witness disabled,
+completed all gates for state/work/screens/files/process cleanup. JIT100,all4timers,
+sound,1x,100% pacing,frameSkipOFF. Same normal-boot title/intro/Gadd workload,
+not a full Gate traversal. Each local shader cache was fresh; driver warmth unknown.
+
+Main window2401–2800, milliseconds per refresh:
+
+| Case | Process CPU | Owner CPU | Mean | p99 | Worst | Worst refresh | Slowest120 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| G1 | 17.141 | 9.372 | 16.606 | 17.207 | 17.487 | 2633 | 16.678 |
+| O1 | 21.923 | 16.078 | 20.599 | 27.700 | 28.822 | 2454 | 20.959 |
+| S1 | 20.665 | 15.219 | 19.650 | 24.023 | 24.704 | 2419 | 19.841 |
+| S2 | 27.836 | 19.464 | 46.331 | 89.267 | 155.793 | 2556 | 59.192 |
+| O2 | 27.755 | 19.693 | 41.657 | 75.662 | 90.182 | 2798 | 50.546 |
+| G2 | 23.252 | 11.849 | 22.409 | 66.634 | 98.579 | 2650 | 29.622 |
+
+The first ON saved1.258ms of processCPU against O1. The second did not reproduce
+that result. OFF drift was5.832ms; closest primary margin -5.913ms, no complementary
+native-wall or lifetime-CPU support beyond drift. Main-window worst-frame guard
+failed. OpenGL also drifted17.141→23.252ms of processCPU. These results establish
+no reliable benefit, not that the source change alone caused all later slowdown.
+Do not subtract quiet timings across this bracket and the previous source bracket.
+
+Existing policy sample coverage varied: O1/S1/S2 each360 accepted samples inside
+the400-refresh main window; O2 only240. Per-sample queue-capacity/upload-arena wait
+means(ms) were O1:0/0.4362, S1:0/0.3626, S2:0/18.9283, O2:0/14.3589. The
+covered guest windows differ; no direct late-run wait subtraction or extrapolation
+to the whole window/final drain/all GPU waits is valid. The early saving therefore
+does not demonstrate a reliable reduction without moving the wait. CPU scopes,
+wall and GPU/queue wait measurements overlap and must not be added.
+
+All six native processes exited0/reaped without forced cleanup or surviving owned
+groups. Installed apps/data unchanged. Required work counts match,0 skipped draws,
+0 software vertex draws. Both LCDs byte-exact within each renderer at800/1600/2400/
+3000. Cross-renderer baseline color differences remain; no exact cross-renderer
+pixel claim.
+
+Decision: default OFF, no promotion. This profile-backed comparison-backing change
+is committed as research; locality remains a hypothesis and CPU savings unverified.
+The large late upload-arena waits remain an unresolved measured target. Do not
+repeat this bracket to select a favorable outcome. `SHARED-SHADOW-FINAL-GATE.json`
+binds source, component, correctness, profile and timing receipts. Exact scripts
+are preserved under `followup-repro`; exact tested products are retained separately.
