@@ -294,6 +294,18 @@ void BindVertex(Stage& stage, RuntimeMetalVertexMode mode) {
     }
 }
 
+// Diagnostic full-pair oracle cannot read/write either translation cache.
+thread_local bool linked_full_oracle=false;
+bool VerifyLinkedReuse() {
+    static const bool value=[] {const auto* v=std::getenv("CARA_METAL_VERIFY_LINKED_REUSE");return v && std::string_view(v)=="1";}();
+    return value;
+}
+struct LinkedProof {
+    std::uint64_t hits=0,checked=0,failures=0;
+    ~LinkedProof(){if(VerifyLinkedReuse())std::fprintf(stderr,"LINKED_REUSE_PROOF hits=%llu checked=%llu failures=%llu\n",(unsigned long long)hits,(unsigned long long)checked,(unsigned long long)failures);}
+};
+thread_local LinkedProof linked_proof;
+
 bool ReuseVertexMsl() {
     static const bool enabled = [] {
         const char* value = std::getenv("CARA_METAL_REUSE_VERTEX_MSL");
@@ -304,7 +316,7 @@ bool ReuseVertexMsl() {
 
 std::string CompileVertex(Stage& stage, std::vector<std::uint32_t> spirv,
                           RuntimeMetalVertexMode mode) {
-    if (spirv.empty())
+    if (linked_full_oracle || spirv.empty())
         return stage.Compile();
 
     struct Entry {
@@ -394,6 +406,7 @@ void BindFragment(Stage& stage, RuntimeMetalShaderPair& pair) {
 // emits its declarations and helpers before a single main function. Restrict
 // reuse to changes inside that function, never a new declaration or directive.
 std::string_view FragmentContract(std::string_view source) {
+    if(linked_full_oracle)return {};
     static const bool enabled = [] {
         const char* value = std::getenv("CARA_METAL_REUSE_LINKED_VERTEX");
         return !value || std::string_view(value) == "1";
@@ -458,6 +471,11 @@ struct LinkedVertex {
 };
 thread_local std::deque<LinkedVertex> linked_vertices;
 constexpr unsigned MaxLinkedVertices = 8;
+bool LargeLinkedContractCache() {
+    static const bool value=[] {const auto* v=std::getenv("CARA_METAL_LINKED_CONTRACT_CACHE_24");return v && std::string_view(v)=="1";}();
+    return value;
+}
+
 constexpr std::size_t MaxLinkedVertexBytes = 512 * 1024;
 
 std::optional<RuntimeMetalShaderPair> CompileMatchingFragment(const LinkedVertex& vertex,
@@ -519,6 +537,21 @@ std::optional<RuntimeMetalShaderPair> TranslateRuntimeMetalShaders(
                     it->vertex == vs && it->fragment_prefix == prefix) {
                     try {
                         if (auto result = CompileMatchingFragment(*it, fragment)) {
+                            if(VerifyLinkedReuse()) {
+                                ++linked_proof.hits;
+                                std::string expected_error;
+                                struct FullOracle {FullOracle(){linked_full_oracle=true;}~FullOracle(){linked_full_oracle=false;}};
+                                std::optional<RuntimeMetalShaderPair> expected;
+                                {FullOracle guard;expected=TranslateRuntimeMetalShaders(vs,fs,mode,raw_indices,raw_index_constants,expected_error);}
+                                if(!expected || expected->vertex!=result->vertex || expected->fragment!=result->fragment ||
+                                   expected->units!=result->units || expected->slots!=result->slots ||
+                                   expected->secondary_texture!=result->secondary_texture || expected->secondary_sampler!=result->secondary_sampler ||
+                                   expected->tertiary_texture!=result->tertiary_texture || expected->tertiary_sampler!=result->tertiary_sampler) {
+                                    ++linked_proof.failures;
+                                    throw std::logic_error("Linked reuse differs from independent full pair translation: "+expected_error);
+                                }
+                                ++linked_proof.checked;
+                            }
                             TraceLinkedAction(trace_ticket,"hit");
                             NativeMetalCost::Count(NativeMetalCost::RuntimeLinkedVertexHit, 1);
                             return result;
@@ -558,7 +591,16 @@ std::optional<RuntimeMetalShaderPair> TranslateRuntimeMetalShaders(
         Require(!desktop_clip || result.vertex.find("[[clip_distance]]") != std::string::npos,
                 "Metal vertex stage lost the fixed PICA clip plane");
         if (!prefix.empty() && vs.size() + prefix.size() + result.vertex.size() <= MaxLinkedVertexBytes) {
-            if (linked_vertices.size() == MaxLinkedVertices)
+            if(LargeLinkedContractCache()) {
+                const auto cost=vs.size()+prefix.size()+result.vertex.size();
+                std::size_t used=0;
+                for(const auto& entry:linked_vertices)used+=entry.vertex.size()+entry.fragment_prefix.size()+entry.msl.size();
+                constexpr std::size_t budget=5*1024*1024;
+                while(!linked_vertices.empty() && (linked_vertices.size()>=24 || cost>budget-used)) {
+                    const auto& entry=linked_vertices.front();used-=entry.vertex.size()+entry.fragment_prefix.size()+entry.msl.size();
+                    linked_vertices.pop_front();
+                }
+            } else if (linked_vertices.size() == MaxLinkedVertices)
                 linked_vertices.pop_front();
             linked_vertices.push_back({std::string(vs), std::string(prefix), result.vertex, mode,
                                        raw_indices, raw_index_constants, std::move(outputs)});
