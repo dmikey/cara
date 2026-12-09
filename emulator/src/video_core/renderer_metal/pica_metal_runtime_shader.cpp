@@ -137,6 +137,7 @@ std::string PrepareSource(std::string_view original, bool desktop_clip,
 }
 
 void Parse(glslang::TShader& shader, EShLanguage language, const std::string& source) {
+    NativeMetalCost::Scope phase(language==EShLangVertex?NativeMetalCost::RuntimeParseVertex:NativeMetalCost::RuntimeParseFragment);
     const char* code = source.c_str();
     shader.setStrings(&code, 1);
     shader.setAutoMapBindings(true);
@@ -153,7 +154,13 @@ void Parse(glslang::TShader& shader, EShLanguage language, const std::string& so
         throw std::runtime_error(shader.getInfoLog());
 }
 
+bool Link(glslang::TProgram& program,EShMessages flags,bool paired) {
+    NativeMetalCost::Scope phase(paired?NativeMetalCost::RuntimeLinkPair:NativeMetalCost::RuntimeLinkFragment);
+    return program.link(flags) && program.mapIO();
+}
+
 std::vector<std::uint32_t> EmitSpirv(glslang::TProgram& program, EShLanguage language) {
+    NativeMetalCost::Scope phase(language==EShLangVertex?NativeMetalCost::RuntimeSpirvVertex:NativeMetalCost::RuntimeSpirvFragment);
     const auto* stage = program.getIntermediate(language);
     Require(stage != nullptr, "linked PICA stage missing");
     glslang::SpvOptions options{};
@@ -171,6 +178,7 @@ struct Stage {
 
     Stage(std::vector<std::uint32_t> code, spv::ExecutionModel model_)
         : compiler(std::move(code)), model(model_) {
+        NativeMetalCost::Scope phase(NativeMetalCost::RuntimeStageReflect);
         auto active = compiler.get_active_interface_variables();
         resources = compiler.get_shader_resources(active);
         compiler.set_enabled_interface_variables(std::move(active));
@@ -190,6 +198,7 @@ struct Stage {
     }
 
     std::string Compile() {
+        NativeMetalCost::Scope phase(model==spv::ExecutionModelVertex?NativeMetalCost::RuntimeMslVertex:NativeMetalCost::RuntimeMslFragment);
         auto options = compiler.get_msl_options();
 #if defined(CARA_RUNTIME_MSL_IOS)
         options.platform = CompilerMSL::Options::iOS;
@@ -485,7 +494,7 @@ std::optional<RuntimeMetalShaderPair> CompileMatchingFragment(const LinkedVertex
     glslang::TProgram program;
     program.addShader(&shader);
     constexpr auto flags = static_cast<EShMessages>(EShMsgSpvRules | EShMsgVulkanRules);
-    if (!program.link(flags) || !program.mapIO())
+    if (!Link(program,flags,false))
         return std::nullopt;
     Stage stage(EmitSpirv(program, EShLangFragment), spv::ExecutionModelFragment);
     const auto inputs = InterfaceElements(stage, stage.resources.stage_inputs);
@@ -572,7 +581,7 @@ std::optional<RuntimeMetalShaderPair> TranslateRuntimeMetalShaders(
         program.addShader(&vertex_shader);
         program.addShader(&fragment_shader);
         constexpr auto flags = static_cast<EShMessages>(EShMsgSpvRules | EShMsgVulkanRules);
-        if (!program.link(flags) || !program.mapIO())
+        if (!Link(program,flags,true))
             throw std::runtime_error(program.getInfoLog());
         auto vertex_spirv = EmitSpirv(program, EShLangVertex);
         // Keep pair linking and interface/binding validation on every miss.
