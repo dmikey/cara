@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "engine": "ab8a75c3cd65edc0e4c28647aaf4a4c77c885f19fa23f24c921ecdaed9adb498",
+  "sha256": "9b6b2acd8bac26fe2159e9a073e0cf97d872224e73d1b2a9374cfb1d1146de6d",
+  "bytes": 28979351,
+  "decompressed_bytes": 165718581,
+  "backend": 2,
+  "title": "0004000000055F00",
+  "method": "Genuine normal boot, title/file1/start/Gadd, normal empty own slot1 save. No header edit or foreign archive.",
+  "boot_pid": 16268,
+  "both_panels_visually_reviewed": true,
+  "normal_native_return_claim": false,
+  "forced_owned_boot_after_completed_save": true,
+  "collector_and_lease_reaped": true
+}

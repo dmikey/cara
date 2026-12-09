@@ -1,0 +1,149 @@
+{
+  "archived": {
+    "REMAP-LAYOUT-PLAN.json": {
+      "bytes": 1423,
+      "sha256": "baeff806f613f9d71fface11dd957f9062463e93d8c0ad5e6ed2c6f35970c56d"
+    },
+    "REMAP-LAYOUT-SOURCE-READY.json": {
+      "bytes": 837,
+      "sha256": "1d4967aad63f8b9657bc89eeb57614d20293b95d5eff101e9368cd3f8b9a13fd"
+    },
+    "REMAP-LAYOUT-HARNESS-READY.json": {
+      "bytes": 1414,
+      "sha256": "d935c90e96e4bda8080218258a2041676b408646bd744bac13c05ad235fef7a7"
+    },
+    "REMAP-LAYOUT-RELEASE.json": {
+      "bytes": 711,
+      "sha256": "0bdd074c154c6f80018c72d790d502571d18fa1bc4daa9c2fd4334809eab7fa3"
+    },
+    "REMAP-LAYOUT-BINARY.json": {
+      "bytes": 802,
+      "sha256": "62eff44758b615beb12d929969d6d5eb31cf20a8690c2242db62462da09f866f"
+    },
+    "REMAP-LAYOUT-ARTIFACT-AUDIT.json": {
+      "bytes": 586,
+      "sha256": "480bfb949f9d46f262df5e2f51ea98b766ebebb5e8b5381eb0d0a07aa11d755a"
+    },
+    "REMAP-LAYOUT-AUDIT-REVIEW.json": {
+      "bytes": 371,
+      "sha256": "c37579bc62c013c52787a5bb4666a244ee311974a56f90bbfaac4cee05d1860a"
+    },
+    "REMAP-LAYOUT-GADD-READY.json": {
+      "bytes": 597,
+      "sha256": "dd7975e50b51dd5ec2d2dce65bb39a2246d91a6a36f4d9d89e81f3691d33739d"
+    },
+    "REMAP-LAYOUT-PAIR-GATE.json": {
+      "bytes": 618,
+      "sha256": "a87d8ff946d42176197b05d29269ba71541c4f92327385eb728b85877d4f42d8"
+    },
+    "REMAP-LAYOUT-PREVIEW-REVIEW.json": {
+      "bytes": 529,
+      "sha256": "83f08709efb90fc2ff53a6709d7517b679af2c4fe2b4a81e1f1ec2073388aabb"
+    },
+    "run_remap_layout_case.py": {
+      "bytes": 11886,
+      "sha256": "00af09b2532aea3f5384852df9d59960296e350b1a1914efc8dcba448e6210e7"
+    },
+    "check_remap_layout_case.py": {
+      "bytes": 3347,
+      "sha256": "cc8c868761cd66fbc446cb2e483b8774fc070ed34474ed213e555140131bccb7"
+    },
+    "check_remap_layout_pair.py": {
+      "bytes": 1954,
+      "sha256": "f9486cefca0e46b00f1100b41cce3eba2d9e56d8067b0306a6479ee101cf8bb2"
+    },
+    "explain_remap_layout.py": {
+      "bytes": 1454,
+      "sha256": "4fb6738d45d4f88c0b6725ef26902a596e3e6b601e578075110f592d8eabeb0b"
+    },
+    "audit_remap_layout_binary.py": {
+      "bytes": 3210,
+      "sha256": "3a90f59c1c0d6b660b764fc323b4259890ea21b6fb7b44d86afbd07a10c2613a"
+    },
+    "audit_remap_layout_binary.v1-TW-only.py": {
+      "bytes": 3208,
+      "sha256": "b2e01033b7a5b0fde5f94de414940608b240e9db3a060011ef831724c8c04dbe"
+    },
+    "remap-layout-trace-test.cpp": {
+      "bytes": 1160,
+      "sha256": "b4f57f5b9f87d2bb741ac136d1a477c2043c2eb989300002745130340544ed4b"
+    },
+    "stable-subrect-tie-test.cpp": {
+      "bytes": 721,
+      "sha256": "3058aae73a093e6df4533f14e25917c5a253bd7da65b69d3ae7e1a285ec8a252"
+    },
+    "STABLE-SUBRECT-SOURCE-READY.json": {
+      "bytes": 1166,
+      "sha256": "3716f429af64c9e23962d2f98c1fa7b13e198601fead8a6b012f3130f8b1261d"
+    },
+    "STABLE-SUBRECT-PLAN.json": {
+      "bytes": 1264,
+      "sha256": "5586c7b03be8bff35584661b587f81d655788b32842c5a5fef510cbbab59a881"
+    },
+    "R9/RECEIPT.json": {
+      "bytes": 4751,
+      "sha256": "fca1a0491fb4b591d53d7c28d93f3ea3342085ad56240a5daa57a13912429fd7"
+    },
+    "R9/LAYOUT-GATE.json": {
+      "bytes": 417,
+      "sha256": "71587301d4c52b641df9630d3160f2726701e2a1e8563a7c4509cb54b1f2f470"
+    },
+    "R9/remap-layout.json": {
+      "bytes": 2980,
+      "sha256": "b36c8094cc36f77968df52c45727abcd053a856eecb7ba11730261943912784d"
+    },
+    "R9/REMAP-EXPLANATION.json": {
+      "bytes": 6651,
+      "sha256": "86bca64b40d3fd1189fabb94cc436c23bf87543de8fee62d212cfa08f44a75ab"
+    },
+    "R9/logcat.txt": {
+      "bytes": 53045,
+      "sha256": "a4870640dc0e2d5666c8ef896653ae388dc1c522aa4b17f8d2ea0f126cffbad5"
+    },
+    "R9/frame-120.json": {
+      "bytes": 152,
+      "sha256": "ef333bfabb9e0e31fdfa351964704fb8d1018e983f11ec2de9623ef02cda6990"
+    },
+    "R9/frame-720.json": {
+      "bytes": 152,
+      "sha256": "1ff96a157957f80bb917f1b204e632c117482be0752674e35473a64c12771957"
+    },
+    "R9/profile.ini": {
+      "bytes": 1922,
+      "sha256": "4fb21379c703d83a71c59aa49188235af97c50ac9294a36b3fba67b43586d3d6"
+    },
+    "R10/RECEIPT.json": {
+      "bytes": 4864,
+      "sha256": "48f016440e3a22d977f1d277eb872927dec9f5c9ee5cdfa0a4139d97c2bf48eb"
+    },
+    "R10/LAYOUT-GATE.json": {
+      "bytes": 418,
+      "sha256": "f48c736284e9fe916ee85205fea075df95e3f37e00c15816bc226d4bfe89218f"
+    },
+    "R10/remap-layout.json": {
+      "bytes": 3320,
+      "sha256": "b166945ed6f77c9c82bbeeb4f27d208ea0fc9d9e449c2869ee2300ca4ff5ed85"
+    },
+    "R10/REMAP-EXPLANATION.json": {
+      "bytes": 7497,
+      "sha256": "f8d37353711153f779398745f8dbc292b6e2bda9b7cb64afd3d79d4ecabb94a6"
+    },
+    "R10/logcat.txt": {
+      "bytes": 53831,
+      "sha256": "7014a080fad7e7b5110a10d3d454a1b4c1c48ce22bd1b470134b1a04794a7ec9"
+    },
+    "R10/frame-120.json": {
+      "bytes": 152,
+      "sha256": "ef333bfabb9e0e31fdfa351964704fb8d1018e983f11ec2de9623ef02cda6990"
+    },
+    "R10/frame-720.json": {
+      "bytes": 152,
+      "sha256": "1ff96a157957f80bb917f1b204e632c117482be0752674e35473a64c12771957"
+    },
+    "R10/profile.ini": {
+      "bytes": 1921,
+      "sha256": "cc30ead9dcc2c6cee564bd0897f98de10b8f3868f6cd52e5bc6415542c695f37"
+    }
+  },
+  "excluded": "No ROM/state/raw pixels/APK/keys. Raw captures retained locally. Runtime source31d1dceb, fixed-source328f12fc not yet tested."
+}

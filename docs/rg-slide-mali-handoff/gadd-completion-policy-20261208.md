@@ -53,3 +53,5 @@ Other staging failures are retained: the first audit incorrectly required an And
 ## Completed backlog follow-up
 
 [The all-thread/remap diagnosis](gadd-remap-backlog-20261208.md) is now closed: selected output and logged guest work match, but R6 performs two extra linear remaps per refresh. That physical-work mismatch must be resolved before claiming isolated policy or scheduler benefits. The follow-up records blit/clear waits, driver-thread placement, exact limits and the next bounded provenance question.
+
+The subsequent [layout trace](gadd-shifted-view-cycle-20261208.md) reproduced the extra remaps with the opposite completion-policy association. The copy-path difference must not be presented as caused by lookup ON or OFF.

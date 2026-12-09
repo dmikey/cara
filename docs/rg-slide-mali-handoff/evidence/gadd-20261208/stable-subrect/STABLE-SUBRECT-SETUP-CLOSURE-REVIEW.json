@@ -1,0 +1,5 @@
+{
+  "initial_gate": "Expected only released; bounded lease instead saw the original setup PID gone after deliberate completed-save force-stop. Both are successful setup closure, not normal native-return proof.",
+  "evidence": "Exact PID26329/birth54557694, lease reaped, collector reaped -15, package PID absent. R11 directory absent and native never started.",
+  "action": "Use actual owned PID absence as closure gate. No archive/binary/source change or native retry."
+}

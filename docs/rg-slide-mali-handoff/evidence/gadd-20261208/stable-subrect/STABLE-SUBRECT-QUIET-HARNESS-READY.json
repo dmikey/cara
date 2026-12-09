@@ -1,0 +1,18 @@
+{
+  "source": "328f12fc",
+  "files": {
+    "run_stable_subrect_case.py": "1a7b0245bbefc18cc4dc637e53f90706c09c1673fb571947a0e5d2c122743830",
+    "check_stable_subrect_case.py": "27898a02941cc7e428a287d87852f9071b53e2584c0fbdaf6e9eb304c80fc9bd",
+    "audit_stable_subrect_binary.py": "b39d3e14c4b7527850138255bdaa01ed674390303eed4f4aca44390a9d94287c",
+    "prepare_stable_subrect_seed.py": "24ce4402a3da5fe6cc0b6d54f66580817b21cfa30b61172092168ca1e5d09e0b",
+    "stable-subrect-seed.ini": "5302e430d1b1ecdf3dc9e47b9232048d3277d1c9b9a30461d69d7dcb622f2a27",
+    "collect_stable_subrect.py": "77b672b6534d81a62d82e692f72bb35e07b273dee1237e123b2454c904176ee5",
+    "stable_subrect_lease.py": "102eb6b1f73355d276013e6591763602fe3995b692ce9aa55faceef9aaefea85",
+    "run_stable_subrect_quiet_case.py": "29bfc4a20955afec4b80cec0c87bf6235ac39a0d58a18c23046303d3226796a0",
+    "decide_stable_subrect.py": "f835b7662e6b0469a1cd652f302497571904e11f8110e17d930894ef9e0df98e",
+    "check_stable_subrect_pair.py": "01eac94e8954f6d44abec6a70beb8cfcf5bc36d24227786bd52c784c3c6c874e"
+  },
+  "quiet_reader_sha256": "e8291146871281aacb38f6b7bd4d3e408767776e6f809f572fc74c5aa37aac8e",
+  "review": "Exact cases, no native autoretry, separate stable vs completion markers, completion0 both, four diagnostic pixel proofs, metadata OFF in quiet, original scalar read-frame-v2 algorithm reused, stopfirstfailure, no public defaults.",
+  "released": false
+}

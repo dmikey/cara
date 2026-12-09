@@ -1,0 +1,36 @@
+{
+  "stage": "RETAINED_ANALYSIS_ONLY_NO_NEW_NATIVE_RELEASE",
+  "source": "328f12fcc4cb620367ac66002309a0b3396e3ddb",
+  "quiet_result": "All2400 raw scored refreshes valid. No convincing CPU/wall/p99/worst benefit beyond OFF drift; no repeat or broad default promotion.",
+  "fixed_diagnostic_examples": [
+    {
+      "case": "R12",
+      "refresh": 411,
+      "elapsed_ms": 33.77,
+      "graphics_command_CPU_ms": 15.44,
+      "guest_CPU_ms": 6.54,
+      "draw_wall_ms": 11.101,
+      "submit_wall_ms": 3.2,
+      "shader_compile_ms": 0
+    },
+    {
+      "case": "R12",
+      "refresh": 464,
+      "elapsed_ms": 39.45,
+      "graphics_command_CPU_ms": 17.09,
+      "guest_CPU_ms": 7.13,
+      "draw_wall_ms": 18.472,
+      "submit_wall_ms": 9.63,
+      "shader_compile_ms": 0
+    },
+    {
+      "case": "R12",
+      "refresh": 397,
+      "mailbox_wall_ms": 4.762,
+      "compose_wall_ms": 4.685,
+      "CV_wall_ms": 0
+    }
+  ],
+  "exclude": "Diagnostic captures120/240/480/720 add readbacks; do not treat their tails as production. Diagnostic phase spans overlap and cannot be added as exclusive costs; no direct subtraction from quiet timings.",
+  "next_question": "Attribute the still-expensive normal draw submission and presentation composition boundaries with canonical backing active. Check actual queued draw/attachment dependencies, not another lookup micro-optimization or a shader-compilation assumption. Existing R5/R6 whole-process traces are pre-fix evidence only."
+}

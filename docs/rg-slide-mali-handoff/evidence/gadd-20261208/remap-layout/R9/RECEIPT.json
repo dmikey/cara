@@ -1,0 +1,197 @@
+{
+  "passed": true,
+  "case": "R9",
+  "purpose": "Bounded remap-layout/tied-surface diagnostic with no external profiler; not a quiet performance retry diagnostic",
+  "policy": 0,
+  "mode": "diagnostic",
+  "commands": [
+    {
+      "label": "model",
+      "returncode": 0,
+      "seconds": 0.030969584
+    },
+    {
+      "label": "other-Cara-quiet",
+      "returncode": 0,
+      "seconds": 0.039984624999999996
+    },
+    {
+      "label": "stop-owned-package",
+      "returncode": 0,
+      "seconds": 0.043610417
+    },
+    {
+      "label": "seed-exists",
+      "returncode": 0,
+      "seconds": 0.029794457999999996
+    },
+    {
+      "label": "seed-state-hash",
+      "returncode": 0,
+      "seconds": 0.061412750000000016
+    },
+    {
+      "label": "freeze-seed",
+      "returncode": 0,
+      "seconds": 0.03585249999999998
+    },
+    {
+      "label": "clone-seed",
+      "returncode": 0,
+      "seconds": 0.07035966599999999
+    },
+    {
+      "label": "preserve-copied-proofs",
+      "returncode": 0,
+      "seconds": 0.03719337500000003
+    },
+    {
+      "label": "create-app-owned-proof-directory",
+      "returncode": 0,
+      "seconds": 0.041515250000000004
+    },
+    {
+      "label": "capture-directory-writable",
+      "returncode": 0,
+      "seconds": 0.038896750000000035
+    },
+    {
+      "label": "preserve-copied-logs",
+      "returncode": 0,
+      "seconds": 0.03352891600000002
+    },
+    {
+      "label": "create-app-owned-log-directory",
+      "returncode": 0,
+      "seconds": 0.038151459000000054
+    },
+    {
+      "label": "log-directory-writable",
+      "returncode": 0,
+      "seconds": 0.038812999999999986
+    },
+    {
+      "label": "cloned-state-hash",
+      "returncode": 0,
+      "seconds": 0.05729179200000001
+    },
+    {
+      "label": "push-config",
+      "returncode": 0,
+      "seconds": 0.02365854199999995
+    },
+    {
+      "label": "launch",
+      "returncode": 0,
+      "seconds": 0.4290727499999999
+    },
+    {
+      "label": "pid",
+      "returncode": 0,
+      "seconds": 0.046527207999999876
+    },
+    {
+      "label": "thread-gone-0",
+      "returncode": 0,
+      "seconds": 0.09123837499999965
+    },
+    {
+      "label": "postexit-full-pid-log",
+      "returncode": 0,
+      "seconds": 0.05465274999999892
+    },
+    {
+      "label": "pull-remap-layout",
+      "returncode": 0,
+      "seconds": 0.025931750000001585
+    },
+    {
+      "label": "postexit-process-stat",
+      "returncode": 0,
+      "seconds": 0.04647654200000062
+    },
+    {
+      "label": "process-clock-ticks",
+      "returncode": 0,
+      "seconds": 0.03467433300000167
+    },
+    {
+      "label": "pull-frame-120.json",
+      "returncode": 0,
+      "seconds": 0.021934874999999465
+    },
+    {
+      "label": "pull-frame-120.rgba",
+      "returncode": 0,
+      "seconds": 0.04052995800000048
+    },
+    {
+      "label": "pull-frame-720.json",
+      "returncode": 0,
+      "seconds": 0.022352165999997453
+    },
+    {
+      "label": "pull-frame-720.rgba",
+      "returncode": 0,
+      "seconds": 0.04038166599999826
+    },
+    {
+      "label": "final-seed-hash",
+      "returncode": 0,
+      "seconds": 0.056062166000000246
+    },
+    {
+      "label": "guest-files-nand",
+      "returncode": 0,
+      "seconds": 0.06688470899999999
+    },
+    {
+      "label": "guest-files-sdmc",
+      "returncode": 0,
+      "seconds": 0.04777837500000004
+    },
+    {
+      "label": "guest-files-sysdata",
+      "returncode": 0,
+      "seconds": 0.0344817500000012
+    },
+    {
+      "label": "close-owned-cached-process",
+      "returncode": 0,
+      "seconds": 0.04889287499999995
+    },
+    {
+      "label": "confirm-owned-package-closed",
+      "returncode": 0,
+      "seconds": 0.042431624999998974
+    }
+  ],
+  "pid": 18851,
+  "state": {
+    "passed": true,
+    "engine": "ab8a75c3cd65edc0e4c28647aaf4a4c77c885f19fa23f24c921ecdaed9adb498",
+    "sha256": "9b6b2acd8bac26fe2159e9a073e0cf97d872224e73d1b2a9374cfb1d1146de6d",
+    "bytes": 28979351,
+    "decompressed_bytes": 165718581,
+    "backend": 2,
+    "title": "0004000000055F00",
+    "method": "Genuine normal boot, title/file1/start/Gadd, normal empty own slot1 save. No header edit or foreign archive.",
+    "boot_pid": 16268,
+    "both_panels_visually_reviewed": true,
+    "normal_native_return_claim": false,
+    "forced_owned_boot_after_completed_save": true,
+    "collector_and_lease_reaped": true
+  },
+  "owner_tid": 18894,
+  "external_observers": "NONE: bounded in-process metadata only",
+  "duration_to_stop_seconds": 24.932527916,
+  "observers_closed": true,
+  "native_thread_returned": true,
+  "process_lifetime_cpu_ticks": {
+    "user": 2490,
+    "system": 318,
+    "clock_ticks_per_second": 100,
+    "start_tick": 54472703
+  },
+  "process_lifetime_cpu_seconds": 28.08
+}

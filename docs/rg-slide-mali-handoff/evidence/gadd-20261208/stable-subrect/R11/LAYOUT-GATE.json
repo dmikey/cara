@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "case": "R11",
+  "native_GL_cleanup_PASS": true,
+  "metadata_no_overflow": true,
+  "independent_remap_call_byte_closure": true,
+  "remap_calls": 3605,
+  "remap_bytes": 448060510,
+  "unique_remap_keys": 9,
+  "unique_tie_keys": 1,
+  "creation_count": 6005,
+  "physical_work_is_diagnostic_not_quiet_timing": true,
+  "raw_sha256": "f1d2802b9134eb36f0a05342e3036e5b76137180d876cf10d2c1a466356f1c41"
+}

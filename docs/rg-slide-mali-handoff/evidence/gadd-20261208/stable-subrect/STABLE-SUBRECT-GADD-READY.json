@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "engine": "bf77c21ae36197674f82845ca56dc22e3a9ba7e116643cf7b3c9e15659648b87",
+  "sha256": "7e3392003ee4facd8a3712e921c8b00f71cf7f7126dccd5038f580434cb17e3e",
+  "bytes": 28968429,
+  "decompressed_bytes": 165722601,
+  "backend": 2,
+  "title": "0004000000055F00",
+  "method": "Genuine normal boot/file1/start/Gadd Where to Luigi, normal empty own slot1 save. No foreign archive or header edits.",
+  "boot_pid": 26329,
+  "both_panels_visually_reviewed": true,
+  "forced_owned_boot_after_completed_save": true,
+  "normal_native_return_claim": false,
+  "collector_and_lease_reaped": true
+}

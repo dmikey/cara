@@ -23,7 +23,7 @@ Every recorder window reconciles to independent remap call/byte counters, overfl
 
 **Equal selected output and guest work did not imply equal host copy work.** The extra two remaps are not yet proved redundant or caused by the completion-policy option. They could reflect earlier surface/view selection. This also limits interpreting the previous CPU difference as an isolated lookup saving; it remains an observed bracket difference and a failed end-to-end adoption.
 
-Source inspection finds a concrete possible instability: `SurfaceSet` uses the default `std::set<shared_ptr<CachedSurface>>` pointer ordering. `FindMatch` ranks resolution scale, validity and copyable interval length, then keeps the first tied candidate. `TryRemapSurface` similarly takes the first valid source rectangle. Neither ordering is a stable logical layout identity across processes. This establishes a potential mechanism, **not which choice caused these remaps**. `CanCopy` already precedes remapping and requires a compatible subrectangle or fill, including tiling, stride and addressing checks. Merely seeing linear32bpp on both sides does not justify replacing the remap with a blit.
+Source inspection finds a concrete possible instability: `SurfaceSet` uses the default `std::set<shared_ptr<CachedSurface>>` shared-ownership ordering (`owner_before`). `FindMatch` ranks resolution scale, validity and copyable interval length, then keeps the first tied candidate. `TryRemapSurface` similarly takes the first valid source rectangle. Neither ordering is a stable logical layout identity across processes. This establishes a potential mechanism, **not which choice caused these remaps**. `CanCopy` already precedes remapping and requires a compatible subrectangle or fill, including tiling, stride and addressing checks. Merely seeing linear32bpp on both sides does not justify replacing the remap with a blit.
 
 ## The wait lands mainly at blits and clears
 
@@ -54,3 +54,7 @@ Completion reference remains default OFF: prior quiet wall mean29.87ms OFF versu
 The next bounded trace must join the earliest divergent acquisition to stable creation identities, full layouts/addresses/strides, exact CanCopy rejection predicates, valid intervals and writer provenance. Capture tied candidates as well as the winner. It must have fixed storage bounds, overflow rejection and count/byte reconciliation before any selection change is tried. This is preferable to guessing that linear remaps can be skipped or treating backend placement as the cause. [Source-reviewed next question, not a runtime release](evidence/gadd-20261208/remap-allthread/NEXT-PROVENANCE-PLAN.json).
 
 [Measurements and source-bound evidence](evidence/gadd-20261208/remap-allthread/FINDINGS.json) · [Evidence manifest, including hashes of locally retained large traces](evidence/gadd-20261208/remap-allthread/MANIFEST.json).
+
+## Follow-up: shifted views identified
+
+[The bounded layout trace](gadd-shifted-view-cycle-20261208.md) reproduced the three-versus-five path and joined it to the same two equal-ranked linear views, offset by 32 bytes. Choosing the shifted view adds two 212,480-byte remaps per refresh. This is now an observed host alias cycle, rather than only a selection hypothesis. A default-off canonical tie fix is staged; physical-device correctness and quiet timing gates remain required.

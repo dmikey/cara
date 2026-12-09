@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "cases": [
+    "R11",
+    "R12"
+  ],
+  "both_LCD_raw_metadata_ticks_exact": true,
+  "selected_proof_frames": [
+    120,
+    240,
+    480,
+    720
+  ],
+  "guest_files_exact": true,
+  "all_logged_required_work_exact": true,
+  "steady_600_refreshes": {
+    "R11": {
+      "calls": 3000,
+      "bytes": 372940800
+    },
+    "R12": {
+      "calls": 1800,
+      "bytes": 117964800
+    }
+  },
+  "completion_reference_OFF_both": true,
+  "canonical_actual_owner_flag_0_1": true,
+  "extra_remaps_avoided": true,
+  "required_three_tiled_linear_remaps_preserved": true,
+  "performance_release_allowed": true,
+  "scope": "Same fixed-source diagnostic pair; selected parity and work, not wholeVRAM/CPU proof. If original already3, close zero-avoidance window with no quiet gain test."
+}
