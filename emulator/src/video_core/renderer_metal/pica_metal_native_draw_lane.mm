@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include "video_core/renderer_metal/pica_metal_private_byte_export.h"
 #include "video_core/renderer_metal/pica_metal_native_draw_lane.h"
 #include "video_core/renderer_metal/pica_metal_striped_source.hh"
 #include "video_core/renderer_metal/exporter-adapter/pica_metal_queued_color_export.hh"
@@ -7,6 +8,8 @@
 #include "video_core/renderer_metal/pica_metal_copy_row_runs.hh"
 
 #include <algorithm>
+#include <atomic>
+#include <cstdio>
 #include <array>
 #include <TargetConditionals.h>
 #include <cstring>
@@ -41,6 +44,24 @@ std::optional<LinearColorTransferPlan> PlanNativeLinearColorTransfer(DisplayTran
 
 namespace Cara {
 namespace {
+
+// Diagnostic incidence only: no clocks, guest changes or GPU operations.
+struct PrivateOutputWitness {
+    const bool enabled = [] {
+        const auto* value = std::getenv("CARA_METAL_PRIVATE_RGB565_WITNESS");
+        return value && std::string_view(value) == "1";
+    }();
+    std::atomic<u64> eligible{0}, selected{0}, selected_bytes{0};
+    std::atomic<u64> exports{0}, export_bytes{0}, export_failures{0};
+    ~PrivateOutputWitness() {
+        if (enabled)
+            std::fprintf(stderr, "Private RGB565 witness eligible=%llu selected=%llu bytes=%llu exports=%llu export_bytes=%llu failures=%llu\n",
+                (unsigned long long)eligible.load(), (unsigned long long)selected.load(),
+                (unsigned long long)selected_bytes.load(), (unsigned long long)exports.load(),
+                (unsigned long long)export_bytes.load(), (unsigned long long)export_failures.load());
+    }
+};
+PrivateOutputWitness& PrivateWitness() { static PrivateOutputWitness value; return value; }
 
 // Only the canonical VRAM aperture has complete write coverage here.
 constexpr u32 MaxResidentSourceBytes = 1024 * 1024;
@@ -555,6 +576,65 @@ void PicaMetalNativeDrawLane::PublishBytes(id<MTLCommandBuffer> command, id<MTLB
     const auto bytes = rows.footprint;
     const auto published = PrepareBytePublications(command, buffer, rows, ++byte_generation,
                                                     submissions.Predecessors());
+    const auto writes = published.Writes();
+
+    try {
+        [command commit];
+        Track(command);
+        submissions.SealNativeWrites(writes);
+        authority.Publish(writes);
+        InvalidateAttachments({bytes.begin, bytes.end});
+        for (const auto& write : writes)
+            InvalidateDecodedTextures(queue, write.begin, write.end);
+        if (write_notice) {
+            for (const auto& write : writes)
+                write_notice(write.begin, write.end);
+        }
+    } catch (...) {
+        submissions.RejectWrites();
+        throw;
+    }
+}
+void PicaMetalNativeDrawLane::PublishPrivateRgb565(id<MTLCommandBuffer> command,
+    id<MTLBuffer> buffer, MetalTransfer::GuestInterval bytes, u32 width, u32 height) {
+    NativeMetalCost::Scope cost(NativeMetalCost::PublishBytesHost);
+    if (NativeMetalCost::OverlapTransfers()) {
+        NativeMetalCost::Scope reserve(NativeMetalCost::LateTransferReserve);
+        // Command creation and encoding need no submitted slot. Keep the
+        // original bounded queue and reserve before publishing any ownership.
+        submissions.Retire(false);
+        submissions.Reserve();
+    }
+    if (byte_generation == std::numeric_limits<u64>::max())
+        submissions.Fail("Native Metal byte backing generation exhausted");
+
+    if (submissions.Full())
+        submissions.Fail("Native Metal transfer lacks a reserved submission slot");
+    if (!width || !height || bytes.begin >= bytes.end ||
+        bytes.end > std::numeric_limits<PAddr>::max() ||
+        u64{width}*height*2u != bytes.Size())
+        submissions.Fail("Private RGB565 output is not a fully covered dense image");
+    auto exporter = MakePrivateByteExport(buffer, command, ++byte_generation, bytes.begin, bytes.end);
+    if (!exporter) submissions.Fail("Invalid private RGB565 byte writer");
+    // The only callback remains the closed, tested exporter. Count its result
+    // after all standard MetalSurfaceWriter completion checks, without bypass.
+    if (PrivateWitness().enabled) {
+        exporter = [closed = std::move(exporter)](id<MTLCommandQueue> q,
+            id<MTLResource> resource, u64 generation, PAddr begin, PAddr end,
+            std::span<u8> output) {
+            const bool passed = closed(q, resource, generation, begin, end, output);
+            auto& witness = PrivateWitness();
+            witness.exports.fetch_add(1, std::memory_order_relaxed);
+            witness.export_bytes.fetch_add(output.size(), std::memory_order_relaxed);
+            if (!passed) witness.export_failures.fetch_add(1, std::memory_order_relaxed);
+            return passed;
+        };
+    }
+    const auto writer = std::make_shared<MetalSurfaceWriter>(buffer, command, byte_generation,
+        bytes.begin, bytes.end, std::move(exporter), 0, submissions.Predecessors(), buffer);
+    BytePublications published;
+    if (NativeMetalCost::ReduceCopyQueueWork()) published.dense = {bytes.begin, bytes.end, writer};
+    else published.striped.push_back({bytes.begin, bytes.end, writer});
     const auto writes = published.Writes();
 
     try {
@@ -1371,7 +1451,30 @@ void PicaMetalNativeDrawLane::TransferDisplay(
             retile = cached;
         }
         const auto command = [queue commandBuffer];
-        const auto output = AllocateBytes(*dst);
+        static const bool private_rgb565 = [] {
+            const auto* value = std::getenv("CARA_METAL_PRIVATE_RGB565_OUTPUT");
+            return value && std::string_view(value) == "1";
+        }();
+        const bool private_eligible = group.Resolution().Factor() == 1 &&
+            !scaled_crop && !rgb8_retile && !linear_to_tiles && !packed16 &&
+            (rgb565 || layout_flags == 0x2004u) &&
+            dst->Size() == u64{registers.output_width}*registers.output_height*2u &&
+            dst->Size()%4u == 0 && dst->end <= std::numeric_limits<PAddr>::max() &&
+            dst->Size() <= MaxBackingBytes &&
+            dst->Size() <= queue.device.maxBufferLength;
+        const bool private_output = private_rgb565 && private_eligible;
+        if (private_eligible && PrivateWitness().enabled) {
+            auto& witness = PrivateWitness();
+            witness.eligible.fetch_add(1, std::memory_order_relaxed);
+            if (private_output) {
+                witness.selected.fetch_add(1, std::memory_order_relaxed);
+                witness.selected_bytes.fetch_add(dst->Size(), std::memory_order_relaxed);
+            }
+        }
+        const auto output = private_output
+            ? [queue.device newBufferWithLength:dst->Size()
+                options:MTLResourceStorageModePrivate | MTLResourceHazardTrackingModeTracked]
+            : AllocateBytes(*dst);
         if (group.Resolution().Factor() > 1 && layout_flags == 0x2004u &&
             resident_color && resident_color->rgba8) {
             const auto& layout = *resident_color->rgba8;
@@ -1435,7 +1538,10 @@ void PicaMetalNativeDrawLane::TransferDisplay(
         if (scaled_crop && scaled_crop->destination_bpp == 2u)
             NativeMetalCost::Count(NativeMetalCost::DisplayScaledCropRgb565, 1);
         [encoder endEncoding];
-        PublishBytes(command, output, DenseRows(*dst));
+        if (private_output)
+            PublishPrivateRgb565(command, output, *dst, output_width, output_height);
+        else
+            PublishBytes(command, output, DenseRows(*dst));
         return;
     }
     if (const auto color = MetalTransfer::PlanNativeLinearColorTransfer(registers)) {

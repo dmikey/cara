@@ -106,6 +106,8 @@ private:
     id<MTLBuffer> AllocateBytes(MetalTransfer::GuestInterval bytes);
     void PublishBytes(id<MTLCommandBuffer> command, id<MTLBuffer> buffer,
                       const MetalTransfer::Rows& rows);
+    void PublishPrivateRgb565(id<MTLCommandBuffer> command, id<MTLBuffer> buffer,
+                             MetalTransfer::GuestInterval bytes, u32 width, u32 height);
     id<MTLTexture> ResolveRgba8(const MetalRgba8Layout& layout, u64* backing_generation = nullptr);
     void Track(id<MTLCommandBuffer> command,
                std::shared_ptr<const PicaMetalValidationReceipt> validation = {});
