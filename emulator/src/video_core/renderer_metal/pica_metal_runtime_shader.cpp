@@ -487,8 +487,43 @@ bool LargeLinkedContractCache() {
 
 constexpr std::size_t MaxLinkedVertexBytes = 512 * 1024;
 
+// Standalone fragment results are independent of the selected vertex body,
+// but their complete interface must still fit the selected linked contract.
+// Cache only successfully parsed/linked/reflected/bound/compiled fragment stages.
+struct CachedFragmentTranslation {
+    std::string source;
+    RuntimeMetalShaderPair result; // vertex remains empty; no VS payload retained.
+    std::set<Interface> inputs;
+    RuntimeMetalVertexMode mode;
+    bool raw,constants;
+    std::size_t bytes;
+};
+struct FragmentTranslations {
+    std::deque<CachedFragmentTranslation> entries;
+    std::size_t bytes=0;
+};
+FragmentTranslations* FragmentTranslationCache() {
+    static const bool enabled=[] {const auto* v=std::getenv("CARA_METAL_REUSE_FRAGMENT_TRANSLATION");return v && std::string_view(v)=="1";}();
+    if(!enabled || linked_full_oracle)return nullptr;
+    thread_local FragmentTranslations cache;
+    return &cache;
+}
+
 std::optional<RuntimeMetalShaderPair> CompileMatchingFragment(const LinkedVertex& vertex,
                                                              const std::string& fragment) {
+    auto* cache=FragmentTranslationCache();
+    if(cache) {
+        for(auto it=cache->entries.rbegin();it!=cache->entries.rend();++it) {
+            if(it->mode==vertex.mode && it->raw==vertex.raw && it->constants==vertex.constants &&
+               it->source==fragment &&
+               std::includes(vertex.outputs.begin(),vertex.outputs.end(),it->inputs.begin(),it->inputs.end())) {
+                auto result=it->result;result.vertex=vertex.msl;
+                NativeMetalCost::Count(NativeMetalCost::RuntimeFragmentTranslationHit,1);
+                return result;
+            }
+        }
+        NativeMetalCost::Count(NativeMetalCost::RuntimeFragmentTranslationMiss,1);
+    }
     glslang::TShader shader(EShLangFragment);
     Parse(shader, EShLangFragment, fragment);
     glslang::TProgram program;
@@ -503,6 +538,17 @@ std::optional<RuntimeMetalShaderPair> CompileMatchingFragment(const LinkedVertex
     RuntimeMetalShaderPair result;
     BindFragment(stage, result);
     result.fragment = stage.Compile();
+    if(cache) {
+        constexpr std::size_t budget=4*1024*1024,entry_limit=64,max_entry=256*1024;
+        const auto bytes=fragment.size()+result.fragment.size();
+        if(bytes<=max_entry) {
+            while(!cache->entries.empty() && (cache->entries.size()>=entry_limit || bytes>budget-cache->bytes)) {
+                cache->bytes-=cache->entries.front().bytes;cache->entries.pop_front();
+            }
+            cache->entries.push_back({fragment,result,inputs,vertex.mode,vertex.raw,vertex.constants,bytes});
+            cache->bytes+=bytes;
+        }
+    }
     result.vertex = vertex.msl;
     return result;
 }
