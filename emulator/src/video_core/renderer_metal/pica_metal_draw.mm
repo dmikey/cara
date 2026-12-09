@@ -1005,6 +1005,7 @@ bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& 
             return false;
         auto snapshot = draw;
         snapshot.packed_vertices = {};
+        snapshot.validated_vertex_image.reset();
         snapshot.expanded_indices = {};
         snapshot.layout_uniform = {};
         snapshot.vs_uniform = {};

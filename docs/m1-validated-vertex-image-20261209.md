@@ -1,6 +1,6 @@
 # M1 validated vertex-image reuse, 2026-12-09
 
-Status: source staged, CPU component passed; engine/game/performance pending.
+Status: CLOSED, default OFF. CPU and selected-game correctness passed; performance adoption failed. Do not repeat this bracket or promote the option.
 Default OFF (`CARA_METAL_VALIDATED_VERTEX_IMAGE=1` opts in).
 
 The preceding current-main profile observed approximately1.29ms/ref vertex
@@ -58,3 +58,108 @@ witness. Judge total process CPU, owner CPU, native wall/lifetime CPU and frame
 tails together against OFF drift. No default promotion or speed claim yet.
 
 Local receipts: workspace outputs/cara-m1-validated-vertex-image-20261209.
+
+
+## Actual M1 results: correct, no accepted CPU improvement
+
+Tested engine **b26d62cf**. Actual Metal build17.318s and matching OpenGL build
+0.569s passed with owned-session monitoring, no cleanup. The first build launcher
+pointed to a nonexistent shader-source cache and stopped before configure/compiler;
+that receipt is retained. Correcting only its path to the existing pinned cache
+required no fetch or dependency rebuild. Attempt2 was the first actual engine
+configure/build. The preceding experiment's exact products were frozen first.
+
+One OFF/ON diagnostic pair passed at JIT, guest CLK100/all4timers, sound,1x,
+pacing100 and frameSkipOFF. All3001 selected CPU/tick/work ledger rows,
+persistent guest bytes and four selected both-LCD captures matched exactly.
+The original installed app data was unchanged; both native children exit0,
+reaped, unforced, no surviving owned groups.
+
+ON made **1645284 projected decisions**, all independently checked against the
+original FULL comparison, **zero disagreements**. The witness reported
+19483943810 requested compared bytes and2210342014 skipped zero-complement
+bytes. This is only **10.1886%** of those comparison spans; most bytes are live
+payload and still require validation. These lengths are not measured memory
+bandwidth: memcmp may stop early on inequality. GPU upload/hit/miss semantics
+are unchanged; no reduction in necessary uploads is claimed.
+
+A separate six-case quiet bracket passed all state/work/persistent-data,
+selected-screen and process-cleanup gates, with witness/full oracle/Metal API
+validation instrumentation OFF. Same-renderer captures were exact; existing
+cross-renderer precision differences are reported, not called pixel perfect.
+
+| Case | Process CPU ms/ref | Owner CPU ms/ref | Mean elapsed ms | p99 ms | Worst ms / refresh |
+|---|---:|---:|---:|---:|---:|
+|G1|18.08819|9.60849|17.13720|32.47433|45.43796 / 2605|
+|O1|18.94307|14.12757|17.18862|19.29067|19.59083 / 2756|
+|V1|19.16931|14.34413|17.28515|19.41737|22.03129 / 2743|
+|V2|19.20652|14.35608|17.18949|19.25371|19.45329 / 2767|
+|O2|20.41471|15.03516|18.07971|23.01300|28.49312 / 2468|
+|G2|16.73634|9.22072|16.60618|17.15275|17.38563 / 2526|
+
+ROI2400–2800. OFF process CPU18.94307/20.41471, ON19.16931/19.20652ms/ref.
+Both ON repeats did not beat the faster OFF control. The closest margin was
+negative0.26345ms against OFF drift1.471635ms. Native wall/lifetime CPU provided
+no beyond-drift support; the whole-replay slowest120-refresh guard also failed.
+No cherry-picking the slower OFF or presenting the average as a proved win.
+Metal remains behind the OpenGL controls in this measurement.
+
+## Did the CPU saving just become a wait?
+
+Complete policy windows inside the ROI covered360 of400 refreshes in each Metal
+case. Existing CSV wait fields are already means over120 accepted samples,
+not cumulative totals. These scopes exclude unrecorded leading/trailing samples,
+final drain and other driver/GPU waits; they are not added to CPU or elapsed time.
+
+| Case | Queue capacity wait ms/sample | Upload-arena wait ms/sample |
+|---|---:|---:|
+|O1|0.00000000|0.00294433|
+|V1|0.00000000|0.00208667|
+|V2|0.00000000|0.00157600|
+|O2|0.00000000|0.03959600|
+
+The observed queue/arena waits did not rise on ON. This does **not** establish a
+CPU saving: total process and owner CPU did not reliably improve in the first
+place. The new path still assembles current guest bytes, then compares their live
+payload at upload. Immutable image/control-block/coverage metadata is constructed
+per capture. That source-level extra work is a candidate explanation, not a
+measured exclusive allocation cost. No attributable GPU utilization or shader
+stage conclusion follows from this bracket.
+
+## Next source target, not implemented or performance-tested
+
+Combine authoritative capture and upload validation instead of adding another
+immutable wrapper around already captured bytes. A candidate cache image must
+strongly own its GPU resource AND immutable CPU shadow, with exact device,
+format, dimensions, stride, coverage, generation and lane metadata. Existing
+`GuestRamView` borrowing may compare ownerless current RAM directly; pending or
+GPU-owned aliases must retain the original ordered read/export and error checks.
+All current guest reads and their order remain mandatory.
+
+On a complete hit, mint a closed validation result for that exact cache image,
+so UploadDraw can consume the retained texture without another full comparison
+or CPU staging copy. On a partial miss, own the first changed view before any
+callback; previously checked chunks can come from the immutable shadow because
+they already matched at the original read point. Read remaining ranges exactly
+once in original order. A failed later read must not publish a hit. Never use a
+bare address, dirty-page bit or revision to bypass byte validity. Cached-node
+pointers cannot survive reentrant callbacks or eviction without strong ownership.
+The current zero-padding certificate alone does not prove this larger route.
+
+## Post-test lifetime review
+
+The existing deferred-draw constructor clears its CPU spans after UploadDraw
+has copied them into immutable GPU ranges. It also needs to drop the newly added
+CPU image lease there; otherwise deferred paths can retain unnecessary CPU data.
+The one-line reset is source-reviewed after the tested bracket and is built
+separately. It is not a new measured speed result, nor a deferred-gameplay proof.
+The measured normal profile denies deferred batching via uniform reuse; do not
+claim the post-test source is the exact b26d62cf benchmark binary. Actual proof
+products are retained before this follow-up build. The experimental flag remains
+OFF and this branch is not promoted to main.
+
+All failed setup receipts, exact source/binary hashes, full environments, inputs,
+raw ledgers, screenshots, persistent-data checks, wait4/host records and complete
+controls remain under `outputs/cara-m1-validated-vertex-image-20261209`.
+No user app, renderer default or installed settings were changed. Public summary
+contains no ROM, save archive or original-user-data inventory.
