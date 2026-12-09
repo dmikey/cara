@@ -384,7 +384,8 @@ std::optional<DrawUploads> UploadDraw(id<MTLCommandBuffer> commands, PicaMetalUp
     if (!stage_in) {
         const auto format = packed ? MTLPixelFormatRGBA32Uint : MTLPixelFormatRGBA32Float;
         vertices = arena.Copy2D(d.packed_vertices, format, row_width,
-                                d.packed_vertices.size() / vertex_row_bytes, vertex_row_bytes);
+                                d.packed_vertices.size() / vertex_row_bytes, vertex_row_bytes,
+                                d.captured_vertices ? &*d.captured_vertices : nullptr);
         const auto index_width = raw_indices ? MetalRawIndexRow : row_width;
         const auto index_bytes = index_width * sizeof(std::uint16_t);
         indices = paired ? d.pair_indices->pair_texture :
@@ -1005,6 +1006,7 @@ bool EncodeGroupedMetalDraw(id<MTLCommandBuffer> command, PicaMetalUploadArena& 
             return false;
         auto snapshot = draw;
         snapshot.packed_vertices = {};
+        snapshot.captured_vertices.reset();
         snapshot.expanded_indices = {};
         snapshot.layout_uniform = {};
         snapshot.vs_uniform = {};

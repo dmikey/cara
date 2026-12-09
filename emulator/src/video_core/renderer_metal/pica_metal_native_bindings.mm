@@ -1050,7 +1050,10 @@ std::optional<NativePicaDrawBindings> PicaMetalNativeBindings::Prepare(
         }
         vertex_inputs = Measure(3, [&] {
             auto* staging = storage ? &*storage->vertex_inputs : nullptr;
-            return use_raw_indices ? CaptureMetalRawIndices(state, indexed, mask, visible, staging)
+            const SinglePassVertexBuilder::Compare compare=[&](PAddr address,std::span<const u8> expected,std::vector<u8>& observed) {
+                return lane.CompareVertexGuest(address,expected,observed,VerifySinglePassVertex());
+            };
+            return use_raw_indices ? CaptureMetalRawIndices(state, indexed, mask, visible, staging, compare)
                                    : CapturePicaMetalPackedInputs(state, indexed, mask, visible);
         });
         if (vertex_inputs) {
@@ -1442,7 +1445,9 @@ std::optional<NativePicaDrawBindings> PicaMetalNativeBindings::Prepare(
             elements |= static_cast<std::int32_t>((mode << 3) | (first << 7));
             out.draw.unique_source_vertices = vertices.unique_dense_vertices;
         }
-        out.draw.packed_vertices = std::as_bytes(std::span(vertices.vertices));
+        out.draw.captured_vertices=vertices.captured_vertices;
+        out.draw.packed_vertices=vertices.captured_vertices ? vertices.captured_vertices->Bytes()
+            : std::as_bytes(std::span(vertices.vertices));
         out.draw.expanded_indices = std::as_bytes(std::span(vertices.indices));
         if (pica.vertex_mode == Mode::PairIndexed)
             vertices.layout = OpenGL::CanonicalPackedVertexLayout(vertices.layout);

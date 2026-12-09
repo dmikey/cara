@@ -4,6 +4,7 @@
 #include <array>
 #include <optional>
 #include <vector>
+#include "pica_metal_captured_vertex_input.h"
 #include "video_core/renderer_metal/pica_metal_guest_authority.h"
 
 namespace Pica {
@@ -14,6 +15,7 @@ namespace Cara {
 
 struct PicaMetalPackedInputs {
     std::vector<u8> vertices;
+    std::optional<CapturedVertexInput> captured_vertices;
     std::vector<u16> indices;
     std::array<std::array<s32, 4>, 16> layout{};
     u32 vertex_count = 0;

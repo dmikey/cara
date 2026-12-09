@@ -25,7 +25,8 @@ inline thread_local u64 raw_read_plan_misses = 0;
 // expands each triangle slot and rebases its index at the existing fetch.
 inline std::optional<PicaMetalPackedInputs> CaptureMetalRawIndices(
     const Pica::State& state, bool indexed, u16 selected_inputs,
-    const MetalGuestAuthority::GuestReader& read, PicaMetalPackedInputs* staging = nullptr) {
+    const MetalGuestAuthority::GuestReader& read, PicaMetalPackedInputs* staging = nullptr,
+    const SinglePassVertexBuilder::Compare& compare = {}) {
     const auto& regs = state.regs;
     const auto& pipe = regs.pipeline;
     using Topology = Pica::PipelineRegs::TriangleTopology;
@@ -370,6 +371,31 @@ inline std::optional<PicaMetalPackedInputs> CaptureMetalRawIndices(
     }
     result.layout = selected.layout;
     constexpr auto row_bytes = OpenGL::IOS_VERTEX_INPUT_WIDTH * sizeof(Constants::value_type);
+    static const bool single_pass=[] { const auto* v=std::getenv("CARA_METAL_SINGLE_PASS_VERTEX"); return v && std::string_view(v)=="1"; }();
+    if(single_pass && compare) {
+        const auto image_bytes=((selected.buffer_bytes+row_bytes-1)/row_bytes)*row_bytes;
+        if(image_bytes<=SinglePassVertexBuilder::MaxBytes) {
+            thread_local SinglePassVertexCache cache;
+            const auto ticket=cache.Begin(VideoCore::GetCurrentFrame());
+            if(ticket.valid) {
+                std::array<VertexCaptureRange,17> coverage{};std::size_t ranges=1;
+                coverage[0]={0,sizeof(constants)};
+                for(const auto& range:selected.ranges)
+                    coverage[ranges++]={range.destination,range.end-range.begin};
+                SinglePassVertexBuilder builder(image_bytes,
+                    {reinterpret_cast<const u8*>(constants.data()),sizeof(constants)},
+                    std::span(coverage).first(ranges),cache.Candidate(ticket),VerifySinglePassVertex());
+                for(const auto& range:selected.ranges)
+                    if(!builder.Range(static_cast<PAddr>((relative?base:0)+range.begin),
+                        {range.destination,range.end-range.begin},read,compare))return std::nullopt;
+                auto captured=builder.Finish();
+                if(!captured)return std::nullopt;
+                cache.Store(ticket,*captured);result.captured_vertices=std::move(captured);
+                return result;
+            }
+        }
+    }
+
     result.vertices.resize(((selected.buffer_bytes + row_bytes - 1) / row_bytes) * row_bytes);
     std::memcpy(result.vertices.data(), constants.data(), sizeof(constants));
     std::size_t written = sizeof(constants);

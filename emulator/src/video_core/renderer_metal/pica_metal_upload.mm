@@ -14,6 +14,12 @@
 #include <unordered_map>
 
 namespace Cara {
+struct CapturedVertexGpuUpload {
+    id<MTLTexture> texture;
+    id<MTLDevice> device;
+    MTLPixelFormat format;
+    NSUInteger width,height,source_pitch;
+};
 namespace {
 
 // Only candidate-order metadata is invalidated here. Immutable input textures
@@ -271,6 +277,10 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
     if (reuse_recent)
         cache->recent[recent_slot] = &inserted->second;
     cache->used += cost;
+    if(single_pass_vertex_witness.enabled) {
+        ++single_pass_vertex_witness.texture_uploads;
+        single_pass_vertex_witness.upload_bytes+=source.size_bytes();
+    }
     return texture;
 }
 
@@ -361,7 +371,10 @@ std::optional<PicaMetalUploadArena::Range> PicaMetalUploadArena::Copy(
 
 id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, MTLPixelFormat format,
                                            NSUInteger width, NSUInteger height,
-                                           NSUInteger source_row_bytes) {
+                                           NSUInteger source_row_bytes,
+                                           const CapturedVertexInput* captured) {
+    if(captured && (captured->Bytes().data()!=source.data() || captured->Bytes().size()!=source.size()))
+        return nil;
     if (!active || !width || !height) {
         return nil;
     }
@@ -380,9 +393,33 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
         return nil;
     }
     if (NativeMetalCost::ReuseDrawInputs() && active->command.retainedReferences) {
+        if(captured && captured->image->uploaded) {
+            const auto& lease=*captured->image->uploaded;
+            if(lease.device==device && lease.format==format && lease.width==width &&
+                lease.height==height && lease.source_pitch==source_row_bytes) {
+                if(single_pass_vertex_witness.enabled) ++single_pass_vertex_witness.gpu_hits;
+                return lease.texture;
+            }
+        }
+
         if (const auto resident = ImmutableVertexTexture(device, source, format, width, height,
-                                                        source_row_bytes, *row_bytes))
+                                                        source_row_bytes, *row_bytes)) {
+            // This branch alone proves independent immutable backing. Arena
+            // fallbacks below can rotate, so MUST NOT become capture leases.
+            if(captured && *row_bytes==source_row_bytes &&
+                resident.device==device && resident.pixelFormat==format &&
+                resident.width==width && resident.height==height && resident.buffer &&
+                resident.buffer.length==source.size_bytes() && resident.bufferOffset==0 &&
+                resident.buffer.storageMode==MTLStorageModeShared &&
+                resident.hazardTrackingMode==MTLHazardTrackingModeTracked &&
+                resident.buffer.hazardTrackingMode==MTLHazardTrackingModeTracked &&
+                resident.usage==MTLTextureUsageShaderRead && !resident.buffer.heap) {
+                captured->image->uploaded=std::make_shared<CapturedVertexGpuUpload>(
+                    CapturedVertexGpuUpload{resident,device,format,width,height,source_row_bytes});
+                if(single_pass_vertex_witness.enabled) ++single_pass_vertex_witness.gpu_binds;
+            }
             return resident;
+        }
     }
     const auto previous = active->next;
     const auto range = Reserve(height * *row_bytes, alignment);
@@ -410,6 +447,10 @@ id<MTLTexture> PicaMetalUploadArena::Copy2D(std::span<const std::byte> source, M
             std::memcpy(destination + row * *row_bytes, source.data() + row * source_row_bytes,
                         meaningful);
         }
+    }
+    if(single_pass_vertex_witness.enabled) {
+        ++single_pass_vertex_witness.texture_uploads;
+        single_pass_vertex_witness.upload_bytes+=meaningful*height;
     }
     return view;
 }

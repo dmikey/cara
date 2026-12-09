@@ -26,7 +26,7 @@ class PicaMetalNativeDrawLane {
 public:
     using GuestWriteNotice = std::function<void(PAddr begin, PAddr end)>;
     // Synchronous owner-thread RAM view. Its bytes must remain stable until
-    // DecodeTexture returns or invokes another callback. Must not reenter the
+    // the synchronous consumer returns or invokes another callback. Must not reenter the
     // lane or mutate guest memory. Never retained by
     // the lane or submitted to Metal; return empty when unavailable.
     using GuestRamView = std::function<std::span<const u8>(PAddr, std::size_t)>;
@@ -80,6 +80,10 @@ public:
     void SubmitSampledTextureBuild(id<MTLCommandBuffer> command);
     void PublishPending();
     bool ReadGuest(PAddr begin, std::span<u8> scratch, const MetalGuestAuthority::GuestReader& ram);
+    // Same pending-producer preparation as ReadGuest. Borrow only ownerless
+    // current RAM; true/false must be consumed before another callback.
+    std::optional<bool> CompareVertexGuest(PAddr begin, std::span<const u8> expected,
+                                          std::vector<u8>& observed, bool verify);
     void InvalidateGuest(PAddr begin, PAddr end);
     // Owner-thread metadata proof only; never waits for GPU completion. Both
     // this FCRAM page and its successor must be free of watch dependencies.
@@ -88,6 +92,7 @@ public:
     void EndRefresh() { submissions.EndRefresh(group.TakeUploadWaitNs()); }
 
 private:
+    void PrepareVertexRead(PAddr begin, std::size_t size);
     // Initialization of a fresh private attachment, never guest byte authority.
     id<MTLCommandBuffer> pending_color_import = nil;
     bool reported_color_import_fusion = false;

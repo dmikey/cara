@@ -2370,9 +2370,7 @@ void PicaMetalNativeDrawLane::PublishPending() {
     pending.reset();
 }
 
-bool PicaMetalNativeDrawLane::ReadGuest(PAddr begin, std::span<u8> scratch,
-                                      const MetalGuestAuthority::GuestReader& ram) {
-    NativeMetalCost::Scope cost(NativeMetalCost::VertexRead);
+void PicaMetalNativeDrawLane::PrepareVertexRead(PAddr begin, std::size_t size) {
     // Pending GPU writes only need publishing before an overlapping read.
     // Match the ownership guard already used by RecordPica.
     if(pending_color_import && !pending && !HasTextureCopyBatch(this)) {
@@ -2380,10 +2378,10 @@ bool PicaMetalNativeDrawLane::ReadGuest(PAddr begin, std::span<u8> scratch,
         submissions.CheckThread();
         submissions.Retire(false);
     } else if (HasTextureCopyBatch(this) || !NativeMetalCost::AvoidRedundantSetup() || !pending ||
-               scratch.size() > std::numeric_limits<PAddr>::max() - begin) {
+               size > std::numeric_limits<PAddr>::max() - begin) {
         PublishPending();
     } else {
-        const auto end = begin + scratch.size();
+        const auto end = begin + size;
         const auto aliases = [&](const PicaMetalNativeAttachment& attachment) {
             const auto range = attachment.view.authoritative_bytes;
             return begin < range.end && range.begin < end;
@@ -2393,9 +2391,45 @@ bool PicaMetalNativeDrawLane::ReadGuest(PAddr begin, std::span<u8> scratch,
         else
             submissions.Retire(false);
     }
+}
+
+std::optional<bool> PicaMetalNativeDrawLane::CompareVertexGuest(
+    PAddr begin, std::span<const u8> expected, std::vector<u8>& observed, bool verify) {
+    if(!ram_view || expected.empty() || expected.size()>std::numeric_limits<PAddr>::max()-begin)
+        return std::nullopt;
+    NativeMetalCost::Scope cost(NativeMetalCost::VertexRead);
     try {
-        if (authority.ReadIntoScratch(begin, scratch, ram))
+        PrepareVertexRead(begin,expected.size());
+        // NativeSegments checks writer faults as well as byte ownership. An
+        // owned/pending range retains the original complete read/export path.
+        if(!authority.NativeSegments(begin,begin+expected.size()).empty())return std::nullopt;
+        std::span<const u8> view;
+        try {view=ram_view(begin,expected.size());} catch(...) {return std::nullopt;}
+        if(!view.data() || view.size()!=expected.size())return std::nullopt;
+        if(single_pass_vertex_witness.enabled) {
+            ++single_pass_vertex_witness.read_ranges;
+            single_pass_vertex_witness.read_bytes+=expected.size();
+        }
+        const bool equal=std::memcmp(view.data(),expected.data(),expected.size())==0;
+        // Own a changed observation BEFORE any following callback. In the
+        // diagnostic, own equal observations too for independent full assembly.
+        if(!equal || verify) observed.assign(view.begin(),view.end());
+        return equal;
+    } catch(...) {submissions.RejectWrites();throw;}
+}
+
+bool PicaMetalNativeDrawLane::ReadGuest(PAddr begin, std::span<u8> scratch,
+                                      const MetalGuestAuthority::GuestReader& ram) {
+    NativeMetalCost::Scope cost(NativeMetalCost::VertexRead);
+    PrepareVertexRead(begin,scratch.size());
+    try {
+        if (authority.ReadIntoScratch(begin, scratch, ram)) {
+            if(single_pass_vertex_witness.enabled) {
+                ++single_pass_vertex_witness.read_ranges;
+                single_pass_vertex_witness.read_bytes+=scratch.size();
+            }
             return true;
+        }
     } catch (...) {
         submissions.RejectWrites();
         throw;
