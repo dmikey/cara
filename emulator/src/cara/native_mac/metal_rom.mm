@@ -55,6 +55,8 @@
 #include "video_core/renderer_metal/pica_metal_resources.h"
 #include "video_core/video_core.h"
 
+namespace Cara {void ReportNativeMetalBindings(const std::string& path);}
+
 namespace {
 constexpr unsigned WindowWidth = 400;
 constexpr unsigned WindowHeight = 480;
@@ -444,6 +446,7 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
         Cara::NativeReplay::Ledger replay_ledger(core, previous_frame);
         Uint32 title_updated_at = SDL_GetTicks();
         bool discard_clock_sample = false;
+        const bool profile_late=[] {const auto* v=std::getenv("CARA_NATIVE_PROFILE_2857");return v && std::string_view(v)=="1";}();
         while (!events.stop.load() && VideoCore::GetCurrentFrame() < limit) {
             while (next_input < inputs.size() && inputs[next_input].frame <= previous_frame)
                 host.ApplyInput(inputs[next_input++]);
@@ -476,6 +479,13 @@ int RunEmulation(const char* path, unsigned limit, unsigned interval, const std:
                     core.perf_stats->ResetFramePacing();
                 discard_clock_sample = true;
                 std::cout << "CAPTURE frame=" << frame << std::endl;
+            }
+            if(profile_late && frame!=previous_frame && (frame==2856 || frame==2857)) {
+                const auto path=output+"profile-"+std::to_string(frame)+'/';
+                if(!std::filesystem::create_directory(path))
+                    throw std::runtime_error("Could not create exact-frame profile folder");
+                Cara::ReportNativeMetalBindings(path);
+                std::cout<<"PHASE_SNAPSHOT frame="<<frame<<std::endl;
             }
             replay_ledger.Observe(core, frame);
             if (frame != previous_frame) {
