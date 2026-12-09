@@ -5,6 +5,8 @@
 #include "simd_vertex_source.h"
 
 #include <algorithm>
+#include <atomic>
+#include <cstdio>
 #include <cstdint>
 #include <deque>
 #include <map>
@@ -421,6 +423,33 @@ std::string_view FragmentContract(std::string_view source) {
     return {};
 }
 
+// Diagnostic identities use full owned key bytes, not a hash-only equality.
+// Keys are thread-local and strictly bounded; IDs have no cross-process meaning.
+struct LinkedTraceTicket {u64 thread=0,key=0,sequence=0;};
+LinkedTraceTicket TraceLinkedRequest(std::string_view vertex,std::string_view prefix,
+    RuntimeMetalVertexMode mode,bool raw,bool constants) {
+    static const bool enabled=[] {const auto* v=std::getenv("CARA_METAL_TRACE_LINKED_KEYS");return v && std::string_view(v)=="1";}();
+    if(!enabled || prefix.empty())return {};
+    static std::atomic<u64> next_thread{0};
+    struct Trace {u64 thread=++next_thread,sequence=0;std::size_t bytes=0;
+        std::map<std::tuple<std::string,std::string,RuntimeMetalVertexMode,bool,bool>,u64> keys;};
+    thread_local Trace trace;
+    const auto key=std::tuple{std::string(vertex),std::string(prefix),mode,raw,constants};
+    auto it=trace.keys.find(key);
+    if(it==trace.keys.end()) {
+        if(trace.keys.size()>=512 || vertex.size()+prefix.size()>8*1024*1024-trace.bytes)
+            throw std::logic_error("Linked key diagnostic bound exceeded");
+        trace.bytes+=vertex.size()+prefix.size();
+        it=trace.keys.emplace(key,trace.keys.size()+1).first;
+    }
+    LinkedTraceTicket result{trace.thread,it->second,++trace.sequence};
+    std::fprintf(stderr,"LINKED_KEY thread=%llu request=%llu key=%llu action=request\n",(unsigned long long)result.thread,(unsigned long long)result.sequence,(unsigned long long)result.key);
+    return result;
+}
+void TraceLinkedAction(LinkedTraceTicket ticket,const char* action) {
+    if(ticket.thread)std::fprintf(stderr,"LINKED_KEY thread=%llu request=%llu key=%llu action=%s\n",(unsigned long long)ticket.thread,(unsigned long long)ticket.sequence,(unsigned long long)ticket.key,action);
+}
+
 struct LinkedVertex {
     std::string vertex, fragment_prefix, msl;
     RuntimeMetalVertexMode mode;
@@ -483,12 +512,14 @@ std::optional<RuntimeMetalShaderPair> TranslateRuntimeMetalShaders(
         const bool desktop_clip = user_clip || vs.find(MacAtlasClip) != std::string_view::npos;
         const auto fragment = PrepareSource(fs, desktop_clip, false, false);
         const auto prefix = FragmentContract(fs);
+        const auto trace_ticket=TraceLinkedRequest(vs,prefix,mode,raw_indices,raw_index_constants);
         if (!prefix.empty()) {
             for (auto it = linked_vertices.rbegin(); it != linked_vertices.rend(); ++it) {
                 if (it->mode == mode && it->raw == raw_indices && it->constants == raw_index_constants &&
                     it->vertex == vs && it->fragment_prefix == prefix) {
                     try {
                         if (auto result = CompileMatchingFragment(*it, fragment)) {
+                            TraceLinkedAction(trace_ticket,"hit");
                             NativeMetalCost::Count(NativeMetalCost::RuntimeLinkedVertexHit, 1);
                             return result;
                         }
@@ -531,6 +562,7 @@ std::optional<RuntimeMetalShaderPair> TranslateRuntimeMetalShaders(
                 linked_vertices.pop_front();
             linked_vertices.push_back({std::string(vs), std::string(prefix), result.vertex, mode,
                                        raw_indices, raw_index_constants, std::move(outputs)});
+            TraceLinkedAction(trace_ticket,"store");
         }
         return result;
     } catch (const std::exception& failure) {
