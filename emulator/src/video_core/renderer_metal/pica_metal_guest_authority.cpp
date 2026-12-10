@@ -160,6 +160,80 @@ void MetalGuestAuthority::Invalidate(PAddr begin, PAddr end) {
 }
 
 std::vector<MetalGuestWrite> MetalGuestAuthority::NativeSegments(PAddr begin, PAddr end) const {
+    static const bool reuse = [] {
+        const auto* value = std::getenv("CARA_METAL_REUSE_QUERY_PROOF_GRAPHS");
+        return value && std::string_view(value) == "1";
+    }();
+    if (!reuse)
+        return OriginalNativeSegments(begin, end);
+    CheckLane();
+    if (begin > end)
+        throw std::invalid_argument("Invalid guest read interval");
+    if (begin == end)
+        return {};
+    auto first = regions.lower_bound(begin);
+    if (first != regions.begin() && std::prev(first)->second.end > begin)
+        --first;
+    // At least three pieces are necessary to save even one Status call with
+    // both before/after checks. The common ownerless/single-piece queries keep
+    // the exact original path, without a staging-vector allocation.
+    auto probe = first;
+    for (unsigned i = 0; i < 3; ++i) {
+        if (probe == regions.end() || probe->first >= end ||
+            !probe->second.writer->NativePublishProof())
+            return OriginalNativeSegments(begin, end);
+        ++probe;
+    }
+    NativeMetalCost::Scope cost(NativeMetalCost::AuthoritySegmentsHost);
+    std::vector<MetalGuestWrite> result;
+    for (auto it = first; it != regions.end() && it->first < end; ++it)
+        result.push_back({std::max(begin, it->first), std::min(end, it->second.end),
+                          it->second.writer});
+    std::array<const MetalGuestWriter*, 32> roots{};
+    std::size_t used = 0;
+    const bool sealed = CollectNativePublishRoots<MetalGuestWriter>(result.size(), roots, used,
+        [&](std::size_t i) { return result[i].writer.get(); },
+        [](const MetalGuestWriter* writer) { return writer->NativePublishProof(); });
+    // Generic writers, mixed queues, unknown graphs, overflow and small
+    // batches use the ENTIRE original loop. No partial reuse around callbacks.
+    if (!sealed || used > result.size() / 2 || result.size() <= 2 * used)
+        return OriginalNativeSegments(begin, end);
+    const auto check_graphs = [&] {
+        for (std::size_t i = 0; i < used; ++i)
+            if (roots[i]->Status() == MetalGuestWriteStatus::Failed)
+                throw std::runtime_error("Guest read depends on an invalid Metal write");
+    };
+    check_graphs();
+    for (const auto& piece : result)
+        if (!piece.writer->Covers(piece.begin, piece.end))
+            throw std::runtime_error("Guest read depends on an invalid Metal write");
+    check_graphs();
+    // This only shares the same self-bound queue/dependency graph check used
+    // by Publish. It does not certify completion, skip Covers, defer a wait,
+    // cache an owner, or change the returned byte ranges/strong writer leases.
+    NativeMetalCost::Count(NativeMetalCost::AuthorityQueryGraphReuse, 1);
+    NativeMetalCost::Count(NativeMetalCost::AuthorityQueryGraphStatusesAvoided,
+                           result.size() - 2 * used);
+    static const bool verify = [] {
+        const auto* value = std::getenv("CARA_METAL_VERIFY_QUERY_PROOF_GRAPHS");
+        return value && std::string_view(value) == "1";
+    }();
+    if (verify) {
+        const auto original = OriginalNativeSegments(begin, end);
+        NativeMetalCost::Count(NativeMetalCost::AuthorityQueryGraphOracle, 1);
+        bool same = original.size() == result.size();
+        for (std::size_t i = 0; same && i < result.size(); ++i)
+            same = original[i].begin == result[i].begin && original[i].end == result[i].end &&
+                   original[i].writer == result[i].writer;
+        if (!same) {
+            NativeMetalCost::Count(NativeMetalCost::AuthorityQueryGraphOracleFailed, 1);
+            throw std::logic_error("Sealed query differs from complete original ownership query");
+        }
+    }
+    return result;
+}
+
+std::vector<MetalGuestWrite> MetalGuestAuthority::OriginalNativeSegments(PAddr begin, PAddr end) const {
     NativeMetalCost::Scope cost(NativeMetalCost::AuthoritySegmentsHost);
     CheckLane();
     if (begin > end)

@@ -52,6 +52,7 @@ private:
         MetalGuestWriterRef writer;
     };
 
+    std::vector<MetalGuestWrite> OriginalNativeSegments(PAddr begin, PAddr end) const;
     void CheckLane() const;
     void SplitAt(PAddr position);
     void Replace(PAddr begin, PAddr end, const MetalGuestWriterRef& writer);
