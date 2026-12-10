@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "video_core/renderer_metal/pica_metal_guest_authority.h"
 #include "common/logging/log.h"
+#include "video_core/renderer_metal/pica_metal_frame_cost.hh"
 #include <array>
 #include <limits>
 
@@ -63,6 +64,7 @@ void MetalGuestAuthority::Replace(PAddr begin, PAddr end, const MetalGuestWriter
 }
 
 void MetalGuestAuthority::Publish(std::span<const MetalGuestWrite> writes) {
+    NativeMetalCost::Scope cost(NativeMetalCost::AuthorityPublishHost);
     CheckLane();
     // A committed producer cannot be replayed after a failed publication.
     faulted = true;
@@ -158,6 +160,7 @@ void MetalGuestAuthority::Invalidate(PAddr begin, PAddr end) {
 }
 
 std::vector<MetalGuestWrite> MetalGuestAuthority::NativeSegments(PAddr begin, PAddr end) const {
+    NativeMetalCost::Scope cost(NativeMetalCost::AuthoritySegmentsHost);
     CheckLane();
     if (begin > end)
         throw std::invalid_argument("Invalid guest read interval");

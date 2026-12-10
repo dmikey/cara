@@ -274,11 +274,14 @@ void PicaMetalSubmissionQueue::Fail(const char* reason) {
 }
 
 void PicaMetalSubmissionQueue::Retire(bool wait_for_oldest, bool capacity_wait) {
+    NativeMetalCost::Scope cost(NativeMetalCost::QueueRetireHost);
     bool wait = wait_for_oldest;
     while (count != 0) {
         auto& ticket = in_flight[first];
         std::uint64_t queue_wait_ns = 0;
+        NativeMetalCost::Scope poll_cost(NativeMetalCost::QueueTicketPoll);
         auto state = ticket.Poll();
+        poll_cost.Stop();
         if (wait && state == PicaMetalCompletion::Pending) {
             using namespace NativeMetalCost;
             const bool profile = Enabled();
@@ -305,8 +308,11 @@ void PicaMetalSubmissionQueue::Retire(bool wait_for_oldest, bool capacity_wait) 
         }
         if (state == PicaMetalCompletion::Failed)
             Fail("Committed Metal draw failed");
-        if (state == PicaMetalCompletion::Pending)
+        if (state == PicaMetalCompletion::Pending) {
+            NativeMetalCost::Count(NativeMetalCost::QueueRetirePending, 1);
             break;
+        }
+        NativeMetalCost::Count(NativeMetalCost::QueueRetireComplete, 1);
         if (NativeMetalCost::Enabled()) {
             const double start = ticket.command.GPUStartTime, end = ticket.command.GPUEndTime;
             const bool valid = start > 0 && end >= start && end - start < 60;
@@ -335,6 +341,7 @@ void PicaMetalSubmissionQueue::Retire(bool wait_for_oldest, bool capacity_wait) 
 }
 
 const PicaMetalDrawTicket& PicaMetalSubmissionQueue::Track(const PicaMetalDrawTicket& ticket) {
+    NativeMetalCost::Scope cost(NativeMetalCost::QueueTrackHost);
     try {
         CheckThread();
         if (!ticket.command || ticket.command.commandQueue != queue ||
@@ -405,6 +412,7 @@ bool PicaMetalSubmissionQueue::IsTrackedProducer(id<MTLCommandBuffer> command) c
 
 std::shared_ptr<const MetalProducerPredecessors>
 PicaMetalSubmissionQueue::Predecessors() const {
+    NativeMetalCost::Scope cost(NativeMetalCost::QueuePredecessorsHost);
     CheckThread();
     // A dependency snapshot may describe every occupied slot. Callers that
     // submit new GPU commands must reserve their slot before encoding the lease.
@@ -436,6 +444,7 @@ PicaMetalSubmissionQueue::Predecessors() const {
 }
 
 void PicaMetalSubmissionQueue::SealNativeWrites(std::span<const MetalGuestWrite> writes) const {
+    NativeMetalCost::Scope cost(NativeMetalCost::QueueSealWritesHost);
     if(!native_queue_identity)return;
     CheckThread();
     for(const auto& write:writes) {
