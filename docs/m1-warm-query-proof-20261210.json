@@ -1,0 +1,26 @@
+{
+  "status": "CLOSED_REJECT_QUERY_REUSE_ACTIVATION",
+  "measured_source": "17fd6d72ef22ab87b820498799c783c1401088dc",
+  "correctness_pass": true,
+  "performance_pass": false,
+  "packing": 1,
+  "contract_cache24": 1,
+  "fragment_cache": 0,
+  "query_graph_reuse": 0,
+  "quiet_brackets": 1,
+  "sha256": {
+    "profile-attempt-1/REPORT.json": "08b101812998b137ca2e6941b6f3a20cfb547efb0bf4eea8cd3ff92776684a5d",
+    "profile-attempt-1/WARM-BOUNDARIES.json": "3dfbc83bf6f89b55a22625e3e793335490d7cbbcac004db4fc434dec57652c1c",
+    "query-profile-attempt-1/REPORT.json": "c0700dae3d45ea3b2e9a52ac0e8b03f5243dc3289d94c294236ec7692292c76b",
+    "query-profile-attempt-1/QUERY-CENSUS.json": "163b398dce1562eb1ad855e9be3d0757113510ee945d6dd8e25f159a7196b998",
+    "query-component-attempt-1/GATE.json": "044a222c8bb23a02c377cc076f3708fce4eb6f214a5882aca35253ae3c9e9fcc",
+    "reuse-correctness-attempt-1/REPORT.json": "133df1beafb60d764dbc82b18ba2b34b5fb22dd71e3772dd4c58523f7d35e849",
+    "reuse-comparison-attempt-1/REPORT.json": "1fa4cd408806023356ac2e1248db0cf405f6d47a433aa83100dbcf5a15c171b4",
+    "reuse-comparison-attempt-1/PERFORMANCE-ANALYSIS.json": "8b0f9611847dedd7e12c2c62ae44be8a965307237f12379f0e93b4c21aa5aa73",
+    "reuse-comparison-attempt-1/WAIT-ANALYSIS.json": "c209d6d74d2451e331e76d4e1f7ebed128b2c95756e0e7e9f9a65e5cee58921e",
+    "reuse-comparison-attempt-1/TASK-COUNTER-REVIEW.json": "8f3ed73f1058ba4d9b7371608b914a88252561fbd18c0855d8fe572ebfd0b28f",
+    "COMPARISON-PLAN.json": "7ae8de29bcb413c3959cf0e96d9fb9652c17b0418e8f205a2f35cd1e2697e27f",
+    "QUERY-COMPARISON-RELEASE.json": "06d9a7baee0a7c23c5c75fd1f12c2c67999fd6bbbdc8cdeebe83f5e0a4133174"
+  },
+  "scope": "M1 JIT100/all4timers/sound1x/pacing100/frameSkipOFF normalboot3000/nineteenA/titleintroGadd, not full mansionGate. SelectedbothLCD withinrenderer exact; known Metal/OpenGL color/blanklower clear difference remains. All owned natives exited0/reaped/unforced/emptygroups; originalapps/data unchanged. No repeat/promotion/install."
+}
