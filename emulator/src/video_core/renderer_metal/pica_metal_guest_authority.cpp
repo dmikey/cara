@@ -175,9 +175,40 @@ std::vector<MetalGuestWrite> MetalGuestAuthority::NativeSegments(PAddr begin, PA
         const auto first = std::max(begin, it->first);
         const auto last = std::min(end, it->second.end);
         const auto& writer = it->second.writer;
-        if (!writer->Covers(first, last) || writer->Status() == MetalGuestWriteStatus::Failed)
+        bool covered;
+        {
+            NativeMetalCost::Scope part(NativeMetalCost::AuthorityQueryCovers);
+            covered = writer->Covers(first, last);
+        }
+        if (!covered)
             throw std::runtime_error("Guest read depends on an invalid Metal write");
-        result.push_back({first, last, writer});
+        MetalGuestWriteStatus status;
+        {
+            NativeMetalCost::Scope part(NativeMetalCost::AuthorityQueryStatus);
+            status = writer->Status();
+        }
+        if (status == MetalGuestWriteStatus::Failed)
+            throw std::runtime_error("Guest read depends on an invalid Metal write");
+        {
+            NativeMetalCost::Scope part(NativeMetalCost::AuthorityQueryAppend);
+            result.push_back({first, last, writer});
+        }
+    }
+    // Passive census AFTER the complete original Covers/Status loop. No status
+    // call is skipped or added. This is not a proof that a faster path is safe.
+    if (NativeMetalCost::Enabled()) {
+        NativeMetalCost::Count(NativeMetalCost::AuthorityQueryNodes, result.size());
+        std::array<const MetalGuestWriter*, 32> roots{};
+        std::size_t used = 0;
+        if (CollectNativePublishRoots<MetalGuestWriter>(result.size(), roots, used,
+                [&](std::size_t i) { return result[i].writer.get(); },
+                [](const MetalGuestWriter* writer) { return writer->NativePublishProof(); }) &&
+            used <= result.size() / 2 && result.size() > 2 * used) {
+            NativeMetalCost::Count(NativeMetalCost::AuthorityQueryNativeBatches, 1);
+            NativeMetalCost::Count(NativeMetalCost::AuthorityQueryGraphRoots, used);
+            NativeMetalCost::Count(NativeMetalCost::AuthorityQueryStatusSavingsBound,
+                                   result.size() - 2 * used);
+        }
     }
     return result;
 }
