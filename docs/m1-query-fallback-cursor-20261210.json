@@ -1,0 +1,27 @@
+{
+  "status": "CLOSED_CORRECTNESS_PASS_PERFORMANCE_GATE_NOT_MET",
+  "measured_source": "4b36cd0e800ed016f7591c863c6102dcce7ef5a0",
+  "correctness_pass": true,
+  "performance_pass": false,
+  "packing": 1,
+  "contract_cache24": 1,
+  "fragment_cache": 0,
+  "corrected_query_graph_reuse": 0,
+  "quiet_brackets": 1,
+  "sha256": {
+    "CURSOR-SOURCE-REVIEW.json": "b8ab7b0fd88cefb2e21733e1293a5f3235dca71443e271ead1b833f83ced3aca",
+    "ENGINE-SOURCE-READY.json": "528078ccfd8839cef06fc1b97236cd9aa16f67bad6847a158daed658d58a1b2d",
+    "query-component-attempt-1/GATE.json": "044a222c8bb23a02c377cc076f3708fce4eb6f214a5882aca35253ae3c9e9fcc",
+    "reuse-correctness-attempt-1/REPORT.json": "2b4ff9d9e84134950c0ab483cabf7942628faf79e6249287c0bbbee3a5bb3510",
+    "CURSOR-INCIDENCE.json": "c7e5930313590d2904577c7e8946b608e04221f5e18aaf78cbe473dc62c4a1c9",
+    "COMPARISON-PLAN.json": "2bbf3d1af8c2722688582f3bec05014a9d56cd05a6f898457a659aff7fc9a6e3",
+    "QUERY-COMPARISON-RELEASE.json": "e8a43c1f0b98f67f534f4fbe1582dd3412d43813cdb564daf9d2bc5eaf9aae97",
+    "reuse-comparison-attempt-1/REPORT.json": "84c5a8b5511392c362725bbe14e2089771948fd29681126e812842817f177a3e",
+    "reuse-comparison-attempt-1/PERFORMANCE-ANALYSIS.json": "df2fbb9955b61094775b20f914c68ae17c15ca45689831ab19901aca76bbf703",
+    "reuse-comparison-attempt-1/WAIT-ANALYSIS.json": "1f4650db1b2eca1efd517b963494e2b68f17812b754fee966927b570f6fb3a28",
+    "reuse-comparison-attempt-1/WAIT-GUARD.json": "2f200f64089225571d0cf0fdab43886c758448b3774d21b6e84985a4cedf3eb4",
+    "reuse-comparison-attempt-1/TASK-COUNTER-REVIEW.json": "84c86ff65b652a5867e66b3fbef333c8cde8e09c7c1f8625c1d02573e4c57e66",
+    "reuse-comparison-attempt-1/HOST-OBSERVATION-REVIEW.json": "a8ec0ae9ce5f4df0e5ec8faf9dcd3701e2564352a3f558dbbbf3143492d3871e"
+  },
+  "scope": "Corrected query+cursor vs originalquery, not marginal cursor vs rejected17fd and not cross-run timing. M1JIT100/all4timers/SDLsound1x/pacing100/frameSkipOFF;normalboot3000/nineteenA/titleintroGadd notfullGate. BothselectedLCD exactwithinrenderer, knowncrossrenderercolordifferences remain. Originalusers/data unchanged;allnative0reaped/unforced/emptygroups. No public/default/install change."
+}
