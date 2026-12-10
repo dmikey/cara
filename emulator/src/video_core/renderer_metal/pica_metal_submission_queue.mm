@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 #include <time.h>
+#include <string>
 
 #include "common/logging/log.h"
 
@@ -96,6 +97,7 @@ struct QueueWait {
     bool capacity_wait, has_validation;
     double wait_start, wait_end, gpu_start, gpu_end;
     std::int64_t owner_cpu_ns;
+    std::string label;
 };
 constexpr std::size_t MaxQueueWaits = 65536;
 thread_local std::vector<QueueWait> queue_waits;
@@ -159,7 +161,13 @@ void RecordQueueWait(const PicaMetalDrawTicket& ticket, std::uint64_t start, std
                           serial, submit_refresh, NativeMetalCost::queue_request, producer,
                           occupancy, slots, capacity_wait, bool(ticket.validation),
                           wait_start, wait_end, gpu_start, gpu_end,
-                          cpu_start >= 0 && cpu_end >= cpu_start ? cpu_end - cpu_start : -1});
+                          cpu_start >= 0 && cpu_end >= cpu_start ? cpu_end - cpu_start : -1, {}});
+    const auto* label = ticket.command.label.UTF8String;
+    if (label) {
+        auto& retained = queue_waits.back().label;
+        for (std::size_t i = 0; i < 256 && label[i]; ++i)
+            retained.push_back(label[i] >= 32 && label[i] <= 126 ? label[i] : '?');
+    }
 }
 
 } // namespace
@@ -186,9 +194,9 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
         waits << "refresh_before_vblank,elapsed_ns,oldest_draw_count,"
                  "oldest_command_gpu_ms,wait_after_gpu_ms,oldest_native_serial,submit_refresh,"
                  "request,producer,occupancy,slots,capacity_wait,has_validation,wait_start_seconds,"
-                 "wait_end_seconds,gpu_start_seconds,gpu_end_seconds,owner_cpu_ns\n"
+                 "wait_end_seconds,gpu_start_seconds,gpu_end_seconds,owner_cpu_ns,label\n"
               << std::setprecision(17);
-        for (const auto& wait : queue_waits)
+        for (const auto& wait : queue_waits) {
             waits << wait.refresh << ',' << wait.elapsed_ns << ',' << wait.oldest_draw_count
                   << ',' << wait.gpu_elapsed_ms << ',' << wait.after_gpu_ms
                   << ',' << wait.serial << ',' << wait.submit_refresh
@@ -198,7 +206,13 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
                   << ',' << wait.capacity_wait << ',' << wait.has_validation
                   << ',' << wait.wait_start << ',' << wait.wait_end
                   << ',' << wait.gpu_start << ',' << wait.gpu_end
-                  << ',' << wait.owner_cpu_ns << '\n';
+                  << ',' << wait.owner_cpu_ns << ",\"";
+            for (const char c : wait.label) {
+                if (c == '\"') waits << '\"';
+                waits << c;
+            }
+            waits << "\"\n";
+        }
         std::ofstream info(path + "metal-queue-waits-info.json");
         info << "{\"dropped\":" << queue_waits_dropped << "}\n";
         if (!waits || !info)

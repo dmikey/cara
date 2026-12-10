@@ -42,6 +42,29 @@ std::optional<LinearColorTransferPlan> PlanNativeLinearColorTransfer(DisplayTran
 namespace Cara {
 namespace {
 
+bool TraceTransferWaitLabels() {
+    static const bool enabled = [] {
+        const auto* value = std::getenv("CARA_METAL_QUEUE_WAIT_TIMELINE");
+        return value && std::string_view(value) == "1";
+    }();
+    return enabled;
+}
+void LabelCopyWait(id<MTLCommandBuffer> command, const MetalTransfer::TextureCopyRegisters& r) {
+    if (!TraceTransferWaitLabels()) return;
+    const auto text = fmt::format("copy src={:x} dst={:x} bytes={} sw={} sg={} dw={} dg={}",
+        r.source_address, r.destination_address, r.size, r.source_width_16,
+        r.source_gap_16, r.destination_width_16, r.destination_gap_16);
+    const auto label = [NSString stringWithUTF8String:text.c_str()];
+    command.label = command.label.length ? [command.label stringByAppendingFormat:@" | %@", label] : label;
+}
+void LabelDisplayWait(id<MTLCommandBuffer> command, const MetalTransfer::DisplayTransferRegisters& r) {
+    if (!TraceTransferWaitLabels()) return;
+    const auto text = fmt::format("display flags={:x} src={:x} dst={:x} in={}x{} out={}x{} override={}",
+        r.flags, r.source_address, r.destination_address, r.input_width, r.input_height,
+        r.output_width, r.output_height, r.address_override_enabled);
+    command.label = [NSString stringWithUTF8String:text.c_str()];
+}
+
 // Only the canonical VRAM aperture has complete write coverage here.
 constexpr u32 MaxResidentSourceBytes = 1024 * 1024;
 constexpr u64 MaxResidentTextureBytes = 128 * 1024 * 1024;
@@ -1134,6 +1157,7 @@ void PicaMetalNativeDrawLane::CopyTexture(
     NativeMetalCost::Scope allocate(NativeMetalCost::CopyAllocate);
     const auto command = defer && HasTextureCopyBatch(this) ? texture_copy_batch.command
                                                             : [queue commandBuffer];
+    LabelCopyWait(command, registers);
     const auto buffer = AllocateBytes(destination);
     allocate.Stop();
     NativeMetalCost::Scope resolve(NativeMetalCost::CopyResolve);
@@ -1262,6 +1286,7 @@ void PicaMetalNativeDrawLane::TransferDisplay(
         if (pipeline && pipeline.maxTotalThreadsPerThreadgroup >= 64) {
             NativeMetalCost::Scope route(NativeMetalCost::RawDetileHost);
             const auto command = [queue commandBuffer];
+        LabelDisplayWait(command, registers);
             const auto output = AllocateBytes(scaled_crop->destination);
             const auto encoder = command && output ? [command computeCommandEncoder] : nil;
             if (!encoder)
@@ -1371,6 +1396,7 @@ void PicaMetalNativeDrawLane::TransferDisplay(
             retile = cached;
         }
         const auto command = [queue commandBuffer];
+        LabelDisplayWait(command, registers);
         const auto output = AllocateBytes(*dst);
         if (group.Resolution().Factor() > 1 && layout_flags == 0x2004u &&
             resident_color && resident_color->rgba8) {
@@ -1445,6 +1471,7 @@ void PicaMetalNativeDrawLane::TransferDisplay(
         if (src || scale_x) {
             NativeMetalCost::Scope route(NativeMetalCost::NativeColorHost);
             const auto command = [queue commandBuffer];
+        LabelDisplayWait(command, registers);
             const auto make_texture = [&](NSUInteger width) {
                 const auto descriptor = [MTLTextureDescriptor
                     texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:width
@@ -1520,6 +1547,7 @@ void PicaMetalNativeDrawLane::TransferDisplay(
         submissions.Fail(message.c_str());
     }
     const auto command = [queue commandBuffer];
+        LabelDisplayWait(command, registers);
     const auto buffer = AllocateBytes(plan->copy.destination.footprint);
     const auto source = ResolveBytes(command, plan->copy.source, 4, ram, ByteUse::General, pipelines.copy_rows);
     if (!buffer || !source ||
