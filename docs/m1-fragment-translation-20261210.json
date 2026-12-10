@@ -1,0 +1,22 @@
+{
+  "status": "CLOSED_REJECT_ACTIVATION",
+  "source_revision": "79a1029567eb4f86585c1c38285d2a409016cf78",
+  "correctness_pass": true,
+  "performance_pass": false,
+  "private_pack_upload_ranges": 1,
+  "private_linked_contract_cache_24": 1,
+  "fragment_translation_cache": 0,
+  "public_defaults_and_installed_apps_changed": false,
+  "quiet_bracket_count": 1,
+  "scope": "No repeat. Same-state/work and within-renderer selected panels pass; existing cross-renderer color differences remain. Not a full Gate traversal or universal compatibility proof. Diagnostic timing does not establish quiet benefit.",
+  "sha256": {
+    "FRAGMENT-CORRECTNESS-GATE.json": "2e59f3009c4e14086903ce263583dcf89efa12408af4ecbb9ac43a366c9b9cbb",
+    "fragment-comparison-attempt-1/REPORT.json": "b59fabeb8918718ad0b4e25f29faddfaea7dc4924d958d8d884ce4226c1e22a0",
+    "fragment-comparison-attempt-1/HITCH-ANALYSIS.json": "ca78703b13be32c285a71e2eb711134f48f21ef3c203af5848a460d2200eebbf",
+    "fragment-comparison-attempt-1/PERFORMANCE-ANALYSIS.json": "30718f8bc1dc73ffb6e0a6499c7eb79d39f97485f16378c006a39b6236c26500",
+    "fragment-comparison-attempt-1/WAIT-ANALYSIS.json": "f84ef5e232b18a5eeaf8973fc7fba4b22daf5859401b94a99019e2d8546d0f57",
+    "fragment-comparison-attempt-1/TASK-COUNTER-REVIEW.json": "5d251244f3ce3adcec292ae080efaebb39878c4989c19ce88900818a14570fe1",
+    "postfix-profile-attempt-1/REPORT.json": "ec25dde78a0df825065f1b60874c035da11c1497c8e3e35bf0ac198a99aaca61",
+    "postfix-profile-attempt-1/DETAILED-PHASES.json": "a202abc4743e112ceef80a1ab781e2d0d9739332bf5b611cd07098b99dcf1de7"
+  }
+}
