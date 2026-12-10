@@ -136,6 +136,7 @@ PicaMetalCompletion PicaMetalValidationReceipt::Poll() const {
 }
 
 PicaMetalCompletion PicaMetalValidationReceipt::Wait() const {
+    LateMetalOwnerSpan trace("validation.wait",command);
     auto status = Poll();
     if (status != PicaMetalCompletion::Pending)
         return status;

@@ -1,5 +1,6 @@
 // Licensed under GPLv2 or any later version
 #pragma once
+#include "pica_metal_owner_wait_trace.hh"
 
 #import <Metal/Metal.h>
 
@@ -75,6 +76,7 @@ struct MetalProducerPredecessors {
     }
 
     bool Wait() const {
+        LateMetalOwnerSpan trace("predecessors.wait");
         if (cache_completed) {
             const auto known = terminal.load(std::memory_order_acquire);
             if (known != MetalGuestWriteStatus::Pending)
@@ -204,6 +206,7 @@ public:
     const MetalGuestExport& Exporter() const { return exporter; }
 
     bool ValidateProducerCompletion() const {
+        LateMetalOwnerSpan trace("surface.producer",command);
         if (KnownComplete())
             return true;
         if (!command || (predecessors && !predecessors->Wait()))

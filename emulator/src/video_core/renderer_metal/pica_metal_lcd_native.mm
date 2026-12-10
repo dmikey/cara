@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "video_core/renderer_metal/pica_metal_lcd_native.h"
+#include "pica_metal_owner_wait_trace.hh"
 #include "cara/adaptive_play.h"
 #include "cara/display_scaling.h"
 
@@ -159,6 +160,7 @@ Receipt PresentNative(id<MTLCommandQueue> queue, CAMetalLayer* layer,
                       Filter filter, EdgeMode edge, const ResolveNativeScreen& resolve,
                       bool capture, std::array<std::optional<Screen>, 2>* previous,
                       unsigned upscale, LosslessBuffers* lossless, bool present_drawable) {
+    LateMetalOwnerSpan trace("lcd.present");
     const auto device = queue.device;
     if (!device || !layer || layer.device != device || layer.pixelFormat != pipelines.output_format ||
         !resolve || !layout.width || !layout.height ||
@@ -193,7 +195,8 @@ Receipt PresentNative(id<MTLCommandQueue> queue, CAMetalLayer* layer,
         return keep_scanout();
 
     Cara::AdaptivePresentationWork display_work;
-    const auto drawable = [layer nextDrawable];
+    id<CAMetalDrawable> drawable;
+    {LateMetalOwnerSpan trace("lcd.nextDrawable");drawable=[layer nextDrawable];}
     if (!drawable)
         return previous ? keep_scanout() : Receipt{Status::DrawableUnavailable, nil};
     auto composed = screens;

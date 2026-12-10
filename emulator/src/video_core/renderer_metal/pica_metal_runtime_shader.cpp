@@ -3,12 +3,15 @@
 #include "pica_metal_runtime_shader.h"
 #include "pica_metal_frame_cost.hh"
 #include "simd_vertex_source.h"
+#include "common/logging/log.h"
 
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <cstdint>
 #include <deque>
+#include <future>
+#include <chrono>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -634,15 +637,70 @@ std::optional<RuntimeMetalShaderPair> TranslateRuntimeMetalShaders(
         // Only reuse MSL for an identical, already linked vertex stage.
         auto vertex_key = ReuseVertexMsl() ? vertex_spirv : std::vector<std::uint32_t>{};
         Stage metal_vs(std::move(vertex_spirv), spv::ExecutionModelVertex);
-        Stage metal_fs(EmitSpirv(program, EShLangFragment), spv::ExecutionModelFragment);
+        auto fragment_spirv = EmitSpirv(program, EShLangFragment);
+        static const bool parallel_msl = [] {
+            const auto* v = std::getenv("CARA_METAL_PARALLEL_MSL_EMIT");
+            return v && std::string_view(v) == "1";
+        }();
+        static const bool verify_parallel = [] {
+            const auto* v = std::getenv("CARA_METAL_VERIFY_PARALLEL_MSL");
+            return v && std::string_view(v) == "1";
+        }();
+        // The independent serial oracle retains the exact already-linked SPIR-V.
+        // Only diagnostics copy it; ordinary parallel emission owns one FS stage.
+        auto fragment_oracle = parallel_msl && verify_parallel ? fragment_spirv :
+            std::vector<std::uint32_t>{};
+        Stage metal_fs(std::move(fragment_spirv), spv::ExecutionModelFragment);
         VerifyInterface(metal_vs, metal_fs, mode);
         RuntimeMetalShaderPair result;
         BindVertex(metal_vs, mode);
         BindFragment(metal_fs, result);
         auto outputs = prefix.empty() ? std::set<Interface>{} :
                                         InterfaceElements(metal_vs, metal_vs.resources.stage_outputs);
+        // Binding/reflection/interface checks finish on the owner before either
+        // compiler emits MSL. Each stage has a separate SPIRV-Cross compiler.
+        // The future is destroyed/joined before metal_fs on every exception path.
+        std::future<std::pair<std::string, std::uint64_t>> fragment_work;
+        if (parallel_msl) {
+            try {
+                fragment_work = std::async(std::launch::async, [&metal_fs] {
+                    const bool timed = NativeMetalCost::Enabled();
+                    const auto begin = timed ? std::chrono::steady_clock::now() :
+                        std::chrono::steady_clock::time_point{};
+                    auto msl = metal_fs.Compile();
+                    const auto ns = timed ? std::chrono::duration_cast<std::chrono::nanoseconds>(
+                        std::chrono::steady_clock::now() - begin).count() : 0;
+                    return std::pair{std::move(msl), static_cast<std::uint64_t>(ns)};
+                });
+            } catch (const std::system_error&) {
+                // A thread-start failure retains the original serial path.
+            }
+        }
         result.vertex = CompileVertex(metal_vs, std::move(vertex_key), mode);
-        result.fragment = metal_fs.Compile();
+        const bool emitted_parallel = fragment_work.valid();
+        if (emitted_parallel) {
+            auto [msl, ns] = fragment_work.get();
+            result.fragment = std::move(msl);
+            // The worker's thread-local phase is not part of the owner's report.
+            if (NativeMetalCost::Enabled())
+                NativeMetalCost::RecordNs(NativeMetalCost::RuntimeMslFragment, ns);
+        } else {
+            result.fragment = metal_fs.Compile();
+        }
+        if (parallel_msl && verify_parallel) {
+            Stage serial(std::move(fragment_oracle), spv::ExecutionModelFragment);
+            RuntimeMetalShaderPair expected;
+            BindFragment(serial, expected);
+            const auto msl = serial.Compile();
+            const bool equal = msl == result.fragment && expected.units == result.units &&
+                expected.slots == result.slots && expected.secondary_texture == result.secondary_texture &&
+                expected.secondary_sampler == result.secondary_sampler &&
+                expected.tertiary_texture == result.tertiary_texture &&
+                expected.tertiary_sampler == result.tertiary_sampler;
+            LOG_INFO(Render_OpenGL, "PARALLEL_MSL_PROOF parallel={} equal={}",
+                     emitted_parallel, equal);
+            Require(equal, "Parallel fragment MSL differs from independent serial emission");
+        }
         Require(!desktop_clip || result.vertex.find("[[clip_distance]]") != std::string::npos,
                 "Metal vertex stage lost the fixed PICA clip plane");
         if (!prefix.empty() && vs.size() + prefix.size() + result.vertex.size() <= MaxLinkedVertexBytes) {
