@@ -17,6 +17,7 @@
 #include <string_view>
 #include <utility>
 #include <vector>
+#include <time.h>
 
 #include "common/logging/log.h"
 
@@ -89,6 +90,12 @@ struct QueueWait {
     std::size_t oldest_draw_count;
     double gpu_elapsed_ms;
     double after_gpu_ms;
+    std::uint64_t serial, submit_refresh;
+    NativeMetalCost::QueueWork request, producer;
+    std::size_t occupancy, slots;
+    bool capacity_wait, has_validation;
+    double wait_start, wait_end, gpu_start, gpu_end;
+    std::int64_t owner_cpu_ns;
 };
 constexpr std::size_t MaxQueueWaits = 65536;
 thread_local std::vector<QueueWait> queue_waits;
@@ -116,7 +123,23 @@ double MachSeconds(std::uint64_t ticks) {
     return ticks * seconds_per_tick;
 }
 
-void RecordQueueWait(const PicaMetalDrawTicket& ticket, std::uint64_t start, std::uint64_t end) {
+std::int64_t WaitThreadCpuNs() {
+#if defined(CLOCK_THREAD_CPUTIME_ID)
+    timespec value{};
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &value) == 0 && value.tv_sec >= 0 &&
+        value.tv_nsec >= 0 && value.tv_nsec < 1'000'000'000 &&
+        static_cast<std::uint64_t>(value.tv_sec) <=
+            (std::numeric_limits<std::int64_t>::max() - value.tv_nsec) / 1'000'000'000)
+        return static_cast<std::int64_t>(value.tv_sec) * 1'000'000'000 + value.tv_nsec;
+#endif
+    return -1;
+}
+
+void RecordQueueWait(const PicaMetalDrawTicket& ticket, std::uint64_t start, std::uint64_t end,
+                     std::uint64_t serial, std::uint64_t submit_refresh,
+                     NativeMetalCost::QueueWork producer, std::size_t occupancy,
+                     std::size_t slots, bool capacity_wait, std::int64_t cpu_start,
+                     std::int64_t cpu_end) {
     if (queue_waits.size() == MaxQueueWaits) {
         ++queue_waits_dropped;
         return;
@@ -132,7 +155,11 @@ void RecordQueueWait(const PicaMetalDrawTicket& ticket, std::uint64_t start, std
     const double after_gpu_ms = valid_gpu && gpu_end <= wait_end
                                     ? (wait_end - std::max(wait_start, gpu_end)) * 1000 : -1;
     const auto ns = static_cast<std::uint64_t>(MachSeconds(end - start) * 1e9);
-    queue_waits.push_back({VideoCore::GetCurrentFrame(), ns, ticket.count, gpu_ms, after_gpu_ms});
+    queue_waits.push_back({VideoCore::GetCurrentFrame(), ns, ticket.count, gpu_ms, after_gpu_ms,
+                          serial, submit_refresh, NativeMetalCost::queue_request, producer,
+                          occupancy, slots, capacity_wait, bool(ticket.validation),
+                          wait_start, wait_end, gpu_start, gpu_end,
+                          cpu_start >= 0 && cpu_end >= cpu_start ? cpu_end - cpu_start : -1});
 }
 
 } // namespace
@@ -157,11 +184,21 @@ void ReportNativeMetalCommandTimeline(const std::string& path) {
     if (QueueWaitTimelineEnabled()) {
         std::ofstream waits(path + "metal-queue-waits.csv");
         waits << "refresh_before_vblank,elapsed_ns,oldest_draw_count,"
-                 "oldest_command_gpu_ms,wait_after_gpu_ms\n"
+                 "oldest_command_gpu_ms,wait_after_gpu_ms,oldest_native_serial,submit_refresh,"
+                 "request,producer,occupancy,slots,capacity_wait,has_validation,wait_start_seconds,"
+                 "wait_end_seconds,gpu_start_seconds,gpu_end_seconds,owner_cpu_ns\n"
               << std::setprecision(17);
         for (const auto& wait : queue_waits)
             waits << wait.refresh << ',' << wait.elapsed_ns << ',' << wait.oldest_draw_count
-                  << ',' << wait.gpu_elapsed_ms << ',' << wait.after_gpu_ms << '\n';
+                  << ',' << wait.gpu_elapsed_ms << ',' << wait.after_gpu_ms
+                  << ',' << wait.serial << ',' << wait.submit_refresh
+                  << ',' << static_cast<unsigned>(wait.request)
+                  << ',' << static_cast<unsigned>(wait.producer)
+                  << ',' << wait.occupancy << ',' << wait.slots
+                  << ',' << wait.capacity_wait << ',' << wait.has_validation
+                  << ',' << wait.wait_start << ',' << wait.wait_end
+                  << ',' << wait.gpu_start << ',' << wait.gpu_end
+                  << ',' << wait.owner_cpu_ns << '\n';
         std::ofstream info(path + "metal-queue-waits-info.json");
         info << "{\"dropped\":" << queue_waits_dropped << "}\n";
         if (!waits || !info)
@@ -287,9 +324,11 @@ void PicaMetalSubmissionQueue::Retire(bool wait_for_oldest, bool capacity_wait) 
             const bool profile = Enabled();
             const bool trace_wait = QueueWaitTimelineEnabled();
             const auto start = (profile || adaptive) ? Clock::now() : Clock::time_point{};
+            const auto cpu_start = trace_wait ? WaitThreadCpuNs() : -1;
             const auto mach_start = trace_wait ? mach_absolute_time() : 0;
             state = ticket.WaitUntilGuestRead();
             const auto mach_end = trace_wait ? mach_absolute_time() : 0;
+            const auto cpu_end = trace_wait ? WaitThreadCpuNs() : -1;
             if (profile || adaptive)
                 queue_wait_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
                     Clock::now() - start).count();
@@ -304,7 +343,10 @@ void PicaMetalSubmissionQueue::Retire(bool wait_for_oldest, bool capacity_wait) 
                 RecordNs(WaitOldest(producer), ns);
             }
             if (trace_wait)
-                RecordQueueWait(ticket, mach_start, mach_end);
+                RecordQueueWait(ticket, mach_start, mach_end, native_commands[first].serial,
+                    queue_profile.owner == this ? queue_profile.submit_refresh[first] : 0,
+                    queue_profile.owner == this ? queue_profile.producer[first] : QueueWork::Other,
+                    count, Limit(), capacity_wait, cpu_start, cpu_end);
         }
         if (state == PicaMetalCompletion::Failed)
             Fail("Committed Metal draw failed");
