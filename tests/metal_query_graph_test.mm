@@ -13,9 +13,9 @@ using namespace Cara;
 static void Check(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
 struct Generic final:MetalGuestWriter {
  mutable unsigned status_calls=0,covers_calls=0;
- bool fail=false;
+ bool fail=false, refuse_coverage=false;
  MetalGuestWriteStatus Status()const override{++status_calls;return fail?MetalGuestWriteStatus::Failed:MetalGuestWriteStatus::Complete;}
- bool Covers(PAddr a,PAddr b)const override{++covers_calls;return a<b;}
+ bool Covers(PAddr a,PAddr b)const override{++covers_calls;return !refuse_coverage && a<b;}
  bool ExportGuestBytes(PAddr,PAddr,std::span<u8>)const override{return false;}
 };
 int main(int argc,char**argv){@autoreleasepool{try{
@@ -42,8 +42,15 @@ int main(int argc,char**argv){@autoreleasepool{try{
  // Generic writers cannot mint a self-bound proof and retain every original call.
  MetalGuestAuthority authority;auto generic=std::make_shared<Generic>();std::array<MetalGuestWrite,4> writes{};for(unsigned i=0;i<4;++i)writes[i]={base+i*32,base+i*32+16,generic};authority.Publish(writes);
  generic->status_calls=generic->covers_calls=0;auto pieces=authority.NativeSegments(base,base+112);Check(pieces.size()==4&&generic->status_calls==4&&generic->covers_calls==4,"generic validation calls changed");
+ // Prepared iterator must retain a clipped previous interval and empty gaps.
+ auto clipped=authority.NativeSegments(base+4,base+8);Check(clipped.size()==1&&clipped[0].begin==base+4&&clipped[0].end==base+8&&clipped[0].writer==generic,"clipped previous owner changed");
+ Check(authority.NativeSegments(base+16,base+32).empty(),"RAM gap acquired an owner");
+ generic->refuse_coverage=true;generic->status_calls=0;bool uncovered=false;try{authority.NativeSegments(base+4,base+8);}catch(const std::runtime_error&){uncovered=true;}
+ Check(uncovered&&generic->status_calls==0,"Covers failure lost original short circuit");generic->refuse_coverage=false;
+ const auto cursors=Cara::NativeMetalCost::spans[Cara::NativeMetalCost::AuthorityQueryPreparedCursorUses].calls;
+ Check(enabled?cursors>0:cursors==0,"prepared fallback cursor activation mismatch");
  generic->fail=true;bool rejected=false;try{authority.NativeSegments(base,base+112);}catch(const std::runtime_error&){rejected=true;}Check(rejected,"generic failed producer hidden");
  bool bad=false;try{authority.NativeSegments(base+1,base);}catch(const std::invalid_argument&){bad=true;}Check(bad,"bad range accepted");Check(authority.NativeSegments(base,base).empty(),"empty range changed");
- std::cout<<"PASS native_stripes=64 exact_gap_bytes=1 partial_overwrite=1 generic_checks=4 failed_generic_rejected=1 query_reuse="<<before<<" oracle="<<Cara::NativeMetalCost::spans[Cara::NativeMetalCost::AuthorityQueryGraphOracle].calls<<"\n";
+ std::cout<<"PASS native_stripes=64 exact_gap_bytes=1 partial_overwrite=1 generic_checks=4 failed_generic_rejected=1 query_reuse="<<before<<" prepared_cursors="<<cursors<<" oracle="<<Cara::NativeMetalCost::spans[Cara::NativeMetalCost::AuthorityQueryGraphOracle].calls<<"\n";
  return 0;
  }catch(const std::exception&e){std::cerr<<e.what()<<"\n";return 1;}}}

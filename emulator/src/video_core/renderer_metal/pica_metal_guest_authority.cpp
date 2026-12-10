@@ -171,6 +171,7 @@ std::vector<MetalGuestWrite> MetalGuestAuthority::NativeSegments(PAddr begin, PA
         throw std::invalid_argument("Invalid guest read interval");
     if (begin == end)
         return {};
+    NativeMetalCost::Count(NativeMetalCost::AuthorityQueryMapSearches, 1);
     auto first = regions.lower_bound(begin);
     if (first != regions.begin() && std::prev(first)->second.end > begin)
         --first;
@@ -181,7 +182,7 @@ std::vector<MetalGuestWrite> MetalGuestAuthority::NativeSegments(PAddr begin, PA
     for (unsigned i = 0; i < 3; ++i) {
         if (probe == regions.end() || probe->first >= end ||
             !probe->second.writer->NativePublishProof())
-            return OriginalNativeSegments(begin, end);
+            return OriginalNativeSegments(begin, end, &first);
         ++probe;
     }
     NativeMetalCost::Scope cost(NativeMetalCost::AuthoritySegmentsHost);
@@ -197,7 +198,7 @@ std::vector<MetalGuestWrite> MetalGuestAuthority::NativeSegments(PAddr begin, PA
     // Generic writers, mixed queues, unknown graphs, overflow and small
     // batches use the ENTIRE original loop. No partial reuse around callbacks.
     if (!sealed || used > result.size() / 2 || result.size() <= 2 * used)
-        return OriginalNativeSegments(begin, end);
+        return OriginalNativeSegments(begin, end, &first);
     const auto check_graphs = [&] {
         for (std::size_t i = 0; i < used; ++i)
             if (roots[i]->Status() == MetalGuestWriteStatus::Failed)
@@ -233,7 +234,8 @@ std::vector<MetalGuestWrite> MetalGuestAuthority::NativeSegments(PAddr begin, PA
     return result;
 }
 
-std::vector<MetalGuestWrite> MetalGuestAuthority::OriginalNativeSegments(PAddr begin, PAddr end) const {
+std::vector<MetalGuestWrite> MetalGuestAuthority::OriginalNativeSegments(
+    PAddr begin, PAddr end, const RegionMap::const_iterator* prepared) const {
     NativeMetalCost::Scope cost(NativeMetalCost::AuthoritySegmentsHost);
     CheckLane();
     if (begin > end)
@@ -242,9 +244,16 @@ std::vector<MetalGuestWrite> MetalGuestAuthority::OriginalNativeSegments(PAddr b
     if (begin == end)
         return result;
 
-    auto it = regions.lower_bound(begin);
-    if (it != regions.begin() && std::prev(it)->second.end > begin)
-        --it;
+    auto it = regions.end();
+    if (prepared) {
+        NativeMetalCost::Count(NativeMetalCost::AuthorityQueryPreparedCursorUses, 1);
+        it = *prepared;
+    } else {
+        NativeMetalCost::Count(NativeMetalCost::AuthorityQueryMapSearches, 1);
+        it = regions.lower_bound(begin);
+        if (it != regions.begin() && std::prev(it)->second.end > begin)
+            --it;
+    }
     for (; it != regions.end() && it->first < end; ++it) {
         const auto first = std::max(begin, it->first);
         const auto last = std::min(end, it->second.end);

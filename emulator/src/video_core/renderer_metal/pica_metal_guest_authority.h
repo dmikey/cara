@@ -52,12 +52,16 @@ private:
         MetalGuestWriterRef writer;
     };
 
-    std::vector<MetalGuestWrite> OriginalNativeSegments(PAddr begin, PAddr end) const;
+    using RegionMap = std::map<PAddr, Region>;
+    // A prepared cursor is call-local, found after CheckLane/range validation.
+    // No callback or map mutation may intervene before the fallback consumes it.
+    std::vector<MetalGuestWrite> OriginalNativeSegments(
+        PAddr begin, PAddr end, const RegionMap::const_iterator* prepared = nullptr) const;
     void CheckLane() const;
     void SplitAt(PAddr position);
     void Replace(PAddr begin, PAddr end, const MetalGuestWriterRef& writer);
     using MaterializedIntervals = boost::icl::interval_set<PAddr>;
-    std::map<PAddr, Region> regions;
+    RegionMap regions;
     MaterializedIntervals materialized;
     const std::thread::id lane = std::this_thread::get_id();
     bool faulted = false;
