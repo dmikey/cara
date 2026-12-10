@@ -12,7 +12,9 @@ namespace Cara {
 // Keep only >=25us owner spans at2703..2709, capped4096 per owner thread.
 class LateMetalOwnerSpan {
     const char* tag;
-    id<MTLCommandBuffer> command;
+    // Caller retains the command throughout this nested diagnostic scope.
+    // No ARC retain/release overhead when tracing is disabled.
+    __unsafe_unretained id<MTLCommandBuffer> command;
     std::uint64_t frame=0,begin=0;
     std::int64_t cpu=-1;
     unsigned before=0;
@@ -45,8 +47,8 @@ public:
         static thread_local unsigned count=0;
         if(count==4096){++count;LOG_INFO(Render_OpenGL,"LATE_METAL_TRACE_CAP reached");return;}
         if(count>4096)return;++count;
-        LOG_INFO(Render_OpenGL,"LATE_METAL tag={} frame={} wall_ns={} cpu_ns={} before={} after={} start={} end={} gpu_start={} gpu_end={}",
-            tag,frame,ns,cpu>=0&&cpu_end>=cpu?cpu_end-cpu:-1,before,
+        LOG_INFO(Render_OpenGL,"LATE_METAL tag={} frame={} command_id={} wall_ns={} cpu_ns={} before={} after={} start={} end={} gpu_start={} gpu_end={}",
+            tag,frame,reinterpret_cast<std::uintptr_t>((__bridge void*)command),ns,cpu>=0&&cpu_end>=cpu?cpu_end-cpu:-1,before,
             command?unsigned(command.status):0,Seconds(begin),Seconds(end),
             command?command.GPUStartTime:0.,command?command.GPUEndTime:0.);
     }

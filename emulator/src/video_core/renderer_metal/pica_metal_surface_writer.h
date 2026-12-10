@@ -88,6 +88,7 @@ struct MetalProducerPredecessors {
             const auto command = commands[i];
             if (!command || command.status < MTLCommandBufferStatusCommitted)
                 return RememberFailure();
+            LateMetalOwnerSpan command_trace("predecessor.command",command);
             [command waitUntilCompleted];
             if (command.status != MTLCommandBufferStatusCompleted || command.error)
                 return RememberFailure();
