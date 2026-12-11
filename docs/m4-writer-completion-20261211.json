@@ -1,0 +1,2708 @@
+{
+  "candidate": "Existing completed-writer memo; new all-use diagnostic oracle and hit witnesses",
+  "revision": "531d03d5d2e38c2aaed00ca3c6bc5895c53c66f5",
+  "correctness_passed": true,
+  "quiet_cases_passed": true,
+  "performance_gate_passed": false,
+  "decision": "CLOSE_OFF",
+  "default_enabled": false,
+  "metrics": {
+    "1-3000/owner_cpu_ms_per_refresh": {
+      "off": [
+        12.219661160000001,
+        12.230703439999997
+      ],
+      "on": [
+        12.175478520000002,
+        12.173310160000002
+      ],
+      "off_drift": 0.011042279999996296,
+      "both_on_margin": 0.04418263999999894,
+      "beyond_drift": true,
+      "regression_beyond_drift": false,
+      "mean_off": 12.2251823,
+      "mean_on": 12.174394340000003,
+      "mean_reduction": 0.05078795999999741
+    },
+    "1-3000/process_cpu_ms_per_refresh": {
+      "off": [
+        14.788519040000002,
+        14.795106080000002
+      ],
+      "on": [
+        14.750351239999997,
+        14.752198960000001
+      ],
+      "off_drift": 0.006587039999999433,
+      "both_on_margin": 0.0363200800000012,
+      "beyond_drift": true,
+      "regression_beyond_drift": false,
+      "mean_off": 14.791812560000002,
+      "mean_on": 14.751275099999999,
+      "mean_reduction": 0.04053746000000302
+    },
+    "1-3000/p99_ms": {
+      "off": [
+        22.670833,
+        22.799625
+      ],
+      "on": [
+        22.817708,
+        22.203375
+      ],
+      "off_drift": 0.12879200000000068,
+      "both_on_margin": -0.14687500000000142,
+      "beyond_drift": false,
+      "regression_beyond_drift": false,
+      "mean_off": 22.735228999999997,
+      "mean_on": 22.510541500000002,
+      "mean_reduction": 0.2246874999999946
+    },
+    "1-3000/worst_ms": {
+      "off": [
+        578.192042,
+        567.987792
+      ],
+      "on": [
+        564.020125,
+        566.775625
+      ],
+      "off_drift": 10.204250000000002,
+      "both_on_margin": 1.2121670000000222,
+      "beyond_drift": false,
+      "regression_beyond_drift": false,
+      "mean_off": 573.089917,
+      "mean_on": 565.397875,
+      "mean_reduction": 7.692042000000015
+    },
+    "1-600/owner_cpu_ms_per_refresh": {
+      "off": [
+        8.545035799999999,
+        8.5356608
+      ],
+      "on": [
+        8.441707200000002,
+        8.471283800000002
+      ],
+      "off_drift": 0.009374999999998579,
+      "both_on_margin": 0.06437699999999857,
+      "beyond_drift": true,
+      "regression_beyond_drift": false,
+      "mean_off": 8.5403483,
+      "mean_on": 8.456495500000003,
+      "mean_reduction": 0.08385279999999717
+    },
+    "1-600/process_cpu_ms_per_refresh": {
+      "off": [
+        10.673105,
+        10.642120000000002
+      ],
+      "on": [
+        10.55788,
+        10.6069682
+      ],
+      "off_drift": 0.030984999999997598,
+      "both_on_margin": 0.03515180000000129,
+      "beyond_drift": true,
+      "regression_beyond_drift": false,
+      "mean_off": 10.6576125,
+      "mean_on": 10.5824241,
+      "mean_reduction": 0.07518840000000004
+    },
+    "1-600/p99_ms": {
+      "off": [
+        27.082583,
+        27.100459
+      ],
+      "on": [
+        27.035083,
+        26.953834
+      ],
+      "off_drift": 0.017876000000001113,
+      "both_on_margin": 0.04749999999999943,
+      "beyond_drift": true,
+      "regression_beyond_drift": false,
+      "mean_off": 27.091521,
+      "mean_on": 26.9944585,
+      "mean_reduction": 0.09706249999999983
+    },
+    "1-600/worst_ms": {
+      "off": [
+        578.192042,
+        567.987792
+      ],
+      "on": [
+        564.020125,
+        566.775625
+      ],
+      "off_drift": 10.204250000000002,
+      "both_on_margin": 1.2121670000000222,
+      "beyond_drift": false,
+      "regression_beyond_drift": false,
+      "mean_off": 573.089917,
+      "mean_on": 565.397875,
+      "mean_reduction": 7.692042000000015
+    },
+    "601-1200/owner_cpu_ms_per_refresh": {
+      "off": [
+        15.669364,
+        15.709965799999999
+      ],
+      "on": [
+        15.6783606,
+        15.674333800000001
+      ],
+      "off_drift": 0.040601799999999244,
+      "both_on_margin": -0.008996599999999688,
+      "beyond_drift": false,
+      "regression_beyond_drift": false,
+      "mean_off": 15.6896649,
+      "mean_on": 15.6763472,
+      "mean_reduction": 0.013317699999999988
+    },
+    "601-1200/process_cpu_ms_per_refresh": {
+      "off": [
+        18.4519866,
+        18.499129999999997
+      ],
+      "on": [
+        18.471865,
+        18.472964799999996
+      ],
+      "off_drift": 0.04714339999999595,
+      "both_on_margin": -0.02097819999999473,
+      "beyond_drift": false,
+      "regression_beyond_drift": false,
+      "mean_off": 18.4755583,
+      "mean_on": 18.472414899999997,
+      "mean_reduction": 0.003143400000002572
+    },
+    "601-1200/p99_ms": {
+      "off": [
+        17.799542,
+        17.76025
+      ],
+      "on": [
+        17.751333,
+        17.720708
+      ],
+      "off_drift": 0.03929199999999966,
+      "both_on_margin": 0.008917000000000286,
+      "beyond_drift": false,
+      "regression_beyond_drift": false,
+      "mean_off": 17.779896,
+      "mean_on": 17.7360205,
+      "mean_reduction": 0.04387550000000218
+    },
+    "601-1200/worst_ms": {
+      "off": [
+        18.088459,
+        18.386666
+      ],
+      "on": [
+        18.758375,
+        18.255167
+      ],
+      "off_drift": 0.29820700000000144,
+      "both_on_margin": -0.6699160000000006,
+      "beyond_drift": false,
+      "regression_beyond_drift": true,
+      "mean_off": 18.237562500000003,
+      "mean_on": 18.506771,
+      "mean_reduction": -0.26920849999999774
+    },
+    "2401-2760/owner_cpu_ms_per_refresh": {
+      "off": [
+        14.286968666666667,
+        14.253127666666664
+      ],
+      "on": [
+        14.208245666666667,
+        14.196738666666667
+      ],
+      "off_drift": 0.03384100000000245,
+      "both_on_margin": 0.044881999999997646,
+      "beyond_drift": true,
+      "regression_beyond_drift": false,
+      "mean_off": 14.270048166666665,
+      "mean_on": 14.202492166666666,
+      "mean_reduction": 0.06755599999999973
+    },
+    "2401-2760/process_cpu_ms_per_refresh": {
+      "off": [
+        17.00201966666667,
+        16.968894666666664
+      ],
+      "on": [
+        16.93917766666667,
+        16.9238
+      ],
+      "off_drift": 0.0331250000000054,
+      "both_on_margin": 0.029716999999994442,
+      "beyond_drift": false,
+      "regression_beyond_drift": false,
+      "mean_off": 16.985457166666666,
+      "mean_on": 16.931488833333333,
+      "mean_reduction": 0.05396833333333362
+    },
+    "2401-2760/p99_ms": {
+      "off": [
+        21.142583,
+        20.401334
+      ],
+      "on": [
+        20.452417,
+        20.891
+      ],
+      "off_drift": 0.7412489999999998,
+      "both_on_margin": -0.4896659999999997,
+      "beyond_drift": false,
+      "regression_beyond_drift": false,
+      "mean_off": 20.771958499999997,
+      "mean_on": 20.6717085,
+      "mean_reduction": 0.10024999999999551
+    },
+    "2401-2760/worst_ms": {
+      "off": [
+        26.536917,
+        27.298458
+      ],
+      "on": [
+        27.446375,
+        27.257667
+      ],
+      "off_drift": 0.7615410000000011,
+      "both_on_margin": -0.9094580000000008,
+      "beyond_drift": false,
+      "regression_beyond_drift": false,
+      "mean_off": 26.9176875,
+      "mean_on": 27.352021,
+      "mean_reduction": -0.43433350000000104
+    },
+    "refresh2706_ms": {
+      "off": [
+        26.536917,
+        27.298458
+      ],
+      "on": [
+        27.446375,
+        27.257667
+      ],
+      "off_drift": 0.7615410000000011,
+      "both_on_margin": -0.9094580000000008,
+      "beyond_drift": false,
+      "regression_beyond_drift": false,
+      "mean_off": 26.9176875,
+      "mean_on": 27.352021,
+      "mean_reduction": -0.43433350000000104
+    },
+    "sum2704_2708_ms": {
+      "off": [
+        84.773375,
+        84.34004200000001
+      ],
+      "on": [
+        84.529917,
+        84.53625
+      ],
+      "off_drift": 0.4333329999999904,
+      "both_on_margin": -0.1962079999999844,
+      "beyond_drift": false,
+      "regression_beyond_drift": false,
+      "mean_off": 84.55670850000001,
+      "mean_on": 84.5330835,
+      "mean_reduction": 0.023625000000009777
+    }
+  },
+  "regressions_beyond_control_drift": [
+    "601-1200/worst_ms"
+  ],
+  "cases": {
+    "gles-a": {
+      "passed": true,
+      "label": "gles-a",
+      "scope": "Physical M4 FastInterp normalboot title/introduction/Gadd lab, not Gate traversal. Fresh local per-case cache; private driver cache unknown. Explicit UIKit process cleanup after core completion. No JIT or public app changes.",
+      "authorized_private_preflight_stops": [],
+      "pid": 60962,
+      "status": {
+        "title_id": 1125899907194624,
+        "rom_filename": "Luigi's Mansion - Dark Moon (USA) (En,Fr,Es).3ds",
+        "frames": 3000,
+        "target_frames": 3000,
+        "result_code": 0,
+        "wall_seconds": 50.2406,
+        "paused_seconds": 0,
+        "elapsed_seconds": 50.2406,
+        "fps": 59.7127,
+        "paced": true,
+        "maximum_speed_percent": 100,
+        "bounded_frame_pacing": true,
+        "late_paced_frames": 195,
+        "host_presentation_submissions": 3000,
+        "host_presentation_min_interval_ms": 0.761125,
+        "host_presentation_paced": true,
+        "host_presentation_coalesced": 0,
+        "host_presentation_clock": "ios_display_link_60",
+        "cpu_backend": "fastinterp",
+        "adaptive_guest_cpu": false,
+        "guest_cpu_percent": 100,
+        "internal_resolution_scale": 1,
+        "new_3ds": false,
+        "factor_3d_percent": 0,
+        "presentation_mode": "mono_left_top",
+        "experimental_ppf_dependency": false,
+        "experimental_p3d_completion": false,
+        "gpu_completion_soft_knee": false,
+        "gles_lossless_presentations": 0,
+        "eagl_multithreaded": false,
+        "gpu_vertex_draws": 1521894,
+        "gpu_vertices": 1291968267,
+        "cpu_vertex_draws": 0,
+        "jit": false,
+        "software_renderer": false,
+        "gpu_backend": "native_gles3",
+        "eagl_context_created": true
+      },
+      "window_ledger": [
+        [
+          167514076,
+          [
+            167514076,
+            0,
+            0,
+            0
+          ],
+          838,
+          57,
+          84
+        ],
+        [
+          55678607,
+          [
+            55678607,
+            0,
+            0,
+            0
+          ],
+          1190,
+          45878,
+          119
+        ],
+        [
+          61644187,
+          [
+            61644187,
+            0,
+            0,
+            0
+          ],
+          1180,
+          48268,
+          118
+        ],
+        [
+          313045944,
+          [
+            313045944,
+            0,
+            0,
+            0
+          ],
+          615,
+          963,
+          76
+        ],
+        [
+          237813250,
+          [
+            237813250,
+            0,
+            0,
+            0
+          ],
+          1114,
+          40285,
+          112
+        ],
+        [
+          346294059,
+          [
+            346294059,
+            0,
+            0,
+            0
+          ],
+          1200,
+          91102,
+          120
+        ],
+        [
+          356456097,
+          [
+            356456097,
+            0,
+            0,
+            0
+          ],
+          1200,
+          101912,
+          120
+        ],
+        [
+          350719578,
+          [
+            350719578,
+            0,
+            0,
+            0
+          ],
+          1200,
+          112332,
+          120
+        ],
+        [
+          347651572,
+          [
+            347651572,
+            0,
+            0,
+            0
+          ],
+          1200,
+          103754,
+          120
+        ],
+        [
+          338385598,
+          [
+            338385598,
+            0,
+            0,
+            0
+          ],
+          1200,
+          88677,
+          120
+        ],
+        [
+          258463421,
+          [
+            258463421,
+            0,
+            0,
+            0
+          ],
+          1338,
+          52248,
+          117
+        ],
+        [
+          212504845,
+          [
+            212504845,
+            0,
+            0,
+            0
+          ],
+          1441,
+          34256,
+          120
+        ],
+        [
+          192187033,
+          [
+            192187033,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33426,
+          120
+        ],
+        [
+          181085369,
+          [
+            181085369,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33040,
+          120
+        ],
+        [
+          183009598,
+          [
+            183009598,
+            0,
+            0,
+            0
+          ],
+          1441,
+          35706,
+          120
+        ],
+        [
+          183880087,
+          [
+            183880087,
+            0,
+            0,
+            0
+          ],
+          1440,
+          35602,
+          120
+        ],
+        [
+          182213470,
+          [
+            182213470,
+            0,
+            0,
+            0
+          ],
+          1434,
+          35345,
+          120
+        ],
+        [
+          304837360,
+          [
+            304837360,
+            0,
+            0,
+            0
+          ],
+          1430,
+          63820,
+          120
+        ],
+        [
+          391115227,
+          [
+            391115227,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82737,
+          119
+        ],
+        [
+          388732039,
+          [
+            388732039,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          389185397,
+          [
+            389185397,
+            0,
+            0,
+            0
+          ],
+          1440,
+          83760,
+          120
+        ],
+        [
+          389951250,
+          [
+            389951250,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          390610728,
+          [
+            390610728,
+            0,
+            0,
+            0
+          ],
+          1428,
+          83062,
+          120
+        ],
+        [
+          395270059,
+          [
+            395270059,
+            0,
+            0,
+            0
+          ],
+          1429,
+          84352,
+          120
+        ],
+        [
+          418676331,
+          [
+            418676331,
+            0,
+            0,
+            0
+          ],
+          1428,
+          90446,
+          120
+        ]
+      ],
+      "timing": {
+        "1-3000": {
+          "mean_ms": 16.746698722333335,
+          "p50_ms": 16.728271,
+          "p99_ms": 23.550959,
+          "worst_ms": 79.5865,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 9.676300640000001,
+          "process_cpu_ms_per_refresh": 10.663704440000002
+        },
+        "1-600": {
+          "mean_ms": 16.804929096666665,
+          "p50_ms": 16.711229,
+          "p99_ms": 29.443291,
+          "worst_ms": 79.5865,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 5.9323464,
+          "process_cpu_ms_per_refresh": 6.6513568
+        },
+        "601-1200": {
+          "mean_ms": 16.712287291666666,
+          "p50_ms": 16.7682495,
+          "p99_ms": 20.825292,
+          "worst_ms": 21.236125,
+          "worst_refresh": 1182,
+          "owner_cpu_ms_per_refresh": 12.015088800000001,
+          "process_cpu_ms_per_refresh": 13.373990200000001
+        },
+        "2401-2760": {
+          "mean_ms": 16.712124075,
+          "p50_ms": 16.727729500000002,
+          "p99_ms": 21.527709,
+          "worst_ms": 23.246458,
+          "worst_refresh": 2708,
+          "owner_cpu_ms_per_refresh": 12.310003666666667,
+          "process_cpu_ms_per_refresh": 13.388955666666668
+        }
+      },
+      "slowest_rolling120": {
+        "mean_ms": 17.43064618333334,
+        "first_refresh": 414,
+        "last_refresh": 533
+      },
+      "ui_process_explicitly_terminated": true,
+      "late": {
+        "refresh2706_ms": 22.186833,
+        "sum2704_2708_ms": 84.809417
+      }
+    },
+    "metal-o1": {
+      "passed": true,
+      "label": "metal-o1",
+      "scope": "Physical M4 FastInterp normalboot title/introduction/Gadd lab, not Gate traversal. Fresh local per-case cache; private driver cache unknown. Explicit UIKit process cleanup after core completion. No JIT or public app changes.",
+      "authorized_private_preflight_stops": [],
+      "pid": 60974,
+      "status": {
+        "title_id": 1125899907194624,
+        "rom_filename": "Luigi's Mansion - Dark Moon (USA) (En,Fr,Es).3ds",
+        "frames": 3000,
+        "target_frames": 3000,
+        "result_code": 0,
+        "wall_seconds": 51.1312,
+        "paused_seconds": 0,
+        "elapsed_seconds": 51.1312,
+        "fps": 58.6726,
+        "paced": true,
+        "maximum_speed_percent": 100,
+        "bounded_frame_pacing": true,
+        "late_paced_frames": 137,
+        "host_presentation_submissions": 3000,
+        "host_presentation_min_interval_ms": 4.10188,
+        "host_presentation_paced": true,
+        "host_presentation_coalesced": 0,
+        "host_presentation_clock": "ios_display_link_60",
+        "cpu_backend": "fastinterp",
+        "adaptive_guest_cpu": false,
+        "guest_cpu_percent": 100,
+        "internal_resolution_scale": 1,
+        "new_3ds": false,
+        "factor_3d_percent": 0,
+        "presentation_mode": "mono_left_top",
+        "experimental_ppf_dependency": false,
+        "experimental_p3d_completion": false,
+        "gpu_completion_soft_knee": false,
+        "gles_lossless_presentations": 0,
+        "eagl_multithreaded": false,
+        "gpu_vertex_draws": 0,
+        "gpu_vertices": 0,
+        "cpu_vertex_draws": 0,
+        "jit": false,
+        "software_renderer": false,
+        "gpu_backend": "native_metal",
+        "eagl_context_created": false
+      },
+      "window_ledger": [
+        [
+          167514076,
+          [
+            167514076,
+            0,
+            0,
+            0
+          ],
+          838,
+          57,
+          84
+        ],
+        [
+          55678607,
+          [
+            55678607,
+            0,
+            0,
+            0
+          ],
+          1190,
+          45878,
+          119
+        ],
+        [
+          61644187,
+          [
+            61644187,
+            0,
+            0,
+            0
+          ],
+          1180,
+          48268,
+          118
+        ],
+        [
+          313045944,
+          [
+            313045944,
+            0,
+            0,
+            0
+          ],
+          615,
+          963,
+          76
+        ],
+        [
+          237813250,
+          [
+            237813250,
+            0,
+            0,
+            0
+          ],
+          1114,
+          40285,
+          112
+        ],
+        [
+          346294059,
+          [
+            346294059,
+            0,
+            0,
+            0
+          ],
+          1200,
+          91102,
+          120
+        ],
+        [
+          356456097,
+          [
+            356456097,
+            0,
+            0,
+            0
+          ],
+          1200,
+          101912,
+          120
+        ],
+        [
+          350719578,
+          [
+            350719578,
+            0,
+            0,
+            0
+          ],
+          1200,
+          112332,
+          120
+        ],
+        [
+          347651572,
+          [
+            347651572,
+            0,
+            0,
+            0
+          ],
+          1200,
+          103754,
+          120
+        ],
+        [
+          338385598,
+          [
+            338385598,
+            0,
+            0,
+            0
+          ],
+          1200,
+          88677,
+          120
+        ],
+        [
+          258463421,
+          [
+            258463421,
+            0,
+            0,
+            0
+          ],
+          1338,
+          52248,
+          117
+        ],
+        [
+          212504845,
+          [
+            212504845,
+            0,
+            0,
+            0
+          ],
+          1441,
+          34256,
+          120
+        ],
+        [
+          192187033,
+          [
+            192187033,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33426,
+          120
+        ],
+        [
+          181085369,
+          [
+            181085369,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33040,
+          120
+        ],
+        [
+          183009598,
+          [
+            183009598,
+            0,
+            0,
+            0
+          ],
+          1441,
+          35706,
+          120
+        ],
+        [
+          183880087,
+          [
+            183880087,
+            0,
+            0,
+            0
+          ],
+          1440,
+          35602,
+          120
+        ],
+        [
+          182213470,
+          [
+            182213470,
+            0,
+            0,
+            0
+          ],
+          1434,
+          35345,
+          120
+        ],
+        [
+          304837360,
+          [
+            304837360,
+            0,
+            0,
+            0
+          ],
+          1430,
+          63820,
+          120
+        ],
+        [
+          391115227,
+          [
+            391115227,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82737,
+          119
+        ],
+        [
+          388732039,
+          [
+            388732039,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          389185397,
+          [
+            389185397,
+            0,
+            0,
+            0
+          ],
+          1440,
+          83760,
+          120
+        ],
+        [
+          389951250,
+          [
+            389951250,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          390610728,
+          [
+            390610728,
+            0,
+            0,
+            0
+          ],
+          1428,
+          83062,
+          120
+        ],
+        [
+          395270059,
+          [
+            395270059,
+            0,
+            0,
+            0
+          ],
+          1429,
+          84352,
+          120
+        ],
+        [
+          418676331,
+          [
+            418676331,
+            0,
+            0,
+            0
+          ],
+          1428,
+          90446,
+          120
+        ]
+      ],
+      "timing": {
+        "1-3000": {
+          "mean_ms": 17.042439611333332,
+          "p50_ms": 16.7171875,
+          "p99_ms": 22.670833,
+          "worst_ms": 578.192042,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 12.219661160000001,
+          "process_cpu_ms_per_refresh": 14.788519040000002
+        },
+        "1-600": {
+          "mean_ms": 17.873588958333332,
+          "p50_ms": 16.7078125,
+          "p99_ms": 27.082583,
+          "worst_ms": 578.192042,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 8.545035799999999,
+          "process_cpu_ms_per_refresh": 10.673105
+        },
+        "601-1200": {
+          "mean_ms": 16.712927083333334,
+          "p50_ms": 16.708771,
+          "p99_ms": 17.799542,
+          "worst_ms": 18.088459,
+          "worst_refresh": 832,
+          "owner_cpu_ms_per_refresh": 15.669364,
+          "process_cpu_ms_per_refresh": 18.4519866
+        },
+        "2401-2760": {
+          "mean_ms": 16.707615625,
+          "p50_ms": 16.706395999999998,
+          "p99_ms": 21.142583,
+          "worst_ms": 26.536917,
+          "worst_refresh": 2706,
+          "owner_cpu_ms_per_refresh": 14.286968666666667,
+          "process_cpu_ms_per_refresh": 17.00201966666667
+        }
+      },
+      "slowest_rolling120": {
+        "mean_ms": 22.334710758333337,
+        "first_refresh": 419,
+        "last_refresh": 538
+      },
+      "ui_process_explicitly_terminated": true,
+      "late": {
+        "refresh2706_ms": 26.536917,
+        "sum2704_2708_ms": 84.773375
+      }
+    },
+    "metal-s1": {
+      "passed": true,
+      "label": "metal-s1",
+      "scope": "Physical M4 FastInterp normalboot title/introduction/Gadd lab, not Gate traversal. Fresh local per-case cache; private driver cache unknown. Explicit UIKit process cleanup after core completion. No JIT or public app changes.",
+      "authorized_private_preflight_stops": [],
+      "pid": 60986,
+      "status": {
+        "title_id": 1125899907194624,
+        "rom_filename": "Luigi's Mansion - Dark Moon (USA) (En,Fr,Es).3ds",
+        "frames": 3000,
+        "target_frames": 3000,
+        "result_code": 0,
+        "wall_seconds": 51.0947,
+        "paused_seconds": 0,
+        "elapsed_seconds": 51.0947,
+        "fps": 58.7145,
+        "paced": true,
+        "maximum_speed_percent": 100,
+        "bounded_frame_pacing": true,
+        "late_paced_frames": 123,
+        "host_presentation_submissions": 3000,
+        "host_presentation_min_interval_ms": 3.73458,
+        "host_presentation_paced": true,
+        "host_presentation_coalesced": 0,
+        "host_presentation_clock": "ios_display_link_60",
+        "cpu_backend": "fastinterp",
+        "adaptive_guest_cpu": false,
+        "guest_cpu_percent": 100,
+        "internal_resolution_scale": 1,
+        "new_3ds": false,
+        "factor_3d_percent": 0,
+        "presentation_mode": "mono_left_top",
+        "experimental_ppf_dependency": false,
+        "experimental_p3d_completion": false,
+        "gpu_completion_soft_knee": false,
+        "gles_lossless_presentations": 0,
+        "eagl_multithreaded": false,
+        "gpu_vertex_draws": 0,
+        "gpu_vertices": 0,
+        "cpu_vertex_draws": 0,
+        "jit": false,
+        "software_renderer": false,
+        "gpu_backend": "native_metal",
+        "eagl_context_created": false
+      },
+      "window_ledger": [
+        [
+          167514076,
+          [
+            167514076,
+            0,
+            0,
+            0
+          ],
+          838,
+          57,
+          84
+        ],
+        [
+          55678607,
+          [
+            55678607,
+            0,
+            0,
+            0
+          ],
+          1190,
+          45878,
+          119
+        ],
+        [
+          61644187,
+          [
+            61644187,
+            0,
+            0,
+            0
+          ],
+          1180,
+          48268,
+          118
+        ],
+        [
+          313045944,
+          [
+            313045944,
+            0,
+            0,
+            0
+          ],
+          615,
+          963,
+          76
+        ],
+        [
+          237813250,
+          [
+            237813250,
+            0,
+            0,
+            0
+          ],
+          1114,
+          40285,
+          112
+        ],
+        [
+          346294059,
+          [
+            346294059,
+            0,
+            0,
+            0
+          ],
+          1200,
+          91102,
+          120
+        ],
+        [
+          356456097,
+          [
+            356456097,
+            0,
+            0,
+            0
+          ],
+          1200,
+          101912,
+          120
+        ],
+        [
+          350719578,
+          [
+            350719578,
+            0,
+            0,
+            0
+          ],
+          1200,
+          112332,
+          120
+        ],
+        [
+          347651572,
+          [
+            347651572,
+            0,
+            0,
+            0
+          ],
+          1200,
+          103754,
+          120
+        ],
+        [
+          338385598,
+          [
+            338385598,
+            0,
+            0,
+            0
+          ],
+          1200,
+          88677,
+          120
+        ],
+        [
+          258463421,
+          [
+            258463421,
+            0,
+            0,
+            0
+          ],
+          1338,
+          52248,
+          117
+        ],
+        [
+          212504845,
+          [
+            212504845,
+            0,
+            0,
+            0
+          ],
+          1441,
+          34256,
+          120
+        ],
+        [
+          192187033,
+          [
+            192187033,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33426,
+          120
+        ],
+        [
+          181085369,
+          [
+            181085369,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33040,
+          120
+        ],
+        [
+          183009598,
+          [
+            183009598,
+            0,
+            0,
+            0
+          ],
+          1441,
+          35706,
+          120
+        ],
+        [
+          183880087,
+          [
+            183880087,
+            0,
+            0,
+            0
+          ],
+          1440,
+          35602,
+          120
+        ],
+        [
+          182213470,
+          [
+            182213470,
+            0,
+            0,
+            0
+          ],
+          1434,
+          35345,
+          120
+        ],
+        [
+          304837360,
+          [
+            304837360,
+            0,
+            0,
+            0
+          ],
+          1430,
+          63820,
+          120
+        ],
+        [
+          391115227,
+          [
+            391115227,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82737,
+          119
+        ],
+        [
+          388732039,
+          [
+            388732039,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          389185397,
+          [
+            389185397,
+            0,
+            0,
+            0
+          ],
+          1440,
+          83760,
+          120
+        ],
+        [
+          389951250,
+          [
+            389951250,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          390610728,
+          [
+            390610728,
+            0,
+            0,
+            0
+          ],
+          1428,
+          83062,
+          120
+        ],
+        [
+          395270059,
+          [
+            395270059,
+            0,
+            0,
+            0
+          ],
+          1429,
+          84352,
+          120
+        ],
+        [
+          418676331,
+          [
+            418676331,
+            0,
+            0,
+            0
+          ],
+          1428,
+          90446,
+          120
+        ]
+      ],
+      "timing": {
+        "1-3000": {
+          "mean_ms": 17.030648444333334,
+          "p50_ms": 16.717562,
+          "p99_ms": 22.817708,
+          "worst_ms": 564.020125,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 12.175478520000002,
+          "process_cpu_ms_per_refresh": 14.750351239999997
+        },
+        "1-600": {
+          "mean_ms": 17.828556458333335,
+          "p50_ms": 16.721125,
+          "p99_ms": 27.035083,
+          "worst_ms": 564.020125,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 8.441707200000002,
+          "process_cpu_ms_per_refresh": 10.55788
+        },
+        "601-1200": {
+          "mean_ms": 16.712157986666668,
+          "p50_ms": 16.7085835,
+          "p99_ms": 17.751333,
+          "worst_ms": 18.758375,
+          "worst_refresh": 840,
+          "owner_cpu_ms_per_refresh": 15.6783606,
+          "process_cpu_ms_per_refresh": 18.471865
+        },
+        "2401-2760": {
+          "mean_ms": 16.705726966666667,
+          "p50_ms": 16.7107085,
+          "p99_ms": 20.452417,
+          "worst_ms": 27.446375,
+          "worst_refresh": 2706,
+          "owner_cpu_ms_per_refresh": 14.208245666666667,
+          "process_cpu_ms_per_refresh": 16.93917766666667
+        }
+      },
+      "slowest_rolling120": {
+        "mean_ms": 22.153339241666668,
+        "first_refresh": 419,
+        "last_refresh": 538
+      },
+      "ui_process_explicitly_terminated": true,
+      "late": {
+        "refresh2706_ms": 27.446375,
+        "sum2704_2708_ms": 84.529917
+      }
+    },
+    "metal-s2": {
+      "passed": true,
+      "label": "metal-s2",
+      "scope": "Physical M4 FastInterp normalboot title/introduction/Gadd lab, not Gate traversal. Fresh local per-case cache; private driver cache unknown. Explicit UIKit process cleanup after core completion. No JIT or public app changes.",
+      "authorized_private_preflight_stops": [],
+      "pid": 61001,
+      "status": {
+        "title_id": 1125899907194624,
+        "rom_filename": "Luigi's Mansion - Dark Moon (USA) (En,Fr,Es).3ds",
+        "frames": 3000,
+        "target_frames": 3000,
+        "result_code": 0,
+        "wall_seconds": 51.1024,
+        "paused_seconds": 0,
+        "elapsed_seconds": 51.1024,
+        "fps": 58.7057,
+        "paced": true,
+        "maximum_speed_percent": 100,
+        "bounded_frame_pacing": true,
+        "late_paced_frames": 146,
+        "host_presentation_submissions": 3000,
+        "host_presentation_min_interval_ms": 3.8525,
+        "host_presentation_paced": true,
+        "host_presentation_coalesced": 0,
+        "host_presentation_clock": "ios_display_link_60",
+        "cpu_backend": "fastinterp",
+        "adaptive_guest_cpu": false,
+        "guest_cpu_percent": 100,
+        "internal_resolution_scale": 1,
+        "new_3ds": false,
+        "factor_3d_percent": 0,
+        "presentation_mode": "mono_left_top",
+        "experimental_ppf_dependency": false,
+        "experimental_p3d_completion": false,
+        "gpu_completion_soft_knee": false,
+        "gles_lossless_presentations": 0,
+        "eagl_multithreaded": false,
+        "gpu_vertex_draws": 0,
+        "gpu_vertices": 0,
+        "cpu_vertex_draws": 0,
+        "jit": false,
+        "software_renderer": false,
+        "gpu_backend": "native_metal",
+        "eagl_context_created": false
+      },
+      "window_ledger": [
+        [
+          167514076,
+          [
+            167514076,
+            0,
+            0,
+            0
+          ],
+          838,
+          57,
+          84
+        ],
+        [
+          55678607,
+          [
+            55678607,
+            0,
+            0,
+            0
+          ],
+          1190,
+          45878,
+          119
+        ],
+        [
+          61644187,
+          [
+            61644187,
+            0,
+            0,
+            0
+          ],
+          1180,
+          48268,
+          118
+        ],
+        [
+          313045944,
+          [
+            313045944,
+            0,
+            0,
+            0
+          ],
+          615,
+          963,
+          76
+        ],
+        [
+          237813250,
+          [
+            237813250,
+            0,
+            0,
+            0
+          ],
+          1114,
+          40285,
+          112
+        ],
+        [
+          346294059,
+          [
+            346294059,
+            0,
+            0,
+            0
+          ],
+          1200,
+          91102,
+          120
+        ],
+        [
+          356456097,
+          [
+            356456097,
+            0,
+            0,
+            0
+          ],
+          1200,
+          101912,
+          120
+        ],
+        [
+          350719578,
+          [
+            350719578,
+            0,
+            0,
+            0
+          ],
+          1200,
+          112332,
+          120
+        ],
+        [
+          347651572,
+          [
+            347651572,
+            0,
+            0,
+            0
+          ],
+          1200,
+          103754,
+          120
+        ],
+        [
+          338385598,
+          [
+            338385598,
+            0,
+            0,
+            0
+          ],
+          1200,
+          88677,
+          120
+        ],
+        [
+          258463421,
+          [
+            258463421,
+            0,
+            0,
+            0
+          ],
+          1338,
+          52248,
+          117
+        ],
+        [
+          212504845,
+          [
+            212504845,
+            0,
+            0,
+            0
+          ],
+          1441,
+          34256,
+          120
+        ],
+        [
+          192187033,
+          [
+            192187033,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33426,
+          120
+        ],
+        [
+          181085369,
+          [
+            181085369,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33040,
+          120
+        ],
+        [
+          183009598,
+          [
+            183009598,
+            0,
+            0,
+            0
+          ],
+          1441,
+          35706,
+          120
+        ],
+        [
+          183880087,
+          [
+            183880087,
+            0,
+            0,
+            0
+          ],
+          1440,
+          35602,
+          120
+        ],
+        [
+          182213470,
+          [
+            182213470,
+            0,
+            0,
+            0
+          ],
+          1434,
+          35345,
+          120
+        ],
+        [
+          304837360,
+          [
+            304837360,
+            0,
+            0,
+            0
+          ],
+          1430,
+          63820,
+          120
+        ],
+        [
+          391115227,
+          [
+            391115227,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82737,
+          119
+        ],
+        [
+          388732039,
+          [
+            388732039,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          389185397,
+          [
+            389185397,
+            0,
+            0,
+            0
+          ],
+          1440,
+          83760,
+          120
+        ],
+        [
+          389951250,
+          [
+            389951250,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          390610728,
+          [
+            390610728,
+            0,
+            0,
+            0
+          ],
+          1428,
+          83062,
+          120
+        ],
+        [
+          395270059,
+          [
+            395270059,
+            0,
+            0,
+            0
+          ],
+          1429,
+          84352,
+          120
+        ],
+        [
+          418676331,
+          [
+            418676331,
+            0,
+            0,
+            0
+          ],
+          1428,
+          90446,
+          120
+        ]
+      ],
+      "timing": {
+        "1-3000": {
+          "mean_ms": 17.033121208333334,
+          "p50_ms": 16.714395500000002,
+          "p99_ms": 22.203375,
+          "worst_ms": 566.775625,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 12.173310160000002,
+          "process_cpu_ms_per_refresh": 14.752198960000001
+        },
+        "1-600": {
+          "mean_ms": 17.836624791666665,
+          "p50_ms": 16.6991875,
+          "p99_ms": 26.953834,
+          "worst_ms": 566.775625,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 8.471283800000002,
+          "process_cpu_ms_per_refresh": 10.6069682
+        },
+        "601-1200": {
+          "mean_ms": 16.712248471666665,
+          "p50_ms": 16.7048335,
+          "p99_ms": 17.720708,
+          "worst_ms": 18.255167,
+          "worst_refresh": 840,
+          "owner_cpu_ms_per_refresh": 15.674333800000001,
+          "process_cpu_ms_per_refresh": 18.472964799999996
+        },
+        "2401-2760": {
+          "mean_ms": 16.70727777777778,
+          "p50_ms": 16.7096455,
+          "p99_ms": 20.891,
+          "worst_ms": 27.257667,
+          "worst_refresh": 2706,
+          "owner_cpu_ms_per_refresh": 14.196738666666667,
+          "process_cpu_ms_per_refresh": 16.9238
+        }
+      },
+      "slowest_rolling120": {
+        "mean_ms": 22.207267008333336,
+        "first_refresh": 419,
+        "last_refresh": 538
+      },
+      "ui_process_explicitly_terminated": true,
+      "late": {
+        "refresh2706_ms": 27.257667,
+        "sum2704_2708_ms": 84.53625
+      }
+    },
+    "metal-o2": {
+      "passed": true,
+      "label": "metal-o2",
+      "scope": "Physical M4 FastInterp normalboot title/introduction/Gadd lab, not Gate traversal. Fresh local per-case cache; private driver cache unknown. Explicit UIKit process cleanup after core completion. No JIT or public app changes.",
+      "authorized_private_preflight_stops": [],
+      "pid": 61015,
+      "status": {
+        "title_id": 1125899907194624,
+        "rom_filename": "Luigi's Mansion - Dark Moon (USA) (En,Fr,Es).3ds",
+        "frames": 3000,
+        "target_frames": 3000,
+        "result_code": 0,
+        "wall_seconds": 51.101,
+        "paused_seconds": 0,
+        "elapsed_seconds": 51.101,
+        "fps": 58.7073,
+        "paced": true,
+        "maximum_speed_percent": 100,
+        "bounded_frame_pacing": true,
+        "late_paced_frames": 155,
+        "host_presentation_submissions": 3000,
+        "host_presentation_min_interval_ms": 3.715,
+        "host_presentation_paced": true,
+        "host_presentation_coalesced": 0,
+        "host_presentation_clock": "ios_display_link_60",
+        "cpu_backend": "fastinterp",
+        "adaptive_guest_cpu": false,
+        "guest_cpu_percent": 100,
+        "internal_resolution_scale": 1,
+        "new_3ds": false,
+        "factor_3d_percent": 0,
+        "presentation_mode": "mono_left_top",
+        "experimental_ppf_dependency": false,
+        "experimental_p3d_completion": false,
+        "gpu_completion_soft_knee": false,
+        "gles_lossless_presentations": 0,
+        "eagl_multithreaded": false,
+        "gpu_vertex_draws": 0,
+        "gpu_vertices": 0,
+        "cpu_vertex_draws": 0,
+        "jit": false,
+        "software_renderer": false,
+        "gpu_backend": "native_metal",
+        "eagl_context_created": false
+      },
+      "window_ledger": [
+        [
+          167514076,
+          [
+            167514076,
+            0,
+            0,
+            0
+          ],
+          838,
+          57,
+          84
+        ],
+        [
+          55678607,
+          [
+            55678607,
+            0,
+            0,
+            0
+          ],
+          1190,
+          45878,
+          119
+        ],
+        [
+          61644187,
+          [
+            61644187,
+            0,
+            0,
+            0
+          ],
+          1180,
+          48268,
+          118
+        ],
+        [
+          313045944,
+          [
+            313045944,
+            0,
+            0,
+            0
+          ],
+          615,
+          963,
+          76
+        ],
+        [
+          237813250,
+          [
+            237813250,
+            0,
+            0,
+            0
+          ],
+          1114,
+          40285,
+          112
+        ],
+        [
+          346294059,
+          [
+            346294059,
+            0,
+            0,
+            0
+          ],
+          1200,
+          91102,
+          120
+        ],
+        [
+          356456097,
+          [
+            356456097,
+            0,
+            0,
+            0
+          ],
+          1200,
+          101912,
+          120
+        ],
+        [
+          350719578,
+          [
+            350719578,
+            0,
+            0,
+            0
+          ],
+          1200,
+          112332,
+          120
+        ],
+        [
+          347651572,
+          [
+            347651572,
+            0,
+            0,
+            0
+          ],
+          1200,
+          103754,
+          120
+        ],
+        [
+          338385598,
+          [
+            338385598,
+            0,
+            0,
+            0
+          ],
+          1200,
+          88677,
+          120
+        ],
+        [
+          258463421,
+          [
+            258463421,
+            0,
+            0,
+            0
+          ],
+          1338,
+          52248,
+          117
+        ],
+        [
+          212504845,
+          [
+            212504845,
+            0,
+            0,
+            0
+          ],
+          1441,
+          34256,
+          120
+        ],
+        [
+          192187033,
+          [
+            192187033,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33426,
+          120
+        ],
+        [
+          181085369,
+          [
+            181085369,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33040,
+          120
+        ],
+        [
+          183009598,
+          [
+            183009598,
+            0,
+            0,
+            0
+          ],
+          1441,
+          35706,
+          120
+        ],
+        [
+          183880087,
+          [
+            183880087,
+            0,
+            0,
+            0
+          ],
+          1440,
+          35602,
+          120
+        ],
+        [
+          182213470,
+          [
+            182213470,
+            0,
+            0,
+            0
+          ],
+          1434,
+          35345,
+          120
+        ],
+        [
+          304837360,
+          [
+            304837360,
+            0,
+            0,
+            0
+          ],
+          1430,
+          63820,
+          120
+        ],
+        [
+          391115227,
+          [
+            391115227,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82737,
+          119
+        ],
+        [
+          388732039,
+          [
+            388732039,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          389185397,
+          [
+            389185397,
+            0,
+            0,
+            0
+          ],
+          1440,
+          83760,
+          120
+        ],
+        [
+          389951250,
+          [
+            389951250,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          390610728,
+          [
+            390610728,
+            0,
+            0,
+            0
+          ],
+          1428,
+          83062,
+          120
+        ],
+        [
+          395270059,
+          [
+            395270059,
+            0,
+            0,
+            0
+          ],
+          1429,
+          84352,
+          120
+        ],
+        [
+          418676331,
+          [
+            418676331,
+            0,
+            0,
+            0
+          ],
+          1428,
+          90446,
+          120
+        ]
+      ],
+      "timing": {
+        "1-3000": {
+          "mean_ms": 17.032803486,
+          "p50_ms": 16.722229,
+          "p99_ms": 22.799625,
+          "worst_ms": 567.987792,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 12.230703439999997,
+          "process_cpu_ms_per_refresh": 14.795106080000002
+        },
+        "1-600": {
+          "mean_ms": 17.834711945,
+          "p50_ms": 16.718771500000003,
+          "p99_ms": 27.100459,
+          "worst_ms": 567.987792,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 8.5356608,
+          "process_cpu_ms_per_refresh": 10.642120000000002
+        },
+        "601-1200": {
+          "mean_ms": 16.712816875,
+          "p50_ms": 16.7085835,
+          "p99_ms": 17.76025,
+          "worst_ms": 18.386666,
+          "worst_refresh": 832,
+          "owner_cpu_ms_per_refresh": 15.709965799999999,
+          "process_cpu_ms_per_refresh": 18.499129999999997
+        },
+        "2401-2760": {
+          "mean_ms": 16.707754630555556,
+          "p50_ms": 16.717686999999998,
+          "p99_ms": 20.401334,
+          "worst_ms": 27.298458,
+          "worst_refresh": 2706,
+          "owner_cpu_ms_per_refresh": 14.253127666666664,
+          "process_cpu_ms_per_refresh": 16.968894666666664
+        }
+      },
+      "slowest_rolling120": {
+        "mean_ms": 22.19701110833334,
+        "first_refresh": 419,
+        "last_refresh": 538
+      },
+      "ui_process_explicitly_terminated": true,
+      "late": {
+        "refresh2706_ms": 27.298458,
+        "sum2704_2708_ms": 84.34004200000001
+      }
+    },
+    "gles-b": {
+      "passed": true,
+      "label": "gles-b",
+      "scope": "Physical M4 FastInterp normalboot title/introduction/Gadd lab, not Gate traversal. Fresh local per-case cache; private driver cache unknown. Explicit UIKit process cleanup after core completion. No JIT or public app changes.",
+      "authorized_private_preflight_stops": [],
+      "pid": 61028,
+      "status": {
+        "title_id": 1125899907194624,
+        "rom_filename": "Luigi's Mansion - Dark Moon (USA) (En,Fr,Es).3ds",
+        "frames": 3000,
+        "target_frames": 3000,
+        "result_code": 0,
+        "wall_seconds": 50.2492,
+        "paused_seconds": 0,
+        "elapsed_seconds": 50.2492,
+        "fps": 59.7024,
+        "paced": true,
+        "maximum_speed_percent": 100,
+        "bounded_frame_pacing": true,
+        "late_paced_frames": 234,
+        "host_presentation_submissions": 3000,
+        "host_presentation_min_interval_ms": 2.20962,
+        "host_presentation_paced": true,
+        "host_presentation_coalesced": 0,
+        "host_presentation_clock": "ios_display_link_60",
+        "cpu_backend": "fastinterp",
+        "adaptive_guest_cpu": false,
+        "guest_cpu_percent": 100,
+        "internal_resolution_scale": 1,
+        "new_3ds": false,
+        "factor_3d_percent": 0,
+        "presentation_mode": "mono_left_top",
+        "experimental_ppf_dependency": false,
+        "experimental_p3d_completion": false,
+        "gpu_completion_soft_knee": false,
+        "gles_lossless_presentations": 0,
+        "eagl_multithreaded": false,
+        "gpu_vertex_draws": 1521894,
+        "gpu_vertices": 1291968267,
+        "cpu_vertex_draws": 0,
+        "jit": false,
+        "software_renderer": false,
+        "gpu_backend": "native_gles3",
+        "eagl_context_created": true
+      },
+      "window_ledger": [
+        [
+          167514076,
+          [
+            167514076,
+            0,
+            0,
+            0
+          ],
+          838,
+          57,
+          84
+        ],
+        [
+          55678607,
+          [
+            55678607,
+            0,
+            0,
+            0
+          ],
+          1190,
+          45878,
+          119
+        ],
+        [
+          61644187,
+          [
+            61644187,
+            0,
+            0,
+            0
+          ],
+          1180,
+          48268,
+          118
+        ],
+        [
+          313045944,
+          [
+            313045944,
+            0,
+            0,
+            0
+          ],
+          615,
+          963,
+          76
+        ],
+        [
+          237813250,
+          [
+            237813250,
+            0,
+            0,
+            0
+          ],
+          1114,
+          40285,
+          112
+        ],
+        [
+          346294059,
+          [
+            346294059,
+            0,
+            0,
+            0
+          ],
+          1200,
+          91102,
+          120
+        ],
+        [
+          356456097,
+          [
+            356456097,
+            0,
+            0,
+            0
+          ],
+          1200,
+          101912,
+          120
+        ],
+        [
+          350719578,
+          [
+            350719578,
+            0,
+            0,
+            0
+          ],
+          1200,
+          112332,
+          120
+        ],
+        [
+          347651572,
+          [
+            347651572,
+            0,
+            0,
+            0
+          ],
+          1200,
+          103754,
+          120
+        ],
+        [
+          338385598,
+          [
+            338385598,
+            0,
+            0,
+            0
+          ],
+          1200,
+          88677,
+          120
+        ],
+        [
+          258463421,
+          [
+            258463421,
+            0,
+            0,
+            0
+          ],
+          1338,
+          52248,
+          117
+        ],
+        [
+          212504845,
+          [
+            212504845,
+            0,
+            0,
+            0
+          ],
+          1441,
+          34256,
+          120
+        ],
+        [
+          192187033,
+          [
+            192187033,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33426,
+          120
+        ],
+        [
+          181085369,
+          [
+            181085369,
+            0,
+            0,
+            0
+          ],
+          1440,
+          33040,
+          120
+        ],
+        [
+          183009598,
+          [
+            183009598,
+            0,
+            0,
+            0
+          ],
+          1441,
+          35706,
+          120
+        ],
+        [
+          183880087,
+          [
+            183880087,
+            0,
+            0,
+            0
+          ],
+          1440,
+          35602,
+          120
+        ],
+        [
+          182213470,
+          [
+            182213470,
+            0,
+            0,
+            0
+          ],
+          1434,
+          35345,
+          120
+        ],
+        [
+          304837360,
+          [
+            304837360,
+            0,
+            0,
+            0
+          ],
+          1430,
+          63820,
+          120
+        ],
+        [
+          391115227,
+          [
+            391115227,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82737,
+          119
+        ],
+        [
+          388732039,
+          [
+            388732039,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          389185397,
+          [
+            389185397,
+            0,
+            0,
+            0
+          ],
+          1440,
+          83760,
+          120
+        ],
+        [
+          389951250,
+          [
+            389951250,
+            0,
+            0,
+            0
+          ],
+          1422,
+          82713,
+          119
+        ],
+        [
+          390610728,
+          [
+            390610728,
+            0,
+            0,
+            0
+          ],
+          1428,
+          83062,
+          120
+        ],
+        [
+          395270059,
+          [
+            395270059,
+            0,
+            0,
+            0
+          ],
+          1429,
+          84352,
+          120
+        ],
+        [
+          418676331,
+          [
+            418676331,
+            0,
+            0,
+            0
+          ],
+          1428,
+          90446,
+          120
+        ]
+      ],
+      "timing": {
+        "1-3000": {
+          "mean_ms": 16.749581361333334,
+          "p50_ms": 16.7239165,
+          "p99_ms": 23.584916,
+          "worst_ms": 76.950166,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 9.85095216,
+          "process_cpu_ms_per_refresh": 10.85503132
+        },
+        "1-600": {
+          "mean_ms": 16.809639166666667,
+          "p50_ms": 16.724958,
+          "p99_ms": 30.134,
+          "worst_ms": 76.950166,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 6.0234288,
+          "process_cpu_ms_per_refresh": 6.7591784
+        },
+        "601-1200": {
+          "mean_ms": 16.712049653333334,
+          "p50_ms": 16.7399995,
+          "p99_ms": 20.476709,
+          "worst_ms": 21.001167,
+          "worst_refresh": 622,
+          "owner_cpu_ms_per_refresh": 12.4216052,
+          "process_cpu_ms_per_refresh": 13.828698199999998
+        },
+        "2401-2760": {
+          "mean_ms": 16.711591897222224,
+          "p50_ms": 16.7293125,
+          "p99_ms": 21.462375,
+          "worst_ms": 23.379333,
+          "worst_refresh": 2708,
+          "owner_cpu_ms_per_refresh": 12.493515333333335,
+          "process_cpu_ms_per_refresh": 13.585080666666666
+        }
+      },
+      "slowest_rolling120": {
+        "mean_ms": 17.44461701666666,
+        "first_refresh": 419,
+        "last_refresh": 538
+      },
+      "ui_process_explicitly_terminated": true,
+      "late": {
+        "refresh2706_ms": 21.279625,
+        "sum2704_2708_ms": 84.794375
+      }
+    }
+  },
+  "limits": [
+    "One short OFF/ON/ON/OFF bracket, no statistical confidence or cross-title claim.",
+    "Cold means fresh Cara cache; private driver cache preserved/unknown.",
+    "Original full validation succeeds before immutable writer memo can be published. Freshness/alias/range checks unchanged.",
+    "Both selected same-renderer LCD panels byte exact; cross-renderer top pixels not exact after display resampling. Bottom selected cutscene panels blank. Not Gate traversal or animated lower-screen proof.",
+    "Owner diagnostic counters thread-local; oracle executes at all KnownComplete call sites but recorded count closure is only observed owner-thread coverage. No all-thread counter or failure-injection proof.",
+    "Pacer100% means near16.7ms average does not establish uncapped headroom.",
+    "Cold first-use and refresh2706 remain unresolved. No public app/default/Android/iPhone changes."
+  ],
+  "artifacts": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m4-writer-completion-20261211"
+}
