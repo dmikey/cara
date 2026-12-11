@@ -159,7 +159,8 @@ Receipt PresentNative(id<MTLCommandQueue> queue, CAMetalLayer* layer,
                       const Layout::FramebufferLayout& layout, const Pipelines& pipelines,
                       Filter filter, EdgeMode edge, const ResolveNativeScreen& resolve,
                       bool capture, std::array<std::optional<Screen>, 2>* previous,
-                      unsigned upscale, LosslessBuffers* lossless, bool present_drawable) {
+                      unsigned upscale, LosslessBuffers* lossless, bool present_drawable,
+                      const std::function<bool()>& before_commit) {
     LateMetalOwnerSpan trace("lcd.present");
     const auto device = queue.device;
     if (!device || !layer || layer.device != device || layer.pixelFormat != pipelines.output_format ||
@@ -186,6 +187,8 @@ Receipt PresentNative(id<MTLCommandQueue> queue, CAMetalLayer* layer,
     // Keep scanout and its previous-image history ordered even when this
     // refresh has no host display slot or the layer has no drawable yet.
     const auto keep_scanout = [&] {
+        if (before_commit && !before_commit())
+            return Receipt{Status::Unsupported, nil};
         [commands commit];
         if (previous)
             *previous = std::move(screens);
@@ -217,6 +220,10 @@ Receipt PresentNative(id<MTLCommandQueue> queue, CAMetalLayer* layer,
         pixels = *encoded;
     }
 
+    // Encoded commands remain uncommitted and previous-image history is
+    // unchanged until the original mandatory checks pass. Covers capture too.
+    if (before_commit && !before_commit())
+        return {Status::Unsupported, nil};
     [commands presentDrawable:drawable];
     [commands commit];
     if (previous)

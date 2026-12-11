@@ -1888,16 +1888,33 @@ MetalLCD::Receipt PicaMetalNativeDrawLane::Present(
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Present);
     PublishPending();
     submissions.Reserve();
-    if ((present_drawable || capture) && AsyncCheckedDepthImport()) {
-        // Queued GPU consumers may overlap unchecked imports, but neither a
-        // drawable nor a captured image may expose a failed shader-side check.
-        // Wait only for validation commands, not unrelated later GPU work.
-        const auto predecessors = submissions.Predecessors();
+    static const bool overlap_lcd_validation = [] {
+        const auto* value = std::getenv("CARA_METAL_OVERLAP_LCD_VALIDATION");
+        return value && std::string_view(value) == "1";
+    }();
+    const bool needs_validation = (present_drawable || capture) && AsyncCheckedDepthImport();
+    // Snapshot the identical original set before preparation can inspect bytes.
+    // Each command/receipt stays strongly retained until the guarded commit.
+    const auto predecessors = needs_validation ? submissions.Predecessors() : nullptr;
+    bool validation_started = false, validation_passed = false;
+    const auto validate = [&] {
+        if (!needs_validation) return true;
+        if (validation_started) return validation_passed;
+        validation_started = true;
+        LateMetalOwnerSpan validation_trace("lcd.validate");
         if (predecessors && !ValidatePresentationReceipts(*predecessors))
             submissions.Fail("Native Metal presentation depends on failed validation");
         submissions.Retire(false);
-    }
-    auto result = MetalLCD::PresentNative(queue, layer, layout, pipelines, filter, edge,
+        validation_passed = true;
+        return true;
+    };
+    if (!overlap_lcd_validation) validate();
+    // Reference wrapper avoids a heap allocation for the call-local callback.
+    const std::function<bool()> before_commit = overlap_lcd_validation && needs_validation ?
+        std::function<bool()>(std::ref(validate)) : std::function<bool()>{};
+    MetalLCD::Receipt result{MetalLCD::Status::Unsupported, nil};
+    try {
+    result = MetalLCD::PresentNative(queue, layer, layout, pipelines, filter, edge,
         [&](id<MTLCommandBuffer> command, const MetalLCD::Scanout& scanout) -> id<MTLTexture> {
             if (group.Resolution().Factor() > 1) {
                 for (const auto& image : enhanced_lcd) {
@@ -1928,7 +1945,16 @@ MetalLCD::Receipt PicaMetalNativeDrawLane::Present(
             if (!texture)
                 LOG_ERROR(Render_OpenGL, "Metal LCD linear scanout encoding rejected");
             return texture;
-        }, capture, &previous_lcd, upscale, &lossless_lcd, present_drawable);
+        }, capture, &previous_lcd, upscale, &lossless_lcd, present_drawable, before_commit);
+    } catch (...) {
+        // Keep original check coverage even if encoding/resolution throws.
+        // A throwing validation is never repeated or converted into success.
+        if (!validation_started) validate();
+        throw;
+    }
+    // Unsupported/missing-drawable returns may not reach a commit callback.
+    // They still receive the same validation before normal failure handling.
+    if (!validation_started) validate();
     if (result.status == MetalLCD::Status::Unsupported)
         submissions.Fail("Could not resolve native Metal LCD presentation");
     if (result.status == MetalLCD::Status::Submitted ||

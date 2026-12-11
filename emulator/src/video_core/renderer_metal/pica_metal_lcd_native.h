@@ -77,6 +77,7 @@ Receipt PresentNative(id<MTLCommandQueue> queue, CAMetalLayer* layer,
                       bool capture = false,
                       std::array<std::optional<Screen>, 2>* previous = nullptr,
                       unsigned upscale = 1, LosslessBuffers* lossless = nullptr,
-                      bool present_drawable = true);
+                      bool present_drawable = true,
+                      const std::function<bool()>& before_commit = {});
 
 } // namespace Cara::MetalLCD
