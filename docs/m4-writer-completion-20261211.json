@@ -2704,5 +2704,15 @@
     "Pacer100% means near16.7ms average does not establish uncapped headroom.",
     "Cold first-use and refresh2706 remain unresolved. No public app/default/Android/iPhone changes."
   ],
-  "artifacts": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m4-writer-completion-20261211"
+  "artifacts": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m4-writer-completion-20261211",
+  "cpu_profile_attempt": {
+    "capture_passed": false,
+    "tool_exit": 21,
+    "error": "Cannot find process for provided pid: 61108",
+    "target_device_listed_by_instruments": true,
+    "attach_delay_from_launch_file_ms": 128.88169288635254,
+    "core_completed_3000": true,
+    "owned_ui_cleanup": true,
+    "scope": "No CPU sample trace. Successful replay is not a successful Instruments capture. No automatic native retry."
+  }
 }

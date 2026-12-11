@@ -45,3 +45,9 @@ Selected same-renderer pixels are exact. Center-resampled cross-renderer upper p
 The learned-cache result is separate: [553 ->39 ms at531 on the exact-cache repeat](m4-lcd-overlap-cache-20261211.md), with97.7 ms startup preload. It does not remove first-use translation on an unseen cache. Compiler size/noinline options already have retained experiments in [native Metal notes](native-metal-build.md#concurrent-cold-metal-compilation); do not repeat those as a new lead.
 
 Private artifacts and exact repro tools: `/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m4-writer-completion-20261211`. No ROM, game shaders, caches, signing material or guest saves are committed. No public app/default, Android or phone change. The installed private1211.2 contains the diagnostic code, but no persistent completion-cache activation.
+
+## CPU trace attempt failed; replay completed
+
+A distinct observer run attempted a35-second Apple Time Profiler attachment to private PID61108 on the physical M4. Instruments listed the correct unlocked device, but returned exit21, `Cannot find process for provided pid: 61108`, despite devicectl reporting and monitoring that exact owned process. The attach command began about129 ms after the launch receipt was written; whether Instruments target publication/readiness caused this failure is not established.
+
+The harness subsequently completed all3,000 refreshes, result0, shutdown marker, original settings and owned UI cleanup. This is **not** a captured CPU profile. `CPU-PROFILE-PLAN.json`, `CPU-PROFILE-RECEIPT.json`, the original trace error and replay exports remain private. No native retry, user app termination or unsupported CPU attribution followed. Translation subphase totals above remain instrumented spans, not CPU-counter/sample evidence.
