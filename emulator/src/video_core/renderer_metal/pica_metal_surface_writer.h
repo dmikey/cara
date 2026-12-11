@@ -1,6 +1,7 @@
 // Licensed under GPLv2 or any later version
 #pragma once
 #include "pica_metal_owner_wait_trace.hh"
+#include "pica_metal_frame_cost.hh"
 
 #import <Metal/Metal.h>
 
@@ -156,26 +157,7 @@ public:
     MetalGuestWriteStatus Status() const override {
         if (KnownComplete())
             return MetalGuestWriteStatus::Complete;
-        const auto state = command.status;
-        if (!command || state == MTLCommandBufferStatusError || command.error)
-            return MetalGuestWriteStatus::Failed;
-
-        const auto before = predecessors ? predecessors->Status() : MetalGuestWriteStatus::Complete;
-        if (before == MetalGuestWriteStatus::Failed)
-            return before;
-        if (validation) {
-            if (validation->Command() != command)
-                return MetalGuestWriteStatus::Failed;
-            const auto checked = validation->Poll();
-            if (checked == PicaMetalCompletion::Failed)
-                return MetalGuestWriteStatus::Failed;
-            if (checked == PicaMetalCompletion::Pending)
-                return MetalGuestWriteStatus::Pending;
-        }
-        const auto result = state == MTLCommandBufferStatusCompleted ? before : MetalGuestWriteStatus::Pending;
-        if (result == MetalGuestWriteStatus::Complete)
-            RememberComplete();
-        return result;
+        return StatusWithoutMemo();
     }
 
     id<MTLResource> Resource() const { return resource; }
@@ -228,6 +210,39 @@ public:
     }
 
 private:
+    // The diagnostic oracle bypasses all nested writer memos on this thread.
+    inline static thread_local bool comparing_original = false;
+    static bool VerifyMemo() {
+        static const bool verify = [] {
+            const auto* value = std::getenv("CARA_METAL_VERIFY_COMPLETED_WRITERS");
+            return value && std::string_view(value) == "1";
+        }();
+        return verify;
+    }
+    MetalGuestWriteStatus StatusWithoutMemo() const {
+        NativeMetalCost::Scope cost(NativeMetalCost::WriterStatusOriginal);
+        const auto state = command.status;
+        if (!command || state == MTLCommandBufferStatusError || command.error)
+            return MetalGuestWriteStatus::Failed;
+
+        const auto before = predecessors ? predecessors->Status() : MetalGuestWriteStatus::Complete;
+        if (before == MetalGuestWriteStatus::Failed)
+            return before;
+        if (validation) {
+            if (validation->Command() != command)
+                return MetalGuestWriteStatus::Failed;
+            const auto checked = validation->Poll();
+            if (checked == PicaMetalCompletion::Failed)
+                return MetalGuestWriteStatus::Failed;
+            if (checked == PicaMetalCompletion::Pending)
+                return MetalGuestWriteStatus::Pending;
+        }
+        const auto result = state == MTLCommandBufferStatusCompleted ? before : MetalGuestWriteStatus::Pending;
+        if (result == MetalGuestWriteStatus::Complete)
+            RememberComplete();
+        return result;
+    }
+
     friend class PicaMetalSubmissionQueue;
     static bool CacheCompleted() {
         static const bool enabled = [] {
@@ -237,14 +252,32 @@ private:
         return enabled;
     }
     bool KnownComplete() const {
-        return cache_completed && completed.load(std::memory_order_acquire);
+        if (comparing_original || !cache_completed || !completed.load(std::memory_order_acquire))
+            return false;
+        NativeMetalCost::Count(NativeMetalCost::WriterCompletedMemoHits, 1);
+        if (VerifyMemo()) {
+            struct OriginalScope {
+                bool previous = comparing_original;
+                OriginalScope() { comparing_original = true; }
+                ~OriginalScope() { comparing_original = previous; }
+            } guard;
+            const auto original = StatusWithoutMemo();
+            NativeMetalCost::Count(NativeMetalCost::WriterCompletedMemoOracle, 1);
+            if (original != MetalGuestWriteStatus::Complete) {
+                NativeMetalCost::Count(NativeMetalCost::WriterCompletedMemoFailures, 1);
+                return false;
+            }
+        }
+        return true;
     }
     void RememberComplete() const {
         // Completed is final, and all dependencies/receipts have passed. Keep
         // every immutable resource alive for concurrent readers; no Pending or
         // Failed observation can publish this proof.
-        if (cache_completed)
+        if (cache_completed && !comparing_original) {
+            NativeMetalCost::Count(NativeMetalCost::WriterCompletedMemoStores, 1);
             completed.store(true, std::memory_order_release);
+        }
     }
     const id<MTLResource> resource;
     const id<MTLCommandBuffer> command;
