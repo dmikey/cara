@@ -21,6 +21,7 @@
 #include <SPIRV/GlslangToSpv.h>
 #include <glslang/Public/ResourceLimits.h>
 #include <glslang/Public/ShaderLang.h>
+#include <glslang/Include/PoolAlloc.h>
 #include <spirv_msl.hpp>
 
 namespace Cara {
@@ -627,8 +628,34 @@ std::optional<RuntimeMetalShaderPair> TranslateRuntimeMetalShaders(
         }
         const auto vertex = PrepareSource(vs, desktop_clip, raw_indices, raw_index_constants);
         glslang::TShader vertex_shader(EShLangVertex), fragment_shader(EShLangFragment);
+        // Each shader owns its own pool; parse sets the thread-local allocator.
+        // Neither shader is shared during parsing. The future is declared after
+        // both shaders and joins before either pool can be destroyed on errors.
+        std::future<std::uint64_t> fragment_parse;
+        if (UseRuntimeMetalParallelParse()) {
+            try {
+                fragment_parse = std::async(std::launch::async, [&fragment_shader, &fragment] {
+                    const bool timed = NativeMetalCost::Enabled();
+                    const auto begin = timed ? std::chrono::steady_clock::now() :
+                        std::chrono::steady_clock::time_point{};
+                    Parse(fragment_shader, EShLangFragment, fragment);
+                    return timed ? static_cast<std::uint64_t>(
+                        std::chrono::duration_cast<std::chrono::nanoseconds>(
+                            std::chrono::steady_clock::now() - begin).count()) : 0;
+                });
+            } catch (const std::system_error&) {
+                // Thread-start failure keeps the original serial parser path.
+            }
+        }
         Parse(vertex_shader, EShLangVertex, vertex);
-        Parse(fragment_shader, EShLangFragment, fragment);
+        const bool parsed_parallel = fragment_parse.valid();
+        if (parsed_parallel) {
+            const auto ns = fragment_parse.get();
+            if (NativeMetalCost::Enabled())
+                NativeMetalCost::RecordNs(NativeMetalCost::RuntimeParseFragment, ns);
+        } else {
+            Parse(fragment_shader, EShLangFragment, fragment);
+        }
         glslang::TProgram program;
         program.addShader(&vertex_shader);
         program.addShader(&fragment_shader);
@@ -639,8 +666,36 @@ std::optional<RuntimeMetalShaderPair> TranslateRuntimeMetalShaders(
         // Keep pair linking and interface/binding validation on every miss.
         // Only reuse MSL for an identical, already linked vertex stage.
         auto vertex_key = ReuseVertexMsl() ? vertex_spirv : std::vector<std::uint32_t>{};
+        static const bool verify_parse_output = [] {
+            const auto* value = std::getenv("CARA_METAL_VERIFY_PARALLEL_PARSE");
+            return value && std::string_view(value) == "1";
+        }();
+        const auto vertex_parse_oracle = UseRuntimeMetalParallelParse() && verify_parse_output ?
+            vertex_spirv : std::vector<std::uint32_t>{};
         Stage metal_vs(std::move(vertex_spirv), spv::ExecutionModelVertex);
         auto fragment_spirv = EmitSpirv(program, EShLangFragment);
+        if (UseRuntimeMetalParallelParse() && verify_parse_output) {
+            // New shader objects/pools/program, no reuse or relinked TShader.
+            // Restore the still-live original program pool after the oracle.
+            struct RestorePool {
+                glslang::TPoolAllocator* previous = &glslang::GetThreadPoolAllocator();
+                ~RestorePool() { glslang::SetThreadPoolAllocator(previous); }
+            } restore;
+            glslang::TShader serial_vs(EShLangVertex), serial_fs(EShLangFragment);
+            Parse(serial_vs, EShLangVertex, vertex);
+            Parse(serial_fs, EShLangFragment, fragment);
+            glslang::TProgram serial;
+            serial.addShader(&serial_vs);
+            serial.addShader(&serial_fs);
+            Require(Link(serial, flags, true), "Serial parser oracle link failed");
+            const auto serial_vertex = EmitSpirv(serial, EShLangVertex);
+            const auto serial_fragment = EmitSpirv(serial, EShLangFragment);
+            const bool equal = serial_vertex == vertex_parse_oracle &&
+                               serial_fragment == fragment_spirv;
+            LOG_INFO(Render_OpenGL, "PARALLEL_PARSE_PROOF parallel={} equal={}",
+                     parsed_parallel, equal);
+            Require(equal, "Parallel parse differs from independent serial SPIR-V");
+        }
         static const bool parallel_msl = [] {
             const auto* v = std::getenv("CARA_METAL_PARALLEL_MSL_EMIT");
             return v && std::string_view(v) == "1";

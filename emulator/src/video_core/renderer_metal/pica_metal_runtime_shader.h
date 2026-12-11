@@ -19,6 +19,14 @@ inline bool UseRuntimeMetalVertexTemporaries() {
     return enabled;
 }
 
+inline bool UseRuntimeMetalParallelParse() {
+    static const bool enabled = [] {
+        const auto* value = std::getenv("CARA_METAL_PARALLEL_PARSE");
+        return value && std::string_view(value) == "1";
+    }();
+    return enabled;
+}
+
 inline constexpr std::string_view RuntimeMetalUserClip = "#define CARA_METAL_USER_CLIP 1\n";
 
 enum class RuntimeMetalVertexMode { Packed, DecodedIndexed, StageIn };

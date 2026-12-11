@@ -295,7 +295,8 @@ void ConfigureNativeMetalWarmup(const std::string& user, std::string_view rom_na
             "|" + NSProcessInfo.processInfo.operatingSystemVersionString.UTF8String + "|" +
             (UseMetalRawIndices() ? "raw" : "decoded") + "|" +
             (UseMetalRawIndexConstants() ? "constants" : "buffer") + "|" +
-            (UseRuntimeMetalVertexTemporaries() ? "vertex-temporaries-v1" : "vertex-default");
+            (UseRuntimeMetalVertexTemporaries() ? "vertex-temporaries-v1" : "vertex-default") + "|" +
+            (UseRuntimeMetalParallelParse() ? "parallel-parse-v1" : "serial-parse");
         runtime_msl_disk.identity = SourceDigest(identity);
     }
     warmup_configuration = {};
@@ -313,7 +314,8 @@ void ConfigureNativeMetalWarmup(const std::string& user, std::string_view rom_na
         (UseMetalRawIndices() ? "raw" : "decoded") +
         (UseMetalRawIndexConstants() ? "constants" : "buffer") +
         (ReuseRenderPipelines() ? "reuse" : "plain") +
-        (UseRuntimeMetalVertexTemporaries() ? ":vertex-temporaries-v1:" : ":vertex-default:");
+        (UseRuntimeMetalVertexTemporaries() ? ":vertex-temporaries-v1:" : ":vertex-default:") +
+        (UseRuntimeMetalParallelParse() ? "parallel-parse-v1:" : "serial-parse:");
     const auto name = SourceDigest(identity);
     auto directory = std::filesystem::path(user);
     if (directory.filename().empty())
@@ -336,7 +338,8 @@ bool ConfigureNativeMetalLearning(const std::string& user, std::uint64_t title,
         (UseMetalRawIndices() ? "raw" : "decoded") + ':' +
         (UseMetalRawIndexConstants() ? "constants" : "buffer") + ':' +
         (ReuseRenderPipelines() ? "reuse" : "plain") + ':' +
-        (UseRuntimeMetalVertexTemporaries() ? "vertex-temporaries-v1:" : "vertex-default:");
+        (UseRuntimeMetalVertexTemporaries() ? "vertex-temporaries-v1:" : "vertex-default:") +
+        (UseRuntimeMetalParallelParse() ? "parallel-parse-v1:" : "serial-parse:");
     if (KeepPicaSubroutineCalls())
         identity += "keep-pica-subroutine-calls-v1:";
     if (UseMetalGeneralFragment())
