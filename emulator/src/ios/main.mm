@@ -2,6 +2,7 @@
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
 #import <CoreMotion/CoreMotion.h>
+#include <os/signpost.h>
 #include "core/frontend/apple/cia_open.h"
 #include "core/frontend/apple/game_open_error.h"
 #include "core/hle/service/ptm/step_history.h"
@@ -2800,7 +2801,18 @@ static std::filesystem::path PedometerHistoryPath() {
                     MetalCost::Record, MetalCost::Present, MetalCost::GeneralFragmentDraws,
                     MetalCost::VertexUploadToDraw, MetalCost::VertexAnyUploadToDraw,
                     MetalCost::VertexUploadUnobserved,
-                    MetalCost::VertexFallbackDraws};
+                    MetalCost::VertexFallbackDraws,
+                    MetalCost::FillHost, MetalCost::TextureCopyHost, MetalCost::DisplayHost,
+                    MetalCost::RetileHost, MetalCost::RawDetileHost, MetalCost::NativeColorHost,
+                    MetalCost::GenericDisplayHost, MetalCost::PublishBytesHost,
+                    MetalCost::ResolveBytesHost, MetalCost::ExportSpanHost,
+                    MetalCost::ClassifyHost, MetalCost::SamplerPlanHost,
+                    MetalCost::UniformsHost, MetalCost::FootprintHost,
+                    MetalCost::Publish, MetalCost::Encode, MetalCost::Upload,
+                    MetalCost::CopyPublish, MetalCost::QueueDrain,
+                    MetalCost::QueueRetireHost, MetalCost::QueueTicketPoll,
+                    MetalCost::AuthorityQueryStatus, MetalCost::AuthorityPublishHost,
+                    MetalCost::AuthoritySegmentsHost, MetalCost::Color, MetalCost::Depth};
                 const bool trace_shader_refresh = capture_refresh_timing && emuWindow->native_metal_only &&
                                                   MetalCost::Enabled();
                 struct MetalRefresh {
@@ -2839,6 +2851,27 @@ static std::filesystem::path PedometerHistoryPath() {
                             double(process.ru_utime.tv_usec+process.ru_stime.tv_usec)*1e-6};
                 };
                 auto previous_host_cpu=host_cpu_timing?read_host_cpu():std::pair<double,double>{0,0};
+                const auto* refresh_signpost_setting = std::getenv("CARA_PROFILE_REFRESH_SIGNPOSTS");
+                const bool trace_refresh_boundaries = capture_refresh_timing &&
+                    refresh_signpost_setting && std::strcmp(refresh_signpost_setting, "1") == 0;
+                const os_log_t refresh_signpost_log = trace_refresh_boundaries ?
+                    os_log_create("org.cara.profile", "PointsOfInterest") : OS_LOG_DISABLED;
+                struct RefreshDiagnostic {
+                    unsigned refresh;
+                    std::int64_t end_ns, owner_cpu_ns, process_cpu_ns;
+                    u64 pica_lists, pica_draws, top_swaps;
+                };
+                std::vector<RefreshDiagnostic> refresh_diagnostics;
+                auto previous_refresh_cpu = previous_host_cpu;
+                auto previous_diag_lists = previous_counters.pica_command_lists;
+                auto previous_diag_draws = previous_counters.pica_draw_requests;
+                auto previous_diag_swaps = previous_counters.top_buffer_swaps;
+                if (trace_refresh_boundaries) {
+                    refresh_diagnostics.reserve(target_frames);
+                    os_signpost_event_emit(refresh_signpost_log, OS_SIGNPOST_ID_EXCLUSIVE,
+                                           "CaraRefreshBoundary", "completed=%u", 0u);
+                }
+
 
                 std::vector<unsigned> test_press_frames;
                 const char* press_frames_env = std::getenv("CARA_TEST_PRESS_A_FRAMES");
@@ -3219,6 +3252,27 @@ static std::filesystem::path PedometerHistoryPath() {
                     if (result != Core::System::ResultStatus::Success) break;
                     if (Common::FrameTiming::counters.enabled && emuWindow->frames != timed_frame) {
                         const auto now = std::chrono::steady_clock::now();
+                        if (trace_refresh_boundaries) {
+                            os_signpost_event_emit(refresh_signpost_log, OS_SIGNPOST_ID_EXCLUSIVE,
+                                                   "CaraRefreshBoundary", "completed=%u", emuWindow->frames);
+                            const auto cpu = read_host_cpu();
+                            const bool valid = previous_refresh_cpu.first >= 0 &&
+                                previous_refresh_cpu.second >= 0 &&
+                                cpu.first >= previous_refresh_cpu.first &&
+                                cpu.second >= previous_refresh_cpu.second;
+                            const auto& c = Common::FrameTiming::counters;
+                            refresh_diagnostics.push_back({emuWindow->frames,
+                                std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count(),
+                                valid ? std::int64_t((cpu.first - previous_refresh_cpu.first) * 1e9) : -1,
+                                valid ? std::int64_t((cpu.second - previous_refresh_cpu.second) * 1e9) : -1,
+                                c.pica_command_lists - previous_diag_lists,
+                                c.pica_draw_requests - previous_diag_draws,
+                                c.top_buffer_swaps - previous_diag_swaps});
+                            previous_refresh_cpu = cpu;
+                            previous_diag_lists = c.pica_command_lists;
+                            previous_diag_draws = c.pica_draw_requests;
+                            previous_diag_swaps = c.top_buffer_swaps;
+                        }
                         frame_times.push_back(std::chrono::duration<double, std::milli>(now - last_frame_time).count());
                         if (capture_refresh_timing)
                             refresh_timing.emplace_back(emuWindow->frames,
@@ -3642,6 +3696,14 @@ static std::filesystem::path PedometerHistoryPath() {
                         timing << "refresh,elapsed_ns\n";
                         for (const auto& [refresh, elapsed_ns] : refresh_timing)
                             timing << refresh << ',' << elapsed_ns << '\n';
+                    }
+                    if (trace_refresh_boundaries) {
+                        std::ofstream trace(user + "refresh-diagnostics.csv");
+                        trace << "refresh,host_end_ns,owner_cpu_ns,process_cpu_ns,pica_lists,pica_draws,top_swaps\n";
+                        for (const auto& entry : refresh_diagnostics)
+                            trace << entry.refresh << ',' << entry.end_ns << ',' << entry.owner_cpu_ns << ','
+                                  << entry.process_cpu_ns << ',' << entry.pica_lists << ','
+                                  << entry.pica_draws << ',' << entry.top_swaps << '\n';
                     }
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
                     if (trace_shader_refresh) {
