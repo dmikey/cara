@@ -1,0 +1,541 @@
+{
+  "completed": true,
+  "source_revision": "0fa34a557c6f2dd68cc62c388ee5d9209546fc3b",
+  "private_version": "1211.1",
+  "lcd_correctness_passed": true,
+  "lcd_performance": {
+    "elapsed2706": {
+      "off": [
+        25.411166,
+        26.844417
+      ],
+      "on": [
+        26.964833,
+        27.14025
+      ],
+      "off_drift": 1.4332509999999985,
+      "margin": -1.7290840000000003,
+      "both_on_below_both_off_beyond_drift": false
+    },
+    "elapsed2704_2708": {
+      "off": [
+        84.838334,
+        84.64675
+      ],
+      "on": [
+        84.871833,
+        84.567875
+      ],
+      "off_drift": 0.19158400000000597,
+      "margin": -0.22508299999999792,
+      "both_on_below_both_off_beyond_drift": false
+    }
+  },
+  "lcd_decision": "REJECT activation/defaultOFF: measured local overlap did not improve complete late window or2706 in quiet bracket. Preserve rejected code/receipts; do not repeat.",
+  "quiet_cases": {
+    "gles-a": {
+      "timing": {
+        "1-3000": {
+          "mean_ms": 16.752295264,
+          "p50_ms": 16.7347915,
+          "p99_ms": 23.914958,
+          "worst_ms": 86.372792,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 9.611057720000002,
+          "process_cpu_ms_per_refresh": 10.584188
+        },
+        "1-600": {
+          "mean_ms": 16.82959632,
+          "p50_ms": 16.7272295,
+          "p99_ms": 29.686584,
+          "worst_ms": 86.372792,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 5.9478016,
+          "process_cpu_ms_per_refresh": 6.6709102
+        },
+        "601-1200": {
+          "mean_ms": 16.712217916666667,
+          "p50_ms": 16.783541,
+          "p99_ms": 20.460625,
+          "worst_ms": 21.458791,
+          "worst_refresh": 674,
+          "owner_cpu_ms_per_refresh": 11.841488799999999,
+          "process_cpu_ms_per_refresh": 13.170685
+        },
+        "2401-2760": {
+          "mean_ms": 16.711675463888888,
+          "p50_ms": 16.732396,
+          "p99_ms": 21.659541,
+          "worst_ms": 23.382417,
+          "worst_refresh": 2708,
+          "owner_cpu_ms_per_refresh": 12.141383333333334,
+          "process_cpu_ms_per_refresh": 13.203622000000001
+        }
+      },
+      "elapsed2706": 21.659541,
+      "elapsed2704_2708": 85.132042
+    },
+    "metal-o1": {
+      "timing": {
+        "1-3000": {
+          "mean_ms": 17.041887444666667,
+          "p50_ms": 16.718646,
+          "p99_ms": 22.57825,
+          "worst_ms": 575.264792,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 12.16471588,
+          "process_cpu_ms_per_refresh": 14.735893679999997
+        },
+        "1-600": {
+          "mean_ms": 17.874213333333334,
+          "p50_ms": 16.715062500000002,
+          "p99_ms": 28.306791,
+          "worst_ms": 575.264792,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 8.463614000000002,
+          "process_cpu_ms_per_refresh": 10.58634
+        },
+        "601-1200": {
+          "mean_ms": 16.712416806666667,
+          "p50_ms": 16.709770499999998,
+          "p99_ms": 18.045834,
+          "worst_ms": 21.075417,
+          "worst_refresh": 683,
+          "owner_cpu_ms_per_refresh": 15.719744799999999,
+          "process_cpu_ms_per_refresh": 18.5322018
+        },
+        "2401-2760": {
+          "mean_ms": 16.70705810277778,
+          "p50_ms": 16.7176465,
+          "p99_ms": 20.186083,
+          "worst_ms": 25.411166,
+          "worst_refresh": 2706,
+          "owner_cpu_ms_per_refresh": 14.167253666666667,
+          "process_cpu_ms_per_refresh": 16.858971999999998
+        }
+      },
+      "elapsed2706": 25.411166,
+      "elapsed2704_2708": 84.838334
+    },
+    "metal-s1": {
+      "timing": {
+        "1-3000": {
+          "mean_ms": 17.034518625,
+          "p50_ms": 16.717854,
+          "p99_ms": 22.77575,
+          "worst_ms": 570.090208,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 12.217411120000001,
+          "process_cpu_ms_per_refresh": 14.800321919999996
+        },
+        "1-600": {
+          "mean_ms": 17.846874723333332,
+          "p50_ms": 16.722813,
+          "p99_ms": 27.241709,
+          "worst_ms": 570.090208,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 8.544925,
+          "process_cpu_ms_per_refresh": 10.701820000000001
+        },
+        "601-1200": {
+          "mean_ms": 16.712160276666665,
+          "p50_ms": 16.7005835,
+          "p99_ms": 17.753791,
+          "worst_ms": 18.527375,
+          "worst_refresh": 840,
+          "owner_cpu_ms_per_refresh": 15.734793999999999,
+          "process_cpu_ms_per_refresh": 18.5617068
+        },
+        "2401-2760": {
+          "mean_ms": 16.704949072222224,
+          "p50_ms": 16.7177085,
+          "p99_ms": 20.870625,
+          "worst_ms": 26.964833,
+          "worst_refresh": 2706,
+          "owner_cpu_ms_per_refresh": 14.242939000000002,
+          "process_cpu_ms_per_refresh": 16.948997
+        }
+      },
+      "elapsed2706": 26.964833,
+      "elapsed2704_2708": 84.871833
+    },
+    "metal-s2": {
+      "timing": {
+        "1-3000": {
+          "mean_ms": 17.033868347333332,
+          "p50_ms": 16.717479500000003,
+          "p99_ms": 22.715834,
+          "worst_ms": 566.075792,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 12.185969919999998,
+          "process_cpu_ms_per_refresh": 14.750724039999998
+        },
+        "1-600": {
+          "mean_ms": 17.837948333333333,
+          "p50_ms": 16.7326045,
+          "p99_ms": 27.574958,
+          "worst_ms": 566.075792,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 8.493125,
+          "process_cpu_ms_per_refresh": 10.6061768
+        },
+        "601-1200": {
+          "mean_ms": 16.712375971666667,
+          "p50_ms": 16.702833,
+          "p99_ms": 17.796958,
+          "worst_ms": 25.862334,
+          "worst_refresh": 695,
+          "owner_cpu_ms_per_refresh": 15.6669264,
+          "process_cpu_ms_per_refresh": 18.452713400000004
+        },
+        "2401-2760": {
+          "mean_ms": 16.69200138888889,
+          "p50_ms": 16.714542,
+          "p99_ms": 20.737834,
+          "worst_ms": 27.14025,
+          "worst_refresh": 2706,
+          "owner_cpu_ms_per_refresh": 14.231103333333335,
+          "process_cpu_ms_per_refresh": 16.93951666666667
+        }
+      },
+      "elapsed2706": 27.14025,
+      "elapsed2704_2708": 84.567875
+    },
+    "metal-o2": {
+      "timing": {
+        "1-3000": {
+          "mean_ms": 17.033752153000002,
+          "p50_ms": 16.7228755,
+          "p99_ms": 22.461791,
+          "worst_ms": 566.5285,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 12.22182796,
+          "process_cpu_ms_per_refresh": 14.777494760000003
+        },
+        "1-600": {
+          "mean_ms": 17.83982,
+          "p50_ms": 16.710082999999997,
+          "p99_ms": 26.7215,
+          "worst_ms": 566.5285,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 8.4880906,
+          "process_cpu_ms_per_refresh": 10.618554999999999
+        },
+        "601-1200": {
+          "mean_ms": 16.711846806666667,
+          "p50_ms": 16.703104000000003,
+          "p99_ms": 17.755833,
+          "worst_ms": 18.5385,
+          "worst_refresh": 840,
+          "owner_cpu_ms_per_refresh": 15.7593336,
+          "process_cpu_ms_per_refresh": 18.53625
+        },
+        "2401-2760": {
+          "mean_ms": 16.70751307777778,
+          "p50_ms": 16.723291500000002,
+          "p99_ms": 21.011333,
+          "worst_ms": 26.844417,
+          "worst_refresh": 2706,
+          "owner_cpu_ms_per_refresh": 14.278757333333333,
+          "process_cpu_ms_per_refresh": 16.97219733333333
+        }
+      },
+      "elapsed2706": 26.844417,
+      "elapsed2704_2708": 84.64675
+    },
+    "gles-b": {
+      "timing": {
+        "1-3000": {
+          "mean_ms": 16.747822486,
+          "p50_ms": 16.729625,
+          "p99_ms": 23.870125,
+          "worst_ms": 80.851459,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 9.745727400000002,
+          "process_cpu_ms_per_refresh": 10.744701
+        },
+        "1-600": {
+          "mean_ms": 16.80830868,
+          "p50_ms": 16.740437,
+          "p99_ms": 29.41025,
+          "worst_ms": 80.851459,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 5.983058199999999,
+          "process_cpu_ms_per_refresh": 6.7156484
+        },
+        "601-1200": {
+          "mean_ms": 16.712684375,
+          "p50_ms": 16.728771000000002,
+          "p99_ms": 20.514625,
+          "worst_ms": 21.556333,
+          "worst_refresh": 1033,
+          "owner_cpu_ms_per_refresh": 12.3003862,
+          "process_cpu_ms_per_refresh": 13.705028400000002
+        },
+        "2401-2760": {
+          "mean_ms": 16.71307627222222,
+          "p50_ms": 16.7395005,
+          "p99_ms": 21.762792,
+          "worst_ms": 23.364042,
+          "worst_refresh": 2708,
+          "owner_cpu_ms_per_refresh": 12.318058666666666,
+          "process_cpu_ms_per_refresh": 13.402591666666666
+        }
+      },
+      "elapsed2706": 22.483208,
+      "elapsed2704_2708": 84.68504200000001
+    }
+  },
+  "diagnostic_late_trace": {
+    "correct-off": [
+      {
+        "tag": "validation.wait",
+        "frame": "2705",
+        "command_id": "5444518784",
+        "wall_ns": "892541",
+        "cpu_ns": "5708",
+        "before": "3",
+        "after": "4",
+        "start": "1315348.0108618753",
+        "end": "1315348.0117544169",
+        "gpu_start": "1315348.0111135417",
+        "gpu_end": "1315348.011167625"
+      },
+      {
+        "tag": "lcd.validate",
+        "frame": "2705",
+        "command_id": "0",
+        "wall_ns": "903041",
+        "cpu_ns": "16042",
+        "before": "0",
+        "after": "0",
+        "start": "1315348.0108615835",
+        "end": "1315348.0117646253",
+        "gpu_start": "0.0",
+        "gpu_end": "0.0"
+      },
+      {
+        "tag": "lcd.present",
+        "frame": "2705",
+        "command_id": "0",
+        "wall_ns": "410999",
+        "cpu_ns": "411167",
+        "before": "0",
+        "after": "0",
+        "start": "1315348.011766667",
+        "end": "1315348.0121776669",
+        "gpu_start": "0.0",
+        "gpu_end": "0.0"
+      }
+    ],
+    "correct-on": [
+      {
+        "tag": "validation.wait",
+        "frame": "2705",
+        "command_id": "5520360320",
+        "wall_ns": "144458",
+        "cpu_ns": "5042",
+        "before": "3",
+        "after": "4",
+        "start": "1315459.1284065836",
+        "end": "1315459.128551042",
+        "gpu_start": "1315459.1282716668",
+        "gpu_end": "1315459.12832275"
+      },
+      {
+        "tag": "lcd.validate",
+        "frame": "2705",
+        "command_id": "0",
+        "wall_ns": "154458",
+        "cpu_ns": "15000",
+        "before": "0",
+        "after": "0",
+        "start": "1315459.1284063337",
+        "end": "1315459.128560792",
+        "gpu_start": "0.0",
+        "gpu_end": "0.0"
+      },
+      {
+        "tag": "lcd.present",
+        "frame": "2705",
+        "command_id": "0",
+        "wall_ns": "594041",
+        "cpu_ns": "454750",
+        "before": "0",
+        "after": "0",
+        "start": "1315459.1279835002",
+        "end": "1315459.128577542",
+        "gpu_start": "0.0",
+        "gpu_end": "0.0"
+      }
+    ]
+  },
+  "learning": {
+    "learn-first": {
+      "531_ms": 553.029292,
+      "538_ms": 95.835125,
+      "2706_ms": 26.533917,
+      "whole_worst_including_capture": [
+        553.029292,
+        531
+      ],
+      "worst_excluding_known_capture_charge_frame2400": [
+        553.029292,
+        531
+      ],
+      "runtime_531": {
+        "runtime_shader_translate_calls": 37,
+        "runtime_shader_translate_ns": 501157125,
+        "runtime_vertex_library_calls": 19,
+        "runtime_vertex_library_ns": 2601416,
+        "runtime_fragment_library_calls": 19,
+        "runtime_fragment_library_ns": 970539,
+        "render_pipeline_create_calls": 30,
+        "render_pipeline_create_ns": 4862377
+      },
+      "startup_log": "[   0.303594] Render.OpenGL <Info> video_core/renderer_metal/pica_metal_startup_cache.inl:BeginWarmup:428: Metal warmup startup loaded=false prepared=0 recipes=0 archive_hits=0 archive_misses=0 full_prewarm=false wall_ms=0.287958",
+      "benchmark_status": {
+        "title_id": 1125899907194624,
+        "rom_filename": "Luigi's Mansion - Dark Moon (USA) (En,Fr,Es).3ds",
+        "frames": 3000,
+        "target_frames": 3000,
+        "result_code": 0,
+        "wall_seconds": 51.4148,
+        "paused_seconds": 0,
+        "elapsed_seconds": 51.4148,
+        "fps": 58.3489,
+        "paced": true,
+        "maximum_speed_percent": 100,
+        "bounded_frame_pacing": true,
+        "late_paced_frames": 578,
+        "host_presentation_submissions": 3000,
+        "host_presentation_min_interval_ms": 3.96404,
+        "host_presentation_paced": true,
+        "host_presentation_coalesced": 0,
+        "host_presentation_clock": "ios_display_link_60",
+        "cpu_backend": "fastinterp",
+        "adaptive_guest_cpu": false,
+        "guest_cpu_percent": 100,
+        "internal_resolution_scale": 1,
+        "new_3ds": false,
+        "factor_3d_percent": 0,
+        "presentation_mode": "mono_left_top",
+        "experimental_ppf_dependency": false,
+        "experimental_p3d_completion": false,
+        "gpu_completion_soft_knee": false,
+        "gles_lossless_presentations": 0,
+        "eagl_multithreaded": false,
+        "gpu_vertex_draws": 0,
+        "gpu_vertices": 0,
+        "cpu_vertex_draws": 0,
+        "jit": false,
+        "software_renderer": false,
+        "gpu_backend": "native_metal",
+        "eagl_context_created": false
+      }
+    },
+    "learn-reuse": {
+      "531_ms": 39.392666,
+      "538_ms": 17.235542,
+      "2706_ms": 27.295708,
+      "whole_worst_including_capture": [
+        93.364916,
+        2400
+      ],
+      "worst_excluding_known_capture_charge_frame2400": [
+        39.392666,
+        531
+      ],
+      "runtime_531": {
+        "runtime_shader_translate_calls": 0,
+        "runtime_shader_translate_ns": 0,
+        "runtime_vertex_library_calls": 0,
+        "runtime_vertex_library_ns": 0,
+        "runtime_fragment_library_calls": 0,
+        "runtime_fragment_library_ns": 0,
+        "render_pipeline_create_calls": 0,
+        "render_pipeline_create_ns": 0
+      },
+      "startup_log": "[   0.395199] Render.OpenGL <Info> video_core/renderer_metal/pica_metal_startup_cache.inl:BeginWarmup:428: Metal warmup startup loaded=true prepared=258 recipes=258 archive_hits=153 archive_misses=0 full_prewarm=false wall_ms=97.727875",
+      "benchmark_status": {
+        "title_id": 1125899907194624,
+        "rom_filename": "Luigi's Mansion - Dark Moon (USA) (En,Fr,Es).3ds",
+        "frames": 3000,
+        "target_frames": 3000,
+        "result_code": 0,
+        "wall_seconds": 50.4177,
+        "paused_seconds": 0,
+        "elapsed_seconds": 50.4177,
+        "fps": 59.503,
+        "paced": true,
+        "maximum_speed_percent": 100,
+        "bounded_frame_pacing": true,
+        "late_paced_frames": 427,
+        "host_presentation_submissions": 3000,
+        "host_presentation_min_interval_ms": 4.17671,
+        "host_presentation_paced": true,
+        "host_presentation_coalesced": 0,
+        "host_presentation_clock": "ios_display_link_60",
+        "cpu_backend": "fastinterp",
+        "adaptive_guest_cpu": false,
+        "guest_cpu_percent": 100,
+        "internal_resolution_scale": 1,
+        "new_3ds": false,
+        "factor_3d_percent": 0,
+        "presentation_mode": "mono_left_top",
+        "experimental_ppf_dependency": false,
+        "experimental_p3d_completion": false,
+        "gpu_completion_soft_knee": false,
+        "gles_lossless_presentations": 0,
+        "eagl_multithreaded": false,
+        "gpu_vertex_draws": 0,
+        "gpu_vertices": 0,
+        "cpu_vertex_draws": 0,
+        "jit": false,
+        "software_renderer": false,
+        "gpu_backend": "native_metal",
+        "eagl_context_created": false
+      }
+    }
+  },
+  "cache_pairs": 137,
+  "cache_bytes": 30138599,
+  "cache_sha256": "3159a8c7a4ab80db125e36a07e5f5337bb85a7f749529c43675e31d4d16e220b",
+  "learning_checks": {
+    "work": true,
+    "window_guest_ticks_pica": true,
+    "both_lcds": true,
+    "persistent": true
+  },
+  "learning_reanalysis": {
+    "passed": true,
+    "original_result_preserved": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m4-lcd-overlap-20261211/learn-reuse-attempt-1/RESULT.json",
+    "original_failure": "Observer expected late INFO trace; native core/settings/completion and work passed. No native retry.",
+    "evidence": "FileBackend::Write flushes file only on Error level; idle UIKit process remains live. INFO tail can be buffered, so absent late INFO is not proof of absent waits. Learning startup counters on warmup worker are thread-local and not merged into owner counters.",
+    "scope": "Retained-only reanalysis replaces irrelevant late-trace/MSL-owner-hit expectations with exact cache basis, native core completion, settings, bothLCD/files/work and first-use runtime compile counters. Does not claim zero startup translation or complete GPU-stage coverage.",
+    "checks": {
+      "work": true,
+      "window_guest_ticks_pica": true,
+      "both_lcds": true,
+      "persistent": true
+    }
+  },
+  "limits": [
+    "Normalboot title/intro/Gadd lab,not Gate traversal. FastInterp100/frameSkipOFF/audio/fullGPU/noCPUvertexfallback.",
+    "Existing learning implementation verified, not a new cold-compile fix. ParallelMSL1/bytes-only1/packing/cache24 retained. LCD overlapOFF in both learning cases.",
+    "Learned-cache secondcase copied cache only into fresh genuine normalboot data. Same binary/title/device/OS/flags; private driver warmth unknown.",
+    "Preload97.7ms occurs before benchmark timer; do not claim no startup cost or zero total-process CPU.",
+    "Native shader startup worker phase counters not merged into owner profile; owner MSLdisk_hits0 is not absence of cache use.",
+    "Buffered INFO caused original repeat observer failure; no game/native retry and originalreceipt preserved.",
+    "Capture2399 readback charged to2400 creates about93ms worst; report all frames and optional precisely named exclusion separately.",
+    "First-use cold translation remains about0.5s; late2706 and Metal/GLES CPU gap remain. No complete-fix or Metal-over-GLES claim."
+  ],
+  "artifact_sha256": {
+    "SOURCE-READY.json": "051f6c0d439e86072f6e3c12fd637cd3fb8630d8b81bee9ea173a10069643484",
+    "BUILD-GATE.json": "f6c5142735ad46c0f78daf8f50e668ba66cc7e37bb9b3c95d0508763522069aa",
+    "SIGN-GATE.json": "130802ebf3d1b209bb1dd761f0f196b958ffe1f2dc239bba51f915c9cce0e9aa",
+    "SOURCE-REVIEW.json": "3a9da79b13a22cac10383135da489b964c7dd82ba839cd0a1ea5202876c7338e",
+    "CORRECTNESS-GATE.json": "964b376a36173aa238aaf600ecb2f850731bd0d9bbcf86cdbec1ccf9d252f32c",
+    "QUIET-PLAN.json": "a67bbb39f3c930ef01b43a96849fa7994aed1c8b88f4b6ccc644b48d0efc9335"
+  }
+}
