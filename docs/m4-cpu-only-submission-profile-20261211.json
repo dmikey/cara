@@ -1,0 +1,2480 @@
+{
+  "scope": "Standard CPU-only samples. Actual ToC context-switch0/waiting0/kernelstacks0; fine renderer observersOFF; FI100/frameSkip0/1x/sound/fullGPU; parser1 onMetal. Diagnostic, not new quiet-performance acceptance.",
+  "full_common_windows": [
+    [
+      679,
+      1200
+    ],
+    [
+      2401,
+      2760
+    ]
+  ],
+  "cases": {
+    "trace-on": {
+      "pid": 63908,
+      "checks": {
+        "cpu_only_recording_mode": true,
+        "case_and_recording_passed": true,
+        "target_device_pid_verified": true,
+        "guest_window_ticks_PICA_exact": true,
+        "selected_both_LCDs_exact": true,
+        "all_persistent_bytes_exact": true,
+        "per_refresh_work_sums_match_windows": true,
+        "all_perrefresh_CPU_valid": true,
+        "nominal_endpoint_thermal": true,
+        "fine_observers_disabled": true
+      },
+      "actual_sample_settings": [
+        {
+          "target-pid": "SINGLE",
+          "context-switch-sampling": "0",
+          "high-frequency-sampling": "0",
+          "schema": "time-profile",
+          "needs-kernel-callstack": "0",
+          "record-waiting-threads": "0",
+          "documentation": "When combined with other time-profile samples, creates a statistical picture of where your application is spending its time."
+        }
+      ],
+      "timing": {
+        "1-3000": {
+          "mean_ms": 17.030765,
+          "p50_ms": 16.718771,
+          "p99_ms": 22.877333,
+          "worst_ms": 547.671333,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 12.1921924,
+          "process_cpu_ms_per_refresh": 14.841890399999997
+        },
+        "1-600": {
+          "mean_ms": 17.810834513333333,
+          "p50_ms": 16.718125,
+          "p99_ms": 27.357166,
+          "worst_ms": 547.671333,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 8.3965982,
+          "process_cpu_ms_per_refresh": 10.5790186
+        },
+        "601-1200": {
+          "mean_ms": 16.712089098333333,
+          "p50_ms": 16.7058545,
+          "p99_ms": 17.742416,
+          "worst_ms": 18.344375,
+          "worst_refresh": 832,
+          "owner_cpu_ms_per_refresh": 15.6429952,
+          "process_cpu_ms_per_refresh": 18.5134784
+        },
+        "2401-2760": {
+          "mean_ms": 16.704872683333335,
+          "p50_ms": 16.705792,
+          "p99_ms": 20.111792,
+          "worst_ms": 25.554042,
+          "worst_refresh": 2706,
+          "owner_cpu_ms_per_refresh": 14.280458,
+          "process_cpu_ms_per_refresh": 17.076227666666668
+        }
+      },
+      "worker": {
+        "scope": "Target-process non-owner Running sample weights, excluding pacing/no-stack. Not per-thread CPU durations, no utilization or hard frequency inference. Inclusive context-switch weights vary.",
+        "owner_tid": "21451294",
+        "marker_coverage": [
+          335,
+          3000
+        ],
+        "full_windows": [
+          [
+            679,
+            1200
+          ],
+          [
+            2401,
+            2760
+          ]
+        ],
+        "segments": {
+          "679-1200": {
+            "self": [
+              [
+                "iokit_user_client_trap",
+                765.0
+              ],
+              [
+                "start_wqthread",
+                301.0
+              ],
+              [
+                "kevent_id",
+                50.0
+              ],
+              [
+                "mach_absolute_time",
+                26.0
+              ],
+              [
+                "_platform_memset",
+                21.0
+              ],
+              [
+                "mach_msg2_trap",
+                19.0
+              ],
+              [
+                "objc_release_x8",
+                9.0
+              ],
+              [
+                "__kdebug_trace64",
+                8.0
+              ],
+              [
+                "_dispatch_lane_serial_drain",
+                7.0
+              ],
+              [
+                "_dispatch_workloop_worker_thread",
+                7.0
+              ],
+              [
+                "__xzm_xzone_free_to_freelist_chunk",
+                6.0
+              ],
+              [
+                "bool objc::DenseMapBase<objc::DenseMap<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>, DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>::LookupBucketFor<DisguisedPtr<objc_object>>(DisguisedPtr<objc_object> const&, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>> const*&) const",
+                6.0
+              ],
+              [
+                "_pthread_wqthread",
+                6.0
+              ],
+              [
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+                5.0
+              ],
+              [
+                "mk_timer_cancel",
+                5.0
+              ],
+              [
+                "__bsdthread_ctl",
+                5.0
+              ],
+              [
+                "__workq_kernreturn",
+                5.0
+              ],
+              [
+                "_platform_memmove",
+                4.0
+              ],
+              [
+                "mk_timer_arm_leeway",
+                4.0
+              ],
+              [
+                "mach_continuous_time",
+                4.0
+              ]
+            ],
+            "paths": [
+              [
+                "iokit_user_client_trap -> IOGPUCommandQueueSubmitCommandBuffers -> -[IOGPUMetalCommandQueue _submitCommandBuffers:count:] -> -[IOGPUMetalCommandQueue submitCommandBuffers:count:] -> -[_MTLCommandQueue _submitAvailableCommandBuffers] -> _dispatch_client_callout -> _dispatch_continuation_pop",
+                751.0
+              ],
+              [
+                "start_wqthread -> 0x19371f907",
+                301.0
+              ],
+              [
+                "kevent_id -> _dispatch_kq_poll -> _dispatch_event_loop_poke -> FPMTLMetricsDispatchQueueAsync -> -[FPMTLMetricsServiceInternal metalCommandBufferScheduled:kernelStartTimeInSec:kernelEndTimeInSec:] -> +[FPCAMetalLayerState commandBufferScheduled:kernelStartTime:kernelEndTime:] -> -[_MTLCommandBuffer didScheduleWithStartTime:endTime:error:]",
+                32.0
+              ],
+              [
+                "_platform_memset -> -[MTLResourceList releaseAllObjectsAndReset] -> IOGPUMetalCommandBufferStorageReset -> IOGPUMetalCommandBufferStorageDealloc -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:] -> IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                16.0
+              ],
+              [
+                "kevent_id -> _dispatch_kq_poll -> _dispatch_event_loop_poke -> FPMTLMetricsDispatchQueueAsync -> -[FPMTLMetricsServiceInternal metalCommandBufferCompleted:gpuStartTimeInSec:gpuEndTimeInSec:] -> +[FPCAMetalLayerState commandBufferCompleted:gpuStartTime:gpuEndTime:] -> -[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                14.0
+              ],
+              [
+                "mach_absolute_time -> IOGPUMetalPooledResourceRelease -> _iogpuMetalCommandBufferStorageReleaseCurrentResources(IOGPUMetalCommandBufferStorage*) -> IOGPUMetalCommandBufferStorageReset -> IOGPUMetalCommandBufferStorageDealloc -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                10.0
+              ],
+              [
+                "mach_msg2_trap -> mach_msg2_internal -> _dispatch_mach_msg_send -> _dispatch_mach_send_drain -> _dispatch_mach_send_msg -> _dispatch_mach_send_and_wait_for_reply -> dispatch_mach_send_with_result_and_wait_for_reply",
+                9.0
+              ],
+              [
+                "objc_release_x8 -> MTLResourceListChunkFreeEntries(MTLResourceListChunk*) -> -[MTLResourceList releaseAllObjectsAndReset] -> IOGPUMetalCommandBufferStorageReset -> IOGPUMetalCommandBufferStorageDealloc -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                9.0
+              ],
+              [
+                "iokit_user_client_trap -> ioGPUResourceFinalize -> _CFRelease -> -[IOGPUMetalResource dealloc] -> -[IOGPUMetalBuffer dealloc] -> -[AGXBuffer dealloc] -> -[AGXG16GFamilyBuffer dealloc]",
+                9.0
+              ],
+              [
+                "_dispatch_workloop_worker_thread -> _pthread_wqthread -> start_wqthread",
+                7.0
+              ],
+              [
+                "mach_msg2_trap -> mach_msg2_internal -> mach_msg_overwrite -> mach_msg -> __CFRunLoopServiceMachPort -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions",
+                6.0
+              ],
+              [
+                "_dispatch_lane_serial_drain -> _dispatch_lane_invoke -> _dispatch_root_queue_drain_deferred_wlh -> _dispatch_workloop_worker_thread -> _pthread_wqthread -> start_wqthread",
+                5.0
+              ],
+              [
+                "-[_MTLCommandQueue _submitAvailableCommandBuffers] -> _dispatch_client_callout -> _dispatch_continuation_pop -> _dispatch_source_latch_and_call -> _dispatch_source_invoke -> _dispatch_lane_serial_drain -> _dispatch_lane_invoke",
+                5.0
+              ],
+              [
+                "mk_timer_cancel -> display_timer_callback(__CFMachPort*, void*, long, void*) -> __CFMachPortPerform -> __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__ -> __CFRunLoopDoSource1 -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions",
+                5.0
+              ],
+              [
+                "iokit_user_client_trap -> ioGPUResourceFinalize -> _CFRelease -> -[IOGPUMetalResource dealloc] -> -[IOGPUMetalTexture dealloc] -> -[AGXTexture dealloc] -> -[AGXG16GFamilyTexture dealloc]",
+                5.0
+              ],
+              [
+                "mach_absolute_time -> display_timer_callback(__CFMachPort*, void*, long, void*) -> __CFMachPortPerform -> __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__ -> __CFRunLoopDoSource1 -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions",
+                5.0
+              ],
+              [
+                "__workq_kernreturn -> _pthread_wqthread -> start_wqthread",
+                5.0
+              ],
+              [
+                "mk_timer_arm_leeway -> display_timer_callback(__CFMachPort*, void*, long, void*) -> __CFMachPortPerform -> __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__ -> __CFRunLoopDoSource1 -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions",
+                4.0
+              ],
+              [
+                "mach_absolute_time -> FPMTLMetricsAbsoluteTimeInNs -> FPMTLMetricsGPUTimeTrackerCommandBufferCreate -> _dispatch_call_block_and_release -> _dispatch_client_callout -> _dispatch_lane_serial_drain -> _dispatch_lane_invoke",
+                4.0
+              ],
+              [
+                "mach_msg2_trap -> mach_msg2_internal -> mach_msg_overwrite -> mach_msg -> CAImageQueuePing_ -> CAImageQueueInsertImage_ -> layer_private_present_impl(_CAMetalLayerPrivate*, CAMetalDrawable*, double, unsigned int)",
+                4.0
+              ]
+            ],
+            "threads": [
+              [
+                "cara-ios (0x14751da) (cara-ios, pid: 63908) tid=21451226",
+                395.0
+              ],
+              [
+                "cara-ios (0x14751d0) (cara-ios, pid: 63908) tid=21451216",
+                335.0
+              ],
+              [
+                "cara-ios (0x14751d3) (cara-ios, pid: 63908) tid=21451219",
+                328.0
+              ],
+              [
+                "cara-ios (0x14751d5) (cara-ios, pid: 63908) tid=21451221",
+                307.0
+              ],
+              [
+                "Main Thread (0x14751c6) (cara-ios, pid: 63908) tid=21451206",
+                75.0
+              ]
+            ]
+          },
+          "2401-2760": {
+            "self": [
+              [
+                "iokit_user_client_trap",
+                493.0
+              ],
+              [
+                "start_wqthread",
+                221.0
+              ],
+              [
+                "kevent_id",
+                37.0
+              ],
+              [
+                "mk_timer_cancel",
+                13.0
+              ],
+              [
+                "_platform_memset",
+                12.0
+              ],
+              [
+                "_kernelrpc_mach_port_extract_member_trap",
+                11.0
+              ],
+              [
+                "mach_absolute_time",
+                10.0
+              ],
+              [
+                "__kdebug_trace64",
+                8.0
+              ],
+              [
+                "_dispatch_workloop_worker_thread",
+                7.0
+              ],
+              [
+                "mach_msg2_trap",
+                7.0
+              ],
+              [
+                "objc_msgSend",
+                6.0
+              ],
+              [
+                "mk_timer_arm_leeway",
+                5.0
+              ],
+              [
+                "__trackRunLoopTimes",
+                3.0
+              ],
+              [
+                "__bsdthread_ctl",
+                3.0
+              ],
+              [
+                "pthread_mutex_unlock",
+                3.0
+              ],
+              [
+                "__CFRunLoopRun",
+                3.0
+              ],
+              [
+                "_pthread_wqthread",
+                3.0
+              ],
+              [
+                "objc_release_x8",
+                3.0
+              ],
+              [
+                "__workq_kernreturn",
+                3.0
+              ],
+              [
+                "bool objc::DenseMapBase<objc::DenseMap<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>, DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>, objc::DenseMapValueInfo<objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>, objc::DenseMapInfo<DisguisedPtr<objc_object>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>>>::LookupBucketFor<DisguisedPtr<objc_object>>(DisguisedPtr<objc_object> const&, objc::detail::DenseMapPair<DisguisedPtr<objc_object>, objc::SmallDenseMap<void const*, objc::ObjcAssociation, 1u, objc::DenseMapValueInfo<objc::ObjcAssociation>, objc::DenseMapInfo<void const*>, objc::detail::DenseMapPair<void const*, objc::ObjcAssociation>>> const*&) const",
+                3.0
+              ]
+            ],
+            "paths": [
+              [
+                "iokit_user_client_trap -> IOGPUCommandQueueSubmitCommandBuffers -> -[IOGPUMetalCommandQueue _submitCommandBuffers:count:] -> -[IOGPUMetalCommandQueue submitCommandBuffers:count:] -> -[_MTLCommandQueue _submitAvailableCommandBuffers] -> _dispatch_client_callout -> _dispatch_continuation_pop",
+                484.0
+              ],
+              [
+                "start_wqthread -> 0x19371f907",
+                221.0
+              ],
+              [
+                "kevent_id -> _dispatch_kq_poll -> _dispatch_event_loop_poke -> FPMTLMetricsDispatchQueueAsync -> -[FPMTLMetricsServiceInternal metalCommandBufferScheduled:kernelStartTimeInSec:kernelEndTimeInSec:] -> +[FPCAMetalLayerState commandBufferScheduled:kernelStartTime:kernelEndTime:] -> -[_MTLCommandBuffer didScheduleWithStartTime:endTime:error:]",
+                24.0
+              ],
+              [
+                "mk_timer_cancel -> display_timer_callback(__CFMachPort*, void*, long, void*) -> __CFMachPortPerform -> __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__ -> __CFRunLoopDoSource1 -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions",
+                13.0
+              ],
+              [
+                "_platform_memset -> -[MTLResourceList releaseAllObjectsAndReset] -> IOGPUMetalCommandBufferStorageReset -> IOGPUMetalCommandBufferStorageDealloc -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:] -> IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                11.0
+              ],
+              [
+                "_kernelrpc_mach_port_extract_member_trap -> mach_port_extract_member -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions -> GSEventRunModal -> UIApplicationMain -> main",
+                11.0
+              ],
+              [
+                "kevent_id -> _dispatch_kq_poll -> _dispatch_event_loop_poke -> FPMTLMetricsDispatchQueueAsync -> -[FPMTLMetricsServiceInternal metalCommandBufferCompleted:gpuStartTimeInSec:gpuEndTimeInSec:] -> +[FPCAMetalLayerState commandBufferCompleted:gpuStartTime:gpuEndTime:] -> -[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:]",
+                11.0
+              ],
+              [
+                "iokit_user_client_trap -> ioGPUResourceFinalize -> _CFRelease -> -[IOGPUMetalResource dealloc] -> -[IOGPUMetalBuffer dealloc] -> -[AGXBuffer dealloc] -> -[AGXG16GFamilyBuffer dealloc]",
+                8.0
+              ],
+              [
+                "_dispatch_workloop_worker_thread -> _pthread_wqthread -> start_wqthread",
+                7.0
+              ],
+              [
+                "mk_timer_arm_leeway -> display_timer_callback(__CFMachPort*, void*, long, void*) -> __CFMachPortPerform -> __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__ -> __CFRunLoopDoSource1 -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions",
+                5.0
+              ],
+              [
+                "__kdebug_trace64 -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions -> GSEventRunModal -> UIApplicationMain -> main -> start",
+                4.0
+              ],
+              [
+                "__trackRunLoopTimes -> __CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__ -> __CFRunLoopDoObservers -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions -> GSEventRunModal -> UIApplicationMain",
+                3.0
+              ],
+              [
+                "__bsdthread_ctl -> _pthread_set_properties_self -> _dispatch_set_priority_and_mach_voucher_slow -> _dispatch_set_priority_and_voucher_slow -> _dispatch_lane_serial_drain -> _dispatch_lane_invoke -> _dispatch_root_queue_drain_deferred_wlh",
+                3.0
+              ],
+              [
+                "__CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions -> GSEventRunModal -> UIApplicationMain -> main -> start",
+                3.0
+              ],
+              [
+                "objc_release_x8 -> MTLResourceListChunkFreeEntries(MTLResourceListChunk*) -> -[MTLResourceList releaseAllObjectsAndReset] -> IOGPUMetalCommandBufferStorageReset -> IOGPUMetalCommandBufferStorageDealloc -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                3.0
+              ],
+              [
+                "mach_msg2_trap -> mach_msg2_internal -> mach_msg_overwrite -> mach_msg -> __CFRunLoopServiceMachPort -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions",
+                3.0
+              ],
+              [
+                "__workq_kernreturn -> _pthread_wqthread -> start_wqthread",
+                3.0
+              ],
+              [
+                "bool objc::DenseMapBase<objc::DenseMap<DisguisedPtr<objc_object const>, unsigned long, (anonymous namespace)::RefcountMapValuePurgeable, objc::DenseMapInfo<DisguisedPtr<objc_object const>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>>, DisguisedPtr<objc_object const>, unsigned long, (anonymous namespace)::RefcountMapValuePurgeable, objc::DenseMapInfo<DisguisedPtr<objc_object const>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>>::LookupBucketFor<DisguisedPtr<objc_object const>>(DisguisedPtr<objc_object const> const&, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>*&) -> objc::DenseMapBase<objc::DenseMap<DisguisedPtr<objc_object const>, unsigned long, (anonymous namespace)::RefcountMapValuePurgeable, objc::DenseMapInfo<DisguisedPtr<objc_object const>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>>, DisguisedPtr<objc_object const>, unsigned long, (anonymous namespace)::RefcountMapValuePurgeable, objc::DenseMapInfo<DisguisedPtr<objc_object const>>, objc::detail::DenseMapPair<DisguisedPtr<objc_object const>, unsigned long>>::find(DisguisedPtr<objc_object const> const&) -> objc_object::sidetable_clearDeallocating() -> objc_destructInstance_nonnull_realized(objc_object*) -> objc_destructInstance -> _Block_release -> _dispatch_client_callout",
+                3.0
+              ],
+              [
+                "___CFBasicHashFindBucket_Linear -> CFDictionaryGetValue -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions -> GSEventRunModal -> UIApplicationMain -> main",
+                3.0
+              ],
+              [
+                "mach_absolute_time -> FPMTLMetricsAbsoluteTimeInNs -> FPMTLMetricsGPUTimeTrackerCommandBufferCreate -> _dispatch_call_block_and_release -> _dispatch_client_callout -> _dispatch_lane_serial_drain -> _dispatch_lane_invoke",
+                3.0
+              ]
+            ],
+            "threads": [
+              [
+                "cara-ios (0x14751d5) (cara-ios, pid: 63908) tid=21451221",
+                273.0
+              ],
+              [
+                "cara-ios (0x14751d0) (cara-ios, pid: 63908) tid=21451216",
+                232.0
+              ],
+              [
+                "cara-ios (0x14751da) (cara-ios, pid: 63908) tid=21451226",
+                195.0
+              ],
+              [
+                "cara-ios (0x14751d2) (cara-ios, pid: 63908) tid=21451218",
+                191.0
+              ],
+              [
+                "Main Thread (0x14751c6) (cara-ios, pid: 63908) tid=21451206",
+                86.0
+              ]
+            ]
+          }
+        }
+      },
+      "owner": {
+        "scope": "Owner thread only, context-switch sample weights not CPU durations; pacing stacks excluded even when labelled Running. Fine clocks/counters OFF.",
+        "owner_tid": "21451294",
+        "marker_coverage": [
+          335,
+          3000
+        ],
+        "full_windows": [
+          [
+            679,
+            1200
+          ],
+          [
+            2401,
+            2760
+          ]
+        ],
+        "cold531_covered": true,
+        "segments": {
+          "679-1200": {
+            "self": [
+              [
+                "Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*)",
+                3443.0
+              ],
+              [
+                "_platform_memcmp",
+                428.0
+              ],
+              [
+                "mach_msg2_trap",
+                212.0
+              ],
+              [
+                "_platform_memmove",
+                192.0
+              ],
+              [
+                "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+                179.0
+              ],
+              [
+                "AGX::BlitUtil::ResourceOverlappingTracker::checkDependentBlits(GPUVirtualAddressRange const&, GPUVirtualAddressRange const&, GPUVirtualAddressRange const&, GPUVirtualAddressRange const&)",
+                173.0
+              ],
+              [
+                "objc_retain",
+                172.0
+              ],
+              [
+                "objc_release",
+                170.0
+              ],
+              [
+                "objc_msgSend",
+                168.0
+              ],
+              [
+                "Core::FastInterp::BasicBlock* Core::FastInterp::BlockCache::LookupImpl<8u>(unsigned int, unsigned short*)",
+                142.0
+              ],
+              [
+                "Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*)::$_2::operator()() const",
+                121.0
+              ],
+              [
+                "<deduplicated_symbol>",
+                113.0
+              ],
+              [
+                "_tlv_get_addr",
+                84.0
+              ],
+              [
+                "DYLD-STUB$$objc_release",
+                82.0
+              ],
+              [
+                "kevent_id",
+                74.0
+              ],
+              [
+                "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*)",
+                65.0
+              ],
+              [
+                "objc_retainAutoreleasedReturnValue",
+                63.0
+              ],
+              [
+                "Core::Timing::Timer::GetDowncount() const",
+                60.0
+              ],
+              [
+                "Core::FastInterp::BasicBlock* Core::FastInterp::BlockCache::LookupOrAllocateImpl<8u>(unsigned int, bool&)",
+                59.0
+              ],
+              [
+                "Cara::MetalProducerPredecessors::Status() const",
+                56.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::OriginalNativeSegments(unsigned int, unsigned int, std::__1::__map_const_iterator<std::__1::__tree_const_iterator<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, std::__1::__tree_node<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, void*>*, long>> const*) const",
+                54.0
+              ],
+              [
+                "objc_autorelease",
+                46.0
+              ],
+              [
+                "-[_MTLCommandBuffer status]",
+                45.0
+              ],
+              [
+                "_platform_memset",
+                41.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::Publish(std::__1::span<Cara::MetalGuestWrite const, 18446744073709551615ul>)",
+                39.0
+              ],
+              [
+                "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+                37.0
+              ],
+              [
+                "-[_MTLCommandBuffer error]",
+                35.0
+              ],
+              [
+                "thread-local wrapper routine for Cara::gpu_completion_policy",
+                35.0
+              ],
+              [
+                "AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool)",
+                33.0
+              ],
+              [
+                "iokit_user_client_trap",
+                33.0
+              ],
+              [
+                "AGX::ComputeContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding, AGX::HAL200::EncoderComputeServiceClasses>::performEnqueueKernel(eAGXDataBufferPools, unsigned long long, unsigned int, unsigned long long*)",
+                31.0
+              ],
+              [
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+                29.0
+              ],
+              [
+                "_xzm_free_tc",
+                28.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                25.0
+              ],
+              [
+                "_xzm_malloc_tc",
+                25.0
+              ]
+            ],
+            "metal_self": [
+              [
+                "_platform_memcmp",
+                428.0
+              ],
+              [
+                "mach_msg2_trap",
+                212.0
+              ],
+              [
+                "AGX::BlitUtil::ResourceOverlappingTracker::checkDependentBlits(GPUVirtualAddressRange const&, GPUVirtualAddressRange const&, GPUVirtualAddressRange const&, GPUVirtualAddressRange const&)",
+                173.0
+              ],
+              [
+                "objc_retain",
+                172.0
+              ],
+              [
+                "objc_release",
+                170.0
+              ],
+              [
+                "objc_msgSend",
+                168.0
+              ],
+              [
+                "_platform_memmove",
+                162.0
+              ],
+              [
+                "<deduplicated_symbol>",
+                113.0
+              ],
+              [
+                "DYLD-STUB$$objc_release",
+                82.0
+              ],
+              [
+                "kevent_id",
+                74.0
+              ],
+              [
+                "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*)",
+                65.0
+              ],
+              [
+                "objc_retainAutoreleasedReturnValue",
+                63.0
+              ],
+              [
+                "Cara::MetalProducerPredecessors::Status() const",
+                56.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::OriginalNativeSegments(unsigned int, unsigned int, std::__1::__map_const_iterator<std::__1::__tree_const_iterator<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, std::__1::__tree_node<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, void*>*, long>> const*) const",
+                54.0
+              ],
+              [
+                "objc_autorelease",
+                46.0
+              ],
+              [
+                "-[_MTLCommandBuffer status]",
+                45.0
+              ],
+              [
+                "_platform_memset",
+                40.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::Publish(std::__1::span<Cara::MetalGuestWrite const, 18446744073709551615ul>)",
+                39.0
+              ],
+              [
+                "_tlv_get_addr",
+                36.0
+              ],
+              [
+                "-[_MTLCommandBuffer error]",
+                35.0
+              ],
+              [
+                "AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool)",
+                33.0
+              ],
+              [
+                "iokit_user_client_trap",
+                32.0
+              ],
+              [
+                "AGX::ComputeContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding, AGX::HAL200::EncoderComputeServiceClasses>::performEnqueueKernel(eAGXDataBufferPools, unsigned long long, unsigned int, unsigned long long*)",
+                31.0
+              ],
+              [
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+                29.0
+              ],
+              [
+                "_xzm_free_tc",
+                28.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                25.0
+              ],
+              [
+                "_xzm_malloc_tc",
+                24.0
+              ],
+              [
+                "DYLD-STUB$$objc_retainAutoreleasedReturnValue",
+                23.0
+              ],
+              [
+                "Cara::MetalSurfaceWriter::StatusWithoutMemo() const",
+                23.0
+              ],
+              [
+                "__bzero",
+                23.0
+              ],
+              [
+                "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)",
+                22.0
+              ],
+              [
+                "void agxsTwiddleAddressCommon<(TwiddleOrder)1, AGXSConverterPassThru<true, 8ul, 1u, (TwiddleOrder)1>>(AGXSConverterPassThru<true, 8ul, 1u, (TwiddleOrder)1>::twid_ptr_type, AGXSConverterPassThru<true, 8ul, 1u, (TwiddleOrder)1>::lin_ptr_type, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, agxsTwiddledBlockInfo*, agxsSparseInfo*)",
+                22.0
+              ],
+              [
+                "objc_retain_x28",
+                21.0
+              ],
+              [
+                "Cara::CapturePicaMetalUniforms(Pica::State const&, bool)",
+                21.0
+              ],
+              [
+                "Cara::PicaMetalSubmissionQueue::Retire(bool, bool)",
+                21.0
+              ]
+            ],
+            "metal_callers": [
+              [
+                "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+                397.0
+              ],
+              [
+                "Cara::MetalProducerPredecessors::Status() const",
+                378.0
+              ],
+              [
+                "Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::CapturedVertexInput const*)",
+                312.0
+              ],
+              [
+                "Cara::(anonymous namespace)::EncodeUploadedDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, Cara::(anonymous namespace)::DrawUploads const&, bool, bool, id<MTLBuffer>, unsigned long)",
+                311.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)::$_6::operator()(std::__1::vector<unsigned char, std::__1::allocator<unsigned char>> const&) const",
+                277.0
+              ],
+              [
+                "Cara::MetalSurfaceWriter::StatusWithoutMemo() const",
+                204.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::AllocateBytes(Cara::MetalTransfer::GuestInterval)",
+                122.0
+              ],
+              [
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>), bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)>::operator()(unsigned int&&, std::__1::span<unsigned char, 18446744073709551615ul>&&)",
+                90.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                85.0
+              ],
+              [
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                80.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::OriginalNativeSegments(unsigned int, unsigned int, std::__1::__map_const_iterator<std::__1::__tree_const_iterator<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, std::__1::__tree_node<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, void*>*, long>> const*) const",
+                67.0
+              ],
+              [
+                "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)",
+                67.0
+              ],
+              [
+                "Cara::MakeMetalDrawWrite(Cara::PicaMetalDrawTicket const&, Cara::PicaMetalWriter const&, Cara::PicaMetalSurfaceView const&, std::__1::function<bool (id<MTLCommandQueue>, id<MTLResource>, unsigned long long, unsigned int, unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, unsigned long long, std::__1::shared_ptr<Cara::MetalProducerPredecessors const> const&, std::__1::optional<Cara::MetalRgba8Layout> const&)",
+                57.0
+              ],
+              [
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+                54.0
+              ],
+              [
+                "Cara::MetalSurfaceWriter::~MetalSurfaceWriter()",
+                52.0
+              ],
+              [
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                50.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::Publish(std::__1::span<Cara::MetalGuestWrite const, 18446744073709551615ul>)",
+                48.0
+              ],
+              [
+                "Cara::PicaMetalLightingCache::Resolve(id<MTLCommandQueue>, Cara::PicaLightingLutSnapshot const&)",
+                48.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, Cara::PicaMetalDepthImportPipelines const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&, bool)",
+                47.0
+              ],
+              [
+                "Cara::PicaMetalDrawGroup::Append(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&)",
+                47.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::AcquireTiledColor(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, MTLPixelFormat, Cara::PicaMetalTextureDecoder const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&)",
+                47.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)::$_1::operator()(Cara::MetalGuestWrite const&) const",
+                43.0
+              ],
+              [
+                "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)",
+                43.0
+              ],
+              [
+                "Cara::CapturePicaMetalUniforms(Pica::State const&, bool)",
+                42.0
+              ],
+              [
+                "Cara::PicaMetalDrawTicket::Poll() const",
+                39.0
+              ],
+              [
+                "Cara::PicaMetalSubmissionQueue::Retire(bool, bool)",
+                37.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::Record(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::PicaMetalNativeAttachment const&, Cara::PicaMetalNativeAttachment const&)",
+                34.0
+              ],
+              [
+                "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)::'lambda2'()::operator()() const",
+                34.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::SplitAt(unsigned int)",
+                33.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::PublishBytes(id<MTLCommandBuffer>, id<MTLBuffer>, Cara::MetalTransfer::Rows const&)",
+                32.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::Replace(unsigned int, unsigned int, std::__1::shared_ptr<Cara::MetalGuestWriter const> const&)",
+                32.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)::$_0::operator()(Cara::MetalGuestWrite const&, unsigned int, unsigned int) const",
+                29.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::PublishPending()",
+                28.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                26.0
+              ],
+              [
+                "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool)",
+                25.0
+              ]
+            ],
+            "copies": [
+              [
+                "_platform_memcmp | Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)::$_6::operator()(std::__1::vector<unsigned char, std::__1::allocator<unsigned char>> const&) const | Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&) | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+                276.0
+              ],
+              [
+                "_platform_memcmp | Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*)::$_5::operator()(Cara::(anonymous namespace)::ImmutableVertexTexture(objc_object<MTLDevice>, std::byte const, std::__1::span<std::byte const, 18446744073709551615ul>, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>)::Entry const&) const | Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*) | Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::CapturedVertexInput const*)",
+                121.0
+              ],
+              [
+                "_platform_memmove | std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>), bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)>::operator()(unsigned int&&, std::__1::span<unsigned char, 18446744073709551615ul>&&) | Cara::MetalGuestAuthority::ReadIntoScratch(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&) | Cara::PicaMetalNativeDrawLane::ReadGuest(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                87.0
+              ],
+              [
+                "_platform_memmove | Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*) | Core::FastInterp::ARM_FastInterp::Run() | Kernel::KernelSystem::Run(ARM_Interface*)",
+                28.0
+              ],
+              [
+                "_platform_memcmp | Cara::ExactMetalIndexScanMemo::Lookup(Cara::ExactMetalIndexScanMemo::Key const&, std::__1::span<unsigned char const, 18446744073709551615ul>) | Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&) | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&)",
+                17.0
+              ],
+              [
+                "_platform_memmove | void AGX::ESLStateLoadEncoderGen2<AGX::HAL200::Classes, AGX::HAL200::Encoders>::emitUscStateLoad<LdShdrTransformFragment<AGX::HAL200::Encoders, AGX::HAL200::Classes>>(unsigned long long*, unsigned long long**, unsigned int, unsigned long long, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int const*, unsigned long long const*, unsigned long long const*, LdShdrTransformFragment<AGX::HAL200::Encoders, AGX::HAL200::Classes>) const | void AGX::RenderUSCStateLoader<AGX::HAL200::Encoders, AGX::HAL200::Classes>::emitFragmentProgramVariantAndArguments<AGX::HAL200::FixedLayoutUserArgumentTable, AGX::CombinedUserDriverArgumentTable<AGX::HAL200::Classes, AGX::FragmentDriverArgumentTable<AGX::HAL200::Classes>>>(AGX::HAL200::DataBufferAllocator&, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::RenderPipeline const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::CombinedUserDriverArgumentTable<AGX::HAL200::Classes, AGX::FragmentDriverArgumentTable<AGX::HAL200::Classes>>&, AGX::HAL200::Framebuffer const&, unsigned long long, bool, unsigned int, unsigned char, unsigned long long*) | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool)",
+                14.0
+              ],
+              [
+                "_platform_memmove | Cara::(anonymous namespace)::CopyDrawUniform(Cara::PicaMetalUploadArena&, std::__1::span<std::byte const, 18446744073709551615ul>, std::__1::optional<Cara::PicaMetalUploadArena::Range>*, Cara::(anonymous namespace)::UniformUploadMetrics const&) | Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*) | Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool)",
+                12.0
+              ],
+              [
+                "_platform_memmove | Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&) | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&) | Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                12.0
+              ],
+              [
+                "_platform_memcmp | Cara::(anonymous namespace)::NativeFragmentSource(OpenGL::PicaFSConfig const&, bool, unsigned int) | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0&&) | Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                11.0
+              ],
+              [
+                "_platform_memmove | Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*) | std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&) | VideoCore::RasterizerInterface::DispatchNativePicaDraw(bool, bool)",
+                9.0
+              ],
+              [
+                "_platform_memmove | void AGX::ESLStateLoadEncoderGen2<AGX::HAL200::Classes, AGX::HAL200::Encoders>::emitUscStateLoad<LdShdrTransformFootprint<AGX::HAL200::Encoders, AGX::HAL200::Classes>>(unsigned long long*, unsigned long long**, unsigned int, unsigned long long, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int const*, unsigned long long const*, unsigned long long const*, LdShdrTransformFootprint<AGX::HAL200::Encoders, AGX::HAL200::Classes>) const | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool) | -[AGXG16GFamilyRenderContext drawPrimitives:vertexStart:vertexCount:]",
+                8.0
+              ],
+              [
+                "_platform_memmove | <deduplicated_symbol> | AGX::ComputeContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding, AGX::HAL200::EncoderComputeServiceClasses>::performEnqueueKernel(eAGXDataBufferPools, unsigned long long, unsigned int, unsigned long long*) | AGX::MSLBlitDispatchContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::blitCDMBuffer(IOGPUMetalResource const*, unsigned long long, IOGPUMetalResource const*, unsigned long long, unsigned long, void const*, unsigned long, bool)::'lambda'(unsigned int, unsigned int, unsigned int)::operator()(unsigned int, unsigned int, unsigned int) const",
+                6.0
+              ],
+              [
+                "DYLD-STUB$$memcpy | Core::FastInterp::ARM_FastInterp::Run() | Kernel::KernelSystem::Run(ARM_Interface*) | Core::System::RunLoop()",
+                4.0
+              ],
+              [
+                "_platform_memcmp | Cara::(anonymous namespace)::NativeVertexSource(Pica::Shader::ShaderSetup const&, OpenGL::PicaVSConfig const&, OpenGL::PicaFixedGSConfig const&, unsigned short, unsigned int, bool, std::__1::array<std::__1::array<int, 4ul>, 16ul> const*, bool) | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_4>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_4&&) | Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                3.0
+              ],
+              [
+                "_platform_memmove | AGX::RenderUSCStateLoader<AGX::HAL200::Encoders, AGX::HAL200::Classes>::setupRenderCommand(AGXRenderCommandRec*, IOGPUResourceList*, AGX::HAL200::DataBufferAllocator&, AGX::HAL200::Framebuffer const&, bool) | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::beginRenderPass() | -[AGXG16GFamilyRenderContext initWithCommandBuffer:descriptor:subEncoderIndex:framebuffer:]",
+                2.0
+              ],
+              [
+                "_platform_memmove | AGX::RenderUSCStateLoader<AGX::HAL200::Encoders, AGX::HAL200::Classes>::emitDriverProgramArguments(AGXRenderCommandRec*, IOGPUResourceList*, AGX::HAL200::DataBufferAllocator&, AGX::HAL200::Framebuffer const&, bool, bool, bool) | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::endRenderPassCommon(bool, bool, bool, bool) | -[AGXG16GFamilyRenderContext deferredEndEncoding:]",
+                2.0
+              ],
+              [
+                "_platform_memmove | Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*) | Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::CapturedVertexInput const*) | Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)",
+                1.0
+              ],
+              [
+                "_platform_memmove | Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*) | Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool) | Cara::EncodeGroupedMetalDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&)",
+                1.0
+              ],
+              [
+                "_platform_memmove | Kernel::HLERequestContext::WriteToOutgoingCommandBuffer(unsigned int*, Kernel::Process&) const | Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>) | Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                1.0
+              ],
+              [
+                "_platform_memmove | Cara::PicaMetalDrawGroup::Commit() | Cara::PicaMetalNativeDrawLane::PublishPending() | Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                1.0
+              ],
+              [
+                "_platform_memmove | Cara::PicaMetalSubmissionQueue::Track(Cara::PicaMetalDrawTicket const&) | Cara::PicaMetalNativeDrawLane::Track(id<MTLCommandBuffer>, std::__1::shared_ptr<Cara::PicaMetalValidationReceipt const>) | Cara::PicaMetalNativeDrawLane::PublishPending()",
+                1.0
+              ],
+              [
+                "_platform_memmove | Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)::'lambda2'()::operator()() const | Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&) | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&)",
+                1.0
+              ],
+              [
+                "_platform_memmove | void std::__1::__optional_storage_base<Cara::PicaMetalPackedInputs, false>::__assign_from[abi:nqe220106]<std::__1::__optional_move_assign_base<Cara::PicaMetalPackedInputs, false>>(std::__1::__optional_move_assign_base<Cara::PicaMetalPackedInputs, false>&&) | Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*) | std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                1.0
+              ],
+              [
+                "_platform_memmove | <deduplicated_symbol> | AGX::ComputeContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding, AGX::HAL200::EncoderComputeServiceClasses>::performEnqueueKernel(eAGXDataBufferPools, unsigned long long, unsigned int, unsigned long long*) | -[AGXG16GFamilyComputeContext dispatchThreads:threadsPerThreadgroup:]",
+                1.0
+              ],
+              [
+                "_platform_memmove | _Block_copy | MTLDispatchListAppendBlock | -[_MTLCommandBuffer presentDrawable:options:]",
+                1.0
+              ],
+              [
+                "_platform_memmove | Kernel::HLERequestContext::PopulateFromIncomingCommandBuffer(unsigned int const*, std::__1::shared_ptr<Kernel::Process>) | Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>) | Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                1.0
+              ],
+              [
+                "_platform_memmove | _Block_copy | _dispatch_Block_copy | dispatch_async",
+                1.0
+              ],
+              [
+                "DYLD-STUB$$memcpy | Cara::MetalGuestAuthority::ReadIntoScratch(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&) | Cara::PicaMetalNativeDrawLane::ReadGuest(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&) | std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)>::operator()(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>) const",
+                1.0
+              ],
+              [
+                "_platform_memmove | Cara::PicaMetalDrawGroup::Commit() | Cara::PicaMetalNativeDrawLane::PublishPending() | Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                1.0
+              ]
+            ],
+            "pacing_stack_weight_ms": 4.0,
+            "no_stack_weight_ms": 0.0,
+            "states": {
+              "Running": 8221.0
+            }
+          },
+          "2401-2760": {
+            "self": [
+              [
+                "Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*)",
+                2138.0
+              ],
+              [
+                "_platform_memcmp",
+                176.0
+              ],
+              [
+                "_platform_memmove",
+                158.0
+              ],
+              [
+                "AGX::BlitUtil::ResourceOverlappingTracker::checkDependentBlits(GPUVirtualAddressRange const&, GPUVirtualAddressRange const&, GPUVirtualAddressRange const&, GPUVirtualAddressRange const&)",
+                124.0
+              ],
+              [
+                "mach_msg2_trap",
+                120.0
+              ],
+              [
+                "Core::FastInterp::BasicBlock* Core::FastInterp::BlockCache::LookupImpl<8u>(unsigned int, unsigned short*)",
+                110.0
+              ],
+              [
+                "objc_msgSend",
+                109.0
+              ],
+              [
+                "objc_release",
+                106.0
+              ],
+              [
+                "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+                104.0
+              ],
+              [
+                "Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*)::$_2::operator()() const",
+                101.0
+              ],
+              [
+                "objc_retain",
+                87.0
+              ],
+              [
+                "kevent_id",
+                71.0
+              ],
+              [
+                "Core::Timing::Timer::GetDowncount() const",
+                62.0
+              ],
+              [
+                "<deduplicated_symbol>",
+                62.0
+              ],
+              [
+                "Core::FastInterp::BasicBlock* Core::FastInterp::BlockCache::LookupOrAllocateImpl<8u>(unsigned int, bool&)",
+                52.0
+              ],
+              [
+                "_tlv_get_addr",
+                48.0
+              ],
+              [
+                "Cara::MetalProducerPredecessors::Status() const",
+                44.0
+              ],
+              [
+                "DYLD-STUB$$objc_release",
+                44.0
+              ],
+              [
+                "objc_retainAutoreleasedReturnValue",
+                41.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::Publish(std::__1::span<Cara::MetalGuestWrite const, 18446744073709551615ul>)",
+                38.0
+              ],
+              [
+                "_platform_memset",
+                36.0
+              ],
+              [
+                "thread-local wrapper routine for Cara::gpu_completion_policy",
+                30.0
+              ],
+              [
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+                30.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::OriginalNativeSegments(unsigned int, unsigned int, std::__1::__map_const_iterator<std::__1::__tree_const_iterator<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, std::__1::__tree_node<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, void*>*, long>> const*) const",
+                29.0
+              ],
+              [
+                "void agxsTwiddleAddressCommon<(TwiddleOrder)1, AGXSConverterPassThru<true, 8ul, 1u, (TwiddleOrder)1>>(AGXSConverterPassThru<true, 8ul, 1u, (TwiddleOrder)1>::twid_ptr_type, AGXSConverterPassThru<true, 8ul, 1u, (TwiddleOrder)1>::lin_ptr_type, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, agxsTwiddledBlockInfo*, agxsSparseInfo*)",
+                28.0
+              ],
+              [
+                "_xzm_malloc_tc",
+                26.0
+              ],
+              [
+                "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+                25.0
+              ],
+              [
+                "objc_autorelease",
+                24.0
+              ],
+              [
+                "AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool)",
+                20.0
+              ],
+              [
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                20.0
+              ],
+              [
+                "MTLResourceListAddResource",
+                20.0
+              ],
+              [
+                "objc_retain_x28",
+                19.0
+              ],
+              [
+                "DYLD-STUB$$objc_retainAutoreleasedReturnValue",
+                19.0
+              ],
+              [
+                "Core::FastInterp::ARM_FastInterp::Run()",
+                18.0
+              ],
+              [
+                "-[_MTLCommandBuffer status]",
+                17.0
+              ]
+            ],
+            "metal_self": [
+              [
+                "_platform_memcmp",
+                176.0
+              ],
+              [
+                "_platform_memmove",
+                138.0
+              ],
+              [
+                "AGX::BlitUtil::ResourceOverlappingTracker::checkDependentBlits(GPUVirtualAddressRange const&, GPUVirtualAddressRange const&, GPUVirtualAddressRange const&, GPUVirtualAddressRange const&)",
+                124.0
+              ],
+              [
+                "mach_msg2_trap",
+                120.0
+              ],
+              [
+                "objc_msgSend",
+                108.0
+              ],
+              [
+                "objc_release",
+                106.0
+              ],
+              [
+                "objc_retain",
+                87.0
+              ],
+              [
+                "kevent_id",
+                71.0
+              ],
+              [
+                "<deduplicated_symbol>",
+                62.0
+              ],
+              [
+                "Cara::MetalProducerPredecessors::Status() const",
+                44.0
+              ],
+              [
+                "DYLD-STUB$$objc_release",
+                44.0
+              ],
+              [
+                "objc_retainAutoreleasedReturnValue",
+                41.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::Publish(std::__1::span<Cara::MetalGuestWrite const, 18446744073709551615ul>)",
+                38.0
+              ],
+              [
+                "_platform_memset",
+                35.0
+              ],
+              [
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+                30.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::OriginalNativeSegments(unsigned int, unsigned int, std::__1::__map_const_iterator<std::__1::__tree_const_iterator<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, std::__1::__tree_node<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, void*>*, long>> const*) const",
+                29.0
+              ],
+              [
+                "void agxsTwiddleAddressCommon<(TwiddleOrder)1, AGXSConverterPassThru<true, 8ul, 1u, (TwiddleOrder)1>>(AGXSConverterPassThru<true, 8ul, 1u, (TwiddleOrder)1>::twid_ptr_type, AGXSConverterPassThru<true, 8ul, 1u, (TwiddleOrder)1>::lin_ptr_type, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, agxsTwiddledBlockInfo*, agxsSparseInfo*)",
+                28.0
+              ],
+              [
+                "_xzm_malloc_tc",
+                26.0
+              ],
+              [
+                "objc_autorelease",
+                24.0
+              ],
+              [
+                "_tlv_get_addr",
+                23.0
+              ],
+              [
+                "AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool)",
+                20.0
+              ],
+              [
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                20.0
+              ],
+              [
+                "MTLResourceListAddResource",
+                20.0
+              ],
+              [
+                "objc_retain_x28",
+                19.0
+              ],
+              [
+                "DYLD-STUB$$objc_retainAutoreleasedReturnValue",
+                19.0
+              ],
+              [
+                "-[_MTLCommandBuffer status]",
+                17.0
+              ],
+              [
+                "Cara::PicaMetalSubmissionQueue::Retire(bool, bool)",
+                16.0
+              ],
+              [
+                "__bzero",
+                16.0
+              ],
+              [
+                "_xzm_free_tc",
+                16.0
+              ],
+              [
+                "-[_MTLCommandBuffer error]",
+                15.0
+              ],
+              [
+                "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)",
+                14.0
+              ],
+              [
+                "DYLD-STUB$$objc_retain",
+                13.0
+              ],
+              [
+                "iokit_user_client_trap",
+                13.0
+              ],
+              [
+                "Cara::PicaMetalUploadArena::ReservePacked(unsigned long, unsigned long)::$_1::operator()(unsigned long) const",
+                13.0
+              ],
+              [
+                "AGX::ComputeContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding, AGX::HAL200::EncoderComputeServiceClasses>::performEnqueueKernel(eAGXDataBufferPools, unsigned long long, unsigned int, unsigned long long*)",
+                12.0
+              ]
+            ],
+            "metal_callers": [
+              [
+                "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+                274.0
+              ],
+              [
+                "Cara::MetalProducerPredecessors::Status() const",
+                230.0
+              ],
+              [
+                "Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::CapturedVertexInput const*)",
+                188.0
+              ],
+              [
+                "Cara::(anonymous namespace)::EncodeUploadedDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, Cara::(anonymous namespace)::DrawUploads const&, bool, bool, id<MTLBuffer>, unsigned long)",
+                171.0
+              ],
+              [
+                "Cara::MetalSurfaceWriter::StatusWithoutMemo() const",
+                110.0
+              ],
+              [
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>), bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)>::operator()(unsigned int&&, std::__1::span<unsigned char, 18446744073709551615ul>&&)",
+                108.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::AllocateBytes(Cara::MetalTransfer::GuestInterval)",
+                70.0
+              ],
+              [
+                "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                56.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::Publish(std::__1::span<Cara::MetalGuestWrite const, 18446744073709551615ul>)",
+                53.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::AcquireTiledColor(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, MTLPixelFormat, Cara::PicaMetalTextureDecoder const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&)",
+                53.0
+              ],
+              [
+                "Cara::MakeMetalDrawWrite(Cara::PicaMetalDrawTicket const&, Cara::PicaMetalWriter const&, Cara::PicaMetalSurfaceView const&, std::__1::function<bool (id<MTLCommandQueue>, id<MTLResource>, unsigned long long, unsigned int, unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, unsigned long long, std::__1::shared_ptr<Cara::MetalProducerPredecessors const> const&, std::__1::optional<Cara::MetalRgba8Layout> const&)",
+                47.0
+              ],
+              [
+                "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)",
+                47.0
+              ],
+              [
+                "Cara::PicaMetalLightingCache::Resolve(id<MTLCommandQueue>, Cara::PicaLightingLutSnapshot const&)",
+                46.0
+              ],
+              [
+                "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+                42.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                38.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::OriginalNativeSegments(unsigned int, unsigned int, std::__1::__map_const_iterator<std::__1::__tree_const_iterator<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, std::__1::__tree_node<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, void*>*, long>> const*) const",
+                36.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, Cara::PicaMetalDepthImportPipelines const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&, bool)",
+                31.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)::$_1::operator()(Cara::MetalGuestWrite const&) const",
+                29.0
+              ],
+              [
+                "Cara::PicaMetalSubmissionQueue::Retire(bool, bool)",
+                28.0
+              ],
+              [
+                "Cara::CapturePicaMetalUniforms(Pica::State const&, bool)",
+                26.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::PublishBytes(id<MTLCommandBuffer>, id<MTLBuffer>, Cara::MetalTransfer::Rows const&)",
+                25.0
+              ],
+              [
+                "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)",
+                22.0
+              ],
+              [
+                "Cara::PicaMetalDrawGroup::Append(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&)",
+                22.0
+              ],
+              [
+                "Cara::MetalSurfaceWriter::~MetalSurfaceWriter()",
+                21.0
+              ],
+              [
+                "Cara::ExactMetalIndexScanMemo::Lookup(Cara::ExactMetalIndexScanMemo::Key const&, std::__1::span<unsigned char const, 18446744073709551615ul>)",
+                21.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::Record(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::PicaMetalNativeAttachment const&, Cara::PicaMetalNativeAttachment const&)",
+                20.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::PublishPending()",
+                20.0
+              ],
+              [
+                "Cara::PicaMetalUploadArena::Submit()",
+                19.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                19.0
+              ],
+              [
+                "Cara::(anonymous namespace)::CompatibleTexture(id<MTLDevice>, Cara::PicaMetalSurfaceView const&, id<MTLTexture>, unsigned long)",
+                19.0
+              ],
+              [
+                "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)::$_6::operator()(std::__1::vector<unsigned char, std::__1::allocator<unsigned char>> const&) const",
+                19.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::Replace(unsigned int, unsigned int, std::__1::shared_ptr<Cara::MetalGuestWriter const> const&)",
+                18.0
+              ],
+              [
+                "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                18.0
+              ],
+              [
+                "Cara::MetalGuestAuthority::SplitAt(unsigned int)",
+                18.0
+              ],
+              [
+                "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)::'lambda2'()::operator()() const",
+                16.0
+              ]
+            ],
+            "copies": [
+              [
+                "_platform_memcmp | Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*)::$_5::operator()(Cara::(anonymous namespace)::ImmutableVertexTexture(objc_object<MTLDevice>, std::byte const, std::__1::span<std::byte const, 18446744073709551615ul>, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>)::Entry const&) const | Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*) | Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::CapturedVertexInput const*)",
+                135.0
+              ],
+              [
+                "_platform_memmove | std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>), bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)>::operator()(unsigned int&&, std::__1::span<unsigned char, 18446744073709551615ul>&&) | Cara::MetalGuestAuthority::ReadIntoScratch(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&) | Cara::PicaMetalNativeDrawLane::ReadGuest(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+                103.0
+              ],
+              [
+                "_platform_memcmp | Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)::$_6::operator()(std::__1::vector<unsigned char, std::__1::allocator<unsigned char>> const&) const | Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&) | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+                19.0
+              ],
+              [
+                "_platform_memmove | Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*) | Core::FastInterp::ARM_FastInterp::Run() | Kernel::KernelSystem::Run(ARM_Interface*)",
+                18.0
+              ],
+              [
+                "_platform_memcmp | Cara::ExactMetalIndexScanMemo::Lookup(Cara::ExactMetalIndexScanMemo::Key const&, std::__1::span<unsigned char const, 18446744073709551615ul>) | Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&) | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&)",
+                14.0
+              ],
+              [
+                "_platform_memmove | Cara::(anonymous namespace)::CopyDrawUniform(Cara::PicaMetalUploadArena&, std::__1::span<std::byte const, 18446744073709551615ul>, std::__1::optional<Cara::PicaMetalUploadArena::Range>*, Cara::(anonymous namespace)::UniformUploadMetrics const&) | Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*) | Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool)",
+                9.0
+              ],
+              [
+                "_platform_memmove | void AGX::ESLStateLoadEncoderGen2<AGX::HAL200::Classes, AGX::HAL200::Encoders>::emitUscStateLoad<LdShdrTransformFragment<AGX::HAL200::Encoders, AGX::HAL200::Classes>>(unsigned long long*, unsigned long long**, unsigned int, unsigned long long, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int const*, unsigned long long const*, unsigned long long const*, LdShdrTransformFragment<AGX::HAL200::Encoders, AGX::HAL200::Classes>) const | void AGX::RenderUSCStateLoader<AGX::HAL200::Encoders, AGX::HAL200::Classes>::emitFragmentProgramVariantAndArguments<AGX::HAL200::FixedLayoutUserArgumentTable, AGX::CombinedUserDriverArgumentTable<AGX::HAL200::Classes, AGX::FragmentDriverArgumentTable<AGX::HAL200::Classes>>>(AGX::HAL200::DataBufferAllocator&, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::RenderPipeline const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::CombinedUserDriverArgumentTable<AGX::HAL200::Classes, AGX::FragmentDriverArgumentTable<AGX::HAL200::Classes>>&, AGX::HAL200::Framebuffer const&, unsigned long long, bool, unsigned int, unsigned char, unsigned long long*) | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool)",
+                8.0
+              ],
+              [
+                "_platform_memcmp | Cara::(anonymous namespace)::NativeFragmentSource(OpenGL::PicaFSConfig const&, bool, unsigned int) | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0&&) | Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                8.0
+              ],
+              [
+                "_platform_memmove | Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*) | std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&) | VideoCore::RasterizerInterface::DispatchNativePicaDraw(bool, bool)",
+                5.0
+              ],
+              [
+                "_platform_memmove | Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&) | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&) | Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+                4.0
+              ],
+              [
+                "_platform_memmove | <deduplicated_symbol> | AGX::ComputeContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding, AGX::HAL200::EncoderComputeServiceClasses>::performEnqueueKernel(eAGXDataBufferPools, unsigned long long, unsigned int, unsigned long long*) | AGX::MSLBlitDispatchContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::blitCDMBuffer(IOGPUMetalResource const*, unsigned long long, IOGPUMetalResource const*, unsigned long long, unsigned long, void const*, unsigned long, bool)::'lambda'(unsigned int, unsigned int, unsigned int)::operator()(unsigned int, unsigned int, unsigned int) const",
+                3.0
+              ],
+              [
+                "DYLD-STUB$$memcpy | Core::FastInterp::ARM_FastInterp::Run() | Kernel::KernelSystem::Run(ARM_Interface*) | Core::System::RunLoop()",
+                2.0
+              ],
+              [
+                "_platform_memmove | void std::__1::__optional_storage_base<Cara::PicaMetalPackedInputs, false>::__assign_from[abi:nqe220106]<std::__1::__optional_move_assign_base<Cara::PicaMetalPackedInputs, false>>(std::__1::__optional_move_assign_base<Cara::PicaMetalPackedInputs, false>&&) | Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*) | std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                2.0
+              ],
+              [
+                "_platform_memmove | void AGX::ESLStateLoadEncoderGen2<AGX::HAL200::Classes, AGX::HAL200::Encoders>::emitUscStateLoad<LdShdrTransformFootprint<AGX::HAL200::Encoders, AGX::HAL200::Classes>>(unsigned long long*, unsigned long long**, unsigned int, unsigned long long, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int const*, unsigned long long const*, unsigned long long const*, LdShdrTransformFootprint<AGX::HAL200::Encoders, AGX::HAL200::Classes>) const | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool) | -[AGXG16GFamilyRenderContext drawPrimitives:vertexStart:vertexCount:]",
+                1.0
+              ],
+              [
+                "_platform_memmove | std::__1::optional<Cara::PicaMetalPackedInputs>::optional[abi:nqe220106]<Cara::PicaMetalPackedInputs, 0>(Cara::PicaMetalPackedInputs&&) | Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&) | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&)",
+                1.0
+              ],
+              [
+                "DYLD-STUB$$memcmp | auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0&&) | Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*) | std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+                1.0
+              ],
+              [
+                "DYLD-STUB$$memcpy | Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*) | Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool) | Cara::EncodeGroupedMetalDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&)",
+                1.0
+              ],
+              [
+                "_platform_memmove | Memory::MemorySystem::ReadBlock(Kernel::Process const&, unsigned int, void*, unsigned long) | Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>) | Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                1.0
+              ],
+              [
+                "_platform_memmove | Memory::MemorySystem::WriteBlock(Kernel::Process const&, unsigned int, void const*, unsigned long) | Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>) | Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+                1.0
+              ],
+              [
+                "_platform_memmove | AGX::RenderUSCStateLoader<AGX::HAL200::Encoders, AGX::HAL200::Classes>::emitDriverProgramArguments(AGXRenderCommandRec*, IOGPUResourceList*, AGX::HAL200::DataBufferAllocator&, AGX::HAL200::Framebuffer const&, bool, bool, bool) | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::endRenderPassCommon(bool, bool, bool, bool) | -[AGXG16GFamilyRenderContext deferredEndEncoding:]",
+                1.0
+              ],
+              [
+                "_platform_memmove | Cara::PicaMetalSubmissionQueue::Track(Cara::PicaMetalDrawTicket const&) | Cara::PicaMetalNativeDrawLane::Track(id<MTLCommandBuffer>, std::__1::shared_ptr<Cara::PicaMetalValidationReceipt const>) | Cara::PicaMetalNativeDrawLane::PublishPending()",
+                1.0
+              ]
+            ],
+            "pacing_stack_weight_ms": 5.0,
+            "no_stack_weight_ms": 0.0,
+            "states": {
+              "Running": 5145.0
+            }
+          }
+        }
+      }
+    },
+    "trace-gles": {
+      "pid": 63969,
+      "checks": {
+        "cpu_only_recording_mode": true,
+        "case_and_recording_passed": true,
+        "target_device_pid_verified": true,
+        "guest_window_ticks_PICA_exact": true,
+        "selected_both_LCDs_exact": true,
+        "all_persistent_bytes_exact": true,
+        "per_refresh_work_sums_match_windows": true,
+        "all_perrefresh_CPU_valid": true,
+        "nominal_endpoint_thermal": true,
+        "fine_observers_disabled": true
+      },
+      "actual_sample_settings": [
+        {
+          "target-pid": "SINGLE",
+          "context-switch-sampling": "0",
+          "high-frequency-sampling": "0",
+          "schema": "time-profile",
+          "needs-kernel-callstack": "0",
+          "record-waiting-threads": "0",
+          "documentation": "When combined with other time-profile samples, creates a statistical picture of where your application is spending its time."
+        }
+      ],
+      "timing": {
+        "1-3000": {
+          "mean_ms": 16.765754625,
+          "p50_ms": 16.7271045,
+          "p99_ms": 24.164417,
+          "worst_ms": 90.039375,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 9.76330892,
+          "process_cpu_ms_per_refresh": 10.75734804
+        },
+        "1-600": {
+          "mean_ms": 16.859536805,
+          "p50_ms": 16.714938,
+          "p99_ms": 31.186625,
+          "worst_ms": 90.039375,
+          "worst_refresh": 531,
+          "owner_cpu_ms_per_refresh": 5.944168599999999,
+          "process_cpu_ms_per_refresh": 6.672286799999999
+        },
+        "601-1200": {
+          "mean_ms": 16.712312153333333,
+          "p50_ms": 16.769312,
+          "p99_ms": 20.5215,
+          "worst_ms": 20.771708,
+          "worst_refresh": 856,
+          "owner_cpu_ms_per_refresh": 12.071297,
+          "process_cpu_ms_per_refresh": 13.4396766
+        },
+        "2401-2760": {
+          "mean_ms": 16.713521180555556,
+          "p50_ms": 16.718875,
+          "p99_ms": 21.351708,
+          "worst_ms": 23.233292,
+          "worst_refresh": 2708,
+          "owner_cpu_ms_per_refresh": 12.457905666666667,
+          "process_cpu_ms_per_refresh": 13.547330666666666
+        }
+      },
+      "worker": {
+        "scope": "Target-process non-owner Running sample weights, excluding pacing/no-stack. Not per-thread CPU durations, no utilization or hard frequency inference. Inclusive context-switch weights vary.",
+        "owner_tid": "21454957",
+        "marker_coverage": [
+          678,
+          3000
+        ],
+        "full_windows": [
+          [
+            679,
+            1200
+          ],
+          [
+            2401,
+            2760
+          ]
+        ],
+        "segments": {
+          "679-1200": {
+            "self": [
+              [
+                "iokit_user_client_trap",
+                542.0
+              ],
+              [
+                "start_wqthread",
+                38.0
+              ],
+              [
+                "GLRResource::decrementUsage()",
+                10.0
+              ],
+              [
+                "mach_msg2_trap",
+                10.0
+              ],
+              [
+                "GLRResourceList::makeResourcesNotBusyAndReset()",
+                4.0
+              ],
+              [
+                "GLDObject::release() const",
+                3.0
+              ],
+              [
+                "mach_absolute_time",
+                3.0
+              ],
+              [
+                "_dispatch_lane_invoke",
+                3.0
+              ],
+              [
+                "_platform_memset",
+                2.0
+              ],
+              [
+                "_xzm_free_tc",
+                2.0
+              ],
+              [
+                "GLRResourceList::makeResourcesBusy()",
+                2.0
+              ],
+              [
+                "invocation function for block in GLDContextRec::flushContextInternal()",
+                2.0
+              ],
+              [
+                "<deduplicated_symbol>",
+                2.0
+              ],
+              [
+                "CFSetApplyFunction",
+                1.0
+              ],
+              [
+                "0x19b2bb421",
+                1.0
+              ],
+              [
+                "+[HTPrefs sharedPrefs]",
+                1.0
+              ],
+              [
+                "-[NSObject dealloc]",
+                1.0
+              ],
+              [
+                "_kernelrpc_mach_port_insert_member_trap",
+                1.0
+              ],
+              [
+                "CFHash",
+                1.0
+              ],
+              [
+                "__CF_IS_OBJC",
+                1.0
+              ]
+            ],
+            "paths": [
+              [
+                "iokit_user_client_trap -> IOGPUCommandQueueSubmitCommandBuffers -> -[IOGPUMetalCommandQueue _submitCommandBuffers:count:] -> -[IOGPUMetalCommandQueue submitCommandBuffers:count:] -> -[_MTLCommandQueue _submitAvailableCommandBuffers] -> _dispatch_client_callout -> _dispatch_continuation_pop",
+                542.0
+              ],
+              [
+                "start_wqthread -> 0x19371f907",
+                38.0
+              ],
+              [
+                "GLRResource::decrementUsage() -> GLRResourceList::makeResourcesBusy() -> invocation function for block in GLDContextRec::flushContextInternal() -> MTLDispatchListApply -> -[_MTLCommandBuffer didScheduleWithStartTime:endTime:error:] -> IOGPUNotificationQueueDispatchAvailableCompletionNotifications -> __IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                10.0
+              ],
+              [
+                "mach_msg2_trap -> mach_msg2_internal -> _dispatch_mach_msg_send -> _dispatch_mach_send_drain -> _dispatch_mach_send_msg -> _dispatch_mach_send_and_wait_for_reply -> dispatch_mach_send_with_result_and_wait_for_reply",
+                5.0
+              ],
+              [
+                "GLRResourceList::makeResourcesNotBusyAndReset() -> invocation function for block in GLDContextRec::flushContextInternal() -> MTLDispatchListApply -> -[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:] -> IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                4.0
+              ],
+              [
+                "mach_msg2_trap -> mach_msg2_internal -> mach_msg_overwrite -> mach_msg -> __CFRunLoopServiceMachPort -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions",
+                4.0
+              ],
+              [
+                "GLDObject::release() const -> GLRResourceList::makeResourcesNotBusyAndReset() -> invocation function for block in GLDContextRec::flushContextInternal() -> MTLDispatchListApply -> -[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                3.0
+              ],
+              [
+                "GLRResourceList::makeResourcesBusy() -> invocation function for block in GLDContextRec::flushContextInternal() -> MTLDispatchListApply -> -[_MTLCommandBuffer didScheduleWithStartTime:endTime:error:] -> IOGPUNotificationQueueDispatchAvailableCompletionNotifications -> __IOGPUNotificationQueueSetDispatchQueue_block_invoke -> _dispatch_client_callout4",
+                2.0
+              ],
+              [
+                "_dispatch_lane_invoke -> _dispatch_root_queue_drain_deferred_wlh -> _dispatch_workloop_worker_thread -> _pthread_wqthread -> start_wqthread",
+                2.0
+              ],
+              [
+                "CFSetApplyFunction -> __CFRunLoopDoSources0 -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions -> GSEventRunModal -> UIApplicationMain -> main",
+                1.0
+              ],
+              [
+                "_platform_memset -> -[MTLResourceList releaseAllObjectsAndReset] -> IOGPUMetalCommandBufferStorageReset -> IOGPUMetalCommandBufferStorageDealloc -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:] -> IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                1.0
+              ],
+              [
+                "0x19b2bb421 -> -[CaraStatsView updateGameFPS:speed:guestClock:adaptive:] -> invocation function for block in -[EmulatorController startROM:showOnlineRooms:]::$_1::operator()(unsigned int) const -> _dispatch_call_block_and_release -> _dispatch_client_callout -> _dispatch_main_queue_drain -> _dispatch_main_queue_callback_4CF",
+                1.0
+              ],
+              [
+                "+[HTPrefs sharedPrefs] -> isOverPersistentEmissionThreshold -> checkForRollingFGTelemetryEmission -> checkForHangWithUserMovedAwayAndRecentAssertions -> HTUpdateHangTracing -> __CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__ -> __CFRunLoopDoObservers",
+                1.0
+              ],
+              [
+                "_xzm_free_tc -> AGX::TextureGen4<(AGXTextureMemoryLayout)3, AGX::HAL200::Encoders, AGX::HAL200::Classes>::~TextureGen4() -> -[AGXG16GFamilyTexture dealloc] -> GLRTextureResource::dealloc() -> GLRResourceList::makeResourcesNotBusyAndReset() -> invocation function for block in GLDContextRec::flushContextInternal() -> MTLDispatchListApply",
+                1.0
+              ],
+              [
+                "-[NSObject dealloc] -> -[_MTLObjectWithLabel dealloc] -> -[IOGPUMetalResource dealloc] -> -[IOGPUMetalTexture dealloc] -> -[AGXTexture dealloc] -> -[AGXG16GFamilyTexture dealloc] -> GLRTextureResource::dealloc()",
+                1.0
+              ],
+              [
+                "_kernelrpc_mach_port_insert_member_trap -> mach_port_insert_member -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions -> GSEventRunModal -> UIApplicationMain -> main",
+                1.0
+              ],
+              [
+                "CFHash -> ___CFBasicHashFindBucket_Linear -> CFBasicHashGetCountOfKey -> CFSetContainsValue -> __CFRunLoopModeIsEmpty -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions",
+                1.0
+              ],
+              [
+                "__CF_IS_OBJC -> CFHash.cold.1 -> CFHash -> ___CFBasicHashFindBucket_Linear -> CFBasicHashGetCountOfKey -> CFSetContainsValue -> __CFRunLoopModeIsEmpty",
+                1.0
+              ],
+              [
+                "mach_absolute_time -> HTSuspendHangTracing -> __trackRunLoopTimes -> __CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__ -> __CFRunLoopDoObservers -> __CFRunLoopRun -> _CFRunLoopRunSpecificWithOptions",
+                1.0
+              ],
+              [
+                "_dispatch_source_invoke -> _dispatch_lane_serial_drain -> _dispatch_lane_invoke -> _dispatch_root_queue_drain_deferred_wlh -> _dispatch_workloop_worker_thread -> _pthread_wqthread -> start_wqthread",
+                1.0
+              ]
+            ],
+            "threads": [
+              [
+                "cara-ios (0x1476059) (cara-ios, pid: 63969) tid=21454937",
+                310.0
+              ],
+              [
+                "cara-ios (0x147605d) (cara-ios, pid: 63969) tid=21454941",
+                262.0
+              ],
+              [
+                "cara-ios (0x1476058) (cara-ios, pid: 63969) tid=21454936",
+                71.0
+              ],
+              [
+                "Main Thread (0x147601d) (cara-ios, pid: 63969) tid=21454877",
+                16.0
+              ]
+            ]
+          },
+          "2401-2760": {
+            "self": [
+              [
+                "iokit_user_client_trap",
+                299.0
+              ],
+              [
+                "start_wqthread",
+                36.0
+              ],
+              [
+                "mach_msg2_trap",
+                14.0
+              ],
+              [
+                "GLRResource::decrementUsage()",
+                9.0
+              ],
+              [
+                "GLDObject::release() const",
+                7.0
+              ],
+              [
+                "kevent_id",
+                5.0
+              ],
+              [
+                "<deduplicated_symbol>",
+                3.0
+              ],
+              [
+                "invocation function for block in CA::MachPortUtil::ClientIPC::create(char const*)",
+                3.0
+              ],
+              [
+                "__xzm_xzone_free_to_freelist_chunk",
+                2.0
+              ],
+              [
+                "-[IOGPUMetalTexture dealloc]",
+                2.0
+              ],
+              [
+                "_xzm_xzone_malloc_tiny",
+                2.0
+              ],
+              [
+                "object_getClass",
+                2.0
+              ],
+              [
+                "_platform_memset",
+                2.0
+              ],
+              [
+                "_os_nospin_lock_unlock",
+                1.0
+              ],
+              [
+                "-[IOGPUMetalCommandBuffer device]",
+                1.0
+              ],
+              [
+                "mach_absolute_time",
+                1.0
+              ],
+              [
+                "objc_storeWeak",
+                1.0
+              ],
+              [
+                "__open_nocancel",
+                1.0
+              ],
+              [
+                "__bzero",
+                1.0
+              ],
+              [
+                "dispatch_mach_send_with_result_and_wait_for_reply",
+                1.0
+              ]
+            ],
+            "paths": [
+              [
+                "iokit_user_client_trap -> IOGPUCommandQueueSubmitCommandBuffers -> -[IOGPUMetalCommandQueue _submitCommandBuffers:count:] -> -[IOGPUMetalCommandQueue submitCommandBuffers:count:] -> -[_MTLCommandQueue _submitAvailableCommandBuffers] -> _dispatch_client_callout -> _dispatch_continuation_pop",
+                299.0
+              ],
+              [
+                "start_wqthread -> 0x19371f907",
+                36.0
+              ],
+              [
+                "GLRResource::decrementUsage() -> GLRResourceList::makeResourcesBusy() -> invocation function for block in GLDContextRec::flushContextInternal() -> MTLDispatchListApply -> -[_MTLCommandBuffer didScheduleWithStartTime:endTime:error:] -> IOGPUNotificationQueueDispatchAvailableCompletionNotifications -> __IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+                9.0
+              ],
+              [
+                "GLDObject::release() const -> GLRResourceList::makeResourcesNotBusyAndReset() -> invocation function for block in GLDContextRec::flushContextInternal() -> MTLDispatchListApply -> -[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                7.0
+              ],
+              [
+                "mach_msg2_trap -> mach_msg2_internal -> mach_msg_overwrite -> mach_msg -> invocation function for block in CA::MachPortUtil::ClientIPC::create(char const*) -> _dispatch_client_callout -> _dispatch_continuation_pop",
+                6.0
+              ],
+              [
+                "mach_msg2_trap -> mach_msg2_internal -> _dispatch_mach_msg_send -> _dispatch_mach_send_drain -> _dispatch_mach_send_msg -> _dispatch_mach_send_and_wait_for_reply -> dispatch_mach_send_with_result_and_wait_for_reply",
+                6.0
+              ],
+              [
+                "kevent_id -> _dispatch_kq_poll -> _dispatch_event_loop_poke -> AQ::API::Queue::DispatchFetchAndDeliverPendingCallbacks() -> AQ::API::V2Impl::ClientNotificationsAvailable(unsigned int) -> AudioQueueXPC_Client::NotificationsAvailable(unsigned int) -> std::__1::__function::__func<swix::ipc_endpoint::install_handler(applesauce::xpc::connection const&)::$_0, void (applesauce::xpc::object const&)>::operator()(applesauce::xpc::object const&)",
+                5.0
+              ],
+              [
+                "<deduplicated_symbol> -> AGX::TextureGen4<(AGXTextureMemoryLayout)3, AGX::HAL200::Encoders, AGX::HAL200::Classes>::~TextureGen4() -> -[AGXG16GFamilyTexture dealloc] -> GLRTextureResource::dealloc() -> GLRResourceList::makeResourcesNotBusyAndReset() -> invocation function for block in GLDContextRec::flushContextInternal() -> MTLDispatchListApply",
+                3.0
+              ],
+              [
+                "invocation function for block in CA::MachPortUtil::ClientIPC::create(char const*) -> _dispatch_client_callout -> _dispatch_continuation_pop -> _dispatch_source_latch_and_call -> _dispatch_source_invoke -> _dispatch_lane_serial_drain -> _dispatch_lane_invoke",
+                3.0
+              ],
+              [
+                "-[IOGPUMetalTexture dealloc] -> -[AGXTexture dealloc] -> -[AGXG16GFamilyTexture dealloc] -> GLRTextureResource::dealloc() -> GLRResourceList::makeResourcesNotBusyAndReset() -> invocation function for block in GLDContextRec::flushContextInternal() -> MTLDispatchListApply",
+                2.0
+              ],
+              [
+                "_platform_memset -> -[MTLResourceList releaseAllObjectsAndReset] -> IOGPUMetalCommandBufferStorageReset -> IOGPUMetalCommandBufferStorageDealloc -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:] -> IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                2.0
+              ],
+              [
+                "_os_nospin_lock_unlock -> GLRResourceList::releaseToPool() -> MTLDispatchListApply -> -[_MTLCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:] -> IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                1.0
+              ],
+              [
+                "__xzm_xzone_free_to_freelist_chunk -> <deduplicated_symbol> -> AGX::TextureGen4<(AGXTextureMemoryLayout)3, AGX::HAL200::Encoders, AGX::HAL200::Classes>::~TextureGen4() -> -[AGXG16GFamilyTexture dealloc] -> GLRTextureResource::dealloc() -> GLRResourceList::makeResourcesNotBusyAndReset() -> invocation function for block in GLDContextRec::flushContextInternal()",
+                1.0
+              ],
+              [
+                "-[IOGPUMetalCommandBuffer device] -> -[AGXG16GFamilyCommandBuffer dealloc] -> <deduplicated_symbol> -> HelperBase<GenericInline>::destroyBlock(Block_layout*, bool, unsigned char*) -> _call_dispose_helpers_excp -> _Block_release -> IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+                1.0
+              ],
+              [
+                "mach_absolute_time -> IOGPUMetalPooledResourceRelease -> _iogpuMetalCommandBufferStorageReleaseExtraResources(IOGPUMetalCommandBufferStorage*) -> IOGPUMetalCommandBufferStorageReset -> IOGPUMetalCommandBufferStorageDealloc -> -[IOGPUMetalCommandBuffer didCompleteWithStartTime:endTime:error:] -> -[_MTLCommandQueue commandBufferDidComplete:startTime:completionTime:error:]",
+                1.0
+              ],
+              [
+                "objc_storeWeak -> -[IOGPUMetalResource dealloc] -> -[IOGPUMetalTexture dealloc] -> -[AGXTexture dealloc] -> -[AGXG16GFamilyTexture dealloc] -> GLRTextureResource::dealloc() -> GLRResourceList::makeResourcesNotBusyAndReset()",
+                1.0
+              ],
+              [
+                "__open_nocancel -> open$NOCANCEL -> fopen -> std::__1::basic_filebuf<char, std::__1::char_traits<char>>::open(char const*, unsigned int) -> std::__1::basic_ofstream<char, std::__1::char_traits<char>>::basic_ofstream(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, unsigned int) -> invocation function for block in -[EmulatorController startROM:showOnlineRooms:]::$_1::operator()(unsigned int) const -> _dispatch_call_block_and_release",
+                1.0
+              ],
+              [
+                "__bzero -> _dispatch_kq_drain -> _dispatch_event_loop_drain -> _dispatch_set_priority_and_mach_voucher_slow -> _dispatch_set_priority_and_voucher_slow -> _dispatch_mach_msg_invoke -> _dispatch_lane_serial_drain",
+                1.0
+              ],
+              [
+                "dispatch_mach_send_with_result_and_wait_for_reply -> xpc_connection_send_message_with_reply_sync -> swix::connection::send_and_await_reply(swix::encode_message const&) -> AudioQueueXPC_Client::GetPendingCallbackMessages(unsigned int) -> AQ::API::Queue::FetchAndDeliverPendingCallbacks() -> invocation function for block in AQ::API::Queue::DispatchFetchAndDeliverPendingCallbacks() -> _dispatch_call_block_and_release",
+                1.0
+              ],
+              [
+                "_dispatch_kevent_mach_msg_drain -> _dispatch_event_loop_merge -> _dispatch_workloop_worker_thread -> _pthread_wqthread -> start_wqthread",
+                1.0
+              ]
+            ],
+            "threads": [
+              [
+                "cara-ios (0x1476059) (cara-ios, pid: 63969) tid=21454937",
+                178.0
+              ],
+              [
+                "cara-ios (0x147605d) (cara-ios, pid: 63969) tid=21454941",
+                157.0
+              ],
+              [
+                "cara-ios (0x1476058) (cara-ios, pid: 63969) tid=21454936",
+                77.0
+              ],
+              [
+                "Main Thread (0x147601d) (cara-ios, pid: 63969) tid=21454877",
+                6.0
+              ]
+            ]
+          }
+        }
+      },
+      "owner": {
+        "scope": "Owner thread only, context-switch sample weights not CPU durations; pacing stacks excluded even when labelled Running. Fine clocks/counters OFF.",
+        "owner_tid": "21454957",
+        "marker_coverage": [
+          678,
+          3000
+        ],
+        "full_windows": [
+          [
+            679,
+            1200
+          ],
+          [
+            2401,
+            2760
+          ]
+        ],
+        "cold531_covered": false,
+        "segments": {
+          "679-1200": {
+            "self": [
+              [
+                "Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*)",
+                3121.0
+              ],
+              [
+                "mach_continuous_time",
+                267.0
+              ],
+              [
+                "_platform_memcmp",
+                175.0
+              ],
+              [
+                "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+                166.0
+              ],
+              [
+                "_platform_memmove",
+                160.0
+              ],
+              [
+                "gleRunVertexSubmitARM",
+                146.0
+              ],
+              [
+                "Core::FastInterp::BasicBlock* Core::FastInterp::BlockCache::LookupImpl<8u>(unsigned int, unsigned short*)",
+                139.0
+              ],
+              [
+                "GLRResourceList::addResource(GLRResource*)",
+                116.0
+              ],
+              [
+                "Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*)::$_2::operator()() const",
+                105.0
+              ],
+              [
+                "std::__1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)5>(boost::icl::interval_map<unsigned int, std::__1::set<std::__1::shared_ptr<OpenGL::CachedSurface>, std::__1::less<std::__1::shared_ptr<OpenGL::CachedSurface>>, std::__1::allocator<std::__1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__1::optional<boost::icl::right_open_interval<unsigned int, std::__1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__1::less>*)",
+                65.0
+              ],
+              [
+                "_tlv_get_addr",
+                56.0
+              ],
+              [
+                "__bzero",
+                54.0
+              ],
+              [
+                "Core::Timing::Timer::GetDowncount() const",
+                50.0
+              ],
+              [
+                "Core::FastInterp::BasicBlock* Core::FastInterp::BlockCache::LookupOrAllocateImpl<8u>(unsigned int, bool&)",
+                46.0
+              ],
+              [
+                "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+                45.0
+              ],
+              [
+                "OpenGL::RasterizerCacheOpenGL::InvalidateRegion(unsigned int, unsigned int, std::__1::shared_ptr<OpenGL::CachedSurface> const&, OpenGL::SurfaceInvalidationOrigin, OpenGL::SurfaceInvalidationContext const*)",
+                45.0
+              ],
+              [
+                "thread-local wrapper routine for Cara::gpu_completion_policy",
+                44.0
+              ],
+              [
+                "objc_msgSend",
+                39.0
+              ],
+              [
+                "OpenGL::RasterizerOpenGL::NotifyPicaRegisterChanged(unsigned int)",
+                35.0
+              ],
+              [
+                "_platform_memset",
+                35.0
+              ],
+              [
+                "AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool)",
+                34.0
+              ],
+              [
+                "-[AGXG16GFamilyRenderContext setVertexTexture:atIndex:]",
+                31.0
+              ],
+              [
+                "-[AGXG16GFamilyRenderContext initWithCommandBuffer:descriptor:subEncoderIndex:framebuffer:]",
+                29.0
+              ],
+              [
+                "Pica::VertexLoader::Setup(Pica::PipelineRegs const&)",
+                28.0
+              ],
+              [
+                "Pica::CommandProcessor::WriteUniformFloatReg(Pica::ShaderRegs&, Pica::Shader::ShaderSetup&, int&, unsigned int*, unsigned int)",
+                24.0
+              ],
+              [
+                "std::__1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)3>(boost::icl::interval_map<unsigned int, std::__1::set<std::__1::shared_ptr<OpenGL::CachedSurface>, std::__1::less<std::__1::shared_ptr<OpenGL::CachedSurface>>, std::__1::allocator<std::__1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__1::optional<boost::icl::right_open_interval<unsigned int, std::__1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__1::less>*)",
+                22.0
+              ],
+              [
+                "GLDContextRec::setRenderTexturesAndSamplersInternal(unsigned int, unsigned int&, SetSamplerStateIMPCache*, SetTextureIMPCache*)",
+                21.0
+              ],
+              [
+                "<deduplicated_symbol>",
+                21.0
+              ],
+              [
+                "boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>::iterator boost::icl::segmental::join_under<boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>>(boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>&, boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>::value_type const&, boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>::iterator)",
+                20.0
+              ],
+              [
+                "Core::FastInterp::ARM_FastInterp::Run()",
+                19.0
+              ],
+              [
+                "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)",
+                18.0
+              ],
+              [
+                "boost::icl::interval_base_set<boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>, unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>::_add(boost::icl::right_open_interval<unsigned int, std::__1::less> const&)",
+                18.0
+              ],
+              [
+                "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+                17.0
+              ],
+              [
+                "AGX::SamplerDescriptor::operator<(AGX::SamplerDescriptor const&) const",
+                17.0
+              ],
+              [
+                "Common::CityHash64(char const*, unsigned long)",
+                16.0
+              ]
+            ],
+            "metal_self": [],
+            "metal_callers": [],
+            "copies": [
+              [
+                "_platform_memcmp | OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::Find<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7)::'lambda'(unsigned long, bool)::operator()(unsigned long, bool) const | OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::Find<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7) | OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+                148.0
+              ],
+              [
+                "_platform_memmove | OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&) | OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool) | OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+                57.0
+              ],
+              [
+                "_platform_memmove | OpenGL::RasterizerOpenGL::UploadUniforms(bool) | OpenGL::RasterizerOpenGL::Draw(bool, bool) | OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+                53.0
+              ],
+              [
+                "_platform_memmove | Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*) | Core::FastInterp::ARM_FastInterp::Run() | Kernel::KernelSystem::Run(ARM_Interface*)",
+                30.0
+              ],
+              [
+                "_platform_memcmp | OpenGL::IOSVertexIndexCache::Find(OpenGL::IOSVertexIndexCache::Key const&, unsigned char const*, unsigned long, unsigned long long*) | OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool) | OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+                17.0
+              ],
+              [
+                "_platform_memmove | void AGX::ESLStateLoadEncoderGen2<AGX::HAL200::Classes, AGX::HAL200::Encoders>::emitUscStateLoad<LdShdrTransformFragment<AGX::HAL200::Encoders, AGX::HAL200::Classes>>(unsigned long long*, unsigned long long**, unsigned int, unsigned long long, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int const*, unsigned long long const*, unsigned long long const*, LdShdrTransformFragment<AGX::HAL200::Encoders, AGX::HAL200::Classes>) const | void AGX::RenderUSCStateLoader<AGX::HAL200::Encoders, AGX::HAL200::Classes>::emitFragmentProgramVariantAndArguments<AGX::HAL200::FixedLayoutUserArgumentTable, AGX::CombinedUserDriverArgumentTable<AGX::HAL200::Classes, AGX::FragmentDriverArgumentTable<AGX::HAL200::Classes>>>(AGX::HAL200::DataBufferAllocator&, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::RenderPipeline const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::CombinedUserDriverArgumentTable<AGX::HAL200::Classes, AGX::FragmentDriverArgumentTable<AGX::HAL200::Classes>>&, AGX::HAL200::Framebuffer const&, unsigned long long, bool, unsigned int, unsigned char, unsigned long long*) | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool)",
+                10.0
+              ],
+              [
+                "_platform_memcmp | OpenGL::RasterizerOpenGL::UploadUniforms(bool) | OpenGL::RasterizerOpenGL::Draw(bool, bool) | OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+                8.0
+              ],
+              [
+                "DYLD-STUB$$memcpy | Core::FastInterp::ARM_FastInterp::Run() | Kernel::KernelSystem::Run(ARM_Interface*) | Core::System::RunLoop()",
+                8.0
+              ],
+              [
+                "_platform_memcmp | std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>::compare[abi:fqn220106](std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&) const | AGX::SamplerDescriptor::operator<(AGX::SamplerDescriptor const&) const | AGX::Device<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses>::findOrCreateSampler(AGX::SamplerDescriptor const&, AGXG16GFamilyDevice*, MTLSamplerDescriptor*)",
+                2.0
+              ],
+              [
+                "_platform_memmove | GLDContextRec::getPixelBuffer(void const*, unsigned long, unsigned long*) | gldModifyTexSubImage | glTexSubImage2D_Exec",
+                2.0
+              ],
+              [
+                "_platform_memmove | void AGX::ESLStateLoadEncoderGen2<AGX::HAL200::Classes, AGX::HAL200::Encoders>::emitUscStateLoad<LdShdrTransformFootprint<AGX::HAL200::Encoders, AGX::HAL200::Classes>>(unsigned long long*, unsigned long long**, unsigned int, unsigned long long, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int const*, unsigned long long const*, unsigned long long const*, LdShdrTransformFootprint<AGX::HAL200::Encoders, AGX::HAL200::Classes>) const | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool) | -[AGXG16GFamilyRenderContext drawPrimitives:vertexStart:vertexCount:]",
+                2.0
+              ],
+              [
+                "_platform_memmove | AGX::RenderUSCStateLoader<AGX::HAL200::Encoders, AGX::HAL200::Classes>::emitDriverProgramArguments(AGXRenderCommandRec*, IOGPUResourceList*, AGX::HAL200::DataBufferAllocator&, AGX::HAL200::Framebuffer const&, bool, bool, bool) | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::endRenderPassCommon(bool, bool, bool, bool) | -[AGXG16GFamilyRenderContext deferredEndEncoding:]",
+                2.0
+              ],
+              [
+                "_platform_memmove | -[AGXG16GFamilyRenderContext setFragmentBytes:length:atIndex:] | GLDContextRec::setRenderState(unsigned int) | gldBeginPrimitiveBuffer(GLDContextRec*, unsigned int, int*)",
+                1.0
+              ],
+              [
+                "DYLD-STUB$$memcmp | OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::Find<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7) | OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool) | OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+                1.0
+              ],
+              [
+                "_platform_memmove | OpenGL::RasterizerOpenGL::SyncAndUploadLUTsLF(bool, bool) | OpenGL::RasterizerOpenGL::Draw(bool, bool) | OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+                1.0
+              ],
+              [
+                "_platform_memmove | AudioCore::HLE::Mixers::Tick(AudioCore::HLE::DspConfiguration&, AudioCore::HLE::IntermediateMixSamples const&, AudioCore::HLE::IntermediateMixSamples&, std::__1::array<std::__1::array<std::__1::array<int, 4ul>, 160ul>, 3ul> const&) | AudioCore::DspHle::Impl::GenerateCurrentFrame() | AudioCore::DspHle::Impl::AudioTickCallback(long long)",
+                1.0
+              ],
+              [
+                "_platform_memmove | -[AGXG16GFamilyRenderContext setVertexBytes:length:atIndex:] | GLDContextRec::setRenderProgramUniforms() | GLDContextRec::setRenderState(unsigned int)",
+                1.0
+              ]
+            ],
+            "pacing_stack_weight_ms": 2.0,
+            "no_stack_weight_ms": 0.0,
+            "states": {
+              "Running": 6358.0
+            }
+          },
+          "2401-2760": {
+            "self": [
+              [
+                "Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*)",
+                2113.0
+              ],
+              [
+                "gleRunVertexSubmitARM",
+                192.0
+              ],
+              [
+                "_platform_memcmp",
+                165.0
+              ],
+              [
+                "mach_continuous_time",
+                147.0
+              ],
+              [
+                "_platform_memmove",
+                129.0
+              ],
+              [
+                "Core::FastInterp::BasicBlock* Core::FastInterp::BlockCache::LookupImpl<8u>(unsigned int, unsigned short*)",
+                123.0
+              ],
+              [
+                "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+                118.0
+              ],
+              [
+                "Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*)::$_2::operator()() const",
+                92.0
+              ],
+              [
+                "GLRResourceList::addResource(GLRResource*)",
+                77.0
+              ],
+              [
+                "Core::Timing::Timer::GetDowncount() const",
+                62.0
+              ],
+              [
+                "std::__1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)3>(boost::icl::interval_map<unsigned int, std::__1::set<std::__1::shared_ptr<OpenGL::CachedSurface>, std::__1::less<std::__1::shared_ptr<OpenGL::CachedSurface>>, std::__1::allocator<std::__1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__1::optional<boost::icl::right_open_interval<unsigned int, std::__1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__1::less>*)",
+                56.0
+              ],
+              [
+                "__bzero",
+                51.0
+              ],
+              [
+                "_tlv_get_addr",
+                39.0
+              ],
+              [
+                "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+                36.0
+              ],
+              [
+                "std::__1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)5>(boost::icl::interval_map<unsigned int, std::__1::set<std::__1::shared_ptr<OpenGL::CachedSurface>, std::__1::less<std::__1::shared_ptr<OpenGL::CachedSurface>>, std::__1::allocator<std::__1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__1::optional<boost::icl::right_open_interval<unsigned int, std::__1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__1::less>*)",
+                35.0
+              ],
+              [
+                "_platform_memset",
+                35.0
+              ],
+              [
+                "Core::FastInterp::BasicBlock* Core::FastInterp::BlockCache::LookupOrAllocateImpl<8u>(unsigned int, bool&)",
+                33.0
+              ],
+              [
+                "-[AGXG16GFamilyRenderContext setVertexTexture:atIndex:]",
+                32.0
+              ],
+              [
+                "OpenGL::RasterizerCacheOpenGL::InvalidateRegion(unsigned int, unsigned int, std::__1::shared_ptr<OpenGL::CachedSurface> const&, OpenGL::SurfaceInvalidationOrigin, OpenGL::SurfaceInvalidationContext const*)",
+                28.0
+              ],
+              [
+                "thread-local wrapper routine for Cara::gpu_completion_policy",
+                26.0
+              ],
+              [
+                "-[AGXG16GFamilyRenderContext initWithCommandBuffer:descriptor:subEncoderIndex:framebuffer:]",
+                20.0
+              ],
+              [
+                "objc_msgSend",
+                20.0
+              ],
+              [
+                "AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool)",
+                19.0
+              ],
+              [
+                "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)",
+                16.0
+              ],
+              [
+                "Core::FastInterp::ARM_FastInterp::Run()",
+                16.0
+              ],
+              [
+                "Pica::VertexLoader::Setup(Pica::PipelineRegs const&)",
+                16.0
+              ],
+              [
+                "boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>::iterator boost::icl::segmental::join_under<boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>>(boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>&, boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>::value_type const&, boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>::iterator)",
+                12.0
+              ],
+              [
+                "Pica::CommandProcessor::WriteUniformFloatReg(Pica::ShaderRegs&, Pica::Shader::ShaderSetup&, int&, unsigned int*, unsigned int)",
+                12.0
+              ],
+              [
+                "OpenGL::OpenGLState::Apply() const",
+                11.0
+              ],
+              [
+                "Pica::CommandProcessor::CommandProfileEnabled()",
+                11.0
+              ],
+              [
+                "os_unfair_lock_lock",
+                11.0
+              ],
+              [
+                "Common::CityHash64(char const*, unsigned long)",
+                10.0
+              ],
+              [
+                "<deduplicated_symbol>",
+                9.0
+              ],
+              [
+                "boost::icl::interval_base_map<boost::icl::interval_map<unsigned int, std::__1::shared_ptr<OpenGL::CachedSurface>, boost::icl::partial_absorber, std::__1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>, unsigned int, std::__1::shared_ptr<OpenGL::CachedSurface>, boost::icl::partial_absorber, std::__1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>::erase(boost::icl::right_open_interval<unsigned int, std::__1::less> const&)",
+                9.0
+              ],
+              [
+                "OpenGL::SurfaceParams::ExactMatch(OpenGL::SurfaceParams const&) const",
+                9.0
+              ]
+            ],
+            "metal_self": [],
+            "metal_callers": [],
+            "copies": [
+              [
+                "_platform_memcmp | OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::Find<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7)::'lambda'(unsigned long, bool)::operator()(unsigned long, bool) const | OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::Find<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7) | OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+                131.0
+              ],
+              [
+                "_platform_memmove | OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&) | OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool) | OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+                71.0
+              ],
+              [
+                "_platform_memmove | OpenGL::RasterizerOpenGL::UploadUniforms(bool) | OpenGL::RasterizerOpenGL::Draw(bool, bool) | OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+                32.0
+              ],
+              [
+                "_platform_memcmp | OpenGL::IOSVertexIndexCache::Find(OpenGL::IOSVertexIndexCache::Key const&, unsigned char const*, unsigned long, unsigned long long*) | OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool) | OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+                25.0
+              ],
+              [
+                "_platform_memmove | Core::FastInterp::ARM_FastInterp::ExecuteBlock(Core::FastInterp::BasicBlock*) | Core::FastInterp::ARM_FastInterp::Run() | Kernel::KernelSystem::Run(ARM_Interface*)",
+                15.0
+              ],
+              [
+                "_platform_memcmp | OpenGL::RasterizerOpenGL::UploadUniforms(bool) | OpenGL::RasterizerOpenGL::Draw(bool, bool) | OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+                6.0
+              ],
+              [
+                "_platform_memcmp | std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>::compare[abi:fqn220106](std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&) const | AGX::SamplerDescriptor::operator<(AGX::SamplerDescriptor const&) const | AGX::Device<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses>::findOrCreateSampler(AGX::SamplerDescriptor const&, AGXG16GFamilyDevice*, MTLSamplerDescriptor*)",
+                3.0
+              ],
+              [
+                "_platform_memmove | AGX::RenderUSCStateLoader<AGX::HAL200::Encoders, AGX::HAL200::Classes>::emitDriverProgramArguments(AGXRenderCommandRec*, IOGPUResourceList*, AGX::HAL200::DataBufferAllocator&, AGX::HAL200::Framebuffer const&, bool, bool, bool) | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::endRenderPassCommon(bool, bool, bool, bool) | -[AGXG16GFamilyRenderContext deferredEndEncoding:]",
+                3.0
+              ],
+              [
+                "_platform_memmove | AudioCore::HLE::Mixers::Tick(AudioCore::HLE::DspConfiguration&, AudioCore::HLE::IntermediateMixSamples const&, AudioCore::HLE::IntermediateMixSamples&, std::__1::array<std::__1::array<std::__1::array<int, 4ul>, 160ul>, 3ul> const&) | AudioCore::DspHle::Impl::GenerateCurrentFrame() | AudioCore::DspHle::Impl::AudioTickCallback(long long)",
+                2.0
+              ],
+              [
+                "DYLD-STUB$$memcpy | Core::FastInterp::ARM_FastInterp::Run() | Kernel::KernelSystem::Run(ARM_Interface*) | Core::System::RunLoop()",
+                2.0
+              ],
+              [
+                "_platform_memmove | void AGX::ESLStateLoadEncoderGen2<AGX::HAL200::Classes, AGX::HAL200::Encoders>::emitUscStateLoad<LdShdrTransformFragment<AGX::HAL200::Encoders, AGX::HAL200::Classes>>(unsigned long long*, unsigned long long**, unsigned int, unsigned long long, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int const*, unsigned long long const*, unsigned long long const*, LdShdrTransformFragment<AGX::HAL200::Encoders, AGX::HAL200::Classes>) const | void AGX::RenderUSCStateLoader<AGX::HAL200::Encoders, AGX::HAL200::Classes>::emitFragmentProgramVariantAndArguments<AGX::HAL200::FixedLayoutUserArgumentTable, AGX::CombinedUserDriverArgumentTable<AGX::HAL200::Classes, AGX::FragmentDriverArgumentTable<AGX::HAL200::Classes>>>(AGX::HAL200::DataBufferAllocator&, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::RenderPipeline const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::CombinedUserDriverArgumentTable<AGX::HAL200::Classes, AGX::FragmentDriverArgumentTable<AGX::HAL200::Classes>>&, AGX::HAL200::Framebuffer const&, unsigned long long, bool, unsigned int, unsigned char, unsigned long long*) | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool)",
+                2.0
+              ],
+              [
+                "_platform_memmove | void AGX::ESLStateLoadEncoderGen2<AGX::HAL200::Classes, AGX::HAL200::Encoders>::emitUscStateLoad<LdShdrTransformFootprint<AGX::HAL200::Encoders, AGX::HAL200::Classes>>(unsigned long long*, unsigned long long**, unsigned int, unsigned long long, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int const*, unsigned long long const*, unsigned long long const*, LdShdrTransformFootprint<AGX::HAL200::Encoders, AGX::HAL200::Classes>) const | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::encodeAndEmitRenderState(AGX::HAL200::VertexProgramVariant const*, AGX::HAL200::FragmentProgramVariant const*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::HAL200::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::HAL200::Classes>&, bool) | -[AGXG16GFamilyRenderContext drawPrimitives:vertexStart:vertexCount:]",
+                1.0
+              ],
+              [
+                "_platform_memmove | -[AGXG16GFamilyRenderContext setFragmentBytes:length:atIndex:] | GLDContextRec::setRenderState(unsigned int) | gldBeginPrimitiveBuffer(GLDContextRec*, unsigned int, int*)",
+                1.0
+              ],
+              [
+                "_platform_memmove | AGX::EndOfTileEmitter<AGX::HAL200::Encoders, AGX::HAL200::Classes>::emitEndOfTileArgumentsEarly(IOGPUResourceList*, AGX::HAL200::DataBufferAllocator&, AGX::HAL200::EndOfTileProgramVariant const*, LdShdrTransformFragment<AGX::HAL200::Encoders, AGX::HAL200::Classes>, unsigned long long**, unsigned long long**, unsigned long long*, unsigned char**, unsigned long long*) | AGX::RenderUSCStateLoader<AGX::HAL200::Encoders, AGX::HAL200::Classes>::setupRenderCommand(AGXRenderCommandRec*, IOGPUResourceList*, AGX::HAL200::DataBufferAllocator&, AGX::HAL200::Framebuffer const&, bool) | AGX::RenderContext<AGX::HAL200::Encoders, AGX::HAL200::Classes, AGX::HAL200::ObjClasses, AGX::HAL200::CommandEncoding>::beginRenderPass()",
+                1.0
+              ],
+              [
+                "_platform_memmove | std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>::__assign_external(char const*, unsigned long) | -[AGXG16GFamilyDevice newSamplerStateWithDescriptor:] | GLDSamplerRec::update(unsigned int)",
+                1.0
+              ]
+            ],
+            "pacing_stack_weight_ms": 1.0,
+            "no_stack_weight_ms": 0.0,
+            "states": {
+              "Running": 4472.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "per_refresh_PICA_work_exact": true,
+  "limits": [
+    "Sample weights are statistical attribution, not CPU durations or utilization. No task kernel/user split or GPU hardware utilization is inferred.",
+    "Initial context-switch worker summaries contained parked waits labelled Running. Their601..1200 window also had unequal attachment coverage; those summaries are retained, superseded for comparison.",
+    "Metal markers335..3000, GLES678..3000. Only679..1200 and2401..2760 are compared; no GLES cold531 sample claim. The failed opening-coverage assertion was corrected offline, no native retry.",
+    "Selected same-renderer both LCD captures/work/persistent bytes exact; lower sampled panels blank and not Gate traversal. No whole-VRAM/cross-renderer exact pixel/audio listening claim."
+  ]
+}
