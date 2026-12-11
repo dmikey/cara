@@ -3760,6 +3760,12 @@ static std::filesystem::path PedometerHistoryPath() {
             emuWindow->ClearDisplay();
             emuWindow->DoneCurrent();
             running = false; gameLoaded=false;
+            // Benchmark harnesses may copy persistent files only after core
+            // teardown, GPU-context release and the normal save-sync callbacks.
+            if (target_frames)
+                std::ofstream(user+"benchmark-completion.json")
+                    << "{\"core_shutdown_complete\":true,\"frames\":"
+                    << emuWindow->frames << ",\"target_frames\":" << target_frames << "}\n";
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (self->running || self->sessionGeneration!=session) return;
                 const bool keepAwake = target_frames && std::getenv("CARA_TEST_KEEP_AWAKE");
