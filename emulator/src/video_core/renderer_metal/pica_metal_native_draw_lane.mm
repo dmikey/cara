@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "video_core/renderer_metal/pica_metal_native_draw_lane.h"
 #include "video_core/renderer_metal/pica_metal_striped_source.hh"
+#include "video_core/renderer_metal/pica_metal_exact_bytes.h"
 #include "video_core/renderer_metal/exporter-adapter/pica_metal_queued_color_export.hh"
 #include "video_core/renderer_metal/pica_metal_frame_cost.hh"
 #include "video_core/renderer_metal/pica_metal_depth_clear_encoding.hh"
@@ -1730,8 +1731,32 @@ id<MTLTexture> PicaMetalNativeDrawLane::DecodeTexture(
     }
 
     const auto same_snapshot = [&](const std::vector<u8>& owned) {
-        return owned.size() == comparison.size() &&
-               std::memcmp(owned.data(), comparison.data(), comparison.size()) == 0;
+        if (owned.size() != comparison.size())
+            return false;
+        static const bool exact_simd = [] {
+            const auto* value = std::getenv("CARA_METAL_EXACT_TEXTURE_EQUALITY");
+            return value && std::string_view(value) == "1";
+        }();
+        static const bool verify_simd = [] {
+            const auto* value = std::getenv("CARA_METAL_VERIFY_TEXTURE_EQUALITY");
+            return value && std::string_view(value) == "1";
+        }();
+        if (!exact_simd)
+            return std::memcmp(owned.data(), comparison.data(), comparison.size()) == 0;
+        const bool equal = ExactMetalTextureBytesEqual(owned.data(), comparison.data(), comparison.size());
+        NativeMetalCost::Count(NativeMetalCost::TextureEqualityRequests, 1);
+        NativeMetalCost::Count(NativeMetalCost::TextureEqualityBytes, comparison.size());
+        if (!equal)
+            NativeMetalCost::Count(NativeMetalCost::TextureEqualityDifferent, 1);
+        if (verify_simd) {
+            const bool original = std::memcmp(owned.data(), comparison.data(), comparison.size()) == 0;
+            NativeMetalCost::Count(NativeMetalCost::TextureEqualityOracle, 1);
+            if (original != equal) {
+                NativeMetalCost::Count(NativeMetalCost::TextureEqualityFailures, 1);
+                submissions.Fail("Exact texture byte comparison differs from original memcmp");
+            }
+        }
+        return equal;
     };
 
     const auto reuse = [&](id<MTLTexture> texture) {
