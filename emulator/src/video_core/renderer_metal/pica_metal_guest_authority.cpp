@@ -106,6 +106,9 @@ void MetalGuestAuthority::Publish(std::span<const MetalGuestWrite> writes) {
            saved>std::numeric_limits<std::uint64_t>::max()-native_publish_checks_saved)
             throw std::runtime_error("Native Publish ledger witness exhausted");
         ++native_publish_batches;native_publish_checks_saved+=saved;
+        // Explicit benchmark CSV witnesses do not depend on logger/destructor lifetime.
+        NativeMetalCost::Count(NativeMetalCost::NativePublishBatches, 1);
+        NativeMetalCost::Count(NativeMetalCost::NativePublishStatusCallsSaved, saved);
     }
     static const bool reuse_exact = [] {
         const char* value = std::getenv("CARA_METAL_REUSE_OWNERSHIP_PUBLICATIONS");
