@@ -50,7 +50,7 @@ int main() {
     };
     for (std::size_t n = 0; n <= 513; ++n)
         for (std::size_t x = 0; x != 32; ++x)
-            for (std::size_t y = 0; y != 32; y += 3)
+            for (std::size_t y = 0; y < 32; y += 3)
                 check_case(n, x, y);
     for (auto n : {1023u, 1024u, 1025u, 4095u, 4096u, 4097u, 65535u})
         for (std::size_t x = 0; x != 32; ++x)
