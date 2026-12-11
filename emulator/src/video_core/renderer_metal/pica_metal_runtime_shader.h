@@ -2,12 +2,22 @@
 #pragma once
 
 #include <array>
+#include <cstdlib>
 #include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
 
 namespace Cara {
+
+// Immutable per-process diagnostic policy; cache namespaces bind this option.
+inline bool UseRuntimeMetalVertexTemporaries() {
+    static const bool enabled = [] {
+        const auto* value = std::getenv("CARA_METAL_VERTEX_TEMPORARIES");
+        return value && std::string_view(value) == "1";
+    }();
+    return enabled;
+}
 
 inline constexpr std::string_view RuntimeMetalUserClip = "#define CARA_METAL_USER_CLIP 1\n";
 

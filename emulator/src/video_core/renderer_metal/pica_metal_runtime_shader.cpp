@@ -215,6 +215,9 @@ struct Stage {
         compiler.set_msl_options(options);
         if (model == spv::ExecutionModelVertex) {
             auto coordinates = compiler.get_common_options();
+            coordinates.force_temporary = UseRuntimeMetalVertexTemporaries();
+            if (coordinates.force_temporary && NativeMetalCost::Enabled())
+                LOG_INFO(Render_OpenGL, "VERTEX_TEMPORARIES active=true");
             coordinates.vertex.fixup_clipspace = true;
             coordinates.vertex.flip_vert_y = true;
             compiler.set_common_options(coordinates);

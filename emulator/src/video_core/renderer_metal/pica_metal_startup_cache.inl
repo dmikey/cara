@@ -294,7 +294,8 @@ void ConfigureNativeMetalWarmup(const std::string& user, std::string_view rom_na
             [[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleVersion"] UTF8String] +
             "|" + NSProcessInfo.processInfo.operatingSystemVersionString.UTF8String + "|" +
             (UseMetalRawIndices() ? "raw" : "decoded") + "|" +
-            (UseMetalRawIndexConstants() ? "constants" : "buffer");
+            (UseMetalRawIndexConstants() ? "constants" : "buffer") + "|" +
+            (UseRuntimeMetalVertexTemporaries() ? "vertex-temporaries-v1" : "vertex-default");
         runtime_msl_disk.identity = SourceDigest(identity);
     }
     warmup_configuration = {};
@@ -311,7 +312,8 @@ void ConfigureNativeMetalWarmup(const std::string& user, std::string_view rom_na
         NSProcessInfo.processInfo.operatingSystemVersionString.UTF8String +
         (UseMetalRawIndices() ? "raw" : "decoded") +
         (UseMetalRawIndexConstants() ? "constants" : "buffer") +
-        (ReuseRenderPipelines() ? "reuse" : "plain");
+        (ReuseRenderPipelines() ? "reuse" : "plain") +
+        (UseRuntimeMetalVertexTemporaries() ? ":vertex-temporaries-v1:" : ":vertex-default:");
     const auto name = SourceDigest(identity);
     auto directory = std::filesystem::path(user);
     if (directory.filename().empty())
@@ -333,7 +335,8 @@ bool ConfigureNativeMetalLearning(const std::string& user, std::uint64_t title,
         (NSProcessInfo.processInfo.operatingSystemVersionString.UTF8String ?: "") + ':' +
         (UseMetalRawIndices() ? "raw" : "decoded") + ':' +
         (UseMetalRawIndexConstants() ? "constants" : "buffer") + ':' +
-        (ReuseRenderPipelines() ? "reuse" : "plain") + ':';
+        (ReuseRenderPipelines() ? "reuse" : "plain") + ':' +
+        (UseRuntimeMetalVertexTemporaries() ? "vertex-temporaries-v1:" : "vertex-default:");
     if (KeepPicaSubroutineCalls())
         identity += "keep-pica-subroutine-calls-v1:";
     if (UseMetalGeneralFragment())
