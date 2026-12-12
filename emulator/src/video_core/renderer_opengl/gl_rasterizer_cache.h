@@ -5,6 +5,11 @@
 #pragma once
 
 #include "video_core/renderer_opengl/gl_remap_origin_profile.h"
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+#include "video_core/renderer_opengl/gl_owner_chain_trace.h"
+#include "video_core/video_core.h"
+#include <unistd.h>
+#endif
 #include <array>
 #include <optional>
 #include <span>
@@ -182,6 +187,16 @@ struct CachedSurface : SurfaceParams, std::enable_shared_from_this<CachedSurface
     std::shared_ptr<SurfaceWatcher> CreateWatcher() {
         auto watcher = std::make_shared<SurfaceWatcher>(weak_from_this());
         watchers.push_front(watcher);
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        if(OwnerChainTrace::CostsEnabled() && OwnerChainTrace::Owner(getpid(),gettid())) {
+            if(auto* row=OwnerChainTrace::Begin(OwnerChainTrace::Kind::LookupDecision,
+                    VideoCore::GetCurrentFrame(),getpid(),gettid())) {
+                OwnerChainTrace::Add(*row,OwnerChainTrace::capture.current_request);
+                OwnerChainTrace::Add(*row,remap_trace_id);OwnerChainTrace::Add(*row,1);
+                OwnerChainTrace::Add(*row,0); // Cause/lifetime linkage UNKNOWN.
+            }
+        }
+#endif
         return watcher;
     }
 
@@ -194,6 +209,26 @@ struct CachedSurface : SurfaceParams, std::enable_shared_from_this<CachedSurface
     }
 
     void InvalidateAllWatcher() {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        if(OwnerChainTrace::CostsEnabled() && OwnerChainTrace::Owner(getpid(),gettid()) &&
+           OwnerChainTrace::capture.current_request && VideoCore::GetCurrentFrame()==120) {
+            OwnerChainTrace::CostScope cost([&] { return std::array<OwnerChainTrace::U,4>{9,120,OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(remap_trace_id); });
+            OwnerChainTrace::U visited=0,live=0,changed=0;
+            // Count the existing traversal only. No extra locks/list scan.
+            for(const auto& watcher:watchers) {
+                ++visited;
+                if(auto locked=watcher.lock()) {
+                    ++live;if(locked->valid)++changed;
+                    locked->valid=false;
+                }
+            }
+            if(auto* row=OwnerChainTrace::Begin(OwnerChainTrace::Kind::Watchers,120,getpid(),gettid())) {
+                for(auto v:{OwnerChainTrace::capture.current_request,remap_trace_id,
+                            visited,live,changed,live-changed,visited-live})OwnerChainTrace::Add(*row,v);
+            }
+            return;
+        }
+#endif
         for (const auto& watcher : watchers) {
             if (auto locked = watcher.lock()) {
                 locked->valid = false;

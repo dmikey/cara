@@ -4238,12 +4238,14 @@ bool RasterizerOpenGL::AccelerateDisplayTransfer(const GPU::Regs::DisplayTransfe
         if(owner_chain_request) {
             OwnerChainTrace::TransferFinished(VideoCore::GetCurrentFrame(),getpid(),gettid(),
                 owner_chain_request,owner_chain_success,owner_chain_reason);
+            OwnerChainTrace::capture.current_request=0;
         }
     });
     if (OwnerChainTrace::Enabled() && OwnerChainTrace::Owner(getpid(),gettid())) {
         if(auto* row=OwnerChainTrace::Begin(OwnerChainTrace::Kind::TransferBegin,
                 VideoCore::GetCurrentFrame(),getpid(),gettid())) {
             owner_chain_request=++OwnerChainTrace::capture.request;
+            OwnerChainTrace::capture.current_request=owner_chain_request;
             OwnerChainTrace::Add(*row,owner_chain_request);
             OwnerChainTrace::Add(*row,config.GetPhysicalInputAddress());
             OwnerChainTrace::Add(*row,config.GetPhysicalOutputAddress());
@@ -4256,6 +4258,9 @@ bool RasterizerOpenGL::AccelerateDisplayTransfer(const GPU::Regs::DisplayTransfe
             OwnerChainTrace::Add(*row,config.dont_swizzle);
         }
     }
+#endif
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    OwnerChainTrace::CostScope whole_transfer([&] { return std::array<OwnerChainTrace::U,4>{10,VideoCore::GetCurrentFrame(),OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(0); });
 #endif
     SurfaceParams src_params;
     src_params.addr = config.GetPhysicalInputAddress();
@@ -4299,8 +4304,12 @@ bool RasterizerOpenGL::AccelerateDisplayTransfer(const GPU::Regs::DisplayTransfe
 
     Common::Rectangle<u32> src_rect;
     Surface src_surface;
-    std::tie(src_surface, src_rect) =
-        res_cache.GetSurfaceSubRect(src_params, ScaleMatch::Ignore, true);
+    {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        OwnerChainTrace::CostScope source_cost([&] { return std::array<OwnerChainTrace::U,4>{1,VideoCore::GetCurrentFrame(),OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(0); });
+#endif
+        std::tie(src_surface, src_rect) = res_cache.GetSurfaceSubRect(src_params, ScaleMatch::Ignore, true);
+    }
     if (src_surface == nullptr) {
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
         owner_chain_reason=1; // source resolution declined; no forced fallback
@@ -4312,8 +4321,12 @@ bool RasterizerOpenGL::AccelerateDisplayTransfer(const GPU::Regs::DisplayTransfe
 
     Common::Rectangle<u32> dst_rect;
     Surface dst_surface;
-    std::tie(dst_surface, dst_rect) =
-        res_cache.GetSurfaceSubRect(dst_params, ScaleMatch::Upscale, false);
+    {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        OwnerChainTrace::CostScope destination_cost([&] { return std::array<OwnerChainTrace::U,4>{2,VideoCore::GetCurrentFrame(),OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(0); });
+#endif
+        std::tie(dst_surface, dst_rect) = res_cache.GetSurfaceSubRect(dst_params, ScaleMatch::Upscale, false);
+    }
     if (dst_surface == nullptr) {
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
         owner_chain_reason=2; // destination resolution declined
@@ -4337,14 +4350,25 @@ bool RasterizerOpenGL::AccelerateDisplayTransfer(const GPU::Regs::DisplayTransfe
         }
     }
 #endif
-    const bool display_blit_ok=res_cache.BlitSurfaces(src_surface, src_rect, dst_surface, dst_rect);
+    bool display_blit_ok;
+    {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        OwnerChainTrace::CostScope blit_cost([&] { return std::array<OwnerChainTrace::U,4>{7,VideoCore::GetCurrentFrame(),OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(0); });
+#endif
+        display_blit_ok=res_cache.BlitSurfaces(src_surface, src_rect, dst_surface, dst_rect);
+    }
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
     if(!display_blit_ok)owner_chain_reason=3;
 #endif
     if (!display_blit_ok) return false;
 
-    res_cache.InvalidateRegion(dst_params.addr, dst_params.size, dst_surface,
-                               SurfaceInvalidationOrigin::DisplayTransfer);
+    {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        OwnerChainTrace::CostScope publish_cost([&] { return std::array<OwnerChainTrace::U,4>{8,VideoCore::GetCurrentFrame(),OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(0); });
+#endif
+        res_cache.InvalidateRegion(dst_params.addr, dst_params.size, dst_surface,
+                                   SurfaceInvalidationOrigin::DisplayTransfer);
+    }
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
     owner_chain_success=true;owner_chain_reason=0;
 #endif

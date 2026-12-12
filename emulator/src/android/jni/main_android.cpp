@@ -452,6 +452,9 @@ void BootGame(const std::string& path) {
 #ifdef CARA_ANDROID_GLES_ATLAS
     const Config::ConfigInfo<bool> owner_chain_key{{"Debug","trace_gles_owner_chain"},false};
     const bool owner_chain_wanted=Config::Get(owner_chain_key);
+    const Config::ConfigInfo<bool> transfer_cost_key{{"Debug","trace_gles_transfer_cost"},false};
+    const bool transfer_cost_wanted=Config::Get(transfer_cost_key);
+    if(transfer_cost_wanted && !owner_chain_wanted)throw std::runtime_error("Transfer costs require owner-chain");
     if(owner_chain_wanted) {
         const Config::ConfigInfo<bool> ordered{{"Debug","ordered_gles_worker"},false};
         const Config::ConfigInfo<bool> layouts{{"Debug","remap_layout_trace"},false};
@@ -739,7 +742,7 @@ void BootGame(const std::string& path) {
         if(owner_chain_wanted) {
             // Arm only after the restored epoch is rebound: a normal LoadState
             // resets frame counters and must not masquerade as backward trace order.
-            if(!OpenGL::OwnerChainTrace::Configure(true,getpid(),gettid()))
+            if(!OpenGL::OwnerChainTrace::Configure(true,getpid(),gettid(),transfer_cost_wanted))
                 throw std::runtime_error("Owner-chain refuses rearm or invalid owner");
             __android_log_print(ANDROID_LOG_INFO,"CaraPerf","owner_chain_arm pid=%d tid=%d generation=1",int(getpid()),int(gettid()));
         }

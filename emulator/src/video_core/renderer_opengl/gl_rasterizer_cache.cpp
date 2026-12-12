@@ -562,9 +562,14 @@ static void BlitTextures(GLuint src_tex, const Common::Rectangle<u32>& src_rect,
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
     const auto copy_driver_start=CopyImageTrial::active_row ? Cara::TextureCopyTrace::ReadClocks() : Cara::TextureCopyTrace::Clocks{};
 #endif
-    glBlitFramebuffer(src_rect.left, src_rect.bottom, src_rect.right, src_rect.top, dst_rect.left,
-                      dst_rect.bottom, dst_rect.right, dst_rect.top, buffers,
-                      buffers == GL_COLOR_BUFFER_BIT && !(GLES && same_size) ? GL_LINEAR : GL_NEAREST);
+    {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        OwnerChainTrace::CostScope driver_cost([&] { return std::array<OwnerChainTrace::U,4>{12,VideoCore::GetCurrentFrame(),OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(0); });
+#endif
+        glBlitFramebuffer(src_rect.left, src_rect.bottom, src_rect.right, src_rect.top, dst_rect.left,
+                          dst_rect.bottom, dst_rect.right, dst_rect.top, buffers,
+                          buffers == GL_COLOR_BUFFER_BIT && !(GLES && same_size) ? GL_LINEAR : GL_NEAREST);
+    }
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
     if(CopyImageTrial::active_row)Cara::TextureCopyTrace::Add(CopyImageTrial::active_row->driver,
         Cara::TextureCopyTrace::Difference(copy_driver_start,Cara::TextureCopyTrace::ReadClocks()));
@@ -746,6 +751,9 @@ bool CachedSurface::CanCopy(const SurfaceParams& dest_surface,
 
 void RasterizerCacheOpenGL::CopySurface(const Surface& src_surface, const Surface& dst_surface,
                                         SurfaceInterval copy_interval) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    OwnerChainTrace::CostScope transfer_cost([&] { return std::array<OwnerChainTrace::U,4>{4,VideoCore::GetCurrentFrame(),OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(dst_surface?dst_surface->remap_trace_id:0); });
+#endif
     MICROPROFILE_SCOPE(OpenGL_CopySurface);
 
     SurfaceParams subrect_params = dst_surface->FromInterval(copy_interval);
@@ -868,6 +876,9 @@ void RasterizerCacheOpenGL::CopySurface(const Surface& src_surface, const Surfac
 }
 
 void CachedSurface::LoadGLBuffer(PAddr load_start, PAddr load_end) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    OwnerChainTrace::CostScope transfer_cost([&] { return std::array<OwnerChainTrace::U,4>{6,VideoCore::GetCurrentFrame(),OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(remap_trace_id); });
+#endif
     Common::FrameTiming::TextureAcquisitionScope timing(
         Common::FrameTiming::TextureAcquisitionPhase::Load);
     ASSERT(type != SurfaceType::Fill);
@@ -3729,6 +3740,9 @@ void RasterizerCacheOpenGL::DuplicateSurface(const Surface& src_surface,
 bool RasterizerCacheOpenGL::TryRemapSurface(const Surface& destination, const SurfaceParams& params,
                                                SurfaceInterval* remapped_interval,
                                                const SurfaceInterval* requested_interval) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    OwnerChainTrace::CostScope transfer_cost([&] { return std::array<OwnerChainTrace::U,4>{5,VideoCore::GetCurrentFrame(),OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(destination?destination->remap_trace_id:0); });
+#endif
     static const bool native_rgba8 = [] {
         const char* value = std::getenv("CARA_NATIVE_RGBA8_SURFACE_REMAP");
         return value && std::strcmp(value, "1") == 0;
@@ -3838,6 +3852,9 @@ bool RasterizerCacheOpenGL::TryRemapSurface(const Surface& destination, const Su
 }
 
 void RasterizerCacheOpenGL::ValidateSurface(const Surface& surface, PAddr addr, u32 size) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    OwnerChainTrace::CostScope transfer_cost([&] { return std::array<OwnerChainTrace::U,4>{3,VideoCore::GetCurrentFrame(),OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(surface?surface->remap_trace_id:0); });
+#endif
     Common::FrameTiming::TextureAcquisitionScope timing(
         Common::FrameTiming::TextureAcquisitionPhase::Validation);
     const u64 copy_invocation = validation_copy_trace ? ++validation_copy_trace->invocations : 0;
@@ -4372,6 +4389,18 @@ void RasterizerCacheOpenGL::InvalidateRegion(PAddr addr, u32 size, const Surface
             // discard only overwritten GPU bytes and preserve every other dirty byte.
             const auto interval = cached_surface->GetInterval() & invalid_interval;
             cached_surface->invalid_regions.insert(interval);
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+            if(OwnerChainTrace::CostsEnabled() && OwnerChainTrace::Owner(getpid(),gettid()) && OwnerChainTrace::capture.current_request) {
+                if(auto* row=OwnerChainTrace::Begin(OwnerChainTrace::Kind::AffectedSurface,
+                        VideoCore::GetCurrentFrame(),getpid(),gettid())) {
+                    OwnerChainTrace::Add(*row,OwnerChainTrace::capture.current_request);
+                    OwnerChainTrace::Add(*row,unsigned(origin));
+                    OwnerChainTrace::Add(*row,boost::icl::first(interval));
+                    OwnerChainTrace::Add(*row,boost::icl::last_next(interval));
+                    OwnerChainTrace::AddSurface(*row,cached_surface);
+                }
+            }
+#endif
             if (validation_copy_trace)
                 validation_copy_trace->Invalidated(cached_surface, boost::icl::first(interval),
                     boost::icl::last_next(interval), region_owner != nullptr, *invalidation_event);
@@ -4411,6 +4440,9 @@ void RasterizerCacheOpenGL::InvalidateRegion(PAddr addr, u32 size, const Surface
 }
 
 Surface RasterizerCacheOpenGL::CreateSurface(const SurfaceParams& params) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    OwnerChainTrace::CostScope creation_cost([&] { return std::array<OwnerChainTrace::U,4>{11,VideoCore::GetCurrentFrame(),OwnerChainTrace::U(getpid()),OwnerChainTrace::U(gettid())}; }, [&] { return OwnerChainTrace::U(0); });
+#endif
     Common::FrameTiming::TextureAcquisitionScope timing(
         Common::FrameTiming::TextureAcquisitionPhase::Allocation);
     Surface surface = std::make_shared<CachedSurface>();
