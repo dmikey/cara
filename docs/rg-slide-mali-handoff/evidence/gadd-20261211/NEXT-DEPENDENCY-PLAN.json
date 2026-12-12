@@ -1,0 +1,15 @@
+{
+  "stage": "SOURCE_ONLY_NOT_IMPLEMENTED",
+  "question": "Which actual copy eligibility/dependency forces current canonical-backing display/texture blits to block?",
+  "evidence": "CP2 exactsamebinary/currentcanonical3remaps, no shaderbuilds/captureoverlap, >1s complete sampled offcore intervals underBlitTextures",
+  "source_boundary": "BlitSurfaces->BlitTextures andAccelerateDisplayTransfer/TextureCopy; existing CopyImageTrial requires TextureCopyTrace::current so doesnotidentifyallDisplayTransfers",
+  "required_fields": [
+    "PID/TID/source/binary/guestrefresh/perowner sequence",
+    "transferkind andexact fullsource/destination guest+hostlayouts/formats/scales/rectangles/GLnames+generation",
+    "copy-image eligibility bits includingorientation/scaling/format/overlap/alias/lifetime",
+    "originalprecedingwriter identity/programgeneration+rangecoverage",
+    "original FBO/bindingtransition andfirstactualconsumer before overwrite"
+  ],
+  "safety": "DefaultOFFboundedfixedrecords; noGPUwait/query/error/ownership/tick/draw changes; preserveall originalchecks; rejectoverflow/unknownidentity; countbytescallsreconcile tooriginalwork. No assumptiononeblitisredundant. No enlargedqueue/FBOpool/uncheckedblit/copyimage retry.",
+  "admission": "Newengine fingerprint requiresnormalbootmatchinggenuineseed, noheaderedit. Reviewedsource+boundedCPUreader gate; oneinstrumenteddiagnostic thenofflineanalysis. AnydistinctfixseparatecorrectnessbothLCD/work/ticks/files+quietOFF/ON/ON/OFFguards."
+}

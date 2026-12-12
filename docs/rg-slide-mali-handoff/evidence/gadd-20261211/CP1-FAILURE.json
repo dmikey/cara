@@ -1,0 +1,16 @@
+{
+  "passed": false,
+  "case": "CP1",
+  "error": "BlockingIOError(35, 'Resource temporarily unavailable')",
+  "pid": 23086,
+  "owner_tid": 23163,
+  "mutation_journal": {
+    "original_active": true,
+    "previous_moved": true,
+    "previous_move_intent": true,
+    "clone_started": true,
+    "clone_completed": true,
+    "original_config_sha256": "5302e430d1b1ecdf3dc9e47b9232048d3277d1c9b9a30461d69d7dcb622f2a27"
+  },
+  "original_private_root_restored": true
+}

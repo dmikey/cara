@@ -1,0 +1,27 @@
+{
+  "stage": "SOURCE_ONLY_INDEPENDENT_REVIEW_REQUIRED",
+  "runtime_released": false,
+  "review_revision": 4,
+  "files": {
+    "CP1-FAILURE.json": "5c82d9216fb41d63aea55030fe9b109b93402a609ace7bf56bfd3168f0bcdf7d",
+    "MONITOR-GUARD-FIXTURE.json": "16b4814fc9e2a66cd8ed4bcdef5975c224f968a774677480dd5f21e81e83a6fc",
+    "OVERLAPPING-QUIET-FIXTURE.json": "f601e91bce77717b4948658a9320d1661d20ccdb1e37a579b88dfe29fcc61497",
+    "PLAN.json": "14490ab27cf3a9c85852fb29a1c358a1762011f0f223015b4f6c9d96eafd1280",
+    "README.md": "93f217612d34645bdb18fc48418e5014834af26bd1d6b8bbffc527c39b488d47",
+    "STABLE-SUBRECT-BINARY.json": "7dbadaaf2d29963f3cb68dcd05e1e048267e1a98e3bc0aab8091fc1328d13d57",
+    "STABLE-SUBRECT-GADD-READY.json": "6f9f7e93eb7bd2561934e0336f19846d5d3b62af47b4acc6e80d45f399356e1a",
+    "STABLE-SUBRECT-PAIR-GATE.json": "c907dee82a63b01e706bc6adf925ea84a195c2ef29afab741bf4b059409e4c60",
+    "STABLE-SUBRECT-TIMING-DECISION.json": "425e4f6cb95d25dc6b2cfa3df96b340fa52741b930e0edc6146a2457abce0212",
+    "fixture_monitor_guard.py": "f432703bbdf1e4367d22cf74395a6d2507b4d52904cd802e5f75386ecb1e8c96",
+    "launch.py": "29c2913bad55c2da5fcdddf73c01e8269be0a96a013c7a7348ef083e641e7a93",
+    "monitor_guard.py": "e1768e0079517c2a16dea43b033e560c006543559b6202e56944a3a57fe5e30f",
+    "run_case.py": "d3c63b6020c2f16a322fcbeb9d6929734c9c6e877a0aecd7cbffde7c3f281261",
+    "stable-subrect-seed.ini": "5302e430d1b1ecdf3dc9e47b9232048d3277d1c9b9a30461d69d7dcb622f2a27"
+  },
+  "external_files": {
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/owned.py": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/helpers/replay.py": "dc3268be6fcab1cc272fee73872b2d14b36418a4fc18eba5bee51cc290cc5711"
+  },
+  "runtime_source_unchanged": true,
+  "build_install_newseed": false
+}

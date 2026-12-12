@@ -1,0 +1,280 @@
+{
+  "passed": true,
+  "owner_CPU_samples": 1364,
+  "categories": {
+    "TLS runtime": {
+      "samples": 35,
+      "owner_CPU_sample_weight_percent": 2.565982404692082,
+      "origins": [
+        {
+          "origin": "Cara native caller",
+          "owner_CPU_sample_weight_percent": 2.565982404692082,
+          "category_sample_weight_percent": 100.0
+        }
+      ],
+      "nearest_nonruntime_callers": [
+        {
+          "origin": "Cara native caller",
+          "caller": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool, Cara::GPUCompletionPolicy const*)",
+          "owner_CPU_sample_weight_percent": 0.9530791788856305,
+          "category_sample_weight_percent": 37.142857142857146
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "thread-local initialization routine for Cara::gpu_completion_policy",
+          "owner_CPU_sample_weight_percent": 0.7331378299120235,
+          "category_sample_weight_percent": 28.571428571428573
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "Common::FrameTiming::Scope::Scope(Common::FrameTiming::Phase, bool)",
+          "owner_CPU_sample_weight_percent": 0.2932551319648094,
+          "category_sample_weight_percent": 11.428571428571429
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "Common::FrameTiming::Scope::~Scope()",
+          "owner_CPU_sample_weight_percent": 0.21994134897360704,
+          "category_sample_weight_percent": 8.571428571428571
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+          "owner_CPU_sample_weight_percent": 0.1466275659824047,
+          "category_sample_weight_percent": 5.714285714285714
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::RasterizerCacheOpenGL::GetTextureSurface(Pica::Texture::TextureInfo const&, unsigned int)",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 2.857142857142857
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::RasterizerCacheOpenGL::ValidateSurface(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, unsigned int, unsigned int)",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 2.857142857142857
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::OGLStreamBuffer::Map(long, long)",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 2.857142857142857
+        }
+      ]
+    },
+    "memcpy": {
+      "samples": 58,
+      "owner_CPU_sample_weight_percent": 4.252199413489736,
+      "origins": [
+        {
+          "origin": "Cara native caller",
+          "owner_CPU_sample_weight_percent": 3.8856304985337244,
+          "category_sample_weight_percent": 91.37931034482759
+        },
+        {
+          "origin": "Mali driver internal",
+          "owner_CPU_sample_weight_percent": 0.36656891495601174,
+          "category_sample_weight_percent": 8.620689655172415
+        }
+      ],
+      "nearest_nonruntime_callers": [
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)",
+          "owner_CPU_sample_weight_percent": 3.2991202346041058,
+          "category_sample_weight_percent": 77.58620689655173
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "void std::__ndk1::vector<unsigned char, std::__ndk1::allocator<unsigned char>>::__assign_with_size[abi:ne210000]<unsigned char const*, unsigned char const*>(unsigned char const*, unsigned char const*, long)",
+          "owner_CPU_sample_weight_percent": 0.36656891495601174,
+          "category_sample_weight_percent": 8.620689655172415
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::RasterizerOpenGL::UploadUniforms(bool)",
+          "owner_CPU_sample_weight_percent": 0.21994134897360704,
+          "category_sample_weight_percent": 5.172413793103448
+        },
+        {
+          "origin": "Mali driver internal",
+          "caller": "*libGLES_mali.so[+176d8e4]",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 1.7241379310344827
+        },
+        {
+          "origin": "Mali driver internal",
+          "caller": "*libGLES_mali.so[+17a1b3c]",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 1.7241379310344827
+        },
+        {
+          "origin": "Mali driver internal",
+          "caller": "*libGLES_mali.so[+176d988]",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 1.7241379310344827
+        },
+        {
+          "origin": "Mali driver internal",
+          "caller": "*libGLES_mali.so[+77aadc]",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 1.7241379310344827
+        },
+        {
+          "origin": "Mali driver internal",
+          "caller": "*libGLES_mali.so[+17af554]",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 1.7241379310344827
+        }
+      ]
+    },
+    "memcmp": {
+      "samples": 80,
+      "owner_CPU_sample_weight_percent": 5.865102639296188,
+      "origins": [
+        {
+          "origin": "Cara native caller",
+          "owner_CPU_sample_weight_percent": 5.718475073313783,
+          "category_sample_weight_percent": 97.5
+        },
+        {
+          "origin": "Mali driver internal",
+          "owner_CPU_sample_weight_percent": 0.1466275659824047,
+          "category_sample_weight_percent": 2.5
+        }
+      ],
+      "nearest_nonruntime_callers": [
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::Find<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__ndk1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__ndk1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7)::'lambda'(unsigned long, bool)::operator()(unsigned long, bool) const",
+          "owner_CPU_sample_weight_percent": 4.252199413489736,
+          "category_sample_weight_percent": 72.5
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::IOSVertexIndexCache::Find(OpenGL::IOSVertexIndexCache::Key const&, unsigned char const*, unsigned long, unsigned long*)",
+          "owner_CPU_sample_weight_percent": 0.9530791788856305,
+          "category_sample_weight_percent": 16.25
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+          "owner_CPU_sample_weight_percent": 0.4398826979472141,
+          "category_sample_weight_percent": 7.5
+        },
+        {
+          "origin": "Mali driver internal",
+          "caller": "*libGLES_mali.so[+177ae6c]",
+          "owner_CPU_sample_weight_percent": 0.1466275659824047,
+          "category_sample_weight_percent": 2.5
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::RasterizerOpenGL::SyncAndUploadLUTsLF(bool, bool)",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 1.25
+        }
+      ]
+    },
+    "TLS key lookup": {
+      "samples": 30,
+      "owner_CPU_sample_weight_percent": 2.19941348973607,
+      "origins": [
+        {
+          "origin": "Cara native caller",
+          "owner_CPU_sample_weight_percent": 2.19941348973607,
+          "category_sample_weight_percent": 100.0
+        }
+      ],
+      "nearest_nonruntime_callers": [
+        {
+          "origin": "Cara native caller",
+          "caller": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool, Cara::GPUCompletionPolicy const*)",
+          "owner_CPU_sample_weight_percent": 1.3929618768328447,
+          "category_sample_weight_percent": 63.333333333333336
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "thread-local initialization routine for Cara::gpu_completion_policy",
+          "owner_CPU_sample_weight_percent": 0.6598240469208211,
+          "category_sample_weight_percent": 30.0
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "Common::FrameTiming::Scope::Scope(Common::FrameTiming::Phase, bool)",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 3.3333333333333335
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::RasterizerCacheOpenGL::GetSurface(OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, bool)",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 3.3333333333333335
+        }
+      ]
+    },
+    "memset": {
+      "samples": 45,
+      "owner_CPU_sample_weight_percent": 3.2991202346041058,
+      "origins": [
+        {
+          "origin": "Cara native caller",
+          "owner_CPU_sample_weight_percent": 2.19941348973607,
+          "category_sample_weight_percent": 66.66666666666667
+        },
+        {
+          "origin": "Mali driver internal",
+          "owner_CPU_sample_weight_percent": 1.099706744868035,
+          "category_sample_weight_percent": 33.333333333333336
+        }
+      ],
+      "nearest_nonruntime_callers": [
+        {
+          "origin": "Cara native caller",
+          "caller": "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)",
+          "owner_CPU_sample_weight_percent": 1.3929618768328447,
+          "category_sample_weight_percent": 42.22222222222222
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "std::__ndk1::vector<std::__ndk1::array<float, 4ul>, std::__ndk1::allocator<std::__ndk1::array<float, 4ul>>>::__append(unsigned long)",
+          "owner_CPU_sample_weight_percent": 0.7331378299120235,
+          "category_sample_weight_percent": 22.22222222222222
+        },
+        {
+          "origin": "Mali driver internal",
+          "caller": "*libGLES_mali.so[+1768830]",
+          "owner_CPU_sample_weight_percent": 0.5865102639296188,
+          "category_sample_weight_percent": 17.77777777777778
+        },
+        {
+          "origin": "Mali driver internal",
+          "caller": "*libGLES_mali.so[+7feda4]",
+          "owner_CPU_sample_weight_percent": 0.2932551319648094,
+          "category_sample_weight_percent": 8.88888888888889
+        },
+        {
+          "origin": "Mali driver internal",
+          "caller": "*libGLES_mali.so[+17d961c]",
+          "owner_CPU_sample_weight_percent": 0.1466275659824047,
+          "category_sample_weight_percent": 4.444444444444445
+        },
+        {
+          "origin": "Mali driver internal",
+          "caller": "*libGLES_mali.so[+17a32c8]",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 2.2222222222222223
+        },
+        {
+          "origin": "Cara native caller",
+          "caller": "AudioCore::DspHle::Impl::GenerateCurrentFrame()",
+          "owner_CPU_sample_weight_percent": 0.07331378299120235,
+          "category_sample_weight_percent": 2.2222222222222223
+        }
+      ]
+    }
+  },
+  "classifier": "For each retained owner selfsample inmemcmp/memcpy/memset/TLS helpers, inspectframesafterself; skiponlylibc/runtimehelpers, classifyfirstothercallerDSO intoCara/Malidriver/otherunknown. Nativeaddressesuseexact sizedELF mapping. Itidentifiescallercontext, not dataownership orGPUtime.",
+  "limits": "StatisticalCPU sampleweights, not durations/savedms. Categoriesdonotoverlapselfsamples; originswithinonecategorypartitionthatcategory. Nativehelpercallers may be diagnostic TLS instrumentation, not productioncost. Unknownstaysunknown; no allCPU/GPU utilization claim."
+}

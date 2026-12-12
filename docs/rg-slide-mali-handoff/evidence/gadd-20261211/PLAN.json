@@ -1,0 +1,31 @@
+{
+  "stage": "SOURCE_ONLY_NOT_RELEASED",
+  "purpose": "First all-thread CPU/scheduler attribution after deterministic canonical backing; not repeat timing adoption",
+  "device": "RGSLD005271591",
+  "package": "org.cara.emu.debug",
+  "case": "CP2",
+  "source": "328f12fcc4cb620367ac66002309a0b3396e3ddb",
+  "engine": "bf77c21ae36197674f82845ca56dc22e3a9ba7e116643cf7b3c9e15659648b87",
+  "installed_signed_apk_sha256": "72a36c5fa7cba77e06b58b014c261601d6daed64e3dd876150571faadf89ed0d",
+  "seed_sha256": "7e3392003ee4facd8a3712e921c8b00f71cf7f7126dccd5038f580434cb17e3e",
+  "workload": "Same frozen genuine Gadd slot1;JIT100/1x/sound/Performance/AFSoff;0input;stop721",
+  "flags": "Canonicalties1,UBO/layout/state/packedfetch1,colorretention+idle1,completionreference0,RGB8copy0,all other rejected variants0",
+  "instrumentation": "Exact R12 metadata/fine observer composition, captures120/720 only; cpu-clock199Hz all appthreads+trace-offcpu8s after owner window241; NO GPUcounter collection",
+  "proof": "Compare selected bothLCD captures120/720+metadata/ticks/files/non-timingwork with retained samebinaryR12;independent remap windows reconcile with complete metadata zero overflow;canonical steady3remaps/ref196608B/ref",
+  "release_gates": [
+    "Source review+SOURCE_READY exact hashes",
+    "Fresh proper-host M1 all installed Cara/gameplaylocks/foreigncompiler exclusion",
+    "No overlap M1 runtime/build slot",
+    "PhysicalADBauthorized/model/ownedAPK exactsha/immutable seedsha/confighash",
+    "Onlytaskowned debugpackage stop allowed;protectedCara packages remain quiet",
+    "No compile/install/newseed/cachedelete/appdefaults change"
+  ],
+  "analysis": "sized native ELF symbol+buildID exact;all CPU sample weights raw/text reconcile;lost0;CPU sample share not durations;complete offcore intervals blockedORrunnable not GPU duration;no subtraction across old3vs5copies or differentlyinstrumentedquietcases;no fixedtime CPU/GPUutilization inference",
+  "bounded": "oneCP1 run;nextnone;150sactivity+boundedownedcollectorcleanup;16MiBlog+32MiBperf;stopfirstfailure/noaut retry;allownedapp+collector reaped;restore original private config",
+  "decision": "attributiononly;futureisolatedfix needs separatecorrectness+quietcontrols and fulltails;closed priorquartets notrerun",
+  "review_revision": 4,
+  "continuous_monitor": "Existingproperhostowned.quiet at command/native pulses; protectedCara PID0preflight+500msduringnative; outputbound1MiBcombinedcommands/4MiBcombinedobserver/16MiBcollector; ownedsession cleanupfreshgroups afterleaderreap; mutationjournal originalroot+config restored independently",
+  "restore": "before-move intent persisted then paths reconciled; failedADB command does not imply no mutation; originalconfigSHAverified evenifmvreturnambiguous",
+  "prior_failure": "CP1 closed at121 beforeprofiler; nestedmonitors cancontend syntheticfixturePASS buthistoricalcause notproven. NoCP1retry.",
+  "monitor_fix": "Bothouter+innerunchangedquiet serialized bytaskowned0600mutex12sboundedacquire. ActualgameplayLOCK_EX|NB unchanged/immediatefail. NoEAGAINswallow."
+}

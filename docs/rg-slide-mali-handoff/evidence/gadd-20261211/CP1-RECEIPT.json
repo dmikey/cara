@@ -1,0 +1,34 @@
+{
+  "passed": false,
+  "case": "CP1",
+  "purpose": "Canonical backing all-thread CPU/scheduler diagnostic; not quiet performance retry diagnostic",
+  "policy": 1,
+  "mode": "diagnostic",
+  "mutation_journal": {
+    "original_active": true,
+    "previous_moved": true,
+    "previous_move_intent": true,
+    "clone_started": true,
+    "clone_completed": true,
+    "original_config_sha256": "5302e430d1b1ecdf3dc9e47b9232048d3277d1c9b9a30461d69d7dcb622f2a27"
+  },
+  "pid": 23086,
+  "state": {
+    "passed": true,
+    "engine": "bf77c21ae36197674f82845ca56dc22e3a9ba7e116643cf7b3c9e15659648b87",
+    "sha256": "7e3392003ee4facd8a3712e921c8b00f71cf7f7126dccd5038f580434cb17e3e",
+    "bytes": 28968429,
+    "decompressed_bytes": 165722601,
+    "backend": 2,
+    "title": "0004000000055F00",
+    "method": "Genuine normal boot/file1/start/Gadd Where to Luigi, normal empty own slot1 save. No foreign archive or header edits.",
+    "boot_pid": 26329,
+    "both_panels_visually_reviewed": true,
+    "forced_owned_boot_after_completed_save": true,
+    "normal_native_return_claim": false,
+    "collector_and_lease_reaped": true
+  },
+  "owner_tid": 23163,
+  "error": "BlockingIOError(35, 'Resource temporarily unavailable')",
+  "original_private_root_restored": true
+}

@@ -1,0 +1,579 @@
+{
+  "passed": true,
+  "case": "CP2",
+  "purpose": "Canonical backing all-thread CPU/scheduler diagnostic; not quiet performance retry diagnostic",
+  "policy": 1,
+  "mode": "diagnostic",
+  "commands": [
+    {
+      "label": "model",
+      "returncode": 0,
+      "seconds": 0.15149283400000002,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "other-Cara-quiet",
+      "returncode": 0,
+      "seconds": 0.15831754199999998,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "installed-apk-path",
+      "returncode": 0,
+      "seconds": 0.15785929199999998,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "installed-apk-sha256",
+      "returncode": 0,
+      "seconds": 0.157876083,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "stop-owned-package",
+      "returncode": 0,
+      "seconds": 0.15608233299999996,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "original-active-exists",
+      "returncode": 0,
+      "seconds": 0.15692816600000004,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "mutation-destinations-clear",
+      "returncode": 0,
+      "seconds": 0.15850387499999985,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "original-config-sha256",
+      "returncode": 0,
+      "seconds": 0.181016791,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "seed-exists",
+      "returncode": 0,
+      "seconds": 0.15796954100000016,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "seed-state-hash",
+      "returncode": 0,
+      "seconds": 0.157121791,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "current-exists",
+      "returncode": 0,
+      "seconds": 0.15748270799999986,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "preserve-previous",
+      "returncode": 0,
+      "seconds": 0.15714033300000008,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "clone-seed",
+      "returncode": 0,
+      "seconds": 0.15408987499999993,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "preserve-copied-proofs",
+      "returncode": 0,
+      "seconds": 0.1542592909999998,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "create-app-owned-proof-directory",
+      "returncode": 0,
+      "seconds": 0.15918516699999996,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "capture-directory-writable",
+      "returncode": 0,
+      "seconds": 0.15777645800000029,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "preserve-copied-logs",
+      "returncode": 0,
+      "seconds": 0.1582792500000001,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "create-app-owned-log-directory",
+      "returncode": 0,
+      "seconds": 0.15609916600000018,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "log-directory-writable",
+      "returncode": 0,
+      "seconds": 0.18117145899999976,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "cloned-state-hash",
+      "returncode": 0,
+      "seconds": 0.1579697499999999,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "push-config",
+      "returncode": 0,
+      "seconds": 0.158331542,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "launch",
+      "returncode": 0,
+      "seconds": 0.5354697500000003,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "pid",
+      "returncode": 0,
+      "seconds": 0.1746724580000003,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-23",
+      "returncode": 0,
+      "seconds": 0.15637920799999971,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-24",
+      "returncode": 0,
+      "seconds": 0.2693132500000006,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-25",
+      "returncode": 0,
+      "seconds": 0.1617504580000002,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-26",
+      "returncode": 0,
+      "seconds": 0.15811129200000007,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-27",
+      "returncode": 0,
+      "seconds": 0.3079517920000008,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-28",
+      "returncode": 0,
+      "seconds": 0.4750535830000011,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-29",
+      "returncode": 0,
+      "seconds": 0.17912391700000008,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-30",
+      "returncode": 0,
+      "seconds": 0.1642224169999995,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-31",
+      "returncode": 0,
+      "seconds": 0.20054345800000029,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-32",
+      "returncode": 0,
+      "seconds": 0.15854075000000023,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-33",
+      "returncode": 0,
+      "seconds": 0.15907904200000011,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-34",
+      "returncode": 0,
+      "seconds": 0.1639007079999999,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-35",
+      "returncode": 0,
+      "seconds": 0.2979932079999994,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-36",
+      "returncode": 0,
+      "seconds": 0.1715818339999995,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-37",
+      "returncode": 0,
+      "seconds": 0.25634241600000074,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-38",
+      "returncode": 0,
+      "seconds": 0.1637433750000028,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-39",
+      "returncode": 0,
+      "seconds": 0.15702529100000007,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-40",
+      "returncode": 0,
+      "seconds": 0.20982783300000207,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-41",
+      "returncode": 0,
+      "seconds": 0.1582345000000025,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-42",
+      "returncode": 0,
+      "seconds": 0.16461945900000075,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-43",
+      "returncode": 0,
+      "seconds": 0.15569416599999997,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-44",
+      "returncode": 0,
+      "seconds": 0.2736180829999988,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-45",
+      "returncode": 0,
+      "seconds": 0.1788156249999986,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-46",
+      "returncode": 0,
+      "seconds": 0.16887633400000013,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-47",
+      "returncode": 0,
+      "seconds": 0.16100070799999955,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-48",
+      "returncode": 0,
+      "seconds": 0.1667185840000016,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-49",
+      "returncode": 0,
+      "seconds": 0.23992116600000202,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-50",
+      "returncode": 0,
+      "seconds": 0.161225709,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-51",
+      "returncode": 0,
+      "seconds": 0.15934000000000026,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-52",
+      "returncode": 0,
+      "seconds": 0.25755670800000274,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "protected-quiet-53",
+      "returncode": 0,
+      "seconds": 0.16228299999999862,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "pull-offcpu",
+      "returncode": 0,
+      "seconds": 0.222951958000003,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "thread-gone-0",
+      "returncode": 0,
+      "seconds": 0.1660763749999994,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "postexit-full-pid-log",
+      "returncode": 0,
+      "seconds": 0.175021791999999,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "pull-remap-layout",
+      "returncode": 0,
+      "seconds": 0.16169550000000044,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "postexit-process-stat",
+      "returncode": 0,
+      "seconds": 0.2211264999999969,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "process-clock-ticks",
+      "returncode": 0,
+      "seconds": 0.2355407920000019,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "pull-frame-120.json",
+      "returncode": 0,
+      "seconds": 0.16851637499999939,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "pull-frame-120.rgba",
+      "returncode": 0,
+      "seconds": 0.16466558300000145,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "pull-frame-720.json",
+      "returncode": 0,
+      "seconds": 0.3311424590000023,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "pull-frame-720.rgba",
+      "returncode": 0,
+      "seconds": 0.18558695799999825,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "final-seed-hash",
+      "returncode": 0,
+      "seconds": 0.3767740840000009,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "guest-files-nand",
+      "returncode": 0,
+      "seconds": 0.2664515839999986,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "guest-files-sdmc",
+      "returncode": 0,
+      "seconds": 0.21486274999999821,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "guest-files-sysdata",
+      "returncode": 0,
+      "seconds": 0.21031658299999734,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "close-owned-cached-process",
+      "returncode": 0,
+      "seconds": 0.29524529199999705,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "confirm-owned-package-closed",
+      "returncode": 0,
+      "seconds": 0.12290191700000008,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "restore-before-exists",
+      "returncode": 0,
+      "seconds": 0.165046542000006,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "restore-private-closed",
+      "returncode": 0,
+      "seconds": 0.12369420799999631,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "run-root-exists",
+      "returncode": 0,
+      "seconds": 0.16954220799999575,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "preserve-run-root",
+      "returncode": 0,
+      "seconds": 0.14363375000000644,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "restore-original-root",
+      "returncode": 0,
+      "seconds": 0.1598176249999952,
+      "failure": null,
+      "owned_cleanup": []
+    },
+    {
+      "label": "restored-config-sha256",
+      "returncode": 0,
+      "seconds": 0.2787182079999937,
+      "failure": null,
+      "owned_cleanup": []
+    }
+  ],
+  "mutation_journal": {
+    "original_active": true,
+    "previous_moved": true,
+    "previous_move_intent": true,
+    "clone_started": true,
+    "clone_completed": true,
+    "original_config_sha256": "5302e430d1b1ecdf3dc9e47b9232048d3277d1c9b9a30461d69d7dcb622f2a27"
+  },
+  "pid": 25663,
+  "state": {
+    "passed": true,
+    "engine": "bf77c21ae36197674f82845ca56dc22e3a9ba7e116643cf7b3c9e15659648b87",
+    "sha256": "7e3392003ee4facd8a3712e921c8b00f71cf7f7126dccd5038f580434cb17e3e",
+    "bytes": 28968429,
+    "decompressed_bytes": 165722601,
+    "backend": 2,
+    "title": "0004000000055F00",
+    "method": "Genuine normal boot/file1/start/Gadd Where to Luigi, normal empty own slot1 save. No foreign archive or header edits.",
+    "boot_pid": 26329,
+    "both_panels_visually_reviewed": true,
+    "forced_owned_boot_after_completed_save": true,
+    "normal_native_return_claim": false,
+    "collector_and_lease_reaped": true
+  },
+  "owner_tid": 25712,
+  "observer_after_refresh": 241,
+  "observer_host_start": 14.453269791,
+  "duration_to_stop_seconds": 25.077961,
+  "observers_closed": true,
+  "native_thread_returned": true,
+  "process_lifetime_cpu_ticks": {
+    "user": 2501,
+    "system": 324,
+    "clock_ticks_per_second": 100,
+    "start_tick": 82261934
+  },
+  "process_lifetime_cpu_seconds": 28.25,
+  "original_private_root_restored": true
+}

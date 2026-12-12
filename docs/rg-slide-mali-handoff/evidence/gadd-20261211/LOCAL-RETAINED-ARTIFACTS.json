@@ -1,0 +1,26 @@
+{
+  "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-canonical-cpu-guarded-20261211/CP2/perf.data": {
+    "sha256": "59078ef497f6651c9c1f83bd0a9e9d420119e2516ddde0cc588912dd3d15588d",
+    "bytes": 5216165
+  },
+  "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-canonical-cpu-guarded-20261211/CP2/offcpu-samples.txt": {
+    "sha256": "9bbfa27b20d4ac3ad4dc17e246965a6d09cecaf79a15af3831f565dcd313b105",
+    "bytes": 37020665
+  },
+  "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-canonical-cpu-guarded-20261211/CP2/offcpu-dump.txt": {
+    "sha256": "776419f18d8d30d9f2ca65526155bacf3d07f5ca9fa25a8b28efd04b929571f9",
+    "bytes": 40147043
+  },
+  "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-canonical-cpu-guarded-20261211/CP2/frame-120.rgba": {
+    "sha256": "dda2fd79e57c0bd106a2f1626aa4f17b84bca74487d23744935172bd0156b558",
+    "bytes": 768000
+  },
+  "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-canonical-cpu-guarded-20261211/CP2/frame-720.rgba": {
+    "sha256": "6e9f1cf48adbd2ad80941b99f576aa4410454918143783936564f688a20070d6",
+    "bytes": 768000
+  },
+  "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-canonical-cpu-guarded-20261211/host-attempt-1/PROCESS.json": {
+    "sha256": "1cec8f4dcc36124641ebaf9e76f27e4651dc8ae2a5fb6741ffbd77d7a75aaec7",
+    "bytes": 160267
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "rows": [
+    {
+      "caller_chain": "OpenGL::BlitTextures(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&) -> OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&) -> OpenGL::RasterizerOpenGL::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&) -> void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+      "complete_intervals": 482,
+      "off_ms": 606.258984,
+      "max_ms": 14.400308
+    },
+    {
+      "caller_chain": "OpenGL::BlitTextures(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&) -> OpenGL::RasterizerCacheOpenGL::BlitSurfaces(std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&, std::__ndk1::shared_ptr<OpenGL::CachedSurface> const&, Common::Rectangle<unsigned int> const&) -> OpenGL::RasterizerOpenGL::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&) -> void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+      "complete_intervals": 326,
+      "off_ms": 450.266384,
+      "max_ms": 14.636923
+    }
+  ],
+  "scope": "Complete sampled owner off-core intervals underBlitTextures, same exact sizedELF mapping. Inclusive callers not separate GPUtime; unresolved frames retained."
+}

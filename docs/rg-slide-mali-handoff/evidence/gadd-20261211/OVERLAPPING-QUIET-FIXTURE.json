@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "source_sha256": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf",
+  "actual_quiet_function_executed": true,
+  "synthetic_scope": "OnlyFixturePath.home/APPS/processinventory mocked; actualM1sysctl+manifest+fcntl code executed. Holder artificially pauses after acquiring to deterministically model overlap. Noinstalledapp/userlock/device used.",
+  "two_monitors": {
+    "holder": {
+      "passed": true
+    },
+    "overlapping_check": {
+      "passed": false,
+      "error_type": "BlockingIOError",
+      "errno": 35,
+      "error": "BlockingIOError(35, 'Resource temporarily unavailable')"
+    }
+  },
+  "single_monitor_after_release": {
+    "passed": true
+  },
+  "external_owner_rejected": {
+    "passed": false,
+    "error_type": "BlockingIOError",
+    "errno": 35,
+    "error": "BlockingIOError(35, 'Resource temporarily unavailable')"
+  },
+  "historical_cause": "Demonstrated mechanism; CP1 kept repr only, so exact historicalcause remains unproven.",
+  "children_reaped": true
+}

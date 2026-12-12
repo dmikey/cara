@@ -1,0 +1,35 @@
+{
+  "stage": "PHYSICAL_DIAGNOSTIC_COMPLETE_NO_OPTIMIZATION_CLAIM",
+  "correctness_gate_passed": true,
+  "profile_gate_passed": true,
+  "source": "328f12fcc4cb620367ac66002309a0b3396e3ddb",
+  "cases": {
+    "CP1": "FAIL/closed beforeprofiler; originalprivateconfigrestored; noautoretry",
+    "CP2": "newreviewedmonitorrepair; actual721/native0/57hostquietchecks/cleanup[]/originalrootrestored"
+  },
+  "owner_compilefree_CPU_ms_per_refresh": {
+    "other_ms": 0.5385666666666666,
+    "execution_ms": 5.816966666666667,
+    "svc_ms": 2.6432,
+    "gpu_command_ms": 16.3003,
+    "dsp_ms": 0.10703333333333333
+  },
+  "owner_CPU_sample_count": 1364,
+  "all_app_CPU_sample_count": 1829,
+  "owner_sample_share_percent": 74.57627118644068,
+  "complete_owner_offcore_ms": 1167.407176,
+  "first_native_blit_offcore_ms": 1028.598586,
+  "first_native_blit_share_of_sampled_offcore_percent": 88.10966791590118,
+  "limits": [
+    "Instrumenteddiagnostic, notquietperformancecomparison ornewCPUwin",
+    "CPUstatisticalsampleweights notdurations; inclusivecategoriesoverlap",
+    "OffcoreblockedORrunnable notGPUtime/recoverablegain; openedgesexcluded",
+    "No liveGPUclock/utilization/memorysaturation measurement; olderhardwarecounterresultsnottransplanted",
+    "SelectedbothLCD120/720exactR12; lowerlegitmaroon notanimatedlowerscreen/wholeVRAM/fullCPUstateproof",
+    "Driverprivatecachewarmthunknown; allknownshadercompile counters0duringprofile; privatefirstusecannotbeexcluded"
+  ],
+  "next_plan": "NEXT-DEPENDENCY-PLAN.json",
+  "public_default_change": false,
+  "libc_callers": "CP2/LIBC-TLS-CALLER-ATTRIBUTION.json",
+  "shared_CPU_lead": "ExistingdefaultOFFper-command-listliveGPUCompletionPolicypointer, notnewalgorithm; oldMaliquietfailed/confounded; noCPUfixture/nativevariantrepeat"
+}

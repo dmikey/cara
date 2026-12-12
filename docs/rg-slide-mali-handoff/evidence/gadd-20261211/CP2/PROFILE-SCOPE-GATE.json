@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "all_recorded_sample_clock_ns": [
+    548603029958835,
+    548611048253099
+  ],
+  "observed_sample_duration_seconds": 8.018294264,
+  "capture_clock_seconds": {
+    "120": 548598.798,
+    "720": 548616.815
+  },
+  "conservative_half_second_edges_outside_captures": true,
+  "starts_after_window241": true,
+  "overlapped_window_compile_ms": {
+    "361": 0.0,
+    "481": 0.0,
+    "601": 0.0
+  },
+  "lost_samples": 0,
+  "scope": "Sample/scheduler clocks use recorded monotonicclock; capture bounds bracket entire8srecord plus0.5s margins; no GPUclock/frequency/utilization inference."
+}

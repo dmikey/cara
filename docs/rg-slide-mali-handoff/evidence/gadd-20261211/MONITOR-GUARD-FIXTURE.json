@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "original_quiet_sha256": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf",
+  "guard_sha256": "e1768e0079517c2a16dea43b033e560c006543559b6202e56944a3a57fe5e30f",
+  "synthetic_fixture_scope": "Actual unchangedquiet function; onlyfixturehome/APPS/processinventory replaced; deliberate200ms gameplayprobehold models simultaneouschecks. Noinstalledapp/userlock/device touched.",
+  "serialized_checks": [
+    {
+      "passed": true
+    },
+    {
+      "passed": true
+    }
+  ],
+  "actual_held_gameplay_lock_rejected": {
+    "passed": false,
+    "error_type": "BlockingIOError",
+    "errno": 35,
+    "context": {
+      "phase": "actual_quiet_gameplay_probe",
+      "pid": 8995,
+      "task_guard_path": "/var/folders/x2/pqcvh3lj601233zm1yv1m4z00000gn/T/cara-serialized-fixture-424jf_o7/monitor.lock"
+    }
+  },
+  "monitor_mutex_timeout_failclosed": {
+    "passed": false,
+    "error_type": "TimeoutError",
+    "errno": null,
+    "context": {
+      "phase": "task_monitor_mutex",
+      "pid": 8997,
+      "task_guard_path": "/var/folders/x2/pqcvh3lj601233zm1yv1m4z00000gn/T/cara-serialized-fixture-424jf_o7/monitor.lock"
+    }
+  },
+  "children_reaped": true
+}

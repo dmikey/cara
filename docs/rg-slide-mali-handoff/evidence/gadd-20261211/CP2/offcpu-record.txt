@@ -1,0 +1,6 @@
+simpleperf W kallsyms.cpp:162] Access to kernel symbol addresses is restricted. If possible, please do `echo 0 >/proc/sys/kernel/kptr_restrict` to fix this.
+simpleperf I cmd_record.cpp:729] Recorded for 7.99436 seconds. Start post processing.
+simpleperf W dso.cpp:448] /vendor/lib64/egl/libGLES_mali.so doesn't contain symbol table
+simpleperf W dso.cpp:448] /data/app/~~Gvj0T1dpLxJoKWKUAStYVA==/org.cara.emu.debug-xfjs56l7cmbzRphJnGsd1w==/base.apk!/lib/arm64-v8a/libmain.so doesn't contain symbol table
+simpleperf W dso.cpp:448] /vendor/lib64/hw/android.hardware.graphics.mapper@4.0-impl-arm.so doesn't contain symbol table
+simpleperf I cmd_record.cpp:809] Samples recorded: 14558. Samples lost: 0.

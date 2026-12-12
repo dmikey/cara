@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "reviewer": "/root/shared_renderer_review",
+  "source_ready_sha256": "8a4e0b0f605cf90a88eac3b16bd4ff5b4d40311161f4be71810e4b778d8227a0",
+  "scope": "Source+CPUfixtures only; no physicalperformance orpixelclaim"
+}

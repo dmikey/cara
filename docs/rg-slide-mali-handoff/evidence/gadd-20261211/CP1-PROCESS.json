@@ -1,0 +1,21 @@
+{
+  "passed": false,
+  "failure": null,
+  "pid": 4155,
+  "reaped": true,
+  "exit": 1,
+  "cleanup": [],
+  "session_members_after_reap": [],
+  "quiet_checks": 26,
+  "native_or_stage_launch_to_observed_reap_seconds": 14.730923207999998,
+  "wait4": {
+    "user_seconds": 1.941726,
+    "kernel_seconds": 4.7796009999999995,
+    "total_seconds": 6.721327,
+    "maxrss_bytes": 21839872
+  },
+  "sampled_session_rss_max_bytes": 20234240,
+  "session_rss_samples": 25,
+  "memory_scope": "4GiB sampled session aggregate plus per-child postexit wait4 maximum; not hard aggregate between samples",
+  "cleanup_policy": "Fresh own session groups only, TERM3s KILL3s then wait4s; cleanup descendants even after leader reap. No global/user-app signals."
+}

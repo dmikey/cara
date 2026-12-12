@@ -1,0 +1,7 @@
+{
+  "stage": "postexit offline reader",
+  "failure": "Tracked docs omit rawLCD payload; oldchecker used docs asrawbaseline",
+  "correction": "Use original retained outputs/R12, after exactSHA equality of receipt+logcat+remaplayout to tracked records",
+  "native_rerun": false,
+  "original_reader_preserved": true
+}

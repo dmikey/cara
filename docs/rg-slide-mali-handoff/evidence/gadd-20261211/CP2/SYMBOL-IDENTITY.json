@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "recorded_build_id_verified": true,
+  "build_id": "ea051b7497bd3a47dc8127d0071419f9396eea77",
+  "stripped_sha256": "a051a46a4b4bc9f8b6d2ffcfdee2aee43d34f780633d66f271436222e5b4120b",
+  "unstripped_sha256": "5a9ea37038e9e677d1710c90e09d550fed373aa8fffffd3d02349c20ac813dad",
+  "exact_existing_binary_audit": "STABLE-SUBRECT-ARTIFACT-AUDIT.json;actualdeviceAPKhashmatchedbeforelaunch"
+}

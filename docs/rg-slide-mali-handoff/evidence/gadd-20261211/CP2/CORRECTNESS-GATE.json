@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "samebinary_R12_selected_both_LCD_raw_metadata_ticks_exact": true,
+  "guest_files_exact": true,
+  "logged_required_work_exact": true,
+  "steady_remaps": 1800,
+  "steady_remap_bytes": 117964800,
+  "canonical_backing_actual": true,
+  "private_original_root_restored": true,
+  "scope": "Diagnostic correctness only; profiler completeness and overlap require separate gate."
+}

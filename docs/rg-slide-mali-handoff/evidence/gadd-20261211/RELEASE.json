@@ -1,0 +1,15 @@
+{
+  "released": true,
+  "source_ready_sha256": "8a4e0b0f605cf90a88eac3b16bd4ff5b4d40311161f4be71810e4b778d8227a0",
+  "review_passed": true,
+  "host_slot": "MALI_ONLY",
+  "clock": "HOST_CLOCK_MONOTONIC",
+  "expires_monotonic": 433573.646842,
+  "cases": [
+    "CP2"
+  ],
+  "next_case": null,
+  "supervisor_pid": 10530,
+  "monitor_guard_path": "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-canonical-cpu-guarded-20261211/.host-monitor-CP2.lock",
+  "monitor_guard_sha256": "e1768e0079517c2a16dea43b033e560c006543559b6202e56944a3a57fe5e30f"
+}
