@@ -1,0 +1,5 @@
+{
+  "reviewer": "/root/shared_renderer_review",
+  "ready_sha256": "603d816ede3a76f201a13c366e6023e1c217041e6b7a707f9074e2833e4d51f5",
+  "ACK": "Source/public hashes only. One bounded local private signing operation; no install/device/newseed/runtime/publicrelease admission."
+}

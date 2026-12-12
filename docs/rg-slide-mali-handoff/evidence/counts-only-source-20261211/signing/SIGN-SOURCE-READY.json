@@ -1,0 +1,20 @@
+{
+  "scope": "Reversible local private APK sign/audit only; no device/install/seed/runtime",
+  "deadline_seconds": 30,
+  "files_sha256": {
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/sign_private.py": "45e9c324a41da138eb911cfc6ea9eef9b6b6520298e602f2eda00112b3bc931f",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/tools/jdk-17.0.21.1+2-jre/Contents/Home/bin/java": "5713ed335b3828ef9294ce4a091acad7ee24af1db2622587b6f5ff0a9bd98bb3",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/tools/jdk-17.0.21.1+2-jre/Contents/Home/bin/keytool": "e617ea934c8b0ecbe24a74cba8583824731fe2fccb179c55aa6bc186da88897e",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/ci-artifacts/slide-native-symbols-atlas/apksigner.jar": "3716d9311e55d2b0918a2fd9d54ba9e406c5f6abeea700b287f11259bc163dec",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/ci-artifacts/cara-android-arm64-atlas-cpu-jit/app-debug.apk": "cbf09915ab6f3ef4459cab02cb376424283281e312ceede1b8bf2171227bfc75",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/ARTIFACT-NATIVE-AUDIT.json": "9f2637c1fd9a0a71e9a71d9fdae740c8d8d3403412def5d1711e6bc832187a99"
+  },
+  "protected_paths_only": [
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/private/profiling.p12",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/private/password"
+  ],
+  "expected_public_cert_SHA256": "6cb2845c923991221b19528bacf3d833dfbd81d3c2265e2813a1bb1d5dd6cfc3",
+  "no_protected_bytes_or_hashes": true,
+  "manifest_gate": "Actual binaryXML packageorg.cara.emu.debug+Androidnamespacedebuggabletrue BEFORE sign; post-sign native+manifestbyteequal",
+  "owned_sha256": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf"
+}

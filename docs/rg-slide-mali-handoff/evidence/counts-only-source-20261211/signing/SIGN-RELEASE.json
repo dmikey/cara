@@ -1,0 +1,8 @@
+{
+  "released": true,
+  "scope": "One reversible private local sign audit only; no device/install/native",
+  "source_ready_sha256": "603d816ede3a76f201a13c366e6023e1c217041e6b7a707f9074e2833e4d51f5",
+  "independent_review": true,
+  "host_slot": "MALI_ONLY",
+  "deadline_seconds": 30
+}

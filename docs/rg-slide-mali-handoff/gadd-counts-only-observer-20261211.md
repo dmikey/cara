@@ -71,3 +71,22 @@ and real count/LCD/tick/file closure remain required. No signing, installation,
 new seed, native replay or performance gain is claimed by this stage.
 
 [Offline audit and signer precheck](evidence/counts-only-source-20261211/artifact/)
+
+
+## Private signing closure
+
+The original authorized Cara Local Profiling identity was recovered by its known
+protected path and reused. Its public certificate exactly matches the existing
+private app. The fresh APK’s actual binary manifest identifies
+`org.cara.emu.debug` with the Android-namespaced debuggable flag before signing.
+Signature verification passed afterward, and both native libraries and the
+manifest remained byte-identical. The signed APK SHA-256 is
+`7cc562fc093d7646d7d49d8cf9bbf3b528d6ef5c8953bef9242b95bc45818bf6`.
+
+The reviewed, 30-second-bounded signing stage completed once in 2.457 seconds,
+exit 0, reaped with no remaining owned processes or cleanup. Credentials were
+consumed through protected file arguments; no secret material or hashes were
+exported. This resolves certificate compatibility only. Installation, a genuine
+new-fingerprint seed and the physical observer/work/LCD checks remain pending.
+
+[Public signing gate and source review](evidence/counts-only-source-20261211/signing/)

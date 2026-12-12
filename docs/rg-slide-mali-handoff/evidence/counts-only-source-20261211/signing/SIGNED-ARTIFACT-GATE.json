@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "source": "5521aebeb062a6fd150321f8220fca86486dd184",
+  "natural_engine": "1f38384dbd1bb83f29061b7b801e4d4e8f5a4050e255d260ddd078bf489ed83d",
+  "package": "org.cara.emu.debug",
+  "debuggable": true,
+  "certificate_SHA256": "6cb2845c923991221b19528bacf3d833dfbd81d3c2265e2813a1bb1d5dd6cfc3",
+  "signed_apk_SHA256": "7cc562fc093d7646d7d49d8cf9bbf3b528d6ef5c8953bef9242b95bc45818bf6",
+  "native_manifest_bytes_unchanged": true,
+  "private_signer_reused": true,
+  "credential_handling": "Existing protected file arguments only; no secret bytes read/copied/exported/printed by wrapper",
+  "installed": false,
+  "genuine_new_seed_pending": true
+}
