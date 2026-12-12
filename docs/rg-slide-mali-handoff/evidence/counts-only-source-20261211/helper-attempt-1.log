@@ -1,0 +1,1 @@
+PASS counts-only observer fields=205 event_scopes=4480 clocked_wall_reads=9760 clocked_cpu_reads=68 unclocked_wall_reads=0 unclocked_cpu_reads=0 exact_integer_work=1 bounded_transport=1 reset_policy=1

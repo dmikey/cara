@@ -62,7 +62,7 @@ bool BoundaryProbeEnabled() {
 #ifdef CARA_GL_CONTEXT_DISPATCH
     if (CommandQueue::Enabled()) return false;
 #endif
-    return requested && Common::FrameTiming::counters.enabled;
+    return requested && Common::FrameTiming::counters.enabled && Common::FrameTiming::counters.clocked;
 #else
     return false;
 #endif

@@ -28,6 +28,9 @@ struct TextureAcquisitionSamples {
 // Opt-in diagnostics on the emulation thread. No clocks are read during normal play.
 struct Counters {
     bool enabled = false;
+    // Private count collection can retain every work counter without phase clocks.
+    // Frame pacing and separately reported ROI clocks are not phase diagnostics.
+    bool clocked = true;
     // Requests, not unique frames: repeated command lists/draws/swaps count again.
     std::uint64_t pica_batch_irqs = 0;
     std::uint64_t repeat_candidates = 0;
@@ -261,6 +264,52 @@ struct Counters {
     std::uint64_t cpu_vertex_draws = 0;
 };
 inline thread_local Counters counters;
+// Keep the collection policy across a frame window/load reset.
+inline void ResetWindowCounters(Counters& value) {
+    const bool enabled = value.enabled, clocked = value.clocked;
+    value = {};
+    value.enabled = enabled;
+    value.clocked = clocked;
+}
+// Centralized phase-only clocks. Test hooks exercise the actual scope branches;
+// production builds always call the original clocks when clocked is true.
+inline std::chrono::steady_clock::time_point ReadPhaseWallClock() {
+    if (!counters.clocked) return {};
+#ifdef CARA_FRAME_TIMING_TEST_CLOCKS
+    return TestPhaseWallClock();
+#else
+    return std::chrono::steady_clock::now();
+#endif
+}
+inline double ReadPhaseCPUClock() {
+    if (!counters.clocked) return -1;
+#ifdef CARA_FRAME_TIMING_TEST_CLOCKS
+    return TestPhaseCPUClock();
+#else
+#if defined(CLOCK_THREAD_CPUTIME_ID)
+    timespec value{};
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &value) == 0)
+        return double(value.tv_sec) + double(value.tv_nsec) * 1e-9;
+#endif
+    return -1;
+#endif
+}
+
+
+// Called at the original post-upload bookkeeping point, after the original
+// trace/count admission. Keeping this mixed block together makes clock-free
+// collection retain exactly the lighting/fog byte and upload-kind updates.
+inline void RecordLightingFogUpload(std::uint64_t lighting_bytes, std::uint64_t fog_bytes,
+                                   std::chrono::steady_clock::time_point started,
+                                   bool clock_upload) {
+    const auto kind = lighting_bytes && fog_bytes ? 2 : fog_bytes ? 1 : 0;
+    ++counters.lut_upload_kinds[kind];
+    counters.lighting_lut_bytes += lighting_bytes;
+    counters.fog_lut_bytes += fog_bytes;
+    if (clock_upload && counters.clocked)
+        counters.lut_upload_wall_seconds[kind] +=
+            std::chrono::duration<double>(ReadPhaseWallClock() - started).count();
+}
 
 inline bool TextureAcquisitionProfileEnabled() {
     static const bool enabled = [] {
@@ -295,12 +344,13 @@ public:
         const auto index = static_cast<std::size_t>(phase);
         auto& value = counters.texture_acquisition_samples[index];
         ++value.calls;
+        if (!counters.clocked) return;
         static thread_local std::array<std::uint64_t,
             static_cast<std::size_t>(TextureAcquisitionPhase::Count)> sequence{};
         const auto mixed = std::uint32_t(++sequence[index]) * 0x9E3779B9u;
         if ((mixed >> 26) != 0) return;
         sample = &value.timing;
-        started = std::chrono::steady_clock::now();
+        started = ReadPhaseWallClock();
         cpu_started = ReadCPU();
         if (cpu_started < 0) {
             ++sample->clock_failures;
@@ -311,7 +361,7 @@ public:
         if (!sample) return;
         const double ended = ReadCPU();
         const double wall = std::chrono::duration<double>(
-            std::chrono::steady_clock::now() - started).count();
+            ReadPhaseWallClock() - started).count();
         if (ended < cpu_started) { ++sample->clock_failures; return; }
         sample->wall_seconds += wall;
         sample->cpu_seconds += ended - cpu_started;
@@ -321,12 +371,7 @@ public:
     TextureAcquisitionScope& operator=(const TextureAcquisitionScope&) = delete;
 private:
     static double ReadCPU() {
-#if defined(CLOCK_THREAD_CPUTIME_ID)
-        timespec value{};
-        if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &value) == 0)
-            return double(value.tv_sec) + double(value.tv_nsec) * 1e-9;
-#endif
-        return -1;
+        return ReadPhaseCPUClock();
     }
     PhaseCPUSamples* sample = nullptr;
     double cpu_started = 0;
@@ -345,9 +390,10 @@ enum class Phase { SurfaceRemap, SurfacePack, UniformUpload, LUTUpload, StreamMa
                    LUTTextureSetup, LUTTextureTransfer, LUTTextureRestore, FramebufferAttachment };
 class Scope {
 public:
-    explicit Scope(Phase phase_, bool enabled = true) : phase(phase_), active(counters.enabled && enabled) {
-        if (!active) return;
-        started = std::chrono::steady_clock::now();
+    explicit Scope(Phase phase_, bool enabled = true)
+        : phase(phase_), active(counters.enabled && enabled), clocked(active && counters.clocked) {
+        if (!active || !clocked) return;
+        started = ReadPhaseWallClock();
         int sample_phase = -1;
         if (phase == Phase::DrawSubmit) sample_phase = 0;
         else if (phase == Phase::VertexOrphanUpload) sample_phase = 1;
@@ -382,7 +428,7 @@ public:
     ~Scope() {
         if (!active) return;
         const double cpu_ended = cpu_sample ? ReadThreadCPUTime() : -1;
-        const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+        const double seconds = clocked ? std::chrono::duration<double>(ReadPhaseWallClock() - started).count() : 0;
         if (cpu_sample) {
             if (cpu_ended >= cpu_started) {
                 cpu_sample->wall_seconds += seconds;
@@ -484,12 +530,7 @@ private:
         return enabled;
     }
     static double ReadThreadCPUTime() {
-#if defined(CLOCK_THREAD_CPUTIME_ID)
-        timespec value{};
-        if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &value) == 0)
-            return double(value.tv_sec) + double(value.tv_nsec) * 1e-9;
-#endif
-        return -1;
+        return ReadPhaseCPUClock();
     }
     // Approximately one in 64 calls, reported as samples rather than a phase
     // total: deterministic selection and clock overhead can still bias results.
@@ -497,6 +538,7 @@ private:
     double cpu_started = 0;
     Phase phase;
     bool active;
+    bool clocked;
     std::chrono::steady_clock::time_point started;
 };
 } // namespace Common::FrameTiming

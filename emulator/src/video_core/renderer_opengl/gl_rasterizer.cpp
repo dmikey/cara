@@ -5089,7 +5089,8 @@ void RasterizerOpenGL::SyncAndUploadLUTsLF(bool uses_lighting, bool uses_fog) {
         const auto fog_bytes = bytes_used - lighting_bytes;
         const bool trace_upload = bytes_used && Common::FrameTiming::counters.enabled &&
                                   Common::FrameTiming::RenderBookkeepingProfileEnabled();
-        const auto start = trace_upload ? std::chrono::steady_clock::now()
+        const bool clock_upload = trace_upload && Common::FrameTiming::counters.clocked;
+        const auto start = clock_upload ? Common::FrameTiming::ReadPhaseWallClock()
                                         : std::chrono::steady_clock::time_point{};
         std::optional<GLESCommandTraceScope> upload_trace;
         if (bytes_used)
@@ -5117,15 +5118,8 @@ void RasterizerOpenGL::SyncAndUploadLUTsLF(bool uses_lighting, bool uses_fog) {
         }
 #ifdef __ANDROID__
         upload_trace.reset();
-        if (trace_upload) {
-            auto& counters = Common::FrameTiming::counters;
-            const auto kind = lighting_bytes && fog_bytes ? 2 : fog_bytes ? 1 : 0;
-            ++counters.lut_upload_kinds[kind];
-            counters.lighting_lut_bytes += lighting_bytes;
-            counters.fog_lut_bytes += fog_bytes;
-            counters.lut_upload_wall_seconds[kind] +=
-                std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
-        }
+        if (trace_upload)
+            Common::FrameTiming::RecordLightingFogUpload(lighting_bytes, fog_bytes, start, clock_upload);
 #endif
         texture_lf_buffer.FinishStaging(bytes_used);
     } else

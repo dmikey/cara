@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "reviewer": "/root/shared_renderer_review",
+  "source_ready_sha256": "c84cdfd547089f49546601fd6a3aff4cab5a5ba4846504da43476820399d5542",
+  "scope": "SOURCE+CPU component+narrow remote Android compile only",
+  "runtime8files_match_actual_CPU_fixture": true,
+  "metadata_hashes_verified": 4,
+  "unmeasured_fields_classification_corrected": true,
+  "required_old_strict_subset_preserved": true,
+  "existing_workflow": "android.yml",
+  "workflow_sha256": "56dd34de22d182ce13a4b5b22de4129f2e65515018466a46e06756164e8199d4",
+  "dispatch_inputs": {
+    "device_release": false,
+    "probe_only": false,
+    "preview": false
+  },
+  "no_104_suite_or_workflow_changes": true,
+  "APK_signature_install_native_seed_release": false
+}

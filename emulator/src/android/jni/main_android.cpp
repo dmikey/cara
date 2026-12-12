@@ -41,6 +41,7 @@
 #include "video_core/renderer_opengl/gl_attachment_trace.h"
 #endif
 #include "common/frame_timing.h"
+#include "common/frame_work_counts.h"
 #include "common/cpu_category_timing.h"
 #include "core/cheats/cheats.h"
 #include "core/core.h"
@@ -437,6 +438,47 @@ void BootGame(const std::string& path) {
     setenv("CARA_GL_SHADER_CENSUS", Config::Get(shader_census) ? "1" : "0", 1);
     const Config::ConfigInfo<bool> frames_only_key{{"Debug", "profile_frames_only"}, false};
     const bool frames_only = Config::Get(frames_only_key);
+    const Config::ConfigInfo<bool> counts_only_key{{"Debug", "profile_work_counts_only"}, false};
+    const bool counts_only = Config::Get(counts_only_key);
+    // Diagnostic env policies are immutable function statics in the renderer.
+    // A counts-only replay therefore requires a fresh process, as the private
+    // matched harness already does. Never reuse a previously cached policy.
+    static std::atomic<bool> boot_policy_seen{false};
+    const bool first_boot_policy = !boot_policy_seen.exchange(true, std::memory_order_relaxed);
+    if (counts_only) {
+        if (!first_boot_policy)
+            throw std::runtime_error("Counts-only requires a fresh emulator process");
+        const Config::ConfigInfo<bool> ordered{{"Debug", "ordered_gles_worker"}, false};
+        if (!frames_only || trace_render_phases || Config::Get(ordered))
+            throw std::runtime_error("Counts-only requires frames-only/direct GLES with phase tracing off");
+        // Other diagnostics own independent clocks (some force GPU completion).
+        // Reject combinations rather than silently changing their behavior.
+        for (const char* key : {
+            "CARA_GLES_ATTACHMENT_TRACE", "CARA_DRAW_COST_PROFILE", "CARA_GL_SHADER_CENSUS",
+            "CARA_STATE_APPLY_CPU_PROFILE", "CARA_TRACE_GLES_BOUNDARY_WAITS",
+            "CARA_TEXTURE_COPY_TRACE",
+            "CARA_TRACE_GLES_GPU_TIMING", "CARA_TRACE_GLES_GPU_TIMESTAMPS",
+            "CARA_TRACE_GLES_GPU_COMMANDS", "CARA_TRACE_GLES_GPU_LISTS",
+            "CARA_TRACE_GLES_SWAP_TIMING", "CARA_READBACK_WAIT_TRACE",
+            "CARA_SURFACE_FLUSH_TRACE", "CARA_SURFACE_UPLOAD_TRACE",
+            "CARA_SURFACE_VALIDATION_COPY_TRACE", "CARA_PICA_COMMAND_PROFILE",
+            "CARA_LUT_EFFECTIVE_CHANGE_PROFILE", "CARA_PICA_POST_IRQ_PROFILE"}) {
+            const char* value = std::getenv(key);
+            if (value && std::strcmp(value, "1") == 0)
+                throw std::runtime_error(std::string("Counts-only conflicts with ")+key);
+        }
+        for (const char* key : {"CARA_VERTEX_FALLBACK_TRACE", "CARA_VERTEX_REUSE_TRACE"})
+            if (std::getenv(key)) throw std::runtime_error(std::string("Counts-only conflicts with ")+key);
+        const Config::ConfigInfo<bool> trace_wall{{"Debug", "trace_renderer_timing"}, false};
+        const Config::ConfigInfo<bool> trace_cpu_counts{{"Debug", "trace_cpu_categories"}, false};
+        const Config::ConfigInfo<bool> copy_census{{"Debug", "gles_copy_image_census"}, false};
+        if (Config::Get(trace_wall) || Config::Get(trace_cpu_counts) || Config::Get(copy_census))
+            throw std::runtime_error("Counts-only cannot be combined with renderer/category timing");
+        // This gate preserves integer bookkeeping, not its timing clocks.
+        setenv("CARA_RENDER_BOOKKEEPING_PROFILE", "1", 1);
+        setenv("CARA_TEXTURE_ACQUISITION_PROFILE", "1", 1);
+        setenv("CARA_PHASE_CPU_TIMING", "0", 1);
+    }
     const char* attachment_trace = std::getenv("CARA_GLES_ATTACHMENT_TRACE");
     if (frames_only && attachment_trace && std::strcmp(attachment_trace, "1") == 0)
         throw std::runtime_error("Framebuffer attribution cannot run during quiet timing");
@@ -446,8 +488,9 @@ void BootGame(const std::string& path) {
     setenv("CARA_CPU_CATEGORY_TIMING", !frames_only && Config::Get(trace_cpu) ? "1" : "0", 1);
     auto& phases = Common::FrameTiming::counters;
     phases = {};
-    phases.enabled = !frames_only && Config::Get(trace_timing);
-    const bool cpu_categories = phases.enabled && Common::CPUCategoryTiming::DiagnosticEnabled();
+    phases.enabled = counts_only || (!frames_only && Config::Get(trace_timing));
+    phases.clocked = !counts_only;
+    const bool cpu_categories = phases.enabled && phases.clocked && Common::CPUCategoryTiming::DiagnosticEnabled();
     if (OpenGL::StateApplyCPU::Enabled() && (!cpu_categories || !trace_render_phases))
         throw std::runtime_error("StateApply CPU diagnostic requires both phase and category counters");
     OpenGL::StateApplyCPU::BeginSession();
@@ -618,9 +661,7 @@ void BootGame(const std::string& path) {
         frame_count = 0;
         worst_frame = 0;
         worst_time = 0;
-        const bool enabled = phases.enabled;
-        phases = {};
-        phases.enabled = enabled;
+        Common::FrameTiming::ResetWindowCounters(phases);
         OpenGL::StateApplyCPU::Reset();
         if (cpu_categories) Common::CPUCategoryTiming::Reset();
         previous_tail = {};
@@ -1171,6 +1212,12 @@ void BootGame(const std::string& path) {
                             __android_log_write(ANDROID_LOG_INFO, "CaraPerf", reuse.c_str());
                             __android_log_write(ANDROID_LOG_INFO, "CaraPerf", message.c_str());
                             } // ordinary diagnostic reports
+                            if (counts_only && !Common::FrameTiming::WriteWorkCounts(
+                                    phases, getpid(), gettid(), frame,
+                                    [](const char* row) {
+                                        return __android_log_write(ANDROID_LOG_INFO, "CaraPerf", row) >= 0;
+                                    }))
+                                throw std::runtime_error("Counts-only work window export failed");
                             reset_trace();
                         }
                     }

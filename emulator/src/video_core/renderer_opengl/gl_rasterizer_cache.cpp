@@ -1242,7 +1242,9 @@ void CachedSurface::DownloadGLTexture(const Common::Rectangle<u32>& rect) {
     }
     glPixelStorei(GL_PACK_ROW_LENGTH, 0);
     if (repack_color) {
-        const auto started = std::chrono::steady_clock::now();
+        const bool clock_pack = Common::FrameTiming::counters.clocked;
+        const auto started = clock_pack ? Common::FrameTiming::ReadPhaseWallClock()
+                                        : std::chrono::steady_clock::time_point{};
         Common::FrameTiming::Scope pack_timing(Common::FrameTiming::Phase::SurfacePack);
         Cara::TextureCopyTrace::Scope copy_pack_phase(Cara::TextureCopyTrace::Phase::Repack);
         const u8* source = rgba_readback_buffer.data();
@@ -1259,7 +1261,7 @@ void CachedSurface::DownloadGLTexture(const Common::Rectangle<u32>& rect) {
                 }
             }
         }
-        last_download_pack_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+        last_download_pack_seconds = clock_pack ? std::chrono::duration<double>(Common::FrameTiming::ReadPhaseWallClock() - started).count() : 0;
     }
 }
 

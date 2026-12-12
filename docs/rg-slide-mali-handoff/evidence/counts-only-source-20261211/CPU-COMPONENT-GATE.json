@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "scope": "CPU COMPONENT ONLY; no JNI/GL/device/native/graphics performance proof",
+  "source_ready_sha256": "247c498caa12d66d485deb83e557d5124c65d8d460106e997f09352d9bf32981",
+  "compile_observed_wall_seconds": 2.308380625,
+  "helper_observed_wall_seconds": 0.57310125,
+  "sanitizers": "ASan+UBSan clean; leak detection explicitly off on this Mac; no leak proof",
+  "actual_shared_scope_events": 4480,
+  "integer_schema_transport_fields": 205,
+  "producer_subsets_exercised": [
+    "35 FrameTiming Phase scopes",
+    "8 TextureAcquisition call counters",
+    "lighting/fog mixed postupload counter helper",
+    "CPUCategoryScope clock gate; direct ROI CPU method remains available"
+  ],
+  "clocked_fixture_hook_reads": {
+    "wall": 9760,
+    "CPU": 68
+  },
+  "unclocked_fixture_hook_reads": {
+    "wall": 0,
+    "CPU": 0
+  },
+  "reset_policy_preserved": true,
+  "bounded_transport_and_uint64_boundary_rejections": true,
+  "all_205_real_backend_producer_paths_proven": false,
+  "APK_build_or_native_release": false,
+  "host_monitor": "5+2 proper-host checks; bothchildren0/reaped/cleanup[]; originalmonitor source unchanged"
+}

@@ -1,0 +1,25 @@
+{
+  "stage": "FUTURE_PRIVATE_BUILD_PLAN_NO_APK_OR_NATIVE_RELEASE",
+  "workflow": ".github/workflows/android.yml",
+  "workflow_sha256": "56dd34de22d182ce13a4b5b22de4129f2e65515018466a46e06756164e8199d4",
+  "narrow_dispatch": {
+    "device_release": false,
+    "probe_only": false,
+    "preview": false
+  },
+  "CI_scope": "Existing apk matrix only: AndroidAtlas+GLES32 debugAPK and exactnative symbols; no standaloneprobe/device-release/closed104suite. Do not claim otherCI green. No workflow edits. Sourcepush [skip ci] prevents broad automatic build.yml; one explicit android.yml dispatch after exact source review/commit binding.",
+  "artifact_gate": [
+    "exact workflowheadcommit/ref andbothmatrixjobsPASS",
+    "source-revision.txt exactcommit; actualstripped/unstripped ELF AArch64 .text+buildID equal",
+    "DynarmicCPU andFastInterp present; CPUshaderJIT absent; no test-clock fixture hooks inAPK",
+    "all205workcountnames+counts-onlyConfig+metadata+freshpolicyguard markers present inallocatednative source",
+    "natural actualcoreFP new/verified; not oldbf77 orcopiedstateheader"
+  ],
+  "signing_gate": "Reuseexistingauthorizedtask-privatepackagecertificate fororg.cara.emu.debug; verify actualmanifest/debuggable/ABI/signature/certSHA beforeinstall. No publicpackage update, uninstall, data deletion, signingkey export ornewidentity. Preserve protectedapp/datadigests. IfsignermismatchSTOP.",
+  "new_seed": "Onlyafterbinary/sign/sourceobservergates+exclusivehost/devicelease: normalboot sameDarkMoonROM JIT100/1x/sound/alltimers/AFSoff/UBOstatepacked flags. ReachWhereToLuigi legitimately; ordinarysave innewownroot. VerifyactualengineFP/backend2/payload digest/size; freeze archive/cache/userfiles undernewidentity. Oldseed/userfiles intact; noforeignstate/headerpatch.",
+  "observer_gate": "Newbinary/sameseed fineON control vscounts-only case atpolicy0+canonical1, exactselectedbothLCD/ticks/files andall priorstrict required vectors+actual3remaps/196608Bperref; positiveactual PICA/draw/upload/index/persistentUBO/remap witness, coldinitLUTpositive whenexpected. Phaseclocksoff component/source/codegen+actualmetadata, complete52parts/205names perwindow; anymissing/unknown/sentinel/drop STOP. Diagnostic-disabled fieldsunmeasured, notzeroGPUwaits. Noisytimecasesnotperformanceproof.",
+  "cold_warm": "Firstwindow maycompile andinitializeLUT; validatepositiveLUTpath there. WarmLUTzero legitimate onlyaftercoldinit witness, notstandalonecoverageproof. Separateknowncompilationincidence fromsteadycase times. DriverprivatecachewarmthUNKNOWN.",
+  "policy_correctness": "Onlyafterobservergate, samefuturebinary/newseed counts-only0\u21921 pair withcanonical1both, exactrequiredwork/remapvectors+bothLCD/ticks/files; existing104componentfixtureclosednotrerun. Eachcaseonce,nextonlypreviousFULLPASS, stopfirstfailure.",
+  "policy_timing": "Onlyafterallgates, onefreshnamedOFF\u2192ON\u2192ON\u2192OFFsamebinary/seed/cache+canonical1count-ledger-observed quartet;600completerawframes121..720/36chunks+52workpartseachwindow/noinput/no screenshots/externalprofiler; JIT100/1x/sound/AFSoff, all original guestGPU work/timing/errorchecks. Exactactualrequiredvectorsandhostremapcalls/bytes inALLcases; CPU/wall/p99/worst/rolling/lifetime guards beyondOFFdrift; anyfailurestop/noautoretry/norelaxedguard. Passiveledgeroverheadscopetoobservedcomparisons, notuniversalproductionperformance.",
+  "localhost_stage": "NoAndroidlocalcompile/sign/install/seed/native whileM1quietcohort; remoteCIcompile mayrun inparallelonlyafterexplicitparent/sourcegate. Recordquietlocks/protectedapps/foreigncompiler checks andindependentownedcleanup/configrestore likeCP2serializedguard."
+}

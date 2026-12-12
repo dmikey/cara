@@ -1,0 +1,23 @@
+{
+  "stage": "SOURCE_READY_CPU_COMPONENT_PASS_APK_NATIVE_NOT_RELEASED",
+  "runtime_files_sha256": {
+    "emulator/src/android/jni/main_android.cpp": "895fa761b1794b836d59b02d75e978ec9dafb544efb2822ed6d9485fe1554a09",
+    "emulator/src/common/frame_timing.h": "f3c019c830e2de08e8c33f46eb9a7af6a77e360447670644dd280eb6da06fce4",
+    "emulator/src/common/frame_work_counts.h": "f27614ab78cddcc2f5f9a76d9e9ef1b1a9b377d78019a094f997a1e2ccd67086",
+    "emulator/src/common/cpu_category_timing.h": "046adc7b15d74a18beaf61fb7dfb6cfc2fb756c9c2ac6c54185c32312f0d0ce4",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp": "d5392ac8088c487d1388da3b2d856ebfdbc8abdab228aec01d175f1369a254c1",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp": "cf88f21d81b38d4f282ad468a5715f341b2dfddf9e619eb5a480bac12f46b1bd",
+    "emulator/src/video_core/renderer_opengl/renderer_opengl.cpp": "c9bc2a17bb8f45d87ee2379195d9921ebf77364c07ab8e914b9285aa231b03a2",
+    "emulator/src/frame_work_counts_self_test.cpp": "b6173b5bfbf936d9219e0d16ad02adf24857cb5da8de671b7f8fd81b46b3e445"
+  },
+  "metadata_files_sha256": {
+    "CPU-COMPONENT-GATE.json": "d1e4e996fe0b4347f3059bf0d34b60e7264bdb802f1890cd3ede9249db6b6de5",
+    "INTEGER-FIELD-INVENTORY.json": "73cbd5e611c4c2a7341c23844e0ca82016a17343050b7bc20a152bf49d52d749",
+    "SOURCE-AUDIT.json": "efcb00199969ac06b94c0f9cb05e845a206c8ae14f6703bfe181eacf9ac8e5ed",
+    "PRIVATE-BUILD-AND-DEVICE-PLAN.json": "fba600a96b96322a721bff0c443ad5f2c07611eca8442d648107b84ffc1fac2c"
+  },
+  "default_enabled": false,
+  "renderer_policy_or_UI_changed": false,
+  "new_natural_FP_and_genuine_seed_required": true,
+  "full_real_producer_work_and_LCD_gate_pending": true
+}

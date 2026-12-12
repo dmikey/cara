@@ -1,0 +1,2264 @@
+{
+  "fields": [
+    [
+      "pica_batch_irqs",
+      "pica_batch_irqs"
+    ],
+    [
+      "repeat_candidates",
+      "repeat_candidates"
+    ],
+    [
+      "repeat_issued",
+      "repeat_issued"
+    ],
+    [
+      "pica_command_lists",
+      "pica_command_lists"
+    ],
+    [
+      "pica_shader_stream_packets",
+      "pica_shader_stream_packets"
+    ],
+    [
+      "pica_shader_stream_words",
+      "pica_shader_stream_words"
+    ],
+    [
+      "pica_draw_requests",
+      "pica_draw_requests"
+    ],
+    [
+      "pica_post_irq_submissions",
+      "pica_post_irq_submissions"
+    ],
+    [
+      "pica_post_irq_writes",
+      "pica_post_irq_writes"
+    ],
+    [
+      "pica_post_irq_draw_requests",
+      "pica_post_irq_draw_requests"
+    ],
+    [
+      "pica_post_irq_jumps",
+      "pica_post_irq_jumps"
+    ],
+    [
+      "pica_first_irq_remaining_words",
+      "pica_first_irq_remaining_words"
+    ],
+    [
+      "experimental_ppf_scheduled",
+      "experimental_ppf_scheduled"
+    ],
+    [
+      "experimental_ppf_delivered",
+      "experimental_ppf_delivered"
+    ],
+    [
+      "experimental_ppf_modeled_ns",
+      "experimental_ppf_modeled_ns"
+    ],
+    [
+      "experimental_ppf_queued_ticks",
+      "experimental_ppf_queued_ticks"
+    ],
+    [
+      "experimental_p3d_scheduled",
+      "experimental_p3d_scheduled"
+    ],
+    [
+      "experimental_p3d_delivered",
+      "experimental_p3d_delivered"
+    ],
+    [
+      "experimental_p3d_retired",
+      "experimental_p3d_retired"
+    ],
+    [
+      "experimental_p3d_modeled_ns",
+      "experimental_p3d_modeled_ns"
+    ],
+    [
+      "experimental_p3d_queued_ticks",
+      "experimental_p3d_queued_ticks"
+    ],
+    [
+      "top_buffer_swaps",
+      "top_buffer_swaps"
+    ],
+    [
+      "stereo_top_buffer_swaps",
+      "stereo_top_buffer_swaps"
+    ],
+    [
+      "texture_lookup_checks",
+      "texture_lookup_checks"
+    ],
+    [
+      "texture_lookup_hits",
+      "texture_lookup_hits"
+    ],
+    [
+      "texture_lookup_misses",
+      "texture_lookup_misses"
+    ],
+    [
+      "texture_lookup_stores",
+      "texture_lookup_stores"
+    ],
+    [
+      "texture_lookup_ambiguous_rejects",
+      "texture_lookup_ambiguous_rejects"
+    ],
+    [
+      "texture_lookup_epoch_rejects",
+      "texture_lookup_epoch_rejects"
+    ],
+    [
+      "texture_lookup_verified_hits",
+      "texture_lookup_verified_hits"
+    ],
+    [
+      "texture_lookup_verify_mismatches",
+      "texture_lookup_verify_mismatches"
+    ],
+    [
+      "draw_framebuffer_acquire_calls",
+      "draw_framebuffer_acquire_calls"
+    ],
+    [
+      "draw_texture_acquire_calls",
+      "draw_texture_acquire_calls"
+    ],
+    [
+      "draw_shader_setup_calls",
+      "draw_shader_setup_calls"
+    ],
+    [
+      "draw_dirty_invalidate_calls",
+      "draw_dirty_invalidate_calls"
+    ],
+    [
+      "render_reinterpret_check_calls",
+      "render_reinterpret_check_calls"
+    ],
+    [
+      "render_reinterpret_invocations",
+      "render_reinterpret_invocations"
+    ],
+    [
+      "render_reinterpret_find_calls",
+      "render_reinterpret_find_calls"
+    ],
+    [
+      "render_reinterpret_avoided_calls",
+      "render_reinterpret_avoided_calls"
+    ],
+    [
+      "render_reinterpret_repeat_opportunities",
+      "render_reinterpret_repeat_opportunities"
+    ],
+    [
+      "contiguous_transfer_loads",
+      "contiguous_transfer_loads"
+    ],
+    [
+      "contiguous_transfer_stores",
+      "contiguous_transfer_stores"
+    ],
+    [
+      "contiguous_transfer_bytes",
+      "contiguous_transfer_bytes"
+    ],
+    [
+      "framebuffer_attachment_calls.0",
+      "framebuffer_attachment_calls[0]"
+    ],
+    [
+      "framebuffer_attachment_calls.1",
+      "framebuffer_attachment_calls[1]"
+    ],
+    [
+      "framebuffer_attachment_calls.2",
+      "framebuffer_attachment_calls[2]"
+    ],
+    [
+      "framebuffer_attachment_calls.3",
+      "framebuffer_attachment_calls[3]"
+    ],
+    [
+      "surface_subrect_candidates",
+      "surface_subrect_candidates"
+    ],
+    [
+      "surface_subrect_early_rejects",
+      "surface_subrect_early_rejects"
+    ],
+    [
+      "texture_exact_candidates",
+      "texture_exact_candidates"
+    ],
+    [
+      "texture_exact_wrong_layout",
+      "texture_exact_wrong_layout"
+    ],
+    [
+      "texture_exact_early_rejects",
+      "texture_exact_early_rejects"
+    ],
+    [
+      "texture_exact_validity_lookups",
+      "texture_exact_validity_lookups"
+    ],
+    [
+      "vertex_index_cache_hits",
+      "vertex_index_cache_hits"
+    ],
+    [
+      "vertex_index_cache_misses",
+      "vertex_index_cache_misses"
+    ],
+    [
+      "vertex_index_cache_bytes",
+      "vertex_index_cache_bytes"
+    ],
+    [
+      "vertex_index_compare_span_bytes",
+      "vertex_index_compare_span_bytes"
+    ],
+    [
+      "packed_vertices_guest_copy_bytes",
+      "packed_vertices_guest_copy_bytes"
+    ],
+    [
+      "packed_vertices_constant_copy_bytes",
+      "packed_vertices_constant_copy_bytes"
+    ],
+    [
+      "packed_vertices_resize_zero_bytes",
+      "packed_vertices_resize_zero_bytes"
+    ],
+    [
+      "packed_vertices_clear_bytes",
+      "packed_vertices_clear_bytes"
+    ],
+    [
+      "packed_vertices_leased_bytes",
+      "packed_vertices_leased_bytes"
+    ],
+    [
+      "vertex_shared_upload_bytes",
+      "vertex_shared_upload_bytes"
+    ],
+    [
+      "texture_feedback_copies",
+      "texture_feedback_copies"
+    ],
+    [
+      "texture_feedback_copy_bytes",
+      "texture_feedback_copy_bytes"
+    ],
+    [
+      "lit_pair_probe_draws",
+      "lit_pair_probe_draws"
+    ],
+    [
+      "lit_pair_probe_unavailable_draws",
+      "lit_pair_probe_unavailable_draws"
+    ],
+    [
+      "lit_pair_probe_vertices",
+      "lit_pair_probe_vertices"
+    ],
+    [
+      "lit_pair_probe_unique_pairs",
+      "lit_pair_probe_unique_pairs"
+    ],
+    [
+      "lit_pair_probe_baseline_vs_runs",
+      "lit_pair_probe_baseline_vs_runs"
+    ],
+    [
+      "lit_pair_probe_lru16_misses",
+      "lit_pair_probe_lru16_misses"
+    ],
+    [
+      "lit_pair_probe_lru32_misses",
+      "lit_pair_probe_lru32_misses"
+    ],
+    [
+      "lit_pair_probe_lru16_vs_runs",
+      "lit_pair_probe_lru16_vs_runs"
+    ],
+    [
+      "lit_pair_probe_lru32_vs_runs",
+      "lit_pair_probe_lru32_vs_runs"
+    ],
+    [
+      "lit_pair_probe_pair_table_bytes",
+      "lit_pair_probe_pair_table_bytes"
+    ],
+    [
+      "lit_pair_probe_selected_draws",
+      "lit_pair_probe_selected_draws"
+    ],
+    [
+      "lit_pair_probe_selected_baseline_vs_runs",
+      "lit_pair_probe_selected_baseline_vs_runs"
+    ],
+    [
+      "lit_pair_probe_selected_lru32_vs_runs",
+      "lit_pair_probe_selected_lru32_vs_runs"
+    ],
+    [
+      "vertex_upload_reused_bytes",
+      "vertex_upload_reused_bytes"
+    ],
+    [
+      "vertex_upload_reused_textures",
+      "vertex_upload_reused_textures"
+    ],
+    [
+      "vertex_upload_bytes",
+      "vertex_upload_bytes"
+    ],
+    [
+      "vertex_index_upload_bytes",
+      "vertex_index_upload_bytes"
+    ],
+    [
+      "gpu_input_records",
+      "gpu_input_records"
+    ],
+    [
+      "gpu_indexed_input_draws",
+      "gpu_indexed_input_draws"
+    ],
+    [
+      "gpu_packed_input_draws",
+      "gpu_packed_input_draws"
+    ],
+    [
+      "packed_validation_failures",
+      "packed_validation_failures"
+    ],
+    [
+      "packed_verified_draws",
+      "packed_verified_draws"
+    ],
+    [
+      "vertex_orphan_upload_bytes",
+      "vertex_orphan_upload_bytes"
+    ],
+    [
+      "vertex_gl_image_calls",
+      "vertex_gl_image_calls"
+    ],
+    [
+      "vertex_gl_subimage_calls",
+      "vertex_gl_subimage_calls"
+    ],
+    [
+      "vertex_upload_bank_budget_bytes",
+      "vertex_upload_bank_budget_bytes"
+    ],
+    [
+      "vertex_reuse_expanded",
+      "vertex_reuse_expanded"
+    ],
+    [
+      "vertex_reuse_unique",
+      "vertex_reuse_unique"
+    ],
+    [
+      "vertex_reuse_attribute_bytes",
+      "vertex_reuse_attribute_bytes"
+    ],
+    [
+      "vertex_reuse_unique_attribute_bytes",
+      "vertex_reuse_unique_attribute_bytes"
+    ],
+    [
+      "vertex_reuse_invalid_draws",
+      "vertex_reuse_invalid_draws"
+    ],
+    [
+      "stream_map_calls",
+      "stream_map_calls"
+    ],
+    [
+      "stream_unmap_calls",
+      "stream_unmap_calls"
+    ],
+    [
+      "stream_mapped_bytes",
+      "stream_mapped_bytes"
+    ],
+    [
+      "lut_texture_uploads",
+      "lut_texture_uploads"
+    ],
+    [
+      "lut_texture_bytes",
+      "lut_texture_bytes"
+    ],
+    [
+      "lighting_lut_pbo_uploads",
+      "lighting_lut_pbo_uploads"
+    ],
+    [
+      "lighting_lut_pbo_fallbacks",
+      "lighting_lut_pbo_fallbacks"
+    ],
+    [
+      "surface_remap_calls",
+      "surface_remap_calls"
+    ],
+    [
+      "surface_remap_bytes",
+      "surface_remap_bytes"
+    ],
+    [
+      "surface_read_pixels_calls",
+      "surface_read_pixels_calls"
+    ],
+    [
+      "mailbox_calls",
+      "mailbox_calls"
+    ],
+    [
+      "mailbox_cv_calls",
+      "mailbox_cv_calls"
+    ],
+    [
+      "mailbox_cv_timeouts",
+      "mailbox_cv_timeouts"
+    ],
+    [
+      "mailbox_wait_present_sum",
+      "mailbox_wait_present_sum"
+    ],
+    [
+      "mailbox_clock_failures",
+      "mailbox_clock_failures"
+    ],
+    [
+      "surface_download_calls",
+      "surface_download_calls"
+    ],
+    [
+      "surface_download_bytes",
+      "surface_download_bytes"
+    ],
+    [
+      "cpu_surface_invalidations",
+      "cpu_surface_invalidations"
+    ],
+    [
+      "shader_compile_calls",
+      "shader_compile_calls"
+    ],
+    [
+      "lit_draws",
+      "lit_draws"
+    ],
+    [
+      "fog_draws",
+      "fog_draws"
+    ],
+    [
+      "lit_fog_draws",
+      "lit_fog_draws"
+    ],
+    [
+      "lighting_lut_bytes",
+      "lighting_lut_bytes"
+    ],
+    [
+      "fog_lut_bytes",
+      "fog_lut_bytes"
+    ],
+    [
+      "lut_upload_kinds.0",
+      "lut_upload_kinds[0]"
+    ],
+    [
+      "lut_upload_kinds.1",
+      "lut_upload_kinds[1]"
+    ],
+    [
+      "lut_upload_kinds.2",
+      "lut_upload_kinds[2]"
+    ],
+    [
+      "active_light_sum",
+      "active_light_sum"
+    ],
+    [
+      "guest_ticks",
+      "guest_ticks"
+    ],
+    [
+      "last_guest_pc.0",
+      "last_guest_pc[0]"
+    ],
+    [
+      "last_guest_pc.1",
+      "last_guest_pc[1]"
+    ],
+    [
+      "last_guest_pc.2",
+      "last_guest_pc[2]"
+    ],
+    [
+      "last_guest_pc.3",
+      "last_guest_pc[3]"
+    ],
+    [
+      "guest_core_ticks.0",
+      "guest_core_ticks[0]"
+    ],
+    [
+      "guest_core_ticks.1",
+      "guest_core_ticks[1]"
+    ],
+    [
+      "guest_core_ticks.2",
+      "guest_core_ticks[2]"
+    ],
+    [
+      "guest_core_ticks.3",
+      "guest_core_ticks[3]"
+    ],
+    [
+      "vertex_upload_fallbacks",
+      "vertex_upload_fallbacks"
+    ],
+    [
+      "vertex_storage_allocations",
+      "vertex_storage_allocations"
+    ],
+    [
+      "vertex_pool_peak_bytes",
+      "vertex_pool_peak_bytes"
+    ],
+    [
+      "shader_calls",
+      "shader_calls"
+    ],
+    [
+      "gpu_feedback_vertex_draws",
+      "gpu_feedback_vertex_draws"
+    ],
+    [
+      "gpu_feedback_source_vertices",
+      "gpu_feedback_source_vertices"
+    ],
+    [
+      "gpu_lit_pair_draws",
+      "gpu_lit_pair_draws"
+    ],
+    [
+      "gpu_lit_pair_vertices",
+      "gpu_lit_pair_vertices"
+    ],
+    [
+      "gpu_lit_pair_ids",
+      "gpu_lit_pair_ids"
+    ],
+    [
+      "lit_index_selection.packed_input_required",
+      "lit_index_selection.packed_input_required"
+    ],
+    [
+      "lit_index_selection.shadow_route",
+      "lit_index_selection.shadow_route"
+    ],
+    [
+      "lit_index_selection.feedback_route",
+      "lit_index_selection.feedback_route"
+    ],
+    [
+      "lit_index_selection.pair_data_unavailable",
+      "lit_index_selection.pair_data_unavailable"
+    ],
+    [
+      "lit_index_selection.reuse_below_threshold",
+      "lit_index_selection.reuse_below_threshold"
+    ],
+    [
+      "lit_index_selection.selected",
+      "lit_index_selection.selected"
+    ],
+    [
+      "lit_index_selection.program_pending",
+      "lit_index_selection.program_pending"
+    ],
+    [
+      "lit_index_selection.topology.0",
+      "lit_index_selection.topology[0]"
+    ],
+    [
+      "lit_index_selection.topology.1",
+      "lit_index_selection.topology[1]"
+    ],
+    [
+      "lit_index_selection.topology.2",
+      "lit_index_selection.topology[2]"
+    ],
+    [
+      "lit_index_selection.topology.3",
+      "lit_index_selection.topology[3]"
+    ],
+    [
+      "gpu_indexed_shader_fallbacks",
+      "gpu_indexed_shader_fallbacks"
+    ],
+    [
+      "gpu_native_element_draws",
+      "gpu_native_element_draws"
+    ],
+    [
+      "gpu_native_elements_saved",
+      "gpu_native_elements_saved"
+    ],
+    [
+      "runtime_tev_selections",
+      "runtime_tev_selections"
+    ],
+    [
+      "deferred_lighting_fog_lut_syncs",
+      "deferred_lighting_fog_lut_syncs"
+    ],
+    [
+      "persistent_uniform_writes",
+      "persistent_uniform_writes"
+    ],
+    [
+      "persistent_uniform_waits",
+      "persistent_uniform_waits"
+    ],
+    [
+      "masked_color_draws",
+      "masked_color_draws"
+    ],
+    [
+      "masked_color_noop",
+      "masked_color_noop"
+    ],
+    [
+      "masked_color_alpha_always",
+      "masked_color_alpha_always"
+    ],
+    [
+      "masked_color_alpha_never",
+      "masked_color_alpha_never"
+    ],
+    [
+      "masked_color_noop_alpha_always",
+      "masked_color_noop_alpha_always"
+    ],
+    [
+      "masked_color_lit",
+      "masked_color_lit"
+    ],
+    [
+      "masked_color_existing",
+      "masked_color_existing"
+    ],
+    [
+      "masked_color_cube_alias",
+      "masked_color_cube_alias"
+    ],
+    [
+      "masked_color_lut_alias",
+      "masked_color_lut_alias"
+    ],
+    [
+      "masked_color_nonzero_images",
+      "masked_color_nonzero_images"
+    ],
+    [
+      "masked_color_sampler_alias.0",
+      "masked_color_sampler_alias[0]"
+    ],
+    [
+      "masked_color_sampler_alias.1",
+      "masked_color_sampler_alias[1]"
+    ],
+    [
+      "masked_color_sampler_alias.2",
+      "masked_color_sampler_alias[2]"
+    ],
+    [
+      "readonly_color_attempts",
+      "readonly_color_attempts"
+    ],
+    [
+      "readonly_color_retained",
+      "readonly_color_retained"
+    ],
+    [
+      "readonly_color_feedback_rejects",
+      "readonly_color_feedback_rejects"
+    ],
+    [
+      "readonly_color_alias_rejects",
+      "readonly_color_alias_rejects"
+    ],
+    [
+      "depth_only_fbo_eligible",
+      "depth_only_fbo_eligible"
+    ],
+    [
+      "depth_only_fbo_acquires",
+      "depth_only_fbo_acquires"
+    ],
+    [
+      "depth_only_fbo_attachments",
+      "depth_only_fbo_attachments"
+    ],
+    [
+      "depth_only_fbo_hits",
+      "depth_only_fbo_hits"
+    ],
+    [
+      "depth_only_fbo_failures",
+      "depth_only_fbo_failures"
+    ],
+    [
+      "color_fill_fbo_acquires",
+      "color_fill_fbo_acquires"
+    ],
+    [
+      "color_fill_fbo_attachments",
+      "color_fill_fbo_attachments"
+    ],
+    [
+      "color_fill_fbo_hits",
+      "color_fill_fbo_hits"
+    ],
+    [
+      "draw_fbo_hits",
+      "draw_fbo_hits"
+    ],
+    [
+      "draw_fbo_builds",
+      "draw_fbo_builds"
+    ],
+    [
+      "gpu_direct_vertex_draws",
+      "gpu_direct_vertex_draws"
+    ],
+    [
+      "gpu_direct_vertices",
+      "gpu_direct_vertices"
+    ],
+    [
+      "gpu_direct_unique_inputs",
+      "gpu_direct_unique_inputs"
+    ],
+    [
+      "vertex_input_stage_draws",
+      "vertex_input_stage_draws"
+    ],
+    [
+      "vertex_configured_input_registers",
+      "vertex_configured_input_registers"
+    ],
+    [
+      "vertex_selected_input_registers",
+      "vertex_selected_input_registers"
+    ],
+    [
+      "vertex_pruned_input_draws",
+      "vertex_pruned_input_draws"
+    ],
+    [
+      "gpu_vertex_draws",
+      "gpu_vertex_draws"
+    ],
+    [
+      "gpu_vertices",
+      "gpu_vertices"
+    ],
+    [
+      "cpu_vertex_draws",
+      "cpu_vertex_draws"
+    ],
+    [
+      "texture_acquisition_samples.0.calls",
+      "texture_acquisition_samples[0].calls"
+    ],
+    [
+      "texture_acquisition_samples.1.calls",
+      "texture_acquisition_samples[1].calls"
+    ],
+    [
+      "texture_acquisition_samples.2.calls",
+      "texture_acquisition_samples[2].calls"
+    ],
+    [
+      "texture_acquisition_samples.3.calls",
+      "texture_acquisition_samples[3].calls"
+    ],
+    [
+      "texture_acquisition_samples.4.calls",
+      "texture_acquisition_samples[4].calls"
+    ],
+    [
+      "texture_acquisition_samples.5.calls",
+      "texture_acquisition_samples[5].calls"
+    ],
+    [
+      "texture_acquisition_samples.6.calls",
+      "texture_acquisition_samples[6].calls"
+    ],
+    [
+      "texture_acquisition_samples.7.calls",
+      "texture_acquisition_samples[7].calls"
+    ]
+  ],
+  "count": 205,
+  "timing_sample_fields_excluded": true,
+  "classifications": [
+    {
+      "name": "pica_batch_irqs",
+      "expression": "pica_batch_irqs",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "repeat_candidates",
+      "expression": "repeat_candidates",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "repeat_issued",
+      "expression": "repeat_issued",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "pica_command_lists",
+      "expression": "pica_command_lists",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "pica_shader_stream_packets",
+      "expression": "pica_shader_stream_packets",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "pica_shader_stream_words",
+      "expression": "pica_shader_stream_words",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "pica_draw_requests",
+      "expression": "pica_draw_requests",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "pica_post_irq_submissions",
+      "expression": "pica_post_irq_submissions",
+      "semantic_role": "diagnostic_disabled_unmeasured",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Disabled by counts-only diagnostic admission/clock gate; zero is not measured no-waits/no-work"
+    },
+    {
+      "name": "pica_post_irq_writes",
+      "expression": "pica_post_irq_writes",
+      "semantic_role": "diagnostic_disabled_unmeasured",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Disabled by counts-only diagnostic admission/clock gate; zero is not measured no-waits/no-work"
+    },
+    {
+      "name": "pica_post_irq_draw_requests",
+      "expression": "pica_post_irq_draw_requests",
+      "semantic_role": "diagnostic_disabled_unmeasured",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Disabled by counts-only diagnostic admission/clock gate; zero is not measured no-waits/no-work"
+    },
+    {
+      "name": "pica_post_irq_jumps",
+      "expression": "pica_post_irq_jumps",
+      "semantic_role": "diagnostic_disabled_unmeasured",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Disabled by counts-only diagnostic admission/clock gate; zero is not measured no-waits/no-work"
+    },
+    {
+      "name": "pica_first_irq_remaining_words",
+      "expression": "pica_first_irq_remaining_words",
+      "semantic_role": "diagnostic_disabled_unmeasured",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Disabled by counts-only diagnostic admission/clock gate; zero is not measured no-waits/no-work"
+    },
+    {
+      "name": "experimental_ppf_scheduled",
+      "expression": "experimental_ppf_scheduled",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "experimental_ppf_delivered",
+      "expression": "experimental_ppf_delivered",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "experimental_ppf_modeled_ns",
+      "expression": "experimental_ppf_modeled_ns",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "experimental_ppf_queued_ticks",
+      "expression": "experimental_ppf_queued_ticks",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "experimental_p3d_scheduled",
+      "expression": "experimental_p3d_scheduled",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "experimental_p3d_delivered",
+      "expression": "experimental_p3d_delivered",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "experimental_p3d_retired",
+      "expression": "experimental_p3d_retired",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "experimental_p3d_modeled_ns",
+      "expression": "experimental_p3d_modeled_ns",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "experimental_p3d_queued_ticks",
+      "expression": "experimental_p3d_queued_ticks",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "top_buffer_swaps",
+      "expression": "top_buffer_swaps",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "stereo_top_buffer_swaps",
+      "expression": "stereo_top_buffer_swaps",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_lookup_checks",
+      "expression": "texture_lookup_checks",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_lookup_hits",
+      "expression": "texture_lookup_hits",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_lookup_misses",
+      "expression": "texture_lookup_misses",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_lookup_stores",
+      "expression": "texture_lookup_stores",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_lookup_ambiguous_rejects",
+      "expression": "texture_lookup_ambiguous_rejects",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_lookup_epoch_rejects",
+      "expression": "texture_lookup_epoch_rejects",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_lookup_verified_hits",
+      "expression": "texture_lookup_verified_hits",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_lookup_verify_mismatches",
+      "expression": "texture_lookup_verify_mismatches",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "draw_framebuffer_acquire_calls",
+      "expression": "draw_framebuffer_acquire_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "draw_texture_acquire_calls",
+      "expression": "draw_texture_acquire_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "draw_shader_setup_calls",
+      "expression": "draw_shader_setup_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "draw_dirty_invalidate_calls",
+      "expression": "draw_dirty_invalidate_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "render_reinterpret_check_calls",
+      "expression": "render_reinterpret_check_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "render_reinterpret_invocations",
+      "expression": "render_reinterpret_invocations",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "render_reinterpret_find_calls",
+      "expression": "render_reinterpret_find_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "render_reinterpret_avoided_calls",
+      "expression": "render_reinterpret_avoided_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "render_reinterpret_repeat_opportunities",
+      "expression": "render_reinterpret_repeat_opportunities",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "contiguous_transfer_loads",
+      "expression": "contiguous_transfer_loads",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "contiguous_transfer_stores",
+      "expression": "contiguous_transfer_stores",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "contiguous_transfer_bytes",
+      "expression": "contiguous_transfer_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "framebuffer_attachment_calls.0",
+      "expression": "framebuffer_attachment_calls[0]",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "framebuffer_attachment_calls.1",
+      "expression": "framebuffer_attachment_calls[1]",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "framebuffer_attachment_calls.2",
+      "expression": "framebuffer_attachment_calls[2]",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "framebuffer_attachment_calls.3",
+      "expression": "framebuffer_attachment_calls[3]",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "surface_subrect_candidates",
+      "expression": "surface_subrect_candidates",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "surface_subrect_early_rejects",
+      "expression": "surface_subrect_early_rejects",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_exact_candidates",
+      "expression": "texture_exact_candidates",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_exact_wrong_layout",
+      "expression": "texture_exact_wrong_layout",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_exact_early_rejects",
+      "expression": "texture_exact_early_rejects",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_exact_validity_lookups",
+      "expression": "texture_exact_validity_lookups",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_index_cache_hits",
+      "expression": "vertex_index_cache_hits",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_index_cache_misses",
+      "expression": "vertex_index_cache_misses",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_index_cache_bytes",
+      "expression": "vertex_index_cache_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_index_compare_span_bytes",
+      "expression": "vertex_index_compare_span_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "packed_vertices_guest_copy_bytes",
+      "expression": "packed_vertices_guest_copy_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "packed_vertices_constant_copy_bytes",
+      "expression": "packed_vertices_constant_copy_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "packed_vertices_resize_zero_bytes",
+      "expression": "packed_vertices_resize_zero_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "packed_vertices_clear_bytes",
+      "expression": "packed_vertices_clear_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "packed_vertices_leased_bytes",
+      "expression": "packed_vertices_leased_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_shared_upload_bytes",
+      "expression": "vertex_shared_upload_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_feedback_copies",
+      "expression": "texture_feedback_copies",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_feedback_copy_bytes",
+      "expression": "texture_feedback_copy_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_pair_probe_draws",
+      "expression": "lit_pair_probe_draws",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_unavailable_draws",
+      "expression": "lit_pair_probe_unavailable_draws",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_vertices",
+      "expression": "lit_pair_probe_vertices",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_unique_pairs",
+      "expression": "lit_pair_probe_unique_pairs",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_baseline_vs_runs",
+      "expression": "lit_pair_probe_baseline_vs_runs",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_lru16_misses",
+      "expression": "lit_pair_probe_lru16_misses",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_lru32_misses",
+      "expression": "lit_pair_probe_lru32_misses",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_lru16_vs_runs",
+      "expression": "lit_pair_probe_lru16_vs_runs",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_lru32_vs_runs",
+      "expression": "lit_pair_probe_lru32_vs_runs",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_pair_table_bytes",
+      "expression": "lit_pair_probe_pair_table_bytes",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_selected_draws",
+      "expression": "lit_pair_probe_selected_draws",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_selected_baseline_vs_runs",
+      "expression": "lit_pair_probe_selected_baseline_vs_runs",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "lit_pair_probe_selected_lru32_vs_runs",
+      "expression": "lit_pair_probe_selected_lru32_vs_runs",
+      "semantic_role": "conditional_independent_probe",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Not part of required work. Future matched recipe keeps probe OFF; zero is not a measurement of hypothetical lit-pair execution"
+    },
+    {
+      "name": "vertex_upload_reused_bytes",
+      "expression": "vertex_upload_reused_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_upload_reused_textures",
+      "expression": "vertex_upload_reused_textures",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_upload_bytes",
+      "expression": "vertex_upload_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_index_upload_bytes",
+      "expression": "vertex_index_upload_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_input_records",
+      "expression": "gpu_input_records",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_indexed_input_draws",
+      "expression": "gpu_indexed_input_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_packed_input_draws",
+      "expression": "gpu_packed_input_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "packed_validation_failures",
+      "expression": "packed_validation_failures",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "packed_verified_draws",
+      "expression": "packed_verified_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_orphan_upload_bytes",
+      "expression": "vertex_orphan_upload_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_gl_image_calls",
+      "expression": "vertex_gl_image_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_gl_subimage_calls",
+      "expression": "vertex_gl_subimage_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_upload_bank_budget_bytes",
+      "expression": "vertex_upload_bank_budget_bytes",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_reuse_expanded",
+      "expression": "vertex_reuse_expanded",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_reuse_unique",
+      "expression": "vertex_reuse_unique",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_reuse_attribute_bytes",
+      "expression": "vertex_reuse_attribute_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_reuse_unique_attribute_bytes",
+      "expression": "vertex_reuse_unique_attribute_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_reuse_invalid_draws",
+      "expression": "vertex_reuse_invalid_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "stream_map_calls",
+      "expression": "stream_map_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "stream_unmap_calls",
+      "expression": "stream_unmap_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "stream_mapped_bytes",
+      "expression": "stream_mapped_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lut_texture_uploads",
+      "expression": "lut_texture_uploads",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lut_texture_bytes",
+      "expression": "lut_texture_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lighting_lut_pbo_uploads",
+      "expression": "lighting_lut_pbo_uploads",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lighting_lut_pbo_fallbacks",
+      "expression": "lighting_lut_pbo_fallbacks",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "surface_remap_calls",
+      "expression": "surface_remap_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "surface_remap_bytes",
+      "expression": "surface_remap_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "surface_read_pixels_calls",
+      "expression": "surface_read_pixels_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "mailbox_calls",
+      "expression": "mailbox_calls",
+      "semantic_role": "diagnostic_disabled_unmeasured",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Disabled by counts-only diagnostic admission/clock gate; zero is not measured no-waits/no-work"
+    },
+    {
+      "name": "mailbox_cv_calls",
+      "expression": "mailbox_cv_calls",
+      "semantic_role": "diagnostic_disabled_unmeasured",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Disabled by counts-only diagnostic admission/clock gate; zero is not measured no-waits/no-work"
+    },
+    {
+      "name": "mailbox_cv_timeouts",
+      "expression": "mailbox_cv_timeouts",
+      "semantic_role": "diagnostic_disabled_unmeasured",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Disabled by counts-only diagnostic admission/clock gate; zero is not measured no-waits/no-work"
+    },
+    {
+      "name": "mailbox_wait_present_sum",
+      "expression": "mailbox_wait_present_sum",
+      "semantic_role": "diagnostic_disabled_unmeasured",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Disabled by counts-only diagnostic admission/clock gate; zero is not measured no-waits/no-work"
+    },
+    {
+      "name": "mailbox_clock_failures",
+      "expression": "mailbox_clock_failures",
+      "semantic_role": "diagnostic_disabled_unmeasured",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Disabled by counts-only diagnostic admission/clock gate; zero is not measured no-waits/no-work"
+    },
+    {
+      "name": "surface_download_calls",
+      "expression": "surface_download_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "surface_download_bytes",
+      "expression": "surface_download_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "cpu_surface_invalidations",
+      "expression": "cpu_surface_invalidations",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "shader_compile_calls",
+      "expression": "shader_compile_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_draws",
+      "expression": "lit_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "fog_draws",
+      "expression": "fog_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_fog_draws",
+      "expression": "lit_fog_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lighting_lut_bytes",
+      "expression": "lighting_lut_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "fog_lut_bytes",
+      "expression": "fog_lut_bytes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lut_upload_kinds.0",
+      "expression": "lut_upload_kinds[0]",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lut_upload_kinds.1",
+      "expression": "lut_upload_kinds[1]",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lut_upload_kinds.2",
+      "expression": "lut_upload_kinds[2]",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "active_light_sum",
+      "expression": "active_light_sum",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "guest_ticks",
+      "expression": "guest_ticks",
+      "semantic_role": "selected_guest_state",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "last_guest_pc.0",
+      "expression": "last_guest_pc[0]",
+      "semantic_role": "selected_guest_state",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "last_guest_pc.1",
+      "expression": "last_guest_pc[1]",
+      "semantic_role": "selected_guest_state",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "last_guest_pc.2",
+      "expression": "last_guest_pc[2]",
+      "semantic_role": "selected_guest_state",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "last_guest_pc.3",
+      "expression": "last_guest_pc[3]",
+      "semantic_role": "selected_guest_state",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "guest_core_ticks.0",
+      "expression": "guest_core_ticks[0]",
+      "semantic_role": "selected_guest_state",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "guest_core_ticks.1",
+      "expression": "guest_core_ticks[1]",
+      "semantic_role": "selected_guest_state",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "guest_core_ticks.2",
+      "expression": "guest_core_ticks[2]",
+      "semantic_role": "selected_guest_state",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "guest_core_ticks.3",
+      "expression": "guest_core_ticks[3]",
+      "semantic_role": "selected_guest_state",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_upload_fallbacks",
+      "expression": "vertex_upload_fallbacks",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_storage_allocations",
+      "expression": "vertex_storage_allocations",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_pool_peak_bytes",
+      "expression": "vertex_pool_peak_bytes",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "shader_calls",
+      "expression": "shader_calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_feedback_vertex_draws",
+      "expression": "gpu_feedback_vertex_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_feedback_source_vertices",
+      "expression": "gpu_feedback_source_vertices",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_lit_pair_draws",
+      "expression": "gpu_lit_pair_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_lit_pair_vertices",
+      "expression": "gpu_lit_pair_vertices",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_lit_pair_ids",
+      "expression": "gpu_lit_pair_ids",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_index_selection.packed_input_required",
+      "expression": "lit_index_selection.packed_input_required",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_index_selection.shadow_route",
+      "expression": "lit_index_selection.shadow_route",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_index_selection.feedback_route",
+      "expression": "lit_index_selection.feedback_route",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_index_selection.pair_data_unavailable",
+      "expression": "lit_index_selection.pair_data_unavailable",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_index_selection.reuse_below_threshold",
+      "expression": "lit_index_selection.reuse_below_threshold",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_index_selection.selected",
+      "expression": "lit_index_selection.selected",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_index_selection.program_pending",
+      "expression": "lit_index_selection.program_pending",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_index_selection.topology.0",
+      "expression": "lit_index_selection.topology[0]",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_index_selection.topology.1",
+      "expression": "lit_index_selection.topology[1]",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_index_selection.topology.2",
+      "expression": "lit_index_selection.topology[2]",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "lit_index_selection.topology.3",
+      "expression": "lit_index_selection.topology[3]",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_indexed_shader_fallbacks",
+      "expression": "gpu_indexed_shader_fallbacks",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_native_element_draws",
+      "expression": "gpu_native_element_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_native_elements_saved",
+      "expression": "gpu_native_elements_saved",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "runtime_tev_selections",
+      "expression": "runtime_tev_selections",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "deferred_lighting_fog_lut_syncs",
+      "expression": "deferred_lighting_fog_lut_syncs",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "persistent_uniform_writes",
+      "expression": "persistent_uniform_writes",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "persistent_uniform_waits",
+      "expression": "persistent_uniform_waits",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_draws",
+      "expression": "masked_color_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_noop",
+      "expression": "masked_color_noop",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_alpha_always",
+      "expression": "masked_color_alpha_always",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_alpha_never",
+      "expression": "masked_color_alpha_never",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_noop_alpha_always",
+      "expression": "masked_color_noop_alpha_always",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_lit",
+      "expression": "masked_color_lit",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_existing",
+      "expression": "masked_color_existing",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_cube_alias",
+      "expression": "masked_color_cube_alias",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_lut_alias",
+      "expression": "masked_color_lut_alias",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_nonzero_images",
+      "expression": "masked_color_nonzero_images",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_sampler_alias.0",
+      "expression": "masked_color_sampler_alias[0]",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_sampler_alias.1",
+      "expression": "masked_color_sampler_alias[1]",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "masked_color_sampler_alias.2",
+      "expression": "masked_color_sampler_alias[2]",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "readonly_color_attempts",
+      "expression": "readonly_color_attempts",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "readonly_color_retained",
+      "expression": "readonly_color_retained",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "readonly_color_feedback_rejects",
+      "expression": "readonly_color_feedback_rejects",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "readonly_color_alias_rejects",
+      "expression": "readonly_color_alias_rejects",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "depth_only_fbo_eligible",
+      "expression": "depth_only_fbo_eligible",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "depth_only_fbo_acquires",
+      "expression": "depth_only_fbo_acquires",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "depth_only_fbo_attachments",
+      "expression": "depth_only_fbo_attachments",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "depth_only_fbo_hits",
+      "expression": "depth_only_fbo_hits",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "depth_only_fbo_failures",
+      "expression": "depth_only_fbo_failures",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "color_fill_fbo_acquires",
+      "expression": "color_fill_fbo_acquires",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "color_fill_fbo_attachments",
+      "expression": "color_fill_fbo_attachments",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "color_fill_fbo_hits",
+      "expression": "color_fill_fbo_hits",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "draw_fbo_hits",
+      "expression": "draw_fbo_hits",
+      "semantic_role": "cache_status_or_wait_count",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "draw_fbo_builds",
+      "expression": "draw_fbo_builds",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_direct_vertex_draws",
+      "expression": "gpu_direct_vertex_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_direct_vertices",
+      "expression": "gpu_direct_vertices",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_direct_unique_inputs",
+      "expression": "gpu_direct_unique_inputs",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_input_stage_draws",
+      "expression": "vertex_input_stage_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_configured_input_registers",
+      "expression": "vertex_configured_input_registers",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_selected_input_registers",
+      "expression": "vertex_selected_input_registers",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "vertex_pruned_input_draws",
+      "expression": "vertex_pruned_input_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_vertex_draws",
+      "expression": "gpu_vertex_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "gpu_vertices",
+      "expression": "gpu_vertices",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "cpu_vertex_draws",
+      "expression": "cpu_vertex_draws",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": true,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_acquisition_samples.0.calls",
+      "expression": "texture_acquisition_samples[0].calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_acquisition_samples.1.calls",
+      "expression": "texture_acquisition_samples[1].calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_acquisition_samples.2.calls",
+      "expression": "texture_acquisition_samples[2].calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_acquisition_samples.3.calls",
+      "expression": "texture_acquisition_samples[3].calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_acquisition_samples.4.calls",
+      "expression": "texture_acquisition_samples[4].calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_acquisition_samples.5.calls",
+      "expression": "texture_acquisition_samples[5].calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_acquisition_samples.6.calls",
+      "expression": "texture_acquisition_samples[6].calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    },
+    {
+      "name": "texture_acquisition_samples.7.calls",
+      "expression": "texture_acquisition_samples[7].calls",
+      "semantic_role": "guest_or_host_work",
+      "strict_equality_in_new_cohort": false,
+      "availability": "Producer/source/platform dependent; physical Atlas witness required, never infer support from default zero"
+    }
+  ],
+  "classification_note": "205-field integer schema and transport coverage do not prove 205 real producer paths. CPU fixture covers actual shared Scope/Texture/LUT update subsets plus category clock guards. Independently disabled diagnostic fields are UNMEASURED, not zero wait/CPU. All prior strict work-vector fields remain strict; descriptor role never relaxes them."
+}

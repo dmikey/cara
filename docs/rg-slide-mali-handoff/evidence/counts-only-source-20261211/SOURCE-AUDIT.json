@@ -1,0 +1,61 @@
+{
+  "stage": "SOURCE_REVIEWED_CPU_COMPONENT_PASS_NO_APK_NATIVE",
+  "policy": "DefaultOFFDebugprofile_work_counts_only; counts remainenabledwhilephaseclockedfalse. Rawframe/ROIclocks andoperationalcache/pacing clocks remain. FirstBootGamefreshprocess+directGLESonly.",
+  "clock_paths": [
+    {
+      "file": "common/frame_timing.h",
+      "sites": "Scope ctor/dtor +TextureAcquisitionScope CPU/wall",
+      "action": "Scope activecountadmission unchanged; clockedfalse skipsallphaseclockreads; desrtcountincrementsstillrun; Texturecalls++beforeclockgate. ExactactualheaderCPUfixturestaged."
+    },
+    {
+      "file": "common/cpu_category_timing.h",
+      "sites": "Scope entryThreadTracker Enter/Exit",
+      "action": "Additionalclockedadmission andJNIcategoryflagsOFF; directReadThreadCPUTime remainsavailablefor2ROIs. ActualScope testclockinterpositionstaged."
+    },
+    {
+      "file": "renderer_opengl/gl_rasterizer.cpp",
+      "sites": "mixedlighting/fogupload5090..5128oldlines",
+      "action": "countgateunchanged;clock_uploadseparate; actualRecordLightingFogUploadhelpertested; no lostuploadkinds/bytes"
+    },
+    {
+      "file": "renderer_opengl/gl_rasterizer_cache.cpp",
+      "sites": "unconditionalcolorrepackdownload1245/1262oldlines",
+      "action": "Onlyphaseclockedfalse skips2profilingclockreads; repackGL/read/memoryworkunchanged; legacytimingbehaviorwhenclockedtrue"
+    },
+    {
+      "file": "renderer_opengl/renderer_opengl.cpp",
+      "sites": "BoundaryWall constructor/destructor",
+      "action": "BoundaryProbeEnabled requiresclocked, andcountsOnlyrejectsrequestedboundaryobserver"
+    },
+    {
+      "file": "independentdiagnostics",
+      "sites": "attachmenttrace/drawcost/StateApplyCPU/shadercensus/GLESswapGPUtrace/ReadbackWait/glFinish/surfaceflush/upload/validation-copy/TextureCopyTrace/PICAcommandprofile",
+      "action": "Counts-only admission rejectsrequestedindependentclockobservers incllatecopy-censusConfig. No hiddenextrafinish/query. No modecombination silentlydisabled."
+    },
+    {
+      "file": "renderer_opengl/gl_shader_manager.cpp",
+      "sites": "pipelinecacheload/save/debounceClocknow954..1094oldlines",
+      "action": "PRESERVED operational clocks; notphaseobserver andnotanallhostclockszero claim"
+    },
+    {
+      "file": "android/jni/main_android.cpp",
+      "sites": "frame-onlytimings+ROI120/720",
+      "action": "PRESERVED2threadCPU/hostwallROIclockreadpoints+ordinaryperframe/pacingclocks; counts recorddeclaresphaseclockscope+timingsabsent"
+    }
+  ],
+  "reset": "Initialphases={}thenexplicitmode; everyreset_trace usesResetWindowCounters preserving both bits. FirstBootGame admission rejects previously booted process, but is not proof that no helper was ever called before BootGame. Realfreshapp/binary/positiveworkwitness remains mandatory.",
+  "count_inventory": "205 existing integer work/state/status fields; durations/sampleCPU metrics omitted. Boundary/mailbox and denied PostIRQ diagnostics remain UNMEASURED in this mode; old strict required-work subset remains unchanged.",
+  "fixture": "Actual bounded ASan/UBSan CPU component gate PASS; 205 schema/transport fields, not all 205 real producer paths; actualsharedScope/Texture/LUT/category subsets exercised.",
+  "limitations": "Unsignedcounterincrementmath unchanged; maxsentinelrejected, fixedwindow/nativecasebounds+exactworkandmetadata closure required. No universalcounterwraporhardaggregateproof. Fineprofilevsledgerstatusvaluescanvary; noquietclaimbeforephysicalgates.",
+  "future_gate": "Independentreview+boundedCPUfixture, AndroidAtlas+GLES32build+actualELFaudit, newnormalFP+genuine matchingnormalbootseed, samebinarycorrectnesspairbothLCD/work/ticks/files/remapexact, onlythenoneprospectivequiet(countledgerobserved)quartet. Nooldstateheaderbypass/defaultpromotion.",
+  "files_sha256": {
+    "emulator/src/android/jni/main_android.cpp": "895fa761b1794b836d59b02d75e978ec9dafb544efb2822ed6d9485fe1554a09",
+    "emulator/src/common/frame_timing.h": "f3c019c830e2de08e8c33f46eb9a7af6a77e360447670644dd280eb6da06fce4",
+    "emulator/src/common/frame_work_counts.h": "f27614ab78cddcc2f5f9a76d9e9ef1b1a9b377d78019a094f997a1e2ccd67086",
+    "emulator/src/common/cpu_category_timing.h": "046adc7b15d74a18beaf61fb7dfb6cfc2fb756c9c2ac6c54185c32312f0d0ce4",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp": "d5392ac8088c487d1388da3b2d856ebfdbc8abdab228aec01d175f1369a254c1",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp": "cf88f21d81b38d4f282ad468a5715f341b2dfddf9e619eb5a480bac12f46b1bd",
+    "emulator/src/video_core/renderer_opengl/renderer_opengl.cpp": "c9bc2a17bb8f45d87ee2379195d9921ebf77364c07ab8e914b9285aa231b03a2",
+    "emulator/src/frame_work_counts_self_test.cpp": "b6173b5bfbf936d9219e0d16ad02adf24857cb5da8de671b7f8fd81b46b3e445"
+  }
+}

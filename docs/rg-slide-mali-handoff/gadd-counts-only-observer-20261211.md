@@ -1,0 +1,27 @@
+# Counts-only observer source, December 11, 2026
+
+The missing measurement capability is implemented behind the private, default-OFF `Debug.profile_work_counts_only` key. **No Android binary, device replay, performance win or default activation is established yet.** Public settings and renderer defaults are unchanged.
+
+The existing `Counters.enabled` still admits work bookkeeping. A separate `clocked` bit defaults true; the private mode disables phase wall/thread-CPU reads while retaining the original shared scope work increments. Texture acquisition counts calls before its timing gate. The mixed lighting/fog post-upload block retains its upload-kind and byte increments with a separate clock guard. Window/load resets preserve both collection bits. Existing unconditional repack timing is suppressed only in this mode; all copying, GL calls, validation and ownership remain intact. Cache persistence/debounce, guest timing, pacing, frame statistics and the two explicit ROI clock reads are retained. `clocked=false` describes phase diagnostics, not every host clock in the emulator.
+
+The private mode requires frames-only/direct GLES, a first BootGame in a fresh process, and no conflicting independent timing diagnostic. The first-BootGame check does not prove that no helper could ever have run earlier; the actual fresh-app/binary/positive-work gates remain required. Source review rejects attachment/draw-cost/category/StateApply/shader census/GPU swap/readback wait/texture-copy/surface upload/flush/validation/PICA profiling combinations rather than silently relabeling them.
+
+## Bounded integer schema
+
+A new writer exports205 integer fields in52 bounded chunks per window, explicitly tagged `clock_scope=phase clocked=false timings_measured=false timings_present=false`. No duration or sampled-CPU fields are exported. Exact part/name/owner/source/work closure is mandatory; a missing/truncated/duplicate/unknown record is a failed observation. Saturated sentinels are rejected, while the original unsigned counter update arithmetic remains unchanged; bounded native runs and exact work/metadata reconciliation are still required.
+
+The205 fields are a schema inventory, not proof of205 active producer paths. Boundary/mailbox and denied PostIRQ diagnostics are disabled and **unmeasured**; their zeros do not mean no waits. Independent optional probe fields likewise need their own availability witness. Cache/wait/status counts are distinct from guest/host work; no descriptive category relaxes the old strict work-vector fields. The actual required subset and availability classifications are frozen in the [inventory](evidence/counts-only-source-20261211/INTEGER-FIELD-INVENTORY.json).
+
+## Actual CPU component gate
+
+One standalone compile and run passed ASan/UBSan:2.308s compile and0.573s helper launch-to-observed-reap. Both owned children exited0, reaped with empty groups and no forced cleanup, after5+2 proper-host quiet checks. No compiler warnings or sanitizer errors occurred; leak detection was off on this Mac and no leak proof is claimed.
+
+The fixture executes4,480 actual shared phase scopes, all eight texture acquisition groups, the actual mixed LUT bookkeeping helper and category-clock guards. The fixed synthetic events produce equal205-field integer snapshots across clocked/unclocked modes. Clocked hooks observed9,760 wall and68 CPU reads; unclocked phase hooks observed0/0. The actual category scope remains clock-free while direct ROI clock access remains available. Bounded chunk output, long integer fields, unsigned boundary/sentinel rejection, invalid metadata, failed callbacks and reset-policy retention passed.
+
+That proves the exercised shared component subsets and schema transport—not JNI, actual GL execution, all real producer paths, game pixels, performance, or Android code generation. [CPU gate and exact source hashes](evidence/counts-only-source-20261211/CPU-COMPONENT-GATE.json).
+
+## Next gates
+
+The existing narrow `android.yml` workflow can build only the Atlas/GLES32 APK matrix and native symbol artifacts, with all dispatch booleans false. Broad automatic CI and the closed104-case component suite need not be rerun; the research push is marked skip-CI and no workflow changes are introduced. Both actual APKs, source/build IDs, native symbols, non-test clock code, signature and new natural engine fingerprint must pass admission before private installation.
+
+A genuine normal-boot Gadd seed matching that fingerprint is mandatory. The old archive cannot be relabeled. Observer correctness must show positive real PICA/draw/upload/index/LUT/remap paths, exact prior required-work vectors and three remaps/ref, plus both LCDs/ticks/files. Warm LUT zeros are legitimate only with a cold initialization witness. Only then can the controlled completion-policy pair and one strict drift-bounded timing quartet be released. No quieter-looking zero field substitutes for unobserved work. [Exact prospective build/device gates](evidence/counts-only-source-20261211/PRIVATE-BUILD-AND-DEVICE-PLAN.json).

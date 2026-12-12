@@ -44,7 +44,7 @@ class Scope {
 public:
     explicit Scope(Category category) noexcept {
         // No clocks, TLS tracker access or allocation in the disabled path.
-        if (!DiagnosticEnabled() || !FrameTiming::counters.enabled) return;
+        if (!DiagnosticEnabled() || !FrameTiming::counters.enabled || !FrameTiming::counters.clocked) return;
         // Others is the RunLoop root. Child entrypoints can also run on audio
         // or setup threads; outside a live root they do not read the clock.
         Tracker& tracker = ThreadTracker();
