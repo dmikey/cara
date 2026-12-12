@@ -13,6 +13,7 @@
 #include <future>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 
 #include "common/host_render_queue.h"
 #include "video_core/renderer_opengl/gl_command_queue.h"
@@ -30,6 +31,172 @@ unsigned direct_draws = 0, queued_draws = 0;
 
 void Check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
+}
+
+// This mode never enters Run(), installs a recorder, or creates GPU work.
+void PrintJSONString(std::string_view value) {
+    std::putchar('"');
+    for (const unsigned char c : value) {
+        if (c == '"' || c == '\\') {
+            std::putchar('\\');
+            std::putchar(c);
+        } else if (c < 0x20 || c >= 0x7f) {
+            std::printf("\\u%04x", unsigned(c));
+        } else {
+            std::putchar(c);
+        }
+    }
+    std::putchar('"');
+}
+
+int ComputeCapabilities() {
+    EGLDisplay display = EGL_NO_DISPLAY;
+    EGLSurface surface = EGL_NO_SURFACE;
+    EGLContext context = EGL_NO_CONTEXT;
+    bool initialized = false;
+    bool queried = false;
+    std::array<std::string, 8> errors;
+    std::size_t error_count = 0;
+    const auto error = [&](std::string_view message) {
+        if (error_count < errors.size())
+            errors[error_count++] = std::string(message.substr(0, 512));
+    };
+    const auto egl_check = [](bool result, const char* message) {
+        const auto code = eglGetError();
+        if (!result || code != EGL_SUCCESS)
+            throw std::runtime_error(std::string(message) + " EGL=" + std::to_string(code));
+    };
+    const auto gl_check = [](const char* message) {
+        const auto code = glGetError();
+        if (code != GL_NO_ERROR)
+            throw std::runtime_error(std::string(message) + " GL=" + std::to_string(code));
+    };
+    std::array<std::string, 3> strings;
+    GLint major = 0, minor = 0;
+    bool loaded_es32 = false;
+    struct Limit { const char* name; GLenum key; GLint value{}; bool zero_allowed{}; };
+    std::array<Limit, 9> limits{{
+        {"vertex_ssbo_blocks", GL_MAX_VERTEX_SHADER_STORAGE_BLOCKS, 0, true},
+        {"compute_ssbo_blocks", GL_MAX_COMPUTE_SHADER_STORAGE_BLOCKS},
+        {"combined_ssbo_blocks", GL_MAX_COMBINED_SHADER_STORAGE_BLOCKS},
+        {"ssbo_bindings", GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS},
+        {"ssbo_offset_alignment", GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT},
+        {"compute_workgroup_invocations", GL_MAX_COMPUTE_WORK_GROUP_INVOCATIONS},
+        {"compute_shared_memory_bytes", GL_MAX_COMPUTE_SHARED_MEMORY_SIZE},
+        {"vertex_attributes", GL_MAX_VERTEX_ATTRIBS},
+        {"varying_components", GL_MAX_VARYING_COMPONENTS},
+    }};
+    GLint64 block_bytes = 0;
+    std::array<GLint, 3> group_count{}, group_size{};
+    try {
+        display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
+        egl_check(display != EGL_NO_DISPLAY, "capability EGL display");
+        const bool did_initialize = eglInitialize(display, nullptr, nullptr);
+        initialized = did_initialize;
+        egl_check(did_initialize, "capability EGL initialize");
+        egl_check(eglBindAPI(EGL_OPENGL_ES_API), "capability EGL ES API");
+        const EGLint attrs[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
+            EGL_SURFACE_TYPE, EGL_PBUFFER_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8,
+            EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8, EGL_DEPTH_SIZE, 16,
+            EGL_STENCIL_SIZE, 8, EGL_NONE};
+        EGLConfig config{};
+        EGLint count = 0;
+        egl_check(eglChooseConfig(display, attrs, &config, 1, &count) && count == 1,
+                  "capability EGL config");
+        const EGLint size[] = {EGL_WIDTH, width, EGL_HEIGHT, 1, EGL_NONE};
+        surface = eglCreatePbufferSurface(display, config, size);
+        egl_check(surface != EGL_NO_SURFACE, "capability EGL pbuffer");
+        // As in the existing probe, request ES3 and verify the actual minor version.
+        const EGLint version[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE};
+        context = eglCreateContext(display, config, EGL_NO_CONTEXT, version);
+        egl_check(context != EGL_NO_CONTEXT, "capability EGL context");
+        egl_check(eglMakeCurrent(display, surface, surface, context), "capability EGL current");
+        Check(gladLoadGLES2Loader(reinterpret_cast<GLADloadproc>(eglGetProcAddress)),
+              "capability GLES loader");
+        Check(glad_glGetError && glad_glGetString && glad_glGetIntegerv,
+              "capability base GLES entry points");
+        gl_check("capability GLES loader error");
+        glGetIntegerv(GL_MAJOR_VERSION, &major);
+        gl_check("capability GLES major query");
+        glGetIntegerv(GL_MINOR_VERSION, &minor);
+        gl_check("capability GLES minor query");
+        Check(major > 3 || (major == 3 && minor >= 1), "capability requires GLES 3.1+");
+        Check(GLAD_GL_ES_VERSION_3_1 && glad_glGetIntegeri_v && glad_glGetInteger64v &&
+              glad_glDispatchCompute && glad_glMemoryBarrier,
+              "capability compute GLES entry points");
+        loaded_es32 = GLAD_GL_ES_VERSION_3_2 != 0;
+        const std::array<GLenum, 3> names{GL_VENDOR, GL_RENDERER, GL_VERSION};
+        for (std::size_t i = 0; i < names.size(); ++i) {
+            const auto* text = reinterpret_cast<const char*>(glGetString(names[i]));
+            gl_check("capability GLES identity query");
+            Check(text != nullptr, "capability missing GLES identity");
+            std::size_t length = 0;
+            while (length <= 512 && text[length]) ++length;
+            Check(length <= 512, "capability oversized GLES identity");
+            strings[i].assign(text, length);
+        }
+        for (auto& limit : limits) {
+            glGetIntegerv(limit.key, &limit.value);
+            gl_check(limit.name);
+            Check(limit.value >= 0 && (limit.zero_allowed || limit.value > 0), limit.name);
+        }
+        glGetInteger64v(GL_MAX_SHADER_STORAGE_BLOCK_SIZE, &block_bytes);
+        gl_check("capability SSBO block size");
+        Check(block_bytes > 0, "capability invalid SSBO block size");
+        for (GLuint axis = 0; axis < 3; ++axis) {
+            glGetIntegeri_v(GL_MAX_COMPUTE_WORK_GROUP_COUNT, axis, &group_count[axis]);
+            gl_check("capability workgroup count");
+            glGetIntegeri_v(GL_MAX_COMPUTE_WORK_GROUP_SIZE, axis, &group_size[axis]);
+            gl_check("capability workgroup size");
+            Check(group_count[axis] > 0 && group_size[axis] > 0,
+                  "capability invalid workgroup limit");
+        }
+        queried = true;
+    } catch (const std::exception& e) {
+        error(e.what());
+    }
+    // Cleanup is independent of query failure and happens before a success receipt.
+    const auto cleanup_check = [&](bool result, const char* message) {
+        const auto code = eglGetError();
+        if (!result || code != EGL_SUCCESS)
+            error(std::string(message) + " EGL=" + std::to_string(code));
+    };
+    if (initialized) {
+        cleanup_check(eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT),
+                      "capability EGL release");
+        if (context != EGL_NO_CONTEXT)
+            cleanup_check(eglDestroyContext(display, context), "capability EGL destroy context");
+        if (surface != EGL_NO_SURFACE)
+            cleanup_check(eglDestroySurface(display, surface), "capability EGL destroy pbuffer");
+        cleanup_check(eglTerminate(display), "capability EGL terminate");
+    }
+    const bool passed = queried && error_count == 0;
+    std::printf("{\"schema\":1,\"mode\":\"compute-capabilities\",\"passed\":%s,\"host_errors\":[",
+                passed ? "true" : "false");
+    for (std::size_t i = 0; i < error_count; ++i) {
+        if (i) std::putchar(',');
+        PrintJSONString(errors[i]);
+    }
+    std::printf("]");
+    if (passed) {
+        std::printf(",\"vendor\":"); PrintJSONString(strings[0]);
+        std::printf(",\"renderer\":"); PrintJSONString(strings[1]);
+        std::printf(",\"version\":"); PrintJSONString(strings[2]);
+        std::printf(",\"major\":%d,\"minor\":%d,\"loaded_es32\":%s,\"limits\":{",
+                    major, minor, loaded_es32 ? "true" : "false");
+        for (std::size_t i = 0; i < limits.size(); ++i) {
+            if (i) std::putchar(',');
+            PrintJSONString(limits[i].name);
+            std::printf(":%d", limits[i].value);
+        }
+        std::printf(",\"ssbo_block_bytes\":%lld,\"compute_workgroup_count\":[%d,%d,%d],"
+                    "\"compute_workgroup_size\":[%d,%d,%d]}",
+                    static_cast<long long>(block_bytes), group_count[0], group_count[1], group_count[2],
+                    group_size[0], group_size[1], group_size[2]);
+        std::printf(",\"work\":{\"shader_compiles\":0,\"draws\":0,\"dispatches\":0,\"fences\":0}");
+    }
+    std::printf("}\n");
+    return passed ? 0 : 1;
 }
 
 void APIENTRY CountDraw(GLenum mode, GLint first, GLsizei count) {
@@ -728,7 +895,13 @@ void Run(EGLDisplay display, EGLConfig config) {
 }
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--compute-capabilities")
+        return ComputeCapabilities();
+    if (argc != 1) {
+        std::fputs("usage: cara_ordered_gles_probe [--compute-capabilities]\n", stderr);
+        return 2;
+    }
     try {
         EGLDisplay display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
         Check(eglInitialize(display, nullptr, nullptr), "initialize default EGL display");
