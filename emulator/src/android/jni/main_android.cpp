@@ -1,5 +1,6 @@
 #ifdef CARA_ANDROID_GLES_ATLAS
 #include "video_core/renderer_opengl/gl_owner_chain_trace.h"
+#include "video_core/renderer_opengl/gl_real_vertex_capture.h"
 #include "common/scope_exit.h"
 #endif
 #include "video_core/renderer_opengl/gl_stable_subrect_tie.h"
@@ -456,6 +457,9 @@ void BootGame(const std::string& path) {
     const bool transfer_cost_wanted=Config::Get(transfer_cost_key);
     const Config::ConfigInfo<bool> large_draw_key{{"Debug","trace_gles_large_lit_draws"},false};
     const bool large_draw_wanted=Config::Get(large_draw_key);
+    const Config::ConfigInfo<bool> real_vertex_key{{"Debug","capture_gles_real_vertices"},false};
+    const bool real_vertex_wanted=Config::Get(real_vertex_key);
+    if(real_vertex_wanted && !large_draw_wanted)throw std::runtime_error("Real vertex capture requires large lit owner profile");
     if(large_draw_wanted && (!owner_chain_wanted || transfer_cost_wanted))throw std::runtime_error("Large lit profile requires owner-chain without transfer costs");
     if(transfer_cost_wanted && !owner_chain_wanted)throw std::runtime_error("Transfer costs require owner-chain");
     if(owner_chain_wanted) {
@@ -471,11 +475,18 @@ void BootGame(const std::string& path) {
     const auto finish_owner_chain=[&](bool normal) {
         if(!owner_chain_wanted || owner_chain_finished)return;
         owner_chain_finished=true;
+        OpenGL::RealVertexCapture::Seal(getpid(),gettid(),normal);
         const bool sealed=OpenGL::OwnerChainTrace::Seal(getpid(),gettid(),normal);
         bool exported=false;
         try {
             const auto path=FileUtil::GetUserPath(FileUtil::UserPath::LogDir)+"gles-owner-chain.jsonl";
             exported=OpenGL::OwnerChainTrace::Export(path.c_str(),getpid(),gettid());
+            if(real_vertex_wanted) {
+                const auto payload_path=FileUtil::GetUserPath(FileUtil::UserPath::LogDir)+"gles-real-vertices.bin";
+                const bool payload_exported=OpenGL::RealVertexCapture::Export(payload_path.c_str(),getpid(),gettid());
+                __android_log_print(payload_exported?ANDROID_LOG_INFO:ANDROID_LOG_ERROR,"CaraPerf",
+                    "real_vertex_export enabled=1 ok=%d pid=%d tid=%d",int(payload_exported),int(getpid()),int(gettid()));
+            }
         } catch(...) { /* Diagnostic output failure must not alter guest teardown. */ }
         __android_log_print(sealed && exported?ANDROID_LOG_INFO:ANDROID_LOG_ERROR,"CaraPerf",
             "owner_chain_export sealed=%d ok=%d pid=%d tid=%d",int(sealed),int(exported),int(getpid()),int(gettid()));
@@ -747,6 +758,7 @@ void BootGame(const std::string& path) {
             // resets frame counters and must not masquerade as backward trace order.
             if(!OpenGL::OwnerChainTrace::Configure(true,getpid(),gettid(),transfer_cost_wanted,large_draw_wanted))
                 throw std::runtime_error("Owner-chain refuses rearm or invalid owner");
+            OpenGL::RealVertexCapture::Configure(real_vertex_wanted,getpid(),gettid());
             __android_log_print(ANDROID_LOG_INFO,"CaraPerf","owner_chain_arm pid=%d tid=%d generation=1",int(getpid()),int(gettid()));
         }
 #endif

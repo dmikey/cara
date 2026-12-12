@@ -1,5 +1,6 @@
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
 #include "video_core/renderer_opengl/gl_owner_chain_trace.h"
+#include "video_core/renderer_opengl/gl_real_vertex_capture.h"
 #endif
 #include "video_core/renderer_opengl/gl_backlog_profile.h"
 #include "cara/quad_uv_plan.h"
@@ -2210,6 +2211,45 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
             O::LargeBytes(frame,pid,tid,7,previous_vs_uniforms.uniforms.f.data(),sizeof(previous_vs_uniforms.uniforms.f));
             O::LargeBytes(frame,pid,tid,3,&uniform_block_data.data,sizeof(uniform_block_data.data));
             O::LargeBytes(frame,pid,tid,4,&uniform_block_data.light_data,sizeof(uniform_block_data.light_data));
+            // First two generic dense packed triangle submissions at frame120.
+            // Copy the very CPU bytes already selected for the normal uploads;
+            // no guest reread, GL query, shader resolution or policy change.
+            if(RealVertexCapture::Enabled()) {
+            const auto& r=Pica::g_state.regs;const auto* cached=ios_cached_index_data;
+            if(frame==120 && mode==GL_TRIANGLES &&
+               instances==1 && is_indexed && !r.lighting.disable && count>=16384 && count%3==0 && raw_inputs &&
+               !ios_direct_vertex_reuse && !ios_lit_pair_vertex_reuse && !ios_feedback_vertex_reuse &&
+               cached && cached->packable && cached->first==0 &&
+               cached->unique==ios_vertex_input_span && ios_vertex_input_records==ios_vertex_input_span &&
+               ios_vertex_input_span>0 && ios_vertex_input_span<=65535 && cached->last==ios_vertex_input_span-1 &&
+               count==triangles.size() && count<=input_indices.size() && previous_vs_uniforms_valid &&
+               input_bytes% (IOS_VERTEX_INPUT_WIDTH*sizeof(GLvec4))==0 &&
+               index_bytes==u64(index_rows)*IOS_VERTEX_INPUT_WIDTH*sizeof(u16) &&
+               O::capture.binding[1]==state.draw.shader_program && O::capture.binding[2]==state.draw.program_pipeline &&
+               O::capture.binding_handle_mask==7) {
+                RealVertexCapture::Copy(frame,pid,tid,input_data,input_bytes,input_indices.data(),index_bytes,
+                    {O::capture.active_large,O::capture.preparation,O::capture.draw+1,frame,
+                     mode,count,instances,u64(is_indexed),u64(r.pipeline.triangle_topology.Value()),
+                     ios_indexed_vertex_inputs,ios_vertex_input_records,ios_vertex_input_span,ios_vertex_input_mask,
+                     IOS_VERTEX_INPUT_WIDTH,u64(upload_rows),u64(index_rows),u64(input_internal),u64(input_format),u64(input_type),
+                     u64(index_internal),u64(index_format),GL_UNSIGNED_SHORT,u64(r.vs.main_offset),
+                     r.pipeline.vertex_attributes.GetPhysicalBaseAddress(),u64(r.pipeline.index_array.offset),
+                     u64(r.pipeline.index_array.format),u64(r.pipeline.vertex_offset),
+                     cached->first,cached->last,cached->unique,current_index_identity.owner,current_index_identity.serial,
+                     state.draw.shader_program,state.draw.program_pipeline,O::capture.binding_snapshot_revision,
+                     O::capture.binding_handle_mask,O::capture.binding[0],O::capture.binding[1],O::capture.binding[2],
+                     O::capture.binding[3],O::capture.binding[4],O::capture.binding[5],O::capture.binding[6],
+                     O::capture.binding[7],O::capture.binding[8],O::capture.binding[9],O::capture.binding[10],O::capture.binding[11],
+                     unused_quaternion_fragment_no_read,fragment_uses_lighting_quaternion},
+                    {{1,ios_packed_layout.data(),sizeof(ios_packed_layout)},
+                     {2,meaningful_bools.data(),sizeof(meaningful_bools)},
+                     {6,previous_vs_uniforms.uniforms.i.data(),sizeof(previous_vs_uniforms.uniforms.i)},
+                     {7,previous_vs_uniforms.uniforms.f.data(),sizeof(previous_vs_uniforms.uniforms.f)},
+                     {3,&uniform_block_data.data,sizeof(uniform_block_data.data)},
+                     {4,&uniform_block_data.light_data,sizeof(uniform_block_data.light_data)}});
+            }
+            }
+
         }
         if (OwnerChainTrace::Enabled() && OwnerChainTrace::Owner(getpid(),gettid())) {
             const auto& r=Pica::g_state.regs;
@@ -2339,7 +2379,11 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
                             OwnerChainTrace::LargeScope large_gl(7,large_context);
 #endif
-                            glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(triangles.size())); }();
+                            glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(triangles.size()));
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+                if(RealVertexCapture::Enabled())RealVertexCapture::Submitted(VideoCore::GetCurrentFrame(),getpid(),gettid(),OwnerChainTrace::capture.active_large);
+#endif
+                }();
             }
         }
     }
