@@ -1,0 +1,23 @@
+{
+  "status": "CPU_SOURCE_READY_AWAITING_REVIEW_RELEASE",
+  "files": {
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/observer-cpu.cpp": "122239ec5dfce589ba79c31cbdc3d63b6468533279b14ff16136a4448baf917d",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/CPU-PLAN.json": "a3f0735b0aead02ddd148aff5c0ff69f418ce318c56349f7fafc917b225112ef",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/run_cpu.py": "f4ba5298df63a3947468c410631f6c07fb5ff01346bb5c538df21cd93a6de20d",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/ALGORITHM-UNCHANGED-GATE.json": "2819a240e4de7afff4bd056c5ec8e0fdd8e8319a5de18d7eff04bab9f581c499",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-linear-byte-output-20261212/component-full-attempt-1/GATE.json": "ef63f0310fa87203ce482e9df6e64d7fd4cfb2d1c8d8afe3ed510d353d14d1e8",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/owned.py": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/helpers/replay.py": "dc3268be6fcab1cc272fee73872b2d14b36418a4fc18eba5bee51cc290cc5711",
+    "/Volumes/Fast/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++": "fc5e3cbba6ad54059295cad716aacb05ace8235f5f7a6031f1d8c15d24bd6d66",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/pica_metal_native_draw_lane.mm.component-tested-base": "e6ee78385997b192939466c06137551e5e4dc6b749757ee9e4639054e4440437",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/pica_metal_frame_cost.hh.component-tested-base": "05d9a80343020ad6d045d487b04a2fc016ee1d7d2bb902dce24a25f779906bd8",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/pica_metal_private_linear_byte_output.h.component-tested-base": "09493b90b82a372bff8590880cac560d806370096479f06777337a06bc50b34a",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/pica_metal_surface_writer.h.component-tested-base": "a3ed1c5d9e2c4c0bad39e5d6e7ea4e9989266890a7cd7c062f99a30316538015",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/renderer_metal/pica_metal_private_linear_byte_output.h": "bb72d431bc7b32108ed61a866cec6a1b56719135c2bbf4950ec8986cbfbd9e5d",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h": "f9dbb350695cc07ab243b04236ca1df23b7e81d832e3b428c9b47c673ba77998",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": "8fdfe975bf0b770f5247f9dc1eb7fe91794b77c3546d144bd2ba3d1566221c39",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/renderer_metal/pica_metal_frame_cost.hh": "691c18f45b7ca7ecbc66763197ab6ce063937cf147da7e84aa75f2692740a9ba",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/renderer_metal/pica_metal_private_byte_observation.h": "675323105fb0c51f7011b373ab9001242918f0ca24b49c2549bbc6ac0212059f"
+  },
+  "scope": "New instrumentation-only CPU state tests with actual host clock reads and synthetic commit/wait-result signals. No Metal framework linked or GPU context, no renderer/guest/audio/game run. Proves disabled no counters/clocks, valid real clock ledger, explicit invalid/unclosed/crosscaller/overflow/backward-clock detection and exported schema. Does not replace full original-kernel proof."
+}

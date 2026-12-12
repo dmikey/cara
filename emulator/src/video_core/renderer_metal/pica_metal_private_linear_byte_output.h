@@ -26,7 +26,8 @@ public:
             buffer.storageMode != MTLStorageModePrivate ||
             buffer.hazardTrackingMode != MTLHazardTrackingModeTracked ||
             buffer.length != bytes.Size())
-            return std::nullopt;
+            {PrivateByteObservation::Add(PrivateByteObservation::AllocationFailures);return std::nullopt;}
+        PrivateByteObservation::Allocated(bytes.Size());
         return PrivateLinearByteOutput(queue, buffer, bytes);
     }
 
@@ -50,6 +51,7 @@ public:
                                producer, export_predecessors](
             id<MTLCommandQueue> actual_queue, id<MTLResource> actual_resource,
             u64 actual_generation, PAddr first, PAddr last, std::span<u8> output) {
+            PrivateByteObservation::Transaction observation;
             if (actual_queue != export_queue || actual_resource != export_buffer ||
                 actual_generation != generation || !producer ||
                 producer.commandQueue != export_queue || !producer.retainedReferences ||
@@ -68,6 +70,7 @@ public:
             const NSUInteger stop = (NSUInteger{last - export_bytes.begin} + 3u) & ~NSUInteger{3};
             if (stop <= start || stop > export_buffer.length)
                 return false;
+            observation.Request(output.size(),stop-start);
             const auto scratch = [export_queue.device newBufferWithLength:stop - start
                 options:MTLResourceStorageModeShared | MTLResourceHazardTrackingModeTracked];
             const auto readback = [export_queue commandBuffer];
@@ -85,14 +88,22 @@ public:
             [encoder copyFromBuffer:export_buffer sourceOffset:start
                           toBuffer:scratch destinationOffset:0 size:stop - start];
             [encoder endEncoding];
+            observation.CommitAttempt();
             [readback commit];
+            observation.Committed();
+            observation.WaitBegin();
             [readback waitUntilCompleted];
-            if (readback.status != MTLCommandBufferStatusCompleted || readback.error)
+            observation.WaitEnd();
+            if (readback.status != MTLCommandBufferStatusCompleted || readback.error) {
+                observation.CommandFailed();
                 return false;
+            }
+            observation.CommandCompleted();
             const auto* data = static_cast<const u8*>(scratch.contents);
             if (!data)
                 return false;
             std::memcpy(output.data(), data + (first - export_bytes.begin - start), output.size());
+            observation.Succeeded();
             return true;
         };
         return std::make_shared<MetalSurfaceWriter>(buffer, producer, generation,

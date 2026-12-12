@@ -1,0 +1,6 @@
+{
+  "scope": "Actual firstcompile failed absent standard <array>, before any CPUcase, no compiler/source/GPUalgorithm issue inferred. Source and bounds unchanged.",
+  "failed_gate_sha256": "a2ce07d7149bd10386f1ad8fdd22d8ed98967afa83488ef242e4e4071bfe5943",
+  "compile_receipt_sha256": "a08475ed3b5358d905f760afb6d29dd9d24c7b2d048ccecc258560ff089e31dc",
+  "correction": "Append exact pinned existing MacOSX27.2 SDK as -isysroot to standalone clang, newartifactonly attempt. No suppression, SDKinstall, source change, oldobject reuse or automaticretry."
+}

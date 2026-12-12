@@ -1,0 +1,5 @@
+{
+  "released": true,
+  "source_ready_sha256": "706dac614e7415aaa579932a8c273d88e8108905e85b04e877143bc037fdae02",
+  "authorization": "Parent source-reviewed SDK context correction after independentACK; fresh source/properhost/apps/locks/compiler gates. One compile90\u2192OFF15\u2192ON15, onlypreviousPASS. No retry/engine/GPU/performance claim."
+}

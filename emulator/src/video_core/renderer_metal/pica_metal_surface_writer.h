@@ -204,8 +204,12 @@ public:
     }
 
     bool ExportGuestBytes(PAddr first, PAddr last, std::span<u8> output) const override {
+        const bool observe_raw=PrivateByteObservation::Enabled() && raw_guest;
+        PrivateByteObservation::Validation observation(
+            observe_raw,observe_raw && raw_guest.storageMode==MTLStorageModePrivate);
         if (!Covers(first, last) || output.size() != last - first || !ValidateProducerCompletion())
             return false;
+        observation.Passed();
         return exporter(command.commandQueue, resource, generation, first, last, output);
     }
 

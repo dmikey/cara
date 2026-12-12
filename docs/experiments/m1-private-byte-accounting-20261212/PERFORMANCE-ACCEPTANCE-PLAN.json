@@ -1,0 +1,22 @@
+{
+  "status": "PROSPECTIVE_NOT_RELEASED",
+  "candidate": "CARA_METAL_PRIVATE_LINEAR_BYTE_OUTPUT",
+  "policy_reference": "CARA_PICA_COMPLETION_POLICY_REFERENCE=0 fixed in ALL cases; no policy confound",
+  "sequence": [
+    "G1_OpenGL",
+    "O1_Metal_OFF",
+    "P1_Metal_ON",
+    "P2_Metal_ON",
+    "O2_Metal_OFF",
+    "G2_OpenGL"
+  ],
+  "scope": "Same authentic normalboot3000ref title/intro/Gadd-lab workload, not mansion Gate traversal. JIT100%guestCPU/all4timers/SDLsound/1x/cap100/frameSkipOFF. Restored packing/cache/pacing/bytesonly identical allMetal, no shader/cache/newseed variants. Each case once; next only full previous PASS; no automatic retry.",
+  "correctness_before_timing": "Separate same-new-binary MetalOFF/ON diagnostic with observer1+FRAME_COST1 first: actual firsteligible marker false/true exactlyonce, eligibleoutputs>0/bytes>0, ONprivatecounts==eligible/OFFprivate0; exact all3001sharedstate/work/ticks/uploads/selected4bothLCD/files vs withinrenderer retained and oneanother; originaldata unchanged, normalFP/boot, errors0/cleanownedgroups. GL own retainedreference, known Metalmaroon/GLblack lowerclear disclosed; no crossAPIexactpixels claim.",
+  "observer_validity": "Process cumulative global atomic observer, all rawShared+Private producer validation split/storagecounts; Private callback transaction+wait wall/actualcallingthreadCPU; diagnostics invalid on ownerMismatch/clock/counterOverflow/ObserverErrors, allocationfailure, failedrawvalidation, failedexports, unclosedcommands or mismatched commit/completed/wait closure. Observer enabled with FRAME_COST1 only separate diagnostic, not timing benefit. Wait nested in transaction; never sum overlapping scopes or treat counts as GPUduration.",
+  "physical_timing_activation": "Exactnewbinary+flag audit and actual eligible resource false/true marker eachMetalcell. No ignored env fallback. Observer0 for all timingcells, ordinary rawtask/thread counters retained.",
+  "quiet_admission": "Original>=85%idle two consecutive5s samples(max6) before EACH native; properhost3apps/gameplaylocks/foreigncompiler; stopfirstfailure/nofuturecases/no thresholdrelax/noretry",
+  "primary": "400warmrefs2401..2800 processCPU: BOTHONbelowBOTHOFF, conservative margin minOFF-maxON strictly greater than absOFF1-OFF2. OwnerCPU/instructions/descriptive only.",
+  "support": "At least nativewall OR lifetimeprocessCPU also BOTHONbelowBOTHOFF beyond respectiveOFFdrift. Incomplete controls cannotpass.",
+  "guards": "Whole/late/warm mean,p99,worst,slowestrolling120 and processCPU/nativewall/lifetimeCPU: maxON<=maxOFF+absOFFdrift. KernelCPU nonregression sameguard; mechanism claim reducedwiring requires BOTHONkernelbelowBOTHOFF beyondkernelOFFdrift, separate from sampleincidence. All queue/arena coverage and CPU/GPU submission+resource observations complementary, not addable. New Private readback waits explicitly recorded in matched diagnostic; no queueCSV-only savedwait claim.",
+  "promotion": "No public activation solely component/diagnostic; exact full physical bracket + all guards + no waitshift necessary. Any engine/source/plan change requires freshbinding/review. No build or native release by this plan."
+}

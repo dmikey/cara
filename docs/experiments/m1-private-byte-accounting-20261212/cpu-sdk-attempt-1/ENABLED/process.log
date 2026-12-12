@@ -1,0 +1,1 @@
+PASS observer_cpu_mode=1 checks=19 synthetic_ledger=1 real_host_clocks=1 no_gpu=1 no_guest=1

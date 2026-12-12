@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <ostream>
 #include <string_view>
+#include "video_core/renderer_metal/pica_metal_private_byte_observation.h"
 
 namespace Cara::NativeMetalCost {
 enum Phase : std::size_t {
@@ -359,5 +360,6 @@ inline void Append(std::ostream& out) {
     if (!Enabled()) return;
     for (std::size_t i = 0; i < names.size(); ++i)
         out << names[i] << ',' << spans[i].calls << ',' << spans[i].ns << '\n';
+    PrivateByteObservation::Append(out);
 }
 } // namespace Cara::NativeMetalCost

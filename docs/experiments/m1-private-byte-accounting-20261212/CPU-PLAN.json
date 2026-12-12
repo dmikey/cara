@@ -1,0 +1,54 @@
+{
+  "status": "PROPOSED_CPU_ONLY_NOT_RELEASED",
+  "source": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara",
+  "source_revision": "600efda3",
+  "prep": "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep",
+  "attempt": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/cpu-attempt-1",
+  "compile_argv": [
+    "/Volumes/Fast/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++",
+    "-std=c++20",
+    "-O1",
+    "-g",
+    "-arch",
+    "arm64",
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer",
+    "-I/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/observer-cpu.cpp",
+    "-o",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/cpu-attempt-1/unit"
+  ],
+  "bounds": {
+    "compile_s": 90,
+    "case_s": 15,
+    "sampled_session_rss_bytes": 4294967296,
+    "combined_log_bytes": 16777216,
+    "stop_first_failure": true,
+    "automatic_retry": false
+  },
+  "environment": {
+    "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+    "HOME": "/Users/derekanderson",
+    "DEVELOPER_DIR": "/Volumes/Fast/Applications/Xcode.app/Contents/Developer",
+    "TMPDIR": "/private/tmp",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "ASAN_OPTIONS": "abort_on_error=1:detect_leaks=0",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
+    "CARA_METAL_FRAME_COST": "1"
+  },
+  "cases": [
+    {
+      "name": "DISABLED",
+      "observer": "0",
+      "minimum_checks": 8
+    },
+    {
+      "name": "ENABLED",
+      "observer": "1",
+      "minimum_checks": 15
+    }
+  ],
+  "scope": "New instrumentation-only CPU state tests with actual host clock reads and synthetic commit/wait-result signals. No Metal framework linked or GPU context, no renderer/guest/audio/game run. Proves disabled no counters/clocks, valid real clock ledger, explicit invalid/unclosed/crosscaller/overflow/backward-clock detection and exported schema. Does not replace full original-kernel proof."
+}

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "source_ready_sha256": "706dac614e7415aaa579932a8c273d88e8108905e85b04e877143bc037fdae02",
+  "checks": {
+    "DISABLED": 8,
+    "ENABLED": 19
+  },
+  "binary_sha256": "5c1081300041062a288f74be8bea8a9dd93c981df2b562f88c21842cf2a0ebc2",
+  "process_receipt_sha256": {
+    "compile": "b42d45ea45d71f718a152ca5089d5a5cf13f13a95a3ffba4e760d24c4d2ff878",
+    "DISABLED": "a25a46f5f8f1de6dc5d17b232b2fcc7b78222a04e7f9aede582b175099d16fae",
+    "ENABLED": "234ca60ee1f3608b66b792029c2617938494b31fe33bbb11691a54f3dfaec94e"
+  },
+  "scope": "New instrumentation-only CPU state tests with actual host clock reads and synthetic commit/wait-result signals. No Metal framework linked or GPU context, no renderer/guest/audio/game run. Proves disabled no counters/clocks, valid real clock ledger, explicit invalid/unclosed/crosscaller/overflow/backward-clock detection and exported schema. Does not replace full original-kernel proof. Toolchain correction adds only exact existing -isysroot; prior compile1 failure and zero CPUcases retained."
+}

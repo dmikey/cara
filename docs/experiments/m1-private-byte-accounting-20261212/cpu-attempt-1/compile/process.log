@@ -1,0 +1,5 @@
+In file included from /Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-byte-accounting-20261212/observer-cpu.cpp:3:
+/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/renderer_metal/pica_metal_frame_cost.hh:4:10: fatal error: 'array' file not found
+    4 | #include <array>
+      |          ^~~~~~~
+1 error generated.

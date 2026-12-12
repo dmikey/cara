@@ -1534,12 +1534,21 @@ void PicaMetalNativeDrawLane::TransferDisplay(
                     width && color->height &&
                     u64{width} * color->height * color->destination_bpp == color->destination.Size() &&
                     (color->destination.Size() & 3u) == 0;
+                if (eligible)
+                    PrivateByteObservation::Eligible(color->destination.Size());
                 const auto private_output = private_linear_output && eligible
                     ? PrivateLinearByteOutput::Allocate(queue, color->destination) : std::nullopt;
                 if (private_linear_output && eligible && !private_output)
                     submissions.Fail("Could not allocate fresh Private linear byte output");
                 const auto buffer = private_output ? private_output->Buffer() :
                                                     AllocateBytes(color->destination);
+                if (eligible) {
+                    static thread_local bool reported=false;
+                    if(!reported) {
+                        LOG_INFO(Render_OpenGL,"Private linear GPU byte output active={}",bool(private_output));
+                        reported=true;
+                    }
+                }
                 const auto encoder = command && buffer ? [command computeCommandEncoder] : nil;
                 if (!encoder)
                     submissions.Fail("Could not encode native Metal color bytes");

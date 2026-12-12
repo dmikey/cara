@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "base_revision": "600efda3",
+  "base_full_gpu_gate_sha256": "ef63f0310fa87203ce482e9df6e64d7fd4cfb2d1c8d8afe3ed510d353d14d1e8",
+  "source_comparisons": {
+    "pica_metal_private_linear_byte_output.h": {
+      "actual_sha256": "bb72d431bc7b32108ed61a866cec6a1b56719135c2bbf4950ec8986cbfbd9e5d",
+      "tested_base_sha256": "09493b90b82a372bff8590880cac560d806370096479f06777337a06bc50b34a",
+      "only_enumerated_observation_and_actual_marker_removed_equals_base": true
+    },
+    "pica_metal_surface_writer.h": {
+      "actual_sha256": "f9dbb350695cc07ab243b04236ca1df23b7e81d832e3b428c9b47c673ba77998",
+      "tested_base_sha256": "a3ed1c5d9e2c4c0bad39e5d6e7ea4e9989266890a7cd7c062f99a30316538015",
+      "only_enumerated_observation_and_actual_marker_removed_equals_base": true
+    },
+    "pica_metal_native_draw_lane.mm": {
+      "actual_sha256": "8fdfe975bf0b770f5247f9dc1eb7fe91794b77c3546d144bd2ba3d1566221c39",
+      "tested_base_sha256": "e6ee78385997b192939466c06137551e5e4dc6b749757ee9e4639054e4440437",
+      "only_enumerated_observation_and_actual_marker_removed_equals_base": true
+    },
+    "pica_metal_frame_cost.hh": {
+      "actual_sha256": "691c18f45b7ca7ecbc66763197ab6ce063937cf147da7e84aa75f2692740a9ba",
+      "tested_base_sha256": "05d9a80343020ad6d045d487b04a2fc016ee1d7d2bb902dce24a25f779906bd8",
+      "only_enumerated_observation_and_actual_marker_removed_equals_base": true
+    }
+  },
+  "scope": "Exact original allocation/kernel/resource/ownership/publication/copy/validation/return order after deleting ONLY listed observation calls and one first-eligible actual-resource marker. No original predicate, wait, error branch or GPU operation deleted. Observer clocks/counters never choose work or guest timing. Historical full GPU proof is reused for unchanged algorithm, not claimed rerun on observer."
+}
