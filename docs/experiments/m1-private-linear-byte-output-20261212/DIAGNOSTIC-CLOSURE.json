@@ -1,0 +1,136 @@
+{
+  "passed": false,
+  "decision": "CLOSE_DIAGNOSTIC_PREMAIN_SDL_LOADER_ABORT",
+  "source_ready_sha256": "f6fe8ffc69cb432b813c1cd79c90f3e2c27e0b1f071208aa4efaf7bff8d080c2",
+  "native_pid": 62318,
+  "exit": -6,
+  "reaped": true,
+  "forced_cleanup": false,
+  "session_empty": true,
+  "wall_seconds": 13.905958083000002,
+  "process_receipt_sha256": "5521a59903f53b820f70b5eab71748163902fb2d66a250048238be154af936a2",
+  "crash_report_sha256": "43f681dac81f0990368050a83869f585723c0b9ca4f2119cb883d64d9dec9697",
+  "exception": {
+    "codes": "0x0000000000000000, 0x0000000000000000",
+    "rawCodes": [
+      0,
+      0
+    ],
+    "type": "EXC_CRASH",
+    "signal": "SIGABRT"
+  },
+  "termination": {
+    "flags": 0,
+    "code": 6,
+    "namespace": "SIGNAL",
+    "indicator": "Abort trap: 6",
+    "byProc": "component",
+    "byPid": 62318
+  },
+  "faulting_frames": [
+    {
+      "module": "libsystem_kernel.dylib",
+      "symbol": "__pthread_kill"
+    },
+    {
+      "module": "libsystem_pthread.dylib",
+      "symbol": "pthread_kill"
+    },
+    {
+      "module": "libsystem_c.dylib",
+      "symbol": "abort"
+    },
+    {
+      "module": "libSDL2-2.0.0.dylib",
+      "symbol": "dllinit.cold.1"
+    },
+    {
+      "module": "libSDL2-2.0.0.dylib",
+      "symbol": "dllinit"
+    },
+    {
+      "module": "libdyld.dylib",
+      "symbol": "dyld4::LibSystemHelpers::callInitializer(int, char const* const*, char const* const*, char const* const*, dyld4::ProgramVars const*, void (*)(int, char const* const*, char const* const*, char const* const*, dyld4::ProgramVars const*)) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "invocation function for block in dyld4::Loader::findAndRunAllInitializers(dyld4::RuntimeState&) const::$_0::operator()() const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "invocation function for block in mach_o::Image::forEachInitializer(void (unsigned int) block_pointer) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "mach_o::Header::SegmentInfo mach_o::Header::parse_segment_command<true>(mach_o::Header::LoadCommandInfo const&, unsigned short, void (mach_o::Header::SegmentInfo const&, mach_o::Header::SectionInfo const&) block_pointer, mach_o::Error*) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "invocation function for block in mach_o::Header::forEachSection(void (mach_o::Header::SectionInfo const&, bool&) block_pointer) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "mach_o::Header::forEachLoadCommand(void (mach_o::Header::LoadCommandInfo const&, bool&) block_pointer, mach_o::Error*) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "mach_o::Header::forEachSection(void (mach_o::Header::SectionInfo const&, bool&) block_pointer) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "mach_o::Image::forEachInitializer(void (unsigned int) block_pointer) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "dyld4::Loader::findAndRunAllInitializers(dyld4::RuntimeState&) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "dyld4::JustInTimeLoader::runInitializers(dyld4::RuntimeState&) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<AuthenticatedValue<dyld4::Loader const*>>&, lsl::Vector<AuthenticatedValue<dyld4::Loader const*>>&) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "dyld4::Loader::runInitializersBottomUp(dyld4::RuntimeState&, lsl::Vector<AuthenticatedValue<dyld4::Loader const*>>&, lsl::Vector<AuthenticatedValue<dyld4::Loader const*>>&) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "dyld4::Loader::runInitializersBottomUpPlusUpwardLinks(dyld4::RuntimeState&) const::$_0::operator()() const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "dyld4::Loader::runInitializersBottomUpPlusUpwardLinks(dyld4::RuntimeState&) const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "dyld4::prepare(dyld4::APIs&, mach_o::UnsafeHeader const*)"
+    },
+    {
+      "module": "dyld",
+      "symbol": "dyld4::start(dyld4::KernelArgs*, void*, void*, unsigned long long)::$_1::operator()() const"
+    },
+    {
+      "module": "dyld",
+      "symbol": "start"
+    }
+  ],
+  "first_main_phase_seen": false,
+  "bounded_sample": "Fresh identity assertion failed after PID already exited; sample executable never launched. No sample output or claim.",
+  "scope": "Actual own diagnostic abort in SDL2-compat dyld initializer before main. Does not prove first90s timeout cause or candidate/event bug. No GPU component PASS, engine/performance/default activation, or automatic retry.",
+  "loaded_component_uuid": "c817308d-baa9-32b6-867c-c0a264950ba4",
+  "binary_sha256": "7fec01bcd8d3a5a2bfca5bbead531131d275bfefbab7d09d7951ed787937aee5",
+  "binary_path": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-linear-byte-output-20261212/component-diagnostic-attempt-1/component",
+  "loader_observation": {
+    "no_imported_SDL_symbols": true,
+    "SDL2_direct_dylib_load": true,
+    "crash_image_uuid_matches_actual_binary": true,
+    "evidence_sha256": {
+      "IMPORTS": "7a6be035a44d40c58de45b0ca4e2edc06ef5159e28d05d97e1538c8b7950c158",
+      "LOADS": "718b4e140d1d6186064976d80b6bd073be1b89be607a0ee1a47f7259223d93ad",
+      "UUID": "867e6b0769c7fe420274ab9ee85c5f804e5d7bb5aee6536110d5d737458ab656"
+    }
+  }
+}

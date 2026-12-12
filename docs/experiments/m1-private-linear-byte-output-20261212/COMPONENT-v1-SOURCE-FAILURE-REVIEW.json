@@ -1,0 +1,6 @@
+{
+  "scope": "Source review before any compile/GPU; original v1 draft/plan/READY retained.",
+  "issue": "v1 completed failed producer before ReadIntoScratch; NativeSegments would throw before intended export/poison. Event nil check followed its use.",
+  "correction": "Snapshot pending writer; exact4B RAM-prefix callback sets receipt error1/signals event before GPU export. Real wait then returnsfalse/poisons; no GPU fallback. Check event before use. Verify actual mixed alias bytes too;144 explicit CPU exports separate from authority exports.",
+  "native_launches_before_correction": 0
+}

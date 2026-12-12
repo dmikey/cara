@@ -1,0 +1,5 @@
+{
+  "released": true,
+  "source_ready_sha256": "c02ed509c64edf516117e38611ecd7f867d6c3986d321877c29afb335d3cc994",
+  "authorization": "Parent exact source/independent review ACK; host reserved M1; compile180 then actual GPU90 only full prior PASS; original owned guard and source bindings. No engine/performance/default activation."
+}

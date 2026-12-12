@@ -1,0 +1,6 @@
+{
+  "passed": false,
+  "source_ready_sha256": "c02ed509c64edf516117e38611ecd7f867d6c3986d321877c29afb335d3cc994",
+  "failure": "RuntimeError('Owned stage failed; preserved receipt: /Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-linear-byte-output-20261212/component-attempt-1/gpu')",
+  "failure_traceback": "Traceback (most recent call last):\n  File \"/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-linear-byte-output-20261212/run_component.py\", line 20, in <module>\n    owned.run(p['native_argv'],p['environment'],attempt/'gpu',p['bounds']['gpu_component_s']);verify();source_identity();assert sha(binary)==binary_sha\n  File \"/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/owned.py\", line 123, in run\n    if not receipt['passed']:raise RuntimeError('Owned stage failed; preserved receipt: '+str(folder))\nRuntimeError: Owned stage failed; preserved receipt: /Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-linear-byte-output-20261212/component-attempt-1/gpu\n"
+}

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "source_ready_sha256": "951f43d39717c7b46e01fdcf5a919c1bb7f87e721ca8047c39e0f71835bfcf52",
+  "checks": 1595,
+  "exact_gpu_pairs": 24,
+  "explicit_cpu_exports": 144,
+  "full_component_pass": true,
+  "binary_sha256": "ec4f7c86b2511b759a6244690d6a1fc4c62064ef299c4d5010ec1e790bf6d0b8",
+  "process_receipt_sha256": {
+    "compile": "9326c5631abc2d315705f868f44557f881bad069b9e00ac4617a39bf929b6f3b",
+    "audit": "b9b9dbc74768f33ff5a1786b9a5160fd6f0233a3beba9ceac4ec365feda543de",
+    "gpu": "bd94e891a9521118055ef8787c22faded0821b45e4fe88fd576f64bd7db2a8ef"
+  },
+  "scope": "First full corrected-loader original-kernel Shared/Private component:24 pairs over3extents\u00d7RGB8/RGBA8\u00d7scale-none/2to1\u00d7bothflips;144 explicit CPUexports plus real-authority reads, pending/rawGPU/lifetime/alias/sentinels and positivezero/negativeone actual predecessor receipts. Same2s expiry-hardFAIL watchdogs, API/GPU validation, ASan/UBSan helper+fixture and original static dependencies; exact unused SDL dependencies remain removed/audited. Prior failed attempts and onecase diagnostic preserved. Synthetic data only, no engine/gameplay/timing/default claim."
+}

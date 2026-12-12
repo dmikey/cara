@@ -1,0 +1,36 @@
+PHASE device.begin
+2026-12-12 00:36:27.742 component[64449:10568021] Metal API Validation Enabled
+2026-12-12 00:36:27.742 component[64449:10568021] Metal GPU Validation Enabled
+PHASE library.begin
+PHASE pipeline.begin
+PHASE pipeline.end
+PHASE case.begin
+PHASE producer.encode.begin
+PHASE producer.encode.end
+PHASE producer.commit.begin
+PHASE producer.commit.end
+PHASE authority.publish.begin
+PHASE authority.publish.end
+PHASE consumer.commit.begin
+PHASE consumer.commit.end
+PHASE consumer.wait.begin
+PHASE consumer.wait.end
+PHASE cpu.export.begin
+PHASE cpu.export.end
+PHASE cpu.export.begin
+PHASE cpu.export.end
+PHASE cpu.export.begin
+PHASE cpu.export.end
+PHASE cpu.export.begin
+PHASE cpu.export.end
+PHASE cpu.export.begin
+PHASE cpu.export.end
+PHASE cpu.export.begin
+PHASE cpu.export.end
+PHASE failure.begin
+PHASE predecessor.commit.begin
+PHASE predecessor.commit.end
+PHASE failed_producer.commit.begin
+PHASE failed_producer.commit.end
+PHASE failure.ram_callback
+DIAGNOSTIC_COMPLETE private_pairs=1 exact_cpu_exports=6 checks=75 synthetic_data=1 original_kernel=1 no_gameplay_timing=1 no_full_component_pass=1

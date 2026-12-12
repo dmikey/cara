@@ -1,0 +1,38 @@
+{
+  "decision": "CLOSE_COMPONENT_ATTEMPT_1_GPU_TIMEOUT",
+  "compile_passed": true,
+  "compile_wall_s": 3.5507047089999997,
+  "gpu_passed": false,
+  "gpu_wall_s": 90.25906950000001,
+  "gpu_exit": -15,
+  "gpu_reaped": true,
+  "gpu_cleanup": [
+    {
+      "signal": "SIGTERM",
+      "pgid": 59670,
+      "session": 59670,
+      "members": [
+        {
+          "pid": 59670,
+          "pgid": 59670,
+          "sid": 59670,
+          "command": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-linear-byte-output-20261212/component-attempt-1/component"
+        }
+      ]
+    }
+  ],
+  "gpu_session_empty": true,
+  "source_files_unchanged": true,
+  "source_ready_sha256": "c02ed509c64edf516117e38611ecd7f867d6c3986d321877c29afb335d3cc994",
+  "process_receipt_sha256": {
+    "compile": "55ce26b12191d58989b91e905b5603842cd3648bafbe1e6563936e94f82cc433",
+    "gpu": "e5fe59ac76caaa8951c101f070df441940bbc1849f585130559bec5b816e0029"
+  },
+  "log_sha256": "43d6b06b9929bc7bc06f45a609d6ca6afe078f0d486567d1f5091e9731459cf1",
+  "observed_gpu_log": "Metal API Validation Enabled; Metal GPU Validation Enabled; no PASS/phase progress output",
+  "blocked_phase": "UNKNOWN; no sample captured before owned supervisor deadline",
+  "no_autoretry": true,
+  "engine_release": false,
+  "default_activation": false,
+  "scope": "First actual attempt failed fixed90s GPU deadline; only owned process TERM/reaped/groupempty. No exact byte/lifetime/error proof or performance benefit. Source-only v1 fixture review corrections preserved before actual attempt. Any corrected phase/watchdog diagnostic needs separate source review/release; do not relaunch unchanged."
+}

@@ -6,6 +6,7 @@
 #include "video_core/renderer_metal/pica_metal_frame_cost.hh"
 #include "video_core/renderer_metal/pica_metal_depth_clear_encoding.hh"
 #include "video_core/renderer_metal/pica_metal_copy_row_runs.hh"
+#include "video_core/renderer_metal/pica_metal_private_linear_byte_output.h"
 
 #include <algorithm>
 #include <array>
@@ -562,7 +563,8 @@ void PicaMetalNativeDrawLane::SubmitSampledTextureBuild(id<MTLCommandBuffer> com
 }
 
 void PicaMetalNativeDrawLane::PublishBytes(id<MTLCommandBuffer> command, id<MTLBuffer> buffer,
-                                          const MetalTransfer::Rows& rows) {
+                                          const MetalTransfer::Rows& rows,
+                                          const PrivateLinearByteOutput* private_output) {
     NativeMetalCost::Scope cost(NativeMetalCost::PublishBytesHost);
     if (NativeMetalCost::OverlapTransfers()) {
         NativeMetalCost::Scope reserve(NativeMetalCost::LateTransferReserve);
@@ -577,8 +579,22 @@ void PicaMetalNativeDrawLane::PublishBytes(id<MTLCommandBuffer> command, id<MTLB
     if (submissions.Full())
         submissions.Fail("Native Metal transfer lacks a reserved submission slot");
     const auto bytes = rows.footprint;
-    const auto published = PrepareBytePublications(command, buffer, rows, ++byte_generation,
-                                                    submissions.Predecessors());
+    BytePublications published;
+    if (private_output) {
+        if (buffer != private_output->Buffer() ||
+            bytes.begin != private_output->Bytes().begin ||
+            bytes.end != private_output->Bytes().end || rows.count != 1 ||
+            rows.width_bytes != bytes.Size() || rows.stride_bytes != bytes.Size())
+            submissions.Fail("Invalid dense Private byte publication");
+        const auto writer = private_output->MakeWriter(
+            command, ++byte_generation, submissions.Predecessors());
+        if (!writer)
+            submissions.Fail("Could not certify dense Private byte publication");
+        published.dense = {bytes.begin, bytes.end, writer};
+    } else {
+        published = PrepareBytePublications(command, buffer, rows, ++byte_generation,
+                                            submissions.Predecessors());
+    }
     const auto writes = published.Writes();
 
     try {
@@ -1340,8 +1356,8 @@ void PicaMetalNativeDrawLane::TransferDisplay(
         detile_plan->source.end, detile_plan->width, detile_plan->height, true}));
     const auto publish_display = [&](id<MTLCommandBuffer> command, id<MTLBuffer> output,
         MetalTransfer::GuestInterval dest, id<MTLTexture> image, unsigned width, unsigned height,
-        unsigned bpp) {
-        PublishBytes(command, output, DenseRows(dest));
+        unsigned bpp, const PrivateLinearByteOutput* private_output = nullptr) {
+        PublishBytes(command, output, DenseRows(dest), private_output);
         if (image) {
             enhanced_lcd[next_enhanced_lcd] = {dest, width, height, bpp, output, image};
             next_enhanced_lcd = (next_enhanced_lcd + 1) % enhanced_lcd.size();
@@ -1496,17 +1512,34 @@ void PicaMetalNativeDrawLane::TransferDisplay(
                     submissions.Fail("Could not import scaled native Metal color source");
             }
             const auto width = color->destination.Size() / color->destination_bpp / color->height;
-            const auto publish = [&](id<MTLBuffer> buffer) {
+            const auto publish = [&](id<MTLBuffer> buffer,
+                                     const PrivateLinearByteOutput* private_output = nullptr) {
                 const auto image = group.Resolution().Factor() > 1 ?
                     group.Resolution().SnapshotLinear(command, src, width, color->height,
                         color->destination_bpp, color->source_tiled != color->flip) : nil;
                 publish_display(command, buffer, color->destination, image, width, color->height,
-                                color->destination_bpp);
+                                color->destination_bpp, private_output);
             };
             const auto bytes_pipeline = linear_bytes_only &&
                 valid_rgba_source(src, color->width, color->height) ? optional_kernel(false) : nil;
             if (bytes_pipeline && bytes_pipeline.maxTotalThreadsPerThreadgroup >= 64) {
-                const auto buffer = AllocateBytes(color->destination);
+                static const bool private_linear_output = [] {
+                    const auto* value = std::getenv("CARA_METAL_PRIVATE_LINEAR_BYTE_OUTPUT");
+                    return value && std::string_view(value) == "1";
+                }();
+                // The existing byte kernel writes every dense RGB8/RGBA8 byte.
+                // Odd-size linear RGB8, padding and every other allocator user
+                // retain Shared storage and the original exporter.
+                const bool eligible = (color->destination_bpp == 3u || color->destination_bpp == 4u) &&
+                    width && color->height &&
+                    u64{width} * color->height * color->destination_bpp == color->destination.Size() &&
+                    (color->destination.Size() & 3u) == 0;
+                const auto private_output = private_linear_output && eligible
+                    ? PrivateLinearByteOutput::Allocate(queue, color->destination) : std::nullopt;
+                if (private_linear_output && eligible && !private_output)
+                    submissions.Fail("Could not allocate fresh Private linear byte output");
+                const auto buffer = private_output ? private_output->Buffer() :
+                                                    AllocateBytes(color->destination);
                 const auto encoder = command && buffer ? [command computeCommandEncoder] : nil;
                 if (!encoder)
                     submissions.Fail("Could not encode native Metal color bytes");
@@ -1523,7 +1556,7 @@ void PicaMetalNativeDrawLane::TransferDisplay(
                 NativeMetalCost::Count(NativeMetalCost::DisplayLinearBufferOnly, 1);
                 NativeMetalCost::Count(NativeMetalCost::DisplayLinearTextureBytesAvoided,
                     u64{width} * color->height * 4u);
-                publish(buffer);
+                publish(buffer, private_output ? &*private_output : nullptr);
                 return;
             }
             const auto dst = make_texture(width);
@@ -2567,7 +2600,8 @@ bool PicaMetalNativeDrawLane::ExportFlushBytes(const MetalGuestWrite& piece,
     if (!NativeMetalCost::CoalesceFlushReadbacks() || output.size() > 64)
         return exact();
     const auto* native = dynamic_cast<const MetalSurfaceWriter*>(piece.writer.get());
-    // Shared buffer producers already export with a memcpy after completion.
+    // Raw buffer producers use their own typed exporter after completion;
+    // Private GPU outputs perform a checked readback rather than direct memcpy.
     if (!native || native->RawGuestBuffer())
         return exact();
 

@@ -1,0 +1,36 @@
+{
+  "status": "SOURCE_STAGED_COMPONENT_NOT_RELEASED",
+  "base_head": "6cc9ec28",
+  "candidate": "CARA_METAL_PRIVATE_LINEAR_BYTE_OUTPUT",
+  "default": false,
+  "scope": "Only existing bytes-only RGB8/RGBA8 dense full GPU outputs, size divisible4, max16MiB. No general AllocateBytes change, reuse, pool, heap, queue-depth, timing or CPU fallback. No compile/GPU/native/game run yet.",
+  "evidence": "Existing warm native 963/218 genuine kernel samples; Metal711 async submission including479 wire-map samples and143 owner resource creation samples. Kernel stack incidence cannot join exact allocations or prove recoverable duration. AllocateBytes nearest107 owner samples.",
+  "new_core_files": [
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h",
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm",
+    "emulator/src/video_core/renderer_metal/pica_metal_private_linear_byte_output.h"
+  ],
+  "bound_files": {
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.h": "a80c691da91600170a5ce2e43505d177ed85bce24d1699b6be5a37c3a9e2666f",
+    "emulator/src/video_core/renderer_metal/pica_metal_native_draw_lane.mm": "e6ee78385997b192939466c06137551e5e4dc6b749757ee9e4639054e4440437",
+    "emulator/src/video_core/renderer_metal/pica_metal_private_linear_byte_output.h": "09493b90b82a372bff8590880cac560d806370096479f06777337a06bc50b34a",
+    "emulator/src/video_core/renderer_metal/pica_metal_surface_writer.h": "a3ed1c5d9e2c4c0bad39e5d6e7ea4e9989266890a7cd7c062f99a30316538015",
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_authority.cpp": "f8e499ab31da8ed3611ad347130219dbcc69c18c024dd4bc7092b08e64492f17",
+    "emulator/src/video_core/renderer_metal/pica_metal_guest_writer.h": "6f3be29eb2e58b9512568d234d20b2af738352646f3f9f76e33767f89cff44c3",
+    "emulator/src/video_core/renderer_metal/pica_transfer_plan.h": "d9c387ed1f78e5fc8edf690a358c10dda24b27efabf90191a44321b2aca01d20",
+    "emulator/src/video_core/renderer_metal/pica_metal_transfers.mm": "f854c51a5db201c93dd4971e72563ffd28931d3d354e6091f33a127695564da3",
+    "emulator/src/video_core/renderer_metal/pica_metal_transfers.metal": "ba9b2121c7ba3411aeb276de0a557cdba9642a99743302313f6437aad948782d",
+    "emulator/src/video_core/renderer_metal/pica_metal_lcd_compose.mm": "de52134b1dcae93f88ad24d7161885d8fd69e3ccb57af7f126cbe4f8d73af595"
+  },
+  "required_component": {
+    "target": "Proper Apple M1 GPU, no iPad/Android; original owned.py app/lock/compiler exclusion",
+    "compilation": "Source-pinned recorded Mac flags and original link dependencies, original built metallib; new artifact-only object/binary. ASan+UBSan, ARC and Metal API validation. No engine build. Explicit source/runner/limits review first.",
+    "kernel": "Existing cara_pica_display_to_linear_bytes twice, Shared control versus fresh Private candidate; same source texture/arguments/full dispatch, no new replacement kernel. RGB8/RGBA8, scale none/2to1, flip both, 64x8/256x416/400x240; all bytes exact.",
+    "raw_gpu_consumer": "Use returned Private buffer as source of same-queue ordered GPU copy to fresh Shared capture; retain original writer/producer lease, no Private.contents use. Original pending producer held on shared-event then signaled, retain source through consumer and checked completion.",
+    "cpu_exports": "Actual new writer ExportGuestBytes: full range, first/last byte, odd offset and odd byte count, pixel-splitting middle ranges, alias subspans and repeated reads; all exact. Bounds derived enclosing4B copy and only requested span copied. Preserve sentinels surrounding output.",
+    "failure_cases": "Zero/bad/odd-sized allocation bounds return empty before publication; uncommitted producer cannot export; nil/foreign resource, queue, generation and out-of-bounds direct exporter calls fail without modifying output. Actual completed producer with predecessor validation word1 rejects export; validation word0 permits. Do not deliberately fault GPU or claim physical OOM coverage. Source-check readback nil/error handling.",
+    "authority": "Publish through actual MetalGuestAuthority, GPU-owned read plus RAM gaps retains exact bytes; failed producer export poisons authority, never stale RAM fallback. Verify materialization/CPU writes and alias replacement preserve current owner.",
+    "limits": "Proposed compile180s/run90s, owned session max4GiB sampled aggregate/wait4child max,16MiB log. First failure stop, no automatic retry. Final exact source/release plan still required."
+  },
+  "engine_runtime": "NOT RELEASED. Positive actual Private allocation/eligible/readback-demand counters required before any later gameplay promotion. Full within-renderer LCD/work/files/ticks, resource/submission CPU/wall/tails and wait migration gates mandatory. No quiet benefit or public default claim."
+}

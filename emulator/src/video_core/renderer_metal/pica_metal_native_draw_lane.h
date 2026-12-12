@@ -14,6 +14,8 @@ class RasterizerInterface;
 
 namespace Cara {
 
+class PrivateLinearByteOutput;
+
 // The rasterizer supplies exact register-derived draw inputs, attachment views,
 // and their guest-format exports. A view generation has one immutable encoding.
 struct PicaMetalNativeAttachment {
@@ -110,7 +112,8 @@ private:
         id<MTLComputePipelineState> copy_rows = nil);
     id<MTLBuffer> AllocateBytes(MetalTransfer::GuestInterval bytes);
     void PublishBytes(id<MTLCommandBuffer> command, id<MTLBuffer> buffer,
-                      const MetalTransfer::Rows& rows);
+                      const MetalTransfer::Rows& rows,
+                      const PrivateLinearByteOutput* private_output = nullptr);
     id<MTLTexture> ResolveRgba8(const MetalRgba8Layout& layout, u64* backing_generation = nullptr);
     void Track(id<MTLCommandBuffer> command,
                std::shared_ptr<const PicaMetalValidationReceipt> validation = {});

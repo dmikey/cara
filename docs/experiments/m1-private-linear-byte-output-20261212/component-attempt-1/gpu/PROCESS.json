@@ -1,0 +1,35 @@
+{
+  "archive_scope": "Selected process fields; raw host process inventories excluded",
+  "original_sha256": "e5fe59ac76caaa8951c101f070df441940bbc1849f585130559bec5b816e0029",
+  "passed": false,
+  "failure": "TimeoutError('Owned stage active deadline')",
+  "pid": 59670,
+  "reaped": true,
+  "exit": -15,
+  "cleanup": [
+    {
+      "signal": "SIGTERM",
+      "pgid": 59670,
+      "session": 59670,
+      "members": [
+        {
+          "pid": 59670,
+          "pgid": 59670,
+          "sid": 59670,
+          "command": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-private-linear-byte-output-20261212/component-attempt-1/component"
+        }
+      ]
+    }
+  ],
+  "session_members_after_reap": [],
+  "native_or_stage_launch_to_observed_reap_seconds": 90.25906950000001,
+  "wait4": {
+    "user_seconds": 0.27512,
+    "kernel_seconds": 0.343375,
+    "total_seconds": 0.618495,
+    "maxrss_bytes": 194838528
+  },
+  "sampled_session_rss_max_bytes": 194478080,
+  "memory_scope": "4GiB sampled session aggregate plus per-child postexit wait4 maximum; not hard aggregate between samples",
+  "cleanup_policy": "Fresh own session groups only, TERM3s KILL3s then wait4s; cleanup descendants even after leader reap. No global/user-app signals."
+}

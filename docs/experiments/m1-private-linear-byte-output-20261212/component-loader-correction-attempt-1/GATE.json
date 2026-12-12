@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "source_ready_sha256": "a2f7b53d0739cea93e8ee17fbd79d6a6490313fb4a4fe203b913da6570486156",
+  "checks": 75,
+  "diagnostic_gpu_pairs": 1,
+  "explicit_cpu_exports": 6,
+  "no_full_component_pass": true,
+  "binary_sha256": "33edbb840e3c2bf4a30c34e0c7d64994599411d0406daca379169aed47bb7940",
+  "process_receipt_sha256": {
+    "compile": "d5120b9bc4a73ae64e28c0850e043c44a8ae71586f80012d1ca9318e355ed1ef",
+    "audit": "8d167f4e5bc7babc1c631d76252146de8a25ec09b330025f791979411c222118",
+    "gpu": "1ea38a0e8a73fc0873bc3babdae1eb93a7b2db99325f2fdda7d4cf394999639a"
+  },
+  "scope": "Host-fixture loader correction only: exact unused SDL2main.a and SDL2.dylib linkage removed; all other dependencies retained after actual premain SDL2-compat abort and zero SDL imports. Same single-case Private GPU diagnostic source/kernel/guards; no first90s cause, full24case, engine, timing or default claim. Must audit absent SDL import and load command plus retained Metal dependency before GPU."
+}

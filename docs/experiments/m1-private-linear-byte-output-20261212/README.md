@@ -1,0 +1,3 @@
+# Retained Private linear-output research
+
+See [the report](../../m1-private-linear-byte-output-20261212.md). Source/plan/ready/release/gates and selected process summaries preserve both failures and actual component proof. Private originals remain in the artifact directory named by the manifests. Process summaries carry raw SHA-256 and exclude host process inventories; raw crash report is represented by selected frames, matching binary UUID and original hash. No compiled object/binary, ROM, save data or user app data is included. Historical scripts retain absolute prerequisites and are not permission to rerun closed attempts.
