@@ -116,3 +116,10 @@ or game compatibility. The public Cara package was not updated. No ROM has
 booted under this observer, and no new-fingerprint seed or speed gain is claimed.
 
 [Install failures, path proof and read-only closure](evidence/counts-only-source-20261211/install/)
+
+## Physical follow-up
+
+The later [genuine-seed and physical observer proof](gadd-counts-observer-physical-20261212.md)
+now closes normal new-fingerprint save provenance, actual native restore, six
+complete counts windows and selected both-screen parity. The earlier installation
+and seed-wrapper failures remain failures; no performance gain is claimed.
