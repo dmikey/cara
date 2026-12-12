@@ -454,6 +454,9 @@ void BootGame(const std::string& path) {
     const bool owner_chain_wanted=Config::Get(owner_chain_key);
     const Config::ConfigInfo<bool> transfer_cost_key{{"Debug","trace_gles_transfer_cost"},false};
     const bool transfer_cost_wanted=Config::Get(transfer_cost_key);
+    const Config::ConfigInfo<bool> large_draw_key{{"Debug","trace_gles_large_lit_draws"},false};
+    const bool large_draw_wanted=Config::Get(large_draw_key);
+    if(large_draw_wanted && (!owner_chain_wanted || transfer_cost_wanted))throw std::runtime_error("Large lit profile requires owner-chain without transfer costs");
     if(transfer_cost_wanted && !owner_chain_wanted)throw std::runtime_error("Transfer costs require owner-chain");
     if(owner_chain_wanted) {
         const Config::ConfigInfo<bool> ordered{{"Debug","ordered_gles_worker"},false};
@@ -742,7 +745,7 @@ void BootGame(const std::string& path) {
         if(owner_chain_wanted) {
             // Arm only after the restored epoch is rebound: a normal LoadState
             // resets frame counters and must not masquerade as backward trace order.
-            if(!OpenGL::OwnerChainTrace::Configure(true,getpid(),gettid(),transfer_cost_wanted))
+            if(!OpenGL::OwnerChainTrace::Configure(true,getpid(),gettid(),transfer_cost_wanted,large_draw_wanted))
                 throw std::runtime_error("Owner-chain refuses rearm or invalid owner");
             __android_log_print(ANDROID_LOG_INFO,"CaraPerf","owner_chain_arm pid=%d tid=%d generation=1",int(getpid()),int(gettid()));
         }

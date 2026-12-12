@@ -2,7 +2,9 @@
 #pragma once
 // Private default-OFF metadata. Optional transfer-cost mode reads host clocks only;
 // no GL calls/resolvers or retained renderer references. Names are capture-local.
+#include <algorithm>
 #include <array>
+#include <initializer_list>
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
@@ -17,7 +19,7 @@ inline constexpr unsigned Capacity = 8192, Columns = 96;
 inline constexpr U MaxExportBytes = 18u*1024u*1024u;
 static_assert(U(Capacity)*(U(Columns)*21u+128u)+2048u < MaxExportBytes);
 enum class Kind : unsigned { Prepare=1, Texture, Binding, Draw, TransferBegin,
-                             TransferResolved, TransferEnd, Invalidate, Unsupported, CostPhase, AffectedSurface, Watchers, LookupDecision };
+                             TransferResolved, TransferEnd, Invalidate, Unsupported, CostPhase, AffectedSurface, Watchers, LookupDecision, LargeDraw, LargePhase, LargeSnapshot, LargeBytes, LargeDecision };
 enum class Phase : unsigned { Unarmed, Recording, Sealed, Exported };
 struct Row { U sequence{}, frame{}; Kind kind{}; unsigned count{}; std::array<U,Columns> values{}; };
 static_assert(std::is_trivially_copyable_v<Row>);
@@ -30,6 +32,7 @@ inline std::atomic<bool> ever_armed{false};
 struct Capture {
     U generation{}, pid{}, owner{}, count{}, preparation{}, draw{}, request{}, binding_snapshot_revision{}, binding_handle_mask{};
     U last_frame{}, sample_events{}, transfers_begun{}, transfers_resolved{}, transfers_ended{}, unsupported{}, input_requests{}, input_resolutions{}; bool overflow{}, malformed{}, normal_exit{}, complete{}, foreign_at_seal{};
+    bool large_draws{}; U large_id{}, active_large{}, large_phase_count{}, large_phase_open{};
     bool costs{}; U current_request{}, next_cost_scope{}, cost_depth{}, clock_failures{};
     struct CostFrame { U id{}, child_wall{}, child_cpu{}; };
     std::array<CostFrame,16> cost_stack{};
@@ -38,9 +41,10 @@ struct Capture {
 // Process lifetime, not TLS/cache/renderer lifetime. OFF never touches rows.
 inline constinit Capture capture;
 inline bool Enabled() { return (admission.load(std::memory_order_acquire)&1u)!=0; }
-inline bool Configure(bool requested,U pid,U owner,bool costs=false) {
+inline bool Configure(bool requested,U pid,U owner,bool costs=false,bool large_draws=false) {
     if(!requested) return true;
     if(!pid || !owner || ever_armed.exchange(true,std::memory_order_acq_rel)) return false;
+    capture.large_draws=large_draws;capture.large_id=capture.active_large=capture.large_phase_count=capture.large_phase_open=0;
     capture.costs=costs;capture.current_request=capture.next_cost_scope=capture.cost_depth=capture.clock_failures=0;
     capture.generation=1;capture.pid=pid;capture.owner=owner;capture.count=0;
     capture.preparation=capture.draw=capture.request=capture.binding_snapshot_revision=capture.binding_handle_mask=0;
@@ -112,6 +116,70 @@ inline bool ReadCosts(U& wall,U& cpu) {
 #else
     (void)wall;(void)cpu;return false;
 #endif
+}
+// Schema3: bounded generic large-lit observations, never shader/reuse policy.
+// Frame anchors are fixed; entry offsets and program IDs do not select samples.
+inline bool LargeEnabled() { return Enabled() && capture.large_draws; }
+inline bool LargeFrame(U f) { return f==120 || f==240 || f==480 || f==720; }
+inline Row* LargeRow(Kind kind,U frame,U pid,U tid) {
+    if(!Owner(pid,tid) || !LargeFrame(frame))return nullptr;
+    if(capture.count==Capacity){capture.overflow=true;return nullptr;}
+    auto& row=capture.rows[capture.count++];row.sequence=capture.count;row.frame=frame;
+    row.kind=kind;row.count=0;return &row;
+}
+struct LargeContext { U frame{},pid{},tid{},lit{},count{}; };
+struct LargeScope {
+    LargeContext c{}; U id{},phase{},wall{},cpu{};bool clocks{},whole{};
+    template<class Context> explicit LargeScope(U phase,Context context,bool whole=false):phase(phase),whole(whole) {
+        if(!LargeEnabled())return;
+        c=context();
+        if(!Owner(c.pid,c.tid) || !LargeFrame(c.frame))return;
+        if(whole){
+            if(!c.lit || c.count<16384)return;
+            if(capture.active_large){capture.malformed=true;return;}
+            capture.active_large=++capture.large_id;
+            if(auto* r=LargeRow(Kind::LargeDraw,c.frame,c.pid,c.tid)){
+                Add(*r,capture.active_large);Add(*r,c.count);Add(*r,c.lit);
+            }
+        } else if(!capture.active_large)return;
+        id=capture.active_large;++capture.large_phase_open;clocks=ReadCosts(wall,cpu);
+    }
+    void Finish() {
+        if(!id || !Owner(c.pid,c.tid))return;
+        U w{},cput{};bool valid=clocks && ReadCosts(w,cput) && w>=wall && cput>=cpu;
+        if(!valid)++capture.clock_failures;
+        if(auto* r=LargeRow(Kind::LargePhase,c.frame,c.pid,c.tid)){
+            Add(*r,id);Add(*r,phase);Add(*r,valid);Add(*r,valid?w-wall:0);Add(*r,valid?cput-cpu:0);
+        }
+        --capture.large_phase_open;++capture.large_phase_count;
+        if(whole)capture.active_large=0;id=0;
+    }
+    ~LargeScope(){Finish();}
+    LargeScope(const LargeScope&)=delete;LargeScope& operator=(const LargeScope&)=delete;
+};
+inline void LargeDecision(U frame,U pid,U tid,U tag,std::initializer_list<U> values) {
+    if(!Owner(pid,tid) || !capture.active_large)return;
+    if(auto* row=LargeRow(Kind::LargeDecision,frame,pid,tid)){
+        Add(*row,capture.active_large);Add(*row,tag);for(auto v:values)Add(*row,v);
+    }
+}
+// Copied scalar/byte snapshots only. Hashes are diagnostics, never validity tokens.
+inline U LargeHash(const void* data,U bytes) {
+    if(bytes>8u*1024u*1024u || (!data && bytes)){capture.malformed=true;return Unknown;}
+    U hash=1469598103934665603ull;
+    const auto* p=static_cast<const unsigned char*>(data);
+    for(U i=0;i<bytes;++i){hash^=p[i];hash*=1099511628211ull;}return hash;
+}
+inline void LargeBytes(U frame,U pid,U tid,U tag,const void* data,U bytes) {
+    if(!Owner(pid,tid) || !capture.active_large)return;
+    if(bytes>8192 || (!data && bytes)){capture.malformed=true;return;}
+    const auto* p=static_cast<const unsigned char*>(data);
+    for(U offset=0;offset<bytes;){
+        auto* r=LargeRow(Kind::LargeBytes,frame,pid,tid);if(!r)return;
+        Add(*r,capture.active_large);Add(*r,tag);Add(*r,bytes);Add(*r,offset);
+        const U end=std::min(bytes,offset+U(Columns-4)*8);
+        while(offset<end){U word=0;for(unsigned j=0;j<8 && offset<end;++j,++offset)word|=U(p[offset])<<(8*j);Add(*r,word);}
+    }
 }
 struct CostScope {
     U frame{},pid{},tid{},phase{},detail{},request{},id{},parent{},start_wall{},start_cpu{};
@@ -213,7 +281,7 @@ inline bool Seal(U pid,U tid,bool normal_exit) {
     capture.complete=normal_exit && capture.sample_events && capture.last_frame>120 &&
                      capture.transfers_begun==capture.transfers_resolved &&
                      capture.transfers_begun==capture.transfers_ended &&
-                     capture.input_requests==capture.input_resolutions && !capture.unsupported && !capture.cost_depth && !capture.clock_failures &&
+                     capture.input_requests==capture.input_resolutions && !capture.unsupported && !capture.cost_depth && !capture.large_phase_open && !capture.active_large && !capture.clock_failures &&
                      !capture.overflow && !capture.malformed && !capture.foreign_at_seal;
     capture.phase=Phase::Sealed;return true;
 }
@@ -223,12 +291,12 @@ inline bool Export(const char* path,U pid,U tid) {
     if(!ever_armed.load(std::memory_order_acquire))return true;
     if(pid!=capture.pid || tid!=capture.owner || capture.phase!=Phase::Sealed)return false;
     auto* f=std::fopen(path,"wx");if(!f)return false;
-    bool ok=std::fprintf(f,"{\"schema\":%u,\"generation\":%llu,\"pid\":%llu,\"owner\":%llu,\"begin\":120,\"end_exclusive\":121,\"count\":%llu,\"overflow\":%d,\"malformed\":%d,\"foreign\":%d,\"normal_exit\":%d,\"complete\":%d,\"unsupported\":%llu,\"input_requests\":%llu,\"input_resolutions\":%llu,\"cross_event_resource_lifetime_known\":0,\"cost_clocked\":%d,\"clock_failures\":%llu}\n",
-        capture.costs?2u:1u,(unsigned long long)capture.generation,(unsigned long long)pid,(unsigned long long)tid,
+    bool ok=std::fprintf(f,"{\"schema\":%u,\"generation\":%llu,\"pid\":%llu,\"owner\":%llu,\"begin\":120,\"end_exclusive\":121,\"count\":%llu,\"overflow\":%d,\"malformed\":%d,\"foreign\":%d,\"normal_exit\":%d,\"complete\":%d,\"unsupported\":%llu,\"input_requests\":%llu,\"input_resolutions\":%llu,\"cross_event_resource_lifetime_known\":0,\"cost_clocked\":%d,\"clock_failures\":%llu,\"large_draws\":%d,\"large_phase_count\":%llu}\n",
+        capture.large_draws?3u:capture.costs?2u:1u,(unsigned long long)capture.generation,(unsigned long long)pid,(unsigned long long)tid,
         (unsigned long long)capture.count,int(capture.overflow),int(capture.malformed),
         int(capture.foreign_at_seal),int(capture.normal_exit),int(capture.complete),
         (unsigned long long)capture.unsupported,(unsigned long long)capture.input_requests,
-        (unsigned long long)capture.input_resolutions,int(capture.costs),(unsigned long long)capture.clock_failures)>0;
+        (unsigned long long)capture.input_resolutions,int(capture.costs),(unsigned long long)capture.clock_failures,int(capture.large_draws),(unsigned long long)capture.large_phase_count)>0;
     for(U i=0;ok && i<capture.count;++i){const auto& row=capture.rows[i];
         ok=std::fprintf(f,"{\"seq\":%llu,\"frame\":%llu,\"kind\":%u,\"values\":[",(unsigned long long)row.sequence,(unsigned long long)row.frame,unsigned(row.kind))>0;
         for(unsigned j=0;ok && j<row.count;++j)ok=std::fprintf(f,"%s%llu",j?",":"",(unsigned long long)row.values[j])>0;

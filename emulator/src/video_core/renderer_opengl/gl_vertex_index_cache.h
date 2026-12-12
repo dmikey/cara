@@ -52,6 +52,46 @@ public:
         }
     };
 
+    static PairReuseStats MeasurePairReuse(const Data& data,std::uint32_t* nonfirst_same=nullptr) {
+        if(nonfirst_same)*nonfirst_same=0;
+        if(!data.packable || data.triangles.size()%3 || data.triangles.size()>65535)return {};
+        PairReuseStats stats;
+        stats.measured = true;
+        stats.vertices = static_cast<std::uint32_t>(data.triangles.size());
+        stats.baseline_vs_runs = stats.vertices / 3 * 5;
+        std::unordered_set<std::uint32_t> unique_pairs;
+        unique_pairs.reserve(stats.vertices);
+        // A single MRU stack models exact LRU16 and LRU32 together.
+        // Original cache-build model; opt-in sparse diagnostics may also
+        // measure a const cache entry without mutating it.
+        std::array<std::uint32_t, 32> recent{};
+        std::size_t used = 0;
+        for (std::size_t i = 0; i < data.triangles.size(); ++i) {
+            const std::uint32_t source = data.packed[i];
+            const std::uint32_t first = data.packed[i - i % 3];
+            if(nonfirst_same && i%3 && source==first)++*nonfirst_same;
+            const std::uint32_t pair = source | (first << 16);
+            unique_pairs.insert(pair);
+            std::size_t position = 0;
+            while (position < used && recent[position] != pair) ++position;
+            const std::uint32_t runs = source == first ? 1 : 2;
+            if (position >= 16 || position == used) {
+                ++stats.lru16_misses;
+                stats.lru16_vs_runs += runs;
+            }
+            if (position == used) {
+                ++stats.lru32_misses;
+                stats.lru32_vs_runs += runs;
+                if (used < recent.size()) ++used;
+            }
+            for (std::size_t j = std::min(position, recent.size() - 1); j > 0; --j)
+                recent[j] = recent[j - 1];
+            recent[0] = pair;
+        }
+        stats.unique_pairs = static_cast<std::uint32_t>(unique_pairs.size());
+        return stats;
+    }
+
     explicit IOSVertexIndexCache(std::size_t budget = 32 * 1024 * 1024,
                                  std::size_t maximum_entries = 2048,
                                  bool index_identities = false)
@@ -121,39 +161,7 @@ public:
         }
         if ((measure_pair_reuse || build_lit_pairs) && data.packable && data.triangles.size() % 3 == 0 &&
             data.triangles.size() <= 65535) {
-            auto& stats = data.pair_reuse;
-            stats.measured = true;
-            stats.vertices = static_cast<std::uint32_t>(data.triangles.size());
-            stats.baseline_vs_runs = stats.vertices / 3 * 5;
-            std::unordered_set<std::uint32_t> unique_pairs;
-            unique_pairs.reserve(stats.vertices);
-            // A single MRU stack models exact LRU16 and LRU32 together.
-            // Fixed 32-entry scans/moves occur only on topology cache builds;
-            // cache hits and per-draw aggregation never scan pairs or maps.
-            std::array<std::uint32_t, 32> recent{};
-            std::size_t used = 0;
-            for (std::size_t i = 0; i < data.triangles.size(); ++i) {
-                const std::uint32_t source = data.packed[i];
-                const std::uint32_t first = data.packed[i - i % 3];
-                const std::uint32_t pair = source | (first << 16);
-                unique_pairs.insert(pair);
-                std::size_t position = 0;
-                while (position < used && recent[position] != pair) ++position;
-                const std::uint32_t runs = source == first ? 1 : 2;
-                if (position >= 16 || position == used) {
-                    ++stats.lru16_misses;
-                    stats.lru16_vs_runs += runs;
-                }
-                if (position == used) {
-                    ++stats.lru32_misses;
-                    stats.lru32_vs_runs += runs;
-                    if (used < recent.size()) ++used;
-                }
-                for (std::size_t j = std::min(position, recent.size() - 1); j > 0; --j)
-                    recent[j] = recent[j - 1];
-                recent[0] = pair;
-            }
-            stats.unique_pairs = static_cast<std::uint32_t>(unique_pairs.size());
+            data.pair_reuse = MeasurePairReuse(data);
         }
         if (build_lit_pairs && data.pair_reuse.measured) {
             std::unordered_map<std::uint32_t, std::uint16_t> pair_ids;

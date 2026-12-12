@@ -1004,6 +1004,11 @@ bool RasterizerOpenGL::SetupVertexShader() {
     const bool omit_triangle_quaternion = input_mode < 3 &&
         ((prune_unused_quaternion && !fragment_uses_lighting_quaternion) ||
          (unused_quaternion_policy.enabled && input_mode == 2 && unused_quaternion_fragment_no_read));
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if(OwnerChainTrace::LargeEnabled())OwnerChainTrace::LargeDecision(VideoCore::GetCurrentFrame(),getpid(),gettid(),4,
+        {input_mode,omit_triangle_quaternion,prune_unused_quaternion,unused_quaternion_policy.enabled,
+         unused_quaternion_policy.enabled && input_mode==2 && unused_quaternion_fragment_no_read});
+#endif
     return shader_program_manager->UseProgrammableVertexShader(
         regs, Pica::g_state.vs, input_mode, ios_vertex_input_mask, omit_triangle_quaternion);
 #else
@@ -1031,6 +1036,10 @@ bool RasterizerOpenGL::AccelerateDrawBatch(bool is_indexed) {
     if(SoftwareBatching::CensusEnabled())software_census_after_draw=true;
     if(SoftwareBatching::Active()) {software_batch_planner.Hardware();FlushSoftwareBatch(SoftwareBatching::Reason::HardwareDraw,false);}
     const auto& regs = Pica::g_state.regs;
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    const auto large_context=[&] {return OwnerChainTrace::LargeContext{VideoCore::GetCurrentFrame(),u64(getpid()),u64(gettid()),!regs.lighting.disable,u32(regs.pipeline.num_vertices)};};
+    OwnerChainTrace::LargeScope large_whole(1,large_context,true);
+#endif
     // Draw() already treats this unsupported pass as handled. Avoid building
     // vertex shaders for a pass that will return without submitting geometry.
     if (regs.framebuffer.IsShadowRendering() && !AllowShadow) {
@@ -1060,7 +1069,12 @@ bool RasterizerOpenGL::AccelerateDrawBatch(bool is_indexed) {
 #ifdef CARA_IOS_GLES
     if (PackedPoolObserver::Enabled()) packed_pool_observation = {};
     SCOPE_EXIT({ packed_staging_bytes = 0; ios_packed_snapshot_lease.reset(); if (PackedPoolObserver::Enabled()) FinishPackedPoolObservation(); });
-    if (!PrepareIOSVertices(is_indexed)) return reject("vertex input preparation");
+    {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        OwnerChainTrace::LargeScope large_prepare(2,large_context);
+#endif
+        if (!PrepareIOSVertices(is_indexed)) return reject("vertex input preparation");
+    }
     static const bool direct_reuse=[] { const char* v=std::getenv("CARA_GPU_VERTEX_REUSE"); return v && std::strcmp(v,"1")==0; }();
     // Quaternion orientation is irrelevant only when fragment lighting is disabled.
     ios_direct_vertex_reuse=direct_reuse && ios_indexed_vertex_inputs==2 && regs.lighting.disable;
@@ -1187,6 +1201,9 @@ void RasterizerOpenGL::FinishPackedPoolObservation() {
 }
 
 bool RasterizerOpenGL::PrepareIOSPackedVertices(const IOSVertexInputLayout& layout) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    OwnerChainTrace::LargeScope large_pack(5,[&]{return OwnerChainTrace::LargeContext{VideoCore::GetCurrentFrame(),u64(getpid()),u64(gettid())};});
+#endif
     const auto& pipeline = Pica::g_state.regs.pipeline;
     const auto& triangles = IOSTriangles();
     u32 first, last;
@@ -1244,6 +1261,14 @@ bool RasterizerOpenGL::PrepareIOSPackedVertices(const IOSVertexInputLayout& layo
     for (auto& range:ranges) {
         bytes=(bytes+3)&~size_t(3); range.destination=bytes; bytes+=range.end-range.begin;
     }
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if(OwnerChainTrace::LargeEnabled() && OwnerChainTrace::Owner(getpid(),gettid()) && OwnerChainTrace::capture.active_large){
+        const auto frame=VideoCore::GetCurrentFrame();const auto pid=u64(getpid()),tid=u64(gettid());
+        for(const auto& range:ranges)OwnerChainTrace::LargeDecision(frame,pid,tid,3,
+            {range.begin,range.end,range.destination});
+        OwnerChainTrace::LargeBytes(frame,pid,tid,5,constants.data(),sizeof(constants));
+    }
+#endif
     // Bound sparse ranges and avoid transferring more than decoded unique inputs.
     if (bytes>8*1024*1024 || bytes>sizeof(constants)+unique*layout.stride*sizeof(GLvec4)) return false;
     const size_t rows=(bytes+IOS_VERTEX_INPUT_WIDTH*sizeof(GLvec4)-1)/(IOS_VERTEX_INPUT_WIDTH*sizeof(GLvec4));
@@ -1535,14 +1560,26 @@ bool RasterizerOpenGL::PrepareIOSVertices(bool is_indexed) {
     if (cache_enabled) {
         auto& counters = Common::FrameTiming::counters;
         const bool trace = counters.enabled && Common::FrameTiming::RenderBookkeepingProfileEnabled();
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        OwnerChainTrace::LargeScope large_find(3,[&]{return OwnerChainTrace::LargeContext{VideoCore::GetCurrentFrame(),u64(getpid()),u64(gettid())};});
+#endif
         ios_cached_index_data = ios_vertex_index_cache.Find(
             key, indices, source_size, trace ? &counters.vertex_index_compare_span_bytes : nullptr);
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        if(OwnerChainTrace::LargeEnabled())OwnerChainTrace::LargeDecision(VideoCore::GetCurrentFrame(),getpid(),gettid(),1,
+            {is_indexed,index_address,source_size,ios_cached_index_data?1u:0u,
+             ios_cached_index_data?ios_cached_index_data->identity.owner:0u,
+             ios_cached_index_data?ios_cached_index_data->identity.serial:0u});
+#endif
     }
     if (Common::FrameTiming::counters.enabled && cache_enabled) {
         if (ios_cached_index_data) ++Common::FrameTiming::counters.vertex_index_cache_hits;
         else ++Common::FrameTiming::counters.vertex_index_cache_misses;
     }
     if (!ios_cached_index_data) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        OwnerChainTrace::LargeScope large_expand(4,[&]{return OwnerChainTrace::LargeContext{VideoCore::GetCurrentFrame(),u64(getpid()),u64(gettid())};});
+#endif
         ios_triangle_indices.clear();
         Pica::PrimitiveAssembler<u32> assembler(topology);
         const auto triangle = [this](u32 a, u32 b, u32 c) {
@@ -1705,6 +1742,10 @@ static GLenum GetCurrentPrimitiveMode() {
 }
 
 bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    const auto large_context=[&]{return OwnerChainTrace::LargeContext{VideoCore::GetCurrentFrame(),u64(getpid()),u64(gettid())};};
+    OwnerChainTrace::LargeScope large_upload(6,large_context);
+#endif
 #ifdef CARA_IOS_GLES
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
     if ((ios_direct_vertex_reuse || ios_lit_pair_vertex_reuse) &&
@@ -2056,6 +2097,11 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
             glBufferData(GL_ELEMENT_ARRAY_BUFFER,element_bytes,element_indices.data(),GL_STREAM_DRAW);
         }
     }
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if(OwnerChainTrace::LargeEnabled())OwnerChainTrace::LargeDecision(VideoCore::GetCurrentFrame(),getpid(),gettid(),2,
+        {cache_inputs,reuse_input,reuse_index,reuse_elements,published_input_shadow,input_bytes,index_bytes,element_bytes,
+         selected_upload?1u:0u,current_index_identity.owner,current_index_identity.serial});
+#endif
     if (cache_inputs) {
         Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::VertexReuseCheck);
         if (!reuse_input && !published_input_shadow) {
@@ -2121,7 +2167,50 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
         Common::FrameTiming::counters.gpu_feedback_source_vertices+=ios_vertex_input_span;
     }
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
-    const auto trace_batch = [&](GLenum mode, size_t count) {
+    large_upload.Finish();
+    const auto trace_batch = [&](GLenum mode, size_t count,unsigned instances) {
+        if(OwnerChainTrace::LargeEnabled() && OwnerChainTrace::Owner(getpid(),gettid()) && OwnerChainTrace::capture.active_large) {
+            namespace O=OwnerChainTrace;
+            O::LargeScope large_observer(8,large_context);
+            const auto frame=VideoCore::GetCurrentFrame();const auto pid=u64(getpid()),tid=u64(gettid());
+            if(auto* row=O::LargeRow(O::Kind::LargeSnapshot,frame,pid,tid)){
+                const auto& r=Pica::g_state.regs;const auto* cached=ios_cached_index_data;
+                u32 nonfirst_same=0;
+                IOSVertexIndexCache::PairReuseStats stats{};
+                if(cached){
+                    if(cached->pair_reuse.measured)stats=cached->pair_reuse;
+                    else try{stats=IOSVertexIndexCache::MeasurePairReuse(*cached,&nonfirst_same);}
+                         catch(...){O::capture.malformed=true;} // Diagnostic failure never aborts the original draw.
+                }
+                if(cached && cached->pair_reuse.measured)
+                    for(size_t i=0;i<cached->packed.size();++i)
+                        if(i%3 && cached->packed[i]==cached->packed[i-i%3])++nonfirst_same;
+                const std::array<u64,38> values{O::capture.active_large,is_indexed,u64(r.pipeline.triangle_topology.Value()),mode,count,
+                    ios_direct_vertex_reuse||ios_lit_pair_vertex_reuse?1u:0u,ios_feedback_vertex_reuse,ios_indexed_vertex_inputs,
+                    ios_direct_vertex_reuse,ios_lit_pair_vertex_reuse,ios_vertex_input_records,ios_vertex_input_span,
+                    ios_vertex_input_mask,u64(r.vs.main_offset),r.pipeline.vertex_attributes.GetPhysicalBaseAddress(),
+                    u64(r.pipeline.index_array.offset),u64(r.pipeline.index_array.format),u64(r.pipeline.num_vertices),
+                    u64(r.pipeline.vertex_offset),cached?1u:0u,cached?cached->first:0u,cached?cached->last:0u,
+                    cached?cached->unique:0u,stats.measured,stats.vertices,stats.unique_pairs,stats.baseline_vs_runs,
+                    stats.lru16_misses,stats.lru32_misses,stats.lru16_vs_runs,stats.lru32_vs_runs,
+                    current_index_identity.owner,current_index_identity.serial,input_bytes,index_bytes,element_bytes,
+                    unused_quaternion_fragment_no_read,fragment_uses_lighting_quaternion};
+                for(auto v:values)O::Add(*row,v);
+                O::Add(*row,O::LargeHash(input_data,input_bytes));O::Add(*row,O::LargeHash(input_indices.data(),index_bytes));
+                O::Add(*row,previous_vs_uniforms_valid);O::Add(*row,instances);O::Add(*row,state.draw.shader_program);O::Add(*row,state.draw.program_pipeline);
+                O::Add(*row,O::capture.binding_handle_mask);for(auto v:O::capture.binding)O::Add(*row,v);
+                O::Add(*row,stats.measured);O::Add(*row,nonfirst_same);
+                O::Add(*row,0);O::Add(*row,cached && cached->packable); // GPU invocations/alias/write-generation unmeasured.
+            }
+            O::LargeBytes(frame,pid,tid,1,ios_packed_layout.data(),sizeof(ios_packed_layout));
+            std::array<GLint,16> meaningful_bools{};
+            for(unsigned i=0;i<meaningful_bools.size();++i)meaningful_bools[i]=previous_vs_uniforms.uniforms.bools[i].b;
+            O::LargeBytes(frame,pid,tid,2,meaningful_bools.data(),sizeof(meaningful_bools));
+            O::LargeBytes(frame,pid,tid,6,previous_vs_uniforms.uniforms.i.data(),sizeof(previous_vs_uniforms.uniforms.i));
+            O::LargeBytes(frame,pid,tid,7,previous_vs_uniforms.uniforms.f.data(),sizeof(previous_vs_uniforms.uniforms.f));
+            O::LargeBytes(frame,pid,tid,3,&uniform_block_data.data,sizeof(uniform_block_data.data));
+            O::LargeBytes(frame,pid,tid,4,&uniform_block_data.light_data,sizeof(uniform_block_data.light_data));
+        }
         if (OwnerChainTrace::Enabled() && OwnerChainTrace::Owner(getpid(),gettid())) {
             const auto& r=Pica::g_state.regs;
             if(ios_feedback_vertex_reuse)
@@ -2193,15 +2282,23 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
                         ShaderCensus::FirstDraw first(shader_census, shader_census_drawn_programs,
                                                       state.draw.shader_program);
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
-                        trace_batch(mode, count);
+                        trace_batch(mode, count,instance?2u:1u);
 #endif
 #ifdef CARA_ANDROID_GLES_ATLAS
                         if (instance) {
-                            glDrawElementsInstanced(mode, static_cast<GLsizei>(count), GL_UNSIGNED_SHORT, nullptr, 2);
+                            [&]{
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+                            OwnerChainTrace::LargeScope large_gl(7,large_context);
+#endif
+                            glDrawElementsInstanced(mode, static_cast<GLsizei>(count), GL_UNSIGNED_SHORT, nullptr, 2); }();
                             instance_pair->issued = true;
                         } else
 #endif
-                        glDrawElements(mode, static_cast<GLsizei>(count), GL_UNSIGNED_SHORT, nullptr);
+                        [&]{
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+                            OwnerChainTrace::LargeScope large_gl(7,large_context);
+#endif
+                            glDrawElements(mode, static_cast<GLsizei>(count), GL_UNSIGNED_SHORT, nullptr); }();
                     }
                     if (native_elements && Common::FrameTiming::counters.enabled) {
                         ++Common::FrameTiming::counters.gpu_native_element_draws;
@@ -2226,15 +2323,23 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
                 ShaderCensus::FirstDraw first(shader_census, shader_census_drawn_programs,
                                               state.draw.shader_program);
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
-                trace_batch(GL_TRIANGLES, triangles.size());
+                trace_batch(GL_TRIANGLES, triangles.size(),instance?2u:1u);
 #endif
 #ifdef CARA_ANDROID_GLES_ATLAS
                 if (instance) {
-                    glDrawArraysInstanced(GL_TRIANGLES, 0, static_cast<GLsizei>(triangles.size()), 2);
+                    [&]{
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+                            OwnerChainTrace::LargeScope large_gl(7,large_context);
+#endif
+                            glDrawArraysInstanced(GL_TRIANGLES, 0, static_cast<GLsizei>(triangles.size()), 2); }();
                     instance_pair->issued = true;
                 } else
 #endif
-                glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(triangles.size()));
+                [&]{
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+                            OwnerChainTrace::LargeScope large_gl(7,large_context);
+#endif
+                            glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(triangles.size())); }();
             }
         }
     }
