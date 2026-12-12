@@ -1,0 +1,64 @@
+{
+  "status": "RETAINED_PARTIAL_MECHANISM_DIAGNOSTIC_NOT_OPTIMIZATION",
+  "runtime_source": "cfbacd420201f98201de7dd3f16bde49fde6a4e7",
+  "trace_capture_workload": "Normal boot through smoky title/introduction/Gadd lab, not mansion gate traversal; JIT100/1x/cap100/sound/frame-skipOFF; extra LCD captures every200 refreshes change diagnostic host work.",
+  "full_replay_correctness": {
+    "state_rows": 3001,
+    "selected_both_lcd_checkpoints": 4,
+    "diagnostic_capture_count": 14,
+    "passed": true
+  },
+  "partial_trace": {
+    "start_guest_frame": "UNKNOWN",
+    "actual_guest_anchor": 2800,
+    "full400_refresh_roi_qualified": false,
+    "paired_gl_trace": false
+  },
+  "own_resource_rows": {
+    "allocations": 45363,
+    "deallocations": 45363,
+    "all_allocations_on_emulation_owner": true,
+    "kernel_resource_bridge_rows": 0
+  },
+  "command_encoder_fk": {
+    "unique_commands": 25970,
+    "unique_encoders": 37445,
+    "matched_encoders": 37445,
+    "conflicts": 0,
+    "unmatched": 0
+  },
+  "driver_events": {
+    "wire": 35815,
+    "unwire_requests": 28609,
+    "wire_all_successful": true,
+    "wire_on_submission_workers_only": true,
+    "wire_id_and_uuid_sentinel_count": 35815,
+    "prepare_resource_rows": 0
+  },
+  "wire_context": {
+    "unique_driver_buffer": 35815,
+    "unique_driver_encoder": 35815,
+    "ambiguous_or_missing_context": 0,
+    "matched_actual_api_command_identity": 0,
+    "driver_segment_to_api_encoder_join": "FORBIDDEN",
+    "compute_labelled": 26021,
+    "render_labelled": 3746,
+    "blit_labelled": 6046,
+    "unresolved_typed_segment": 2
+  },
+  "allocation_size_caution": {
+    "reported_128KiB_vertex_creation_events": 7303,
+    "wire_events_reporting_128KiB": 1,
+    "scope": "Different event metadata; no size-based resource identity or physical allocation interpretation."
+  },
+  "proof_sha256": {
+    "valid_capture_result": "2b9d1eb551c47ab8d195b803daca1fa8721619499165dc187bb9c9301366d168",
+    "partial_cpu_gate": "155fabccf994a5f378a57be2f906370f79f54eab0b1a797f54c631a93adcf1a0",
+    "allocation_attribution_result": "5941dc614bd3a0063f94acaa27068ad3c87af7f09460462ac93a2efeff53a142",
+    "driver_event_result": "b38a24079f5cbc57a241c72afac8a450e15b790cf3f189f7773e0d5857898644",
+    "driver_context_result": "f4985dfe1f0795cecdf2650b41b309ffb58cb8299921045b657747bd4c0d233a",
+    "wire_context_result": "54d68627c0bc832a92c9b3f3ad21bc178392676853aaa2fb37fdfbf1f8ce227c",
+    "wire_context_data": "b961a206b6f2d04bdee7f22b532eed46741e5d909a46048af5a3c271ffefc175"
+  },
+  "limitations": "Event incidence and same-thread containment are not CPUtime, exact resource identity, resident bandwidth, GPUtime, per-refresh cost, API superiority or causal attribution of missing milliseconds. Raw records stay private. Private output and earlier failed optimizations remain OFF."
+}
