@@ -1,0 +1,5 @@
+{
+  "stage": "Source-only harness staging",
+  "failure": "Template expected semicolon before newlineassert; current template uses newline only. No run script existed and no native case was launched.",
+  "correction": "Reviewed exact newline boundary; preserve sourcev1; generatev2 and syntaxcheck before any native. Dependent shell commands now set-e."
+}

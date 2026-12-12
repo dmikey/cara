@@ -1,0 +1,16 @@
+from pathlib import Path
+import sys,json,importlib.util,hashlib,os
+R=Path('/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m4-matched-worker-qos-20261211')
+sys.path.insert(0,'/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep');import owned
+spec=importlib.util.spec_from_file_location('reader','/private/tmp/analyze-m4-parse-pair.py');reader=importlib.util.module_from_spec(spec);spec.loader.exec_module(reader)
+sequence=['gles-d1','metal-d1','metal-q1','gles-q1','gles-q2','metal-q2','metal-d2','gles-d2']
+plan={'sequence':sequence,'scope':'First current M4 nativeMetal/GLES matched foregroundQoS study; fresh samebinary1211.7, default21 vs requested+observedUserInteractive33. Source API exists since f6a2a6b8, no new build/kernel/algorithm. Prior M1 QoS gain not assumed transferable.','controls':'All renderer candidatesOFF; parser1/MSL1/packing1/cache24/bytesonly1 retained onMetal; FI100/all4/sound/1x/cap100/frameSkip0/same3000normalboot/captures2399+3000. Per-backend default/interactive pairs; both backends measured at samepriority.','primary':'Metal warm processCPU and601..1200 processCPU bothONbelowbothOFF beyondOFFdrift; no opening/windowCPU/p99/worst/late2706/rolling120 regression beyonddrift. Report GLES effect independently and compare Metal/GLES atmatchedpriority. No core-placement or retired-instruction claim from QoS hint.','failure':'Eachcaseonce/fullcorrectness+qossetter/class+work/screens/files/thermal/ownedcleanup before next; stopfirstfailure/noautoretry. No public activation from requested flag alone.','runner_sha256':hashlib.sha256(Path('/private/tmp/replay-m4-matched-qos.py').read_bytes()).hexdigest()}
+assert not (R/'DEVICE-PLAN.json').exists();(R/'DEVICE-PLAN.json').write_text(json.dumps(plan,indent=2)+'\n')
+env=dict(os.environ,DEVELOPER_DIR='/Volumes/Fast/Applications/Xcode.app/Contents/Developer',PYTHONDONTWRITEBYTECODE='1')
+for n in sequence:
+ owned.quiet();owned.run(['/usr/bin/python3','-B','/private/tmp/replay-m4-matched-qos.py',n],env,R/(n+'-host-attempt-1'),350)
+ d=R/(n+'-attempt-1');g=d/'guest';r=json.loads((d/'RESULT.json').read_text());metal=not n.startswith('gles');ref=R.parent/('m4-parallel-parse-20261211/correct-off-attempt-1' if metal else 'm4-parallel-parse-20261211/gles-a-attempt-1');a=json.loads((ref/'RESULT.json').read_text())
+ checks={'case_passed':r['passed'],'owned_UI_cleaned':r['ui_process_explicitly_terminated'],'guest_ticks_PICA_exact':r['window_ledger']==a['window_ledger'],'persistent_bytes_exact':reader.persistent(g)==reader.persistent(ref/'guest'),'both_selected_LCD_exact':all(reader.capture(g,f,metal)==reader.capture(ref/'guest',f,metal) for f in (2399,3000)),'thermal_nominal':json.loads((g/'runtime-status.json').read_text())['thermal_state']==0}
+ if n=='oracle':checks.update(whole_work_exact=r['whole_work']==a['whole_work'],private_import_fused=r['import_fusion']['color_import_fused']>0)
+ gate={'passed':all(checks.values()),'checks':checks};(d/'FULL-GATE.json').write_text(json.dumps(gate,indent=2)+'\n');assert gate['passed'],str(gate);print('FULL PASS '+n,flush=True)
+print('All cases passed correctness; timing decision remains separate',flush=True)

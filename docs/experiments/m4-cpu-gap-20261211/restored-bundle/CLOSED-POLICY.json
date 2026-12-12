@@ -1,0 +1,8 @@
+{
+  "decision": "CLOSE_OFF",
+  "default_activation": false,
+  "runtime_complete": true,
+  "repeat_closed_cases": false,
+  "report_sha256": "a2b2fa16eca86761acc41238ae25ae6e9293d02f5e5338a0c5acb85d3f61d5ee",
+  "reason": "Correctness passed; complete performance and tail guards did not pass."
+}

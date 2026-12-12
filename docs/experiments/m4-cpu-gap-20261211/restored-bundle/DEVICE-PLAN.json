@@ -1,0 +1,18 @@
+{
+  "sequence": [
+    "oracle",
+    "gles-a",
+    "off-a",
+    "on-a",
+    "on-b",
+    "off-b",
+    "gles-b"
+  ],
+  "candidate": "Exact seven renderer flags from accepted M1 restored profile: checked row gather+shared kernel, native publication roots+coverage, private import firstdraw+exactRAMlookup+provenDepthClear. QoS0; all rejected heaps/worker/query/completedmemo/SIMD/temporaries0; same retained parser1/MSL1/packing1/cache24/bytesonly1.",
+  "basis": "First complete currentM1 accepted renderer bundle on physicalM4. Isolated M4 CPU savings and tail failures retained; not added or retroactively accepted. Source03/08c91b5c M1 accepted bundle provides interaction/safety basis; new M4 wholeworkload gate required.",
+  "oracle": "First actual bundle cell must show positive gather, sealed publication and adopted import counters, original measuredGPUwork, selectedbothLCDs, guesttick/PICA ledger, persistentfiles andcleanownedreap. No closed fixture/build/kernel rerun.",
+  "timing": "Six quiet cases GLES-A/OFF-A/ON-A/ON-B/OFF-B/GLES-B; same3000normalboot19A/captures2399+3000/FI100/all4/sound/1x/cap100/frameSkip0. Each freshCara cache, hardwaredriverwarmthunknown. Fine observersOFF forquiet.",
+  "decision": "Primary processCPU windows remain601..1200 and2401..2760 belowbothOFF beyondOFFdrift; no whole/opening/windowCPU/p99/worst/rolling120/late2706and2704..2708 regression beyonddrift. Sameparser opening preserved. No promotion on fewerAPIcalls or CPUalone.",
+  "failure": "Eachonce, nextonlyafterfullPASS; stopfirstfailure/noautoNativeRetry. Final bounded bundled comparison for this pass, no variants iffails. Public defaults unchanged.",
+  "runner_sha256": "18be4540052ba18f954303be4cc6f262319c53ca62d32376db7401b3499f1157"
+}

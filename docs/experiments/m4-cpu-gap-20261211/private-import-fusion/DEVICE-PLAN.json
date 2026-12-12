@@ -1,0 +1,17 @@
+{
+  "sequence": [
+    "oracle",
+    "gles-a",
+    "off-a",
+    "on-a",
+    "on-b",
+    "off-b",
+    "gles-b"
+  ],
+  "candidate": "Existing M1 private color-import lifetime fusion: fused initialization+first draw, RAM-only exact cache-hit lookup deferral, and only proven depth-clear lookup preservation. All real visibility boundaries, misses, aliases and unknown depth paths use original standalone commit. Ledger/gather/SIMD/query/memo0; parser1Metal.",
+  "oracle": "Actual color_import_fused positive CSV+adopted-draw witness; exact whole required GPU work/selected bothLCD/files/ticks checks before quiet cells. No new kernel/algorithm/build/seed or closed fixture rerun.",
+  "timing": "Six quiet cases, parse1 for candidate OFF/ON. Fine cost counters/late trace/refreshsignposts/oracles OFF. Same normalboot 3000 refreshes, captures2399+3000; FI100/frameSkip0/all4/sound/1x/cap100. Fresh local case cache; driver warmth unknown.",
+  "decision": "Both ON warm process CPU below both OFF beyond OFF drift; report owner CPU, p99, worst, slowest rolling120 and2704..2708, no regression beyond drift. Opening531 and529..540 must not regress vs same-parser OFF beyond drift. All guards required, no promotion on API/one frame alone.",
+  "failure": "Each case once, full gate before next; stop first failure, preserve owned cleanup.",
+  "runner_sha256": "1491987fdabcf42a616b591162071f69429b66ab3b24c97fcfae28f443bbfda2"
+}

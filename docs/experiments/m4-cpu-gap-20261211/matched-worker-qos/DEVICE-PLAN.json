@@ -1,0 +1,17 @@
+{
+  "sequence": [
+    "gles-d1",
+    "metal-d1",
+    "metal-q1",
+    "gles-q1",
+    "gles-q2",
+    "metal-q2",
+    "metal-d2",
+    "gles-d2"
+  ],
+  "scope": "First current M4 nativeMetal/GLES matched foregroundQoS study; fresh samebinary1211.7, default21 vs requested+observedUserInteractive33. Source API exists since f6a2a6b8, no new build/kernel/algorithm. Prior M1 QoS gain not assumed transferable.",
+  "controls": "All renderer candidatesOFF; parser1/MSL1/packing1/cache24/bytesonly1 retained onMetal; FI100/all4/sound/1x/cap100/frameSkip0/same3000normalboot/captures2399+3000. Per-backend default/interactive pairs; both backends measured at samepriority.",
+  "primary": "Metal warm processCPU and601..1200 processCPU bothONbelowbothOFF beyondOFFdrift; no opening/windowCPU/p99/worst/late2706/rolling120 regression beyonddrift. Report GLES effect independently and compare Metal/GLES atmatchedpriority. No core-placement or retired-instruction claim from QoS hint.",
+  "failure": "Eachcaseonce/fullcorrectness+qossetter/class+work/screens/files/thermal/ownedcleanup before next; stopfirstfailure/noautoretry. No public activation from requested flag alone.",
+  "runner_sha256": "2909bbde569175701af55c0885f1731040939e9cc0d8b672dd5dd86f6c753f22"
+}

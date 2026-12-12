@@ -1,0 +1,15 @@
+{
+  "renderer_flags": [
+    "CARA_METAL_GATHER_RESOLVED_ROWS",
+    "CARA_METAL_GATHER_SHARED_RESOLVED_ROWS",
+    "CARA_METAL_REUSE_PUBLICATION_COVERAGE",
+    "CARA_METAL_NATIVE_PUBLISH_LEDGER",
+    "CARA_METAL_FUSE_COLOR_IMPORT_DRAW",
+    "CARA_METAL_DEFER_PRIVATE_IMPORT_CACHE_LOOKUP",
+    "CARA_METAL_KEEP_IMPORT_FOR_PROVEN_DEPTH_CLEAR"
+  ],
+  "source_profile_sha256": "d1550448961fe33dd5477b127685234432e45f49b3c550d9623e2f3109bbec7d",
+  "scope": "Exact accepted M1 renderer bundle, not sum of isolated savings or parameter sweep. CurrentM4source carries same implementations but iPad defaults exclude these options. Coupled private import guards tested together; coverage/root proofs and row mapping have existing M1 component and gameplay evidence. CurrentM4 individual witnesses/output passed but their full-tail gates failed.",
+  "preserve": "Every source/dest byte and guest draw/transfer/tick/effect; samequeue retainedrefs; all original source bounds/status/hazard and depth checks; exact range checks or self-bound immutable raw-coverage proof; all native error roots before+after; whole original fallback for unknown/generic/mixed/overflow. No renderer migration, omitted GPU vertex/reference work or CPUfallback.",
+  "new_claim_requires": "One new full matched M4 combined pass; per-case full gates before next; all CPU/tail/opening drift gates before any private acceptance. No defaultchange from functionalPASS alone."
+}

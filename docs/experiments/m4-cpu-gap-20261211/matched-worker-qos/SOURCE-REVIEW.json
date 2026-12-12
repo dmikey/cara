@@ -1,0 +1,6 @@
+{
+  "basis": "All retained currentM4 Metal andGLES frame-timing top-level records report interactive_requestedfalse, initial21/final21. The existing owner worker explicitly sets USER_INTERACTIVE only when envexact1 and records setter result+actualclass. Current traces show isolatedCPU tails after multiple non-GPU-work-changing CPUreductions; scheduling remains a distinct hypothesis, not proof from pool-thread samples.",
+  "scope": "Existing opt-in foreground worker QoS only; no CPU affinity, guestclock/ticks, GPUwork, batching, shaderprogram or publicdefault change. Pauses and blockedthreads still block normally. Both backends tested at samepriority for fairrenderercomparison.",
+  "limits": "Requested/actualQoS not evidence of P/E placement or increasedCPUfrequency. No M4 retiredinstruction/counter claim.",
+  "old_failed": "Fusion source CPUwin butfailedtails remains0. Rowgather/nativePublish/SIMD/query/memo all0; no timingretry ofclosedflags."
+}

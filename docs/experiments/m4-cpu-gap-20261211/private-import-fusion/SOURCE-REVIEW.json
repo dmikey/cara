@@ -1,0 +1,6 @@
+{
+  "basis": "CPU-only Metal vs GLES traces identify extra IOGPU submission work. Retained uncapped diagnostic timeline has133089 timedcommands/7missing/0dropped. Warm360refreshes draw5720/display4290/sample3575/copy3575/present360, fill0. Texture batch capacity2 neverfilled and saved0CB; largerbatch experiment not justified.",
+  "scope": "Three coupled existing private-import guards from accepted M1 restoration08c91b5c, first M4 current-workload isolated comparison. No other restored bundle feature enabled.",
+  "proof": "Private imported texture is not guest-visible until original draw publication. Adoption requires factor1, empty drawgroup, exactsame retained-reference not-enqueued command/queue and successful first-draw adoption. Original source/range/owner checks and initialization compute remain. RAM-only exact cachehits may bypass private import flush; misses/unknown sources original path. Depth only preserves import after original FullDepthFill proof; otherwise original flush. Every intervening visibility boundary commits standalone private import. No dropped work, guest clocks, native error checks or CPU vertex fallback.",
+  "failure": "Positive actual adoption and fullwork/LCD/files before quiet. Eachonce/stopfirstfailure/no native autoretry. Public defaults unchanged."
+}
