@@ -189,3 +189,15 @@ jobs:
           name: cara-real-input-vulkan-vertex-parity
           path: ${{ runner.temp }}/vulkan-vertex-parity/cara_vulkan_vertex_parity
           if-no-files-found: error
+
+      - name: Build standalone Vulkan transform-feedback parity executable
+        if: ${{ inputs.probe_only }}
+        run: |
+          compiler="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang++"
+          tools/build-android-vulkan-xfb-parity.sh "$RUNNER_TEMP/vulkan-xfb-parity" "$compiler"
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.probe_only }}
+        with:
+          name: cara-real-input-vulkan-xfb-parity
+          path: ${{ runner.temp }}/vulkan-xfb-parity/cara_vulkan_xfb_parity
+          if-no-files-found: error
