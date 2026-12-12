@@ -343,6 +343,20 @@ private:
     bool ios_direct_vertex_reuse = false;
     bool ios_lit_pair_vertex_reuse = false;
     bool ios_feedback_vertex_reuse = false;
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    bool PrepareIOSComputeRaw(bool indexed);
+    void DispatchIOSComputeRaw();
+    bool ios_compute_raw=false;
+    ShaderProgramManager::ComputeRawProgram ios_compute_program{};
+    struct ComputeRawOutput { OGLTexture texture;bool used=false; };
+    std::array<ComputeRawOutput,2> ios_compute_outputs;
+    unsigned ios_compute_next=0,ios_compute_slot=0;
+    u64 ios_compute_dispatches=0,ios_compute_sources=0,ios_compute_corners=0;
+    u64 ios_compute_war_barriers=0,ios_compute_allocations=0;
+    u64 ios_compute_attempts=0,ios_compute_declines=0,ios_compute_eligible=0;
+    u64 ios_compute_program_misses=0,ios_compute_gather_fallbacks=0;
+    void ReportIOSComputeRaw(const char* phase,u32 frame) const;
+#endif
     u32 ios_vertex_input_span = 0;
     OGLBuffer ios_feedback_buffer;
     OGLTexture ios_feedback_texture;

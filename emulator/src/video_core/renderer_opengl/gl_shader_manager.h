@@ -144,6 +144,12 @@ public:
     u16 GetIOSVertexInputReadMask(const Pica::Regs& regs, Pica::Shader::ShaderSetup& setup);
     GLuint GetIOSVertexFeedbackProgram(const Pica::Regs& regs, Pica::Shader::ShaderSetup& setup,
                                        u16 ios_input_mask = 0xffff);
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    struct ComputeRawProgram { GLuint handle{};GLint layout=-1,count=-1; };
+    // Owner-current direct-context only; distinct process-local ComputeRawV1.
+    ComputeRawProgram GetIOSComputeRawProgram(const Pica::Regs& regs,
+                                              Pica::Shader::ShaderSetup& setup,u16 input_mask);
+#endif
 #endif
     static bool VertexProvenanceEnabled() { return VertexProvenance::Enabled(); }
     void ObserveBoundVertexProgram(GLuint expected_program, unsigned input_mode);

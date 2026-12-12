@@ -2132,13 +2132,75 @@ std::string GenerateVertexShader(const Pica::Shader::ShaderSetup& setup, const P
                                  bool separable_shader, const PicaFixedGSConfig* ios_output, u16 ios_input_mask, unsigned ios_indexed_inputs,
                                  bool ios_source_optimizations, bool native_quaternion_geometry,
                                  bool native_isolated_dispatch, bool native_suffix_sharing,
-                                 const PackedVertexLayout* known_packed_layout, bool omit_triangle_quaternion) {
+                                 const PackedVertexLayout* known_packed_layout, bool omit_triangle_quaternion,
+                                 bool compute_raw_producer) {
     std::string out;
     if (native_isolated_dispatch && (!ios_output || separable_shader || ios_indexed_inputs>=3)) return {};
     if (native_quaternion_geometry && (!ios_output || separable_shader || ios_indexed_inputs>=3)) return {};
 #ifndef CARA_MAC_ATLAS_PIPELINE
     if(native_quaternion_geometry || native_isolated_dispatch) return {};
 #endif
+    // ComputeRawV1 is a distinct raw-PICA ABI, never the converted mode5 ABI.
+    if((compute_raw_producer || ios_indexed_inputs==7) && !GLES)return {};
+    if(compute_raw_producer && (!ios_output || ios_indexed_inputs!=2 ||
+       native_quaternion_geometry || native_isolated_dispatch || native_suffix_sharing ||
+       omit_triangle_quaternion || !config.state.num_outputs || config.state.num_outputs>6))return {};
+    if(ios_output && ios_indexed_inputs==7) {
+        if(!config.state.num_outputs || config.state.num_outputs>6)return {};
+        const auto& fixed=ios_output->state;
+        std::array<bool,6> current_fields{},reference_fields{};
+        const auto scalar=[&](VSOutputAttributes::Semantic slot,std::string_view vertex) {
+            const auto& m=fixed.semantic_maps[static_cast<u32>(slot)];
+            if(m.attribute_index>=config.state.num_outputs)return std::string("0.0");
+            if(m.component_index>=4)return std::string{};
+            const bool reference=vertex=="reference";
+            (reference?reference_fields:current_fields)[m.attribute_index]=true;
+            return fmt::format("{}raw{}.{}",reference?"reference_":"",m.attribute_index,"xyzw"[m.component_index]);
+        };
+        const auto vector=[&](const char* type,std::initializer_list<VSOutputAttributes::Semantic> slots,std::string_view vertex) {
+            std::string value=std::string(type)+"(";bool first=true;
+            for(auto slot:slots){const auto part=scalar(slot,vertex);if(part.empty())return std::string{};value+=(first?"":",")+part;first=false;}
+            return value+")";
+        };
+        const auto quat=[&](std::string_view vertex){return vector("vec4",{VSOutputAttributes::QUATERNION_X,
+            VSOutputAttributes::QUATERNION_Y,VSOutputAttributes::QUATERNION_Z,VSOutputAttributes::QUATERNION_W},vertex);};
+        const auto position=vector("vec4",{VSOutputAttributes::POSITION_X,VSOutputAttributes::POSITION_Y,VSOutputAttributes::POSITION_Z,VSOutputAttributes::POSITION_W},"vertex");
+        const auto color=vector("vec4",{VSOutputAttributes::COLOR_R,VSOutputAttributes::COLOR_G,VSOutputAttributes::COLOR_B,VSOutputAttributes::COLOR_A},"vertex");
+        const auto uv0=vector("vec2",{VSOutputAttributes::TEXCOORD0_U,VSOutputAttributes::TEXCOORD0_V},"vertex");
+        const auto uv1=vector("vec2",{VSOutputAttributes::TEXCOORD1_U,VSOutputAttributes::TEXCOORD1_V},"vertex");
+        const auto uv2=vector("vec2",{VSOutputAttributes::TEXCOORD2_U,VSOutputAttributes::TEXCOORD2_V},"vertex");
+        const auto view=vector("vec3",{VSOutputAttributes::VIEW_X,VSOutputAttributes::VIEW_Y,VSOutputAttributes::VIEW_Z},"vertex");
+        const auto w=scalar(VSOutputAttributes::TEXCOORD0_W,"vertex");
+        const auto current_quaternion=quat("vertex"),reference_quaternion=quat("reference");
+        if(position.empty() || color.empty() || uv0.empty() || uv1.empty() || uv2.empty() || view.empty() || w.empty() || current_quaternion.empty() || reference_quaternion.empty())return {};
+        out=GetVertexInterfaceDeclaration(true,separable_shader && GLES,{},GLES);
+        out+=UniformBlockDef;
+        out+=R"(
+uniform highp sampler2D cara_vertex_outputs;
+uniform highp usampler2D cara_vertex_indices;
+int cara_source_id(int corner) {
+    return int(texelFetch(cara_vertex_indices,ivec2(corner%128,corner/128),0).r);
+}
+vec4 cara_raw(int source,int field) {
+    int texel=source*6+field;
+    return texelFetch(cara_vertex_outputs,ivec2(texel%128,texel/128),0);
+}
+void main() {
+    int vertex=cara_source_id(gl_VertexID);
+)";
+        for(unsigned field=0;field<6;++field)if(current_fields[field])
+            out+=fmt::format("vec4 raw{0}=cara_raw(vertex,{0});\n",field);
+        out+="vec4 first_quat=vec4(0.0);\nif(gl_VertexID%3!=0){int reference=cara_source_id(gl_VertexID-gl_VertexID%3);\n";
+        for(unsigned field=0;field<6;++field)if(reference_fields[field])
+            out+=fmt::format("vec4 reference_raw{0}=cara_raw(reference,{0});\n",field);
+        out+="first_quat="+reference_quaternion+";\n}\nnormquat="+current_quaternion+";\n";
+        out+="if(gl_VertexID%3!=0 && dot(first_quat,normquat)<0.0)normquat=-normquat;\n";
+        out+="gl_Position="+position+";\ngl_Position.z=2.0*gl_Position.z+gl_Position.w;\n";
+        out+=NativeVertexSnapCode();
+        out+="primary_color=min(abs("+color+"),vec4(1.0));\n";
+        out+="texcoord0="+uv0+";\ntexcoord1="+uv1+";\ntexcoord2="+uv2+";\ntexcoord0_w="+w+";\nview="+view+";\n}\n";
+        return out;
+    }
     if (ios_output && ios_indexed_inputs==5) {
         out = GetVertexInterfaceDeclaration(true, separable_shader && GLES, {}, GLES);
         out+=R"(
@@ -2252,7 +2314,7 @@ layout (std140) uniform vs_config {
         // its control flow, while exposing dead work to the host GLSL compiler.
         std::string quaternion_program;
         const char* slice_env=std::getenv("CARA_GPU_QUATERNION_SLICE");
-        if (!native_quaternion_geometry && !omit_triangle_quaternion && ios_source_optimizations && ios_indexed_inputs<3 && slice_env && std::string_view(slice_env)=="1") {
+        if (!compute_raw_producer && !native_quaternion_geometry && !omit_triangle_quaternion && ios_source_optimizations && ios_indexed_inputs<3 && slice_env && std::string_view(slice_env)=="1") {
             std::array<bool,16> quaternion_attributes{};
             for (auto slot : {VSOutputAttributes::QUATERNION_X,VSOutputAttributes::QUATERNION_Y,
                               VSOutputAttributes::QUATERNION_Z,VSOutputAttributes::QUATERNION_W}) {
@@ -2293,12 +2355,12 @@ layout (std140) uniform vs_config {
                 }
             }
         }
-        out += GetVertexInterfaceDeclaration(true, separable_shader && GLES,
+        if(!compute_raw_producer)out += GetVertexInterfaceDeclaration(true, separable_shader && GLES,
                                              native_quaternion_geometry ? "vs_" : "", GLES);
         if (ios_indexed_inputs==4)
             for (unsigned field=0;field<6;++field)
                 out+=fmt::format("out highp vec4 cara_feedback{};\n",field);
-        out += UniformBlockDef;
+        if(!compute_raw_producer)out += UniformBlockDef;
         if (ios_indexed_inputs >= 2) {
             const char* reuse_fetch = std::getenv("CARA_GPU_PACKED_FETCH_REUSE");
             const char* decoder = ios_source_optimizations && reuse_fetch && std::string_view(reuse_fetch) == "1"
@@ -2308,11 +2370,11 @@ layout (std140) uniform vs_config {
             out += specialized.empty() ? std::string_view(decoder) : std::string_view(specialized);
         }
         else out += "uniform highp sampler2D cara_vertex_inputs;\n";
-        if (ios_indexed_inputs) out += "uniform highp usampler2D cara_vertex_indices;\n";
+        if (ios_indexed_inputs && !compute_raw_producer) out += "uniform highp usampler2D cara_vertex_indices;\n";
         out += program_source;
         out += quaternion_program;
         out += "void cara_load_vertex(int vertex_id) {\n";
-        if (ios_indexed_inputs>=3) out += "int input_vertex_id = vertex_id;\n";
+        if (ios_indexed_inputs>=3 || compute_raw_producer) out += "int input_vertex_id = vertex_id;\n";
         else if (ios_indexed_inputs)
             out += fmt::format("int input_vertex_id = int(texelFetch(cara_vertex_indices, ivec2(vertex_id % {0}, vertex_id / {0}), 0).r);\n", IOS_VERTEX_INPUT_WIDTH);
         const IOSVertexInputLayout layout(ios_input_mask);
@@ -2342,6 +2404,15 @@ layout (std140) uniform vs_config {
             for (u32 i=0;i<config.state.num_outputs;++i)
                 out += fmt::format("vs_out_attr{}=vec4(0.0,0.0,0.0,1.0);\n",i);
             out += "cara_quat_exec_shader();\n}\n";
+        }
+        if(compute_raw_producer) {
+            out+="layout(local_size_x=64) in;\nlayout(rgba32f,binding=0) writeonly uniform highp image2D cara_raw_output;\nuniform highp int cara_source_count;\n";
+            out+="void main(){int source=int(gl_GlobalInvocationID.x);if(source>=cara_source_count)return;cara_run_vertex(source);\n";
+            for(unsigned field=0;field<6;++field) {
+                const std::string value=field<config.state.num_outputs?fmt::format("vs_out_attr{}",field):"vec4(0.0,0.0,0.0,1.0)";
+                out+=fmt::format("{{int texel=source*6+{};imageStore(cara_raw_output,ivec2(texel%128,texel/128),{});}}\n",field,value);
+            }
+            return out+"}\n";
         }
         out += "void main() {\n";
         if (!native_quaternion_geometry && !omit_triangle_quaternion)

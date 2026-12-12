@@ -490,9 +490,9 @@ public:
                 bool defer = false;
                 std::optional<bool> hint;
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
-                defer = AsyncProgrammableEnabled() ||
-                        ((ios_indexed_inputs == 3 || ios_indexed_inputs == 6) && AsyncIndexedEnabled());
-                if (separable && ios_archive_kind == IOSPipelineCache::ArchiveKind::VertexStages &&
+                defer = ios_indexed_inputs!=7 && (AsyncProgrammableEnabled() ||
+                        ((ios_indexed_inputs == 3 || ios_indexed_inputs == 6) && AsyncIndexedEnabled()));
+                if (ios_indexed_inputs!=7 && separable && ios_archive_kind == IOSPipelineCache::ArchiveKind::VertexStages &&
                     LoadShaderHints()) {
                     hint = shader_hints.Match(setup, u32(regs.vs.main_offset));
                 }
@@ -832,6 +832,43 @@ public:
             return result ? std::optional<u16>(result->input_mask) : std::nullopt;
         });
     }
+
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    ShaderProgramManager::ComputeRawProgram GetIOSComputeRawProgram(const Pica::Regs& regs,
+            Pica::Shader::ShaderSetup& setup,u16 selected_input_mask) {
+        const PicaVSConfig vertex(regs,setup);const PicaFixedGSConfig output(regs);
+        if(!GLES || !vertex.state.num_outputs || vertex.state.num_outputs>6)return {};
+        const u16 mask=IOSVertexInputLayout::MaskFromRegs(regs.vs)&selected_input_mask;
+        // Exact initialized config bytes, not a hash-only identity. Program and
+        // swizzle hashes remain the original ShaderSetup identity contract.
+        std::array<u8,sizeof(PicaVSConfig)+sizeof(PicaFixedGSConfig)+sizeof(u16)+sizeof(u32)> key{};
+        size_t offset=0;
+        const auto append=[&](const auto& part){std::memcpy(key.data()+offset,&part,sizeof(part));offset+=sizeof(part);};
+        append(vertex);append(output);append(mask);constexpr u32 abi=0x43525631;append(abi);
+        for(const auto& entry:compute_raw_programs)
+            if(entry.key==key)return {entry.program.handle,entry.layout,entry.count};
+        // Bounded process cache, no eviction of an in-use program or borrowed
+        // persistent archive entries. A capacity miss retains the normal path.
+        if(compute_raw_programs.size()==16)return {};
+        compute_raw_programs.emplace_back();auto& entry=compute_raw_programs.back();entry.key=key;
+        const auto source=GenerateVertexShader(setup,vertex,false,&output,mask,2,
+            false,false,false,false,nullptr,false,true);
+        if(source.empty())return {};
+        OGLShader shader;
+        // Reuse LoadShader's real ES320 prefix + safe fma expansion. 'true'
+        // requests the existing ES320 source prefix; link itself is monolithic.
+        shader.Create(source.c_str(),GL_COMPUTE_SHADER,true);
+        if(!shader.handle)return {};
+        entry.program.Create(false,{shader.handle});
+        if(!entry.program.handle)return {};
+        SetShaderUniformBlockBindings(entry.program.handle);
+        SetShaderSamplerBindings(entry.program.handle);
+        entry.layout=glGetUniformLocation(entry.program.handle,"cara_vertex_layout[0]");
+        entry.count=glGetUniformLocation(entry.program.handle,"cara_source_count");
+        if(entry.layout<0 || entry.count<0){entry.program.Release();return {};}
+        return {entry.program.handle,entry.layout,entry.count};
+    }
+#endif
 
     GLuint GetIOSVertexFeedbackProgram(const Pica::Regs& regs, Pica::Shader::ShaderSetup& setup,
                                        u16 selected_input_mask) {
@@ -1541,6 +1578,13 @@ private:
     std::chrono::steady_clock::time_point ios_last_miss{};
     IOSVertexInputUsage ios_input_usage;
     std::unordered_map<u64,OGLProgram> feedback_programs;
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    struct ComputeRawEntry {
+        std::array<u8,sizeof(PicaVSConfig)+sizeof(PicaFixedGSConfig)+sizeof(u16)+sizeof(u32)> key{};
+        OGLProgram program;GLint layout=-1,count=-1;
+    };
+    std::vector<ComputeRawEntry> compute_raw_programs;
+#endif
     OGLShader feedback_fragment;
     std::unordered_set<u64> failed_ios_vertex_shaders;
     std::unordered_set<u64> failed_ios_programs;
@@ -1626,6 +1670,13 @@ void ShaderProgramManager::PrepareHintedProgram(const Pica::Shader::ShaderSetup&
 
 bool ShaderProgramManager::TryApplyAsyncIndexed(OpenGLState& state) {
     return impl->TryApplyAsyncIndexed(state);
+}
+#endif
+
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+ShaderProgramManager::ComputeRawProgram ShaderProgramManager::GetIOSComputeRawProgram(
+        const Pica::Regs& regs,Pica::Shader::ShaderSetup& setup,u16 input_mask) {
+    return impl->GetIOSComputeRawProgram(regs,setup,input_mask);
 }
 #endif
 

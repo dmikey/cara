@@ -715,6 +715,9 @@ RasterizerOpenGL::RasterizerOpenGL()
 }
 
 RasterizerOpenGL::~RasterizerOpenGL() {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if(ios_compute_attempts)ReportIOSComputeRaw("final",VideoCore::GetCurrentFrame());
+#endif
 #ifdef CARA_ANDROID_GLES_ATLAS
     ClearDrawFramebufferCache();
     ClearDepthOnlyFramebuffer();
@@ -993,7 +996,11 @@ bool RasterizerOpenGL::SetupVertexShader() {
     MICROPROFILE_SCOPE(OpenGL_VS);
     const auto& regs = Pica::g_state.regs;
 #ifdef CARA_IOS_GLES
-    const unsigned input_mode = ios_lit_pair_vertex_reuse ? 6 : ios_feedback_vertex_reuse ? 5 :
+    const unsigned input_mode =
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+                                ios_compute_raw ? 7 :
+#endif
+                                ios_lit_pair_vertex_reuse ? 6 : ios_feedback_vertex_reuse ? 5 :
                                 ios_direct_vertex_reuse ? 3 : ios_indexed_vertex_inputs;
     const bool prune_unused_quaternion = GLES && PruneUnusedQuaternionEnabled();
     if (prune_unused_quaternion && shader_dirty) {
@@ -1033,6 +1040,9 @@ bool RasterizerOpenGL::SetupGeometryShader() {
 }
 
 bool RasterizerOpenGL::AccelerateDrawBatch(bool is_indexed) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    ios_compute_raw=false;ios_compute_program={};
+#endif
     if(SoftwareBatching::CensusEnabled())software_census_after_draw=true;
     if(SoftwareBatching::Active()) {software_batch_planner.Hardware();FlushSoftwareBatch(SoftwareBatching::Reason::HardwareDraw,false);}
     const auto& regs = Pica::g_state.regs;
@@ -1129,7 +1139,18 @@ bool RasterizerOpenGL::AccelerateDrawBatch(bool is_indexed) {
         }
     }
 #endif
-    if (!SetupVertexShader()) return reject("vertex shader translation");
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    PrepareIOSComputeRaw(is_indexed);
+#endif
+    if (!SetupVertexShader()) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        if(ios_compute_raw) {
+            ++ios_compute_gather_fallbacks;ios_compute_raw=false;ios_compute_program={};
+            if(!SetupVertexShader())return reject("vertex shader translation");
+        } else
+#endif
+        return reject("vertex shader translation");
+    }
     if (!SetupGeometryShader()) return reject("geometry setup");
 #ifdef CARA_IOS_GLES
     // Prepared input is current here: PrepareIOSVertices succeeded above and
@@ -1730,6 +1751,9 @@ void RasterizerOpenGL::CheckForConfigChanges() {
 void RasterizerOpenGL::OnFrameUpdate() {
     FlushSoftwareBatch(SoftwareBatching::Reason::ConfigOrFrame);
     const u32 current_frame = VideoCore::GetCurrentFrame();
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if(ios_compute_attempts && (current_frame==120 || current_frame==720))ReportIOSComputeRaw("frame",current_frame);
+#endif
     if (current_frame >= last_clean_frame + CLEAN_FRAME_INTERVAL) {
         res_cache.CleanUp(last_clean_frame);
         last_clean_frame = current_frame;
@@ -1740,6 +1764,90 @@ static GLenum GetCurrentPrimitiveMode() {
     const GLenum prims[] = {GL_TRIANGLES, GL_TRIANGLE_STRIP, GL_TRIANGLE_FAN, GL_TRIANGLES};
     return prims[static_cast<u32>(Pica::g_state.regs.pipeline.triangle_topology.Value())];
 }
+
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+void RasterizerOpenGL::ReportIOSComputeRaw(const char* phase,u32 frame) const {
+    __android_log_print(ANDROID_LOG_INFO,"CaraPerf",
+        "compute_raw_v1 phase=%s frame=%u attempts=%llu declines=%llu eligible=%llu program_misses=%llu gather_fallbacks=%llu dispatches=%llu sources=%llu corners=%llu war_barriers=%llu allocations=%llu",
+        phase,frame,(unsigned long long)ios_compute_attempts,(unsigned long long)ios_compute_declines,
+        (unsigned long long)ios_compute_eligible,(unsigned long long)ios_compute_program_misses,
+        (unsigned long long)ios_compute_gather_fallbacks,(unsigned long long)ios_compute_dispatches,
+        (unsigned long long)ios_compute_sources,(unsigned long long)ios_compute_corners,
+        (unsigned long long)ios_compute_war_barriers,(unsigned long long)ios_compute_allocations);
+}
+
+bool RasterizerOpenGL::PrepareIOSComputeRaw(bool indexed) {
+    ios_compute_raw=false;ios_compute_program={};
+    static const bool requested=[] {const char* p=std::getenv("CARA_GPU_COMPUTE_RAW");return p && std::strcmp(p,"1")==0;}();
+    if(!requested)return false;
+    ++ios_compute_attempts;
+    const auto& regs=Pica::g_state.regs;const auto* cached=ios_cached_index_data;
+    // First prototype is one direct owner context, with no competing raw image
+    // user. Unit9/image0 are owned only between dispatch and this normal draw.
+    if(!GLES || !GLAD_GL_ES_VERSION_3_1 || AllowShadow || !indexed || regs.lighting.disable || regs.framebuffer.IsShadowRendering() ||
+       regs.pipeline.use_gs!=Pica::PipelineRegs::UseGS::No || ios_indexed_vertex_inputs!=2 ||
+       ios_direct_vertex_reuse || ios_lit_pair_vertex_reuse || ios_feedback_vertex_reuse ||
+       unused_quaternion_policy.enabled || PruneUnusedQuaternionEnabled() ||
+       native_borrow_lease || Cara::RepeatInstances::pending || !cached || !cached->packable ||
+       !ios_vertex_input_mask || cached->first!=0 || !ios_vertex_input_span ||
+       cached->last!=ios_vertex_input_span-1 || cached->unique!=ios_vertex_input_span ||
+       ios_vertex_input_span!=ios_vertex_input_records || IOSTriangles().size()<16384 ||
+       IOSTriangles().size()%3 || IOSTriangles().size()>65535 ||
+       IOSInputIndices().size()<IOSTriangles().size() ||
+       IOSInputIndices().size()%IOS_VERTEX_INPUT_WIDTH ||
+       IOSVertexInputBytes()%(IOS_VERTEX_INPUT_WIDTH*sizeof(GLvec4)) ||
+       ios_vertex_input_span>43690 || ios_vertex_max_texture_size<2048 ||
+       !glDispatchCompute || !glMemoryBarrier || !glBindImageTexture || !glTexStorage2D){++ios_compute_declines;return false;}
+#ifdef CARA_GL_CONTEXT_DISPATCH
+    if(CommandQueue::Enabled()){++ios_compute_declines;return false;}
+#endif
+    const auto program=shader_program_manager->GetIOSComputeRawProgram(regs,Pica::g_state.vs,ios_vertex_input_mask);
+    if(!program.handle){++ios_compute_program_misses;return false;} // Original full shader, before dispatch/effects.
+    const unsigned slot=ios_compute_next%ios_compute_outputs.size();auto& output=ios_compute_outputs[slot];
+    if(!output.texture.handle) {
+        // Bounded two-image ring: fixed4MiB each, no in-flight resize/eviction.
+        // Surface cache/guest ownership never sees these private intermediates.
+        if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("ComputeRawV1 preexisting GL error");
+        output.texture.Create();
+        if(!output.texture.handle)throw std::runtime_error("ComputeRawV1 output allocation failed");
+        glActiveTexture(GL_TEXTURE9);glBindTexture(GL_TEXTURE_2D,output.texture.handle);glBindSampler(9,0);
+        glTexStorage2D(GL_TEXTURE_2D,1,GL_RGBA32F,IOS_VERTEX_INPUT_WIDTH,2048);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+        glBindTexture(GL_TEXTURE_2D,0);glActiveTexture(GL_TEXTURE0);
+        if(glGetError()!=GL_NO_ERROR)throw std::runtime_error("ComputeRawV1 immutable output storage failed");
+        ++ios_compute_allocations;
+    }
+    ios_compute_program=program;ios_compute_slot=slot;ios_compute_raw=true;++ios_compute_eligible;
+    return true;
+}
+
+void RasterizerOpenGL::DispatchIOSComputeRaw() {
+    // Called ONLY inside the original unsuppressed, non-instanced arrays path.
+    // All fallible selection/allocation and normal framebuffer setup precede it.
+    auto& output=ios_compute_outputs[ios_compute_slot];
+    if(output.used) {
+        // Image writes after this barrier cannot overtake preceding draw fetches.
+        glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);++ios_compute_war_barriers;
+    }
+    const GLuint previous=OpenGLState::BindShaderProgram(ios_compute_program.handle);
+    glUniform4iv(ios_compute_program.layout,16,ios_packed_layout[0].data());
+    glUniform1i(ios_compute_program.count,static_cast<GLint>(ios_vertex_input_span));
+    glBindImageTexture(0,output.texture.handle,0,GL_FALSE,0,GL_WRITE_ONLY,GL_RGBA32F);
+    glDispatchCompute((ios_vertex_input_span+63)/64,1,1);
+    glMemoryBarrier(GL_TEXTURE_FETCH_BARRIER_BIT);
+    glBindImageTexture(0,0,0,GL_FALSE,0,GL_WRITE_ONLY,GL_RGBA32F);
+    OpenGLState::BindShaderProgram(previous);
+    // Original program pipeline remains bound while the compute monolithic
+    // program overrides it; state.Apply restores all tracked draw state.
+    state.Apply();
+    glActiveTexture(GL_TEXTURE9);glBindSampler(9,0);glBindTexture(GL_TEXTURE_2D,output.texture.handle);
+    glActiveTexture(GL_TEXTURE0);
+    output.used=true;++ios_compute_next;++ios_compute_dispatches;
+    ios_compute_sources+=ios_vertex_input_span;ios_compute_corners+=IOSTriangles().size();
+    if(ios_compute_dispatches==1)ReportIOSComputeRaw("first_dispatch",VideoCore::GetCurrentFrame());
+}
+#endif
 
 bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
@@ -1803,7 +1911,12 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
     const GLint input_internal = raw_inputs ? GL_RGBA32UI : GL_RGBA32F;
     const GLenum input_format = raw_inputs ? GL_RGBA_INTEGER : GL_RGBA;
     const GLenum input_type = raw_inputs ? GL_UNSIGNED_INT : GL_FLOAT;
-    if (raw_inputs) {
+    const bool needs_input_layout=raw_inputs
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        && !ios_compute_raw
+#endif
+        ;
+    if (needs_input_layout) {
         const auto vertex_program = state.draw.program_pipeline ?
             shader_program_manager->GetSeparableVertexProgram() : state.draw.shader_program;
         const auto update_layout = [&](GLint location) {
@@ -2235,7 +2348,7 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
         sample.lit = !Pica::g_state.regs.lighting.disable;
         sample.shader = state.draw.shader_program;
         sample.pipeline = state.draw.program_pipeline;
-        sample.route = ios_lit_pair_vertex_reuse ? 6 : ios_feedback_vertex_reuse ? 5 :
+        sample.route = ios_compute_raw ? 7 : ios_lit_pair_vertex_reuse ? 6 : ios_feedback_vertex_reuse ? 5 :
                        ios_direct_vertex_reuse ? 3 : ios_indexed_vertex_inputs;
         sample.mode = mode;
         sample.count = static_cast<u32>(count);
@@ -2261,10 +2374,21 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
 #ifdef CARA_ANDROID_GLES_ATLAS
     auto* instance_pair = Cara::RepeatInstances::pending;
     const bool instance = instance_pair && instance_pair->allowed && !ios_feedback_vertex_reuse &&
-                          !state.draw.program_pipeline && !native_borrow_lease && !runtime_tev_words;
+                          !state.draw.program_pipeline && !native_borrow_lease && !runtime_tev_words
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+                          && !ios_compute_raw
+#endif
+                          ;
+#endif
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if(ios_compute_raw && (instance || runtime_tev_words || native_borrow_lease))
+        throw std::runtime_error("ComputeRawV1 late draw override; no dispatch/fallback");
 #endif
     if (ShaderProgramManager::VertexProvenanceEnabled())
         shader_program_manager->ObserveBoundVertexProgram(state.draw.shader_program,
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+            ios_compute_raw?7u:
+#endif
             ios_lit_pair_vertex_reuse?6u:ios_feedback_vertex_reuse?5u:ios_direct_vertex_reuse?3u:ios_indexed_vertex_inputs);
     {
         Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::DrawSubmit);
@@ -2320,6 +2444,9 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
                                             triangles.size());
             if (!SuppressEffectFamilyHostDraw(triangles.size())) {
                 if(NativeNearestBorrowEnabled() && !BeforeNativeNearestBorrowDraw())return false;
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+                if(ios_compute_raw)DispatchIOSComputeRaw();
+#endif
                 ShaderCensus::FirstDraw first(shader_census, shader_census_drawn_programs,
                                               state.draw.shader_program);
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
@@ -2392,6 +2519,9 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
         glActiveTexture(GL_TEXTURE8); glBindTexture(GL_TEXTURE_2D, 0);
     }
     if (ios_feedback_vertex_reuse) { glActiveTexture(GL_TEXTURE9); glBindTexture(GL_TEXTURE_2D,0); }
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if(ios_compute_raw){glActiveTexture(GL_TEXTURE9);glBindTexture(GL_TEXTURE_2D,0);}
+#endif
     if (!retain_input_bindings) {
         glActiveTexture(GL_TEXTURE7);
         glBindTexture(GL_TEXTURE_2D, 0);

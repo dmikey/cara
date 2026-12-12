@@ -405,6 +405,13 @@ void BootGame(const std::string& path) {
     setenv("CARA_TRACE_GLES_BACKLOG", Config::Get(backlog_trace) ? "1" : "0", 1);
     const Config::ConfigInfo<bool> batch_trace{{"Debug", "trace_draw_batches"}, false};
     setenv("CARA_TRACE_DRAW_BATCHES", Config::Get(batch_trace) ? "1" : "0", 1);
+#ifdef CARA_ANDROID_GLES_ATLAS
+    const Config::ConfigInfo<bool> compute_raw{{"Debug","atlas_compute_raw_vertex"},false};
+    const Config::ConfigInfo<bool> compute_ordered{{"Debug","ordered_gles_worker"},false};
+    if(Config::Get(compute_raw) && (Config::Get(compute_ordered) || Config::Get(Config::ConfigInfo<bool>{{"Debug","probe_repeat_instances"},false})))
+        throw std::runtime_error("ComputeRawV1 requires direct context without repeat-instance transformations");
+    setenv("CARA_GPU_COMPUTE_RAW",Config::Get(compute_raw)?"1":"0",1);
+#endif
     const Config::ConfigInfo<bool> repeat_instances{{"Debug", "probe_repeat_instances"}, false};
     setenv("CARA_REPEAT_INSTANCES", Config::Get(repeat_instances) ? "1" : "0", 1);
     const bool retain_uploads = Config::Get(resident_uploads);
@@ -449,6 +456,9 @@ void BootGame(const std::string& path) {
     // matched harness already does. Never reuse a previously cached policy.
     static std::atomic<bool> boot_policy_seen{false};
     const bool first_boot_policy = !boot_policy_seen.exchange(true, std::memory_order_relaxed);
+#ifdef CARA_ANDROID_GLES_ATLAS
+    if(Config::Get(compute_raw) && !first_boot_policy)throw std::runtime_error("ComputeRawV1 requires a fresh private process");
+#endif
 #ifdef CARA_ANDROID_GLES_ATLAS
     const Config::ConfigInfo<bool> owner_chain_key{{"Debug","trace_gles_owner_chain"},false};
     const bool owner_chain_wanted=Config::Get(owner_chain_key);
