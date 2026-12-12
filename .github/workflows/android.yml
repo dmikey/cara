@@ -177,3 +177,15 @@ jobs:
           name: cara-real-input-vertex-parity
           path: ${{ runner.temp }}/vertex-parity/cara_vertex_parity
           if-no-files-found: error
+
+      - name: Build standalone Vulkan real-input vertex oracle executable
+        if: ${{ inputs.probe_only }}
+        run: |
+          compiler="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang++"
+          tools/build-android-vulkan-vertex-parity.sh "$RUNNER_TEMP/vulkan-vertex-parity" "$compiler"
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.probe_only }}
+        with:
+          name: cara-real-input-vulkan-vertex-parity
+          path: ${{ runner.temp }}/vulkan-vertex-parity/cara_vulkan_vertex_parity
+          if-no-files-found: error
