@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "reader_sha256": "7106bfb1717fc2a4daabf319cc3b2e14d823a7d3086b9f03bf5afcf9505a2c0e",
+  "output_sha256": "3d9dc76a5fe2378bcb8f3f6a58c593a14b9ee0d655feb3b85c593703364d0e26",
+  "existing_native_gates": {
+    "M1": {
+      "passed": true,
+      "sha256": "3932bf04646af397c8da250e9f0708753395c8151f86ff008010de4501cfb1f1"
+    },
+    "G1": {
+      "passed": true,
+      "sha256": "521e10613c7217d2cb883e5941934dc22b31e40ff424f7e3a87bf918404dc73f"
+    }
+  },
+  "independent_review": "Source review PASS, followed by explicit gate passed assertion and heuristic limitation correction. Existing source/raw hashes, own PID, Running scope, genuine core kernel provenance, exact ROI and complete count reconciliation remain hard requirements. Offline only; no native, compiler, recorder or performance claim."
+}

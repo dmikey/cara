@@ -35,3 +35,31 @@ The Mali branch already contains `CARA_PICA_COMPLETION_POLICY_REFERENCE` (613a68
 The old Mali timing result is closed and confounded by3-versus5 remap paths; it is not an accepted isolated win. Its actual104-case scalar CPU oracle is reused only because the selected Mac scalar/parser source and exact oracle remain equivalent. The old fdf Mac binary lacks this option, so an environment-only toggle would be invalid. The core-only integration is a new source/build/correctness stage, not a measured Apple gain.
 
 Retained native/profile source: source-ready ef1c9892..., exact fdf binaries and metadata in runtime-attempt-1. Offline analysis failures were preserved: owner-only leaves were initially compared against process aggregates, and the initial pair summary assumed equal terminal row counts. Corrected readers reconcile process weights first and explicitly retain OpenGL's extra terminal row. No native or profiler was repeated for those analysis corrections.
+
+## Offline kernel callers: submission memory wiring is the stronger lead
+
+A bounded offline pass over the existing two raw XML exports reconciled all 9,373/6,871 Running samples and all 963/218 genuine-kernel-bearing samples. Exact native PID and the already validated 2400/2800 boundaries are reused. A resolved symbol from the recorded system kernel is required before classifying a sample. Known IOGPU/AGX kernel-extension modules are excluded from the nearest user-driver heuristic; this is not universal user-mode provenance. Nearest application symbols are reported separately. No hardware or profiler was rerun.
+
+| Exclusive kernel-bearing sample family | Metal | OpenGL |
+| --- | ---: | ---: |
+| Command submission origin | 711 | 181 |
+| Resource creation or release origin | 143 | 0 |
+| Other GPU/IOKit | 47 | 1 |
+| Other wire/map/unmap | 13 | 0 |
+| Generic Mach synchronization | 4 | 5 |
+| Generic memory/VM | 1 | 3 |
+| Other kernel | 44 | 28 |
+
+These mutually exclusive categories sum to 963 and 218. They are **sample incidence, not CPU milliseconds, syscall duration, GPU utilization or allocation counts**. Zero matching GL resource samples is not proof of zero allocations. Subfamilies and origin axes below subdivide these same samples; they must not be added to the table.
+
+All 711 Metal submission samples have asynchronous `_MTLCommandQueue _submitAvailableCommandBuffers` worker stacks without a synchronous Cara caller. Within those, 479 contain `IOGeneralMemoryDescriptor::wireVirtual`/`prepare`, `IOUnifiedAddressTranslator` or `pmap_iommu` frames. The corresponding GL submission count is 181, of which four contain those memory-wiring/mapping frames. This is a concrete difference in CPU stack shape, not proof that all of the measured kernel gap is recoverable.
+
+On a separate origin axis, 498 Metal submission samples resolve AGX compute commands and 131 render commands; 82 do not resolve either command kind. GL resolves 127 render origins and no compute origin in this subset. The 498 compute and 479 wire/map counts are not asserted to be the same samples. GL's synchronous stacks reach its existing HostRenderQueue worker through blits and flushes. Metal's asynchronous workers do not identify the exact upstream display/texture/depth resource that caused a submission.
+
+The 143 Metal resource-create samples are all on the emulation owner thread. Across owner kernel-bearing samples, the nearest application callers include `PicaMetalNativeDrawLane::AllocateBytes` (107), `AcquireTiledColor` (15) and `AcquireTiledDepthStencil` (10). These caller incidences are not measured per-allocation costs. The first is consistent with the current allocator at `pica_metal_native_draw_lane.mm:523`, which creates a fresh Shared+Tracked buffer.
+
+The distinct source-backed next candidate is the already documented [fresh Private GPU byte-output design](experiments/mainline-20261207/private-byte-output-audit.md). It is source-only and unimplemented, unlike the closed published-output and depth scratch pools. A full GPU-authored output could keep a fresh immutable Private+Tracked backing and preserve the original strong authority leases. This changes CPU accessibility, not allocation count or reuse policy. It may reduce wiring, do nothing, or shift cost into required CPU readback. Private storage on UMA is no guarantee of faster execution.
+
+Before implementing that candidate, count eligible dense full outputs and actual CPU export/readback requests by exact interval and generation. A typed exporter must validate all producer/predecessor receipts, stage only the requested aligned enclosing byte range into fresh Shared scratch on the owning queue, validate the new readback, and copy only the requested span. Partial coverage, RAM gaps, old padding and CPU-built buffers remain Shared. Global AllocateBytes replacement, stale-RAM fallback, pool sizing variants and weaker completion checks are excluded. The existing source-only design remains on HOLD until that lifetime/error proof and demand coverage are complete.
+
+No new renderer fix or API-superiority claim follows from this offline classification. The current policy option remains default OFF, and the incomplete timing cohort remains closed.
