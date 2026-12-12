@@ -1,0 +1,263 @@
+{
+  "source_commit": "cfbacd420201f98201de7dd3f16bde49fde6a4e7",
+  "decision": "CLOSED_DEFAULT_OFF",
+  "quiet_cohort_attempted": false,
+  "performance_adoption": false,
+  "diagnostic_sha256": "6d2c7c0ed7410d20b5b8ad09d6d9fea1163cfd78cef63e8b39fbee0f2e7e9ca8",
+  "correctness_gate_sha256": "22f2a3bdd6f59d36a87329909604df33ca7c18216322940f0d060e7ab9d948e5",
+  "scope": "Ordered same-binary observer-enabled correctness/demand pair, normalboot3000refreshes/title/intro/Gaddlab, notGate. No quiet or reversed control; cold/whole results confounded. Selected within-Metal LCD/work parity only; known cross-API lower clear difference retained. Logical cumulative bytes not resident/bandwidth.",
+  "cases": {
+    "O1": {
+      "windows": {
+        "warm": {
+          "mean_ms": 17.085573125,
+          "p50_ms": 17.146687,
+          "p99_ms": 18.463583,
+          "worst_ms": 19.249583,
+          "worst_refresh": 2586,
+          "slowest120_ms": 17.212514241666668,
+          "process_cpu_ms_per_ref": 19.1699775,
+          "owner_cpu_ms_per_ref": 14.908363957499999
+        },
+        "late": {
+          "mean_ms": 37.000555835,
+          "p50_ms": 17.4360415,
+          "p99_ms": 23.046584,
+          "worst_ms": 3824.191458,
+          "worst_refresh": 2857,
+          "slowest120_ms": 50.15849791666666,
+          "process_cpu_ms_per_ref": 22.132315,
+          "owner_cpu_ms_per_ref": 17.37467479
+        },
+        "whole": {
+          "mean_ms": 37.59005519466667,
+          "p50_ms": 17.726875,
+          "p99_ms": 48.821542,
+          "worst_ms": 19652.121042,
+          "worst_refresh": 516,
+          "slowest120_ms": 243.27345833333334,
+          "process_cpu_ms_per_ref": 21.241214,
+          "owner_cpu_ms_per_ref": 15.601320819333333
+        }
+      },
+      "warm_raw_task": {
+        "user_cpu_ms_per_ref": 15.10843677083333,
+        "kernel_cpu_ms_per_ref": 4.0615547916666666,
+        "instructions_per_ref": 137662360.105,
+        "cycles_per_ref": 57775655.5175,
+        "p_instruction_fraction": 0.9987470317059185
+      },
+      "whole_request_waits": {
+        "calls": 5904,
+        "wall_ns": 8783059004,
+        "by_request_site": {
+          "queue_wait_site_other": {
+            "calls": 0,
+            "elapsed_ns": 0
+          },
+          "queue_wait_site_draw": {
+            "calls": 812,
+            "elapsed_ns": 1527302655
+          },
+          "queue_wait_site_copy": {
+            "calls": 1593,
+            "elapsed_ns": 2706535292
+          },
+          "queue_wait_site_fill": {
+            "calls": 0,
+            "elapsed_ns": 0
+          },
+          "queue_wait_site_display": {
+            "calls": 675,
+            "elapsed_ns": 850264128
+          },
+          "queue_wait_site_sample": {
+            "calls": 2729,
+            "elapsed_ns": 3411092176
+          },
+          "queue_wait_site_present": {
+            "calls": 91,
+            "elapsed_ns": 286545670
+          },
+          "queue_wait_site_drain": {
+            "calls": 4,
+            "elapsed_ns": 1319083
+          }
+        },
+        "scope": "Host elapsed request-site spans, overlap reserve/oldest/phase scopes. Not GPUtime. No summing with those scopes."
+      },
+      "sampled_queue_policy": {
+        "whole_window_count": 21,
+        "sample_count": 2520,
+        "whole_queue_wait_ns": 69268502,
+        "whole_arena_wait_ns": 0,
+        "warm_complete_sample_count": 240,
+        "warm_queue_wait_ns": 0,
+        "warm_arena_wait_ns": 0,
+        "scope": "Only complete accepted120-ref windows; missing partial head/tail not extrapolated; notfullresource/driverwaitcoverage."
+      },
+      "observer": {
+        "eligible_outputs": 17391,
+        "eligible_bytes": 3395465216,
+        "private_allocations": 0,
+        "private_allocated_bytes": 0,
+        "allocation_failures": 0,
+        "export_callbacks": 0,
+        "raw_validation_calls": 0,
+        "shared_validation_calls": 0,
+        "private_validation_calls": 0,
+        "validation_passed": 0,
+        "validation_failed": 0,
+        "validation_wall_ns": 0,
+        "validation_cpu_ns": 0,
+        "readback_requests": 0,
+        "requested_bytes": 0,
+        "aligned_bytes": 0,
+        "commit_attempts": 0,
+        "commits": 0,
+        "completed": 0,
+        "command_check_failures": 0,
+        "unclosed_commands": 0,
+        "wait_begins": 0,
+        "wait_ends": 0,
+        "wait_wall_ns": 0,
+        "wait_cpu_ns": 0,
+        "export_succeeded": 0,
+        "export_failed": 0,
+        "transaction_wall_ns": 0,
+        "transaction_cpu_ns": 0,
+        "clock_reads": 0,
+        "clock_failures": 0,
+        "caller_mismatches": 0,
+        "counter_overflow": 0,
+        "observer_errors": 0
+      }
+    },
+    "P1": {
+      "windows": {
+        "warm": {
+          "mean_ms": 17.13651,
+          "p50_ms": 17.191188,
+          "p99_ms": 18.701834,
+          "worst_ms": 20.113167,
+          "worst_refresh": 2790,
+          "slowest120_ms": 17.319345491666667,
+          "process_cpu_ms_per_ref": 19.2150375,
+          "owner_cpu_ms_per_ref": 14.9770979175
+        },
+        "late": {
+          "mean_ms": 19.525072705,
+          "p50_ms": 17.6750625,
+          "p99_ms": 23.7115,
+          "worst_ms": 255.361916,
+          "worst_refresh": 2857,
+          "slowest120_ms": 20.94371805833333,
+          "process_cpu_ms_per_ref": 22.311275,
+          "owner_cpu_ms_per_ref": 17.808125
+        },
+        "whole": {
+          "mean_ms": 17.777456902666668,
+          "p50_ms": 16.694416500000003,
+          "p99_ms": 27.614209,
+          "worst_ms": 999.8425,
+          "worst_refresh": 516,
+          "slowest120_ms": 27.754723616666666,
+          "process_cpu_ms_per_ref": 17.687287666666666,
+          "owner_cpu_ms_per_ref": 13.711479722333333
+        }
+      },
+      "warm_raw_task": {
+        "user_cpu_ms_per_ref": 15.165296041666664,
+        "kernel_cpu_ms_per_ref": 4.0497387499999995,
+        "instructions_per_ref": 137481180.1475,
+        "cycles_per_ref": 57984225.7275,
+        "p_instruction_fraction": 0.9985882610456808
+      },
+      "whole_request_waits": {
+        "calls": 115,
+        "wall_ns": 87764747,
+        "by_request_site": {
+          "queue_wait_site_other": {
+            "calls": 0,
+            "elapsed_ns": 0
+          },
+          "queue_wait_site_draw": {
+            "calls": 12,
+            "elapsed_ns": 14633582
+          },
+          "queue_wait_site_copy": {
+            "calls": 29,
+            "elapsed_ns": 17289335
+          },
+          "queue_wait_site_fill": {
+            "calls": 0,
+            "elapsed_ns": 0
+          },
+          "queue_wait_site_display": {
+            "calls": 39,
+            "elapsed_ns": 30565373
+          },
+          "queue_wait_site_sample": {
+            "calls": 23,
+            "elapsed_ns": 14363999
+          },
+          "queue_wait_site_present": {
+            "calls": 9,
+            "elapsed_ns": 9711208
+          },
+          "queue_wait_site_drain": {
+            "calls": 3,
+            "elapsed_ns": 1201250
+          }
+        },
+        "scope": "Host elapsed request-site spans, overlap reserve/oldest/phase scopes. Not GPUtime. No summing with those scopes."
+      },
+      "sampled_queue_policy": {
+        "whole_window_count": 24,
+        "sample_count": 2880,
+        "whole_queue_wait_ns": 716833,
+        "whole_arena_wait_ns": 0,
+        "warm_complete_sample_count": 360,
+        "warm_queue_wait_ns": 0,
+        "warm_arena_wait_ns": 0,
+        "scope": "Only complete accepted120-ref windows; missing partial head/tail not extrapolated; notfullresource/driverwaitcoverage."
+      },
+      "observer": {
+        "eligible_outputs": 17391,
+        "eligible_bytes": 3395465216,
+        "private_allocations": 17391,
+        "private_allocated_bytes": 3395465216,
+        "allocation_failures": 0,
+        "export_callbacks": 0,
+        "raw_validation_calls": 0,
+        "shared_validation_calls": 0,
+        "private_validation_calls": 0,
+        "validation_passed": 0,
+        "validation_failed": 0,
+        "validation_wall_ns": 0,
+        "validation_cpu_ns": 0,
+        "readback_requests": 0,
+        "requested_bytes": 0,
+        "aligned_bytes": 0,
+        "commit_attempts": 0,
+        "commits": 0,
+        "completed": 0,
+        "command_check_failures": 0,
+        "unclosed_commands": 0,
+        "wait_begins": 0,
+        "wait_ends": 0,
+        "wait_wall_ns": 0,
+        "wait_cpu_ns": 0,
+        "export_succeeded": 0,
+        "export_failed": 0,
+        "transaction_wall_ns": 0,
+        "transaction_cpu_ns": 0,
+        "clock_reads": 0,
+        "clock_failures": 0,
+        "caller_mismatches": 0,
+        "counter_overflow": 0,
+        "observer_errors": 0
+      }
+    }
+  }
+}
