@@ -1,0 +1,9 @@
+{
+  "stage": "First offline audit, not emulator/native",
+  "failure": "Overly narrow inventory asserted libmain.so only; source-built libyuv.so also present. Preserved local v1 script and failed receipt.",
+  "exit": 1,
+  "reaped": true,
+  "cleanup": [],
+  "session_members_after_reap": [],
+  "correction": "Exact explicit two-library AArch64 allowlist; independent source review required actual TestPhaseWallClock/TestPhaseCPUClock absence and allocated native marker audit. Corrected separate offline audit passed. No device/sign/install action."
+}

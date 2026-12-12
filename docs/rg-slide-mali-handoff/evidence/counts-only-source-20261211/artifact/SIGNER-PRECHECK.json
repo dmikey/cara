@@ -1,0 +1,9 @@
+{
+  "CI_APK_signature_verified": true,
+  "CI_cert_SHA256": "a2a9472a6446e82e14f07f63cf4e15e9f9a5a4c90d9f928af7c5da0bbe7e8874",
+  "installed_private_baseline_signature_verified": true,
+  "private_cert_SHA256": "6cb2845c923991221b19528bacf3d833dfbd81d3c2265e2813a1bb1d5dd6cfc3",
+  "signers_match": false,
+  "installation_allowed": false,
+  "action": "Use prior authorized Cara Local Profiling signer only; no new identity, uninstall or app data loss. No signing or installation attempted."
+}

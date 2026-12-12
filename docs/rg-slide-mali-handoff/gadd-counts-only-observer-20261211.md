@@ -45,3 +45,29 @@ actual Android count producers, both screens, phase clock suppression on the
 device, or a speed gain. The C++ observer suite was not repeated.
 
 [Reader source binding and clean CPU receipt](evidence/counts-only-source-20261211/reader/)
+
+
+## Android compile and offline artifact audit
+
+The unchanged narrow Android workflow completed both Atlas and GLES32 APK jobs
+on source `5521aebeb062a6fd150321f8220fca86486dd184` in
+[run 48938523529](https://github.com/dmikey/cara/actions/runs/48938523529).
+The production-release and ordered-probe jobs were skipped. This is an Android
+matrix compile result, not all-platform CI or a device performance result.
+
+The Atlas stripped and unstripped native images have identical `.text` and GNU
+build ID. The actual fingerprint getter yields
+`1f38384dbd1bb83f29061b7b801e4d4e8f5a4050e255d260ddd078bf489ed83d`.
+The audit found all 205 field names and admission markers in allocated native
+sections, both CPU backends, and no shader JIT or actual test-clock hook symbols.
+A first audit incorrectly expected only one shared library; the corrected audit
+explicitly verifies source-built `libyuv.so` alongside `libmain.so`, retaining
+the failed receipt.
+
+The CI debug signer differs from the installed private profiling signer. This
+APK must not be installed as-is. The existing authorized profiling signer,
+actual manifest checks, a genuine normal-boot seed with the new fingerprint,
+and real count/LCD/tick/file closure remain required. No signing, installation,
+new seed, native replay or performance gain is claimed by this stage.
+
+[Offline audit and signer precheck](evidence/counts-only-source-20261211/artifact/)

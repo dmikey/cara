@@ -1,0 +1,10 @@
+
+/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/ci-artifacts/cara-android-arm64-atlas-cpu-jit/libmain.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+00000000008cd9a8 <boost::asio::detail::socket_ops::close(int, unsigned char&, bool, boost::system::error_code&)>:
+  8d4af4: f0ffcc20     	adrp	x0, 0x25b000
+  8d4af8: 9122e400     	add	x0, x0, #0x8b9
+  8d4afc: d65f03c0     	ret
+  8d4b00: a9ba7bfd     	stp	x29, x30, [sp, #-0x60]!

@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "scope": "Offline native artifact identity/markers only; manifest, private signer, actual mode, genuine seed and device correctness remain separate.",
+  "source": "5521aebeb062a6fd150321f8220fca86486dd184",
+  "libraries": [
+    "lib/arm64-v8a/libmain.so",
+    "lib/arm64-v8a/libyuv.so"
+  ],
+  "yuv_sha256": "2a300e0c5dccec4002e69467f9c06a1912f590cbd279a9dd8aa657a46f3456d6",
+  "workflow_run": 48938523529,
+  "stripped_sha256": "dedd0073505044ea2504b9da49e76c2d532ae8b945ca8147d81170e0c45710c4",
+  "unstripped_sha256": "7c9226891a3bdcdabcbce3b2454ca69fc8fa62260c3371d7a2c78c3a977421f1",
+  "apk_sha256": "cbf09915ab6f3ef4459cab02cb376424283281e312ceede1b8bf2171227bfc75",
+  "text_sha256": "3819d91a8c5c79266d7cae4b5a966bf27071fbac7b898a70d9a84282002639da",
+  "build_id": "8999249b663a660329a67e04482dff6963c8dbc8",
+  "natural_engine": "1f38384dbd1bb83f29061b7b801e4d4e8f5a4050e255d260ddd078bf489ed83d",
+  "all205_field_markers": true,
+  "cpu_Dynarmic_FastInterp_present": true,
+  "shader_JIT_test_hooks_absent": true,
+  "new_genuine_seed_required": true
+}

@@ -1,0 +1,6 @@
+{
+  "script_sha256": "dfad425b76c7c9c470ed1c09724ed93ac7f4e2e66cc55575e27dc099a923fd84",
+  "deadline_seconds": 15,
+  "review": "Independent source ACK with exact TestPhaseWallClock/TestPhaseCPUClock and allocated nonNOBITS section marker additions applied",
+  "scope": "Offline identity audit only, no sign/device/native"
+}
