@@ -1,0 +1,54 @@
+{
+  "scope": "Current physical device-wide GPU attribution diagnostic, not performance win or policy/default adoption",
+  "source_commit": "5521aebeb062a6fd150321f8220fca86486dd184",
+  "SOURCE_READY_SHA256": "5ef1e3daa942be6b22e2262f79d3b9b76f1f287b08b471d42b3d46f947d40615",
+  "FULL_GATE_SHA256": "33cab202496a21bac370d66025b66e961536fe81a3ebcec6f2e16567e0369f86",
+  "counter_sha256": "faacdcc65735794f391ff8427314fcec6b5858de38899d982ec1d556a80ec605",
+  "counter_tool_sha256": "75519fa6b3a13900462b50b31bca8c32250efb72c330ca855acad04a5970dc43",
+  "settings": "JIT100%,1x,sound,AFSoff,canonical1/policy0; same accepted counts-only control, GPU sampler only",
+  "native721_returned": true,
+  "original_root_restored": true,
+  "tool_natural_exit_and_device_absent": true,
+  "all3_owned_stages_reaped_empty": true,
+  "all69_required_work_fields_exact": true,
+  "selected_both_LCD120_720_raw_ticks_files_exact": true,
+  "visual_review_passed": true,
+  "samples": 79,
+  "driver_interval_seconds_sum": 7.898193824,
+  "whole_span_seconds": 7.900133452,
+  "max_read_latency_ns": 439615,
+  "external_read_bytes": 9756499696,
+  "external_write_bytes": 11009779536,
+  "external_read_MB_per_reported_interval_s": 1235.2823839740704,
+  "external_write_MB_per_reported_interval_s": 1393.9616805230735,
+  "GPU_active_million_cycles_per_reported_interval_s": 850.1352173197819,
+  "core_active_pct_of_4_times_GPU_active": 94.93732529836984,
+  "fragment_issue_wait_pct_GPU_active": 67.86952322668724,
+  "tiler_position_wait_pct_GPU_active": 46.16256047695786,
+  "interval_weighted_reported_ALU_util": 21.27824707706122,
+  "interval_weighted_reported_read_stall_rate": 3.1661360723510152,
+  "interval_weighted_reported_write_stall_rate": 7.364654514018435,
+  "exact_progressed_refresh_count_available": false,
+  "completed_refresh_progress_bounds": [
+    120,
+    360
+  ],
+  "devicewide_external_read_bytes_per_progressed_refresh_bounds": [
+    27101388.044444446,
+    81304164.13333334
+  ],
+  "devicewide_external_write_bytes_per_progressed_refresh_bounds": [
+    30582720.933333334,
+    91748162.8
+  ],
+  "normalization": "Enclosing owner monotonic anchors with1ms quantization uncertainty; raw refresh ID coverage validated, no interpolation/HUD estimate. Rates use sum of driver-reported intervals, not invented exact refresh count.",
+  "unavailable": [
+    "actual GPU frequency",
+    "GPU wall utilization",
+    "exclusive stage duration",
+    "game-exclusive bandwidth",
+    "proof of bus saturation"
+  ],
+  "interpretation": "Device-wide/compositor-inclusive stalled-active cycles; ratios overlap. High issue/tiler waits justify tracing producer-to-transfer dependencies, not skipping work or claiming recoverable time.",
+  "privacy": "Manual scalar and hash-only summary; no user environment, private inventory, raw logs, ROM/state/APK or screenshots"
+}
