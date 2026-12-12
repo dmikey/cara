@@ -1,0 +1,31 @@
+{
+  "stage": "SOURCE_ONLY_BLOCKED_NO_RUNTIME_RELEASE",
+  "question": "Per-list livecompletionpolicy0/1 withcanonicalstablebacking1inallarms",
+  "distinctness": "Newcohort justifiedby51/65currentownerTLS/keyselfsamplesatWritePicaReg/policywrapper. Earlierquietcohort had3vs5hostremapambiguity; unchangedoldrecipe remainsclosed. Thisisnotnewalgorithm orrepeat104caseCPUfixture.",
+  "existing_binary": "328f12fcc4cb620367ac66002309a0b3396e3ddb, signedAPK72a36c5fa7cba77e06b58b014c261601d6daed64e3dd876150571faadf89ed0d recognizesbothflags; genuinebf77seedretained. No existingbinaryruntime authorizedbythisplan.",
+  "flags": "surface_stable_subrect_ties1 inALLcells; onlypica_completion_policy_reference0vs1; JIT100,1x,sound,Performance,AFSoff;UBO/layout/state/packedfetch+priorcolor/idleunchanged;allrejectedvariantsOFF",
+  "available_without_clocks": "RemapLayoutTrace Enabled/Remap/Add/Write captureboundedlogicalsource/dest layouts,calls,bytes,frameendpoints andzerooverflow withoutclockreads; independentofFrameTimingCounters.enabled. Canprovehostremapmetadataeverycell, notallguestdraw/upload/LUT/indexwork.",
+  "blocker": "JNI449phases.enabled=!frames_only&&trace_timing; FrameTimingCounters.enabled gatesrequiredcountincrements. frames_only branch826exports36smallchunks+ROIclockthenbypasseswork/reuse/window/staging/LUT reports intheELSE. Enablingphases/workreports also enablesFrameTimingScope clocks andotherfineprofiling. Noexistingcountsonlymode exportsallrequiredvectorsinthe quietcells.",
+  "cannot_substitute": [
+    "No selectedpixels/ticks/files/remapcountonly substitute forrequiredworkvectors",
+    "No usecorrectnessarmvectorsasifobservedquietarms",
+    "No fineONtimingsasquietperformance",
+    "No zero/missingcounttreatedasunchanged",
+    "No old3vs5comparison subtraction orretrofittedrelaxedguards"
+  ],
+  "future_minimum": "SeparatelyrevieweddefaultOFF passivecounts-onlyledger decoupledfromtimingclocks. Preserveoriginalwork/readpoints, boundedintegerrecords/overflowreject, perowner/process/source+actualflagmarkers; fullrequiredguestdraw/upload/LUT/index/work+exacthostremapcounts/bytesinALLcells. SourceFPchanges requiregenuine matchingnormalbootseed; nobypass/relabel.",
+  "future_schedule": "Onlyaftersource/component/binary/genuineseed/observergates, onecorrectnessOFF\u2192ON pair withselectedbothLCD/ticks/files/workexact andactual3remaps/refallcontrols; thenonedriftboundedOFF\u2192ON\u2192ON\u2192OFF count-ledger-observed timing quartetwith600completerawrefreshes/samecache/noinput/no externalprofiler orcapture. Pair+quartetmustsamefuturebinary/seed. Eachcaseonce,nextonlypreviousfullPASS,stopfirstfailure. No currentRELEASE.",
+  "future_metrics": "ownerROIprocessCPUandfullworkwall; p50/p99/worst+refreshindex/slowestrollingwindow/lifetimeCPU andallactualworkvectors. ONbenefitsmustclearOFFdrift andtailsmustnotregress; no shiftingwait orsumoverlappingscopes; requireknowncompileincidence separately. Identicalpassiveledgerinstrumentationlimitsproductiongeneralization.",
+  "source_sha256": {
+    "emulator/src/android/jni/main_android.cpp": "ff00d89094ae4b39d7d45790d58fa597eb78c847ad95baf1959e7927f259a936",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp": "3e211d3260f5ae08721ee106c937bb020ab07f43079bf4320d39a337ee9cba71",
+    "emulator/src/video_core/renderer_opengl/gl_remap_layout_trace.h": "352bd028f4bb0d314bbc72f94649b608a3b1354cbf20cfd10e83146634c019e0",
+    "emulator/src/video_core/command_processor.cpp": "bd3f1c7ed87189b091b612e88930c54d430bd70bbf32398cc4af81b51cf198ba",
+    "emulator/src/common/frame_timing.h": "2537e26f1b5d811e68a9dcb642576787f1246c18ad4aba36917ce8decfe53385"
+  },
+  "implemented": false,
+  "build": false,
+  "newseed": false,
+  "native_cases": 0,
+  "public_default_change": false
+}

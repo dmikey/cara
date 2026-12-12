@@ -3,6 +3,10 @@
     "sha256": "f6ec3d934c58263b3839837508f7b9a29269e26a104caf4438854698c3d44b98",
     "bytes": 1782
   },
+  "COMPLETION-CANONICAL-SOURCE-PLAN.json": {
+    "sha256": "bc30b577969b758457c3b0705a43f8e969f59675621b7aafd066ca68cf4733c1",
+    "bytes": 3779
+  },
   "CP1-FAILURE.json": {
     "sha256": "5c82d9216fb41d63aea55030fe9b109b93402a609ace7bf56bfd3168f0bcdf7d",
     "bytes": 462

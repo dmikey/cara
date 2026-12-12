@@ -59,3 +59,5 @@ CP1 stopped after121before the profiler, with `BlockingIOError(35)` from a quiet
 A post-exit correctness reader first looked for raw screenshots in the tracked documentation archive. It was corrected to the original retained output directory only after its receipt/log/layout hashes matched the tracked evidence. No native replay or relaxed parity followed.
 
 [Machine-readable findings](evidence/gadd-20261211/ACTUAL-REPORT.json) · [CPU/scheduler details](evidence/gadd-20261211/CP2/APP-THREAD-PROFILE-GATE.json) · [Both-LCD/work gate](evidence/gadd-20261211/CP2/CORRECTNESS-GATE.json) · [Frozen harness and evidence](evidence/gadd-20261211/README.md).
+
+The [follow-up feasibility review](gadd-completion-policy-canonical-plan-20261211.md) confirms that a canonical-backed policy0/1 comparison would be distinct, but existing frames-only arms cannot export every required work vector without fine timing. No quiet quartet is released until a separate counts-only observer, matching binary and genuine seed are validated.
