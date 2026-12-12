@@ -1,0 +1,20 @@
+{
+  "stage": "SYNTHETIC_CPU_COMPONENT_PASS_ONLY_ANDROID_HOOKS_UNBUILT",
+  "source_inventory_sha256": "f19a8f9257dde46f59f830192a1ab0f9f6696ca79b86d843398a385da517e98c",
+  "component_source_ready_sha256": "0820a188f3795029be9bb05d4b1b3ef965126fc2d5f24de535d9618c482d2fb5",
+  "component_gate_sha256": "406ab069308300a153379a591c1afaf2fa3f513935bcaf07b6099811481cdc8f",
+  "component_binary_sha256": "eb9a9f19d60d4f13e43c6879575c570bfe13c284ba0f6059e21b8f32ce0b459e",
+  "cases": 16,
+  "compiler": "Apple clang21.0.0 clang-2100.4.1.1",
+  "explicit_macOS_SDK": "27.2",
+  "ASan_UBSan": true,
+  "compile_seconds": 1.727324208,
+  "helper_seconds": 0.576151125,
+  "both_exit0_reaped_unforced_empty_groups": true,
+  "old_closed_suites_repeated": false,
+  "engine_GL_JNI_Android_device_native_run": false,
+  "limits": "Synthetic fake IDs/layouts/actual POD and atomics only; not formal race proof, real producer/thread identity/lifetimes/pixels or performance",
+  "installed_private_source_commit": "5521aebeb062a6fd150321f8220fca86486dd184",
+  "installed_private_APK_is_new_source": false,
+  "privacy": "Manual scalar and hash-only report; no user inventory, raw host environment, logs, keys, state/ROM/APK or screenshots"
+}

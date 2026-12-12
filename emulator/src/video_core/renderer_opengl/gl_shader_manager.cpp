@@ -1,3 +1,8 @@
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+#include "video_core/renderer_opengl/gl_owner_chain_trace.h"
+#include <unistd.h>
+#include <sys/syscall.h>
+#endif
 #include "video_core/renderer_opengl/gl_noop_color.h"
 #include "gl_shader_suffix_sharing.h"
 #include "gl_native_quaternion_geometry.h"
@@ -711,6 +716,26 @@ public:
         return separable && current_shaders.vs ? current_shaders.vs->GetHandle() : 0;
     }
 
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    void ObserveOwnerChainBinding(const OpenGLState& state,
+                                  const std::array<GLuint,3>& selected = {}, bool handles_known=false) {
+        if (!OwnerChainTrace::Enabled()) return;
+        const auto pid=static_cast<u64>(getpid()), tid=static_cast<u64>(syscall(SYS_gettid));
+        if (!OwnerChainTrace::Owner(pid,tid)) return;
+        const std::array<const OGLShaderStage*,3> stages{
+            current_shaders.vs,current_shaders.gs,current_shaders.fs};
+        std::array<u64,12> values{separable?1u:0u,state.draw.shader_program,
+            state.draw.program_pipeline,selected[0],selected[1],selected[2]};
+        for (unsigned i=0;i<3;++i) {
+            values[3+i]=handles_known?selected[i]:OwnerChainTrace::Unknown;
+            values[6+i]=stages[i]?stages[i]->GetHash():OwnerChainTrace::Unknown;
+            values[9+i]=stages[i]?stages[i]->GetSourceDigest():OwnerChainTrace::Unknown;
+        }
+        // Plain already-selected metadata only; GetHandle could compile.
+        OwnerChainTrace::Binding(VideoCore::GetCurrentFrame(),pid,tid,values,handles_known?7u:0u);
+    }
+
+#endif
     void ApplyTo(OpenGLState& state, [[maybe_unused]] bool allow_software_vertices) {
         if (!current_shaders.vs || !current_shaders.fs) {
             state.draw.shader_program = 0;
@@ -722,6 +747,9 @@ public:
 #ifdef CARA_IOS_GLES
         if (!separable && NativeQuaternionGeometry::TwoStageCache(Settings::values.use_shader_cache,native_geometry_enabled)) {
             ApplyIOSPipeline(state, allow_software_vertices);
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+            ObserveOwnerChainBinding(state);
+#endif
             return;
         }
 #endif
@@ -746,6 +774,9 @@ public:
                 }
             }
             state.draw.program_pipeline = pipeline.handle;
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+            ObserveOwnerChainBinding(state,stages,true);
+#endif
         } else {
             const std::array<u64, 3> bundle{
                 current_shaders.vs->GetHash(),
@@ -774,6 +805,9 @@ public:
             }
             state.draw.shader_program = cached_program.handle;
             state.draw.program_pipeline = 0;
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+            ObserveOwnerChainBinding(state,{vs,gs,fs},true);
+#endif
         }
     }
 

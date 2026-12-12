@@ -1,3 +1,7 @@
+#ifdef CARA_ANDROID_GLES_ATLAS
+#include "video_core/renderer_opengl/gl_owner_chain_trace.h"
+#include "common/scope_exit.h"
+#endif
 #include "video_core/renderer_opengl/gl_stable_subrect_tie.h"
 #include <fstream>
 #include <unistd.h>
@@ -445,6 +449,36 @@ void BootGame(const std::string& path) {
     // matched harness already does. Never reuse a previously cached policy.
     static std::atomic<bool> boot_policy_seen{false};
     const bool first_boot_policy = !boot_policy_seen.exchange(true, std::memory_order_relaxed);
+#ifdef CARA_ANDROID_GLES_ATLAS
+    const Config::ConfigInfo<bool> owner_chain_key{{"Debug","trace_gles_owner_chain"},false};
+    const bool owner_chain_wanted=Config::Get(owner_chain_key);
+    if(owner_chain_wanted) {
+        const Config::ConfigInfo<bool> ordered{{"Debug","ordered_gles_worker"},false};
+        const Config::ConfigInfo<bool> layouts{{"Debug","remap_layout_trace"},false};
+        const Config::ConfigInfo<bool> origins{{"Debug","remap_origin_profile"},false};
+        const Config::ConfigInfo<u32> slot{{"Debug","profile_replay_slot"},0};
+        if(!first_boot_policy || frames_only || counts_only || Config::Get(ordered) ||
+           !trace_render_phases || !Config::Get(layouts) || !Config::Get(origins) || Config::Get(slot)!=1)
+            throw std::runtime_error("Owner-chain requires fresh direct Fine replay slot1 with layout/origin metadata");
+    }
+    bool owner_chain_finished=false;
+    const auto finish_owner_chain=[&](bool normal) {
+        if(!owner_chain_wanted || owner_chain_finished)return;
+        owner_chain_finished=true;
+        const bool sealed=OpenGL::OwnerChainTrace::Seal(getpid(),gettid(),normal);
+        bool exported=false;
+        try {
+            const auto path=FileUtil::GetUserPath(FileUtil::UserPath::LogDir)+"gles-owner-chain.jsonl";
+            exported=OpenGL::OwnerChainTrace::Export(path.c_str(),getpid(),gettid());
+        } catch(...) { /* Diagnostic output failure must not alter guest teardown. */ }
+        __android_log_print(sealed && exported?ANDROID_LOG_INFO:ANDROID_LOG_ERROR,"CaraPerf",
+            "owner_chain_export sealed=%d ok=%d pid=%d tid=%d",int(sealed),int(exported),int(getpid()),int(gettid()));
+    };
+    // Every unwind after arming publishes incomplete POD before teardown; never
+    // inspect a shader/cache/Surface from an exporter or a dead owner thread.
+    SCOPE_EXIT({finish_owner_chain(false);});
+#endif
+
     if (counts_only) {
         if (!first_boot_policy)
             throw std::runtime_error("Counts-only requires a fresh emulator process");
@@ -701,6 +735,15 @@ void BootGame(const std::string& path) {
         // The restored guest timestamp is the origin of the new sampling epoch.
         system.GetAndResetPerfStats();
         OSD::SetShowFPS(Config::Get(Config::SHOW_FPS));
+#ifdef CARA_ANDROID_GLES_ATLAS
+        if(owner_chain_wanted) {
+            // Arm only after the restored epoch is rebound: a normal LoadState
+            // resets frame counters and must not masquerade as backward trace order.
+            if(!OpenGL::OwnerChainTrace::Configure(true,getpid(),gettid()))
+                throw std::runtime_error("Owner-chain refuses rearm or invalid owner");
+            __android_log_print(ANDROID_LOG_INFO,"CaraPerf","owner_chain_arm pid=%d tid=%d generation=1",int(getpid()),int(gettid()));
+        }
+#endif
     };
     apply_play_policy();
     while (!s_stop_running) {
@@ -1261,6 +1304,7 @@ void BootGame(const std::string& path) {
     }
 
 #ifdef CARA_ANDROID_GLES_ATLAS
+    finish_owner_chain(true); // Closed POD export while actual owner/context live.
     Cara::TextureCopyTrace::Flush();
     if(Cara::TextureCopyTrace::TakeExportError())
         __android_log_write(ANDROID_LOG_ERROR,"CaraPerf","copy_request export_failed");

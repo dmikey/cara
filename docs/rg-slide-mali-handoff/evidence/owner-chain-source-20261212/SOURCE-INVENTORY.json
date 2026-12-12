@@ -1,0 +1,19 @@
+{
+  "stage": "SOURCE_ONLY_UNBUILT_UNTESTED_PENDING_REVIEW",
+  "branch": "perf/slide-owner-chain-trace-20261212",
+  "base_commit": "a9fef8d7",
+  "installed_source_commit": "5521aebeb062a6fd150321f8220fca86486dd184",
+  "installed_signed_APK_sha256": "7cc562fc093d7646d7d49d8cf9bbf3b528d6ef5c8953bef9242b95bc45818bf6",
+  "installed_binary_is_this_modified_source": false,
+  "files_sha256": {
+    "emulator/src/video_core/renderer_opengl/gl_owner_chain_trace.h": "746968e0b95dcbb954011e4dffe68f05f0f19a0ae61fd456eb6c387f0dd75fa8",
+    "emulator/src/android/jni/main_android.cpp": "a4630d97330ccd2cdcc5c9cea236c492e9a39ff5ab13862e6da1110b80694233",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer.cpp": "13798d266653ac2b3f1469ab021b5dac8bacde5904543b016adfd74acad863c6",
+    "emulator/src/video_core/renderer_opengl/gl_rasterizer_cache.cpp": "96879708e9e70e7d0774ef1da4f4d2e287e3cc94f8ef5971f4c81ebe8a05b075",
+    "emulator/src/video_core/renderer_opengl/gl_shader_manager.cpp": "0a70407d66448760ead4d63082819b0c8098ad9c0248285310b4ea30541acc3a",
+    "emulator/src/owner_chain_trace_self_test.cpp": "a3cef267a8694f1b7990adc6343d49144d0d1bd2bec7b10ecce883a01084adb6",
+    "docs/rg-slide-mali-handoff/gadd-owner-chain-trace-source-20261212.md": "5c2ace153a78e8d295b9cbf576774a56ad7864aa296542c7f775adee0d6a003a"
+  },
+  "runtime": "No build/compiler/component test/install/new seed/native stage executed",
+  "privacy": "Source hashes only; no device/user payload"
+}

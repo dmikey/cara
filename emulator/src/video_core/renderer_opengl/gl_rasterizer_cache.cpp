@@ -1,3 +1,6 @@
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+#include "video_core/renderer_opengl/gl_owner_chain_trace.h"
+#endif
 #include "video_core/renderer_opengl/gl_stable_subrect_tie.h"
 #include "video_core/renderer_opengl/gl_remap_layout_trace.h"
 #include "video_core/renderer_opengl/gl_driver_transactions.h"
@@ -4311,6 +4314,18 @@ void RasterizerCacheOpenGL::InvalidateRegion(PAddr addr, u32 size, const Surface
         region_owner->last_remap_owner = {origin,
             draw ? static_cast<int>(Pica::g_state.regs.vs.main_offset.Value()) : -1,
             addr, std::uint64_t(addr) + size};
+    }
+#endif
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if (OwnerChainTrace::Enabled() && OwnerChainTrace::Owner(getpid(),gettid())) {
+        if(auto* row=OwnerChainTrace::Begin(OwnerChainTrace::Kind::Invalidate,
+                VideoCore::GetCurrentFrame(),getpid(),gettid())) {
+            OwnerChainTrace::Add(*row,addr);OwnerChainTrace::Add(*row,size);
+            OwnerChainTrace::Add(*row,unsigned(origin));
+            OwnerChainTrace::AddSurface(*row,region_owner);
+            // This is the existing publication path only; absent/pre-window
+            // provenance and other early-return paths remain UNKNOWN.
+        }
     }
 #endif
     const SurfaceInterval invalid_interval(addr, addr + size);

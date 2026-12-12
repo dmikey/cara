@@ -1,3 +1,6 @@
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+#include "video_core/renderer_opengl/gl_owner_chain_trace.h"
+#endif
 #include "video_core/renderer_opengl/gl_backlog_profile.h"
 #include "cara/quad_uv_plan.h"
 #include "cara/guest_gpu_trace.h"
@@ -1030,8 +1033,13 @@ bool RasterizerOpenGL::AccelerateDrawBatch(bool is_indexed) {
     const auto& regs = Pica::g_state.regs;
     // Draw() already treats this unsupported pass as handled. Avoid building
     // vertex shaders for a pass that will return without submitting geometry.
-    if (regs.framebuffer.IsShadowRendering() && !AllowShadow)
+    if (regs.framebuffer.IsShadowRendering() && !AllowShadow) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        if(OwnerChainTrace::Enabled() && OwnerChainTrace::Owner(getpid(),gettid()))
+            OwnerChainTrace::CoverageUnknown(VideoCore::GetCurrentFrame(),getpid(),gettid(),2);
+#endif
         return true;
+    }
 #if defined(__ANDROID__) && defined(CARA_GL_CONTEXT_DISPATCH)
     using CommandQueue::Backlog::Source;
     CommandQueue::Backlog::Scope source_scope(regs.lighting.disable ? Source::UnlitPica : Source::LitPica,
@@ -2114,6 +2122,16 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
     }
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
     const auto trace_batch = [&](GLenum mode, size_t count) {
+        if (OwnerChainTrace::Enabled() && OwnerChainTrace::Owner(getpid(),gettid())) {
+            const auto& r=Pica::g_state.regs;
+            if(ios_feedback_vertex_reuse)
+                OwnerChainTrace::CoverageUnknown(VideoCore::GetCurrentFrame(),getpid(),gettid(),6);
+            OwnerChainTrace::Draw(VideoCore::GetCurrentFrame(),getpid(),gettid(),mode,count,
+                state.draw.shader_program,state.draw.program_pipeline,r.vs.main_offset,
+                !r.lighting.disable,unsigned(r.texturing.fog_mode.Value()),
+                Common::FrameTiming::counters.pica_command_lists,
+                Common::FrameTiming::counters.pica_batch_irqs);
+        }
         if (!DrawBatchTrace::Enabled()) return;
         DrawBatchTrace::State sample{};
         const auto& counters = Common::FrameTiming::counters;
@@ -2935,6 +2953,23 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
             res_cache.GetFramebufferSurfaces(using_color_fb, using_depth_fb, viewport_rect_unscaled);
     }
 
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if (OwnerChainTrace::Enabled() && OwnerChainTrace::Owner(getpid(),gettid())) {
+        if (auto* row=OwnerChainTrace::Begin(OwnerChainTrace::Kind::Prepare,
+                VideoCore::GetCurrentFrame(),getpid(),gettid())) {
+            OwnerChainTrace::Add(*row,++OwnerChainTrace::capture.preparation);
+            OwnerChainTrace::Add(*row,accelerate);
+            OwnerChainTrace::Add(*row,using_color_fb);OwnerChainTrace::Add(*row,using_depth_fb);
+            OwnerChainTrace::Add(*row,shadow_rendering);
+            OwnerChainTrace::AddSurface(*row,color_surface);
+            OwnerChainTrace::AddSurface(*row,depth_surface);
+            OwnerChainTrace::AddRect(*row,surfaces_rect);
+            OwnerChainTrace::AddRect(*row,viewport_rect_unscaled);
+            if(!accelerate)OwnerChainTrace::CoverageUnknown(VideoCore::GetCurrentFrame(),getpid(),gettid(),1);
+            if(shadow_rendering)OwnerChainTrace::CoverageUnknown(VideoCore::GetCurrentFrame(),getpid(),gettid(),2);
+        }
+    }
+#endif
     u32 res_scale = 1;
     GLuint color_attachment = 0;
     if (color_surface) {
@@ -3012,6 +3047,25 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                                      Common::FrameTiming::RenderBookkeepingProfileEnabled());
     for (unsigned texture_index = 0; texture_index < pica_textures.size(); ++texture_index) {
         const auto& texture = pica_textures[texture_index];
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        if (OwnerChainTrace::Enabled() && OwnerChainTrace::Owner(getpid(),gettid())) {
+            if(auto* row=OwnerChainTrace::Begin(OwnerChainTrace::Kind::Texture,
+                    VideoCore::GetCurrentFrame(),getpid(),gettid())) {
+                OwnerChainTrace::Add(*row,OwnerChainTrace::capture.preparation);
+                OwnerChainTrace::Add(*row,texture_index);OwnerChainTrace::Add(*row,0); // requested, not resolved
+                OwnerChainTrace::Add(*row,texture.enabled);
+                OwnerChainTrace::Add(*row,texture.config.GetPhysicalAddress());
+                OwnerChainTrace::Add(*row,texture.config.width);OwnerChainTrace::Add(*row,texture.config.height);
+                OwnerChainTrace::Add(*row,unsigned(texture.format));OwnerChainTrace::Add(*row,unsigned(texture.config.type.Value()));
+                if(texture.enabled) {
+                    ++OwnerChainTrace::capture.input_requests;
+                    if(texture_index==0 && texture.config.type!=Pica::TexturingRegs::TextureConfig::Texture2D)
+                        OwnerChainTrace::CoverageUnknown(VideoCore::GetCurrentFrame(),getpid(),gettid(),4,texture_index);
+                }
+            }
+        }
+#endif
+
 #ifdef CARA_ANDROID_GLES_ATLAS
         if (pair && pair->allowed && texture.enabled && texture_index == 0 &&
             texture.config.type != Pica::TexturingRegs::TextureConfig::Texture2D)
@@ -3156,6 +3210,22 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                 // on the male character's face, which in the OpenGL default appear black.
                 state.texture_units[texture_index].texture_2d = texture_null.handle;
             }
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+            if (OwnerChainTrace::Enabled() && OwnerChainTrace::Owner(getpid(),gettid())) {
+                if(auto* row=OwnerChainTrace::Begin(OwnerChainTrace::Kind::Texture,
+                        VideoCore::GetCurrentFrame(),getpid(),gettid())) {
+                    OwnerChainTrace::Add(*row,OwnerChainTrace::capture.preparation);
+                    OwnerChainTrace::Add(*row,texture_index);OwnerChainTrace::Add(*row,1); // resolved ordinary2D
+                    OwnerChainTrace::Add(*row,state.texture_units[texture_index].texture_2d);
+                    OwnerChainTrace::AddSurface(*row,surface);
+                    const bool feedback_binding=surface && state.texture_units[texture_index].texture_2d!=surface->texture.handle;
+                    OwnerChainTrace::Add(*row,feedback_binding);
+                    ++OwnerChainTrace::capture.input_resolutions;
+                    if(!surface || feedback_binding)
+                        OwnerChainTrace::CoverageUnknown(VideoCore::GetCurrentFrame(),getpid(),gettid(),surface?3:5,texture_index);
+                }
+            }
+#endif
         } else {
             state.texture_units[texture_index].texture_2d = 0;
         }
@@ -4160,6 +4230,33 @@ bool RasterizerOpenGL::AccelerateDisplayTransfer(const GPU::Regs::DisplayTransfe
                             config.output_height.Value());
     }
 #endif
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    u64 owner_chain_request=0;
+    bool owner_chain_success=false;
+    u64 owner_chain_reason=OwnerChainTrace::Unknown;
+    SCOPE_EXIT({
+        if(owner_chain_request) {
+            OwnerChainTrace::TransferFinished(VideoCore::GetCurrentFrame(),getpid(),gettid(),
+                owner_chain_request,owner_chain_success,owner_chain_reason);
+        }
+    });
+    if (OwnerChainTrace::Enabled() && OwnerChainTrace::Owner(getpid(),gettid())) {
+        if(auto* row=OwnerChainTrace::Begin(OwnerChainTrace::Kind::TransferBegin,
+                VideoCore::GetCurrentFrame(),getpid(),gettid())) {
+            owner_chain_request=++OwnerChainTrace::capture.request;
+            OwnerChainTrace::Add(*row,owner_chain_request);
+            OwnerChainTrace::Add(*row,config.GetPhysicalInputAddress());
+            OwnerChainTrace::Add(*row,config.GetPhysicalOutputAddress());
+            OwnerChainTrace::Add(*row,config.input_width);OwnerChainTrace::Add(*row,config.input_height);
+            OwnerChainTrace::Add(*row,config.output_width);OwnerChainTrace::Add(*row,config.output_height);
+            OwnerChainTrace::Add(*row,config.flags);OwnerChainTrace::Add(*row,unsigned(config.input_format.Value()));
+            OwnerChainTrace::Add(*row,unsigned(config.output_format.Value()));
+            OwnerChainTrace::Add(*row,unsigned(config.scaling.Value()));
+            OwnerChainTrace::Add(*row,config.flip_vertically);OwnerChainTrace::Add(*row,config.input_linear);
+            OwnerChainTrace::Add(*row,config.dont_swizzle);
+        }
+    }
+#endif
     SurfaceParams src_params;
     src_params.addr = config.GetPhysicalInputAddress();
     src_params.width = config.output_width;
@@ -4204,8 +4301,12 @@ bool RasterizerOpenGL::AccelerateDisplayTransfer(const GPU::Regs::DisplayTransfe
     Surface src_surface;
     std::tie(src_surface, src_rect) =
         res_cache.GetSurfaceSubRect(src_params, ScaleMatch::Ignore, true);
-    if (src_surface == nullptr)
+    if (src_surface == nullptr) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        owner_chain_reason=1; // source resolution declined; no forced fallback
+#endif
         return false;
+    }
 
     dst_params.res_scale = src_surface->res_scale;
 
@@ -4213,8 +4314,12 @@ bool RasterizerOpenGL::AccelerateDisplayTransfer(const GPU::Regs::DisplayTransfe
     Surface dst_surface;
     std::tie(dst_surface, dst_rect) =
         res_cache.GetSurfaceSubRect(dst_params, ScaleMatch::Upscale, false);
-    if (dst_surface == nullptr)
+    if (dst_surface == nullptr) {
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        owner_chain_reason=2; // destination resolution declined
+#endif
         return false;
+    }
 
     if (src_surface->is_tiled != dst_surface->is_tiled)
         std::swap(src_rect.top, src_rect.bottom);
@@ -4222,11 +4327,27 @@ bool RasterizerOpenGL::AccelerateDisplayTransfer(const GPU::Regs::DisplayTransfe
     if (config.flip_vertically)
         std::swap(src_rect.top, src_rect.bottom);
 
-    if (!res_cache.BlitSurfaces(src_surface, src_rect, dst_surface, dst_rect))
-        return false;
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if (owner_chain_request) {
+        if(auto* row=OwnerChainTrace::Begin(OwnerChainTrace::Kind::TransferResolved,
+                VideoCore::GetCurrentFrame(),getpid(),gettid())) {
+            OwnerChainTrace::Add(*row,owner_chain_request);
+            OwnerChainTrace::AddSurface(*row,src_surface);OwnerChainTrace::AddRect(*row,src_rect);
+            OwnerChainTrace::AddSurface(*row,dst_surface);OwnerChainTrace::AddRect(*row,dst_rect);
+        }
+    }
+#endif
+    const bool display_blit_ok=res_cache.BlitSurfaces(src_surface, src_rect, dst_surface, dst_rect);
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    if(!display_blit_ok)owner_chain_reason=3;
+#endif
+    if (!display_blit_ok) return false;
 
     res_cache.InvalidateRegion(dst_params.addr, dst_params.size, dst_surface,
                                SurfaceInvalidationOrigin::DisplayTransfer);
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    owner_chain_success=true;owner_chain_reason=0;
+#endif
     return true;
 }
 
