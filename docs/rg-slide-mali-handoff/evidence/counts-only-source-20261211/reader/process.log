@@ -1,0 +1,12 @@
+test_synthetic_cli_provenance_caps_and_exclusive_output (test_frame_work_counts.CountsParser) ... ok
+test_synthetic_complete (test_frame_work_counts.CountsParser) ... ok
+test_synthetic_lifecycle_order (test_frame_work_counts.CountsParser) ... ok
+test_synthetic_load_stop_and_foreign (test_frame_work_counts.CountsParser) ... ok
+test_synthetic_missing_duplicate_and_truncated (test_frame_work_counts.CountsParser) ... ok
+test_synthetic_types_and_fields (test_frame_work_counts.CountsParser) ... ok
+test_synthetic_wrong_identity_and_clock (test_frame_work_counts.CountsParser) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.100s
+
+OK

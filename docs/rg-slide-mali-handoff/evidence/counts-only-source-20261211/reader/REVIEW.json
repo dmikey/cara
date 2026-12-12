@@ -1,0 +1,5 @@
+{
+  "independent_source_ACK": "/root/shared_renderer_review",
+  "ready_sha256": "c135ce2700b504acb5fbeccc40465b657af0f587a72b2a1fa21e059dc5f1ed88",
+  "scope": "Corrected reader source ACK plus one bounded Python synthetic CPU fixture. No device/native producer proof."
+}

@@ -25,3 +25,23 @@ That proves the exercised shared component subsets and schema transport—not JN
 The existing narrow `android.yml` workflow can build only the Atlas/GLES32 APK matrix and native symbol artifacts, with all dispatch booleans false. Broad automatic CI and the closed104-case component suite need not be rerun; the research push is marked skip-CI and no workflow changes are introduced. Both actual APKs, source/build IDs, native symbols, non-test clock code, signature and new natural engine fingerprint must pass admission before private installation.
 
 A genuine normal-boot Gadd seed matching that fingerprint is mandatory. The old archive cannot be relabeled. Observer correctness must show positive real PICA/draw/upload/index/LUT/remap paths, exact prior required-work vectors and three remaps/ref, plus both LCDs/ticks/files. Warm LUT zeros are legitimate only with a cold initialization witness. Only then can the controlled completion-policy pair and one strict drift-bounded timing quartet be released. No quieter-looking zero field substitutes for unobserved work. [Exact prospective build/device gates](evidence/counts-only-source-20261211/PRIVATE-BUILD-AND-DEVICE-PLAN.json).
+
+
+## Strict post-exit reader
+
+`tools/read_frame_work_counts.py` accepts the complete owner-bound six-window,
+52-part integer ledger only after the checked load and before the checked stop.
+This ordering follows the current bound JNI source: work export is inside the
+RunLoop iteration; the final 721 window precedes the next iteration’s stop check.
+The log bytes and inventory are read once and hashed from the same parsed bytes;
+outputs use exclusive creation to preserve prior receipts.
+
+The first and only bounded reader CPU fixture passed seven clearly synthetic
+unittest methods, including incomplete/reordered work, incorrect identity, clock
+metadata, saturated values, log-size limits and mutate-after-read provenance.
+The original host monitor observed exit 0, an empty owned session and no cleanup
+in 0.594 seconds. This proves decoder transport and rejection behavior, not
+actual Android count producers, both screens, phase clock suppression on the
+device, or a speed gain. The C++ observer suite was not repeated.
+
+[Reader source binding and clean CPU receipt](evidence/counts-only-source-20261211/reader/)

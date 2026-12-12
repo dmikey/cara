@@ -1,0 +1,15 @@
+{
+  "stage": "new Python reader synthetic fixture only",
+  "deadline_seconds": 5,
+  "files_sha256": {
+    "tools/read_frame_work_counts.py": "385c78a8fce21dbbe285d8c92570dd90212c2219a6b8c3005c6dea3dc86520ed",
+    "tests/test_frame_work_counts.py": "64e4523ee984e7b839f1d1398b9bc02678b04bfd8b162534953a60493557209c",
+    "emulator/src/android/jni/main_android.cpp": "895fa761b1794b836d59b02d75e978ec9dafb544efb2822ed6d9485fe1554a09",
+    "emulator/src/common/frame_work_counts.h": "f27614ab78cddcc2f5f9a76d9e9ef1b1a9b377d78019a094f997a1e2ccd67086",
+    "docs/rg-slide-mali-handoff/evidence/counts-only-source-20261211/SOURCE-READY.json": "c84cdfd547089f49546601fd6a3aff4cab5a5ba4846504da43476820399d5542",
+    "docs/rg-slide-mali-handoff/evidence/counts-only-source-20261211/INTEGER-FIELD-INVENTORY.json": "73cbd5e611c4c2a7341c23844e0ca82016a17343050b7bc20a152bf49d52d749"
+  },
+  "owned_sha256": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf",
+  "JNI_order_source_proof": "Current JNI: load_ok714-716 after LoadState/rebind/reset; stop723-728 checked before RunLoop800; frame collection837-858 then WriteWorkCounts1215-1219/reset1221. Final721 window precedes next iteration stop721. Ends121,241,361,481,601,721. No postexit counts dump. Source-specific, not general future schema assumption.",
+  "scope": "Synthetic parser transport, rejection, ordering and provenance only; no engine producer/device/native/GPU/LCD/performance claim."
+}

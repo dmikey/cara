@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "failure": null,
+  "pid": 54556,
+  "reaped": true,
+  "exit": 0,
+  "cleanup": [],
+  "session_members_after_reap": [],
+  "quiet_checks": 2,
+  "native_or_stage_launch_to_observed_reap_seconds": 0.59398,
+  "wait4": {
+    "user_seconds": 0.161517,
+    "kernel_seconds": 0.043008,
+    "total_seconds": 0.20452499999999998,
+    "maxrss_bytes": 22921216
+  },
+  "sampled_session_rss_max_bytes": 147456,
+  "session_rss_samples": 1,
+  "memory_scope": "4GiB sampled session aggregate plus per-child postexit wait4 maximum; not hard aggregate between samples",
+  "cleanup_policy": "Fresh own session groups only, TERM3s KILL3s then wait4s; cleanup descendants even after leader reap. No global/user-app signals.",
+  "scope": "Seven clearly synthetic Python unittest methods with negative subcases. Integer transport/identity/lifecycle/provenance only, not native producer correctness or performance.",
+  "source_ready_sha256": "c135ce2700b504acb5fbeccc40465b657af0f587a72b2a1fa21e059dc5f1ed88"
+}
