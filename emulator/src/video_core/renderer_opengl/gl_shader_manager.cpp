@@ -880,7 +880,7 @@ public:
         return false;
     }
 #ifdef CARA_IOS_GLES
-    std::string IOSIdentity() {
+    std::string IOSIdentity(std::size_t& slice_identity_position) {
         // Explicit key/UBO schema identity, independent of a possibly empty prototype SCM string.
         std::string identity = std::string(CARA_SHADER_CACHE_SIGNATURE) +
                                "\nnative-nearest-borrow-tex0-key1-common-ubo2";
@@ -904,11 +904,7 @@ public:
         const char* prune = std::getenv("CARA_GLES_PRUNE_UNUSED_QUATERNION");
         if (prune && std::strcmp(prune, "1") == 0)
             identity += "\nprune-unused-quaternion=1";
-#ifdef CARA_ANDROID_GLES_ATLAS
-        const char* slice = std::getenv("CARA_GPU_QUATERNION_SLICE");
-        if (slice && std::strcmp(slice, "1") == 0)
-            identity += "\nquaternion-slice=1";
-#endif
+        slice_identity_position = identity.size();
         identity += native_geometry_enabled ? "\ngeometry=1" : "\ngeometry=0";
         identity += native_dispatch_enabled ? "\nisolated-dispatch=1" : "\nisolated-dispatch=0";
         identity += suffix_sharing_policy ? "\nsuffix-sharing-policy-v1=1" : "\nsuffix-sharing-policy-v1=0";
@@ -940,8 +936,25 @@ public:
             SetShaderSamplerBindings(p.handle);
         }
     }
+    std::optional<std::size_t> ReadIOSPipelineArchive(
+        const std::string& path, const std::string& identity,
+        std::vector<IOSPipelineCache::Entry>& entries) {
+        std::ifstream file(path, std::ios::binary | std::ios::ate);
+        if (!file)
+            return std::nullopt;
+        const auto size = file.tellg();
+        if (size < 0 || size > static_cast<std::streamoff>(ios_cache_limits.bytes))
+            return std::nullopt;
+        std::vector<std::uint8_t> bytes(static_cast<std::size_t>(size));
+        file.seekg(0);
+        if (!file.read(reinterpret_cast<char*>(bytes.data()), bytes.size()) ||
+            !IOSPipelineCache::Decode(bytes, identity, entries, ios_cache_limits, ios_archive_kind))
+            return std::nullopt;
+        return bytes.size();
+    }
     void LoadIOSPipelines() {
-        ios_identity = IOSIdentity();
+        std::size_t slice_identity_position = 0;
+        ios_identity = IOSIdentity(slice_identity_position);
         const bool vertex_archive = ios_archive_kind == IOSPipelineCache::ArchiveKind::VertexStages;
         std::string suffix = UseNativeLUTBuffers() ? ".native-lut" : "";
         if (vertex_archive) {
@@ -950,9 +963,8 @@ public:
         }
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
         const char* slice = std::getenv("CARA_GPU_QUATERNION_SLICE");
+        const auto slice_suffix_position = suffix.size();
         const char* prune = std::getenv("CARA_GLES_PRUNE_UNUSED_QUATERNION");
-        if (slice && std::strcmp(slice, "1") == 0)
-            suffix += ".quaternion-slice";
         if (prune && std::strcmp(prune, "1") == 0)
             suffix += ".prune-unused-quaternion";
         if (!vertex_archive && NoOpColor::Enabled()) suffix += ".noop-color-v1";
@@ -965,24 +977,31 @@ public:
         }
 #endif
         suffix += UnusedQuaternion::CacheSuffix(unused_quaternion_policy);
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        if (slice && std::strcmp(slice, "1") == 0) {
+            const char* reuse = std::getenv("CARA_ANDROID_SLICE_REUSE_CANONICAL_STAGES");
+            if (vertex_archive && reuse && std::strcmp(reuse, "1") == 0) {
+                // Both descriptors use this build's complete driver and generator identity.
+                // Only this source policy differs, and a later restore also needs equal GLSL.
+                ios_canonical_vertex_path = GetCacheFile() + suffix + ".cara-pso1";
+                ios_canonical_vertex_identity = ios_identity;
+            }
+            ios_identity.insert(slice_identity_position, "\nquaternion-slice=1");
+            suffix.insert(slice_suffix_position, ".quaternion-slice");
+        }
+#endif
         ios_cache_path = GetCacheFile() + suffix + ".cara-pso1";
         LOG_INFO(Render_OpenGL, "Cara iOS local pipeline cache enabled; {} binary formats",
                  ios_formats.size());
-        std::ifstream file(ios_cache_path, std::ios::binary | std::ios::ate);
-        if (!file) return;
-        const auto size = file.tellg();
-        if (size < 0 || size > static_cast<std::streamoff>(ios_cache_limits.bytes)) return;
-        std::vector<std::uint8_t> bytes(static_cast<std::size_t>(size));
-        file.seekg(0);
-        if (!file.read(reinterpret_cast<char*>(bytes.data()), bytes.size()) ||
-            !IOSPipelineCache::Decode(bytes, ios_identity, ios_entries, ios_cache_limits,
-                                      ios_archive_kind)) return;
+        const auto archive_size = ReadIOSPipelineArchive(ios_cache_path, ios_identity, ios_entries);
+        if (!archive_size)
+            return;
         if (vertex_archive) {
             for (const auto& entry : ios_entries)
                 ios_bytes += IOSArchiveEntryBytes(entry);
             if (shader_census)
                 ShaderCensus::Record("vertex_stage_archive entries={} bytes={}", ios_entries.size(),
-                                     bytes.size());
+                                     *archive_size);
             return;
         }
         const auto start = std::chrono::steady_clock::now();
@@ -1019,7 +1038,7 @@ public:
         }
         if (shader_census)
             ShaderCensus::Record("cache_restore entries={} binary_hits={} source_links={} bytes={}",
-                                 ios_entries.size(), binary_hits, source_links, bytes.size());
+                                 ios_entries.size(), binary_hits, source_links, *archive_size);
         LOG_INFO(Render_OpenGL, "Cara iOS prewarm: {} binary hits, {} source links, {} us; {} formats",
                  binary_hits, source_links,
                  std::chrono::duration_cast<std::chrono::microseconds>(
@@ -1064,16 +1083,48 @@ public:
     static std::size_t IOSArchiveEntryBytes(const IOSPipelineCache::Entry& entry) {
         return entry.vertex.size() + entry.fragment.size() + entry.binary.size() + 16;
     }
+    bool RestoreIOSVertexStage(OGLShaderStage& stage, const IOSPipelineCache::Entry& entry,
+                               u64 code_hash) {
+        const auto format = static_cast<GLint>(entry.format);
+        return std::find(ios_formats.begin(), ios_formats.end(), format) != ios_formats.end() &&
+               stage.RestoreVertexStage(entry, code_hash);
+    }
+#if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+    bool RestoreCanonicalIOSVertexStage(OGLShaderStage& stage, const std::string& shader_code,
+                                       u64 code_hash) {
+        if (!ios_canonical_vertex_path.empty()) {
+            // Delay reading the other archive until the first primary miss.
+            const auto size = ReadIOSPipelineArchive(ios_canonical_vertex_path,
+                                                      ios_canonical_vertex_identity,
+                                                      ios_canonical_vertex_entries);
+            ios_canonical_vertex_path.clear();
+            if (shader_census)
+                ShaderCensus::Record("canonical_vertex_archive entries={} bytes={}",
+                                     ios_canonical_vertex_entries.size(), size.value_or(0));
+        }
+        const auto entry = std::find_if(ios_canonical_vertex_entries.begin(),
+                                        ios_canonical_vertex_entries.end(), [&](const auto& candidate) {
+            return candidate.vertex == shader_code;
+        });
+        if (entry == ios_canonical_vertex_entries.end())
+            return false;
+        const bool restored = RestoreIOSVertexStage(stage, *entry, code_hash);
+        if (shader_census)
+            ShaderCensus::Record("canonical_vertex_binary source={:016x} restored={}", code_hash,
+                                 int(restored));
+        if (restored)
+            RememberIOSPipelineEntry(code_hash, std::move(*entry));
+        ios_canonical_vertex_entries.erase(entry);
+        return restored;
+    }
+#endif
     void CreateIOSVertexStage(OGLShaderStage& stage, const std::string& shader_code, u64 code_hash,
                               [[maybe_unused]] std::optional<bool> hint) {
         const auto entry = std::find_if(ios_entries.begin(), ios_entries.end(), [&](const auto& e) {
             return e.vertex == shader_code;
         });
         if (entry != ios_entries.end()) {
-            const auto format = static_cast<GLint>(entry->format);
-            const bool restored = std::find(ios_formats.begin(), ios_formats.end(), format) !=
-                                      ios_formats.end() &&
-                                  stage.RestoreVertexStage(*entry, code_hash);
+            const bool restored = RestoreIOSVertexStage(stage, *entry, code_hash);
             if (shader_census)
                 ShaderCensus::Record("vertex_stage_binary source={:016x} restored={}", code_hash,
                                      int(restored));
@@ -1086,6 +1137,8 @@ public:
         }
 
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
+        if (RestoreCanonicalIOSVertexStage(stage, shader_code, code_hash))
+            return;
         if (hint) {
             stage.DeferHintedVertex(shader_code, code_hash, *hint);
             return;
@@ -1115,7 +1168,11 @@ public:
                 entry.binary.assign(binary.begin(), binary.end());
             }
         }
-        if (ios_archive_kind == IOSPipelineCache::ArchiveKind::VertexStages && entry.binary.empty())
+        RememberIOSPipelineEntry(key, std::move(entry));
+    }
+    void RememberIOSPipelineEntry(u64 key, IOSPipelineCache::Entry entry) {
+        if (ios_entries.size() >= ios_cache_limits.entries ||
+            (ios_archive_kind == IOSPipelineCache::ArchiveKind::VertexStages && entry.binary.empty()))
             return;
         const auto cost = IOSArchiveEntryBytes(entry);
         if (cost > ios_cache_limits.bytes || ios_bytes > ios_cache_limits.bytes - cost)
@@ -1548,6 +1605,9 @@ private:
     std::unique_ptr<AndroidShaderWorker> android_shader_worker;
     std::unique_ptr<AndroidShaderWorker> hint_vertex_worker;
     Pica::ShaderHints::Catalog shader_hints;
+    std::string ios_canonical_vertex_path;
+    std::string ios_canonical_vertex_identity;
+    std::vector<IOSPipelineCache::Entry> ios_canonical_vertex_entries;
 #endif
 #endif
 #ifdef CARA_MAC_ATLAS_PIPELINE

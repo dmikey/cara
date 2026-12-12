@@ -343,6 +343,7 @@ void BootGame(const std::string& path) {
 #endif
 
     select_probe("atlas_quaternion_slice", "CARA_GPU_QUATERNION_SLICE");
+    select_probe("atlas_slice_reuse_canonical_stages", "CARA_ANDROID_SLICE_REUSE_CANONICAL_STAGES");
     Settings::values.gles_async_programmable_shaders = ReadPlayMode() == Cara::PlayMode::Performance;
     select_probe("atlas_extended_program_cache", "CARA_MALI_EXTENDED_PROGRAM_CACHE");
     const Config::ConfigInfo<bool> render_phase_trace{{"Debug", "trace_render_phases"}, false};
