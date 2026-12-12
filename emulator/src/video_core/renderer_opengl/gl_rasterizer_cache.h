@@ -7,6 +7,7 @@
 #include "video_core/renderer_opengl/gl_remap_origin_profile.h"
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
 #include "video_core/renderer_opengl/gl_owner_chain_trace.h"
+#include "common/common_types.h"
 #include "video_core/video_core.h"
 #include <unistd.h>
 #endif
