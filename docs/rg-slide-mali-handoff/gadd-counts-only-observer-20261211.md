@@ -90,3 +90,29 @@ exported. This resolves certificate compatibility only. Installation, a genuine
 new-fingerprint seed and the physical observer/work/LCD checks remain pending.
 
 [Public signing gate and source review](evidence/counts-only-source-20261211/signing/)
+
+
+## Private installation and separate post-install closure
+
+The first installation case stopped before the install command because its
+path allowlist omitted Android’s `~~` randomized APK directory. That failed
+case remains closed. A strict exact-package path parser with shell quoting
+passed a new bounded CPU fixture using one retained historical Android path
+and synthetic valid/malicious inputs.
+
+The separately reviewed INSTALL2 command returned exit 0 and installed the exact
+signed APK. Its wrapper still failed because it required `Success` to be the
+last merged output line. The 159-byte tool output was not retained, so its exact
+contents and ordering cannot be reconstructed. Reconciliation independently
+confirmed the new APK hash and closed private process. The installation was
+not repeated, and this failed case has not been relabeled a full pass. Future
+helpers must retain bounded, nonsecret diagnostic output on failure.
+
+A separate **read-only** verifier passed in 1.145 seconds, exit 0, owned process
+reaped and no cleanup. It confirmed the exact signed APK SHA above, unchanged
+old frozen seed and active configuration hashes, and absent private/protected
+Cara processes. This proves those selected postconditions, not all user data
+or game compatibility. The public Cara package was not updated. No ROM has
+booted under this observer, and no new-fingerprint seed or speed gain is claimed.
+
+[Install failures, path proof and read-only closure](evidence/counts-only-source-20261211/install/)

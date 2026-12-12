@@ -1,0 +1,9 @@
+{
+  "scope": "New CPU path-parser test, one historical CP2 path plus synthetic paths/negatives; no ADB/app/current-device proof",
+  "deadline_seconds": 5,
+  "files_sha256": {
+    "android_private_paths.py": "6a554953ff415f01219926a1ba712f580651bb7031adb847b9ae4b0ae882aba1",
+    "test_android_private_paths.py": "1fa15a1403068dfe59eb3436bb48e794adeba43600d16733920fc4dc6cf228f3"
+  },
+  "historical_pm_path_source_sha256": "8c479d9777442337223125f2d2ab4c4748cf8eef75720ba2a2f5205c3ed13cfe"
+}

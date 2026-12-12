@@ -1,0 +1,103 @@
+{
+  "passed": false,
+  "installed": true,
+  "native_boot": false,
+  "commands": [
+    {
+      "label": "authorization",
+      "exit": 0,
+      "bytes": 7
+    },
+    {
+      "label": "physical-model",
+      "exit": 0,
+      "bytes": 9
+    },
+    {
+      "label": "protected-absence",
+      "exit": 0,
+      "bytes": 0
+    },
+    {
+      "label": "awake",
+      "exit": 0,
+      "bytes": 187553
+    },
+    {
+      "label": "private-apk-path",
+      "exit": 0,
+      "bytes": 98
+    },
+    {
+      "label": "private-apk-sha",
+      "exit": 0,
+      "bytes": 156
+    },
+    {
+      "label": "close-owned-private",
+      "exit": 0,
+      "bytes": 0
+    },
+    {
+      "label": "owned-private-closed",
+      "exit": 0,
+      "bytes": 0
+    },
+    {
+      "label": "old-seed-sha",
+      "exit": 0,
+      "bytes": 174
+    },
+    {
+      "label": "original-config-sha",
+      "exit": 0,
+      "bytes": 143
+    },
+    {
+      "label": "protected-absence",
+      "exit": 0,
+      "bytes": 0
+    },
+    {
+      "label": "protected-absence",
+      "exit": 0,
+      "bytes": 0
+    },
+    {
+      "label": "replace-private-apk",
+      "exit": 0,
+      "bytes": 159
+    },
+    {
+      "label": "private-apk-path",
+      "exit": 0,
+      "bytes": 98
+    },
+    {
+      "label": "private-apk-sha",
+      "exit": 0,
+      "bytes": 156
+    },
+    {
+      "label": "final-owned-close",
+      "exit": 0,
+      "bytes": 0
+    },
+    {
+      "label": "final-owned-absent",
+      "exit": 0,
+      "bytes": 0
+    }
+  ],
+  "device_identity_verified": true,
+  "replacement_status": "new_apk_installed",
+  "data_proof_scope": "Selected old frozen taskseed archive and original active config only; not all guest/public file bytes",
+  "before_data_hashes": {
+    "seed": "7e3392003ee4facd8a3712e921c8b00f71cf7f7126dccd5038f580434cb17e3e",
+    "config": "5302e430d1b1ecdf3dc9e47b9232048d3277d1c9b9a30461d69d7dcb622f2a27"
+  },
+  "mutation_intent": "adb install -r -d private signed APK only",
+  "failure": "AssertionError()",
+  "final_apk_sha256": "7cc562fc093d7646d7d49d8cf9bbf3b528d6ef5c8953bef9242b95bc45818bf6",
+  "cleanup_errors": []
+}

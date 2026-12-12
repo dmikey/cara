@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "scope": "Read-only selected private APK/old seed/config/PID gate; no ROM, install, close, seed mutation or whole-user-data claim",
+  "actual_APK_SHA256": "7cc562fc093d7646d7d49d8cf9bbf3b528d6ef5c8953bef9242b95bc45818bf6",
+  "old_seed_SHA256": "7e3392003ee4facd8a3712e921c8b00f71cf7f7126dccd5038f580434cb17e3e",
+  "original_config_SHA256": "5302e430d1b1ecdf3dc9e47b9232048d3277d1c9b9a30461d69d7dcb622f2a27",
+  "private_PID_absent": true,
+  "protected_PIDs_absent": true,
+  "native_boot": false
+}

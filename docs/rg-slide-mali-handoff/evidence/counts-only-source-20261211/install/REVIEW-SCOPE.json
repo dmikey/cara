@@ -1,0 +1,7 @@
+{
+  "source_reviewer": "/root/shared_renderer_review",
+  "INSTALL2_ready_ACK": "f6c74103c8564aadac9a83f3b7e9b708bd36b781362e92579e4d57fb86ad4a93",
+  "readonly_ready_ACK": "af55dafe965252f29efc2f6c4e0af7031cd60a253ccf6679998867a20d518eeb",
+  "scope": "Source-only independent ACKs followed by actual install2 closedfailure and separate successful read-only selectedpostconditions. No ROM/newseed/observer/performance proof.",
+  "raw_install_output": "159bytes notretained by TemporaryFile helper; cannot reconstruct lastline/cause. Knownexit0 and exactnewAPKhash establish replacement; do not reruninstall."
+}

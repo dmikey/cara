@@ -1,0 +1,7 @@
+test_reject_wrong_package_or_shell_and_transport (__main__.PrivateAPKPaths) ... ok
+test_valid_randomized_and_legacy (__main__.PrivateAPKPaths) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK

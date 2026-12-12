@@ -1,0 +1,28 @@
+{
+  "stage": "SOURCE_ONLY_INSTALL2_NEW_CASE_INDEPENDENT_REVIEW_REQUIRED",
+  "scope": "One explicitly released private APK replacement only; no ROM/newseed/native; Install1 remains closed failure, no retry oldcase",
+  "public_files_sha256": {
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/install_private.py": "8350239a0c88937cf3bbb7aa61420c14e6b8b978bf58cef680713882ba57f308",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/SIGNED-ARTIFACT-GATE.json": "4612b1376e33c0da54a34cad16e2834dc3bc41943f031db1f1d344e134662993",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/ARTIFACT-NATIVE-AUDIT.json": "9f2637c1fd9a0a71e9a71d9fdae740c8d8d3403412def5d1711e6bc832187a99",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/private-signed/app-local-signed.apk": "7cc562fc093d7646d7d49d8cf9bbf3b528d6ef5c8953bef9242b95bc45818bf6",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/PRIVATE-INSTALL-SEED-PLAN-DRAFT.json": "1306c98027bf9e5e116a58394e744859bc5387d666c479cafedc652efd18e0b9",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/tools/platform-tools/adb": "1811e253b21b12cbfda7201ebaf86c10e7ddcb5c606a7a81f7c82b4c429c2d3b",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/stable-subrect-atlas/app-local-signed.apk": "72a36c5fa7cba77e06b58b014c261601d6daed64e3dd876150571faadf89ed0d",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/owned.py": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/helpers/replay.py": "dc3268be6fcab1cc272fee73872b2d14b36418a4fc18eba5bee51cc290cc5711",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/android_private_paths.py": "6a554953ff415f01219926a1ba712f580651bb7031adb847b9ae4b0ae882aba1",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/PATH-PARSER-CPU-READY.json": "bed9a6131b20352c8bdd7fa00ecc466ae4c9b18fa0a30a901c404bf59928b5a2",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/PATH-CPU-GATE.json": "c6542612f7121c719f5ed6476be868d1532e1b06531d0d144c76d6e0448bdc92",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/INSTALL1-OWNED-CLOSED.json": "0bca959c6ad240a5197fa47bedff85aff1ea31aec124501fc2a58b0e8fec6cc1",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/install-attempt-1/REPORT.json": "61db7fbc3dcc540cd9da7bc5ac8e49a5a68bae2d37a8dbd2fae14d0f945126a3",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/install_private.v1-closed-before-install.py": "7b23891fc79fc3f12578177974baecc7b25ce82b18e39d5688e38ce9c707ce61"
+  },
+  "owned_deadline_seconds": 60,
+  "path_fix": "Exact legacy/modern randomized base.apk private-package path validated and shellquoted; module import AFTER all bindings verified",
+  "partial_commit": "actual installedAPK old/new/unknown reconciliation mandatory on failure; no auto rollback/uninstall",
+  "selected_data_scope": "Old frozen taskseed and original active config only; active root never moved/written by installer",
+  "previous_case": "INSTALL1 no install command reached; failed private APK lookup and reconciliation, ownedprocessfullyreaped/privatePIDabsent; source+receipts immutable",
+  "source_review_required": true,
+  "final_reconciliation_gate": "Report passed forcedFALSE unless final actualAPKsha is expectednew; explicit finalassert ensuresnonzero helper exit ifreconciliationfailed withoutcleanup exception."
+}

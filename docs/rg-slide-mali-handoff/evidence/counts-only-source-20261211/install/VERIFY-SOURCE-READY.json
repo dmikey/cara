@@ -1,0 +1,14 @@
+{
+  "scope": "One read-only post-install verify; no reinstall/native/seed/data mutation",
+  "deadline_seconds": 15,
+  "public_files_sha256": {
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/verify_installed_readonly.py": "5efd04e93bffb38e9ec4d1fd7e76334fa633dfa0cb7e23618295cffa511da642",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/android_private_paths.py": "6a554953ff415f01219926a1ba712f580651bb7031adb847b9ae4b0ae882aba1",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/SIGNED-ARTIFACT-GATE.json": "4612b1376e33c0da54a34cad16e2834dc3bc41943f031db1f1d344e134662993",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/install-attempt-2/REPORT.json": "fc553a779b7d6d96ab1f827377113a142ee00d16925907684774795eb6d80689",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/tools/platform-tools/adb": "1811e253b21b12cbfda7201ebaf86c10e7ddcb5c606a7a81f7c82b4c429c2d3b",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/owned.py": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/helpers/replay.py": "dc3268be6fcab1cc272fee73872b2d14b36418a4fc18eba5bee51cc290cc5711"
+  },
+  "historical_failure": "INSTALL2 adb exit0 + exactnewAPKreconciliation but output-lastline assertion failed; raw159byte output NOTRETAINED, do not invent/reconstruct; no reinstall"
+}

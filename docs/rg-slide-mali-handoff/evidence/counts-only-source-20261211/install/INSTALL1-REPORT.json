@@ -1,0 +1,54 @@
+{
+  "passed": false,
+  "installed": false,
+  "native_boot": false,
+  "commands": [
+    {
+      "label": "authorization",
+      "exit": 0,
+      "bytes": 7
+    },
+    {
+      "label": "physical-model",
+      "exit": 0,
+      "bytes": 9
+    },
+    {
+      "label": "protected-absence",
+      "exit": 0,
+      "bytes": 0
+    },
+    {
+      "label": "awake",
+      "exit": 0,
+      "bytes": 189015
+    },
+    {
+      "label": "private-apk-path",
+      "exit": 0,
+      "bytes": 98
+    },
+    {
+      "label": "private-apk-path",
+      "exit": 0,
+      "bytes": 98
+    },
+    {
+      "label": "final-owned-close",
+      "exit": 0,
+      "bytes": 0
+    },
+    {
+      "label": "final-owned-absent",
+      "exit": 0,
+      "bytes": 0
+    }
+  ],
+  "device_identity_verified": true,
+  "replacement_status": "indeterminate",
+  "data_proof_scope": "Selected old frozen taskseed archive and original active config only; not all guest/public file bytes",
+  "failure": "AssertionError()",
+  "cleanup_errors": [
+    "AssertionError()"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "stage": "SOURCE_ONLY_REVIEW_NO_INSTALL_RELEASE",
+  "scope": "One private APK replacement only; no normal boot or seed mutation",
+  "public_files_sha256": {
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/install_private.py": "7b23891fc79fc3f12578177974baecc7b25ce82b18e39d5688e38ce9c707ce61",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/SIGNED-ARTIFACT-GATE.json": "4612b1376e33c0da54a34cad16e2834dc3bc41943f031db1f1d344e134662993",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/ARTIFACT-NATIVE-AUDIT.json": "9f2637c1fd9a0a71e9a71d9fdae740c8d8d3403412def5d1711e6bc832187a99",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/private-signed/app-local-signed.apk": "7cc562fc093d7646d7d49d8cf9bbf3b528d6ef5c8953bef9242b95bc45818bf6",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-slide-counts-only-observer-20261211/PRIVATE-INSTALL-SEED-PLAN-DRAFT.json": "1306c98027bf9e5e116a58394e744859bc5387d666c479cafedc652efd18e0b9",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/tools/platform-tools/adb": "1811e253b21b12cbfda7201ebaf86c10e7ddcb5c606a7a81f7c82b4c429c2d3b",
+    "/Volumes/Fast/CaraBuild/cara-slide-main-profile-20261208/stable-subrect-atlas/app-local-signed.apk": "72a36c5fa7cba77e06b58b014c261601d6daed64e3dd876150571faadf89ed0d",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/owned.py": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/helpers/replay.py": "dc3268be6fcab1cc272fee73872b2d14b36418a4fc18eba5bee51cc290cc5711"
+  },
+  "owned_deadline_seconds": 60,
+  "identity": "RGSLD005271591/model RG Slide; org.cara.emu.debug only",
+  "partial_mutation": "Always reconcile actual private APK hash after indeterminate install; no automatic rollback/uninstall/retry",
+  "original_backup": "Prior private signed APK retained locally and SHA-bound; active root never moved/written by installer. Selected seed/config hashes before/after, not whole-userdata proof."
+}

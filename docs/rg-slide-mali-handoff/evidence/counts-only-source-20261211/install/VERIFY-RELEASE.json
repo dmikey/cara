@@ -1,0 +1,9 @@
+{
+  "released": true,
+  "source_ready_sha256": "af55dafe965252f29efc2f6c4e0af7031cd60a253ccf6679998867a20d518eeb",
+  "supervisor_pid": 68558,
+  "host_slot": "MALI_ONLY",
+  "clock": "HOST_MONOTONIC",
+  "expires_monotonic": 90.061660208,
+  "scope": "One read-onlypostinstallverify only, no mutation/ROM"
+}
