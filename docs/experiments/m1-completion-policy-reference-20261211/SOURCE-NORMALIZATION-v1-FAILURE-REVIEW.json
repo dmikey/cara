@@ -1,0 +1,4 @@
+{
+  "failure": "First inline source-proof normalization string did not remove the exact Android-only conditional logging layout and asserted before writing any PASS or executing a compiler.",
+  "correction": "Exact boundedregex removesoneAndroidlogbranch, retainsMacLOG_INFO bytes; count==1 andentireselectedCPPbyteequalitymandatory. Header/oraclebyteequalityalreadyproven. NoactualsourcechangedorCPUtest/native repeated."
+}

@@ -1,0 +1,17 @@
+{
+  "archive_scope": "Selected process fields; not the complete private receipt",
+  "original_sha256": "7bdc36553a672795adb9e278a7183e20fdb301ba3c78e76a5a6ff1433f6f2849",
+  "passed": true,
+  "failure": null,
+  "pid": 17359,
+  "reaped": true,
+  "exit": 0,
+  "cleanup": [],
+  "session_members_after_reap": [],
+  "wait4": {
+    "user_seconds": 0.011928999999999999,
+    "kernel_seconds": 0.004998,
+    "maxrss_bytes": 8912896
+  },
+  "sampled_session_rss_max_bytes": 0
+}

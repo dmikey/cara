@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "revision": "0bfe663a56793f04748f1d575991fa5c147a40f5",
+  "metal_sha256": "30d534c686ceebdd3202350ace3de532c52694b74e8423f6a92bca0465c7c494",
+  "gl_sha256": "0cff4c8850f56b4ae1de477c4a8757822708ae98a090072d9f18e5120651920b",
+  "actual_option_literal_in_both_binaries": true,
+  "normal_fp_policy": "CMake/source fingerprint generatednormally; no header/state modifications; newgenuine normalboot only before runtime.",
+  "scope": "NewprivateMacengine/bundle/audit proof only; notactualflagactivation/gameplay/performance."
+}

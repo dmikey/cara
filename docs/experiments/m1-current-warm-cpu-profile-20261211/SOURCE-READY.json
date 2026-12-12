@@ -1,0 +1,22 @@
+{
+  "status": "SOURCE_REVIEW_PENDING_CPU_LIFECYCLE_PASS_NOT_RELEASED",
+  "files": {
+    "HELPERS.json": "d84b4567d32fd090538fbe846ad64967f691e999b7f8fba7874fe06d89224523",
+    "PLAN.json": "ea01c49bbc5f36aea7afb93cbad014d46941156120f557f5fab5e2ff14130259",
+    "RECORDING-OPTIONS.json": "098ba519c9f1d5344c792425a40d3ffb311804eb20cbf96fa82a57371c6be8e8",
+    "analyze_kernel_samples.py": "4e409d9950c09a81045a79658866102d2c2317c3eb09574a579ec2ad9e17f40a",
+    "analyze_profile.py": "cbadede9d261f689aff877c65c2a3aec66dd1c141929eeb708186aeee9e42182",
+    "recording.py": "98b3e36243a8005587d2558485169eaedaa073423c19ef8d5acfbfd2852b29f9",
+    "run_profile.py": "42b48b32d12413499d5438eaca453e04065d8be070e801f50cb56e9c85fc2596",
+    "monitor-cpu/fixture.py": "99fdfb64f078921b1833f1671baa70d7ad410e519c283d8704c558eb8fa6969a",
+    "monitor-cpu/GATE.json": "f35113293c0d9315c7414f8df57b5310d305b420e6722c378527e70a3a063cc0",
+    "monitor-cpu/attempt-1/cleanup-inventory-failure/PROCESS.json": "8323be1bf8f480773cc2f6623735a98c32e448ff10396f502f1a9871a19fab5d",
+    "monitor-cpu/attempt-1/clean/PROCESS.json": "7bdc36553a672795adb9e278a7183e20fdb301ba3c78e76a5a6ff1433f6f2849",
+    "monitor-cpu/attempt-1/log-bound/PROCESS.json": "2a2cf82eaf648f4573d63b71499a36e83602fecd67bee856bdbe7cc716d2f156",
+    "monitor-cpu/attempt-1/nonzero/PROCESS.json": "ed58bca86d5b383954d009deaed3218c7ddbd21d0988c0507fda5b6170291a00",
+    "monitor-cpu/attempt-1/leader-reaped-subgroup/PROCESS.json": "eca2dec581c14c48377780e179c7a32d91eb304e79499ecc27c7689a18330d73"
+  },
+  "old_frozen_bindings": "../m1-linear-bytes-first-quiet-20261211/PREFLIGHT.json",
+  "scope": "Newcurrentbinarydiagnostic only; noquiettiming/adoption/nativeyet. Parentmustreviewcleanup/actualROI/secondbackendgates before release.",
+  "cpu_lifecycle_gate_sha256": "f35113293c0d9315c7414f8df57b5310d305b420e6722c378527e70a3a063cc0"
+}

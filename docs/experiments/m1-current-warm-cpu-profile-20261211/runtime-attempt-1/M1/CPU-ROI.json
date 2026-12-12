@@ -1,0 +1,849 @@
+{
+  "passed": true,
+  "pid": 19009,
+  "scope": "Timer-based running-thread CPU sample weights, not measured individual CPU durations or GPU time. Kernel stacks requested; actual model and resolved native-process kernel frames must be separately validated by the strict trace gate. Kernel-entry sample weights do not measure syscall duration. Statistical aliasing/unresolved stacks possible. Categories mutually exclusive by documented precedence; inclusive symbol weights NOT additive. No rawenvironment or sourcepaths included.",
+  "window": {
+    "start_ns": 9530134250,
+    "end_ns": 17901731166,
+    "exact_guest_roi": true,
+    "first_selected_sample_ns": 9530854291,
+    "last_selected_sample_ns": 17896853916
+  },
+  "sample_count": 9373,
+  "sample_weight_ns": 9373000000,
+  "thread_states": {
+    "Running": 9373
+  },
+  "unresolved_empty_stacks": 0,
+  "exclusive_categories": {
+    "material_preparation_other": 699000000,
+    "vertex_capture_and_equality": 867000000,
+    "guest_jit_and_callbacks_other": 2323000000,
+    "authority_and_retirement": 1201000000,
+    "resource_creation": 267000000,
+    "driver_other": 599000000,
+    "command_submission": 1231000000,
+    "guest_gpu_commands_other": 507000000,
+    "draw_preparation_other": 282000000,
+    "other_or_unattributed": 1366000000,
+    "render_pass_descriptors": 31000000
+  },
+  "leaf_modules": {
+    "cara-metal-rom": 1961000000,
+    "libsystem_platform.dylib": 848000000,
+    "<unknown>": 1938000000,
+    "libobjcMsgSend.dylib": 190000000,
+    "libobjc.A.dylib": 613000000,
+    "AGXMetal13_3": 399000000,
+    "com.apple.AGXG13G": 310000000,
+    "Metal": 189000000,
+    "libsystem_malloc.dylib": 169000000,
+    "libdyld.dylib": 250000000,
+    "IOKit": 12000000,
+    "IOGPU": 134000000,
+    "AppKit": 20000000,
+    "com.apple.iokit.IOGPUFamily": 237000000,
+    "kernel.release.t8103": 1602000000,
+    "libdispatch.dylib": 83000000,
+    "libsystem_pthread.dylib": 36000000,
+    "FramePacing": 40000000,
+    "libc++abi.dylib": 30000000,
+    "libsystem_kernel.dylib": 65000000,
+    "CoreFoundation": 70000000,
+    "libobjcMsgSend2.dylib": 21000000,
+    "HIToolbox": 7000000,
+    "libobjcMsgSend21.dylib": 10000000,
+    "libSDL3.0.dylib": 7000000,
+    "libobjcMsgSend1.dylib": 2000000,
+    "AttributeGraph": 1000000,
+    "com.apple.iokit.IOSurface": 1000000,
+    "com.apple.driver.AppleT8103CLPCv3": 8000000,
+    "com.apple.AGXFirmwareKextG13GRTBuddy": 1000000,
+    "Foundation": 3000000,
+    "QuartzCore": 2000000,
+    "libsystem_trace.dylib": 1000000,
+    "com.apple.driver.AppleA7IOP-ASCWrap-v4": 3000000,
+    "com.apple.kec.pthread": 8000000,
+    "libc++.1.dylib": 2000000,
+    "libsystem_blocks.dylib": 4000000,
+    "com.apple.driver.AppleA7IOP": 8000000,
+    "CoreText": 1000000,
+    "com.apple.kec.corecrypto": 1000000,
+    "IOSurface": 1000000,
+    "libSDL2-2.0.0.dylib": 1000000,
+    "AudioToolbox": 30000000,
+    "com.apple.driver.RTBuddy": 3000000,
+    "CoreAudio": 20000000,
+    "CarbonCore": 1000000,
+    "AudioToolboxCore": 26000000,
+    "caulk": 3000000,
+    "libMobileGestalt.dylib": 1000000
+  },
+  "core_weights": {
+    "CPU 5 (P Core)": 2159000000,
+    "CPU 4 (P Core)": 2216000000,
+    "CPU 6 (P Core)": 2093000000,
+    "CPU 7 (P Core)": 2033000000,
+    "CPU 3 (E Core)": 217000000,
+    "CPU 0 (E Core)": 203000000,
+    "CPU 1 (E Core)": 217000000,
+    "CPU 2 (E Core)": 235000000
+  },
+  "threads": {
+    "10342671": {
+      "name": "cara-metal-rom (0x9dd10f) (cara-metal-rom, pid: 19009)",
+      "sample_count": 6850,
+      "sample_weight_ns": 6850000000,
+      "categories": {
+        "material_preparation_other": 699000000,
+        "vertex_capture_and_equality": 867000000,
+        "guest_jit_and_callbacks_other": 2323000000,
+        "authority_and_retirement": 1201000000,
+        "resource_creation": 267000000,
+        "driver_other": 554000000,
+        "guest_gpu_commands_other": 507000000,
+        "draw_preparation_other": 282000000,
+        "other_or_unattributed": 119000000,
+        "render_pass_descriptors": 31000000
+      }
+    },
+    "10342528": {
+      "name": "cara-metal-rom (0x9dd080) (cara-metal-rom, pid: 19009)",
+      "sample_count": 387,
+      "sample_weight_ns": 387000000,
+      "categories": {
+        "command_submission": 213000000,
+        "other_or_unattributed": 170000000,
+        "driver_other": 4000000
+      }
+    },
+    "10342630": {
+      "name": "cara-metal-rom (0x9dd0e6) (cara-metal-rom, pid: 19009)",
+      "sample_count": 598,
+      "sample_weight_ns": 598000000,
+      "categories": {
+        "command_submission": 316000000,
+        "other_or_unattributed": 269000000,
+        "driver_other": 13000000
+      }
+    },
+    "10342511": {
+      "name": "cara-metal-rom (0x9dd06f) (cara-metal-rom, pid: 19009)",
+      "sample_count": 517,
+      "sample_weight_ns": 517000000,
+      "categories": {
+        "other_or_unattributed": 239000000,
+        "command_submission": 269000000,
+        "driver_other": 9000000
+      }
+    },
+    "10342489": {
+      "name": "Main Thread (0x9dd059) (cara-metal-rom, pid: 19009)",
+      "sample_count": 114,
+      "sample_weight_ns": 114000000,
+      "categories": {
+        "other_or_unattributed": 114000000
+      }
+    },
+    "10342616": {
+      "name": "cara-metal-rom (0x9dd0d8) (cara-metal-rom, pid: 19009)",
+      "sample_count": 257,
+      "sample_weight_ns": 257000000,
+      "categories": {
+        "command_submission": 136000000,
+        "other_or_unattributed": 113000000,
+        "driver_other": 8000000
+      }
+    },
+    "10342510": {
+      "name": "cara-metal-rom (0x9dd06e) (cara-metal-rom, pid: 19009)",
+      "sample_count": 327,
+      "sample_weight_ns": 327000000,
+      "categories": {
+        "other_or_unattributed": 144000000,
+        "command_submission": 178000000,
+        "driver_other": 5000000
+      }
+    },
+    "10342716": {
+      "name": "com.apple.audio.IOThread.client (0x9dd13c) (cara-metal-rom, pid: 19009)",
+      "sample_count": 104,
+      "sample_weight_ns": 104000000,
+      "categories": {
+        "other_or_unattributed": 104000000
+      }
+    },
+    "10342631": {
+      "name": "cara-metal-rom (0x9dd0e7) (cara-metal-rom, pid: 19009)",
+      "sample_count": 215,
+      "sample_weight_ns": 215000000,
+      "categories": {
+        "command_submission": 119000000,
+        "other_or_unattributed": 90000000,
+        "driver_other": 6000000
+      }
+    },
+    "10342707": {
+      "name": "AQConverterThread (0x9dd133) (cara-metal-rom, pid: 19009)",
+      "sample_count": 4,
+      "sample_weight_ns": 4000000,
+      "categories": {
+        "other_or_unattributed": 4000000
+      }
+    }
+  },
+  "leaf_symbols": [
+    {
+      "module": "libsystem_platform.dylib",
+      "symbol": "_platform_memcmp",
+      "weight_ns": 453000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+      "weight_ns": 320000000
+    },
+    {
+      "module": "libsystem_platform.dylib",
+      "symbol": "_platform_memmove",
+      "weight_ns": 262000000
+    },
+    {
+      "module": "libdyld.dylib",
+      "symbol": "_tlv_get_addr",
+      "weight_ns": 250000000
+    },
+    {
+      "module": "libobjc.A.dylib",
+      "symbol": "objc_release",
+      "weight_ns": 181000000
+    },
+    {
+      "module": "libobjcMsgSend.dylib",
+      "symbol": "objc_msgSend",
+      "weight_ns": 176000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000bb240c0",
+      "weight_ns": 158000000
+    },
+    {
+      "module": "libobjc.A.dylib",
+      "symbol": "objc_retain",
+      "weight_ns": 158000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000bd07f88",
+      "weight_ns": 149000000
+    },
+    {
+      "module": "com.apple.AGXG13G",
+      "symbol": "AGXChannel::allocateSpillBufferData(AGXCommandDescriptor*, AGXSpillDesc*, bool, AGXSpillBufferAllocError*)",
+      "weight_ns": 134000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+      "weight_ns": 116000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000bbee0e0",
+      "weight_ns": 116000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "<deduplicated_symbol>",
+      "weight_ns": 111000000
+    },
+    {
+      "module": "libobjc.A.dylib",
+      "symbol": "objc_claimAutoreleasedReturnValue",
+      "weight_ns": 100000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000c0e9378",
+      "weight_ns": 93000000
+    },
+    {
+      "module": "libsystem_platform.dylib",
+      "symbol": "_platform_memset",
+      "weight_ns": 92000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Cara::MetalGuestAuthority::Publish(std::__1::span<Cara::MetalGuestWrite const, 18446744073709551615ul>)",
+      "weight_ns": 77000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000bbf9058",
+      "weight_ns": 66000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Cara::MetalGuestAuthority::OriginalNativeSegments(unsigned int, unsigned int, std::__1::__map_const_iterator<std::__1::__tree_const_iterator<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, std::__1::__tree_node<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, void*>*, long>> const*) const",
+      "weight_ns": 65000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Cara::MetalProducerPredecessors::Status() const",
+      "weight_ns": 60000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+      "weight_ns": 55000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000bb259e0",
+      "weight_ns": 54000000
+    },
+    {
+      "module": "libsystem_malloc.dylib",
+      "symbol": "_xzm_free_tc",
+      "weight_ns": 53000000
+    },
+    {
+      "module": "Metal",
+      "symbol": "MTLResourceListAddResource",
+      "weight_ns": 51000000
+    },
+    {
+      "module": "AGXMetal13_3",
+      "symbol": "AGX::RenderContext<AGX::G13::Encoders, AGX::G13::Classes, AGX::G13::ObjClasses, AGX::G13::CommandEncoding>::encodeAndEmitRenderState(AGX::G13::VertexProgramVariant const*, AGX::G13::FragmentProgramVariant const*, AGX::G13::FixedLayoutUserArgumentTable*, AGX::G13::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::G13::Classes>&, bool)",
+      "weight_ns": 49000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+      "weight_ns": 47000000
+    },
+    {
+      "module": "libobjc.A.dylib",
+      "symbol": "objc_autorelease",
+      "weight_ns": 46000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "DYLD-STUB$$objc_release",
+      "weight_ns": 45000000
+    },
+    {
+      "module": "Metal",
+      "symbol": "-[_MTLCommandBuffer error]",
+      "weight_ns": 41000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+      "weight_ns": 38000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*)",
+      "weight_ns": 35000000
+    },
+    {
+      "module": "<unknown>",
+      "symbol": "0xfffffff0270c95d5",
+      "weight_ns": 35000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000bd09100",
+      "weight_ns": 35000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "DYLD-STUB$$objc_claimAutoreleasedReturnValue",
+      "weight_ns": 30000000
+    },
+    {
+      "module": "libsystem_kernel.dylib",
+      "symbol": "mach_absolute_time",
+      "weight_ns": 30000000
+    },
+    {
+      "module": "IOGPU",
+      "symbol": "IOGPUResourceListAddResource",
+      "weight_ns": 28000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)",
+      "weight_ns": 28000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Cara::MetalGuestAuthority::SplitAt(unsigned int)",
+      "weight_ns": 27000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "mach_absolute_time",
+      "weight_ns": 27000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000bc02aa8",
+      "weight_ns": 27000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Cara::PicaMetalSubmissionQueue::Retire(bool, bool)",
+      "weight_ns": 27000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000bb90e7c",
+      "weight_ns": 26000000
+    },
+    {
+      "module": "libsystem_malloc.dylib",
+      "symbol": "_xzm_xzone_malloc_tiny",
+      "weight_ns": 24000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "Cara::CapturePicaMetalUniforms(Pica::State const&, bool)",
+      "weight_ns": 23000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "DYLD-STUB$$objc_retain",
+      "weight_ns": 23000000
+    },
+    {
+      "module": "com.apple.iokit.IOGPUFamily",
+      "symbol": "IOGPUEventMachine::mergeEvent(IOGPUEvent const*, IOGPUEvent*) const",
+      "weight_ns": 23000000
+    },
+    {
+      "module": "<unknown>",
+      "symbol": "0xfffffff0270f7e35",
+      "weight_ns": 23000000
+    },
+    {
+      "module": "com.apple.AGXG13G",
+      "symbol": "AGXAllocationList2::initWithSharedResourceList(IOGPUDevice*, AGXSharedStreamParser&)",
+      "weight_ns": 22000000
+    },
+    {
+      "module": "cara-metal-rom",
+      "symbol": "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(auto, auto), void (unsigned int, unsigned int)>::operator()(unsigned int&&, unsigned int&&)",
+      "weight_ns": 22000000
+    },
+    {
+      "module": "libobjc.A.dylib",
+      "symbol": "objc_autoreleaseReturnValue",
+      "weight_ns": 22000000
+    }
+  ],
+  "inclusive_symbols": [
+    {
+      "symbol": "_pthread_start",
+      "weight_ns": 6958000000
+    },
+    {
+      "symbol": "thread_start",
+      "weight_ns": 6958000000
+    },
+    {
+      "symbol": "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_4>>(void*)",
+      "weight_ns": 6850000000
+    },
+    {
+      "symbol": "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)",
+      "weight_ns": 6850000000
+    },
+    {
+      "symbol": "Core::System::RunLoop()",
+      "weight_ns": 6830000000
+    },
+    {
+      "symbol": "Kernel::KernelSystem::Run(ARM_Interface*)",
+      "weight_ns": 6648000000
+    },
+    {
+      "symbol": "ARM_Dynarmic::Run()",
+      "weight_ns": 6646000000
+    },
+    {
+      "symbol": "Kernel::SVC::CallSVC(unsigned int)",
+      "weight_ns": 4630000000
+    },
+    {
+      "symbol": "Kernel::SVCContext::CallSVC(unsigned int)",
+      "weight_ns": 4630000000
+    },
+    {
+      "symbol": "0x13115839f",
+      "weight_ns": 4615000000
+    },
+    {
+      "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)",
+      "weight_ns": 4614000000
+    },
+    {
+      "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()",
+      "weight_ns": 4614000000
+    },
+    {
+      "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+      "weight_ns": 4610000000
+    },
+    {
+      "symbol": "Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+      "weight_ns": 4610000000
+    },
+    {
+      "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)",
+      "weight_ns": 4597000000
+    },
+    {
+      "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+      "weight_ns": 4593000000
+    },
+    {
+      "symbol": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+      "weight_ns": 3198000000
+    },
+    {
+      "symbol": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+      "weight_ns": 3164000000
+    },
+    {
+      "symbol": "VideoCore::RasterizerInterface::DispatchNativePicaDraw(bool, bool)",
+      "weight_ns": 2868000000
+    },
+    {
+      "symbol": "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+      "weight_ns": 2867000000
+    },
+    {
+      "symbol": "start_wqthread",
+      "weight_ns": 2297000000
+    },
+    {
+      "symbol": "0xfffffe000bb23434",
+      "weight_ns": 1901000000
+    },
+    {
+      "symbol": "0xfffffe000bd09100",
+      "weight_ns": 1900000000
+    },
+    {
+      "symbol": "_pthread_wqthread",
+      "weight_ns": 1760000000
+    },
+    {
+      "symbol": "_dispatch_workloop_worker_thread",
+      "weight_ns": 1745000000
+    },
+    {
+      "symbol": "_dispatch_root_queue_drain_deferred_wlh",
+      "weight_ns": 1719000000
+    },
+    {
+      "symbol": "_dispatch_lane_invoke",
+      "weight_ns": 1710000000
+    },
+    {
+      "symbol": "_dispatch_lane_serial_drain",
+      "weight_ns": 1698000000
+    },
+    {
+      "symbol": "0xfffffe000bd03174",
+      "weight_ns": 1514000000
+    },
+    {
+      "symbol": "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+      "weight_ns": 1476000000
+    },
+    {
+      "symbol": "_dispatch_client_callout",
+      "weight_ns": 1348000000
+    },
+    {
+      "symbol": "Cara::PicaMetalNativeDrawLane::Record(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::PicaMetalNativeAttachment const&, Cara::PicaMetalNativeAttachment const&)",
+      "weight_ns": 1342000000
+    },
+    {
+      "symbol": "iokit_user_client_trap",
+      "weight_ns": 1274000000
+    },
+    {
+      "symbol": "_dispatch_source_invoke",
+      "weight_ns": 1258000000
+    },
+    {
+      "symbol": "_dispatch_source_latch_and_call",
+      "weight_ns": 1250000000
+    },
+    {
+      "symbol": "_dispatch_continuation_pop",
+      "weight_ns": 1250000000
+    },
+    {
+      "symbol": "0xfffffe000c408490",
+      "weight_ns": 1247000000
+    },
+    {
+      "symbol": "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+      "weight_ns": 1231000000
+    },
+    {
+      "symbol": "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+      "weight_ns": 1200000000
+    },
+    {
+      "symbol": "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+      "weight_ns": 1199000000
+    },
+    {
+      "symbol": "IOGPUCommandQueueSubmitCommandBuffers",
+      "weight_ns": 1185000000
+    },
+    {
+      "symbol": "IOGPUCommandQueue::submit_command_buffers(IOGPUCommandQueueCommandBufferArgs const*, unsigned long long, unsigned long long, unsigned int*)",
+      "weight_ns": 1159000000
+    },
+    {
+      "symbol": "IOGPUDeviceUserClient::t_submit_command_buffer(unsigned long, unsigned long, unsigned long, unsigned long)",
+      "weight_ns": 1149000000
+    },
+    {
+      "symbol": "IOGPUCommandQueue::submit_command_buffer(IOGPUCommandQueueCommandBufferArgs const*)",
+      "weight_ns": 1148000000
+    },
+    {
+      "symbol": "Cara::PicaMetalDrawGroup::Append(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&)",
+      "weight_ns": 1139000000
+    },
+    {
+      "symbol": "IOGPUCommandQueue::submitCommandBuffer(IOGPUCommandQueueCommandBufferArgs const*)",
+      "weight_ns": 1069000000
+    },
+    {
+      "symbol": "Cara::EncodeGroupedMetalDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&)",
+      "weight_ns": 1041000000
+    },
+    {
+      "symbol": "IOGPUCommandQueue::processCommandBuffer(IOGPUCommandQueueCommandBufferArgs const*)",
+      "weight_ns": 1035000000
+    },
+    {
+      "symbol": "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool)",
+      "weight_ns": 1025000000
+    },
+    {
+      "symbol": "IOGPUCommandQueue::processSegmentKernelCommands(IOGPUSegmentResourceList*, IOGPUKernelCommand const*, IOGPUKernelCommand const*, unsigned char const*, unsigned char const*, IOGPUCommandQueueCommandBufferArgs const*)",
+      "weight_ns": 963000000
+    },
+    {
+      "symbol": "AGXCommandQueue::processSegmentKernelCommand(IOGPUSegmentResourceList*, IOGPUKernelCommand const*, IOGPUKernelCommand const*, unsigned char const*, unsigned char const*, IOGPUCommandQueueCommandBufferArgs const*)",
+      "weight_ns": 961000000
+    },
+    {
+      "symbol": "Cara::(anonymous namespace)::NativeRasterizer::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)",
+      "weight_ns": 918000000
+    },
+    {
+      "symbol": "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+      "weight_ns": 917000000
+    },
+    {
+      "symbol": "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+      "weight_ns": 770000000
+    },
+    {
+      "symbol": "AGXCommandQueue::processCompute(AGXHardwareKernelCommand const&, AGXComputeHardwareKernelCommand const&, AGXSegmentKernelCommand const&, unsigned long long, unsigned long long, CompositeSubtypeState*)",
+      "weight_ns": 658000000
+    },
+    {
+      "symbol": "IOGPUScheduler::scheduleWorkqueue(IOGPUWorkQueue*)",
+      "weight_ns": 623000000
+    },
+    {
+      "symbol": "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)",
+      "weight_ns": 581000000
+    },
+    {
+      "symbol": "qos_class_main",
+      "weight_ns": 540000000
+    },
+    {
+      "symbol": "IOGPUWorkQueue::prepare_next_command(unsigned int, bool)",
+      "weight_ns": 513000000
+    },
+    {
+      "symbol": "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&)",
+      "weight_ns": 503000000
+    },
+    {
+      "symbol": "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)",
+      "weight_ns": 495000000
+    },
+    {
+      "symbol": "Cara::MetalSurfaceWriter::Status() const",
+      "weight_ns": 493000000
+    },
+    {
+      "symbol": "AGXCommandQueue::addComputeToWorkqueue(AGXCLCommandDescriptor*, AGXCLWorkQueue*, IOGPUChannel*)",
+      "weight_ns": 492000000
+    },
+    {
+      "symbol": "IOGPUCommandDescriptor::prepare(unsigned int)",
+      "weight_ns": 486000000
+    },
+    {
+      "symbol": "IOGPUMemory::prepare_memory_slow(unsigned int, bool, unsigned long long)",
+      "weight_ns": 483000000
+    },
+    {
+      "symbol": "_platform_memcmp",
+      "weight_ns": 456000000
+    },
+    {
+      "symbol": "Cara::(anonymous namespace)::EncodeUploadedDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, Cara::(anonymous namespace)::DrawUploads const&, bool, bool, id<MTLBuffer>, unsigned long)",
+      "weight_ns": 433000000
+    },
+    {
+      "symbol": "Cara::MetalProducerPredecessors::Status() const",
+      "weight_ns": 431000000
+    },
+    {
+      "symbol": "Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::CapturedVertexInput const*)",
+      "weight_ns": 431000000
+    },
+    {
+      "symbol": "AGXCLCommandDescriptor::prepare(unsigned int)",
+      "weight_ns": 422000000
+    },
+    {
+      "symbol": "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*)",
+      "weight_ns": 393000000
+    },
+    {
+      "symbol": "Cara::PicaMetalNativeDrawLane::PublishPending()",
+      "weight_ns": 385000000
+    },
+    {
+      "symbol": "0xfffffe000c2cd224",
+      "weight_ns": 339000000
+    },
+    {
+      "symbol": "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)::$_1::operator()(Cara::MetalGuestWrite const&) const",
+      "weight_ns": 334000000
+    },
+    {
+      "symbol": "Cara::(anonymous namespace)::NativeRasterizer::AccelerateTextureCopy(GPU::Regs::DisplayTransferConfig const&)",
+      "weight_ns": 334000000
+    },
+    {
+      "symbol": "_dispatch_mach_invoke",
+      "weight_ns": 333000000
+    },
+    {
+      "symbol": "Cara::PicaMetalNativeDrawLane::CopyTexture(Cara::MetalTransfer::TextureCopyRegisters, Cara::MetalTransfer::Pipelines const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+      "weight_ns": 332000000
+    },
+    {
+      "symbol": "_dispatch_mach_msg_invoke",
+      "weight_ns": 329000000
+    },
+    {
+      "symbol": "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+      "weight_ns": 323000000
+    },
+    {
+      "symbol": "_dispatch_client_callout4",
+      "weight_ns": 322000000
+    },
+    {
+      "symbol": "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+      "weight_ns": 322000000
+    },
+    {
+      "symbol": "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+      "weight_ns": 321000000
+    },
+    {
+      "symbol": "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+      "weight_ns": 318000000
+    },
+    {
+      "symbol": "Cara::MetalGuestAuthority::OriginalNativeSegments(unsigned int, unsigned int, std::__1::__map_const_iterator<std::__1::__tree_const_iterator<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, std::__1::__tree_node<std::__1::__value_type<unsigned int, Cara::MetalGuestAuthority::Region>, void*>*, long>> const*) const",
+      "weight_ns": 315000000
+    },
+    {
+      "symbol": "Cara::PicaMetalNativeDrawLane::ReadGuest(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+      "weight_ns": 301000000
+    },
+    {
+      "symbol": "0x130ce4baf",
+      "weight_ns": 296000000
+    },
+    {
+      "symbol": "AGXCommandQueue::processRender(AGXHardwareKernelCommand const&, AGXRenderHardwareKernelCommand const&, AGXSegmentKernelCommand const&, unsigned long long, unsigned long long, bool, bool, CompositeSubtypeState*)",
+      "weight_ns": 288000000
+    },
+    {
+      "symbol": "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*)::$_5::operator()(Cara::(anonymous namespace)::ImmutableVertexTexture(objc_object<MTLDevice>, std::byte const, std::__1::span<std::byte const, 18446744073709551615ul>, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>)::Entry const&) const",
+      "weight_ns": 285000000
+    },
+    {
+      "symbol": "0xfffffe000c0e9378",
+      "weight_ns": 272000000
+    },
+    {
+      "symbol": "mach_msg2_internal",
+      "weight_ns": 272000000
+    },
+    {
+      "symbol": "mach_msg2_trap",
+      "weight_ns": 270000000
+    },
+    {
+      "symbol": "-[IOGPUMetalResource initWithDevice:remoteStorageResource:options:args:argsSize:]",
+      "weight_ns": 268000000
+    },
+    {
+      "symbol": "_platform_memmove",
+      "weight_ns": 265000000
+    },
+    {
+      "symbol": "Cara::MetalGuestAuthority::Publish(std::__1::span<Cara::MetalGuestWrite const, 18446744073709551615ul>)",
+      "weight_ns": 261000000
+    },
+    {
+      "symbol": "IOConnectCallMethod",
+      "weight_ns": 258000000
+    },
+    {
+      "symbol": "io_connect_method",
+      "weight_ns": 258000000
+    },
+    {
+      "symbol": "0xfffffe000bb4f970",
+      "weight_ns": 256000000
+    },
+    {
+      "symbol": "Cara::MetalGuestAuthority::ReadIntoScratch(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+      "weight_ns": 255000000
+    },
+    {
+      "symbol": "0xfffffe000c122c9c",
+      "weight_ns": 255000000
+    },
+    {
+      "symbol": "0xfffffe000bb67844",
+      "weight_ns": 255000000
+    }
+  ]
+}

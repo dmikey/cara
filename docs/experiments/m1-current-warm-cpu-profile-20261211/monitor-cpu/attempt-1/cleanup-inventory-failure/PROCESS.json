@@ -1,0 +1,22 @@
+{
+  "archive_scope": "Selected process fields; not the complete private receipt",
+  "original_sha256": "8323be1bf8f480773cc2f6623735a98c32e448ff10396f502f1a9871a19fab5d",
+  "passed": false,
+  "failure": "RuntimeError('Owned profiler/export descendants survived leader')",
+  "pid": 17452,
+  "reaped": true,
+  "exit": 0,
+  "cleanup": [
+    {
+      "signal": "SIGKILL",
+      "pgid": 17455
+    }
+  ],
+  "session_members_after_reap": [],
+  "wait4": {
+    "user_seconds": 0.0209,
+    "kernel_seconds": 0.009648,
+    "maxrss_bytes": 10633216
+  },
+  "sampled_session_rss_max_bytes": 19824640
+}

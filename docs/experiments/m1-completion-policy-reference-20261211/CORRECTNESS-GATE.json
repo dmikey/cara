@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "source_revision": "0bfe663a56793f04748f1d575991fa5c147a40f5",
+  "report_sha256": "ebf2367ccd4756dd7904689fe39b9607bbfc526c88d9fe5542e8ecd222d25b24",
+  "source_ready_sha256": "f2497cb260b4f27e82f40f7c4f12e3507da2ad263f01cec07cdbb767e36bb65f",
+  "binary_ready_sha256": "6bc33ad891579e6d0cf5ee4c0eb6a80e2008e092c3243deb37267420a72b8da2",
+  "actual_policy_branch_OFF0_ON1": true,
+  "whole_shared3001_Metal_state_work_and_selected_both_LCDs_files_equal": true,
+  "current_read_and_upload_and_linear_bytes_work_vectors_equal": true,
+  "original_app_data_unchanged": true,
+  "performance_claim": false,
+  "default_activation": false,
+  "scope": "ONEnewactualsamebinarynormalbootOFF/ONphysicalM1JITMetalcorrectnesspair. Authenticcommonconfig,nosave/headerbypass. Selectedwithinrendererproof; knowncrossrenderercolor/flatlowerclear differences remain andnoallframe/wholeVRAM/audio-listening/universaltitleproof."
+}

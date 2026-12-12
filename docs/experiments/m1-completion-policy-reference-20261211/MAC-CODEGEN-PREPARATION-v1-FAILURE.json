@@ -1,0 +1,4 @@
+{
+  "failure": "Source-only command staging assumed compiler executable basename clang++; actual recorded CMake command correctly uses Xcode toolchain c++ alias. No compiler/build/native launched.",
+  "correction": "Accept exact recorded Xcode c++/clang++ compiler path, require resolvedpath within same Xcode and no shell operators; leave allflags unchanged."
+}

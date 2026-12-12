@@ -1,0 +1,13 @@
+{
+  "reviewed_binding": "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/runtime-prep/JOINT-COMPARISON-V5-SOURCE-READY.json",
+  "reviewed_binding_sha256": "62e0ef5573d360562d5e5ce9c803a7b64cccf0a81eb14064e2124eb20f245bc6",
+  "files": {
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/runtime-prep/helpers/replay.py": "dc3268be6fcab1cc272fee73872b2d14b36418a4fc18eba5bee51cc290cc5711",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/runtime-prep/helpers/replay_dual.py": "ac2fd20f190e223fede442430b2aa248eaa18f6dddc8de6b5fc40cd2f6312e0a",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/runtime-prep/helpers/warm_bracket.py": "58a00ab42ea5b78137ca03103d573a1ded21ae4e154a8a50574bbb067be43204",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/runtime-prep/helpers/original_user_data.py": "794e6c9e9a2775482d1873d896ee86b2ccbb505df6e1b3a8f0707648a41a4e1a",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/runtime-prep/helpers/persistent.py": "f33151f5236d5d467e51b53b2f0fec4577b74ca96053292bf3702b206f6eb337",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/owned.py": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/helpers/replay.py": "dc3268be6fcab1cc272fee73872b2d14b36418a4fc18eba5bee51cc290cc5711"
+  }
+}

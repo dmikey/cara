@@ -1,0 +1,20 @@
+{
+  "status": "SOURCE_ONLY_ORCHESTRATION_PENDING_REVIEW_NOT_RELEASED",
+  "objective": "First complete matched current frozenfdf warm2401..2800 all-thread runningCPU+resolvedkernel profile, Metalbytes-onlyON vsOpenGL; diagnosticunderhostload, noquietperformanceclaim",
+  "why_distinct": "Nov30Metal profilecompleteolderbinary/allocationpolicy; conditionalGLprofilefailedgameplaylock+seriesclosed. Currentfdf descriptorprofilecontainsnowarmcapacitywaitrowsandnoCPUstacks. No matchedcurrentwarmallthreadpair exists in boundedartifactreview.",
+  "sequence": [
+    "ONE Metalbytes-onlyON first",
+    "ONLY after fullnativecorrectness+record/export/ROI/kernelgatePASS: ONE OpenGL"
+  ],
+  "binary_source_revision": "fdf6e08814cecc9f4541758f03f6e3f7fa0881e2",
+  "frozen_binding": "Same exactbinary/metallib/config/profile/helpers as ../m1-linear-bytes-first-quiet-20261211/PREFLIGHT.json; no rebuild",
+  "settings": "JIT100%guestCPU/all4timers/sound/1x/100%cap/frameSkipOFF;Metalpacking/cache24+restoredbundleON,query/fragmentOFF,bytesonly1;GLnormalprofile. No newflags/defaults/work. FreshpercaseCara shadercache, driverwarmthunknown. Native3000refs/nineteenA, captures800/1600/2400/3000;titleintroGaddnotmansionGate.",
+  "admission": "ProperhostM1/all3installedapps/gameplaylocks/foreigncompilers mandatory throughout. NO85%idle gate because this is diagnostic, noquietgainclaim. No signalingglobal/userapps/daemons.",
+  "recording": "Public TimeProfiler+PointsOfInterest; waitingfalse/contextfalse/highfreqfalse/kerneltrue; actualTOC verifyownPID/macOS/options. Attach exactnativePID afterretainedframe1600capture. Natural60s; record+save110s bound; native240s unchanged. No recordingretry.",
+  "bounds": "Atleast4GiBdiskfree; recorderlog1MiB; trace256MiBlogical/1GiBallocated polled2Hz+finalovershootreject; recorder4GiBsampledRSS+wait4childmax; exports60s/toC2MiB/samples+signposts64MiBeach/log1MiB; readers60s4GiB/log1MiB. All ownedsessiongroups independentTERM3/KILL3/wait4 evenleaderreaped. Boundssoftpollednotinstantaneousaggregateproof.",
+  "ownership": "One mainthread native owned.run monitor. Recordercollector does not take gameplaylocks itself; nativequiet or postnativejoinowner checks cover entire recording+serialization. Collectorfailureevent checked by nativequiet; nativefailurestops ownedrecorder; independentcleanup and join mandatory. No nestedexclusiveapp-guard acquisition.",
+  "native_gates": "Nativeexit0/reaped/unforced/emptygroups/GL0/full3001state+allrequiredwork/persistentfiles and selectedbothLCD exactwithinrenderer vsretainedsamebinaryMetalcorrectness and knownGLcontrol. Crossrenderer exactpixelsnotclaimed. ActualFI/JIT/clock/sound/outputproof inherited unchanged.",
+  "profile_gates": "OwnnativePID/ownerthread exactCaraReplayBoundary2400/2800 and samplescoverbothboundaries; Running-only dataset; positive resolvedgenuinekernelname+Kernels/KernelCollections provenance; TOCkernel1/wait0/context0. Rejectpartialcoverage/redacted/noKernel/noevidence, stopnoGL/noretry. Native/recordergroupsemptyBEFOREpostexitexports. Everyexport/readerreceiptclean/hashbound beforefinalgate.",
+  "analysis": "CPU sampleweight categories mutuallyexclusive byrecordedprecedence; inclusiveweightsnotadditive/CPUdurations/GPUutilization. Separateowner/submissionworkers, nativeprocessuser/kernelCPU, elapsedp50/p99/worst/worstindex/rolling120 and queue/arena samples withcoverage. Underloadresultsdescriptiveonly, cannotenablecandidateorclaimMetalbeatsGL. Needactualpacingblockcolumns inlaterobserver forprecisewakeuplag; existingfdfcannotquantifyoversleep.",
+  "pre_freeze_duration_review": "Original35s sourceproposal couldmiss2800 underretained30\u201346ms/ref load. Beforeanynative/release select60s natural/110srecordsave,124s postnativejoin+12s independentcleanup fallback; no extension/retry ifcoveragefails. Same256MiB/1GiBdisk/4GiBRSS bounds."
+}

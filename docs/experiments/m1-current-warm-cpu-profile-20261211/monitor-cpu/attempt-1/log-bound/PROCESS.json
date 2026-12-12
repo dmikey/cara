@@ -1,0 +1,22 @@
+{
+  "archive_scope": "Selected process fields; not the complete private receipt",
+  "original_sha256": "2a2cf82eaf648f4573d63b71499a36e83602fecd67bee856bdbe7cc716d2f156",
+  "passed": false,
+  "failure": "RuntimeError('Profiler/export log exceeds1MiB')",
+  "pid": 17385,
+  "reaped": true,
+  "exit": -15,
+  "cleanup": [
+    {
+      "signal": "SIGTERM",
+      "pgid": 17385
+    }
+  ],
+  "session_members_after_reap": [],
+  "wait4": {
+    "user_seconds": 0.010896999999999999,
+    "kernel_seconds": 0.0059819999999999995,
+    "maxrss_bytes": 13107200
+  },
+  "sampled_session_rss_max_bytes": 0
+}

@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "cases": {
+    "M1": {
+      "pid": 19009,
+      "timebase": [
+        125,
+        3
+      ],
+      "user_cpu_ms_per_refresh": 17.4557646875,
+      "kernel_cpu_ms_per_refresh": 6.131302604166666,
+      "process_clock_cpu_ms_per_refresh": 23.5870775,
+      "instructions_per_refresh": 127573285.045,
+      "p_instructions_fraction": 0.9775083954568711,
+      "raw_sha256": "7d4dfe0ec4131f603fe1313f8e475bd21fdc5dbb10ebacbd9e8cd0a5a4a33495"
+    },
+    "G1": {
+      "pid": 20515,
+      "timebase": [
+        125,
+        3
+      ],
+      "user_cpu_ms_per_refresh": 15.071229479166668,
+      "kernel_cpu_ms_per_refresh": 2.3287473958333336,
+      "process_clock_cpu_ms_per_refresh": 17.3999775,
+      "instructions_per_refresh": 112966007.605,
+      "p_instructions_fraction": 0.9932394456421757,
+      "raw_sha256": "a07cfc9a2d5280087abf86f8ef82bafc3834f88faa09b8dff4b6843bd478f3b0"
+    }
+  },
+  "scope": "Actualproc_pid_rusageRUSAGE_INFO_V6rawMachuser/systemticks convertedusingeachprocessrecordedtimebase;exact2400..2800/400refreshes. Wholeprocessinstructions/corecounters, notownerexclusive norGPUwork. CPUscopesoverlap/noaddingownerprocesskernel. Singleprofiledhostloadpair notquietgain/universalschedulingclaim."
+}

@@ -1,0 +1,486 @@
+{
+  "passed": true,
+  "native_pid": 20515,
+  "native_running_samples": 6871,
+  "kernel_stack_samples": 218,
+  "threads": {
+    "10350498": {
+      "samples": 192,
+      "weight_ns": 192000000,
+      "symbols": [
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IOCommandGate::runAction(int (*)(OSObject*, void*, void*, void*, void*), void*, void*, void*, void*)",
+          "inclusive_weight_ns": 81000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "OSObject_typed_operator_new",
+          "inclusive_weight_ns": 28000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "kalloc_type_impl",
+          "inclusive_weight_ns": 26000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IOSharedDataQueue::enqueue(void*, unsigned int)",
+          "inclusive_weight_ns": 21000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IODataQueue::sendDataAvailableNotification()",
+          "inclusive_weight_ns": 18000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "mach_absolute_time",
+          "inclusive_weight_ns": 18000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IOLockLock",
+          "inclusive_weight_ns": 8000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IORecursiveLockLock",
+          "inclusive_weight_ns": 7000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "memcpy",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IOWorkLoop::closeGate()",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IOLockUnlock",
+          "inclusive_weight_ns": 5000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IOMallocZeroData",
+          "inclusive_weight_ns": 4000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "kernel_debug",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IOGeneralMemoryDescriptor::wireVirtual(unsigned int)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IOGeneralMemoryDescriptor::prepare(unsigned int)",
+          "inclusive_weight_ns": 3000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "__bzero",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IOReporter::lockReporter()",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "memcmp",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "copyin",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "assert_wait_deadline_with_leeway",
+          "inclusive_weight_ns": 2000000
+        }
+      ]
+    },
+    "10350458": {
+      "samples": 3,
+      "weight_ns": 3000000,
+      "symbols": [
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "copyout",
+          "inclusive_weight_ns": 3000000
+        }
+      ]
+    },
+    "10350459": {
+      "samples": 3,
+      "weight_ns": 3000000,
+      "symbols": [
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "copyout",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "copyin",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "ptrauth_utils_sign_blob_generic",
+          "inclusive_weight_ns": 1000000
+        }
+      ]
+    },
+    "10350331": {
+      "samples": 12,
+      "weight_ns": 12000000,
+      "symbols": [
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "cluster_read_ext",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "kalloc_type_impl",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "kernel_debug",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "lck_mtx_lock_spin",
+          "inclusive_weight_ns": 2000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "thread_wakeup_thread",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IOCommandGate::runAction(int (*)(OSObject*, void*, void*, void*, void*), void*, void*, void*, void*)",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "OSObject::taggedRetain(void const*) const",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "spec_strategy",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "buf_strategy",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "current_proc",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "IOLockUnlock",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "assert_wait_deadline_with_leeway",
+          "inclusive_weight_ns": 1000000
+        }
+      ]
+    },
+    "10350446": {
+      "samples": 2,
+      "weight_ns": 2000000,
+      "symbols": [
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "sosend",
+          "inclusive_weight_ns": 2000000
+        }
+      ]
+    },
+    "10350560": {
+      "samples": 2,
+      "weight_ns": 2000000,
+      "symbols": [
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "throttle_lowpri_io",
+          "inclusive_weight_ns": 1000000
+        },
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "proc_pid",
+          "inclusive_weight_ns": 1000000
+        }
+      ]
+    },
+    "10350414": {
+      "samples": 1,
+      "weight_ns": 1000000,
+      "symbols": [
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "VNOP_WRITE",
+          "inclusive_weight_ns": 1000000
+        }
+      ]
+    },
+    "10350566": {
+      "samples": 1,
+      "weight_ns": 1000000,
+      "symbols": [
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "assert_wait_deadline_with_leeway",
+          "inclusive_weight_ns": 1000000
+        }
+      ]
+    },
+    "10350457": {
+      "samples": 1,
+      "weight_ns": 1000000,
+      "symbols": [
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "copyin",
+          "inclusive_weight_ns": 1000000
+        }
+      ]
+    },
+    "10350460": {
+      "samples": 1,
+      "weight_ns": 1000000,
+      "symbols": [
+        {
+          "module": "kernel.release.t8103",
+          "symbol": "copyout",
+          "inclusive_weight_ns": 1000000
+        }
+      ]
+    }
+  },
+  "inclusive_kernel_symbols": [
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOCommandGate::runAction(int (*)(OSObject*, void*, void*, void*, void*), void*, void*, void*, void*)",
+      "inclusive_weight_ns": 82000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "OSObject_typed_operator_new",
+      "inclusive_weight_ns": 28000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "kalloc_type_impl",
+      "inclusive_weight_ns": 28000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOSharedDataQueue::enqueue(void*, unsigned int)",
+      "inclusive_weight_ns": 21000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IODataQueue::sendDataAvailableNotification()",
+      "inclusive_weight_ns": 18000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "mach_absolute_time",
+      "inclusive_weight_ns": 18000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOLockLock",
+      "inclusive_weight_ns": 8000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IORecursiveLockLock",
+      "inclusive_weight_ns": 7000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "copyout",
+      "inclusive_weight_ns": 6000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOLockUnlock",
+      "inclusive_weight_ns": 6000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "kernel_debug",
+      "inclusive_weight_ns": 5000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "memcpy",
+      "inclusive_weight_ns": 5000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOWorkLoop::closeGate()",
+      "inclusive_weight_ns": 5000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOMallocZeroData",
+      "inclusive_weight_ns": 4000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "copyin",
+      "inclusive_weight_ns": 4000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "assert_wait_deadline_with_leeway",
+      "inclusive_weight_ns": 4000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOGeneralMemoryDescriptor::wireVirtual(unsigned int)",
+      "inclusive_weight_ns": 3000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOGeneralMemoryDescriptor::prepare(unsigned int)",
+      "inclusive_weight_ns": 3000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "lck_mtx_lock_spin",
+      "inclusive_weight_ns": 3000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "__bzero",
+      "inclusive_weight_ns": 2000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "cluster_read_ext",
+      "inclusive_weight_ns": 2000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "sosend",
+      "inclusive_weight_ns": 2000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "proc_pid",
+      "inclusive_weight_ns": 2000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOReporter::lockReporter()",
+      "inclusive_weight_ns": 2000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "memcmp",
+      "inclusive_weight_ns": 2000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "OSObject::taggedRetain(void const*) const",
+      "inclusive_weight_ns": 2000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IORecursiveLockUnlock",
+      "inclusive_weight_ns": 2000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOPerfControlClient::workSubmit(IOService*, IOPerfControlClient::WorkSubmitArgs*)",
+      "inclusive_weight_ns": 2000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "OSObject::OSObject(OSMetaClass const*)",
+      "inclusive_weight_ns": 1000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "thread_wakeup_thread",
+      "inclusive_weight_ns": 1000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOSimpleReporter::incrementValue(unsigned long long, long long)",
+      "inclusive_weight_ns": 1000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "throttle_lowpri_io",
+      "inclusive_weight_ns": 1000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "VNOP_WRITE",
+      "inclusive_weight_ns": 1000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "spec_strategy",
+      "inclusive_weight_ns": 1000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "buf_strategy",
+      "inclusive_weight_ns": 1000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "pmap_iommu_unmap",
+      "inclusive_weight_ns": 1000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOUnifiedAddressTranslator::commitUnmaps()",
+      "inclusive_weight_ns": 1000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "IOUnifiedAddressTranslator::doMap(IOMemoryDescriptor*, unsigned long long, unsigned long long, unsigned int)",
+      "inclusive_weight_ns": 1000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "OSMetaClassBase::safeMetaCast(OSMetaClassBase const*, OSMetaClass const*)",
+      "inclusive_weight_ns": 1000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "OSObject::taggedRelease(void const*, int) const",
+      "inclusive_weight_ns": 1000000
+    }
+  ],
+  "scope": "Resolved own-native-process kernel frame incidence/inclusive weights; symbols overlap and are not measured kernel/API durations. No global PID0 inference."
+}

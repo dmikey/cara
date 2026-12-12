@@ -1,0 +1,519 @@
+{
+  "passed": true,
+  "pid": 19009,
+  "owner_id": 10342671,
+  "selected_owner_samples": 6850,
+  "source_samples_sha256": "bcc4cf868b1830b6cfdb0bc9c774b482283970722630006637ab274c0b3e5504",
+  "groups": {
+    "_tlv_get_addr": {
+      "samples": 250,
+      "statistical_weight_ns": 250000000,
+      "all_process_leaf_weight_ns": 250000000,
+      "nearest_three_Cara_callers": [
+        {
+          "callers": [
+            "thread-local wrapper routine for Cara::gpu_completion_policy",
+            "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+            "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+          ],
+          "weight_ns": 70000000
+        },
+        {
+          "callers": [
+            "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+            "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+            "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+          ],
+          "weight_ns": 58000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)"
+          ],
+          "weight_ns": 17000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*)",
+            "Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::CapturedVertexInput const*)",
+            "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)"
+          ],
+          "weight_ns": 13000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::EncodeUploadedDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, Cara::(anonymous namespace)::DrawUploads const&, bool, bool, id<MTLBuffer>, unsigned long)",
+            "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool)",
+            "Cara::EncodeGroupedMetalDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&)"
+          ],
+          "weight_ns": 8000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalSubmissionQueue::Retire(bool, bool)",
+            "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)"
+          ],
+          "weight_ns": 7000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalSubmissionQueue::Retire(bool, bool)",
+            "Cara::PicaMetalNativeDrawLane::PrepareVertexRead(unsigned int, unsigned long)",
+            "Cara::PicaMetalNativeDrawLane::ReadGuest(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)"
+          ],
+          "weight_ns": 7000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalSubmissionQueue::Retire(bool, bool)",
+            "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)::$_7::operator()(id<MTLTexture>) const",
+            "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)"
+          ],
+          "weight_ns": 6000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::InvalidateDecodedTextures(id<MTLCommandQueue>, unsigned long long, unsigned long long)",
+            "Cara::PicaMetalNativeDrawLane::PublishBytes(id<MTLCommandBuffer>, id<MTLBuffer>, Cara::MetalTransfer::Rows const&)",
+            "Cara::PicaMetalNativeDrawLane::CopyTexture(Cara::MetalTransfer::TextureCopyRegisters, Cara::MetalTransfer::Pipelines const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)"
+          ],
+          "weight_ns": 5000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::HasTextureCopyBatch(Cara::PicaMetalNativeDrawLane const*)",
+            "Cara::PicaMetalNativeDrawLane::PrepareVertexRead(unsigned int, unsigned long)",
+            "Cara::PicaMetalNativeDrawLane::ReadGuest(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)"
+          ],
+          "weight_ns": 4000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::InvalidateDecodedTextures(id<MTLCommandQueue>, unsigned long long, unsigned long long)",
+            "Cara::PicaMetalNativeDrawLane::Record(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::PicaMetalNativeAttachment const&, Cara::PicaMetalNativeAttachment const&)",
+            "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)"
+          ],
+          "weight_ns": 4000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::ActivePipelineMemo(id<MTLCommandQueue>, Cara::PicaMetalPipelines const&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+            "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)"
+          ],
+          "weight_ns": 4000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)",
+            "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool)",
+            "Cara::EncodeGroupedMetalDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&)"
+          ],
+          "weight_ns": 4000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::HasTextureCopyBatch(Cara::PicaMetalNativeDrawLane const*)",
+            "Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, Cara::PicaMetalDepthImportPipelines const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&, bool)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_17>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_17&&)"
+          ],
+          "weight_ns": 3000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalSubmissionQueue::Retire(bool, bool)",
+            "Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, Cara::PicaMetalDepthImportPipelines const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&, bool)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_17>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_17&&)"
+          ],
+          "weight_ns": 3000000
+        },
+        {
+          "callers": [
+            "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)"
+          ],
+          "weight_ns": 3000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::InvalidateDecodedTextures(id<MTLCommandQueue>, unsigned long long, unsigned long long)",
+            "Cara::PicaMetalNativeDrawLane::PublishPending()",
+            "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)"
+          ],
+          "weight_ns": 3000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::NativeVertexSource(Pica::Shader::ShaderSetup const&, OpenGL::PicaVSConfig const&, OpenGL::PicaFixedGSConfig const&, unsigned short, unsigned int, bool, std::__1::array<std::__1::array<int, 4ul>, 16ul> const*, bool)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_4>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_4&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)"
+          ],
+          "weight_ns": 3000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalNativeDrawLane::AcquireTiledColor(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, MTLPixelFormat, Cara::PicaMetalTextureDecoder const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_16>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_16&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::HasTextureCopyBatch(Cara::PicaMetalNativeDrawLane const*)",
+            "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalSubmissionQueue::Retire(bool, bool)",
+            "Cara::PicaMetalNativeDrawLane::Record(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::PicaMetalNativeAttachment const&, Cara::PicaMetalNativeAttachment const&)",
+            "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalNativeDrawLane::Record(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::PicaMetalNativeAttachment const&, Cara::PicaMetalNativeAttachment const&)",
+            "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+            "VideoCore::RasterizerInterface::DispatchNativePicaDraw(bool, bool)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::NativeFragmentSource(OpenGL::PicaFSConfig const&, bool, unsigned int)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+            "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalSubmissionQueue::Retire(bool, bool)",
+            "Cara::PicaMetalNativeDrawLane::AcquireTiledColor(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, MTLPixelFormat, Cara::PicaMetalTextureDecoder const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_16>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_16&&)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "<deduplicated_symbol>",
+            "Cara::PicaMetalNativeDrawLane::ReadGuest(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+            "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "Cara::UseMetalGeneralFragment()",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+            "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::HasTextureCopyBatch(Cara::PicaMetalNativeDrawLane const*)",
+            "Cara::PicaMetalNativeDrawLane::PublishPending()",
+            "Cara::PicaMetalNativeDrawLane::InvalidateGuest(unsigned int, unsigned int)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+            "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+            "VideoCore::RasterizerInterface::DispatchNativePicaDraw(bool, bool)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::LinearTextureAlignment(id<MTLDevice>, MTLPixelFormat)",
+            "Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::CapturedVertexInput const*)",
+            "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalNativeDrawLane::ResolveBytes(id<MTLCommandBuffer>, Cara::MetalTransfer::Rows const&, unsigned long, std::__1::function<bool (unsigned int, Cara::MetalTransfer::Rows const&::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalNativeDrawLane::ByteUse, id<MTLComputePipelineState>)",
+            "Cara::PicaMetalNativeDrawLane::TransferDisplay(Cara::MetalTransfer::DisplayTransferRegisters, Cara::MetalTransfer::Pipelines const&, Cara::PicaMetalTextureDecoder const&, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+            "Cara::(anonymous namespace)::NativeRasterizer::AccelerateDisplayTransfer(GPU::Regs::DisplayTransferConfig const&)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Common::CPUCategoryTiming::Scope::Scope(Common::CPUCategoryTiming::Category)",
+            "Core::System::RunLoop()",
+            "(anonymous namespace)::RunEmulation(char const*, unsigned int, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::vector<(anonymous namespace)::InputEvent, std::__1::allocator<(anonymous namespace)::InputEvent>> const&, bool, CAMetalLayer*, id<MTLDevice>, NSURL*, (anonymous namespace)::HostEvents&, Cara::MacPreferences::Ini const&, unsigned int)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "thread-local wrapper routine for Cara::(anonymous namespace)::open_pass",
+            "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)",
+            "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "_ZN4Cara8MetalLCD13PresentNativeEPU26objcproto15MTLCommandQueue11objc_objectP12CAMetalLayerRKN6Layout17FramebufferLayoutERKNS0_9PipelinesENS0_6FilterENS0_8EdgeModeERKNSt3__18functionIFPU21objcproto10MTLTexture11objc_objectPU27objcproto16MTLCommandBuffer11objc_objectRKNS0_7ScanoutEEEEbPNSE_5arrayINSE_8optionalINS0_6ScreenEEELm2EEEjPNSR_IU8__strongSH_Lm2EEEb",
+            "Cara::PicaMetalNativeDrawLane::Present(CAMetalLayer*, Layout::FramebufferLayout const&, Cara::MetalLCD::Pipelines const&, Cara::MetalLCD::Filter, Cara::MetalLCD::EdgeMode, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, bool, unsigned int, bool)",
+            "Cara::(anonymous namespace)::NativeRenderer::SwapBuffers()"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Common::FrameTiming::Scope::Scope(Common::FrameTiming::Phase, bool)",
+            "ARM_Dynarmic::Run()",
+            "Kernel::KernelSystem::Run(ARM_Interface*)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalNativeDrawLane::AcquireTiledDepthStencil(Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, Cara::PicaMetalDepthImportPipelines const&, id<MTLComputePipelineState>, objc_object<MTLComputePipelineState>, std::__1::function<bool (unsigned int, id<MTLComputePipelineState>::span<unsigned char, 18446744073709551615ul>)> const&, bool)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_17>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_17&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalNativeDrawLane::ReadGuest(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+            "std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)>::operator()(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>) const",
+            "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::EncodeGroupedMetalDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&)",
+            "Cara::PicaMetalDrawGroup::Append(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&)",
+            "Cara::PicaMetalNativeDrawLane::Record(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::PicaMetalNativeAttachment const&, Cara::PicaMetalNativeAttachment const&)"
+          ],
+          "weight_ns": 1000000
+        }
+      ]
+    },
+    "_platform_memcmp": {
+      "samples": 452,
+      "statistical_weight_ns": 452000000,
+      "all_process_leaf_weight_ns": 453000000,
+      "nearest_three_Cara_callers": [
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*)::$_5::operator()(Cara::(anonymous namespace)::ImmutableVertexTexture(objc_object<MTLDevice>, std::byte const, std::__1::span<std::byte const, 18446744073709551615ul>, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>)::Entry const&) const",
+            "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*)",
+            "Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::CapturedVertexInput const*)"
+          ],
+          "weight_ns": 274000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalNativeDrawLane::DecodeTexture(Cara::PicaMetalTextureDecoder const&, Cara::MetalTransfer::GuestInterval, unsigned int, unsigned int, unsigned int, unsigned int, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_20&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)"
+          ],
+          "weight_ns": 63000000
+        },
+        {
+          "callers": [
+            "Cara::ExactMetalIndexScanMemo::Lookup(Cara::ExactMetalIndexScanMemo::Key const&, std::__1::span<unsigned char const, 18446744073709551615ul>)",
+            "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&)"
+          ],
+          "weight_ns": 46000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::CopyDrawUniform(Cara::PicaMetalUploadArena&, std::__1::span<std::byte const, 18446744073709551615ul>, std::__1::optional<Cara::PicaMetalUploadArena::Range>*, Cara::(anonymous namespace)::UniformUploadMetrics const&)",
+            "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)",
+            "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool)"
+          ],
+          "weight_ns": 29000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::NativeFragmentSource(OpenGL::PicaFSConfig const&, bool, unsigned int)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_0&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)"
+          ],
+          "weight_ns": 28000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalLightingCache::Resolve(id<MTLCommandQueue>, Cara::PicaLightingLutSnapshot const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_18>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_18&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)"
+          ],
+          "weight_ns": 8000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::NativeVertexSource(Pica::Shader::ShaderSetup const&, OpenGL::PicaVSConfig const&, OpenGL::PicaFixedGSConfig const&, unsigned short, unsigned int, bool, std::__1::array<std::__1::array<int, 4ul>, 16ul> const*, bool)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_4>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_4&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)"
+          ],
+          "weight_ns": 4000000
+        }
+      ]
+    },
+    "_platform_memmove": {
+      "samples": 256,
+      "statistical_weight_ns": 256000000,
+      "all_process_leaf_weight_ns": 262000000,
+      "nearest_three_Cara_callers": [
+        {
+          "callers": [
+            "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>), bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)>::operator()(unsigned int&&, std::__1::span<unsigned char, 18446744073709551615ul>&&)",
+            "Cara::MetalGuestAuthority::ReadIntoScratch(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)",
+            "Cara::PicaMetalNativeDrawLane::ReadGuest(unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&)"
+          ],
+          "weight_ns": 218000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::CopyDrawUniform(Cara::PicaMetalUploadArena&, std::__1::span<std::byte const, 18446744073709551615ul>, std::__1::optional<Cara::PicaMetalUploadArena::Range>*, Cara::(anonymous namespace)::UniformUploadMetrics const&)",
+            "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)",
+            "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool)"
+          ],
+          "weight_ns": 8000000
+        },
+        {
+          "callers": [
+            "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)"
+          ],
+          "weight_ns": 7000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+            "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)",
+            "VideoCore::RasterizerInterface::DispatchNativePicaDraw(bool, bool)"
+          ],
+          "weight_ns": 5000000
+        },
+        {
+          "callers": [
+            "std::__1::optional<Cara::PicaMetalPackedInputs>::optional[abi:nqe220106]<Cara::PicaMetalPackedInputs, 0>(Cara::PicaMetalPackedInputs&&)",
+            "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&)"
+          ],
+          "weight_ns": 4000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)",
+            "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool)",
+            "Cara::EncodeGroupedMetalDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalPackedInputs::operator=(Cara::PicaMetalPackedInputs&&)",
+            "Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)",
+            "std::__1::__function::__func<Cara::(anonymous namespace)::NativeRasterizer::NativeRasterizer(Memory::MemorySystem&, Cara::PicaMetalResources const&)::'lambda'(bool), bool (bool)>::operator()(bool&&)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalUploadArena::Submit()",
+            "Cara::PicaMetalDrawGroup::Commit()",
+            "Cara::PicaMetalNativeDrawLane::PublishPending()"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "ARM_Dynarmic::SaveContext(std::__1::unique_ptr<ARM_Interface::ThreadContext, std::__1::default_delete<ARM_Interface::ThreadContext>> const&)",
+            "Kernel::ThreadManager::SwitchContext(Kernel::Thread*)",
+            "Core::System::RunLoop()"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalSubmissionQueue::Track(Cara::PicaMetalDrawTicket const&)",
+            "Cara::PicaMetalNativeDrawLane::Track(id<MTLCommandBuffer>, std::__1::shared_ptr<Cara::PicaMetalValidationReceipt const>)",
+            "Cara::PicaMetalNativeDrawLane::PublishBytes(id<MTLCommandBuffer>, id<MTLBuffer>, Cara::MetalTransfer::Rows const&)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)::'lambda2'()::operator()() const",
+            "Cara::CaptureMetalRawIndices(Pica::State const&, bool, unsigned short, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, Cara::PicaMetalPackedInputs*, std::__1::function<std::__1::optional<bool> (unsigned int, std::__1::span<unsigned char const, 18446744073709551615ul>, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>&)> const&)",
+            "auto Cara::(anonymous namespace)::Measure<Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1>(unsigned long, Cara::PicaMetalNativeBindings::Prepare(Cara::PicaMetalNativeDrawLane&, Pica::State const&, bool, std::__1::function<bool (unsigned int, std::__1::span<unsigned char, 18446744073709551615ul>)> const&, std::__1::span<Cara::PicaMetalStageVertex const, 18446744073709551615ul>, bool*)::$_1&&)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Memory::MemorySystem::ReadBlock(Kernel::Process const&, unsigned int, void*, unsigned long)",
+            "Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+            "Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "AudioCore::HLE::Mixers::Tick(AudioCore::HLE::DspConfiguration&, AudioCore::HLE::IntermediateMixSamples const&, AudioCore::HLE::IntermediateMixSamples&, std::__1::array<std::__1::array<std::__1::array<int, 4ul>, 160ul>, 3ul> const&)",
+            "AudioCore::DspHle::Impl::GenerateCurrentFrame()",
+            "AudioCore::DspHle::Impl::AudioTickCallback(long long)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::ImmutableVertexTexture(id<MTLDevice>, std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, unsigned long, id<MTLDevice>::shared_ptr<Cara::VertexUseStamp>*)",
+            "Cara::PicaMetalUploadArena::Copy2D(std::__1::span<std::byte const, 18446744073709551615ul>, MTLPixelFormat, unsigned long, unsigned long, unsigned long, Cara::CapturedVertexInput const*)",
+            "Cara::(anonymous namespace)::UploadDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool, Cara::(anonymous namespace)::UniformUploads*)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::(anonymous namespace)::EncodeUploadedDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, Cara::(anonymous namespace)::DrawUploads const&, bool, bool, id<MTLBuffer>, unsigned long)",
+            "Cara::(anonymous namespace)::EncodeDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&, bool)",
+            "Cara::EncodeGroupedMetalDraw(id<MTLCommandBuffer>, Cara::PicaMetalUploadArena&, Cara::TexturedMetalDraw const&)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Cara::PicaMetalDrawGroup::Commit()",
+            "Cara::PicaMetalNativeDrawLane::PublishPending()",
+            "Cara::PicaMetalNativeDrawLane::Record(Cara::TexturedMetalDraw const&, Cara::PicaMetalDrawViews const&, Cara::PicaMetalNativeAttachment const&, Cara::PicaMetalNativeAttachment const&)"
+          ],
+          "weight_ns": 1000000
+        }
+      ]
+    }
+  },
+  "scope": "Exact400refreshROI2401..2800 ownerRunning samples. Exclusive leafweight grouped bynearestthree Cara frames. Statisticalsampleweights, not measuredCPUdurations/recoverablesavings; absent/unresolvedcallers explicit. ReadsqualifiedretainedXMLonly; no native/profile/driver work."
+}

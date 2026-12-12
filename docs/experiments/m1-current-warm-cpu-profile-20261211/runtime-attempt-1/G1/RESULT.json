@@ -1,0 +1,135 @@
+{
+  "archive_scope": "Selected result fields; private raw process/guest inventories excluded",
+  "original_sha256": "f917b2a6c72c3578a7f7f846a1f7ebe67899a85aa6b006e2ac99a02b914fbdea",
+  "name": "G1",
+  "backend": "gl",
+  "passed": true,
+  "cross_renderer": {
+    "state_mismatch_refreshes": 0,
+    "first_state_mismatch": null,
+    "work_count_mismatches": 0,
+    "pixels": {
+      "800": {
+        "top": {
+          "exact": false,
+          "rgb_mae": 0.09774305555555556,
+          "rgb_max_error": 1,
+          "different_channels": 28150
+        },
+        "bottom": {
+          "exact": false,
+          "rgb_mae": 0.00015625,
+          "rgb_max_error": 4,
+          "different_channels": 9
+        }
+      },
+      "1600": {
+        "top": {
+          "exact": false,
+          "rgb_mae": 0.11735416666666666,
+          "rgb_max_error": 3,
+          "different_channels": 33551
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      },
+      "2400": {
+        "top": {
+          "exact": false,
+          "rgb_mae": 0.12199652777777778,
+          "rgb_max_error": 65,
+          "different_channels": 28453
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      },
+      "3000": {
+        "top": {
+          "exact": false,
+          "rgb_mae": 0.30310763888888886,
+          "rgb_max_error": 58,
+          "different_channels": 54165
+        },
+        "bottom": {
+          "exact": true,
+          "rgb_mae": 0,
+          "rgb_max_error": 0,
+          "different_channels": 0
+        }
+      }
+    },
+    "guest_sdmc_match": true,
+    "exact_both_lcds_and_work": false
+  },
+  "stats": {
+    "mean": 16.6100592725,
+    "p50": 16.6659165,
+    "p99": 19.27325,
+    "max": 32.934333,
+    "worst_refresh": 2655,
+    "worst_rolling_120": 16.83771285,
+    "worst_rolling_end": 2655,
+    "owner_cpu_ms_per_refresh": 9.377853332499999,
+    "process_cpu_ms_per_refresh": 17.3999775,
+    "work": {
+      "draw_requests": 278153,
+      "command_lists": 4782,
+      "display_transfers": 4782,
+      "texture_copies": 3985,
+      "fills": 6376,
+      "software_vertex_draws": 0,
+      "skipped_draws": 0
+    }
+  },
+  "panels": {
+    "800": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "1cbf73df2deca9dfd51cc36a8502747f0865100575f9175523c6719a699fa9ab",
+      "top": "c014cc4b2a2eaf6c4f6aa0138d2456e46a03ee48c79869ca72f26f1e4aaf8957",
+      "bottom": "38f74bc7a7fecdfa542016d641a59c047de804f6a092c3dd1781a60e7df4c06b",
+      "nonblack_top": 56444,
+      "nonblack_bottom": 76800
+    },
+    "1600": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "9858c9d5bbb14f67ce209ce7a0a98f6bc5d497077c306c82df5d1f55b3953cba",
+      "top": "76faf1b7e95d3089398efb3a0bdecbccd00d6b4730e5907fd48b45f55f133d96",
+      "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+      "nonblack_top": 96000,
+      "nonblack_bottom": 76800
+    },
+    "2400": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "3d0ae458d234724864c584479c587e65ebb910d77d3e4b31ffc3e97c12261524",
+      "top": "e2f281305e303c87c31b9ffd66cedf3e48bc97b5535d6df48ca83d3ac5ecac88",
+      "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+      "nonblack_top": 90037,
+      "nonblack_bottom": 76800
+    },
+    "3000": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "1a6ab3edef026596b175746fe108c10a23036ee235e2222f81bef3f193d381f2",
+      "top": "77c107142d34d8bf455efc5b2bb33b5b165f1092ad5aa96bf3f35711aa118f6d",
+      "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+      "nonblack_top": 94397,
+      "nonblack_bottom": 76800
+    }
+  },
+  "original_user_data_unchanged": true
+}

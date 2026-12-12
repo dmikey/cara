@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "source_gate_sha256": "d87df3df5562780a9ff6044c5c6dc7cc0027581d33aca1c964b49e829ea618fd",
+  "actual_object_sha256": "ef0fe5449c3271ad5cfe5f4e9982e7b5aa69a5359d241924bcc4a8974a630c00",
+  "actual_disassembly_sha256": "246fa40d47ecc3e879acc94caa701f245104e67cd099f511922930d665440bea",
+  "actual_flag_literal_present": true,
+  "single_process_list_tls_wrapper_call": "0x454 after BeginPicaCommandList virtualhookcall0x3f0; selected result keptx20, OFFbranch x20null",
+  "header_extra_scalar_calls": [
+    "0x85c passesx4=x20",
+    "0xab4 passesx4=x20"
+  ],
+  "live_scalar_reads": [
+    "savedincomingx4\u2192x21 at0x14e4; validcommand testnull0x14f4 thenldrb[x21]0x14f8; nullTLSfallback0x1504",
+    "draw testnullx21 at0x1fc0 thenldrb[x21]0x1fc4 AFTERhooks; nullTLSfallback0x23dc"
+  ],
+  "abi_note": "Maccompilerelides unusedinternal bool argument inthisconfiguredobject, soactualpolicyusesx4 notAndroidx5. Sourcefunctionsignatureunchanged; do nothardcodeAndroidregisterexpectation.",
+  "source_preservation": "Originalinvalididreturn/checkedcommandcharge+drawcharge/hookorder/CPUtiming semantics retained; wholeMacselectedscalar/parserbytes matchtested104suite source afterAndroid-onlylogconditional discard. Beginhook/reset correctness sourceproof, notnew104CPUexecution.",
+  "receipts": {
+    "compile": "fbee52e319570f6c4c17580a462fae1d3deb9fa3919bccb2296e2734f05c23d5",
+    "llvm-disassembly": "1e295b6977285fcec368dfb1d580987aba53b34ee0f5a3aad5dc0d7a6f94bec6",
+    "disassembly": "1797de306fd185d6386dfc68eb60f58b7d063323e3a0e0330c185f30507c24dd"
+  },
+  "scope": "ActualMacarm64scalarobject codegeneration andsourceproof only. Originalenginebinary/objecthashesunchanged. Notlinkedengine/newFP/gameplay/performance/defaultactivation."
+}

@@ -1,0 +1,14 @@
+{
+  "base_revision": "36f0f3980adf9e7796450babf788603701602974",
+  "origin_commit": "613a68d661ea4ee6b4829c188206504428a80439",
+  "tested_source": "e0c2f4b3a926f9a6bce1a2c9981a5c9e6fa7cbd2",
+  "patch_sha256": "396d40960968cc87fd7cfd7b44ca2d3f8227ca4bba136da364324d14fe98ff79",
+  "files": [
+    "emulator/src/video_core/command_processor.cpp",
+    "emulator/src/video_core/command_processor.h",
+    "emulator/src/video_core/pica_completion_reference_self_test.inc"
+  ],
+  "frozen_mac_fdf_flag_absent": true,
+  "status": "SOURCE_ONLY_BEFORE_APPLY_NO_BUILD",
+  "scope": "Core-only exactexistingMalilive-reference option and104-case oracle; no Android/workflow/UI/publicdefault edits. No newalgorithm/CPUoracle/runtime enabled."
+}

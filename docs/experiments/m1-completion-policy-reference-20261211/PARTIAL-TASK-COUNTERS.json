@@ -1,0 +1,33 @@
+{
+  "cases": [
+    {
+      "case": "G1",
+      "warm_user_ms_per_ref": 14.0906753125,
+      "warm_kernel_ms_per_ref": 1.9868047916666665,
+      "instructions_per_ref": 112764441.5525,
+      "cycles_per_ref": 44789601.895
+    },
+    {
+      "case": "O1",
+      "warm_user_ms_per_ref": 13.397696458333332,
+      "warm_kernel_ms_per_ref": 4.065700416666666,
+      "instructions_per_ref": 123670857.55,
+      "cycles_per_ref": 51668553.7675
+    },
+    {
+      "case": "S1",
+      "warm_user_ms_per_ref": 13.4006121875,
+      "warm_kernel_ms_per_ref": 4.0621325,
+      "instructions_per_ref": 120922582.13,
+      "cycles_per_ref": 51541086.845
+    },
+    {
+      "case": "S2",
+      "warm_user_ms_per_ref": 13.450231354166664,
+      "warm_kernel_ms_per_ref": 4.0502098958333335,
+      "instructions_per_ref": 120897049.7775,
+      "cycles_per_ref": 51675629.1225
+    }
+  ],
+  "scope": "Fourcompletedquietadmittedcases only; missingOFF2/G2 preventsdrift/performancegate. ActualMachtimebaseconversion; wholeprocesscounters overlapownerCPU; no causalgain/coreplacementclaim."
+}

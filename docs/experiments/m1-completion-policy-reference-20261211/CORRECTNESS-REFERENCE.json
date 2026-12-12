@@ -1,0 +1,17 @@
+{
+  "source": "Retained fullqualifiedfdfMetalbytes-onlyON currentwarmprofile; allnative/profile/export/cleanupgatesPASS",
+  "files": {
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/RESULT.json": "7d8a76715d0c216f021f6a03d68e4fbfac7c063de9406ec12abcc3b6a39064ef",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/native/PROCESS.json": "fe5fbc805a748964f99f3d7fd5e12bb78e00c7f0a73bd448f92a1b8c4bfc9bff",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/FINAL-TRACE-GATE.json": "3932bf04646af397c8da250e9f0708753395c8151f86ff008010de4501cfb1f1",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/guest/native-replay-ledger.csv": "072c96ac666c76fd1cd8ce82963eee6e8b55fdecbb293ca81dcaf76c9a74bbcf",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/guest/frame-800/metal-benchmark-frame.bgra": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/guest/frame-800/metal-benchmark-frame.json": "7e6f93e32e0146a333de7177c197db31c0fc55ab0777807c325ae1de21412888",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/guest/frame-1600/metal-benchmark-frame.bgra": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/guest/frame-1600/metal-benchmark-frame.json": "7e6f93e32e0146a333de7177c197db31c0fc55ab0777807c325ae1de21412888",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/guest/frame-2400/metal-benchmark-frame.bgra": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/guest/frame-2400/metal-benchmark-frame.json": "7e6f93e32e0146a333de7177c197db31c0fc55ab0777807c325ae1de21412888",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/guest/metal-benchmark-frame.bgra": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-current-warm-cpu-profile-20261211/runtime-attempt-1/M1/guest/metal-benchmark-frame.json": "7e6f93e32e0146a333de7177c197db31c0fc55ab0777807c325ae1de21412888"
+  }
+}

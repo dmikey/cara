@@ -1,0 +1,70 @@
+{
+  "decision": "CLOSE_INCOMPLETE_QUIET_ADMISSION",
+  "completed_natives": 4,
+  "completed_cases": [
+    {
+      "name": "G1",
+      "actual_policy_reference": 0,
+      "warm_process_cpu_ms_per_refresh": 16.0774825,
+      "warm_owner_cpu_ms_per_refresh": 9.0002860425,
+      "warm_mean_ms": 16.6075709375,
+      "warm_p99_ms": 17.369083,
+      "warm_worst_ms": 17.940958,
+      "warm_worst_refresh": 2508,
+      "native_wall_s": 59.02215816699999,
+      "native_lifetime_cpu_s": 47.859705999999996,
+      "full_functional_gate": true
+    },
+    {
+      "name": "O1",
+      "actual_policy_reference": 0,
+      "warm_process_cpu_ms_per_refresh": 17.463395,
+      "warm_owner_cpu_ms_per_refresh": 13.285068644999999,
+      "warm_mean_ms": 16.6635869775,
+      "warm_p99_ms": 16.841959,
+      "warm_worst_ms": 18.677375,
+      "warm_worst_refresh": 2526,
+      "native_wall_s": 53.786581584000004,
+      "native_lifetime_cpu_s": 48.843306,
+      "full_functional_gate": true
+    },
+    {
+      "name": "S1",
+      "actual_policy_reference": 1,
+      "warm_process_cpu_ms_per_refresh": 17.4627425,
+      "warm_owner_cpu_ms_per_refresh": 13.2432909375,
+      "warm_mean_ms": 16.6638926025,
+      "warm_p99_ms": 17.526708,
+      "warm_worst_ms": 17.946709,
+      "warm_worst_refresh": 2585,
+      "native_wall_s": 53.83148433300002,
+      "native_lifetime_cpu_s": 48.767697,
+      "full_functional_gate": true
+    },
+    {
+      "name": "S2",
+      "actual_policy_reference": 1,
+      "warm_process_cpu_ms_per_refresh": 17.50044,
+      "warm_owner_cpu_ms_per_refresh": 13.285675625,
+      "warm_mean_ms": 16.6652464575,
+      "warm_p99_ms": 17.0945,
+      "warm_worst_ms": 17.723584,
+      "warm_worst_refresh": 2526,
+      "native_wall_s": 54.224596625000004,
+      "native_lifetime_cpu_s": 49.007446,
+      "full_functional_gate": true
+    }
+  ],
+  "missing_controls": [
+    "O2",
+    "G2"
+  ],
+  "failure": "RuntimeError('M1 not quiet: no two consecutive>=85%idle five-second samples within six read-only probes; no nextnative launched')",
+  "original_user_data_unchanged": true,
+  "performance_gate_passed": false,
+  "off_drift": null,
+  "default_activation": false,
+  "native_autoretry": false,
+  "report_sha256": "f6e9e76cf9e88c6c0d353497fc86398a6559869227fc79f3bb992b99804082f4",
+  "scope": "Partial rawobservations only: NOsecondOFF/GLcontrols, NOpredeclared6caseCPU/support/tail/waitgate canbe evaluated. Do notclaimcausalCPUgain/MetalbeatsGL/defaultactivationfromthese numbers. Originalfixed85percent2x5s max6 gatefailedbeforeO2; nopartialperformancePASS, no fictitiouszero/control extrapolation. AllfouractualnativesfullfunctionalPASS, O2/G2neverlaunched."
+}

@@ -1,0 +1,69 @@
+{
+  "original_sha256": "fb27e216b2b80c3802fe8ab47df17ee6f747b4d5297db98bfc9611a176f3f3e8",
+  "receipt": {
+    "minimum_recent_idle_percent": 85,
+    "scope": "Two consecutive5s aggregate CPU samples before native start,first cumulative sampleignored. Installedapps/foreigncompilers/read-onlylocks excluded too. Admission only,not guestclock or workcap. No guarantee of Pcoreassignment/GPUidleness; no native retries.",
+    "observations": [
+      {
+        "attempt": 1,
+        "idle_percent_all_samples": [
+          49.2,
+          84.45,
+          84.89
+        ],
+        "passed": false,
+        "raw_top": "Processes: 677 total, 13 running, 664 sleeping, 4392 threads \n2026/12/11 23:46:40\nLoad Avg: 4.52, 3.83, 4.14 \nCPU usage: 26.1% user, 24.77% sys, 49.20% idle \nSharedLibs: 512M resident, 82M data, 77M linkedit.\nMemRegions: 766008 total, 3243M resident, 235M private, 863M shared.\nPhysMem: 15G used (2132M wired, 5621M compressor), 213M unused.\nVM: 366T vsize, 57G framework vsize, 2845996(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43639715/30G in, 59231312/66G out.\nDisks: 440368676/8924G read, 71763457/1024G written.\n\n\nProcesses: 680 total, 3 running, 677 sleeping, 4129 threads \n2026/12/11 23:46:45\nLoad Avg: 4.32, 3.80, 4.13 \nCPU usage: 9.23% user, 6.31% sys, 84.45% idle \nSharedLibs: 512M resident, 82M data, 77M linkedit.\nMemRegions: 295 total, 10M resident, 235M private, 864M shared.\nPhysMem: 15G used (2130M wired, 5638M compressor), 144M unused.\nVM: 367T vsize, 57G framework vsize, 2845996(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43639948/30G in, 59231432/66G out.\nDisks: 440391288/8924G read, 71763754/1024G written.\n\n\nProcesses: 684 total, 2 running, 1 stuck, 681 sleeping, 4089 threads \n2026/12/11 23:46:50\nLoad Avg: 4.13, 3.77, 4.11 \nCPU usage: 9.66% user, 5.43% sys, 84.89% idle \nSharedLibs: 512M resident, 82M data, 77M linkedit.\nMemRegions: 315 total, 10M resident, 235M private, 864M shared.\nPhysMem: 15G used (2131M wired, 5658M compressor), 74M unused.\nVM: 369T vsize, 57G framework vsize, 2845996(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43640041/30G in, 59231509/66G out.\nDisks: 440409135/8924G read, 71763904/1024G written.\n\n\n"
+      },
+      {
+        "attempt": 2,
+        "idle_percent_all_samples": [
+          73.76,
+          82.58,
+          78.47
+        ],
+        "passed": false,
+        "raw_top": "Processes: 684 total, 3 running, 681 sleeping, 4085 threads \n2026/12/11 23:46:51\nLoad Avg: 4.13, 3.77, 4.11 \nCPU usage: 12.84% user, 13.39% sys, 73.76% idle \nSharedLibs: 512M resident, 82M data, 76M linkedit.\nMemRegions: 765533 total, 3182M resident, 242M private, 861M shared.\nPhysMem: 15G used (2131M wired, 5658M compressor), 72M unused.\nVM: 369T vsize, 57G framework vsize, 2845996(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43640056/30G in, 59231516/66G out.\nDisks: 440409436/8924G read, 71763906/1024G written.\n\n\nProcesses: 679 total, 3 running, 676 sleeping, 4042 threads \n2026/12/11 23:46:56\nLoad Avg: 3.88, 3.72, 4.10 \nCPU usage: 12.79% user, 4.62% sys, 82.58% idle \nSharedLibs: 512M resident, 82M data, 76M linkedit.\nMemRegions: 0 total, 0B resident, 242M private, 861M shared.\nPhysMem: 15G used (2122M wired, 5654M compressor), 84M unused.\nVM: 367T vsize, 57G framework vsize, 2845996(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43640284/30G in, 59231634/66G out.\nDisks: 440412988/8925G read, 71764050/1024G written.\n\n\nProcesses: 682 total, 5 running, 677 sleeping, 4069 threads \n2026/12/11 23:47:01\nLoad Avg: 3.73, 3.69, 4.08 \nCPU usage: 15.1% user, 6.50% sys, 78.47% idle \nSharedLibs: 512M resident, 82M data, 76M linkedit.\nMemRegions: 166 total, 3536K resident, 242M private, 861M shared.\nPhysMem: 15G used (2139M wired, 5688M compressor), 78M unused.\nVM: 368T vsize, 57G framework vsize, 2846016(20) swapins, 3966845(0) swapouts.\nNetworks: packets: 43640595/30G in, 59231893/66G out.\nDisks: 440414291/8925G read, 71764616/1024G written.\n\n\n"
+      },
+      {
+        "attempt": 3,
+        "idle_percent_all_samples": [
+          69.37,
+          86.79,
+          77.0
+        ],
+        "passed": false,
+        "raw_top": "Processes: 682 total, 3 running, 679 sleeping, 4064 threads \n2026/12/11 23:47:02\nLoad Avg: 3.73, 3.69, 4.08 \nCPU usage: 15.68% user, 14.94% sys, 69.37% idle \nSharedLibs: 512M resident, 82M data, 77M linkedit.\nMemRegions: 765428 total, 3158M resident, 245M private, 881M shared.\nPhysMem: 15G used (2142M wired, 5686M compressor), 74M unused.\nVM: 368T vsize, 57G framework vsize, 2846016(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43640610/30G in, 59231908/66G out.\nDisks: 440414454/8925G read, 71764618/1024G written.\n\n\nProcesses: 680 total, 2 running, 678 sleeping, 4037 threads \n2026/12/11 23:47:07\nLoad Avg: 3.59, 3.66, 4.07 \nCPU usage: 9.53% user, 3.67% sys, 86.79% idle \nSharedLibs: 512M resident, 82M data, 77M linkedit.\nMemRegions: 0 total, 0B resident, 245M private, 881M shared.\nPhysMem: 15G used (2129M wired, 5673M compressor), 74M unused.\nVM: 367T vsize, 57G framework vsize, 2846016(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43640817/30G in, 59232044/66G out.\nDisks: 440415196/8925G read, 71764943/1024G written.\n\n\nProcesses: 681 total, 3 running, 678 sleeping, 4301 threads \n2026/12/11 23:47:12\nLoad Avg: 3.31, 3.60, 4.05 \nCPU usage: 12.25% user, 10.73% sys, 77.0% idle \nSharedLibs: 512M resident, 82M data, 77M linkedit.\nMemRegions: 216 total, 5920K resident, 245M private, 886M shared.\nPhysMem: 15G used (2387M wired, 5865M compressor), 123M unused.\nVM: 367T vsize, 57G framework vsize, 2846016(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43640920/30G in, 59232122/66G out.\nDisks: 440421482/8925G read, 71764990/1024G written.\n\n\n"
+      },
+      {
+        "attempt": 4,
+        "idle_percent_all_samples": [
+          68.69,
+          70.93,
+          57.24
+        ],
+        "passed": false,
+        "raw_top": "Processes: 681 total, 3 running, 678 sleeping, 4302 threads \n2026/12/11 23:47:13\nLoad Avg: 3.20, 3.58, 4.03 \nCPU usage: 14.21% user, 17.8% sys, 68.69% idle \nSharedLibs: 534M resident, 82M data, 78M linkedit.\nMemRegions: 765921 total, 2859M resident, 232M private, 1411M shared.\nPhysMem: 15G used (2387M wired, 5810M compressor), 109M unused.\nVM: 367T vsize, 57G framework vsize, 2846016(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43640957/30G in, 59232155/66G out.\nDisks: 440421747/8925G read, 71765239/1024G written.\n\n\nProcesses: 680 total, 4 running, 676 sleeping, 4147 threads \n2026/12/11 23:47:18\nLoad Avg: 3.66, 3.67, 4.06 \nCPU usage: 17.72% user, 11.34% sys, 70.93% idle \nSharedLibs: 534M resident, 82M data, 78M linkedit.\nMemRegions: 145 total, 11M resident, 232M private, 1412M shared.\nPhysMem: 15G used (2531M wired, 5771M compressor), 112M unused.\nVM: 367T vsize, 57G framework vsize, 2846023(7) swapins, 3966845(0) swapouts.\nNetworks: packets: 43641084/30G in, 59232262/66G out.\nDisks: 440425286/8925G read, 71765266/1024G written.\n\n\nProcesses: 681 total, 6 running, 675 sleeping, 4203 threads \n2026/12/11 23:47:23\nLoad Avg: 3.69, 3.67, 4.06 \nCPU usage: 27.89% user, 14.85% sys, 57.24% idle \nSharedLibs: 534M resident, 82M data, 78M linkedit.\nMemRegions: 570 total, 31M resident, 232M private, 1416M shared.\nPhysMem: 15G used (2498M wired, 5769M compressor), 142M unused.\nVM: 367T vsize, 57G framework vsize, 2846105(82) swapins, 3966845(0) swapouts.\nNetworks: packets: 43641270/30G in, 59232431/66G out.\nDisks: 440433717/8925G read, 71766526/1024G written.\n\n\n"
+      },
+      {
+        "attempt": 5,
+        "idle_percent_all_samples": [
+          64.18,
+          67.2,
+          68.55
+        ],
+        "passed": false,
+        "raw_top": "Processes: 681 total, 3 running, 678 sleeping, 4214 threads \n2026/12/11 23:47:24\nLoad Avg: 3.69, 3.67, 4.06 \nCPU usage: 20.0% user, 15.81% sys, 64.18% idle \nSharedLibs: 546M resident, 106M data, 82M linkedit.\nMemRegions: 765695 total, 3090M resident, 234M private, 1211M shared.\nPhysMem: 15G used (2456M wired, 5768M compressor), 142M unused.\nVM: 367T vsize, 57G framework vsize, 2846105(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43641299/30G in, 59232467/66G out.\nDisks: 440433771/8925G read, 71766594/1024G written.\n\n\nProcesses: 680 total, 2 running, 678 sleeping, 4243 threads \n2026/12/11 23:47:29\nLoad Avg: 3.80, 3.69, 4.07 \nCPU usage: 20.19% user, 12.77% sys, 67.2% idle \nSharedLibs: 546M resident, 106M data, 82M linkedit.\nMemRegions: 149 total, 6096K resident, 234M private, 1211M shared.\nPhysMem: 15G used (2291M wired, 5665M compressor), 124M unused.\nVM: 367T vsize, 57G framework vsize, 2846113(8) swapins, 3966845(0) swapouts.\nNetworks: packets: 43641775/30G in, 59232874/66G out.\nDisks: 440436697/8925G read, 71768070/1024G written.\n\n\nProcesses: 678 total, 39 running, 639 sleeping, 4233 threads \n2026/12/11 23:47:34\nLoad Avg: 8.22, 4.61, 4.39 \nCPU usage: 21.67% user, 9.77% sys, 68.55% idle \nSharedLibs: 546M resident, 106M data, 82M linkedit.\nMemRegions: 0 total, 0B resident, 234M private, 1211M shared.\nPhysMem: 15G used (2469M wired, 5606M compressor), 80M unused.\nVM: 366T vsize, 57G framework vsize, 2846113(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43642430/30G in, 59233467/66G out.\nDisks: 440437927/8925G read, 71768451/1024G written.\n\n\n"
+      },
+      {
+        "attempt": 6,
+        "idle_percent_all_samples": [
+          26.71,
+          45.16,
+          68.91
+        ],
+        "passed": false,
+        "raw_top": "Processes: 678 total, 32 running, 646 sleeping, 4231 threads \n2026/12/11 23:47:35\nLoad Avg: 8.22, 4.61, 4.39 \nCPU usage: 48.12% user, 25.15% sys, 26.71% idle \nSharedLibs: 546M resident, 110M data, 82M linkedit.\nMemRegions: 765775 total, 3493M resident, 261M private, 1179M shared.\nPhysMem: 15G used (2459M wired, 5597M compressor), 87M unused.\nVM: 366T vsize, 57G framework vsize, 2846113(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43642678/30G in, 59233662/66G out.\nDisks: 440438831/8925G read, 71768458/1024G written.\n\n\nProcesses: 677 total, 15 running, 662 sleeping, 4195 threads \n2026/12/11 23:47:40\nLoad Avg: 9.56, 4.95, 4.51 \nCPU usage: 38.47% user, 16.36% sys, 45.16% idle \nSharedLibs: 546M resident, 110M data, 82M linkedit.\nMemRegions: 0 total, 0B resident, 261M private, 1179M shared.\nPhysMem: 15G used (2467M wired, 5548M compressor), 82M unused.\nVM: 366T vsize, 57G framework vsize, 2846113(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43643266/30G in, 59234115/66G out.\nDisks: 440449741/8925G read, 71768790/1024G written.\n\n\nProcesses: 677 total, 3 running, 674 sleeping, 4147 threads \n2026/12/11 23:47:46\nLoad Avg: 8.95, 4.90, 4.50 \nCPU usage: 21.30% user, 9.77% sys, 68.91% idle \nSharedLibs: 546M resident, 110M data, 82M linkedit.\nMemRegions: 0 total, 0B resident, 261M private, 1179M shared.\nPhysMem: 15G used (2293M wired, 5569M compressor), 70M unused.\nVM: 366T vsize, 57G framework vsize, 2846113(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43643492/30G in, 59234234/66G out.\nDisks: 440465975/8925G read, 71768829/1024G written.\n\n\n"
+      }
+    ]
+  }
+}

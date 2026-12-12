@@ -1,0 +1,19 @@
+{
+  "original_sha256": "e0e435431f815ddcdbc164708b077436f3bdb70c69b1e69bfe845e50037c733e",
+  "receipt": {
+    "minimum_recent_idle_percent": 85,
+    "scope": "Two consecutive5s aggregate CPU samples before native start,first cumulative sampleignored. Installedapps/foreigncompilers/read-onlylocks excluded too. Admission only,not guestclock or workcap. No guarantee of Pcoreassignment/GPUidleness; no native retries.",
+    "observations": [
+      {
+        "attempt": 1,
+        "idle_percent_all_samples": [
+          84.93,
+          96.43,
+          97.53
+        ],
+        "passed": true,
+        "raw_top": "Processes: 668 total, 2 running, 666 sleeping, 4134 threads \n2026/12/11 23:43:18\nLoad Avg: 6.85, 3.42, 4.14 \nCPU usage: 3.8% user, 11.97% sys, 84.93% idle \nSharedLibs: 499M resident, 77M data, 79M linkedit.\nMemRegions: 764684 total, 3223M resident, 190M private, 741M shared.\nPhysMem: 15G used (1995M wired, 5709M compressor), 692M unused.\nVM: 362T vsize, 57G framework vsize, 2845890(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43625808/30G in, 59209847/66G out.\nDisks: 439982420/8918G read, 71753665/1024G written.\n\n\nProcesses: 668 total, 2 running, 666 sleeping, 3986 threads \n2026/12/11 23:43:23\nLoad Avg: 6.10, 3.37, 4.11 \nCPU usage: 1.74% user, 1.81% sys, 96.43% idle \nSharedLibs: 499M resident, 77M data, 79M linkedit.\nMemRegions: 0 total, 0B resident, 190M private, 741M shared.\nPhysMem: 15G used (1995M wired, 5694M compressor), 658M unused.\nVM: 362T vsize, 57G framework vsize, 2845890(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43625941/30G in, 59209949/66G out.\nDisks: 439982654/8918G read, 71753691/1024G written.\n\n\nProcesses: 668 total, 3 running, 665 sleeping, 3997 threads \n2026/12/11 23:43:28\nLoad Avg: 5.61, 3.31, 4.09 \nCPU usage: 1.17% user, 1.29% sys, 97.53% idle \nSharedLibs: 499M resident, 77M data, 79M linkedit.\nMemRegions: 0 total, 0B resident, 190M private, 741M shared.\nPhysMem: 15G used (1994M wired, 5691M compressor), 650M unused.\nVM: 362T vsize, 57G framework vsize, 2845890(0) swapins, 3966845(0) swapouts.\nNetworks: packets: 43626070/30G in, 59210058/66G out.\nDisks: 439982741/8918G read, 71753693/1024G written.\n\n\n"
+      }
+    ]
+  }
+}

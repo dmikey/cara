@@ -1,0 +1,841 @@
+{
+  "passed": true,
+  "pid": 20515,
+  "scope": "Timer-based running-thread CPU sample weights, not measured individual CPU durations or GPU time. Kernel stacks requested; actual model and resolved native-process kernel frames must be separately validated by the strict trace gate. Kernel-entry sample weights do not measure syscall duration. Statistical aliasing/unresolved stacks possible. Categories mutually exclusive by documented precedence; inclusive symbol weights NOT additive. No rawenvironment or sourcepaths included.",
+  "window": {
+    "start_ns": 13728178458,
+    "end_ns": 20372191166,
+    "exact_guest_roi": true,
+    "first_selected_sample_ns": 13728462375,
+    "last_selected_sample_ns": 20367463083
+  },
+  "sample_count": 6871,
+  "sample_weight_ns": 6871000000,
+  "thread_states": {
+    "Running": 6871
+  },
+  "unresolved_empty_stacks": 0,
+  "exclusive_categories": {
+    "guest_gpu_commands_other": 1892000000,
+    "other_or_unattributed": 1124000000,
+    "command_submission": 545000000,
+    "driver_other": 1446000000,
+    "guest_jit_and_callbacks_other": 1779000000,
+    "render_pass_descriptors": 85000000
+  },
+  "leaf_modules": {
+    "cara": 1537000000,
+    "kernel.release.t8103": 418000000,
+    "libsystem_platform.dylib": 687000000,
+    "com.apple.iokit.IOGPUFamily": 182000000,
+    "AGXMetal13_3": 355000000,
+    "<unknown>": 1398000000,
+    "AppleMetalOpenGLRenderer": 631000000,
+    "IOGPU": 72000000,
+    "libobjcMsgSend2.dylib": 65000000,
+    "com.apple.AGXG13G": 180000000,
+    "libSDL3.0.dylib": 8000000,
+    "libobjc.A.dylib": 76000000,
+    "libsystem_malloc.dylib": 153000000,
+    "libsystem_pthread.dylib": 89000000,
+    "libdispatch.dylib": 33000000,
+    "CoreFoundation": 32000000,
+    "GLEngine": 204000000,
+    "libdyld.dylib": 201000000,
+    "Metal": 247000000,
+    "com.apple.kec.pthread": 37000000,
+    "libobjcMsgSend.dylib": 45000000,
+    "AudioToolbox": 15000000,
+    "libGL.dylib": 27000000,
+    "libc++.1.dylib": 18000000,
+    "libsystem_kernel.dylib": 40000000,
+    "libc++abi.dylib": 38000000,
+    "IOKit": 3000000,
+    "libCVMSPluginSupport.dylib": 11000000,
+    "libsystem_m.dylib": 13000000,
+    "libobjcMsgSend21.dylib": 7000000,
+    "AudioToolboxCore": 1000000,
+    "libsystem_blocks.dylib": 10000000,
+    "libsystem_featureflags.dylib": 1000000,
+    "libsystem_darwin.dylib": 4000000,
+    "libsystem_trace.dylib": 2000000,
+    "com.apple.driver.AppleA7IOP-ASCWrap-v4": 3000000,
+    "AppKit": 6000000,
+    "com.apple.filesystems.apfs": 2000000,
+    "GLRendererFloat": 2000000,
+    "HIServices": 1000000,
+    "com.apple.iokit.IOSurface": 2000000,
+    "QuartzCore": 4000000,
+    "FramePacing": 1000000,
+    "libswiftCore.dylib": 1000000,
+    "com.apple.driver.RTBuddy": 1000000,
+    "HIToolbox": 2000000,
+    "Foundation": 3000000,
+    "com.apple.driver.AppleA7IOP": 1000000,
+    "com.apple.AGXFirmwareKextG13GRTBuddy": 1000000,
+    "com.apple.security.sandbox": 1000000
+  },
+  "core_weights": {
+    "CPU 5 (P Core)": 2530000000,
+    "CPU 7 (P Core)": 560000000,
+    "CPU 4 (P Core)": 2841000000,
+    "CPU 6 (P Core)": 803000000,
+    "CPU 0 (E Core)": 47000000,
+    "CPU 2 (E Core)": 25000000,
+    "CPU 1 (E Core)": 33000000,
+    "CPU 3 (E Core)": 32000000
+  },
+  "threads": {
+    "10350331": {
+      "name": "Main Thread (0x9deefb) (cara, pid: 20515)",
+      "sample_count": 3753,
+      "sample_weight_ns": 3753000000,
+      "categories": {
+        "guest_gpu_commands_other": 1892000000,
+        "guest_jit_and_callbacks_other": 1779000000,
+        "other_or_unattributed": 82000000
+      }
+    },
+    "10350498": {
+      "name": "cara (0x9defa2) (cara, pid: 20515)",
+      "sample_count": 2797,
+      "sample_weight_ns": 2797000000,
+      "categories": {
+        "other_or_unattributed": 760000000,
+        "command_submission": 545000000,
+        "driver_other": 1407000000,
+        "render_pass_descriptors": 85000000
+      }
+    },
+    "10350560": {
+      "name": "SDLAudioP23 (0x9defe0) (cara, pid: 20515)",
+      "sample_count": 40,
+      "sample_weight_ns": 40000000,
+      "categories": {
+        "other_or_unattributed": 40000000
+      }
+    },
+    "10350457": {
+      "name": "cara (0x9def79) (cara, pid: 20515)",
+      "sample_count": 59,
+      "sample_weight_ns": 59000000,
+      "categories": {
+        "driver_other": 10000000,
+        "other_or_unattributed": 49000000
+      }
+    },
+    "10350459": {
+      "name": "cara (0x9def7b) (cara, pid: 20515)",
+      "sample_count": 81,
+      "sample_weight_ns": 81000000,
+      "categories": {
+        "other_or_unattributed": 67000000,
+        "driver_other": 14000000
+      }
+    },
+    "10350458": {
+      "name": "cara (0x9def7a) (cara, pid: 20515)",
+      "sample_count": 41,
+      "sample_weight_ns": 41000000,
+      "categories": {
+        "other_or_unattributed": 39000000,
+        "driver_other": 2000000
+      }
+    },
+    "10350566": {
+      "name": "AQConverterThread (0x9defe6) (cara, pid: 20515)",
+      "sample_count": 14,
+      "sample_weight_ns": 14000000,
+      "categories": {
+        "other_or_unattributed": 14000000
+      }
+    },
+    "10350460": {
+      "name": "cara (0x9def7c) (cara, pid: 20515)",
+      "sample_count": 81,
+      "sample_weight_ns": 81000000,
+      "categories": {
+        "other_or_unattributed": 68000000,
+        "driver_other": 13000000
+      }
+    },
+    "10350446": {
+      "name": "cara (0x9def6e) (cara, pid: 20515)",
+      "sample_count": 3,
+      "sample_weight_ns": 3000000,
+      "categories": {
+        "other_or_unattributed": 3000000
+      }
+    },
+    "10350570": {
+      "name": "com.apple.audio.IOThread.client (0x9defea) (cara, pid: 20515)",
+      "sample_count": 1,
+      "sample_weight_ns": 1000000,
+      "categories": {
+        "other_or_unattributed": 1000000
+      }
+    },
+    "10350414": {
+      "name": "cara (0x9def4e) (cara, pid: 20515)",
+      "sample_count": 1,
+      "sample_weight_ns": 1000000,
+      "categories": {
+        "other_or_unattributed": 1000000
+      }
+    }
+  },
+  "leaf_symbols": [
+    {
+      "module": "libsystem_platform.dylib",
+      "symbol": "_platform_memcmp",
+      "weight_ns": 300000000
+    },
+    {
+      "module": "cara",
+      "symbol": "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+      "weight_ns": 272000000
+    },
+    {
+      "module": "libdyld.dylib",
+      "symbol": "_tlv_get_addr",
+      "weight_ns": 201000000
+    },
+    {
+      "module": "libsystem_platform.dylib",
+      "symbol": "_platform_memmove",
+      "weight_ns": 183000000
+    },
+    {
+      "module": "cara",
+      "symbol": "std::__1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)3>(boost::icl::interval_map<unsigned int, std::__1::set<std::__1::shared_ptr<OpenGL::CachedSurface>, std::__1::less<std::__1::shared_ptr<OpenGL::CachedSurface>>, std::__1::allocator<std::__1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__1::optional<boost::icl::right_open_interval<unsigned int, std::__1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__1::less>*)",
+      "weight_ns": 114000000
+    },
+    {
+      "module": "cara",
+      "symbol": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+      "weight_ns": 110000000
+    },
+    {
+      "module": "libsystem_platform.dylib",
+      "symbol": "_platform_memset",
+      "weight_ns": 101000000
+    },
+    {
+      "module": "Metal",
+      "symbol": "-[_MTLDevice supportsFamily:withFamilyArray:count:]",
+      "weight_ns": 87000000
+    },
+    {
+      "module": "AppleMetalOpenGLRenderer",
+      "symbol": "<deduplicated_symbol>",
+      "weight_ns": 77000000
+    },
+    {
+      "module": "cara",
+      "symbol": "std::__1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)5>(boost::icl::interval_map<unsigned int, std::__1::set<std::__1::shared_ptr<OpenGL::CachedSurface>, std::__1::less<std::__1::shared_ptr<OpenGL::CachedSurface>>, std::__1::allocator<std::__1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__1::optional<boost::icl::right_open_interval<unsigned int, std::__1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__1::less>*)",
+      "weight_ns": 67000000
+    },
+    {
+      "module": "libobjcMsgSend2.dylib",
+      "symbol": "objc_msgSend",
+      "weight_ns": 65000000
+    },
+    {
+      "module": "AppleMetalOpenGLRenderer",
+      "symbol": "GLDContextRec::loadCurrentTextures(unsigned int, unsigned long long const*)",
+      "weight_ns": 65000000
+    },
+    {
+      "module": "cara",
+      "symbol": "OpenGL::RasterizerCacheOpenGL::InvalidateRegion(unsigned int, unsigned int, std::__1::shared_ptr<OpenGL::CachedSurface> const&, OpenGL::SurfaceInvalidationOrigin, OpenGL::SurfaceInvalidationContext const*)",
+      "weight_ns": 62000000
+    },
+    {
+      "module": "libsystem_pthread.dylib",
+      "symbol": "pthread_self",
+      "weight_ns": 61000000
+    },
+    {
+      "module": "libsystem_platform.dylib",
+      "symbol": "__bzero",
+      "weight_ns": 59000000
+    },
+    {
+      "module": "AppleMetalOpenGLRenderer",
+      "symbol": "GLDContextRec::setTexturesAndSamplersInternal(PipelineType, unsigned int, SetSamplerStateIMPCache*, SetSamplerStateLODIMPCache*, SetTextureIMPCache*)::'lambda'(unsigned int, unsigned int)::operator()(unsigned int, unsigned int) const",
+      "weight_ns": 53000000
+    },
+    {
+      "module": "libsystem_malloc.dylib",
+      "symbol": "_xzm_malloc_tc",
+      "weight_ns": 48000000
+    },
+    {
+      "module": "AppleMetalOpenGLRenderer",
+      "symbol": "std::__1::pair<std::__1::__hash_iterator<std::__1::__hash_node<GLRResource*, void*>*>, bool> std::__1::__hash_table<GLRResource*, std::__1::hash<GLRResource*>, std::__1::equal_to<GLRResource*>, std::__1::allocator<GLRResource*>>::__emplace_unique[abi:nqn220106]<GLRResource*&>(GLRResource*&)::'lambda'(GLRResource* const&, GLRResource*&)::operator()(GLRResource* const&, GLRResource*&) const",
+      "weight_ns": 47000000
+    },
+    {
+      "module": "cara",
+      "symbol": "Pica::VertexLoader::Setup(Pica::PipelineRegs const&)",
+      "weight_ns": 42000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000bbf9058",
+      "weight_ns": 41000000
+    },
+    {
+      "module": "libobjcMsgSend.dylib",
+      "symbol": "objc_msgSend",
+      "weight_ns": 40000000
+    },
+    {
+      "module": "cara",
+      "symbol": "OpenGL::CommandQueue::(anonymous namespace)::Record(std::__1::function<void ()>, unsigned long, OpenGL::CommandQueue::RpcApi)",
+      "weight_ns": 39000000
+    },
+    {
+      "module": "AGXMetal13_3",
+      "symbol": "AGX::RenderContext<AGX::G13::Encoders, AGX::G13::Classes, AGX::G13::ObjClasses, AGX::G13::CommandEncoding>::encodeAndEmitRenderState(AGX::G13::VertexProgramVariant const*, AGX::G13::FragmentProgramVariant const*, AGX::G13::FixedLayoutUserArgumentTable*, AGX::G13::FixedLayoutUserArgumentTable*, AGX::RenderDirtyBits<AGX::G13::Classes>&, bool)",
+      "weight_ns": 39000000
+    },
+    {
+      "module": "cara",
+      "symbol": "boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>::iterator boost::icl::segmental::join_under<boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>>(boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>&, boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>::value_type const&, boost::icl::interval_set<unsigned int, std::__1::less, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator>::iterator)",
+      "weight_ns": 36000000
+    },
+    {
+      "module": "cara",
+      "symbol": "OpenGL::RasterizerOpenGL::NotifyPicaRegisterChanged(unsigned int)",
+      "weight_ns": 35000000
+    },
+    {
+      "module": "GLEngine",
+      "symbol": "gleUpdateDeferredStateGL3",
+      "weight_ns": 32000000
+    },
+    {
+      "module": "libsystem_malloc.dylib",
+      "symbol": "_xzm_free_tc",
+      "weight_ns": 31000000
+    },
+    {
+      "module": "AppleMetalOpenGLRenderer",
+      "symbol": "GLDContextRec::setRenderSamplersAndTextures()",
+      "weight_ns": 30000000
+    },
+    {
+      "module": "AGXMetal13_3",
+      "symbol": "-[AGXG13GFamilyRenderContext initWithCommandBuffer:descriptor:subEncoderIndex:framebuffer:]",
+      "weight_ns": 30000000
+    },
+    {
+      "module": "cara",
+      "symbol": "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+      "weight_ns": 29000000
+    },
+    {
+      "module": "Metal",
+      "symbol": "MTLPixelFormatGetInfoForFeatureSetQuery(MTLPixelFormatQuery&, MTLPixelFormat)",
+      "weight_ns": 28000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000bb259e0",
+      "weight_ns": 27000000
+    },
+    {
+      "module": "com.apple.AGXG13G",
+      "symbol": "AGXAllocationList2::initWithSharedResourceList(IOGPUDevice*, AGXSharedStreamParser&)",
+      "weight_ns": 26000000
+    },
+    {
+      "module": "<unknown>",
+      "symbol": "0x1248c8b95",
+      "weight_ns": 25000000
+    },
+    {
+      "module": "com.apple.kec.pthread",
+      "symbol": "psynch_cvcontinue",
+      "weight_ns": 24000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000c0e9378",
+      "weight_ns": 24000000
+    },
+    {
+      "module": "kernel.release.t8103",
+      "symbol": "0xfffffe000bd09100",
+      "weight_ns": 24000000
+    },
+    {
+      "module": "cara",
+      "symbol": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+      "weight_ns": 23000000
+    },
+    {
+      "module": "com.apple.AGXG13G",
+      "symbol": "AGXChannel::allocateSpillBufferData(AGXCommandDescriptor*, AGXSpillDesc*, bool, AGXSpillBufferAllocError*)",
+      "weight_ns": 23000000
+    },
+    {
+      "module": "libsystem_malloc.dylib",
+      "symbol": "_free",
+      "weight_ns": 22000000
+    },
+    {
+      "module": "AppleMetalOpenGLRenderer",
+      "symbol": "GLDObject::release() const",
+      "weight_ns": 21000000
+    },
+    {
+      "module": "libsystem_kernel.dylib",
+      "symbol": "mach_absolute_time",
+      "weight_ns": 21000000
+    },
+    {
+      "module": "cara",
+      "symbol": "OpenGL::OpenGLState::Apply() const",
+      "weight_ns": 21000000
+    },
+    {
+      "module": "libsystem_platform.dylib",
+      "symbol": "os_unfair_lock_unlock",
+      "weight_ns": 21000000
+    },
+    {
+      "module": "com.apple.iokit.IOGPUFamily",
+      "symbol": "IOGPUCommandDescriptor::addMemory(IOGPUMemory*)",
+      "weight_ns": 20000000
+    },
+    {
+      "module": "AGXMetal13_3",
+      "symbol": "-[AGXG13GFamilyRenderContext setVertexTexture:atIndex:]",
+      "weight_ns": 20000000
+    },
+    {
+      "module": "cara",
+      "symbol": "thread-local wrapper routine for Cara::gpu_completion_policy",
+      "weight_ns": 19000000
+    },
+    {
+      "module": "GLEngine",
+      "symbol": "glDrawArrays_ACC_GL3Exec",
+      "weight_ns": 18000000
+    },
+    {
+      "module": "com.apple.iokit.IOGPUFamily",
+      "symbol": "IOGPUCommandDescriptor::prepare(unsigned int)",
+      "weight_ns": 18000000
+    },
+    {
+      "module": "cara",
+      "symbol": "Pica::CommandProcessor::RepeatStateEnabled()",
+      "weight_ns": 18000000
+    }
+  ],
+  "inclusive_symbols": [
+    {
+      "symbol": "RunNativeMain(int, char**)",
+      "weight_ns": 3753000000
+    },
+    {
+      "symbol": "start",
+      "weight_ns": 3753000000
+    },
+    {
+      "symbol": "main",
+      "weight_ns": 3753000000
+    },
+    {
+      "symbol": "Core::System::RunLoop()",
+      "weight_ns": 3745000000
+    },
+    {
+      "symbol": "Kernel::KernelSystem::Run(ARM_Interface*)",
+      "weight_ns": 3664000000
+    },
+    {
+      "symbol": "ARM_Dynarmic::Run()",
+      "weight_ns": 3663000000
+    },
+    {
+      "symbol": "thread_start",
+      "weight_ns": 2856000000
+    },
+    {
+      "symbol": "_pthread_start",
+      "weight_ns": 2856000000
+    },
+    {
+      "symbol": "Common::HostRenderQueue::WorkerMain()",
+      "weight_ns": 2797000000
+    },
+    {
+      "symbol": "void* std::__1::__thread_proxy[abi:nqe220106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, Common::HostRenderQueue::HostRenderQueue(unsigned long, unsigned long, std::__1::function<void ()>, std::__1::function<void ()>)::'lambda'()>>(void*)",
+      "weight_ns": 2797000000
+    },
+    {
+      "symbol": "Kernel::SVC::CallSVC(unsigned int)",
+      "weight_ns": 2058000000
+    },
+    {
+      "symbol": "Kernel::SVCContext::CallSVC(unsigned int)",
+      "weight_ns": 2058000000
+    },
+    {
+      "symbol": "void Kernel::SVCWrapper<Kernel::SVC>::Wrap<&Kernel::SVC::SendSyncRequest(unsigned int)>()",
+      "weight_ns": 2044000000
+    },
+    {
+      "symbol": "Kernel::SVC::SendSyncRequest(unsigned int)",
+      "weight_ns": 2042000000
+    },
+    {
+      "symbol": "0x124d3c39f",
+      "weight_ns": 2039000000
+    },
+    {
+      "symbol": "Kernel::ClientSession::SendSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+      "weight_ns": 2039000000
+    },
+    {
+      "symbol": "Kernel::ServerSession::HandleSyncRequest(std::__1::shared_ptr<Kernel::Thread>)",
+      "weight_ns": 2036000000
+    },
+    {
+      "symbol": "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)",
+      "weight_ns": 2023000000
+    },
+    {
+      "symbol": "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+      "weight_ns": 2020000000
+    },
+    {
+      "symbol": "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+      "weight_ns": 1870000000
+    },
+    {
+      "symbol": "std::__1::__function::__func<OpenGL::CommandQueue::Flush()::$_0, void ()>::operator()()",
+      "weight_ns": 1862000000
+    },
+    {
+      "symbol": "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+      "weight_ns": 1816000000
+    },
+    {
+      "symbol": "glDrawArrays_ACC_GL3Exec",
+      "weight_ns": 1591000000
+    },
+    {
+      "symbol": "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)",
+      "weight_ns": 1485000000
+    },
+    {
+      "symbol": "OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+      "weight_ns": 1121000000
+    },
+    {
+      "symbol": "gldRenderVertexArray(GLDContextRec*, unsigned int, unsigned int, int, int, unsigned int, void const*, int, void const*)",
+      "weight_ns": 820000000
+    },
+    {
+      "symbol": "gleDoDrawDispatchCoreGL3",
+      "weight_ns": 750000000
+    },
+    {
+      "symbol": "0xfffffe000bb23434",
+      "weight_ns": 723000000
+    },
+    {
+      "symbol": "0xfffffe000bd09100",
+      "weight_ns": 722000000
+    },
+    {
+      "symbol": "std::__1::__function::__func<std::__1::__invoke_result_impl<void, __decay(OpenGL::CommandQueue::(anonymous namespace)::TransactionBool(OpenGL::DriverTransactions::Kind, std::__1::function<bool ()> const&)::$_4)&>::type Common::HostRenderQueue::Call<OpenGL::CommandQueue::(anonymous namespace)::TransactionBool(OpenGL::DriverTransactions::Kind, std::__1::function<bool ()> const&)::$_4>(OpenGL::CommandQueue::(anonymous namespace)::TransactionBool(OpenGL::DriverTransactions::Kind, std::__1::function<bool ()> const&)::$_4&&, unsigned long)::'lambda'(), void ()>::operator()()",
+      "weight_ns": 694000000
+    },
+    {
+      "symbol": "OpenGL::BlitTextures(unsigned int, Common::Rectangle<unsigned int> const&, unsigned int, Common::Rectangle<unsigned int> const&, OpenGL::SurfaceParams::SurfaceType, bool)",
+      "weight_ns": 669000000
+    },
+    {
+      "symbol": "std::__1::__function::__func<OpenGL::CommandQueue::(anonymous namespace)::TransactionVoid(OpenGL::DriverTransactions::Kind, std::__1::function<void ()> const&)::$_0, bool ()>::operator()()",
+      "weight_ns": 616000000
+    },
+    {
+      "symbol": "GLDContextRec::flushContext(bool)",
+      "weight_ns": 587000000
+    },
+    {
+      "symbol": "glBlitFramebufferEXT_Exec",
+      "weight_ns": 585000000
+    },
+    {
+      "symbol": "glBlitFramebuffer",
+      "weight_ns": 585000000
+    },
+    {
+      "symbol": "_dispatch_client_callout",
+      "weight_ns": 579000000
+    },
+    {
+      "symbol": "gleBlitFramebuffer",
+      "weight_ns": 576000000
+    },
+    {
+      "symbol": "gldBlitFramebufferData",
+      "weight_ns": 574000000
+    },
+    {
+      "symbol": "0xfffffe000bd03174",
+      "weight_ns": 567000000
+    },
+    {
+      "symbol": "_dispatch_lane_barrier_sync_invoke_and_complete",
+      "weight_ns": 547000000
+    },
+    {
+      "symbol": "-[_MTLCommandQueue submitCommandBuffer:]",
+      "weight_ns": 547000000
+    },
+    {
+      "symbol": "__40-[_MTLCommandQueue submitCommandBuffer:]_block_invoke",
+      "weight_ns": 547000000
+    },
+    {
+      "symbol": "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+      "weight_ns": 545000000
+    },
+    {
+      "symbol": "iokit_user_client_trap",
+      "weight_ns": 536000000
+    },
+    {
+      "symbol": "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+      "weight_ns": 535000000
+    },
+    {
+      "symbol": "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+      "weight_ns": 534000000
+    },
+    {
+      "symbol": "IOGPUCommandQueueSubmitCommandBuffers",
+      "weight_ns": 532000000
+    },
+    {
+      "symbol": "0xfffffe000c408490",
+      "weight_ns": 530000000
+    },
+    {
+      "symbol": "IOGPUDeviceUserClient::t_submit_command_buffer(unsigned long, unsigned long, unsigned long, unsigned long)",
+      "weight_ns": 520000000
+    },
+    {
+      "symbol": "IOGPUCommandQueue::submit_command_buffers(IOGPUCommandQueueCommandBufferArgs const*, unsigned long long, unsigned long long, unsigned int*)",
+      "weight_ns": 517000000
+    },
+    {
+      "symbol": "IOGPUCommandQueue::submit_command_buffer(IOGPUCommandQueueCommandBufferArgs const*)",
+      "weight_ns": 509000000
+    },
+    {
+      "symbol": "GLDContextRec::setRenderState(unsigned int)",
+      "weight_ns": 490000000
+    },
+    {
+      "symbol": "IOGPUCommandQueue::submitCommandBuffer(IOGPUCommandQueueCommandBufferArgs const*)",
+      "weight_ns": 470000000
+    },
+    {
+      "symbol": "IOGPUCommandQueue::processCommandBuffer(IOGPUCommandQueueCommandBufferArgs const*)",
+      "weight_ns": 456000000
+    },
+    {
+      "symbol": "gldUpdateDispatch",
+      "weight_ns": 456000000
+    },
+    {
+      "symbol": "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+      "weight_ns": 446000000
+    },
+    {
+      "symbol": "IOGPUCommandQueue::processSegmentKernelCommands(IOGPUSegmentResourceList*, IOGPUKernelCommand const*, IOGPUKernelCommand const*, unsigned char const*, unsigned char const*, IOGPUCommandQueueCommandBufferArgs const*)",
+      "weight_ns": 369000000
+    },
+    {
+      "symbol": "AGXCommandQueue::processSegmentKernelCommand(IOGPUSegmentResourceList*, IOGPUKernelCommand const*, IOGPUKernelCommand const*, unsigned char const*, unsigned char const*, IOGPUCommandQueueCommandBufferArgs const*)",
+      "weight_ns": 369000000
+    },
+    {
+      "symbol": "GLDContextRec::setRenderSamplersAndTextures()",
+      "weight_ns": 351000000
+    },
+    {
+      "symbol": "AGXCommandQueue::processRender(AGXHardwareKernelCommand const&, AGXRenderHardwareKernelCommand const&, AGXSegmentKernelCommand const&, unsigned long long, unsigned long long, bool, bool, CompositeSubtypeState*)",
+      "weight_ns": 346000000
+    },
+    {
+      "symbol": "OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool)",
+      "weight_ns": 332000000
+    },
+    {
+      "symbol": "GLDContextRec::setTexturesAndSamplersInternal(PipelineType, unsigned int, SetSamplerStateIMPCache*, SetSamplerStateLODIMPCache*, SetTextureIMPCache*)::'lambda'(unsigned int, unsigned int)::operator()(unsigned int, unsigned int) const",
+      "weight_ns": 316000000
+    },
+    {
+      "symbol": "_platform_memcmp",
+      "weight_ns": 301000000
+    },
+    {
+      "symbol": "Dynarmic::Backend::Arm64::AddressSpace::GetOrEmit(Dynarmic::IR::LocationDescriptor)",
+      "weight_ns": 273000000
+    },
+    {
+      "symbol": "start_wqthread",
+      "weight_ns": 262000000
+    },
+    {
+      "symbol": "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)",
+      "weight_ns": 255000000
+    },
+    {
+      "symbol": "gleUpdateDrawFramebufferState",
+      "weight_ns": 254000000
+    },
+    {
+      "symbol": "0x1248c8baf",
+      "weight_ns": 251000000
+    },
+    {
+      "symbol": "-[AGXG13GFamilyCommandBuffer renderCommandEncoderWithDescriptor:]",
+      "weight_ns": 249000000
+    },
+    {
+      "symbol": "GLDContextRec::beginRenderPass()",
+      "weight_ns": 239000000
+    },
+    {
+      "symbol": "gldUpdateDrawFramebuffer",
+      "weight_ns": 231000000
+    },
+    {
+      "symbol": "OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::FindWithIndexIdentity<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7, OpenGL::IndexPayloadReuse::Identity, bool)::'lambda'(unsigned long, bool)::operator()(unsigned long, bool) const",
+      "weight_ns": 231000000
+    },
+    {
+      "symbol": "OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::FindWithIndexIdentity<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7, OpenGL::IndexPayloadReuse::Identity, bool)",
+      "weight_ns": 231000000
+    },
+    {
+      "symbol": "-[AGXG13GFamilyRenderContext initWithCommandBuffer:descriptor:subEncoderIndex:framebuffer:]",
+      "weight_ns": 226000000
+    },
+    {
+      "symbol": "_tlv_get_addr",
+      "weight_ns": 201000000
+    },
+    {
+      "symbol": "MTLPixelFormatGetInfoForDevice",
+      "weight_ns": 200000000
+    },
+    {
+      "symbol": "GLDContextRec::endRenderPass(RenderPassEndReason)",
+      "weight_ns": 195000000
+    },
+    {
+      "symbol": "MTLPixelFormatGetInfoForFeatureSetQuery(MTLPixelFormatQuery&, MTLPixelFormat)",
+      "weight_ns": 190000000
+    },
+    {
+      "symbol": "GLDContextRec::updateTextureState(unsigned int, unsigned long long const*, unsigned int)",
+      "weight_ns": 189000000
+    },
+    {
+      "symbol": "_platform_memmove",
+      "weight_ns": 183000000
+    },
+    {
+      "symbol": "GLDTextureRec::isValidTexture()",
+      "weight_ns": 183000000
+    },
+    {
+      "symbol": "OpenGL::RasterizerCacheOpenGL::InvalidateRegion(unsigned int, unsigned int, std::__1::shared_ptr<OpenGL::CachedSurface> const&, OpenGL::SurfaceInvalidationOrigin, OpenGL::SurfaceInvalidationContext const*)",
+      "weight_ns": 182000000
+    },
+    {
+      "symbol": "_pthread_wqthread",
+      "weight_ns": 179000000
+    },
+    {
+      "symbol": "GLDContextRec::updateTextureState(unsigned int, unsigned long long const*, unsigned int)::$_0::operator()(unsigned int, unsigned int) const",
+      "weight_ns": 174000000
+    },
+    {
+      "symbol": "_dispatch_workloop_worker_thread",
+      "weight_ns": 165000000
+    },
+    {
+      "symbol": "_dispatch_lane_serial_drain",
+      "weight_ns": 160000000
+    },
+    {
+      "symbol": "AGXCommandQueue::processRenderSetup(AGXHardwareKernelCommand const&, AGXRenderHardwareKernelCommand const&, AGXSegmentKernelCommand const&, unsigned long long, unsigned long long, CompositeSubtypeState*, AGXTACommandDescriptor&, AGX3DCommandDescriptor&, AGXAllocationList2*, bool, AGXResource*, IOGPUEvent&, IOGPUEvent**, IOGPUEvent**, AGXUniqueResourceSet*)",
+      "weight_ns": 158000000
+    },
+    {
+      "symbol": "_dispatch_root_queue_drain_deferred_wlh",
+      "weight_ns": 153000000
+    },
+    {
+      "symbol": "_dispatch_lane_invoke",
+      "weight_ns": 152000000
+    },
+    {
+      "symbol": "OpenGL::RasterizerCacheOpenGL::GetTextureSurface(Pica::TexturingRegs::FullTextureConfig const&)",
+      "weight_ns": 151000000
+    },
+    {
+      "symbol": "OpenGL::RasterizerCacheOpenGL::GetTextureSurface(Pica::Texture::TextureInfo const&, unsigned int)",
+      "weight_ns": 150000000
+    },
+    {
+      "symbol": "OpenGL::RasterizerCacheOpenGL::GetFramebufferSurfaces(bool, bool, Common::Rectangle<int> const&)",
+      "weight_ns": 146000000
+    },
+    {
+      "symbol": "OpenGL::CommandQueue::(anonymous namespace)::Record(std::__1::function<void ()>, unsigned long, OpenGL::CommandQueue::RpcApi)",
+      "weight_ns": 145000000
+    },
+    {
+      "symbol": "_dispatch_mach_invoke",
+      "weight_ns": 141000000
+    },
+    {
+      "symbol": "_dispatch_mach_msg_invoke",
+      "weight_ns": 139000000
+    },
+    {
+      "symbol": "_dispatch_client_callout4",
+      "weight_ns": 138000000
+    },
+    {
+      "symbol": "__IOGPUNotificationQueueSetDispatchQueue_block_invoke",
+      "weight_ns": 138000000
+    },
+    {
+      "symbol": "IOGPUNotificationQueueDispatchAvailableCompletionNotifications",
+      "weight_ns": 137000000
+    },
+    {
+      "symbol": "AGXCommandQueue::addRenderToWorkqueue(AGXTACommandDescriptor*, AGX3DWorkQueue*)",
+      "weight_ns": 129000000
+    },
+    {
+      "symbol": "OpenGL::RasterizerCacheOpenGL::GetSurface(OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, bool)",
+      "weight_ns": 126000000
+    }
+  ]
+}

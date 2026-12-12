@@ -1,0 +1,17 @@
+{
+  "emulator/src/video_core/command_processor.cpp": {
+    "current_sha256": "02a7d691a73884475bee7df1bd4a09c0c7f0dca955ed6e01761c2a9b90b74aac",
+    "tested_mali_sha256": "bd3f1c7ed87189b091b612e88930c54d430bd70bbf32398cc4af81b51cf198ba",
+    "byte_equal": false
+  },
+  "emulator/src/video_core/command_processor.h": {
+    "current_sha256": "6ca532e9d27d9e111586e10f9f91df347750d7387845ee4b80f8d0d290e94671",
+    "tested_mali_sha256": "6ca532e9d27d9e111586e10f9f91df347750d7387845ee4b80f8d0d290e94671",
+    "byte_equal": true
+  },
+  "emulator/src/video_core/pica_completion_reference_self_test.inc": {
+    "current_sha256": "0178166b468552c0848fda11fee934f67a649270b56f17eb73fa2fb930fb4f7d",
+    "tested_mali_sha256": "0178166b468552c0848fda11fee934f67a649270b56f17eb73fa2fb930fb4f7d",
+    "byte_equal": true
+  }
+}

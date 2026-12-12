@@ -1,0 +1,27 @@
+{
+  "status": "SOURCE_REVIEW_PENDING_NO_ENGINE_BUILD",
+  "build_dir": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/build-mac-policy-reference-20261211",
+  "source": "Currentresearchbranch plusONLYexact613corepatch3files; preserveallM4sourceandverifiedM1privateflags; sourcecommitcleanbeforeconfigure",
+  "build_command": [
+    "python3",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/tools/build_native_metal.py",
+    "mac",
+    "--cpu-jit",
+    "--jobs",
+    "2",
+    "--prefix-path",
+    "/opt/homebrew",
+    "--build-dir",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/build-mac-policy-reference-20261211"
+  ],
+  "after": "BuildnormalcaraOpenGLtargetfromsameconfiguredtree; auditactualbinarysource/FP/noJITshader/LTOoff/PGOoff/compilerpolicy/resources",
+  "limits": "Originalownedmonitor, properhost3apps/locks/foreigncompilers, boundedconfigure/buildplan beforeexecution, nootherdevicejobs",
+  "prerequisites": [
+    "Independent3corefiles/sourcegatePASS",
+    "Existing104CPUoraclebyteequalandMacselectedwholeCPPmatchesrecordedtestedsource afterAndroid-onlylogsconditional",
+    "ActualMacscalarobjectcodegen gate showsoneaddresslookupafterBeginPicaCommandList/allheader+extra paths use livepointer; nullfallback/twoaccountingpoint reads retained",
+    "Cleanisolatedsourcecommit/normalCMakegeneratedFP; noheadercopy/statebypass"
+  ],
+  "runtime_next_not_released": "OneactualsamebinaryOFF/ONnormalbootcorrectnessfirst; noquietperformanceclaim. JIT100/all4timers/sound1x/pacing100/skip0/restoredM1flags/packing1/cache24/query0/fragment0/bytesonly1 identicalbotharms. Explicit0/1 policyflag+actualactivationmarker, allshared0..3000CPUstate/work+selectedbothLCD/filesexact; originalnative/GL/error/cleanupgates. No foreignsavestate/newseed requirednormalboot. Prospectivecorrectnessplanstillrequired.",
+  "public_default_change": false
+}

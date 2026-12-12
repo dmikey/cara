@@ -1,0 +1,70 @@
+{
+  "archive_scope": "Selected result fields; private raw process/guest inventories excluded",
+  "original_sha256": "7d8a76715d0c216f021f6a03d68e4fbfac7c063de9406ec12abcc3b6a39064ef",
+  "name": "M1",
+  "backend": "metal",
+  "passed": true,
+  "stats": {
+    "mean": 20.9290655225,
+    "p50": 20.133937500000002,
+    "p99": 27.509917,
+    "max": 29.514125,
+    "worst_refresh": 2542,
+    "worst_rolling_120": 21.7335934,
+    "worst_rolling_end": 2575,
+    "owner_cpu_ms_per_refresh": 17.094620835,
+    "process_cpu_ms_per_refresh": 23.5870775,
+    "work": {
+      "draw_requests": 278153,
+      "command_lists": 4782,
+      "display_transfers": 4782,
+      "texture_copies": 3985,
+      "fills": 6376,
+      "software_vertex_draws": 0,
+      "skipped_draws": 0
+    }
+  },
+  "panels": {
+    "800": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "d3438cdea6d4ffad09a615a4d6c11e1b007a4e4fea6a35998893c79fdbadf72c",
+      "top": "15f6b2fd0e2ab463e3bd9a810177d5b0a6248254c724645b0214472aac97d770",
+      "bottom": "1de2bbb370ffbf710189ff2e68ab701fc82b1e2bf0c6fd11090497ccf4cb642c",
+      "nonblack_top": 54760,
+      "nonblack_bottom": 76800
+    },
+    "1600": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "a7aaa6dcaad7942eef5fbcd0b621d17d1c37980703fa8d04c261ebd132ca19d3",
+      "top": "bfcf68222b537d136d545aad54b9a0257d207a4a96302ace6e8367c5eec6c557",
+      "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+      "nonblack_top": 96000,
+      "nonblack_bottom": 76800
+    },
+    "2400": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "f1b5b6728a0aa438edfd1306f20dc24ef168c244163195224a0d01c7106c8d00",
+      "top": "cac9f01f62fd7ccf064e4e0ac0a760ff45fd569fb9557a418e34517c4e64e3b8",
+      "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+      "nonblack_top": 90022,
+      "nonblack_bottom": 76800
+    },
+    "3000": {
+      "width": 400,
+      "height": 480,
+      "scale": 1,
+      "source_sha256": "4283784e2ce8372a0ddd9e080739a1f7ad63e108692ca5ce00e3a7c5a9401dac",
+      "top": "3299d2c3b66536aae9c2822eae76b8554a45becaaf4ff93d4b2fa21601ecfaf8",
+      "bottom": "021bb5eb70049c3e3d47e5ab03750d387273a702cc5bcc8b3ca426a19634b83f",
+      "nonblack_top": 94396,
+      "nonblack_bottom": 76800
+    }
+  },
+  "original_user_data_unchanged": true
+}

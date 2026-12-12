@@ -1,0 +1,8 @@
+{
+  "released": true,
+  "source_ready_sha256": "f2497cb260b4f27e82f40f7c4f12e3507da2ad263f01cec07cdbb767e36bb65f",
+  "runner_sha256": "ce2eb5a7d69304060687bc147401c3d1e0e29f4a7e2ecac54a1c55acc3d9960a",
+  "binary_ready_sha256": "6bc33ad891579e6d0cf5ee4c0eb6a80e2008e092c3243deb37267420a72b8da2",
+  "independent_reviewer": "/root/shared_renderer_review",
+  "scope": "ONEfirstsamebinarynew0bfeMacnormalbootOFF0thenON1ONLYOFFfullPASS; actualpointerbranchmarker+wholework/state/selectedscreens/files+ownedprocessgates. Noquietclaim/defaultactivation/install/retry."
+}

@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "source_ready_sha256": "ef1c9892d69e82d59fb89e4024e6eb5074cd57226c84bc7c77431401cf99f834",
+  "native_pid": 19009,
+  "native_selected_both_lcd_state_work_files_passed": true,
+  "owner_thread_id": 10342671,
+  "marker_times_ns": {
+    "2400": 9530134250,
+    "2800": 17901731166
+  },
+  "duplicate_model_rows_deduplicated": 2,
+  "roi_sample_count": 9373,
+  "roi_sample_weights_sha256": "55ab5683c3b118d9f8ee2225c2b057ad834b1650c1de92611f89e74b5ab6f115",
+  "record_waiting_threads": false,
+  "kernel_callstacks": true,
+  "source_runner_sha256": "cbadede9d261f689aff877c65c2a3aec66dd1c141929eeb708186aeee9e42182",
+  "scope": "Ownprocess runningCPU samples aligned byexact2400/2800 markers. Weight is statisticalsample contribution, not individualCPUduration orphysicalGPUtime; Kernel frame symbols are statistical observations, not perAPI measured durations or a quiet performance comparison. Native selectedcorrectness, stable ownPID/ownerID threadCSV andclean groups passed; raw taskcounterABI not reinterpreted by this reader. Rawtoc/environment remainprivate; summaries whitelist safe fields.",
+  "native_result_sha256": "1900b7fa5913daecb14b9f1d71908f1b3abd0145ecbd5ce6db194380a5b3ab1e",
+  "toc_sha256": "76292dbf2ec81a53dfb0beae5fcced106a5c29aca02203738ba80dcf8a8f369f",
+  "signposts_sha256": "a8fd5f58489db76c648e9f4b7c5dfda44bf869d0ba5d5cd548d0c7efff621f9a",
+  "samples_sha256": "bcc4cf868b1830b6cfdb0bc9c774b482283970722630006637ab274c0b3e5504",
+  "usable_native_kernel_samples": 963,
+  "kernel_stacks_sha256": "9e72c938b5e8e99a29b4568fa4d207420bf4d92882ebc71406f0d717813e9923",
+  "postexit_receipts_sha256": {
+    "recorder": "c9e550ad53230424738dc9f0fa5a0e64586c8902b1d65742b3aba2c08f2ecf81",
+    "export-toc": "926f5e21a57fb11af2083f77a15b8a7311ddb98b825708acaade002bf2a0954c",
+    "export-signposts": "c11ea798c80c5f77a0d17a7fae573cdd6cfb7369e017999df9e89baee7beb254",
+    "export-samples": "46c87821a8edbcdb79f3cfe914fa4cfcb73a3d9a58eb2c752780e5d8df24d470"
+  },
+  "recorder_result_sha256": "0100253e872943b10a84b13805b76789500979e7d0f84bf0bc8b9a2a8ba9ad82",
+  "analysis_receipt_sha256": "2186eb44ddc96d866f96ec5da14843210965e18ba41485768e16bb4e91d6a002",
+  "provisional_gate_sha256": "097314413a596df29a022da793876230d6d322dc3e4d1f0d48b40df3dccaaf32"
+}

@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "name": "clean",
+      "passed": true,
+      "receipt_sha256": "7bdc36553a672795adb9e278a7183e20fdb301ba3c78e76a5a6ff1433f6f2849"
+    },
+    {
+      "name": "nonzero",
+      "passed": true,
+      "receipt_sha256": "ed58bca86d5b383954d009deaed3218c7ddbd21d0988c0507fda5b6170291a00"
+    },
+    {
+      "name": "log-bound",
+      "passed": true,
+      "receipt_sha256": "2a2cf82eaf648f4573d63b71499a36e83602fecd67bee856bdbe7cc716d2f156"
+    },
+    {
+      "name": "leader-reaped-subgroup",
+      "passed": true,
+      "receipt_sha256": "eca2dec581c14c48377780e179c7a32d91eb304e79499ecc27c7689a18330d73"
+    },
+    {
+      "name": "cleanup-inventory-failure",
+      "passed": true,
+      "receipt_sha256": "8323be1bf8f480773cc2f6623735a98c32e448ff10396f502f1a9871a19fab5d"
+    }
+  ],
+  "recording_source_sha256": "98b3e36243a8005587d2558485169eaedaa073423c19ef8d5acfbfd2852b29f9",
+  "fixture_source_sha256": "99fdfb64f078921b1833f1671baa70d7ad410e519c283d8704c558eb8fa6969a",
+  "scope": "CPU-only SYNTHETIC Python lifecycle cases; no compiler/emulator/Metal/GPU/device/profile launched. Actual clean/nonzero/log1MiB/leader-reaped-owned-subgroup TERM-to-KILL and single inventory-failure cleanup all checked. No throughput or game proof."
+}

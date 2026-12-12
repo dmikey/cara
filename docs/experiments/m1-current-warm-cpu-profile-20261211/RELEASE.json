@@ -1,0 +1,13 @@
+{
+  "released": true,
+  "source_ready_sha256": "5d72276c48cf83e99f3b633e09930974ff2cb1951ab0d1b692bf3af658c6781f",
+  "correctness_sha256": "72b844ee68351125ce1988155d773b93df7b3f98eac357aa1ba4580f9563d7b7",
+  "component_sha256": "a1d35dc30029b76b0b34de5d94c3e97935fc00656aa84d0d4f33897566ab1f74",
+  "runner_sha256": "42b48b32d12413499d5438eaca453e04065d8be070e801f50cb56e9c85fc2596",
+  "plan_sha256": "ea01c49bbc5f36aea7afb93cbad014d46941156120f557f5fab5e2ff14130259",
+  "helpers_sha256": "d84b4567d32fd090538fbe846ad64967f691e999b7f8fba7874fe06d89224523",
+  "profile_source_ready_sha256": "ef1c9892d69e82d59fb89e4024e6eb5074cd57226c84bc7c77431401cf99f834",
+  "independent_review_sha256": "f7ae6362a3e5884c5263e51312943b867fc7a989ae10b56f203cb6ae18425009",
+  "cpu_lifecycle_gate_sha256": "f35113293c0d9315c7414f8df57b5310d305b420e6722c378527e70a3a063cc0",
+  "scope": "FirstcurrentfdfM1matchedwarmCPU/kernel diagnosticMetalbytesonlyON thenGLONLYfullfirstgatePASS; no85%quietadmission, noquietgain/defaultactivationclaim; parenthostslotapprovedafterMaliCP2ended. Eachnativeonce,stopfirstfailure,noautoretry."
+}

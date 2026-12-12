@@ -1,0 +1,9 @@
+{
+  "archive_scope": "Selected result fields; private raw process/guest inventories excluded",
+  "original_sha256": "4077c9469d6b59ae4f738f7c506af950cbfbd609f7d7b71a4f8a897f91c9edc9",
+  "name": "O2",
+  "backend": "metal",
+  "passed": false,
+  "failure": "RuntimeError('M1 not quiet: no two consecutive>=85%idle five-second samples within six read-only probes; no nextnative launched')",
+  "original_user_data_unchanged": true
+}

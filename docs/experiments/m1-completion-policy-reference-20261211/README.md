@@ -1,0 +1,3 @@
+# Retained m1-completion-policy-reference-20261211 evidence
+
+See [the report](../../m1-completion-policy-reference-20261211.md). Files here are an exact archive of frozen source/gates plus explicitly labeled summaries. Private originals remain at `/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-completion-policy-reference-20261211`. No ROM, game saves, raw LCD captures, compiled binaries, raw traces or original-user-data inventories are included. JSON source-ready records bind private originals; they are not rewritten to pretend the archive relocates runnable prerequisites. Historical scripts are evidence, not instructions to rerun closed experiments. The invalid offline Python attempt is retained verbatim with a `.txt` suffix.

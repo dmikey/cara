@@ -1,0 +1,247 @@
+{
+  "passed": true,
+  "pid": 20515,
+  "owner_id": 10350331,
+  "selected_owner_samples": 3753,
+  "source_samples_sha256": "5169b57bb14671117f41723a31f0ca83eebf65876e457757be8adf343e02d6d2",
+  "groups": {
+    "_tlv_get_addr": {
+      "samples": 198,
+      "statistical_weight_ns": 198000000,
+      "all_process_leaf_weight_ns": 201000000,
+      "nearest_three_Cara_callers": [
+        {
+          "callers": [
+            "thread-local wrapper routine for Cara::gpu_completion_policy",
+            "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+            "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)"
+          ],
+          "weight_ns": 97000000
+        },
+        {
+          "callers": [
+            "Pica::CommandProcessor::WritePicaReg(unsigned int, unsigned int, unsigned int, VideoCore::RasterizerInterface*, bool)",
+            "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+            "void GPU::Write<unsigned int>(unsigned int, unsigned int)"
+          ],
+          "weight_ns": 66000000
+        },
+        {
+          "callers": [
+            "Common::FrameTiming::Scope::Scope(Common::FrameTiming::Phase, bool)",
+            "OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+            "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+          ],
+          "weight_ns": 5000000
+        },
+        {
+          "callers": [
+            "Common::FrameTiming::Scope::Scope(Common::FrameTiming::Phase, bool)",
+            "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+            "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+          ],
+          "weight_ns": 4000000
+        },
+        {
+          "callers": [
+            "std::__1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)3>(boost::icl::interval_map<unsigned int, std::__1::set<std::__1::shared_ptr<OpenGL::CachedSurface>, std::__1::less<std::__1::shared_ptr<OpenGL::CachedSurface>>, std::__1::allocator<std::__1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__1::optional<boost::icl::right_open_interval<unsigned int, std::__1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__1::less>*)",
+            "OpenGL::RasterizerCacheOpenGL::GetSurface(OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, bool)",
+            "OpenGL::RasterizerCacheOpenGL::GetTextureSurface(Pica::Texture::TextureInfo const&, unsigned int)"
+          ],
+          "weight_ns": 4000000
+        },
+        {
+          "callers": [
+            "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)",
+            "OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool)",
+            "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+          ],
+          "weight_ns": 3000000
+        },
+        {
+          "callers": [
+            "Common::FrameTiming::Scope::Scope(Common::FrameTiming::Phase, bool)",
+            "OpenGL::OpenGLState::SubApply() const",
+            "OpenGL::RasterizerCacheOpenGL::GetTextureSurface(Pica::Texture::TextureInfo const&, unsigned int)"
+          ],
+          "weight_ns": 3000000
+        },
+        {
+          "callers": [
+            "OpenGL::RasterizerCacheOpenGL::GetSurface(OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, bool)",
+            "OpenGL::RasterizerCacheOpenGL::GetTextureSurface(Pica::Texture::TextureInfo const&, unsigned int)",
+            "OpenGL::RasterizerCacheOpenGL::GetTextureSurface(Pica::TexturingRegs::FullTextureConfig const&)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "OpenGL::CommandQueue::UploadBufferOwned(unsigned int, long, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, bool, long, bool, std::__1::shared_ptr<void>, long)",
+            "OpenGL::OGLStreamBuffer::Unmap(long)",
+            "OpenGL::RasterizerOpenGL::UploadUniforms(bool)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "OpenGL::CommandQueue::(anonymous namespace)::Record(std::__1::function<void ()>, unsigned long, OpenGL::CommandQueue::RpcApi)",
+            "OpenGL::CommandQueue::UploadBufferOwned(unsigned int, long, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, bool, long, bool, std::__1::shared_ptr<void>, long)",
+            "OpenGL::OGLStreamBuffer::Unmap(long)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "OpenGL::RasterizerCacheOpenGL::ValidateSurface(std::__1::shared_ptr<OpenGL::CachedSurface> const&, unsigned int, unsigned int)",
+            "OpenGL::RasterizerCacheOpenGL::GetFramebufferSurfaces(bool, bool, Common::Rectangle<int> const&)",
+            "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "OpenGL::RasterizerCacheOpenGL::GetTextureSurface(Pica::Texture::TextureInfo const&, unsigned int)",
+            "OpenGL::RasterizerCacheOpenGL::GetTextureSurface(Pica::TexturingRegs::FullTextureConfig const&)",
+            "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+          ],
+          "weight_ns": 2000000
+        },
+        {
+          "callers": [
+            "OpenGL::OGLStreamBuffer::Map(long, long)",
+            "OpenGL::RasterizerOpenGL::UploadUniforms(bool)",
+            "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Pica::CommandProcessor::ProcessCommandList(unsigned int, unsigned int)",
+            "void GPU::Write<unsigned int>(unsigned int, unsigned int)",
+            "Service::GSP::GSP_GPU::TriggerCmdReqQueue(Kernel::HLERequestContext&)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "std::__1::shared_ptr<OpenGL::CachedSurface> OpenGL::FindMatch<(OpenGL::MatchFlags)5>(boost::icl::interval_map<unsigned int, std::__1::set<std::__1::shared_ptr<OpenGL::CachedSurface>, std::__1::less<std::__1::shared_ptr<OpenGL::CachedSurface>>, std::__1::allocator<std::__1::shared_ptr<OpenGL::CachedSurface>>>, boost::icl::partial_absorber, std::__1::less, boost::icl::inplace_plus, boost::icl::inter_section, boost::icl::right_open_interval<unsigned int, std::__1::less>, std::__1::allocator> const&, OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, std::__1::optional<boost::icl::right_open_interval<unsigned int, std::__1::less>>, OpenGL::ExactLookupSelection<OpenGL::CachedSurface const*>*, bool, boost::icl::right_open_interval<unsigned int, std::__1::less>*)",
+            "OpenGL::RasterizerCacheOpenGL::GetSurfaceSubRect(OpenGL::SurfaceParams const&, OpenGL::ScaleMatch, bool)",
+            "OpenGL::RasterizerCacheOpenGL::GetFramebufferSurfaces(bool, bool, Common::Rectangle<int> const&)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Common::FrameTiming::Scope::Scope(Common::FrameTiming::Phase, bool)",
+            "OpenGL::OpenGLState::SubApply() const",
+            "OpenGL::RasterizerCacheOpenGL::CopySurface(std::__1::shared_ptr<OpenGL::CachedSurface> const&, std::__1::shared_ptr<OpenGL::CachedSurface> const&, boost::icl::right_open_interval<unsigned int, std::__1::less>)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Common::FrameTiming::Scope::Scope(Common::FrameTiming::Phase, bool)",
+            "OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool)",
+            "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "Common::FrameTiming::Scope::Scope(Common::FrameTiming::Phase, bool)",
+            "OpenGL::RasterizerOpenGL::UploadUniforms(bool)",
+            "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+          ],
+          "weight_ns": 1000000
+        }
+      ]
+    },
+    "_platform_memcmp": {
+      "samples": 288,
+      "statistical_weight_ns": 288000000,
+      "all_process_leaf_weight_ns": 300000000,
+      "nearest_three_Cara_callers": [
+        {
+          "callers": [
+            "OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::FindWithIndexIdentity<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7, OpenGL::IndexPayloadReuse::Identity, bool)::'lambda'(unsigned long, bool)::operator()(unsigned long, bool) const",
+            "OpenGL::IOSVertexUploadOrderReuse::Result OpenGL::IOSVertexUploadOrderReuse::FindWithIndexIdentity<OpenGL::RasterizerOpenGL::IOSVertexUpload, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7>(std::__1::vector<OpenGL::RasterizerOpenGL::IOSVertexUpload, std::__1::allocator<OpenGL::RasterizerOpenGL::IOSVertexUpload>> const&, unsigned long, unsigned long, void const*, unsigned long, void const*, unsigned long, OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)::$_7, OpenGL::IndexPayloadReuse::Identity, bool)",
+            "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)"
+          ],
+          "weight_ns": 224000000
+        },
+        {
+          "callers": [
+            "OpenGL::IOSVertexIndexCache::Find(OpenGL::IOSVertexIndexCache::Key const&, unsigned char const*, unsigned long, unsigned long long*)",
+            "OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool)",
+            "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+          ],
+          "weight_ns": 58000000
+        },
+        {
+          "callers": [
+            "OpenGL::RasterizerOpenGL::UploadUniforms(bool)",
+            "OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+            "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+          ],
+          "weight_ns": 6000000
+        }
+      ]
+    },
+    "_platform_memmove": {
+      "samples": 137,
+      "statistical_weight_ns": 137000000,
+      "all_process_leaf_weight_ns": 183000000,
+      "nearest_three_Cara_callers": [
+        {
+          "callers": [
+            "OpenGL::RasterizerOpenGL::PrepareIOSPackedVertices(OpenGL::IOSVertexInputLayout const&)",
+            "OpenGL::RasterizerOpenGL::PrepareIOSVertices(bool)",
+            "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+          ],
+          "weight_ns": 124000000
+        },
+        {
+          "callers": [
+            "OpenGL::RasterizerOpenGL::UploadUniforms(bool)",
+            "OpenGL::RasterizerOpenGL::Draw(bool, bool)",
+            "OpenGL::RasterizerOpenGL::AccelerateDrawBatch(bool)"
+          ],
+          "weight_ns": 9000000
+        },
+        {
+          "callers": [
+            "OpenGL::OGLStreamBuffer::Map(long, long)",
+            "OpenGL::RasterizerOpenGL::UploadUniforms(bool)",
+            "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "AudioCore::HLE::Mixers::Tick(AudioCore::HLE::DspConfiguration&, AudioCore::HLE::IntermediateMixSamples const&, AudioCore::HLE::IntermediateMixSamples&, std::__1::array<std::__1::array<std::__1::array<int, 4ul>, 160ul>, 3ul> const&)",
+            "AudioCore::DspHle::Impl::GenerateCurrentFrame()",
+            "AudioCore::DspHle::Impl::AudioTickCallback(long long)"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "ARM_Dynarmic::LoadContext(std::__1::unique_ptr<ARM_Interface::ThreadContext, std::__1::default_delete<ARM_Interface::ThreadContext>> const&)",
+            "Kernel::ThreadManager::SwitchContext(Kernel::Thread*)",
+            "Core::System::RunLoop()"
+          ],
+          "weight_ns": 1000000
+        },
+        {
+          "callers": [
+            "OpenGL::CommandQueue::(anonymous namespace)::Wrap_glTexSubImage2D(unsigned int, int, int, int, int, int, unsigned int, unsigned int, void const*)",
+            "OpenGL::RasterizerOpenGL::AccelerateDrawBatchInternal(bool)",
+            "OpenGL::RasterizerOpenGL::Draw(bool, bool)"
+          ],
+          "weight_ns": 1000000
+        }
+      ]
+    }
+  },
+  "scope": "Exact400refreshROI2401..2800 ownerRunning samples. Exclusive leafweight grouped bynearestthree Cara frames. Statisticalsampleweights, not measuredCPUdurations/recoverablesavings; absent/unresolvedcallers explicit. ReadsqualifiedretainedXMLonly; no native/profile/driver work."
+}

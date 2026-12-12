@@ -1,0 +1,5 @@
+{
+  "failed_source_sha256": "6097566eaf0dab030af4037a3ed524285d640f2107ddc03559d2258162024a3f",
+  "failure": "Source-only offline assertion expected exactly3001rows inbothbackends; actualGLbenchmarklegitimatelyhas3002rows0..3001 whileMetal0..3000. No reportaccepted.",
+  "correction": "v2requires exactrespectivefullranges, matchescommon0..3000 andexact400warmrows; keepsGLextra terminal explicit. No rowshiddenforruntimegate/noprofileornative repeated."
+}

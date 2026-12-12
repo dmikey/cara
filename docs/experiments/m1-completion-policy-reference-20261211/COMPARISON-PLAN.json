@@ -1,0 +1,24 @@
+{
+  "status": "SOURCE_ONLY_NOT_RELEASED",
+  "sequence": [
+    "G1OpenGLpolicy0",
+    "O1Metalpolicy0",
+    "S1Metalpolicy1",
+    "S2Metalpolicy1",
+    "O2Metalpolicy0",
+    "G2OpenGLpolicy0"
+  ],
+  "new_question": "Firstactualcurrent0bfepolicy-reference timingcohort afternewactualnormalbootcorrectnessPASS; distinctfromclosedfdfbytes-onlyquietadmissionattempts. No oldnative timingcohortrepeated.",
+  "source_revision": "0bfe663a56793f04748f1d575991fa5c147a40f5",
+  "runner_sha256": "914c51c4b045af02f83e8d5961f6b401cefe3ed5536fa6361fc929910aea9d7c",
+  "prerequisite": "CORRECTNESS-GATEa0acbdead5564cfb625793b7fb1f43b5d45560dcf8ad4696791bfa53c7d486ba + exactcurrentBINARY/audit/libs/profiles/helpers/retainedreferencefiles/all4buildreceipts; fullSOURCE-READYfreeze andindependentreview beforeexplicitrelease",
+  "settings": "JIT100/all4timers/sound1x/cap100/frameSkipOFF; restoredM1renderer/packing1/cache24/bytesonly1 allMetal;query/fragment/singlepass/shadowOFF. No fineprofiler/FRAME_COST/witness/readoracles/PSOtrace. FreshCara cachepercase/driverprivatewarmthunknown. 3000refsnineteenA normalboottitleintroGadd,notmansionGate. Actualboolmarkeronepercase mandatory.",
+  "quiet_admission": "Originalfixed>=85%idle two consecutive5s samples beforeEACHnative (firstcumulativesampleignored), upto6readonlyprobes thenSTOP/no nextcase/noautoretry. ProperhostM1/all3installedapps/gameplaylocks/foreigncompilers throughout; neverkilluserapps/daemons.",
+  "primary": "Warm2401..2800 processCPUperref BOTHON below BOTHOFF with closestmargin largerthan OFFdrift.",
+  "support": "NativePopen-to-exclusivewait4wall OR processlifetimeCPU BOTHON below BOTHOFF beyondOFFdrift; overlapsnotadded.",
+  "guards": "Originalwarm2401..2800,late2801..3000,whole1..3000 mean/p99/worst/slowestrolling120/processCPU plusnativewall/lifetimeCPU: noON beyondOFFworst+OFFdrift. Existingopening gainskeptbyunchangedMSL/packing/cache/settings pluswhole-tailguards; no movedwait explanationaccepted. AllnativefullfunctionalPASS mandatory.",
+  "waits": "Readoriginalqueue-policy accepted120samplewindows whollyinsidewarm; fieldsalreadymeans. Requirepositivecoverage eachMetalcase; disclosecounts/bounds; neverextrapolatepartialcoverage oraddtoCPUwall/GPU. PredeclaredadditionalconservativevetoifONqueue ORarenamean exceedsmaxOFF+OFFdrift; unmatchedcoveragecannotbeclaimedcompletewaitproof.",
+  "native_bounds": "Originalowned240s/4GiBsampledRSS+wait4childmax/16MiBlog+ownedcleanup. Eachcaseonce; nextonlyafterpreviousfullPASS; stopfirstfailure noautoretry.",
+  "default_activation": false,
+  "no_win_if_admission_fails": true
+}

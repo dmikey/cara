@@ -1,0 +1,88 @@
+{
+  "status": "SOURCE_REVIEW_PENDING_NOT_RELEASED",
+  "revision": "0bfe663a56793f04748f1d575991fa5c147a40f5",
+  "source": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara",
+  "build_dir": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/build-mac-policy-reference-20261211",
+  "shader_sources": "/Volumes/Fast/GPT/cara-m1-copy-boundary-20261207/build/shader-sources",
+  "prep": "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep",
+  "environment": {
+    "PATH": "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/tools/bin:/Volumes/Fast/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+    "HOME": "/Users/derekanderson",
+    "DEVELOPER_DIR": "/Volumes/Fast/Applications/Xcode.app/Contents/Developer",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TMPDIR": "/private/tmp",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "stages": [
+    [
+      "configure",
+      [
+        "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+        "-B",
+        "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/tools/build_native_metal.py",
+        "mac",
+        "--build-dir",
+        "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/build-mac-policy-reference-20261211",
+        "--shader-sources",
+        "/Volumes/Fast/GPT/cara-m1-copy-boundary-20261207/build/shader-sources",
+        "--cpu-jit",
+        "--prefix-path",
+        "/opt/homebrew",
+        "--jobs",
+        "2",
+        "--configure-only"
+      ],
+      180
+    ],
+    [
+      "metal",
+      [
+        "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/tools/bin/cmake",
+        "--build",
+        "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/build-mac-policy-reference-20261211",
+        "--target",
+        "cara-metal-rom",
+        "--parallel",
+        "2"
+      ],
+      1800
+    ],
+    [
+      "gl",
+      [
+        "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/tools/bin/cmake",
+        "--build",
+        "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/build-mac-policy-reference-20261211",
+        "--target",
+        "cara",
+        "--parallel",
+        "2"
+      ],
+      600
+    ],
+    [
+      "audit",
+      [
+        "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+        "-B",
+        "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-completion-policy-reference-20261211/audit_new_build.py"
+      ],
+      180
+    ]
+  ],
+  "files": {
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-completion-policy-reference-20261211/build_new_mac.py": "4eabe235476c407ac227bf38b5d580aa8235410bce7f5ea5b4296900abc09052",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-completion-policy-reference-20261211/audit_new_build.py": "c4b5eac8689e6dda3bd85ab8c3bf7e6444f81282de291e61de6c9cea5605f0aa",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-completion-policy-reference-20261211/MAC-CODEGEN-GATE.json": "fd8d49b472151e2c20216591c1dd5a5994817d866e57e082491edbb03e10a5fc",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-completion-policy-reference-20261211/ALGORITHM-SOURCE-GATE.json": "d87df3df5562780a9ff6044c5c6dc7cc0027581d33aca1c964b49e829ea618fd",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/tools/build_native_metal.py": "08a9f6e73148b993bbe4aa44f0479293479b884ac59ae22a8730c7a7d67ba6f1",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/command_processor.cpp": "02a7d691a73884475bee7df1bd4a09c0c7f0dca955ed6e01761c2a9b90b74aac",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/command_processor.h": "6ca532e9d27d9e111586e10f9f91df347750d7387845ee4b80f8d0d290e94671",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/pica_completion_reference_self_test.inc": "0178166b468552c0848fda11fee934f67a649270b56f17eb73fa2fb930fb4f7d",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/owned.py": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/helpers/replay.py": "dc3268be6fcab1cc272fee73872b2d14b36418a4fc18eba5bee51cc290cc5711"
+  },
+  "bounds": "Originalownedmonitor eachstage properM1/3installedapps/gameplaylocks/foreigncompilers;4GiBsampledRSS+wait4 max/16MiBlog; independentownedTERM3/KILL3/wait4 cleanup; stagebounds180/1800/600/180s, jobs2. Stopfirstfailure/nobuildretry.",
+  "scope": "New isolated MacJITengine fromclean0bfe3fileintegration; allM4source preserved. Existingpinnedshadercompilercheckouts read-only, nofetch. NormalCMakeFP/build/audit; no oldobject/headercopy or installedappchange. No publicdefaultactivation. RuntimeOFFONnormalbootcorrectnessnotyetreleased. Existing104CPUoracle notrerun; actualMaccodegenPASSprecondition."
+}

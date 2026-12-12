@@ -1,0 +1,84 @@
+{
+  "passed": true,
+  "cases": {
+    "M1": {
+      "warm_refreshes": [
+        2401,
+        2800
+      ],
+      "process_cpu_ms_per_refresh": 23.5870775,
+      "owner_cpu_ms_per_refresh": 17.094620835,
+      "elapsed_mean_ms": 20.9290655225,
+      "p50_ms": 20.133937500000002,
+      "p99_ms": 27.509917,
+      "worst_ms": 29.514125,
+      "worst_refresh": 2542,
+      "slowest120_ms": 21.7335934,
+      "native_wall_s": 60.970186916,
+      "native_lifetime_cpu_s": 63.307732,
+      "native_lifetime_user_s": 46.948797,
+      "native_lifetime_kernel_s": 16.358935,
+      "running_samples": 9373,
+      "owner_running_samples": 6850,
+      "resolved_kernel_samples": 963,
+      "exclusive_sample_categories": {
+        "material_preparation_other": 699000000,
+        "vertex_capture_and_equality": 867000000,
+        "guest_jit_and_callbacks_other": 2323000000,
+        "authority_and_retirement": 1201000000,
+        "resource_creation": 267000000,
+        "driver_other": 599000000,
+        "command_submission": 1231000000,
+        "guest_gpu_commands_other": 507000000,
+        "draw_preparation_other": 282000000,
+        "other_or_unattributed": 1366000000,
+        "render_pass_descriptors": 31000000
+      },
+      "sample_marker_duration_s": 8.371596916,
+      "selected_both_lcd_state_work_files_exact_within_renderer": true,
+      "profile_gate_sha256": "3932bf04646af397c8da250e9f0708753395c8151f86ff008010de4501cfb1f1",
+      "accepted_complete_policy_samples": 360,
+      "queue_wait_ms_per_accepted_sample": 0.000903,
+      "arena_wait_ms_per_accepted_sample": 0.0
+    },
+    "G1": {
+      "warm_refreshes": [
+        2401,
+        2800
+      ],
+      "process_cpu_ms_per_refresh": 17.3999775,
+      "owner_cpu_ms_per_refresh": 9.377853332499999,
+      "elapsed_mean_ms": 16.6100592725,
+      "p50_ms": 16.6659165,
+      "p99_ms": 19.27325,
+      "worst_ms": 32.934333,
+      "worst_refresh": 2655,
+      "slowest120_ms": 16.83771285,
+      "native_wall_s": 63.95250237500001,
+      "native_lifetime_cpu_s": 54.798682,
+      "native_lifetime_user_s": 47.417688,
+      "native_lifetime_kernel_s": 7.380994,
+      "running_samples": 6871,
+      "owner_running_samples": 3753,
+      "resolved_kernel_samples": 218,
+      "exclusive_sample_categories": {
+        "guest_gpu_commands_other": 1892000000,
+        "other_or_unattributed": 1124000000,
+        "command_submission": 545000000,
+        "driver_other": 1446000000,
+        "guest_jit_and_callbacks_other": 1779000000,
+        "render_pass_descriptors": 85000000
+      },
+      "sample_marker_duration_s": 6.644012708,
+      "selected_both_lcd_state_work_files_exact_within_renderer": true,
+      "profile_gate_sha256": "521e10613c7217d2cb883e5941934dc22b31e40ff424f7e3a87bf918404dc73f"
+    }
+  },
+  "shared3001_guest_state_and_work_rows_exact_between_renderers": true,
+  "terminal_refresh_by_backend": {
+    "M1": 3000,
+    "G1": 3001
+  },
+  "original_user_data_unchanged": true,
+  "scope": "ONE physicallymeasured M1JITMetalbytes-onlyON andONEOpenGLcurrentfdfdiagnostic, fixed100%guestCPU/frameSkipOFF/all4/sound/1x/cap100. Actualunderhostload+profiler, notquietgain or activation. Freshlocalcaches/driverwarmthunknown. CPU/elapsed/GPU/sampleweights overlap andnotadded. Differentthread architectures andsamplingbias; weightsnotCPUdurations. Selected withinrendererLCDexact; knowncrossrenderercolor differences retained. Shared0..3000state/workledger exact; GLnormalbenchmarkproducesoneextra3001terminalrefresh, so no identicalwholeprocessworkclaim. Normalboottitle/intro/Gadd notmansionGate."
+}

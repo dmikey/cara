@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "full_cpp_byte_equal": false,
+  "mac_selected_source_byte_equal_after_discarding_only_android_include_and_android_log_branch": true,
+  "normalization": "Only unused __ANDROID__ logging preprocessor branch and android/log.h include removed; every scalar accounting/hook/body/parser byte preserved. No whole-fileoverwrite.",
+  "header_and_actual104_oracle_byte_equal": true,
+  "tested_full_cpp_sha256": "bd3f1c7ed87189b091b612e88930c54d430bd70bbf32398cc4af81b51cf198ba",
+  "current_full_cpp_sha256": "02a7d691a73884475bee7df1bd4a09c0c7f0dca955ed6e01761c2a9b90b74aac",
+  "historical104_gate": "/Volumes/Fast/GPT/cara-slide-gadd-state-cost-20261208/cara/docs/rg-slide-mali-handoff/evidence/gadd-20261208/completion-policy/COMPLETION-CPU-GATE.json",
+  "historical104_gate_sha256": "3223c11d8193e425d0510427f056ee33cbb7d09975fafa62c3b0e7ef2e4ee275",
+  "scope": "Reuses existingactual104-caseMacCPUproof; nooracle rerun/newGPU/runtime. NewMaccodegeneration/newbinaryunverified."
+}

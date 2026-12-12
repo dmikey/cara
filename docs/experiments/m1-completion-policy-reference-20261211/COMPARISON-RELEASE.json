@@ -1,0 +1,9 @@
+{
+  "released": true,
+  "source_ready_sha256": "a0080d298c5144f6f6205918e2d3c8e42edd501c77faf116b93bf2eacd2b2287",
+  "runner_sha256": "914c51c4b045af02f83e8d5961f6b401cefe3ed5536fa6361fc929910aea9d7c",
+  "correctness_gate_sha256": "a0acbdead5564cfb625793b7fb1f43b5d45560dcf8ad4696791bfa53c7d486ba",
+  "independent_reviewer": "/root/shared_renderer_review",
+  "host_slot": "ParentreturnedafterMaliCPUfixturecleanexit",
+  "scope": "ONEfirstnewpolicyquietcohort G1/O1/S1/S2/O2/G2 withfixed85percent2x5s/max6admission beforeEACH; stopfirstfailure/nextonlyfullPASS/noautoretry. OriginalCPU/support/tails+predeclaredwaitveto; noautomaticdefault/install. GLpolicy0practicalbaseline,notfullyoptimizedmatchedpolicyAPIsuperiorityclaim."
+}

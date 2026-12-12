@@ -1,0 +1,6 @@
+{
+  "released": true,
+  "source_ready_sha256": "aab66c0baaef583cd5083e5fa949d5471dea774b4d2c2aa4ff086fab796af999",
+  "independent_reviewer": "/root/shared_renderer_review",
+  "scope": "ONEnewprivateMacJITbuildfromclean0bfe, configure180/Metal1800/GL600/audit180seconds/jobs2/originalownedmonitor. No native/install/defaultactivation. Stopfirstfailure/noautoretry."
+}

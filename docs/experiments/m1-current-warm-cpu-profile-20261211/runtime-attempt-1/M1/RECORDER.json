@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "failure": null,
+  "failure_traceback": null,
+  "cleanup_errors": [],
+  "pid": 19285,
+  "reaped": true,
+  "exit": 0,
+  "cleanup": [],
+  "session_members_after_reap": [],
+  "sampled_session_rss_max_bytes": 681050112,
+  "elapsed_seconds": 47.28083037500001,
+  "wait4": {
+    "user_seconds": 9.529672,
+    "kernel_seconds": 2.876718,
+    "maxrss_bytes": 668762112
+  },
+  "bounds_scope": "SoftpolledsessionRSS,disk,log pluswait4childmax; nothardinstantaneousaggregateproof",
+  "native_pid": 19009
+}

@@ -1,0 +1,13 @@
+{
+  "files": {
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-completion-policy-reference-20261211/run_codegen.py": "fa23f6b171cf4208ee48a76ed63cf5a27fcc5abfe3fae8494679b77dace327ec",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-completion-policy-reference-20261211/MAC-CODEGEN-PLAN.json": "d3b873804cfb595f7753ec659d6d0025f9b3a3e0541992daef95e44e5665c548",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-completion-policy-reference-20261211/ALGORITHM-SOURCE-GATE.json": "d87df3df5562780a9ff6044c5c6dc7cc0027581d33aca1c964b49e829ea618fd",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/command_processor.cpp": "02a7d691a73884475bee7df1bd4a09c0c7f0dca955ed6e01761c2a9b90b74aac",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/command_processor.h": "6ca532e9d27d9e111586e10f9f91df347750d7387845ee4b80f8d0d290e94671",
+    "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/cara/emulator/src/video_core/pica_completion_reference_self_test.inc": "0178166b468552c0848fda11fee934f67a649270b56f17eb73fa2fb930fb4f7d",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/owned.py": "c86ee39d30b9747139963f43e883c16b6fc96d7a3ee44f5f06c7c7e283ca73bf",
+    "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-parallel-resume-20261207/build-prep/helpers/replay.py": "dc3268be6fcab1cc272fee73872b2d14b36418a4fc18eba5bee51cc290cc5711"
+  },
+  "scope": "Independent /root/shared_renderer_review sourceACK for exactlyoneMacCPUcodegenobject; no engine/runtime release."
+}

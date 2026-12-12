@@ -1,0 +1,17 @@
+{
+  "status": "DRAFT_SOURCE_REVIEW_PENDING_BUILD_IDENTITIES_NOT_YET_READY",
+  "runner": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-completion-policy-reference-20261211/run_correctness.py",
+  "runner_sha256": "ce2eb5a7d69304060687bc147401c3d1e0e29f4a7e2ecac54a1c55acc3d9960a",
+  "sequence": [
+    "O1 samebinarypolicyreferenceOFF0",
+    "S1 samebinarypolicyreferenceON1 ONLYafterO1fullPASS"
+  ],
+  "settings": "JIT100%guestCPU/all4timers/SDLsound/1x/cap100/frameSkipOFF. RestoredM1profile/packing1/cache24/bytesonly1 inBOTH. Query/fragment/singlepass/shadowOFF. Normalboot3000/nineteenA; no save/archive/newseed/headerbypass. Freshcasecaches/driverwarmthunknown.",
+  "prerequisites": "Exact0bfe newBINARY-READY plusfourenginebuildprocessreceipts PASS; normalgeneratedFP; source/profile/helpers/appdata/binary/libs exact; fullSOURCE-READYfreeze afteractualproducts; explicitreleaseafterindependentreview. No build/nativeyetbythisplan.",
+  "positive_witness": "ExactlyoneactualHW.GPU INFO PICA completion policy reference enabled=(true|false|0|1) fromafteractualpointerselection insideProcessCommandList; normalizeONLYknownbooltokens to0/1andrequirematchcase. Missing/filtered/ambiguousSTOP, NEVERenvironment-onlyfallback. Existingmarkerunchanged; no newobserver.",
+  "gates": "Owned240s/4GiB16MiB properhostM1/3installedapps/gameplaylocks/foreigncompilers throughout; native0/reaped/unforced/emptygroups/GL0. All3001Metalgueststate/workrows, selectedbothLCD800/1600/2400/3000,metadata/persistentfiles/currentread3114508ranges21441703910bytes/uploadwork exact. BaselinefirstnewOFF vsretainedfdfMetalbytesonly1selectedoutput/state/work; thenONvsOFF allwork/screens/files exact. PositivebytesonlyBOTH. Originalappdata unchanged. Stopfirstfailure/noautoretry.",
+  "performance_claim": false,
+  "default_activation": false,
+  "reference_manifest_sha256": "98c478cf4eb86651af62bac171c57ad74e0681292458864402a5e9e4cda462e5",
+  "upload_vectors": "Witnessread_ranges/read_bytes/texture_uploads/upload_bytes+bothlinearbytesGPUcountfields exactbetweenOFF/ON"
+}

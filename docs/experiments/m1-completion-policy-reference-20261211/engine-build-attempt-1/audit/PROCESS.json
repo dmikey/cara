@@ -1,0 +1,21 @@
+{
+  "archive_scope": "Selected process fields; not the complete private receipt",
+  "original_sha256": "266dfb5957f68f412ab8f1228b9ec72a1dc576d5bf51258caeb14ff3ee02a38e",
+  "passed": true,
+  "failure": null,
+  "pid": 45052,
+  "reaped": true,
+  "exit": 0,
+  "cleanup": [],
+  "session_members_after_reap": [],
+  "native_or_stage_launch_to_observed_reap_seconds": 1.147321708999982,
+  "wait4": {
+    "user_seconds": 0.45657699999999996,
+    "kernel_seconds": 0.277867,
+    "total_seconds": 0.7344439999999999,
+    "maxrss_bytes": 140591104
+  },
+  "sampled_session_rss_max_bytes": 54607872,
+  "memory_scope": "4GiB sampled session aggregate plus per-child postexit wait4 maximum; not hard aggregate between samples",
+  "cleanup_policy": "Fresh own session groups only, TERM3s KILL3s then wait4s; cleanup descendants even after leader reap. No global/user-app signals."
+}

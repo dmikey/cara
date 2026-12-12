@@ -1,0 +1,5 @@
+{
+  "failed_source_sha256": "42d3eb9b740c49a1b5b29601ad6d0208bee24b2be070462a7969df6b458a9e8f",
+  "failure": "Assertion tried to reconcile owner-only leaf samples against all-process leaf aggregates. No result accepted.",
+  "correction": "v2 independently reconciles all-process leafweights against CPU-ROI aggregates then groups owner-only rows; owner samplecount still matches exactownID ROI. Read retainedXMLonly, no runtime/profile repeated."
+}
