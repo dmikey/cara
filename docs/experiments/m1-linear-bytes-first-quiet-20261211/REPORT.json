@@ -1,0 +1,15 @@
+{
+  "passed": false,
+  "failure": "RuntimeError('M1 not quiet: no two consecutive>=85%idle five-second samples within six read-only probes; no nextnative launched')",
+  "original_user_data_unchanged": true,
+  "cases": [
+    {
+      "name": "G1",
+      "backend": "gl",
+      "passed": false,
+      "failure": "RuntimeError('M1 not quiet: no two consecutive>=85%idle five-second samples within six read-only probes; no nextnative launched')",
+      "original_user_data_unchanged": true
+    }
+  ],
+  "scope": "One six-case JIT native OpenGL/MetalFullOutput/BytesOnlyON/ON/FullOutput/OpenGL with packing/cache24ON throughout Metal bracket. Normal boot 3000 refreshes with nineteen A presses: title/intro/Gadd lab, not full Gate traversal. Fixed guest CPU100/all4timers, sound/1x/pacing100/frame-skip0. Fresh local shader caches each case; driver warmth unknown. Witness, query oracle, FRAME_COST and Metal API debug layer instrumentation OFF; ordinary runtime validation retained. Rejected fragment reuse OFF. Actual activation proved in the preceding24exact-kernel-pairGPUcomponent and same-binaryOFF/ONfullgame correctness pair; selector and workload unchanged here. Stop first failure, no retry. Process CPU primary, owner CPU/wall/lifetime CPU/tails complementary; never sum overlapping timings."
+}

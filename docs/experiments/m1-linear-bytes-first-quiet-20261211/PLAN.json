@@ -1,0 +1,34 @@
+{
+  "status": "SOURCE_REVIEW_ONLY_NOT_RELEASED",
+  "candidate": "CARA_METAL_LINEAR_COLOR_BYTES_ONLY=0|1; existing exact kernels, no source change/rebuild",
+  "sequence": [
+    "G1 OpenGL",
+    "O1 MetalOFF",
+    "S1 MetalON",
+    "S2 MetalON",
+    "O2 MetalOFF",
+    "G2 OpenGL"
+  ],
+  "runner": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/m1-linear-bytes-first-quiet-20261211/run-first-quiet.py",
+  "runner_sha256": "1c437429c9ae172fa6b7a054e28871f474721deffd5350db7aa102faf06762c3",
+  "prior_stopped_before_native": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/submit-wait-20261210/linear-comparison-attempt-1/REPORT.json",
+  "prior_component": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/submit-wait-20261210/linear-component-attempt-2/GATE.json",
+  "prior_correctness": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/submit-wait-20261210/linear-correctness-attempt-1/REPORT.json",
+  "frozen_binary_source": "fdf6e08814cecc9f4541758f03f6e3f7fa0881e2",
+  "current_checkout": "442d807484ff6cc7c6bd5931dbb921635e936f60",
+  "binding_review": "Verify source-ready bytes using exact frozen Git object; both current launch profiles byte-equal frozen source; immutable binary hashes match first attempt READY and build audit. Current HEAD contains later M4 runtime code and is explicitly not claimed as executable source. All original ABI/resource hashes checked.",
+  "changes_from_staged_resume": [
+    "new unique artifact output and per-case quiet receipts",
+    "exact frozen-source Git object binding rather than invalid docs-only current-tree assertion",
+    "independent original pre-native binary hashes",
+    "records binary revision separately from checkout revision"
+  ],
+  "primary": "main2401..2800 processCPU BOTH ON below BOTH OFF beyond OFFdrift",
+  "support": "nativewall OR lifetimeCPU beyondOFFdrift",
+  "guards": "Original main/late/whole mean,p99,worst,rolling120,processCPU/nativewall/lifetimeCPU no regression beyond OFFworst+OFFdrift; same queue/arena coverage analysis. Stopfirstfailure; eachnativeonce; no automaticretry.",
+  "settings": "JIT fixed100%guestCPU/all4timers/SDLsound/1x/100%cap/frameSkipOFF. Packing/cache24ON; query/fragmentOFF; fresh localcasecaches/private driverwarmthUNKNOWN. Normalboot3000refs/nineteenA titleintroGadd not mansionGate; same authenticconfig+ROM.",
+  "quiet_admission": "ProperhostM1/all3installedapps+gameplaylocks/foreigncompilers excluded; original >=85%idle two consecutive5s samples (firstcumulativeignored), max6readonlyprobes; no nextnative ifunavailable; never signal userapps/daemons.",
+  "monitor": "Original owned.py,240s native bounds+bounded ownedgroupcleanup,4GiBRSS,16MiBlog; originaldata inventories before/after eachcase.",
+  "native_started": false,
+  "helpers_sha256": "d84b4567d32fd090538fbe846ad64967f691e999b7f8fba7874fe06d89224523"
+}

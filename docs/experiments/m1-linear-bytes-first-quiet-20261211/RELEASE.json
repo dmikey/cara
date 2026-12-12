@@ -1,0 +1,10 @@
+{
+  "released": true,
+  "source_ready_sha256": "5d72276c48cf83e99f3b633e09930974ff2cb1951ab0d1b692bf3af658c6781f",
+  "correctness_sha256": "72b844ee68351125ce1988155d773b93df7b3f98eac357aa1ba4580f9563d7b7",
+  "component_sha256": "a1d35dc30029b76b0b34de5d94c3e97935fc00656aa84d0d4f33897566ab1f74",
+  "runner_sha256": "1c437429c9ae172fa6b7a054e28871f474721deffd5350db7aa102faf06762c3",
+  "plan_sha256": "0279891f910e96f13c21a47d63cb35012253de690592a807ff893831c093ae91",
+  "helpers_sha256": "d84b4567d32fd090538fbe846ad64967f691e999b7f8fba7874fe06d89224523",
+  "scope": "ONEfirstactualsamefrozenbinary quietbracket only; priorattemptzero natives; explicit currentuser+parentauthorized; fresh preflightPASS; no autoretry/guardchange/build/defaultchange"
+}

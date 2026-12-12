@@ -1,0 +1,10 @@
+{
+  "decision": "CLOSE_NO_TIMING_HOST_ADMISSION",
+  "native_launches": 0,
+  "performance_claim": false,
+  "default_change": false,
+  "same_bracket_retry": false,
+  "all_original_data_unchanged": true,
+  "reason": "RuntimeError('M1 not quiet: no two consecutive>=85%idle five-second samples within six read-only probes; no nextnative launched')",
+  "scope": "Original strict85percentidle2x5s admission failed six readonly probes beforeG1. User continuation permitted freshattempt after earlierzero-nativeattempt; no native experiment repeated and no originalreceipt overwritten."
+}

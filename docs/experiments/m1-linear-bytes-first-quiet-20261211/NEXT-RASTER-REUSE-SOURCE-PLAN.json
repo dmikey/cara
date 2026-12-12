@@ -1,0 +1,130 @@
+{
+  "status": "HISTORICAL_ROUTE_CLOSED_NO_NEW_RUNTIME_JUSTIFIED",
+  "candidate": "Existing CARA_METAL_REUSE_RASTER_STATE exact1, isolated from uniform/fragmentbinding/otherflags",
+  "source_revision": "fdf6e08814cecc9f4541758f03f6e3f7fa0881e2",
+  "evidence": {
+    "trace": "/Volumes/Fast/GPT/cara-m1-private-byte-output-20261209/artifacts/submit-wait-20261210/label-trace-attempt-1/T1",
+    "flag_in_recorded_environment": "ABSENT",
+    "raster_counters": {
+      "raster_state_pipeline_requests": {
+        "phase": "raster_state_pipeline_requests",
+        "calls": "1536614",
+        "elapsed_ns": "0"
+      },
+      "raster_state_pipeline_skips": {
+        "phase": "raster_state_pipeline_skips",
+        "calls": "0",
+        "elapsed_ns": "0"
+      },
+      "raster_state_depth_requests": {
+        "phase": "raster_state_depth_requests",
+        "calls": "1536614",
+        "elapsed_ns": "0"
+      },
+      "raster_state_depth_skips": {
+        "phase": "raster_state_depth_skips",
+        "calls": "0",
+        "elapsed_ns": "0"
+      },
+      "raster_state_stencil_ref_requests": {
+        "phase": "raster_state_stencil_ref_requests",
+        "calls": "1536614",
+        "elapsed_ns": "0"
+      },
+      "raster_state_stencil_ref_skips": {
+        "phase": "raster_state_stencil_ref_skips",
+        "calls": "0",
+        "elapsed_ns": "0"
+      },
+      "raster_state_blend_color_requests": {
+        "phase": "raster_state_blend_color_requests",
+        "calls": "1536614",
+        "elapsed_ns": "0"
+      },
+      "raster_state_blend_color_skips": {
+        "phase": "raster_state_blend_color_skips",
+        "calls": "0",
+        "elapsed_ns": "0"
+      },
+      "raster_state_viewport_requests": {
+        "phase": "raster_state_viewport_requests",
+        "calls": "1536614",
+        "elapsed_ns": "0"
+      },
+      "raster_state_viewport_skips": {
+        "phase": "raster_state_viewport_skips",
+        "calls": "0",
+        "elapsed_ns": "0"
+      },
+      "raster_state_scissor_requests": {
+        "phase": "raster_state_scissor_requests",
+        "calls": "1536614",
+        "elapsed_ns": "0"
+      },
+      "raster_state_scissor_skips": {
+        "phase": "raster_state_scissor_skips",
+        "calls": "0",
+        "elapsed_ns": "0"
+      },
+      "raster_state_cull_requests": {
+        "phase": "raster_state_cull_requests",
+        "calls": "1536614",
+        "elapsed_ns": "0"
+      },
+      "raster_state_cull_skips": {
+        "phase": "raster_state_cull_skips",
+        "calls": "0",
+        "elapsed_ns": "0"
+      },
+      "raster_state_winding_requests": {
+        "phase": "raster_state_winding_requests",
+        "calls": "1536614",
+        "elapsed_ns": "0"
+      },
+      "raster_state_winding_skips": {
+        "phase": "raster_state_winding_skips",
+        "calls": "0",
+        "elapsed_ns": "0"
+      }
+    },
+    "encode_state_and_draw": {
+      "phase": "encode_state_and_draw",
+      "calls": "1536614",
+      "elapsed_ns": "1625788795"
+    }
+  },
+  "scope": "Actual whole-normalboot instrumented setter request incidence, not warm-exclusive timing or recoverable CPU duration. All8setters called1,536,614times each/0skips. Existingflag absentcurrentMacprofile/sharedpolicy; preserveflagOFF until historicalclosed-experiment search+component+activation+fullgates.",
+  "safety_contract": [
+    "All existing draw/pipeline/resource/bounds/ownership/error checks run before encoder reuse",
+    "Snapshot is per exact open encoder and ownerlane, destroyed on encoder close/abort; no state shared across passes",
+    "Each changed field invokes original setter; blend/viewport compared bits-exact; firstdraw always setsall8",
+    "Do not cache resource contents or infer GPUcompletion, change attachments or pipeline compilation, omitdraws, relaxhazards, touchguestclock or increasequeuebudget",
+    "All exceptional/transition paths must preserve originals; no crossencoder snapshot"
+  ],
+  "required_before_runtime": [
+    "Finish bounded retained history audit; close if sameflagalreadyfailed with unchangedsource",
+    "Focused actualMetal component OFF/ON with statechanges for all8fields, passclose/reopen, clear/import transitions and error/abort paths; exactoutput",
+    "Firstgame activationoracle observes would-skip counts evenOFF, asserts allchanged fields stillsetter and samepipeline/attachments/work; selectedbothLCD/state/files exact",
+    "Fresh prospectivelyreviewed quietsamebinaryOFFONONOFF and bracketedOpenGL only afterhostadmission; originalfullCPU/tail/support/waitguards; noautoreties"
+  ],
+  "no_speed_claim": true,
+  "historical_closed_result": {
+    "report": "/Users/derekanderson/Documents/Codex/2026-11-02/can-you-get-the-latest-citra-3/outputs/cara-m1-metal-fastinterp-raster-reuse-20261123/REPORT.md",
+    "sha256": "12d05fe95ebd4631ac58b119acd9622052e1a56f9cdc28d48ab0ed329624a914",
+    "workload": "M1 Xenoblade opening FastInterp100%, refresh1200..2200, OFF/ON/OFF",
+    "host_ms": [
+      16.825,
+      16.814,
+      17.595
+    ],
+    "owner_cpu_ms": [
+      6.609,
+      6.687,
+      7.866
+    ],
+    "logical_state_requests_each": 637312,
+    "on_skips": 499694,
+    "result": "Gain below control drift, no ownerCPU win overfasterOFF; flagremainsOFF"
+  },
+  "disposition": "ActualLuigi setter incidence alone does not justify repeating unchanged rasterreuse. No patch/build/component/native/rerun/activation. Preserve a potential different-workload question only if future phase-exclusive evidence establishes cost; no such evidence now."
+}

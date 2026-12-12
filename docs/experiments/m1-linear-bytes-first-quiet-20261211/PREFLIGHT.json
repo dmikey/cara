@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "native_started": false,
+  "runner_sha256": "1c437429c9ae172fa6b7a054e28871f474721deffd5350db7aa102faf06762c3",
+  "helpers_sha256": "d84b4567d32fd090538fbe846ad64967f691e999b7f8fba7874fe06d89224523",
+  "plan_sha256": "0279891f910e96f13c21a47d63cb35012253de690592a807ff893831c093ae91",
+  "metal_sha256": "8695cdbb8b108a16bba77a89099a71e983f37c13a21f91ded05ea98a4806cd79",
+  "gl_sha256": "163b1abe2db1e4ce27085ebae6c77c4d65ff94cb058907878f63fb51a0ddc8a6",
+  "frozen_source": "fdf6e08814cecc9f4541758f03f6e3f7fa0881e2",
+  "proper_host_installedapps_locks_compilers_quiet": true
+}

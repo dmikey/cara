@@ -1,0 +1,7 @@
+{
+  "changes": "Only completed-evidence input/output root changed from original frozen analyzers; arithmetic, windows, drift, support and guards unchanged. No native execution by analysis.",
+  "files": {
+    "analyze-m1-linear-bytes-comparison.py": "8e3492db5b308d418a6fed2b48a2ffdfdab00b93dfac15bfb80acccff2addcae",
+    "analyze-m1-linear-bytes-waits.py": "af47f32b2e1aeb54f83170a0db7ba18b8d96d537dec8da1b39109eceaba8a735"
+  }
+}

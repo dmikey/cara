@@ -1,0 +1,65 @@
+{
+  "scope": "One post-stop read-only instantaneous process snapshot; not refresh-correlated or a causal attribution. No user apps or daemons signaled.",
+  "top_processes": [
+    {
+      "pid": 822,
+      "cpu_percent_snapshot": 37.1,
+      "process_name": "WindowServer"
+    },
+    {
+      "pid": 96984,
+      "cpu_percent_snapshot": 25.7,
+      "process_name": "Codex (Aperitif)"
+    },
+    {
+      "pid": 97483,
+      "cpu_percent_snapshot": 13.8,
+      "process_name": "Codex (Aperitif Renderer)"
+    },
+    {
+      "pid": 97056,
+      "cpu_percent_snapshot": 11.0,
+      "process_name": "codex"
+    },
+    {
+      "pid": 97053,
+      "cpu_percent_snapshot": 10.9,
+      "process_name": "Codex (Aperitif Renderer)"
+    },
+    {
+      "pid": 4136,
+      "cpu_percent_snapshot": 9.6,
+      "process_name": "Python"
+    },
+    {
+      "pid": 1004,
+      "cpu_percent_snapshot": 4.7,
+      "process_name": "com.apple.DriverKit-AppleBCMWLAN"
+    },
+    {
+      "pid": 1117,
+      "cpu_percent_snapshot": 3.5,
+      "process_name": "cloudd"
+    },
+    {
+      "pid": 5305,
+      "cpu_percent_snapshot": 3.0,
+      "process_name": "Messages"
+    },
+    {
+      "pid": 96956,
+      "cpu_percent_snapshot": 2.5,
+      "process_name": "ChatGPT"
+    },
+    {
+      "pid": 97051,
+      "cpu_percent_snapshot": 2.4,
+      "process_name": "Codex (Aperitif)"
+    },
+    {
+      "pid": 1391,
+      "cpu_percent_snapshot": 1.8,
+      "process_name": "trustd"
+    }
+  ]
+}
