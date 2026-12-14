@@ -268,23 +268,25 @@ jobs:
       - name: Sign and notarize the Mac nightly
         id: mac
         env:
+          EXPECTED_SHA: ${{ needs.source.outputs.sha }}
           CARA_MAC_CERTIFICATE_BASE64: ${{ secrets.CARA_MAC_CERTIFICATE_BASE64 }}
           CARA_MAC_CERTIFICATE_PASSWORD: ${{ secrets.CARA_MAC_CERTIFICATE_PASSWORD }}
           CARA_NOTARY_KEY_BASE64: ${{ secrets.CARA_NOTARY_KEY_BASE64 }}
           CARA_NOTARY_KEY_ID: ${{ secrets.CARA_NOTARY_KEY_ID }}
           CARA_NOTARY_ISSUER_ID: ${{ secrets.CARA_NOTARY_ISSUER_ID }}
         run: |
-          python3 tools/sign_nightly.py mac --artifact-dir work/unsigned-mac \
+          python3 tools/sign_nightly.py mac --artifact-dir work/unsigned-mac --source-revision "$EXPECTED_SHA" \
             --output work/signed/Cara-macOS-arm64-JIT-signed.zip
       - name: Sign the iOS nightly with App Store distribution provisioning
         if: inputs.release_candidate == ''
         id: ios
         env:
+          EXPECTED_SHA: ${{ needs.source.outputs.sha }}
           CARA_IOS_CERTIFICATE_BASE64: ${{ secrets.CARA_IOS_CERTIFICATE_BASE64 }}
           CARA_IOS_CERTIFICATE_PASSWORD: ${{ secrets.CARA_IOS_CERTIFICATE_PASSWORD }}
           CARA_IOS_APP_STORE_PROFILE_BASE64: ${{ secrets.CARA_IOS_APP_STORE_PROFILE_BASE64 }}
         run: |
-          python3 tools/sign_nightly.py ios --artifact-dir work/unsigned-ios \
+          python3 tools/sign_nightly.py ios --artifact-dir work/unsigned-ios --source-revision "$EXPECTED_SHA" \
             --output work/signed/Cara-iOS-arm64-GLES3-signed.ipa
       - uses: actions/upload-artifact@v4
         if: steps.mac.outputs.signed == 'true' && (inputs.release_candidate != '' || steps.ios.outputs.signed == 'true')
@@ -313,11 +315,12 @@ jobs:
           path: work/unsigned-ios
       - name: Sign with the Cara App Store profile
         env:
+          EXPECTED_SHA: ${{ needs.source.outputs.sha }}
           CARA_IOS_CERTIFICATE_BASE64: ${{ secrets.CARA_IOS_CERTIFICATE_BASE64 }}
           CARA_IOS_CERTIFICATE_PASSWORD: ${{ secrets.CARA_IOS_CERTIFICATE_PASSWORD }}
           CARA_IOS_APP_STORE_PROFILE_BASE64: ${{ secrets.CARA_IOS_APP_STORE_PROFILE_BASE64 }}
         run: |
-          python3 tools/sign_nightly.py ios --artifact-dir work/unsigned-ios \
+          python3 tools/sign_nightly.py ios --artifact-dir work/unsigned-ios --source-revision "$EXPECTED_SHA" \
             --output work/testflight/Cara-iOS-arm64-GLES3-signed.ipa
       - name: Verify exact source and no-JIT policy, then upload privately
         env:
