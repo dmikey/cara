@@ -795,7 +795,26 @@ static UIImage* CaraThemePreview(NSInteger style) {
             arrayByAddingObjectsFromArray:appearanceSections]:appearanceSections;
         return;
     }
-    if([selectedCategory isEqual:@"About Cara"]) { visibleSections=@[@{@"title":@"Cara",@"rows":@[@{@"title":@"Nintendo 3DS emulation",@"subtitle":@"Cara is built on the open-source Citra emulator. See the bundled source and license notices.",@"symbol":@"info.circle"},@{@"title":@"Version",@"subtitle":[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"]?:@"Development build",@"symbol":@"app"}]}]; return; }
+    if ([selectedCategory isEqual:@"About Cara"]) {
+        visibleSections = @[@{
+            @"title": @"Cara",
+            @"rows": @[
+                @{@"title": @"Nintendo 3DS emulation",
+                  @"subtitle": @"Cara is built on the open-source Citra emulator. See the bundled source and license notices.",
+                  @"symbol": @"info.circle"},
+                @{@"title": @"Version",
+                  @"subtitle": [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"Development build",
+                  @"symbol": @"app"},
+                @{@"title": @"Privacy Policy",
+                  @"symbol": @"hand.raised",
+                  @"action": ^{
+                      NSURL* url = [NSURL URLWithString:@"https://dmikey.github.io/cara/privacy.html"];
+                      [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+                  }}
+            ]
+        }];
+        return;
+    }
     visibleSections=[self.sections filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSDictionary* section,NSDictionary* b) { NSString* title=section[@"title"]; if([self->selectedCategory isEqual:@"General"]) return [title isEqual:@"Current game"] || [title isEqual:@"General"]; if([self->selectedCategory isEqual:@"Advanced"]) return [@[@"Play mode",@"Emulation",@"Rendering",@"Shader options",@"Audio"] containsObject:title]; if([self->selectedCategory isEqual:@"Controls"]) {
         return [title hasSuffix:@"skin"] || [title isEqual:@"Controllers"];
     } if([self->selectedCategory isEqual:@"Library & storage"]) return [title isEqual:@"Game library"] || [title isEqual:@"3DS activity"] || [title isEqual:@"iCloud & Files"]; return [title isEqual:self->selectedCategory]; }]];
