@@ -10,7 +10,8 @@ iPhone, iPad, Android, and Linux. FastInterp lets iPhone and iPad run games
 without JIT, while Cara’s graphics work focuses on smooth play and accurate
 game behavior.
 
-[Download Cara](https://dmikey.github.io/cara/#get-cara) ·
+[Download for iPhone and iPad on the App Store](https://apps.apple.com/us/app/cara-emulator/id6838367217) ·
+[Other downloads](https://dmikey.github.io/cara/#get-cara) ·
 [GitHub releases](https://github.com/dmikey/cara/releases) ·
 [Documentation](#documentation) ·
 [Report an issue](https://github.com/dmikey/cara/issues)
@@ -30,8 +31,8 @@ game behavior.
 - **Choose how each game plays.** Accuracy uses the original 3DS CPU clock and
   normal game speed. Performance can adjust the emulated CPU clock and combine
   screen updates when the host falls behind, while the game’s rendering still runs.
-- **Play together.** Online Rooms on iPhone and iPad lets players with matching
-  copies of a game connect and use supported in-game local wireless multiplayer.
+- **Play together.** Use password-protected private rooms with supported in-game
+  local wireless multiplayer. Online Rooms is available in development builds.
 
 ## Platforms
 
