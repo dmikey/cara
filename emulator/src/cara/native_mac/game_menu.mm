@@ -1,4 +1,5 @@
 #import <Cocoa/Cocoa.h>
+#include "recording.h"
 
 #include <SDL.h>
 #include <string>
@@ -22,6 +23,10 @@ Cara::NativeGameMenu::StateRequest state_request;
 @end
 
 @implementation CaraGameMenuActions
+- (void)toggleRecording:(NSMenuItem*)sender {
+    Cara::Recording::Toggle();
+    sender.title = Cara::Recording::Active() ? @"Stop Recording" : @"Record MP4…";
+}
 - (void)openROM:(id)sender {
     (void)sender;
     if (Cara::MacUI::HandleStartupOpen()) return;
@@ -59,6 +64,10 @@ Cara::NativeGameMenu::StateRequest state_request;
 - (void)saveState:(id)sender { Cara::NativeGameMenu::RequestState(Cara::NativeGameMenu::StateAction::Save, (unsigned)[sender tag]); }
 - (void)loadState:(id)sender { Cara::NativeGameMenu::RequestState(Cara::NativeGameMenu::StateAction::Load, (unsigned)[sender tag]); }
 - (BOOL)validateMenuItem:(NSMenuItem*)item {
+    if (item.action == @selector(toggleRecording:)) {
+        item.title = Cara::Recording::Active() ? @"Stop Recording" : @"Record MP4…";
+        return Cara::Recording::Active() || (Core::System::GetInstance().IsPoweredOn() && !closing_for_open);
+    }
     if (item.action == @selector(saveState:) || item.action == @selector(loadState:))
         return Core::System::GetInstance().IsPoweredOn() && !closing_for_open;
     return YES;
@@ -107,6 +116,9 @@ void Install() {
                                          keyEquivalent:@"o"];
     open.target = actions;
     [file addItem:open];
+    NSMenuItem* record = [file addItemWithTitle:@"Record MP4…" action:@selector(toggleRecording:) keyEquivalent:@"r"];
+    record.target = actions;
+    record.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
     [file addItem:[NSMenuItem separatorItem]];
     for (int operation = 0; operation < 2; ++operation) {
         NSMenuItem* group = [[[NSMenuItem alloc] initWithTitle:operation ? @"Load State" : @"Save State" action:nil keyEquivalent:@""] autorelease];

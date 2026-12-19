@@ -16,6 +16,7 @@ if (CARA_MAC_SDL_DEV_HOST)
         native_mac/mac_preferences_ui.h
         native_mac/mac_preferences.h
         native_mac/game_menu.mm
+        native_mac/recording.mm
         native_mac/game_menu.h
         native_mac/native_command_policy.h
         native_mac/gl_query_census.cpp
@@ -78,7 +79,11 @@ if (CARA_MAC_SDL_DEV_HOST)
     set_source_files_properties("${nearby_source}" PROPERTIES COMPILE_FLAGS "-fobjc-arc")
     set_source_files_properties(native_mac/relay_config.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
     set_source_files_properties(native_mac/game_menu.mm native_mac/mac_preferences_ui.mm PROPERTIES COMPILE_FLAGS "-fno-objc-arc")
-    target_link_libraries(cara PRIVATE "-framework AppKit")
+    set_source_files_properties(native_mac/recording.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+    target_compile_definitions(audio_core PRIVATE CARA_MAC_AUDIO_TAP)
+    target_link_libraries(cara PRIVATE "-framework AppKit" "-framework AVFoundation"
+        "-framework CoreMedia" "-framework CoreVideo" "-framework OpenGL"
+        "-framework UniformTypeIdentifiers")
     find_package(PNG REQUIRED)
     target_link_libraries(cara PRIVATE PNG::PNG nihstro-headers)
     add_executable(cara-native-relay-config-self-test

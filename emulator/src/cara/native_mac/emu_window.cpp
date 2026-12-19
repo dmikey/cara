@@ -1,3 +1,4 @@
+#include "recording.h"
 #include "cara/native_mac/native_command_policy.h"
 #include "cara/native_mac/diagnostic_clock.h"
 // Modified for Cara on 2026-11-12; see NOTICE for attribution.
@@ -404,6 +405,7 @@ bool EmuWindow_SDL2::IsOwnedContextCurrent() const noexcept {
 
 EmuWindow_SDL2::~EmuWindow_SDL2() {
     StopCommandQueue();
+    Cara::Recording::Stop();
     TouchReleased();
     Network::Shutdown();
     InputCommon::Shutdown();
@@ -412,13 +414,21 @@ EmuWindow_SDL2::~EmuWindow_SDL2() {
     SDL_DestroyWindow(render_window);
     SDL_Quit();
 }
+static void PresentWindow(SDL_Window* window) {
+    if (Cara::Recording::Active()) {
+        int width = 0, height = 0;
+        SDL_GL_GetDrawableSize(window, &width, &height);
+        Cara::Recording::Present(width, height);
+    }
+    SDL_GL_SwapWindow(window);
+}
 void EmuWindow_SDL2::SwapBuffers() {
     if (render_queue) {
         OpenGL::CommandQueue::Flush();
         auto* window = render_window;
-        render_queue->Submit([window] { SDL_GL_SwapWindow(window); });
+        render_queue->Submit([window] { PresentWindow(window); });
     } else {
-        SDL_GL_SwapWindow(render_window);
+        PresentWindow(render_window);
     }
 }
 

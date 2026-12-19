@@ -1,0 +1,12 @@
+#pragma once
+#include <atomic>
+#include <cstddef>
+
+namespace Cara::Recording {
+using AudioTap = void (*)(const void*, size_t, unsigned);
+inline std::atomic<AudioTap> audio_tap{};
+void Toggle();
+void Stop();
+bool Active();
+void Present(int width, int height);
+}

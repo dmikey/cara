@@ -43,3 +43,17 @@ There are no Apple distribution credentials configured. The Mac app is ad-hoc si
 With a game open, use **File > Save State > Slot 1–10** and **File > Load State > Slot 1–10**. Command-Shift-S saves slot 1; Command-Shift-L loads slot 1. The window title confirms the slot; errors appear in a dialog without silently closing the game. States are separate from a game's normal save files and require the same compatible engine build, CPU backend, and system mode. Build updates can invalidate states; keep normal in-game saves.
 
 Keyboard input releases on focus loss and reconciles held keys with SDL's current keyboard state after event polling. A key still physically held stays held across a scene; a missed release no longer leaves a direction latched. Script-owned diagnostic input is excluded.
+
+## Record gameplay
+
+With a game running, choose **File > Record MP4…** (Shift-Command-R) and
+pick a destination. Choose **File > Stop Recording** or use the same shortcut
+to finish. Closing the game also finishes the recording. Allow the movie to
+finish saving before quitting.
+
+The Mac OpenGL app records the game window's rendered image and SDL game
+audio directly to H.264 and AAC. Both screens appear in their current layout.
+Desktop windows, menus and microphone input are excluded. Recording keeps the
+initial output dimensions and fits the game image inside them after a resize.
+Readback can slow rendering. The recorder can drop movie frames when encoding
+falls behind. It leaves guest timing and the frame skip setting alone.
