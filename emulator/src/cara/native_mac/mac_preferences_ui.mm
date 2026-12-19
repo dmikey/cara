@@ -52,7 +52,7 @@ SDL_Scancode Key(NSEvent* e){
 NSTabView* tabs;
 NSButton* tab_buttons[3];
 NSPopUpButton *mode, *scale;
-NSButton *fixedClock, *limitSpeed, *frameSkip, *resetTuning;
+NSButton *doubleResolution, *fixedClock, *limitSpeed, *frameSkip, *resetTuning;
 NSSlider *guestClock, *maximumSpeed;
 NSTextField *guestClockValue, *maximumSpeedValue, *modeDescription;
 NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<InputCommon::Polling::DevicePoller>> pollers;
@@ -120,6 +120,7 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
     modeDescription.stringValue = performance
         ? @"Cara adjusts the guest clock under load unless you set a fixed clock. Guest GPU timing applies when you open a game."
         : @"Locks guest clock and speed to 100%. Guest GPU timing applies when you open a game.";
+    doubleResolution.state = play.double_resolution ? NSControlStateValueOn : NSControlStateValueOff;
     [scale selectItemWithTag:static_cast<NSInteger>(play.display_scale)];
 }
 -(void)changePlayOption:(id)sender {
@@ -136,6 +137,8 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
         play.guest_clock_percent = 5 * std::lround(guestClock.doubleValue / 5);
     else if (sender == maximumSpeed)
         play.maximum_speed_percent = 5 * std::lround(maximumSpeed.doubleValue / 5);
+    else if (sender == doubleResolution)
+        play.double_resolution = doubleResolution.state == NSControlStateValueOn;
     else if (sender == scale)
         play.display_scale = static_cast<DisplayScale>(scale.selectedTag);
     [self updatePlayControls];
@@ -145,12 +148,14 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
     auto& play = model->play;
     const auto modeBefore = play.mode;
     const auto filterBefore = play.texture_filter;
+    const bool resolutionBefore = play.double_resolution;
     const auto scaleBefore = play.display_scale;
     const auto supersamplingBefore = play.metal_supersampling;
     const auto asyncBefore = play.async_metal_shaders;
     play = PlaySettings{};
     play.mode = modeBefore;
     play.texture_filter = filterBefore;
+    play.double_resolution = resolutionBefore;
     play.display_scale = scaleBefore;
     play.async_metal_shaders = asyncBefore;
     play.metal_supersampling = supersamplingBefore;
@@ -279,6 +284,9 @@ CaraPreferencesActions* BuildPreferences(){
  [a->scale itemAtIndex:2].tag=static_cast<NSInteger>(DisplayScale::Lossless4x);
  a->scale.target=a;a->scale.action=@selector(changePlayOption:);[display addSubview:a->scale];
  [display addSubview:Label(@"Lossless modes center the screens at whole pixel multiples. Smaller windows use the largest whole multiple that fits. Below 1×, the screens fit the window.",NSMakeRect(15,205,528,59))];
+ a->doubleResolution=PlayCheckbox(@"2× Native Resolution",NSMakeRect(15,158,320,26),a);
+ [display addSubview:a->doubleResolution];
+ [display addSubview:Label(@"Render 3D scenes at twice the width and height. Reopen the game to apply. This can reduce performance.",NSMakeRect(15,93,528,58))];
  [a updatePlayControls];
 
  [controls addSubview:Label(@"Select an action to change its keyboard key, controller button or stick.",NSMakeRect(15,283,528,25))];
@@ -381,6 +389,7 @@ int SelfTest(const std::string& out){
   [a selectSettingsTab:a->tab_buttons[1]];
   require(a->tab_buttons[0].state==NSControlStateValueOff &&
           a->tab_buttons[1].state==NSControlStateValueOn,"Display tab selection failed");
+  a->doubleResolution.state=NSControlStateValueOn; [a changePlayOption:a->doubleResolution];
   [a->scale selectItemWithTag:static_cast<NSInteger>(DisplayScale::Lossless4x)];[a changePlayOption:a->scale];
   snapshot(settings_window,"display.png");
   [a selectSettingsTab:a->tab_buttons[2]];
@@ -429,7 +438,7 @@ int SelfTest(const std::string& out){
   require(SwapBinding()==swap,"swap controller persistence failed");
   require(saved.backend==(MacPreferences::JitAvailable()?"jit":"fastinterp"),"backend persistence failed");
   require(saved.play.guest_clock_percent==155 && saved.play.maximum_speed_percent==125 &&
-          saved.play.display_scale==DisplayScale::Lossless4x,
+          saved.play.double_resolution && saved.play.display_scale==DisplayScale::Lossless4x,
           "play settings persistence failed");
   const auto applied = TakeSavedPlaySettings();
   require(applied && *applied==saved.play,"Save did not publish the runtime play settings");

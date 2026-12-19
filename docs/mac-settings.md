@@ -74,7 +74,27 @@ save. Pick a button that isn't already assigned to the game.
 
 For a widescreen movie, choose PiP before recording. The MP4 uses a 1920 ×
 1080 canvas with both screens in their original proportions. Enlarge the window
-before starting for more source pixels. **Layout > Show FPS** adds the game's
-FPS to the picture and to the recording. The number updates with the title
-bar and can differ from the MP4 frame rate. Layout and FPS choices last for
-the current app session.
+before starting for more source pixels. **Layout > Show FPS** adds a dark bar to
+the picture and the MP4. It shows game FPS, emulation speed, and the current
+guest CPU clock as a percentage of the original clock. The CPU figure tells
+you how fast Cara clocks the emulated processor. It does not measure Mac
+CPU usage. Layout and FPS choices last for the current app session.
+
+## Internal resolution
+
+In **Cara > Settings > Display**, enable **2× Native Resolution** and reopen
+the game. OpenGL renders 3D scenes at twice the width and height. This can
+cost more GPU time. Leave it off for the default 1× resolution. Lossless
+scaling independently controls how the finished picture fits the window.
+
+## Recording on iPad and iPhone
+
+During a game using OpenGL ES, open **Menu > Record MP4**. Choose **Stop
+Recording** to finish. Look in **Files > On My iPad > Cara > Recordings**
+or the equivalent folder on iPhone. Closing the game or leaving the app
+also ends the recording.
+
+The MP4 includes game audio and both screens stacked together, without touch
+controls or microphone audio. It measures 400 × 480 at 1× or 800 × 960 at
+2× Native Resolution. Recording can reduce performance. If the encoder
+falls behind, Cara can drop video frames from the recording.

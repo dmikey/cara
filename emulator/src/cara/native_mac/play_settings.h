@@ -22,6 +22,7 @@ struct PlaySettings {
     bool adaptive_frame_skip = true;
     bool async_metal_shaders = true;
     MetalTextureFilter texture_filter = MetalTextureFilter::Game;
+    bool double_resolution = false;
     bool metal_supersampling = false;
     DisplayScale display_scale = DisplayScale::Fit;
 
@@ -86,6 +87,7 @@ struct PlaySettings {
         result.limit_speed = flag("Play", "limit_speed", true);
         result.maximum_speed_percent = percent(ini.Get("Play", "maximum_speed_percent"), 50);
         result.adaptive_frame_skip = flag("Play", "adaptive_frame_skip", true);
+        result.double_resolution = flag("Renderer", "double_resolution", false);
         result.metal_supersampling = flag("Renderer", "metal_supersampling", false);
         result.async_metal_shaders = flag("Renderer", "async_metal_shaders", true);
         const auto filter = ini.Get("Renderer", "texture_filter");
@@ -108,6 +110,7 @@ struct PlaySettings {
         ini.Set("Play", "maximum_speed_percent", std::to_string(maximum_speed_percent));
         ini.Set("Play", "adaptive_frame_skip", adaptive_frame_skip ? "true" : "false");
         ini.Set("Renderer", "async_metal_shaders", async_metal_shaders ? "true" : "false");
+        ini.Set("Renderer", "double_resolution", double_resolution ? "true" : "false");
         ini.Set("Renderer", "metal_supersampling", metal_supersampling ? "true" : "false");
         ini.Set("Renderer", "texture_filter", texture_filter == MetalTextureFilter::Nearest ? "nearest" :
                                               texture_filter == MetalTextureFilter::Linear ? "linear" : "game");

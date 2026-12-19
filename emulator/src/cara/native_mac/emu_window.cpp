@@ -446,24 +446,25 @@ EmuWindow_SDL2::~EmuWindow_SDL2() {
     SDL_DestroyWindow(render_window);
     SDL_Quit();
 }
-static void PresentWindow(SDL_Window* window, bool wide, int fps) {
+static void PresentWindow(SDL_Window* window, bool wide, int fps, int speed, int clock) {
     if (Cara::Recording::Active() || fps >= 0) {
         int width = 0, height = 0;
         SDL_GL_GetDrawableSize(window, &width, &height);
-        if (fps >= 0) Cara::Recording::DrawFPS(width,height,wide,fps);
+        if (fps >= 0) Cara::Recording::DrawFPS(width,height,wide,fps,speed,clock);
         Cara::Recording::Present(width, height, wide);
     }
     SDL_GL_SwapWindow(window);
 }
 void EmuWindow_SDL2::SwapBuffers() {
+    const int speed = speed_percent, clock = clock_percent;
     const int fps = Cara::Desktop::screens.fps ? game_fps : -1;
     const bool wide = Cara::Desktop::screens.mode == Cara::Desktop::Mode::Pip && !diagnostic_window_locked;
     if (render_queue) {
         OpenGL::CommandQueue::Flush();
         auto* window = render_window;
-        render_queue->Submit([window, wide, fps] { PresentWindow(window, wide, fps); });
+        render_queue->Submit([window, wide, fps, speed, clock] { PresentWindow(window, wide, fps, speed, clock); });
     } else {
-        PresentWindow(render_window, wide, fps);
+        PresentWindow(render_window, wide, fps, speed, clock);
     }
 }
 
@@ -889,6 +890,9 @@ void EmuWindow_SDL2::PollEvents() {
     const u32 current_time = SDL_GetTicks();
     if (current_time > last_time + 2000) {
         const auto results = Core::System::GetInstance().GetAndResetPerfStats();
+        speed_percent = std::clamp(int(std::lround(results.emulation_speed*100)),0,999);
+        clock_percent = std::clamp(int(std::lround(Cara::NativeDiagnosticClock::EffectivePercent(
+            Core::System::GetInstance().CoreTiming()))),0,999);
         game_fps = std::clamp(int(std::lround(results.game_fps)),0,999);
         const auto title = fmt::format("{}{:.0f} FPS | {:.0%} speed | Cara",
                                        Cara::NativeScriptOnlyInput::Enabled() ? "TEST | " : "",

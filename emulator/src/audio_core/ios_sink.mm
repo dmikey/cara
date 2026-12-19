@@ -13,6 +13,7 @@
 #include <mutex>
 #include "audio_core/audio_types.h"
 #include "audio_core/ios_sink.h"
+#include "cara/native_mac/recording.h"
 #include "common/logging/log.h"
 
 namespace AudioCore {
@@ -75,6 +76,8 @@ struct Playback {
             while(ns>old && !max_fill_nanoseconds.compare_exchange_weak(old,ns)) {}
         }
         if (muted.load(std::memory_order_relaxed)) std::fill_n(output,buffer_frames*2,0);
+        if (const auto tap = Cara::Recording::audio_tap.load())
+            tap(output,buffer_frames*2*sizeof(s16),native_sample_rate);
         if (diagnostics) {
             uint64_t nonzero=0,changing=0; unsigned maximum=0;
             for (unsigned i=0;i<buffer_frames;++i) {

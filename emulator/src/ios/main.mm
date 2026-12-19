@@ -39,6 +39,7 @@ extern "C" int __llvm_profile_write_file(void);
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #ifdef CARA_IOS_GLES
 #import <OpenGLES/EAGL.h>
+#include "game_movie.h"
 #import <QuartzCore/CAEAGLLayer.h>
 #include <dlfcn.h>
 #include <glad/glad.h>
@@ -636,6 +637,11 @@ public:
                         left, bottom, right, top, GL_COLOR_BUFFER_BIT, filter);
                 }
                 if (scissor) glEnable(GL_SCISSOR_TEST);
+                if (Cara::Movie::Recording()) {
+                    const auto saved = OpenGL::OpenGLState::BindReadFramebuffer(framebuffer);
+                    Cara::Movie::ReadLCDs(400 * presentation_scale, 480 * presentation_scale);
+                    OpenGL::OpenGLState::BindReadFramebuffer(saved);
+                }
                 RecordPresentation();
                 if (![graphics_context presentRenderbuffer:GL_RENDERBUFFER])
                     graphics_error = "iOS screen presentation failed";
@@ -1527,6 +1533,22 @@ static std::filesystem::path PedometerHistoryPath() {
         }
     });
 }
+- (void)finishMovie {
+#ifdef CARA_IOS_GLES
+    if (!Cara::Movie::Recording()) return;
+    const auto generation=sessionGeneration;
+    __weak EmulatorController* owner=self;
+    Cara::Movie::Finish(^(NSString* failure) {
+        EmulatorController* c=owner;
+        if (!c || c->sessionGeneration!=generation) return;
+        c->sessionNotice=nil;
+        [c updateSessionPresentation];
+        if (UIApplication.sharedApplication.applicationState == UIApplicationStateActive)
+            [c shellError:failure ? @"Recording failed" : @"Recording saved"
+                   message:failure ?: @"Find the MP4 in Files → On My iPad or On My iPhone → Cara → Recordings."];
+    });
+#endif
+}
 - (NSArray*)settingsSections {
     __weak EmulatorController* owner=self;
     const BOOL stopped=!running && !openingGame;
@@ -1539,6 +1561,28 @@ static std::filesystem::path PedometerHistoryPath() {
             action(@"Save state…",@"square.and.arrow.down",YES,^{ [owner showStateSlots:YES]; }),
             action(@"Load state…",@"arrow.counterclockwise",YES,^{ [owner showStateSlots:NO]; }),
         ]];
+#ifdef CARA_IOS_GLES
+        if (gameLoaded && !stop
+#ifdef CARA_PRIVATE_IOS_METAL_LCD
+            && emuWindow && !emuWindow->native_metal_only
+#endif
+        ) {
+            const bool recording = Cara::Movie::Recording();
+            [game addObject:action(recording ? @"Stop Recording" : @"Record MP4",
+                recording ? @"stop.circle.fill" : @"record.circle", !Cara::Movie::Finishing(), ^{
+                EmulatorController* c = owner;
+                if (!c || !c->running || !c->gameLoaded || c->stop) return;
+                if (recording) {
+                    [c finishMovie];
+                } else if (NSString* failure = Cara::Movie::StartRecording()) {
+                    [c shellError:@"Recording unavailable" message:failure];
+                } else {
+                    c->sessionNotice=@"Recording MP4";
+                    [c updateSessionPresentation];
+                }
+            })];
+        }
+#endif
         if (gameURL) {
             NSURL* url=gameURL;
             [game insertObject:@{@"title":@"Game settings",@"symbol":@"gamecontroller",@"keepOpen":@YES,
@@ -1593,7 +1637,7 @@ static std::filesystem::path PedometerHistoryPath() {
     NSUserDefaults* displayDefaults = NSUserDefaults.standardUserDefaults;
     NSMutableArray* display = [NSMutableArray array];
     [display addObject:@{@"title":@"2× Native Resolution", @"symbol":@"square.resize",
-        @"subtitle":@"Decreases Performance for more Detail",
+        @"subtitle":@"Render 3D scenes at twice the width and height. This can reduce performance.",
         @"value":@([displayDefaults boolForKey:@"glesSupersampling"]),
         @"change":^(BOOL enabled) { [displayDefaults setBool:enabled forKey:@"glesSupersampling"]; }}];
     const NSInteger outputScale = [displayDefaults integerForKey:@"losslessScreenScale"];
@@ -1925,8 +1969,9 @@ static std::filesystem::path PedometerHistoryPath() {
     [slots addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* action) { [self resumeFromMenu]; }]];
     [self presentViewController:slots animated:YES completion:nil];
 }
-- (void)stopGame { if(relayClient) relayClient->Disconnect(); stop=true; sessionNotice=nil; AudioCore::SetIOSAudioPaused(true); [self resetSkinInput]; [self updateSessionPresentation]; }
+- (void)stopGame { [self finishMovie]; if(relayClient) relayClient->Disconnect(); stop=true; sessionNotice=nil; AudioCore::SetIOSAudioPaused(true); [self resetSkinInput]; [self updateSessionPresentation]; }
 - (void)sceneWillResignActive {
+    [self finishMovie];
     [nearbyPass stop];
     if (backgroundAt > 0) return;
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
@@ -2173,6 +2218,7 @@ static std::filesystem::path PedometerHistoryPath() {
     if (![CaraLibraryStore isGameURL:url]) { status.text=@"Choose a 3DS game, cartridge archive or game update."; [self resumeFromMenu]; return; }
     [self ensureLibrary];
     if(relayClient && (gameURL || worker.joinable())) relayClient->Disconnect();
+    [self finishMovie];
     [nearbyPass stop]; openingGame=YES; launchingOffline=NO; sessionFailure=nil; sessionNotice=nil; stop=true; [self resumeFromMenu];
     if (worker.joinable()) worker.join();
     if (gameScoped) [gameURL stopAccessingSecurityScopedResource];
@@ -3762,6 +3808,7 @@ static std::filesystem::path PedometerHistoryPath() {
             running = false; gameLoaded=false;
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (self->running || self->sessionGeneration!=session) return;
+                [self finishMovie];
                 const bool keepAwake = target_frames && std::getenv("CARA_TEST_KEEP_AWAKE");
                 UIApplication.sharedApplication.idleTimerDisabled = keepAwake;
                 if (keepAwake) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 900 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{

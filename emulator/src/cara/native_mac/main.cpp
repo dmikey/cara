@@ -302,6 +302,7 @@ static int RunNativeMain(int argc, char** argv) {
             play_settings = Cara::MacPreferences::PlaySettings::Read(
                 Cara::MacPreferences::Ini(std::move(ini_text)));
             const auto policy = play_settings.Policy();
+            Settings::values.resolution_factor = play_settings.double_resolution ? 2 : 1;
             Settings::values.use_frame_limit = policy.limit_speed;
             Settings::values.frame_limit = policy.maximum_speed;
         }

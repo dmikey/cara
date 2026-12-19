@@ -60,7 +60,7 @@ private:
     std::unique_ptr<Input::ButtonDevice> swap_button;
     unsigned binding_revision = ~0u;
     bool swap_held = false;
-    int game_fps = -1;
+    int game_fps = -1, speed_percent = 0, clock_percent = 100;
     unsigned layout_revision = ~0u;
     bool moving_inset = false;
     int grab_x = 0, grab_y = 0;
