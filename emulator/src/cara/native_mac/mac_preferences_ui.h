@@ -10,5 +10,7 @@ bool HandleStartupOpen();
 void ShowPreferences();
 std::optional<MacPreferences::PlaySettings> TakeSavedPlaySettings();
 bool TakePreferencesClosed();
+std::string SwapBinding();
+unsigned BindingRevision();
 int SelfTest(const std::string& output_directory);
 }

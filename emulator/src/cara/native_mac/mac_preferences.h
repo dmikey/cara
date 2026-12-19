@@ -63,7 +63,7 @@ struct Model {
  explicit Model(const std::string& text={}):original(text){
   Ini ini(text);backend=ini.Get("Core","cpu_backend",DefaultBackend());
   play=PlaySettings::Read(ini);
-  const std::array<Button,15> defaults{{
+  const std::array<Button,16> defaults{{
    {"button_a","A","",SDL_SCANCODE_A},{"button_b","B","",SDL_SCANCODE_S},
    {"button_x","X","",SDL_SCANCODE_Z},{"button_y","Y","",SDL_SCANCODE_X},
    {"button_up","D-pad Up","",SDL_SCANCODE_UP},{"button_down","D-pad Down","",SDL_SCANCODE_DOWN},
@@ -71,7 +71,8 @@ struct Model {
    {"button_l","L","",SDL_SCANCODE_Q},{"button_r","R","",SDL_SCANCODE_W},
    {"button_start","Start","",SDL_SCANCODE_M},{"button_select","Select","",SDL_SCANCODE_N},
    {"button_zl","ZL","",SDL_SCANCODE_1},{"button_zr","ZR","",SDL_SCANCODE_2},
-   {"button_home","Home","",SDL_SCANCODE_B}}};
+   {"button_home","Home","",SDL_SCANCODE_B},
+   {"swap_screens","Swap Screens","",SDL_SCANCODE_TAB}}};
   for(auto b:defaults){b.value=ini.Get("Controls",b.key,Keyboard(b.default_key));if(b.value.empty())b.value=Keyboard(b.default_key);buttons.push_back(std::move(b));}
   constexpr int keys[2][4]={{SDL_SCANCODE_UP,SDL_SCANCODE_DOWN,SDL_SCANCODE_LEFT,SDL_SCANCODE_RIGHT},{SDL_SCANCODE_I,SDL_SCANCODE_K,SDL_SCANCODE_J,SDL_SCANCODE_L}};
   for(unsigned i=0;i<2;++i){auto& a=analogs[i];a.key=i?"c_stick":"circle_pad";a.label=i?"C-stick":"Circle Pad";

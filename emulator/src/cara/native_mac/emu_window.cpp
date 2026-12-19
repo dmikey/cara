@@ -1,4 +1,6 @@
 #include "recording.h"
+#include "mac_preferences_ui.h"
+#include "desktop_layout.h"
 #include "cara/native_mac/native_command_policy.h"
 #include "cara/native_mac/diagnostic_clock.h"
 // Modified for Cara on 2026-11-12; see NOTICE for attribution.
@@ -52,6 +54,14 @@ void EmuWindow_SDL2::OnMouseMotion(s32 x, s32 y) {
     int w, h, dw, dh;
     SDL_GetWindowSize(render_window, &w, &h);
     SDL_GL_GetDrawableSize(render_window, &dw, &dh);
+    if (moving_inset) {
+        const auto& rect = Cara::Desktop::screens.swapped ? GetFramebufferLayout().top_screen :
+                           GetFramebufferLayout().bottom_screen;
+        Cara::Desktop::Move(Cara::Desktop::screens, Cara::Desktop::Wide(dw,dh),
+            rect.GetWidth(), rect.GetHeight(), x*dw/std::max(1,w)-grab_x, y*dh/std::max(1,h)-grab_y);
+        OnResize();
+        return;
+    }
     TouchMoved(unsigned(std::max(x, 0)) * dw / std::max(w, 1),
                unsigned(std::max(y, 0)) * dh / std::max(h, 1));
     InputCommon::GetMotionEmu()->Tilt(x, y);
@@ -63,9 +73,21 @@ void EmuWindow_SDL2::OnMouseButton(u32 button, u8 state, s32 x, s32 y) {
             int w, h, dw, dh;
             SDL_GetWindowSize(render_window, &w, &h);
             SDL_GL_GetDrawableSize(render_window, &dw, &dh);
+            if (Cara::Desktop::screens.mode == Cara::Desktop::Mode::Pip) {
+                const auto& rect = Cara::Desktop::screens.swapped ? GetFramebufferLayout().top_screen :
+                           GetFramebufferLayout().bottom_screen;
+                grab_x = x*dw/std::max(1,w)-int(rect.left);
+                grab_y = y*dh/std::max(1,h)-int(rect.top);
+                moving_inset = grab_x>=0 && grab_y>=0 && grab_x<int(rect.GetWidth()) && grab_y<int(rect.GetHeight());
+                if (moving_inset && (SDL_GetModState() & KMOD_ALT)) { TouchReleased(); return; }
+                const bool covered = moving_inset && Cara::Desktop::screens.swapped;
+                moving_inset = false;
+                if (covered) { TouchReleased(); return; }
+            }
             TouchPressed(unsigned(std::max(x, 0)) * dw / std::max(w, 1),
                          unsigned(std::max(y, 0)) * dh / std::max(h, 1));
         } else {
+            moving_inset = false;
             TouchReleased();
         }
     } else if (button == SDL_BUTTON_RIGHT) {
@@ -152,7 +174,16 @@ void EmuWindow_SDL2::OnResize() {
     ValidateDiagnosticGeometry("resize", true);
     int width, height;
     SDL_GL_GetDrawableSize(render_window, &width, &height);
-    if (width > 0 && height > 0)
+    if (width <= 0 || height <= 0) return;
+    using namespace Cara::Desktop;
+    layout_revision = screens.revision;
+    if (!diagnostic_window_locked && screens.mode == Mode::Pip && width >= 16 && height >= 9)
+        NotifyFramebufferLayoutChanged(Pip(width,height,screens));
+    else if (!diagnostic_window_locked && screens.mode == Mode::Side)
+        NotifyFramebufferLayoutChanged(Layout::SideFrameLayout(width,height,screens.swapped));
+    else if (!diagnostic_window_locked && screens.swapped)
+        NotifyFramebufferLayoutChanged(Layout::IntegerFrameLayout(width,height,true,integer_output_scale));
+    else
         UpdateFramebufferLayout(width, height);
 }
 
@@ -407,6 +438,7 @@ EmuWindow_SDL2::~EmuWindow_SDL2() {
     StopCommandQueue();
     Cara::Recording::Stop();
     TouchReleased();
+    swap_button.reset();
     Network::Shutdown();
     InputCommon::Shutdown();
     DoneCurrent();
@@ -414,21 +446,24 @@ EmuWindow_SDL2::~EmuWindow_SDL2() {
     SDL_DestroyWindow(render_window);
     SDL_Quit();
 }
-static void PresentWindow(SDL_Window* window) {
-    if (Cara::Recording::Active()) {
+static void PresentWindow(SDL_Window* window, bool wide, int fps) {
+    if (Cara::Recording::Active() || fps >= 0) {
         int width = 0, height = 0;
         SDL_GL_GetDrawableSize(window, &width, &height);
-        Cara::Recording::Present(width, height);
+        if (fps >= 0) Cara::Recording::DrawFPS(width,height,wide,fps);
+        Cara::Recording::Present(width, height, wide);
     }
     SDL_GL_SwapWindow(window);
 }
 void EmuWindow_SDL2::SwapBuffers() {
+    const int fps = Cara::Desktop::screens.fps ? game_fps : -1;
+    const bool wide = Cara::Desktop::screens.mode == Cara::Desktop::Mode::Pip && !diagnostic_window_locked;
     if (render_queue) {
         OpenGL::CommandQueue::Flush();
         auto* window = render_window;
-        render_queue->Submit([window] { PresentWindow(window); });
+        render_queue->Submit([window, wide, fps] { PresentWindow(window, wide, fps); });
     } else {
-        PresentWindow(render_window);
+        PresentWindow(render_window, wide, fps);
     }
 }
 
@@ -748,6 +783,25 @@ void EmuWindow_SDL2::NativeFrameDiagnostics() {
 }
 
 void EmuWindow_SDL2::PollEvents() {
+    if (!Cara::NativeScriptOnlyInput::Enabled() && !diagnostic_window_locked) {
+        if (binding_revision != Cara::MacUI::BindingRevision()) {
+            binding_revision = Cara::MacUI::BindingRevision();
+            swap_button = Input::CreateDevice<Input::ButtonDevice>(Cara::MacUI::SwapBinding());
+            swap_held = swap_button && swap_button->GetStatus();
+        }
+        const bool held = swap_button && swap_button->GetStatus();
+        if (held && !swap_held && SDL_GetKeyboardFocus() == render_window) {
+            auto& arrangement = Cara::Desktop::screens;
+            arrangement.swapped = !arrangement.swapped;
+            ++arrangement.revision;
+        }
+        swap_held = held;
+    }
+    if (layout_revision != Cara::Desktop::screens.revision) {
+        moving_inset = false;
+        TouchReleased();
+        OnResize();
+    }
     ValidateDiagnosticGeometry("poll");
     NativeFrameDiagnostics();
     SDL_Event event;
@@ -774,6 +828,7 @@ void EmuWindow_SDL2::PollEvents() {
                     UpdateDisplayRefreshRate();
                 break;
             case SDL_WINDOWEVENT_FOCUS_LOST:
+                moving_inset = false;
                 if (!Cara::NativeScriptOnlyInput::Enabled())
                     keyboard_latch.Release(*InputCommon::GetKeyboard());
                 if (Cara::NativeScriptOnlyInput::ReleaseTouchOnFocusLost(
@@ -834,6 +889,7 @@ void EmuWindow_SDL2::PollEvents() {
     const u32 current_time = SDL_GetTicks();
     if (current_time > last_time + 2000) {
         const auto results = Core::System::GetInstance().GetAndResetPerfStats();
+        game_fps = std::clamp(int(std::lround(results.game_fps)),0,999);
         const auto title = fmt::format("{}{:.0f} FPS | {:.0%} speed | Cara",
                                        Cara::NativeScriptOnlyInput::Enabled() ? "TEST | " : "",
                                        results.game_fps, results.emulation_speed);

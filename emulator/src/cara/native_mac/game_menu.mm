@@ -1,5 +1,6 @@
 #import <Cocoa/Cocoa.h>
 #include "recording.h"
+#include "desktop_layout.h"
 
 #include <SDL.h>
 #include <string>
@@ -23,6 +24,21 @@ Cara::NativeGameMenu::StateRequest state_request;
 @end
 
 @implementation CaraGameMenuActions
+- (void)arrange:(NSMenuItem*)sender {
+    using namespace Cara::Desktop;
+    switch (sender.tag) {
+    case 0: screens.mode = Mode::Stacked; break;
+    case 1: screens.mode = Mode::Side; break;
+    case 2: screens.mode = Mode::Pip; break;
+    case 3: screens.swapped = !screens.swapped; break;
+    case 4: screens.percent = 20; break;
+    case 5: screens.percent = 26; break;
+    case 6: screens.percent = 34; break;
+    case 8: screens.fps = !screens.fps; return;
+    case 7: screens.x = .98; screens.y = .96; screens.percent = 26; break;
+    }
+    ++screens.revision;
+}
 - (void)toggleRecording:(NSMenuItem*)sender {
     Cara::Recording::Toggle();
     sender.title = Cara::Recording::Active() ? @"Stop Recording" : @"Record MP4…";
@@ -64,6 +80,16 @@ Cara::NativeGameMenu::StateRequest state_request;
 - (void)saveState:(id)sender { Cara::NativeGameMenu::RequestState(Cara::NativeGameMenu::StateAction::Save, (unsigned)[sender tag]); }
 - (void)loadState:(id)sender { Cara::NativeGameMenu::RequestState(Cara::NativeGameMenu::StateAction::Load, (unsigned)[sender tag]); }
 - (BOOL)validateMenuItem:(NSMenuItem*)item {
+    if (item.action == @selector(arrange:)) {
+        using namespace Cara::Desktop;
+        const auto n = item.tag;
+        const bool pip = screens.mode == Mode::Pip;
+        const bool checked = n < 3 ? n == static_cast<int>(screens.mode) :
+            n == 3 ? screens.swapped : n == 8 ? screens.fps :
+            n < 7 && screens.percent == (n == 4 ? 20 : n == 5 ? 26 : 34);
+        item.state = checked ? NSControlStateValueOn : NSControlStateValueOff;
+        return n <= 3 || n == 8 || pip;
+    }
     if (item.action == @selector(toggleRecording:)) {
         item.title = Cara::Recording::Active() ? @"Stop Recording" : @"Record MP4…";
         return Cara::Recording::Active() || (Core::System::GetInstance().IsPoweredOn() && !closing_for_open);
@@ -133,6 +159,20 @@ void Install() {
     }
     root.submenu = file; root.tag=7102;
     [main_menu insertItem:root atIndex:MIN((NSInteger)1, main_menu.numberOfItems)];
+    NSMenuItem* layout = [main_menu insertItemWithTitle:@"Layout" action:nil keyEquivalent:@"" atIndex:2];
+    NSMenu* choices = [[[NSMenu alloc] initWithTitle:@"Layout"] autorelease];
+    layout.submenu = choices;
+    NSInteger index = 0;
+    for (NSString* title in @[@"Stacked", @"Side by Side", @"Picture in Picture (16:9)",
+                              @"Swap Screens", @"Small Inset", @"Medium Inset", @"Large Inset",
+                              @"Reset Inset Position and Size", @"Show FPS"]) {
+        if (index == 3 || index == 4 || index == 8) [choices addItem:[NSMenuItem separatorItem]];
+        NSMenuItem* option = [choices addItemWithTitle:title action:@selector(arrange:) keyEquivalent:@""];
+        option.tag = index++;
+        option.target = actions;
+    }
+    [choices addItem:[NSMenuItem separatorItem]];
+    [choices addItemWithTitle:@"Option-drag the inset to move it" action:nil keyEquivalent:@""];
     [open release];
     [file release];
     [root release];

@@ -57,3 +57,24 @@ Desktop windows, menus and microphone input are excluded. Recording keeps the
 initial output dimensions and fits the game image inside them after a resize.
 Readback can slow rendering. The recorder can drop movie frames when encoding
 falls behind. It leaves guest timing and the frame skip setting alone.
+
+## Screen layouts and FPS
+
+Open **Layout** and choose **Stacked**, **Side by Side**, or **Picture in
+Picture (16:9)**. In PiP, hold Option and drag the smaller screen to move it.
+Choose a small, medium, or large inset, or reset its size and position.
+Normal clicks control the touch screen wherever it appears. Stacked uses
+your saved Display scaling setting. Side by Side and PiP fit their layouts
+to the window.
+
+Press **Tab** or choose **Layout > Swap Screens** to exchange the screens.
+To use a controller, go to **Cara > Settings > Controls**, select **Swap
+Screens**, click **Change binding**, press and release a spare button, and
+save. Pick a button that isn't already assigned to the game.
+
+For a widescreen movie, choose PiP before recording. The MP4 uses a 1920 ×
+1080 canvas with both screens in their original proportions. Enlarge the window
+before starting for more source pixels. **Layout > Show FPS** adds the game's
+FPS to the picture and to the recording. The number updates with the title
+bar and can differ from the MP4 frame rate. Layout and FPS choices last for
+the current app session.

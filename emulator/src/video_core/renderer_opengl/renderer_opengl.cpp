@@ -1619,7 +1619,8 @@ void RendererOpenGL::DrawLCDTextures(const Layout::FramebufferLayout& layout, bo
     // Draws texture to the emulator window,
     // rotating the texture to correct for the 3DS's LCD rotation.
 
-    if (layout.top_screen_enabled) {
+    const auto draw_top = [&] {
+        if (!layout.top_screen_enabled) return;
         const ScreenInfo& screen_info = screen_infos[0];
         OpenGLState::BindTexture2D(0, screen_info.display_texture);
         float res_width = top_screen.GetHeight();
@@ -1628,8 +1629,16 @@ void RendererOpenGL::DrawLCDTextures(const Layout::FramebufferLayout& layout, bo
         float src_height = screen_info.texture.height * Settings::values.resolution_factor;
         glUniform4f(uniform_resolution, res_width, res_height, src_width, src_height);
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-    }
-
+    };
+    // The smaller top LCD is the foreground inset in swapped Mac PiP.
+#if defined(CARA_MAC_ATLAS_PIPELINE)
+    const bool top_inset = layout.top_screen.GetWidth() < layout.bottom_screen.GetWidth() &&
+        top_screen.right > bottom_screen.left && top_screen.left < bottom_screen.right &&
+        top_screen.bottom > bottom_screen.top && top_screen.top < bottom_screen.bottom;
+#else
+    constexpr bool top_inset = false;
+#endif
+    if (!top_inset) draw_top();
     if (layout.bottom_screen_enabled) {
         const ScreenInfo& screen_info = screen_infos[2];
         OpenGLState::BindTexture2D(0, screen_info.display_texture);
@@ -1640,6 +1649,7 @@ void RendererOpenGL::DrawLCDTextures(const Layout::FramebufferLayout& layout, bo
         glUniform4f(uniform_resolution, res_width, res_height, src_width, src_height);
         glDrawArrays(GL_TRIANGLE_STRIP, 4, 4);
     }
+    if (top_inset) draw_top();
 }
 
 static void APIENTRY ObserveGLESDebugMessage(GLenum source, GLenum type, GLuint id,

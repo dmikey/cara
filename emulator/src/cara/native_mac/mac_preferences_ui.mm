@@ -18,6 +18,7 @@ using Cara::MacPreferences::PlaySettings;
 using Cara::PlayMode;
 std::optional<PlaySettings> saved_play_settings;
 bool preferences_closed = false;
+unsigned binding_revision = 0;
 NSWindow* welcome_window=nil;
 NSWindow* settings_window=nil;
 std::string startup_rom;
@@ -186,6 +187,7 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
   std::filesystem::create_directories(path.parent_path());NSError* error=nil;
   NSData* data=[NSData dataWithBytes:text.data() length:text.size()];
   if(![data writeToFile:Text(path.string()) options:NSDataWritingAtomic error:&error])throw std::runtime_error(String(error.localizedDescription));
+  ++binding_revision;
   model->original=text;Settings::ApplyInputProfile(model->Controls(Settings::values.current_input_profile));
   saved_play_settings=model->play;[NSApp stopModalWithCode:NSModalResponseOK];
  }catch(const std::exception& e){Alert(@"Could not save settings",Text(e.what()));}
@@ -303,6 +305,11 @@ void CleanupPreferences(CaraPreferencesActions* a){[a stopBinding];if(a->key_mon
 @end
 namespace Cara::MacUI {
 std::optional<PlaySettings> TakeSavedPlaySettings(){return std::exchange(saved_play_settings,std::nullopt);}
+unsigned BindingRevision() { return binding_revision; }
+std::string SwapBinding() {
+    Cara::MacPreferences::Ini ini(Read(ConfigPath()));
+    return ini.Get("Controls","swap_screens",Cara::MacPreferences::Keyboard(SDL_SCANCODE_TAB));
+}
 bool TakePreferencesClosed(){return std::exchange(preferences_closed,false);}
 std::string PickGame() {
     NSOpenPanel* panel=[NSOpenPanel openPanel];
@@ -394,7 +401,15 @@ int SelfTest(const std::string& out){
   require(SDL_JoystickSetVirtualButton(joystick,0,0)==0,"virtual button release failed");
   SDL_JoystickUpdate();[a tick:nil];
   require(Common::ParamPackage(a->model->buttons[1].value).Get("engine","")=="sdl","controller button capture failed");
-  [a->table selectRowIndexes:[NSIndexSet indexSetWithIndex:19] byExtendingSelection:NO];[a change:nil];
+  require(a->model->buttons.back().key=="swap_screens","swap binding missing");
+  [a->table selectRowIndexes:[NSIndexSet indexSetWithIndex:a->model->buttons.size()-1] byExtendingSelection:NO];[a change:nil];
+  require(SDL_JoystickSetVirtualButton(joystick,1,1)==0,"swap button down failed");
+  SDL_JoystickUpdate();[a tick:nil];
+  require(SDL_JoystickSetVirtualButton(joystick,1,0)==0,"swap button up failed");
+  SDL_JoystickUpdate();[a tick:nil];
+  const auto swap=a->model->buttons.back().value;
+  require(Common::ParamPackage(swap).Get("button",-1)==1,"swap controller capture failed");
+  [a->table selectRowIndexes:[NSIndexSet indexSetWithIndex:a->model->buttons.size()+4] byExtendingSelection:NO];[a change:nil];
   require(SDL_JoystickSetVirtualAxis(joystick,0,26000)==0,"virtual axis X failed");
   SDL_JoystickUpdate();[a tick:nil];
   require(SDL_JoystickSetVirtualAxis(joystick,1,26000)==0,"virtual axis Y failed");
@@ -411,6 +426,7 @@ int SelfTest(const std::string& out){
   require(Settings::values.use_cpu_jit==cpu_before,"Control Save changed running CPU choice");
   Model saved(Read(ConfigPath()));require(saved.buttons[0].value==MacPreferences::Keyboard(SDL_SCANCODE_Q)
       &&saved.buttons[1].value==button&&saved.analogs[0].controller==analog,"binding persistence failed");
+  require(SwapBinding()==swap,"swap controller persistence failed");
   require(saved.backend==(MacPreferences::JitAvailable()?"jit":"fastinterp"),"backend persistence failed");
   require(saved.play.guest_clock_percent==155 && saved.play.maximum_speed_percent==125 &&
           saved.play.display_scale==DisplayScale::Lossless4x,

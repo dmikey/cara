@@ -8,5 +8,6 @@ inline std::atomic<AudioTap> audio_tap{};
 void Toggle();
 void Stop();
 bool Active();
-void Present(int width, int height);
+void DrawFPS(int width, int height, bool wide, int fps);
+void Present(int width, int height, bool wide = false);
 }

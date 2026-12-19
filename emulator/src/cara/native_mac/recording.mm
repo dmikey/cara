@@ -35,8 +35,9 @@ void Report(NSString* reason) {
 }
 
 bool Begin(int w, int h, Clock::time_point start) {
-    width = w & ~1;
-    height = h & ~1;
+    const bool wide = w*9 == h*16;
+    width = wide ? 1920 : w & ~1;
+    height = wide ? 1080 : h & ~1;
     epoch = start;
     NSError* error = nil;
     writer = [[AVAssetWriter alloc] initWithURL:scratch fileType:AVFileTypeMPEG4 error:&error];
@@ -128,10 +129,17 @@ void Start(NSURL* url) {
 
 bool Active() { return session.load()!=0; }
 
-void Present(int w, int h) {
+void Present(int w, int h, bool wide) {
     const auto id = session.load();
     if (!id || w<2 || h<2 || dispatch_semaphore_wait(pictures,DISPATCH_TIME_NOW)) return;
     @autoreleasepool {
+        const int unit = std::min(w/16,h/9);
+        int x=0, y=0;
+        if (wide && unit >= 2) {
+            x=(w-unit*16)/2;
+            y=h-unit*9-(h-unit*9)/2;
+            w=unit*16; h=unit*9;
+        }
         auto now = Clock::now();
         NSMutableData* data = [[NSMutableData alloc] initWithLength:size_t(w)*h*4];
         GLint fbo, buffer, pack, align, length, rows, skip;
@@ -149,7 +157,7 @@ void Present(int w, int h) {
         glPixelStorei(GL_PACK_ROW_LENGTH,0);
         glPixelStorei(GL_PACK_SKIP_ROWS,0);
         glPixelStorei(GL_PACK_SKIP_PIXELS,0);
-        glReadPixels(0,0,w,h,GL_BGRA,GL_UNSIGNED_BYTE,data.mutableBytes);
+        glReadPixels(x,y,w,h,GL_BGRA,GL_UNSIGNED_BYTE,data.mutableBytes);
         glPixelStorei(GL_PACK_SKIP_PIXELS,skip);
         glPixelStorei(GL_PACK_SKIP_ROWS,rows);
         glPixelStorei(GL_PACK_ROW_LENGTH,length);
@@ -202,4 +210,50 @@ void Toggle() {
     panel.nameFieldStringValue = @"Cara Gameplay.mp4";
     if ([panel runModal]==NSModalResponseOK) Start(panel.URL);
 }
+}
+
+// Draw before reading back the frame. Scissored spans keep this overlay
+// independent of guest shaders, textures and vertex-array bindings.
+void Cara::Recording::DrawFPS(int width, int height, bool wide, int fps) {
+    const int unit = std::min(width/16,height/9);
+    const int scale = std::clamp((wide ? unit*9 : height)/300,1,6);
+    const int x = (wide ? (width-unit*16)/2 : 0)+4*scale;
+    const int y = height-(wide ? (height-unit*9)/2 : 0)-4*scale;
+    if (width < x+34*scale || y < 9*scale) return;
+    GLint fbo, box[4];
+    GLboolean mask[4];
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,&fbo);
+    glGetIntegerv(GL_SCISSOR_BOX,box);
+    glGetBooleanv(GL_COLOR_WRITEMASK,mask);
+    const auto scissor = glIsEnabled(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER,0);
+    glEnable(GL_SCISSOR_TEST);
+    glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+    auto span = [&](int left,int top,int w,int h,const GLfloat* color) {
+        glScissor(x+left*scale,y-(top+h)*scale,w*scale,h*scale);
+        glClearBufferfv(GL_COLOR,0,color);
+    };
+    constexpr GLfloat bg[]{.044f,.063f,.086f,1}, number[]{.35f,.95f,.74f,1}, label[]{.91f,.94f,.98f,1};
+    constexpr unsigned char font[][5] = {
+        {7,5,5,5,7},{2,6,2,2,7},{7,1,7,4,7},{7,1,7,1,7},{5,5,7,1,1},
+        {7,4,7,1,7},{7,4,7,5,7},{7,1,1,1,1},{7,5,7,5,7},{7,5,7,1,7},
+        {7,4,6,4,4},{7,5,7,4,4},{7,4,7,1,7}};
+    int glyphs[]{fps/100,fps/10%10,fps%10,10,11,12};
+    int first = fps>=100 ? 0 : fps>=10 ? 1 : 2;
+    span(0,0,29-4*first,9,bg);
+    for (int i=first;i<6;++i) {
+        for (int row=0;row<5;++row) {
+            unsigned bits = font[glyphs[i]][row];
+            for (int col=0;col<3;) {
+                if (!(bits & (4>>col))) { ++col; continue; }
+                int start=col++;
+                while (col<3 && (bits & (4>>col))) ++col;
+                span(2+(i-first)*4+(i>=3?2:0)+start,2+row,col-start,1,i<3?number:label);
+            }
+        }
+    }
+    glColorMask(mask[0],mask[1],mask[2],mask[3]);
+    glScissor(box[0],box[1],box[2],box[3]);
+    if (!scissor) glDisable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER,fbo);
 }

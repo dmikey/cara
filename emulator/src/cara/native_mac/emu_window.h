@@ -6,6 +6,7 @@
 #pragma once
 
 #include <memory>
+#include "core/frontend/input.h"
 #include "cara/presentation_guard.h"
 #include "cara/native_mac/keyboard_latch.h"
 #include <utility>
@@ -56,6 +57,13 @@ private:
     void NativeFrameDiagnostics();
     // Explicit diagnostic benchmark guard; interactive windows retain their behavior.
     void ValidateDiagnosticGeometry(const char* boundary, bool record = false) const;
+    std::unique_ptr<Input::ButtonDevice> swap_button;
+    unsigned binding_revision = ~0u;
+    bool swap_held = false;
+    int game_fps = -1;
+    unsigned layout_revision = ~0u;
+    bool moving_inset = false;
+    int grab_x = 0, grab_y = 0;
     bool diagnostic_window_locked = false;
     int diagnostic_drawable_width = 0;
     int diagnostic_drawable_height = 0;
