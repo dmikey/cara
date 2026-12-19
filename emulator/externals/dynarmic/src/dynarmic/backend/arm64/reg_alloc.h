@@ -329,6 +329,10 @@ private:
 
     std::array<HostLocInfo, 32> gprs;
     std::array<HostLocInfo, 32> fprs;
+    // A set bit can outlive a move or spill until UpdateAllUses.
+    // The actual location still owns alias, lock and use-count state.
+    u32 gpr_candidates = 0;
+    u32 fpr_candidates = 0;
     HostLocInfo flags;
     std::array<HostLocInfo, SpillCount> spills;
 
