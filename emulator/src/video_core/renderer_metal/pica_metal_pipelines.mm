@@ -1369,7 +1369,7 @@ bool PicaMetalPipelines::Prepare(const PicaPipelineInputs& p, const PicaSampleIn
                         ps.binaryArchives = nil;
                     }
                     if (!selection.pipeline && warming && warmup_mode == WarmupLearn &&
-                        !CompleteLearnedPrewarm())
+                        UseLearnedBinaryArchive() && !CompleteLearnedPrewarm())
                         return false;
                     if (!selection.pipeline) {
                         pipeline_error = nil;
@@ -1462,7 +1462,8 @@ bool PicaMetalPipelines::Prepare(const PicaPipelineInputs& p, const PicaSampleIn
 #endif
                 if (retain_compiled_descriptor)
                     compiled_descriptor = [ps copy];
-                if (warmup_mode == WarmupLearn && !archive_hit && (pair.precompiled || pair.runtime))
+                if (warmup_mode == WarmupLearn && UseLearnedBinaryArchive() && !archive_hit &&
+                    (pair.precompiled || pair.runtime))
                     learned_descriptor = ps;
                 if (warmup_mode == WarmupRecord &&
                     warmup_descriptors.size() < WarmupMaxRecipes)
@@ -1531,7 +1532,8 @@ void PicaMetalPipelines::PollSpecialization() {
                 if (!Find(key))
                     entries.push_back({key, std::move(ready->selection)});
                 if (warmup_mode == WarmupLearn)
-                    RememberLearnedPipeline(specializer->inputs, key, ready->descriptor);
+                    RememberLearnedPipeline(specializer->inputs, key,
+                                            UseLearnedBinaryArchive() ? ready->descriptor : nil);
                 LOG_INFO(Render_OpenGL, "Exact Metal specialization ready from background worker");
             } else {
                 failed_specializations.push_back(key);

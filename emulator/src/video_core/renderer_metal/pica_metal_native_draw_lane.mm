@@ -1555,6 +1555,29 @@ id<MTLTexture> PicaMetalNativeDrawLane::DecodeTexture(
     const PicaMetalTextureDecoder& decoder, MetalTransfer::GuestInterval bytes, u32 tile_row_bytes,
     u32 width, u32 height, u32 format, bool disable_alpha,
     const MetalGuestAuthority::GuestReader& ram) {
+    return DecodeLevel(decoder, bytes, tile_row_bytes, width, height, format, disable_alpha, ram, nullptr);
+}
+
+void PicaMetalNativeDrawLane::AbortLevels(DecodeBatch& batch) {
+    // No cached texture may survive a discarded, unsubmitted decode.
+    if (batch.command)
+        submissions.RejectWrites();
+}
+
+void PicaMetalNativeDrawLane::FinishLevels(DecodeBatch& batch) {
+    if (!batch.command)
+        return;
+    NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Sample);
+    submissions.CheckThread();
+    [batch.command commit];
+    Track(batch.command);
+    batch.command = nil;
+}
+
+id<MTLTexture> PicaMetalNativeDrawLane::DecodeLevel(
+    const PicaMetalTextureDecoder& decoder, MetalTransfer::GuestInterval bytes, u32 tile_row_bytes,
+    u32 width, u32 height, u32 format, bool disable_alpha,
+    const MetalGuestAuthority::GuestReader& ram, DecodeBatch* batch) {
     NativeMetalCost::ScopeQueueWork work(NativeMetalCost::QueueWork::Sample);
     submissions.CheckThread();
     if (HasTextureCopyBatch(this))
@@ -1757,8 +1780,17 @@ id<MTLTexture> PicaMetalNativeDrawLane::DecodeTexture(
 
     if (defer)
         PublishPending();
-    submissions.Reserve();
-    const auto command = [queue commandBuffer];
+    // Only combine consecutive RAM-backed levels in this one mip chain.
+    // Native writers and depth validation keep their individual tickets.
+    if (batch && !authority.NativeSegments(bytes.begin, bytes.end).empty()) {
+        FinishLevels(*batch);
+        batch = nullptr;
+    }
+    if (!batch || !batch->command)
+        submissions.Reserve();
+    const auto command = batch && batch->command ? batch->command : [queue commandBuffer];
+    if (batch)
+        batch->command = command;
     MetalGuestAuthority::GuestReader read = ram;
     if (snapshot) {
         read = [&](PAddr address, std::span<u8> target) {
@@ -1801,8 +1833,13 @@ id<MTLTexture> PicaMetalNativeDrawLane::DecodeTexture(
         validation = std::make_shared<PicaMetalValidationReceipt>(PicaMetalValidationReceipt::NativeFactoryValidation{},command,
             joined.errors, std::move(joined.pending_source), std::move(joined.more_sources));
     }
-    [command commit];
-    Track(command, std::move(validation));
+    if (batch) {
+        if (validation)
+            submissions.Fail("Unexpected depth receipt in RAM-only mip batch");
+    } else {
+        [command commit];
+        Track(command, std::move(validation));
+    }
     if (tracked) {
         resident->Insert(key, texture);
         ++resident->vram_decodes;

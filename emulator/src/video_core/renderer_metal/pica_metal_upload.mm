@@ -188,8 +188,10 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
             break;
         }
     }
+    Entry* recent_candidate = nullptr;
     if (reuse_recent) {
         if (auto* candidate = cache->recent[recent_slot]) {
+            recent_candidate = candidate;
             NativeMetalCost::Count(NativeMetalCost::VertexCacheRecentProbes, 1);
             // This is only a candidate-order hint. Every consumed byte, even
             // source-row padding, must match before bypassing the hash lookup.
@@ -209,9 +211,24 @@ id<MTLTexture> ImmutableVertexTexture(id<MTLDevice> device, std::span<const std:
             {reinterpret_cast<const char*>(source.data()), source.size()});
     }();
     const auto candidates = cache->entries.equal_range(hash);
+    static const bool skip_rejected_candidates = [] {
+        const auto* value = std::getenv("CARA_METAL_SKIP_REJECTED_VERTEX_CANDIDATES");
+        return value && std::string_view(value) == "1";
+    }();
+    const bool check_repeats = skip_rejected_candidates || NativeMetalCost::Enabled();
     for (auto it = candidates.first; it != candidates.second; ++it) {
         auto& entry = it->second;
         if (matches_shape(entry)) {
+            // The upload owns its input snapshot for this call. The earlier
+            // hint checks used the same bytes and shape, and no cache node has
+            // changed or been erased since then. Only reuse a negative result.
+            if (check_repeats && (&entry == ordinal_candidate || &entry == recent_candidate)) {
+                NativeMetalCost::Count(NativeMetalCost::VertexCacheRepeatedComparisons, 1);
+                NativeMetalCost::Count(NativeMetalCost::VertexCacheRepeatedComparisonBytes,
+                                       source.size_bytes());
+                if (skip_rejected_candidates)
+                    continue;
+            }
             if (!matches_bytes(entry))
                 continue;
             entry.use = ++cache->time;

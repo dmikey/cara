@@ -20,6 +20,14 @@ struct WarmupConfiguration {
 
 thread_local WarmupConfiguration warmup_configuration;
 
+bool UseLearnedBinaryArchive() {
+    static const bool enabled = [] {
+        const auto* source_only = std::getenv("CARA_METAL_LEARNED_SOURCE_ONLY");
+        return !source_only || std::string_view(source_only) != "1";
+    }();
+    return enabled;
+}
+
 bool CompleteLearnedPrewarm() {
     static const bool complete = [] {
         const auto* flag = std::getenv("CARA_METAL_PREWARM_ALL");
@@ -365,8 +373,14 @@ bool PicaMetalPipelines::BeginWarmup() {
         // Bind the cache to the device actually used by this renderer, rather
         // than assuming the system default device matches this pipeline owner.
         // The existing prefix already includes title/content/build/OS policy.
-        std::string identity = std::string(device.name.UTF8String ?: "") + ':' +
-            std::to_string(device.registryID) + ':';
+        // A registry ID can change across boots. Only source recipes and MSL
+        // can share a key across devices of the same model. Compile for the
+        // actual device; binary archives retain the original registry key.
+        std::string identity = std::string(device.name.UTF8String ?: "") + ':';
+        if (UseLearnedBinaryArchive())
+            identity += std::to_string(device.registryID) + ':';
+        else
+            identity += "source-only-v2:";
 #ifdef CARA_SHADER_CACHE_SIGNATURE
         identity += CARA_SHADER_CACHE_SIGNATURE;
 #else
@@ -381,8 +395,9 @@ bool PicaMetalPipelines::BeginWarmup() {
                 ':' + identity;
             msl.identity = SourceDigest(source_identity);
         }
-        LOG_INFO(Render_OpenGL, "Metal learned cache device={} registry_id={} full_prewarm={}",
-                 device.name.UTF8String ?: "", device.registryID, CompleteLearnedPrewarm());
+        LOG_INFO(Render_OpenGL, "Metal learned cache device={} registry_id={} full_prewarm={} binary_archive={}",
+                 device.name.UTF8String ?: "", device.registryID, CompleteLearnedPrewarm(),
+                 UseLearnedBinaryArchive());
     }
     if (!msl.learn && (msl.read || msl.record)) {
         const auto* background = std::getenv("CARA_METAL_ASYNC_MSL_LOAD");
@@ -427,6 +442,13 @@ bool PicaMetalPipelines::BeginWarmup() {
              entries.size(), warmup_archive_hits, warmup_archive_misses,
              CompleteLearnedPrewarm(), ms);
     warming = false;
+    // Private benchmark admission only. A cache miss during normal play
+    // must still follow the ordinary learning path.
+    const char* required = std::getenv("CARA_METAL_REQUIRE_FULL_PREWARM");
+    if (required && std::string_view(required) == "1" && warmup_mode == WarmupLearn &&
+        (!loaded || !CompleteLearnedPrewarm() || !warmup_prepared ||
+         warmup_prepared != warmup_recipes.size()))
+        return false;
     return warmup_mode == WarmupLearn || loaded;
 }
 
@@ -463,20 +485,23 @@ bool PicaMetalPipelines::LoadWarmup() {
         if (in.peek() != std::char_traits<char>::eof() || in.bad())
             return false;
 
-        auto* descriptor = [MTLBinaryArchiveDescriptor new];
-        descriptor.url = ArchiveUrl(warmup_path + ".metallib");
-        NSError* error = nil;
-        const auto archive_path = warmup_path + ".metallib";
-        const auto archive_bytes = std::filesystem::file_size(archive_path, ec);
-        if (warmup_mode != WarmupLearn || (!ec && archive_bytes <= LearnMaxArchiveBytes))
-            warmup_archive = [device newBinaryArchiveWithDescriptor:descriptor error:&error];
-        if (!warmup_archive)
-            LOG_WARNING(Render_OpenGL, "Metal warmup binary archive unavailable: {}",
-                        error.localizedDescription.UTF8String ?: "unknown error");
+        const bool use_archive = warmup_mode != WarmupLearn || UseLearnedBinaryArchive();
+        if (use_archive) {
+            auto* descriptor = [MTLBinaryArchiveDescriptor new];
+            const auto archive_path = warmup_path + ".metallib";
+            descriptor.url = ArchiveUrl(archive_path);
+            NSError* error = nil;
+            const auto archive_bytes = std::filesystem::file_size(archive_path, ec);
+            if (warmup_mode != WarmupLearn || (!ec && archive_bytes <= LearnMaxArchiveBytes))
+                warmup_archive = [device newBinaryArchiveWithDescriptor:descriptor error:&error];
+            if (!warmup_archive)
+                LOG_WARNING(Render_OpenGL, "Metal warmup binary archive unavailable: {}",
+                            error.localizedDescription.UTF8String ?: "unknown error");
+        }
         if (warmup_mode == WarmupLearn) {
             warmup_recipes = std::move(recipes);
             warmup_recipe_bytes = recipe_bytes;
-            if (!warmup_archive && !CompleteLearnedPrewarm())
+            if (use_archive && !warmup_archive && !CompleteLearnedPrewarm())
                 return false;
             const auto deadline = std::chrono::steady_clock::now() + LearnPreloadBudget;
             const bool complete = CompleteLearnedPrewarm();
@@ -492,6 +517,9 @@ bool PicaMetalPipelines::LoadWarmup() {
                     LOG_WARNING(Render_OpenGL, "Metal learned prewarm recipe {} unavailable; runtime fallback retained",
                                 warmup_prepared);
             }
+            const char* required = std::getenv("CARA_METAL_REQUIRE_FULL_PREWARM");
+            if (required && std::string_view(required) == "1" && ready != warmup_prepared)
+                return false;
             LOG_INFO(Render_OpenGL, "Metal learned prewarm attempted={} ready={} unavailable={} total={} full={}",
                      warmup_prepared, ready, warmup_prepared - ready, warmup_recipes.size(), complete);
         } else {
@@ -691,7 +719,13 @@ bool PicaMetalPipelines::SaveWarmup() {
         return bool(out);
     };
     bool success = write();
-    if (success) {
+    if (success && learning && !UseLearnedBinaryArchive()) {
+        std::error_code error;
+        std::filesystem::rename(recipe_temp, recipe_path, error);
+        success = !error;
+        LOG_INFO(Render_OpenGL, "Metal warmup recipes saved={} archive_saved=false learning=true",
+                 success);
+    } else if (success) {
         NSError* error = nil;
         auto* config = [MTLBinaryArchiveDescriptor new];
         const auto archive = learning && warmup_archive ? warmup_archive :

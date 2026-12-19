@@ -661,12 +661,17 @@ id<MTLTexture> DecodeTextureMips(PicaMetalNativeDrawLane& lane, id<MTLCommandQue
                                 const MetalGuestAuthority::GuestReader& ram) {
     const auto& t = info.config;
     const u32 last = t.lod.max_level;
+    static const bool batch_levels = [] {
+        const auto* flag = std::getenv("CARA_METAL_BATCH_MIP_LEVELS");
+        return flag && std::string_view(flag) == "1";
+    }();
+    PicaMetalNativeDrawLane::DecodeBatch batch;
     const auto decode = [&](u32 level) -> id<MTLTexture> {
         const u32 width = u32(t.width) >> level;
         const u32 height = u32(t.height) >> level;
         const u32 row = (width / 8) * Pica::Texture::CalculateTileSize(info.format);
-        return lane.DecodeTexture(decoder, plan.levels[level], row, width, height,
-                                  unsigned(info.format), false, ram);
+        return lane.DecodeLevel(decoder, plan.levels[level], row, width, height,
+                                unsigned(info.format), false, ram, last && batch_levels ? &batch : nullptr);
     };
     if (last == 0)
         return Measure(7, [&] { return decode(0); });
@@ -675,8 +680,14 @@ id<MTLTexture> DecodeTextureMips(PicaMetalNativeDrawLane& lane, id<MTLCommandQue
     // source range replaces that level's identity after precise invalidation.
     const auto levels = Measure(7, [&] {
         std::array<id<MTLTexture>, 8> result{};
-        for (u32 i = 0; i <= last; ++i)
-            result[i] = decode(i);
+        try {
+            for (u32 i = 0; i <= last; ++i)
+                result[i] = decode(i);
+            lane.FinishLevels(batch);
+        } catch (...) {
+            lane.AbortLevels(batch);
+            throw;
+        }
         return result;
     });
     struct MipChain {
