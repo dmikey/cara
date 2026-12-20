@@ -12,6 +12,7 @@ from pathlib import Path
 import plistlib
 import re
 import secrets
+import shlex
 import shutil
 import stat
 import subprocess
@@ -72,8 +73,13 @@ def signing_keychain(folder, cert_variable, password_variable, prefixes, allowed
     keychain = folder / 'cara.keychain-db'
     certificate = folder / 'signing.p12'
     decode_secret(cert_variable, certificate)
+    # find-identity accepts an explicit keychain even when codesign cannot resolve
+    # its private key through the runner's user search list. Restore that list on exit.
+    listing = run(SECURITY, 'list-keychains', '-d', 'user', capture=True)
+    original = shlex.split(listing.decode())
     run(SECURITY, 'create-keychain', '-p', password, keychain)
     try:
+        run(SECURITY, 'list-keychains', '-d', 'user', '-s', keychain)
         run(SECURITY, 'set-keychain-settings', '-lut', '3600', keychain)
         run(SECURITY, 'unlock-keychain', '-p', password, keychain)
         run(SECURITY, 'import', certificate, '-f', 'pkcs12', '-k', keychain,
@@ -88,13 +94,19 @@ def signing_keychain(folder, cert_variable, password_variable, prefixes, allowed
         ]
         if len(candidates) != 1:
             raise RuntimeError('Expected exactly one valid signing identity for this product')
-        yield keychain, candidates[0]
+        visible = run(SECURITY, 'find-identity', '-v', '-p', 'codesigning', capture=True)
+        if candidates[0] not in visible.decode():
+            raise RuntimeError('Imported identity is missing from the user keychain search list')
+        yield candidates[0]
     finally:
-        run(SECURITY, 'delete-keychain', keychain)
+        try:
+            run(SECURITY, 'delete-keychain', keychain)
+        finally:
+            run(SECURITY, 'list-keychains', '-d', 'user', '-s', *original)
 
 
-def sign(path, keychain, identity, *, mac, entitlements=None):
-    command = [CODESIGN, '--force', '--keychain', keychain, '--sign', identity]
+def sign(path, identity, *, mac, entitlements=None):
+    command = [CODESIGN, '--force', '--sign', identity]
     command.extend(('--timestamp', '--options', 'runtime') if mac else ('--timestamp=none',))
     if entitlements is not None:
         command.extend(('--entitlements', entitlements))
@@ -130,14 +142,14 @@ def mac_package(app, audit, out, revision, version, folder):
 
     with signing_keychain(folder, *MAC_VARIABLES[:2], ('Developer ID Application: ',)) as identity:
         for library in sorted((app / 'Contents/Frameworks').glob('*.dylib')):
-            sign(library, *identity, mac=True)
-        sign(core, *identity, mac=True, entitlements=entitlements)
+            sign(library, identity, mac=True)
+        sign(core, identity, mac=True, entitlements=entitlements)
         if signing_entitlements(core) != {'com.apple.security.cs.allow-jit': True}:
             raise RuntimeError('Final Mac core signature lost the CPU JIT entitlement')
         manifest['binary_sha256'] = hash_file(core)
         manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
         (resources / 'bundle-audit.json').write_text(json.dumps(mac_bundle.audit(app), indent=2) + '\n')
-        sign(app, *identity, mac=True)
+        sign(app, identity, mac=True)
         run(CODESIGN, '--verify', '--deep', '--strict', app)
 
     key = folder / 'notary.p8'
@@ -224,7 +236,7 @@ def ios_package(app, audit, out, revision, version, folder):
     shutil.copyfile(profile_path, app / 'embedded.mobileprovision')
     with signing_keychain(folder, *IOS_VARIABLES[:2], ('Apple Distribution: ', 'iPhone Distribution: '),
                           allowed) as identity:
-        sign(app, *identity, mac=False, entitlements=entitlements)
+        sign(app, identity, mac=False, entitlements=entitlements)
     if signing_entitlements(app) != requested:
         raise RuntimeError('Final iOS signature does not match the requested distribution entitlements')
     run(CODESIGN, '--verify', '--deep', '--strict', app)

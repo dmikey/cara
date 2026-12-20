@@ -25,6 +25,27 @@ import verify_signed_release
 import upload_testflight
 
 
+class SigningKeychainTests(unittest.TestCase):
+    def test_isolate_import_and_restore_search_list_on_failure(self):
+        calls = []
+        digest = 'A' * 40
+        def fake(*args, **kwargs):
+            calls.append(args)
+            if args[1] == 'list-keychains' and '-s' not in args:
+                return b'    "/path with spaces/login.keychain-db"\n'
+            if args[1] == 'find-identity':
+                return f'  1) {digest} "Developer ID Application: Test"'.encode()
+        with tempfile.TemporaryDirectory() as td, patch.object(sign_nightly, 'run', fake), \
+                patch.dict(os.environ, CERT='YQ==', PW='fixture'):
+            with self.assertRaisesRegex(RuntimeError, 'fixture failure'):
+                with sign_nightly.signing_keychain(Path(td), 'CERT', 'PW', ('Developer ID Application:',)) as key:
+                    self.assertEqual(key, digest)
+                    raise RuntimeError('fixture failure')
+            changes = [args[5:] for args in calls if args[1:5] == ('list-keychains', '-d', 'user', '-s')]
+            self.assertEqual(changes, [(Path(td) / 'cara.keychain-db',), ('/path with spaces/login.keychain-db',)])
+            self.assertEqual(calls[-2][1], 'delete-keychain')
+
+
 class IPATests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
