@@ -1,17 +1,15 @@
 # Signed nightly releases
 
-The Release packages action builds both products from the same commit. A
+The Release packages action builds all products from the same commit. A
 scheduled run starts daily at 08:23 UTC. To start one manually, select
 **Release packages**, choose **main**, enable **Build signed prerelease
 packages from main**, and leave the existing release tag blank.
 
-The signed products are a self-contained Apple Silicon Mac build with
-Developer ID signing and notarization, and an arm64 iOS GLES3 IPA with
-App Store distribution signing. The Mac build includes optional CPU JIT
-and defaults to FastInterp. Shader JIT is disabled on both platforms,
-and the iOS binary contains no CPU JIT. The IPA is intended for App
-Store Connect distribution through Apple. The existing unsigned IPA
-workflow artifact remains available for users who sign for their devices.
+Each public nightly includes a Developer ID-signed and notarized Apple Silicon
+Mac ZIP, Android APK and AAB signed with the Cara upload key, and unsigned
+Linux and Windows packages. The Mac app supports JIT and FastInterp.
+The unsigned iOS GLES3 IPA stays in Actions artifacts. TestFlight signing
+runs separately and is never required to publish a nightly.
 
 The nightly uploads a GitHub prerelease only after both signed products
 pass verification. It includes signing and source receipts plus
@@ -104,4 +102,8 @@ The scheduled nightly now builds Android, Linux and Windows alongside Apple from
 
 For a new private TestFlight delivery, dispatch **Release packages** on main with **testflight** enabled and all other publishing inputs disabled. This builds the current iOS source, signs with the configured Cara App Store profile, verifies source identity and the no-JIT policy, then uploads to Apple. The signed IPA is not attached to Actions or GitHub Releases and is removed from the transient runner. The original one-off build1 upload workflow is historical, not the current upload route.
 
-The protected nightly-signing environment still needs the documented iOS identity/profile, Mac identity/notarization and Android upload-keystore configuration. The App Store Connect upload-key names alone do not supply signing identities; source CI passing does not prove an actual signed release.
+For notarization the Mac job prefers the dedicated CARA_NOTARY credentials.
+When those are absent it uses the existing CARA_ASC_UPLOAD_KEY_BASE64,
+CARA_ASC_UPLOAD_KEY_ID and CARA_ASC_UPLOAD_ISSUER_ID environment secrets.
+Use one complete set. The iOS certificate and provisioning profile are
+required only for the private TestFlight job.

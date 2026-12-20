@@ -244,8 +244,8 @@ jobs:
           gh release upload "$RELEASE_TAG" dist/* SHA256SUMS.txt --clobber
 
   nightly-sign:
-    name: Sign the audited Apple prerelease packages
-    needs: [source, mac, ios]
+    name: Sign and notarize the Mac prerelease
+    needs: [source, mac]
     if: github.repository == 'dmikey/cara' && github.ref == 'refs/heads/main' && !inputs.candidate_packages_only && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.nightly || inputs.release_candidate != '')))
     runs-on: macos-15
     timeout-minutes: 35
@@ -261,41 +261,26 @@ jobs:
         with:
           name: Cara-macOS-arm64-JIT
           path: work/unsigned-mac
-      - uses: actions/download-artifact@v4
-        with:
-          name: Cara-iOS-arm64-GLES3-unsigned
-          path: work/unsigned-ios
       - name: Sign and notarize the Mac nightly
         id: mac
         env:
           EXPECTED_SHA: ${{ needs.source.outputs.sha }}
           CARA_MAC_CERTIFICATE_BASE64: ${{ secrets.CARA_MAC_CERTIFICATE_BASE64 }}
           CARA_MAC_CERTIFICATE_PASSWORD: ${{ secrets.CARA_MAC_CERTIFICATE_PASSWORD }}
-          CARA_NOTARY_KEY_BASE64: ${{ secrets.CARA_NOTARY_KEY_BASE64 }}
-          CARA_NOTARY_KEY_ID: ${{ secrets.CARA_NOTARY_KEY_ID }}
-          CARA_NOTARY_ISSUER_ID: ${{ secrets.CARA_NOTARY_ISSUER_ID }}
+          CARA_NOTARY_KEY_BASE64: ${{ secrets.CARA_NOTARY_KEY_BASE64 || secrets.CARA_ASC_UPLOAD_KEY_BASE64 }}
+          CARA_NOTARY_KEY_ID: ${{ secrets.CARA_NOTARY_KEY_ID || secrets.CARA_ASC_UPLOAD_KEY_ID }}
+          CARA_NOTARY_ISSUER_ID: ${{ secrets.CARA_NOTARY_ISSUER_ID || secrets.CARA_ASC_UPLOAD_ISSUER_ID }}
         run: |
           python3 tools/sign_nightly.py mac --artifact-dir work/unsigned-mac --source-revision "$EXPECTED_SHA" \
             --output work/signed/Cara-macOS-arm64-JIT-signed.zip
-      - name: Sign the iOS nightly with App Store distribution provisioning
-        if: inputs.release_candidate == ''
-        id: ios
-        env:
-          EXPECTED_SHA: ${{ needs.source.outputs.sha }}
-          CARA_IOS_CERTIFICATE_BASE64: ${{ secrets.CARA_IOS_CERTIFICATE_BASE64 }}
-          CARA_IOS_CERTIFICATE_PASSWORD: ${{ secrets.CARA_IOS_CERTIFICATE_PASSWORD }}
-          CARA_IOS_APP_STORE_PROFILE_BASE64: ${{ secrets.CARA_IOS_APP_STORE_PROFILE_BASE64 }}
-        run: |
-          python3 tools/sign_nightly.py ios --artifact-dir work/unsigned-ios --source-revision "$EXPECTED_SHA" \
-            --output work/signed/Cara-iOS-arm64-GLES3-signed.ipa
       - uses: actions/upload-artifact@v4
-        if: steps.mac.outputs.signed == 'true' && (inputs.release_candidate != '' || steps.ios.outputs.signed == 'true')
+        if: steps.mac.outputs.signed == 'true'
         with:
           name: nightly-signed
           path: work/signed/*
           if-no-files-found: error
       - id: result
-        if: steps.mac.outputs.signed == 'true' && (inputs.release_candidate != '' || steps.ios.outputs.signed == 'true')
+        if: steps.mac.outputs.signed == 'true'
         run: echo "signed=true" >> "$GITHUB_OUTPUT"
   testflight-upload:
     name: Sign and privately upload iOS to TestFlight
@@ -477,7 +462,7 @@ jobs:
           printf '%s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
 
   nightly-publish:
-    name: Publish verified five-platform nightly
+    name: Publish verified Mac, Android, Linux and Windows nightly
     needs: [source, nightly-sign, rc-sign-android, rc-linux, rc-windows]
     if: github.repository == 'dmikey/cara' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.nightly)) && needs.nightly-sign.outputs.signed == 'true'
     runs-on: ubuntu-latest
@@ -512,14 +497,14 @@ jobs:
           ANDROID_CERT_SHA256: ${{ needs.rc-sign-android.outputs.certificate }}
         run: |
           python3 tools/verify_signed_release.py dist --source-revision "$EXPECTED_SHA" \
-            --android-cert-sha256 "$ANDROID_CERT_SHA256" --include-desktop
+            --android-cert-sha256 "$ANDROID_CERT_SHA256" --include-desktop --without-ios
           (cd dist && sha256sum -- * > ../SHA256SUMS.txt)
           stamp=$(date -u +%Y%m%d)
           tag="nightly-$stamp-${EXPECTED_SHA:0:12}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           printf '%s\n' \
             "Automated Cara nightly from commit $EXPECTED_SHA." \
             "The macOS app is Developer ID-signed and notarized, with optional ARM64 CPU JIT." \
-            "The iOS IPA uses App Store distribution signing for App Store Connect. It requires separate installation or distribution through Apple." \
+            "iPhone and iPad builds are distributed separately through Apple." \
             "Android APK and AAB use the configured upload key. Play installs update through Play." \
             "Linux and Windows packages use the SDL/OpenGL host and FastInterp; desktop packages are unsigned." \
             "Verify downloaded files using SHA256SUMS.txt." > notes.md

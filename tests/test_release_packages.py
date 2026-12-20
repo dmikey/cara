@@ -307,6 +307,7 @@ class ReleaseCandidateTests(unittest.TestCase):
 
 
 class SignedReleaseTests(unittest.TestCase):
+    include_desktop = False
     revision = "a" * 40
     certificate = "b" * 64
 
@@ -336,6 +337,23 @@ class SignedReleaseTests(unittest.TestCase):
 
     def verify(self, certificate=None):
         verify_signed_release.verify(self.root, self.revision, certificate or self.certificate)
+
+    def test_nightly_requires_mac_and_android_and_excludes_ipa(self):
+        def nightly():
+            verify_signed_release.verify(self.root, self.revision, self.certificate,
+                                         include_desktop=self.include_desktop, without_ios=True)
+        with self.assertRaisesRegex(ValueError, "Unexpected signed asset set"):
+            nightly()
+        for item in self.root.glob("*.ipa*"):
+            item.unlink()
+        nightly()
+        with self.assertRaisesRegex(ValueError, "Unexpected signed asset set"):
+            self.verify()
+        for name in ("Cara-macOS-arm64-JIT-signed.zip", *verify_signed_release.ANDROID):
+            (self.root / name).unlink()
+            with self.assertRaisesRegex(ValueError, "Unexpected signed asset set"):
+                nightly()
+            self.asset(name)
 
     def test_only_the_exact_complete_signed_assets_are_accepted(self):
         self.verify()
@@ -411,6 +429,7 @@ class TestFlightUploadTests(unittest.TestCase):
         self.assertFalse(mocked.call_args.kwargs["cwd"].exists())
 
 class NightlyDesktopTests(SignedReleaseTests):
+    include_desktop = True
     def setUp(self):
         super().setUp()
         for platform, asset in verify_release_candidate.DESKTOP.items():

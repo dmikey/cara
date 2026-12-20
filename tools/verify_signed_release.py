@@ -32,11 +32,13 @@ def verify_digest(path, expected):
     require(digest.hexdigest() == expected, f"Package digest mismatch: {path.name}")
 
 
-def verify(directory, revision, upload_cert, include_desktop=False):
+def verify(directory, revision, upload_cert, include_desktop=False, *, without_ios=False):
     require(re.fullmatch(r"[0-9a-f]{40}", revision), "Invalid source commit")
     cert = upload_cert.lower().replace(":", "")
     require(re.fullmatch(r"[0-9a-f]{64}", cert), "Invalid Android upload certificate pin")
-    names = {name + extension for name in APPLE for extension in ("", ".json")}
+    apple = {name: policy for name, policy in APPLE.items()
+             if not (without_ios and name.endswith(".ipa"))}
+    names = {name + extension for name in apple for extension in ("", ".json")}
     names.update(ANDROID | {"android-signed.json"})
     if include_desktop:
         names.update(DESKTOP.values())
@@ -46,7 +48,7 @@ def verify(directory, revision, upload_cert, include_desktop=False):
             "Every asset must be an ordinary file")
 
     versions = set()
-    for name, requirements in APPLE.items():
+    for name, requirements in apple.items():
         receipt = json.loads((directory / f"{name}.json").read_text())
         require(receipt["source_revision"] == revision, f"Source mismatch: {name}")
         require(receipt["shader_jit"] is False, f"Unexpected shader JIT: {name}")
@@ -82,8 +84,10 @@ def main():
     parser.add_argument("--source-revision", required=True)
     parser.add_argument("--android-cert-sha256", required=True)
     parser.add_argument("--include-desktop", action="store_true")
+    parser.add_argument("--without-ios", action="store_true", help="Require the exact nightly set without an IPA")
     args = parser.parse_args()
-    verify(args.directory, args.source_revision, args.android_cert_sha256, args.include_desktop)
+    verify(args.directory, args.source_revision, args.android_cert_sha256, args.include_desktop,
+           without_ios=args.without_ios)
 
 
 if __name__ == "__main__":
