@@ -484,11 +484,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Cara-Linux-x86_64-OpenGL
-          path: dist
+          path: work/linux
       - uses: actions/download-artifact@v4
         with:
           name: Cara-Windows-x86_64-OpenGL
-          path: dist
+          path: work/windows
       - name: Verify and publish matching signed products
         env:
           GH_TOKEN: ${{ github.token }}
@@ -496,6 +496,9 @@ jobs:
           EXPECTED_SHA: ${{ needs.source.outputs.sha }}
           ANDROID_CERT_SHA256: ${{ needs.rc-sign-android.outputs.certificate }}
         run: |
+          # Leave per-platform checksum files out of the combined release.
+          cp work/linux/Cara-Linux-x86_64-OpenGL.tar.gz work/linux/linux-build.json dist/
+          cp work/windows/Cara-Windows-x86_64-OpenGL.zip work/windows/windows-build.json dist/
           python3 tools/verify_signed_release.py dist --source-revision "$EXPECTED_SHA" \
             --android-cert-sha256 "$ANDROID_CERT_SHA256" --include-desktop --without-ios
           (cd dist && sha256sum -- * > ../SHA256SUMS.txt)
