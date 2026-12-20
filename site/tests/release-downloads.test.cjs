@@ -2,58 +2,74 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const js = fs.readFileSync(path.join(__dirname, "../assets/release-downloads.js"), "utf8");
-
-const sha = "sha256:" + "a".repeat(64);
-const asset = name => ({name, state:"uploaded", size:10, digest:sha});
-const android = "Cara-Android-arm64-GLES-signed.apk";
+const read = (name) => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
+const js = read("assets/release-downloads.js");
+const html = read("index.html");
 const mac = "Cara-macOS-arm64-JIT-signed.zip";
-const checksums = "SHA256SUMS.txt";
-const release = (tag, names, overrides={}) => ({tag_name:tag, draft:false,
-  prerelease:true, assets:names.map(asset), ...overrides});
-const prefix = "https://github.com/dmikey/cara/releases/download/";
+const android = "Cara-Android-arm64-signed.apk";
+const files = [mac, mac + ".json", android, "android-signed.json", "SHA256SUMS.txt"];
+const base = "https://github.com/dmikey/cara/releases/";
+const release = (tag_name, published_at, names = files) => ({
+  tag_name, published_at, prerelease: true, draft: false,
+  assets: names.map(name => ({name, state:"uploaded", size:10, digest:"sha256:" + "a".repeat(64)})),
+});
 
-async function run(items, ok=true) {
+async function run(items, ok = true) {
   const nodes = new Map();
-  for (const platform of ["mac","android","linux","windows"]) {
-    for (const suffix of ["","-notes","-checksum","-row"]) {
-      const id = "candidate-"+platform+suffix;
-      nodes.set(id,{href:"fallback-"+id,textContent: platform==="android" ?
-        "Cara.RC.2026112501" : platform==="mac" ? "Cara.RC.2026112301" : "Release",
-        hidden:platform==="linux" || platform==="windows"});
-    }
+  for (const [, id, attrs, label] of html.matchAll(/id="(candidate-[^"]+)"([^>]*)>([^<]*)/g)) {
+    nodes.set(id, {
+      href: attrs.match(/href="([^"]+)"/)?.[1], textContent: label,
+      dataset: {published: attrs.match(/data-published="([^"]+)"/)?.[1]},
+      hidden: attrs.includes("hidden")
+    });
   }
-  vm.runInNewContext(js,{
-    document:{getElementById:id=>nodes.get(id)},
-    fetch:async()=>({ok,json:async()=>items})
+  vm.runInNewContext(js, {
+    document: {getElementById: id => nodes.get(id)},
+    fetch: async () => ({ok, json: async () => items})
   });
-  await new Promise(resolve=>setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
   return nodes;
 }
 
-(async()=>{
-  const items = [
-    release("Cara.RC.2026112601",[mac,"MAC-SIGNING.json",checksums],{draft:true}),
-    release("Cara.RC.2026112602",[android,checksums]), // missing signing receipt
-    release("Cara.RC.2026112603",[android,"ANDROID-SIGNING.json",checksums],{
-      assets:[asset(android),asset(checksums),{...asset("ANDROID-SIGNING.json"),digest:null}]
-    }),
-    release("experimental-2026-11-26",[android,"ANDROID-SIGNING.json",checksums]),
-    release("Cara.RC.2026112501",[android,"ANDROID-SIGNING.json",checksums]),
-    release("Cara.RC.2026112502",[mac,"MAC-SIGNING.json",checksums]),
-    release("Cara.RC.2026112401",[android,"ANDROID-SIGNING.json",checksums]),
+function check(nodes, tag) {
+  for (const [platform, file] of Object.entries({mac, android})) {
+    const id = "candidate-" + platform;
+    assert.equal(nodes.get(id).href, base + "download/" + tag + "/" + file);
+    assert.equal(nodes.get(id + "-checksum").href, base + "download/" + tag + "/SHA256SUMS.txt");
+    assert.equal(nodes.get(id + "-notes").href, base + "tag/" + tag);
+    assert.match(nodes.get(id + "-notes").textContent, /^Nightly · /);
+  }
+}
+
+(async () => {
+  const original = await run([]);
+  const fallback = original.get("candidate-mac-notes").href.split("/").pop();
+  assert.match(fallback, /^nightly-\d{8}-[0-9a-f]{12}-\d+-\d+$/);
+  assert.ok(Number.isFinite(Date.parse(original.get("candidate-mac-notes").dataset.published)));
+  check(original, fallback);
+  const first = release("nightly-20990101-ffffffffffff-99-1", "2099-01-01T01:00:00Z");
+  const next = release("nightly-20990101-aaaaaaaaaaaa-100-2", "2099-01-01T02:00:00Z");
+  const later = release("nightly-20990102-cccccccccccc-101-1", "2099-01-02T00:00:00Z");
+  const invalid = [
+    {...later, draft:true}, {...later, prerelease:false}, {...later, published_at:null},
+    {...later, tag_name:"nightly-20990102-../../bad"},
+    {...later, tag_name:"Cara.RC.2099010201"},
+    ...files.map(f => ({...later, assets:later.assets.filter(a => a.name !== f)})),
+    ...[{digest:null}, {size:0}, {state:"pending"}].map(change =>
+      ({...later, assets:[{...later.assets[0], ...change}, ...later.assets.slice(1)]})),
   ];
-  const nodes = await run(items);
-  assert.equal(nodes.get("candidate-android").href,prefix+"Cara.RC.2026112501/"+android);
-  assert.equal(nodes.get("candidate-mac").href,prefix+"Cara.RC.2026112502/"+mac);
-  assert.equal(nodes.get("candidate-mac-checksum").href,prefix+"Cara.RC.2026112502/"+checksums);
-  assert.equal(nodes.get("candidate-android-checksum").href,prefix+"Cara.RC.2026112501/"+checksums);
-  assert.equal(nodes.get("candidate-linux-row").hidden,true);
-  const newer = await run([release("Cara.RC.2026112701",["Cara-Android-arm64-signed.apk","android-signed.json",checksums]), ...items]);
-  assert.equal(newer.get("candidate-android-notes").textContent,"Cara.RC.2026112701");
-  const older = await run([items.at(-1)]);
-  assert.equal(older.get("candidate-android").href,"fallback-candidate-android");
-  const offline = await run(items,false);
-  assert.equal(offline.get("candidate-android").href,"fallback-candidate-android");
-  console.log("PASS independent releases, metadata, drafts, digests, future names, fallback and non-regression");
-})().catch(error=>{console.error(error);process.exitCode=1});
+  check(await run([...invalid, {...first, published_at:"2020-01-01T00:00:00Z"}]), fallback);
+  check(await run([next], false), fallback);
+  check(await run([first, ...invalid, next]), next.tag_name);
+  const fresh = await run([next, later, first]);
+  check(fresh, later.tag_name);
+  assert.equal(fresh.get("candidate-mac-notes").textContent, "Nightly · Jan 2, 2099");
+  assert.equal(fresh.get("candidate-linux-row").hidden, true);
+  const linux = "Cara-Linux-x86_64-OpenGL.tar.gz";
+  const rc = release("Cara.RC.2099010201", later.published_at, [linux,"linux-build.json","SHA256SUMS.txt"]);
+  const desktop = await run([rc, next]);
+  check(desktop, next.tag_name);
+  assert.equal(desktop.get("candidate-linux-row").hidden, false);
+  assert.equal(desktop.get("candidate-linux").href, base + "download/" + rc.tag_name + "/" + linux);
+  console.log("PASS signed nightly links, reruns, fallback, incomplete releases and desktop RC links");
+})().catch(error => {console.error(error); process.exitCode = 1;});
