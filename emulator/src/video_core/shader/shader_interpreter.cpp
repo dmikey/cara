@@ -113,7 +113,10 @@ static void RunInterpreter(const ShaderSetup& setup, UnitState& state, DebugData
 
         debug_data.max_offset = std::max<u32>(debug_data.max_offset, 1 + program_counter);
 
-        auto LookupSourceRegister = [&](const SourceRegister& source_reg) -> const float24* {
+        static const float24 invalid_uniform[4] = {float24::FromFloat32(1.f), float24::FromFloat32(1.f),
+                                                    float24::FromFloat32(1.f), float24::FromFloat32(1.f)};
+        auto LookupSourceRegister = [&](const SourceRegister& source_reg,
+                                        int address_register_index = 0) -> const float24* {
             switch (source_reg.GetRegisterType()) {
             case RegisterType::Input:
                 return &state.registers.input[source_reg.GetIndex()].x;
@@ -122,7 +125,16 @@ static void RunInterpreter(const ShaderSetup& setup, UnitState& state, DebugData
                 return &state.registers.temporary[source_reg.GetIndex()].x;
 
             case RegisterType::FloatUniform:
-                return &uniforms.f[source_reg.GetIndex()].x;
+                {
+                    int index = source_reg.GetIndex();
+                    if (address_register_index != 0) {
+                        int offset = state.address_registers[address_register_index - 1];
+                        if (offset < -128 || offset > 127)
+                            offset = 0;
+                        index = (index + offset) & 0x7f;
+                    }
+                    return index < 96 ? &uniforms.f[index].x : invalid_uniform;
+                }
 
             default:
                 return dummy_vec4_float24;
@@ -134,15 +146,10 @@ static void RunInterpreter(const ShaderSetup& setup, UnitState& state, DebugData
             const bool is_inverted =
                 (0 != (instr.opcode.Value().GetInfo().subtype & OpCode::Info::SrcInversed));
 
-            const int address_offset =
-                (instr.common.address_register_index == 0)
-                    ? 0
-                    : state.address_registers[instr.common.address_register_index - 1];
-
-            const float24* src1_ = LookupSourceRegister(instr.common.GetSrc1(is_inverted) +
-                                                        (is_inverted ? 0 : address_offset));
-            const float24* src2_ = LookupSourceRegister(instr.common.GetSrc2(is_inverted) +
-                                                        (is_inverted ? address_offset : 0));
+            const float24* src1_ = LookupSourceRegister(instr.common.GetSrc1(is_inverted),
+                                                        is_inverted ? 0 : instr.common.address_register_index);
+            const float24* src2_ = LookupSourceRegister(instr.common.GetSrc2(is_inverted),
+                                                        is_inverted ? instr.common.address_register_index : 0);
 
             const bool negate_src1 = ((bool)swizzle.negate_src1 != false);
             const bool negate_src2 = ((bool)swizzle.negate_src2 != false);
@@ -463,16 +470,11 @@ static void RunInterpreter(const ShaderSetup& setup, UnitState& state, DebugData
 
                 bool is_inverted = (instr.opcode.Value().EffectiveOpCode() == OpCode::Id::MADI);
 
-                const int address_offset =
-                    (instr.mad.address_register_index == 0)
-                        ? 0
-                        : state.address_registers[instr.mad.address_register_index - 1];
-
                 const float24* src1_ = LookupSourceRegister(instr.mad.GetSrc1(is_inverted));
-                const float24* src2_ = LookupSourceRegister(instr.mad.GetSrc2(is_inverted) +
-                                                            (!is_inverted * address_offset));
-                const float24* src3_ = LookupSourceRegister(instr.mad.GetSrc3(is_inverted) +
-                                                            (is_inverted * address_offset));
+                const float24* src2_ = LookupSourceRegister(instr.mad.GetSrc2(is_inverted),
+                                                            is_inverted ? 0 : instr.mad.address_register_index);
+                const float24* src3_ = LookupSourceRegister(instr.mad.GetSrc3(is_inverted),
+                                                            is_inverted ? instr.mad.address_register_index : 0);
 
                 const bool negate_src1 = ((bool)swizzle.negate_src1 != false);
                 const bool negate_src2 = ((bool)swizzle.negate_src2 != false);
