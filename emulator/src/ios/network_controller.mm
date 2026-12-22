@@ -147,6 +147,7 @@
 }
 @end
 
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
 namespace {
 NSString* GameVersionLabel(NSString* version) {
     NSArray<NSString*>* parts = [version componentsSeparatedByString:@":"];
@@ -489,3 +490,4 @@ NSString* GameVersionLabel(NSString* version) {
     }
 }
 @end
+#endif

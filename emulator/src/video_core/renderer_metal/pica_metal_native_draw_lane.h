@@ -60,15 +60,6 @@ public:
                                  MetalTransfer::GuestInterval bytes, u32 tile_row_bytes,
                                  u32 width, u32 height, u32 format, bool disable_alpha,
                                  const MetalGuestAuthority::GuestReader& ram);
-    struct DecodeBatch {
-        id<MTLCommandBuffer> command = nil;
-    };
-    id<MTLTexture> DecodeLevel(const PicaMetalTextureDecoder& decoder,
-                               MetalTransfer::GuestInterval bytes, u32 tile_row_bytes,
-                               u32 width, u32 height, u32 format, bool disable_alpha,
-                               const MetalGuestAuthority::GuestReader& ram, DecodeBatch* batch);
-    void FinishLevels(DecodeBatch& batch);
-    void AbortLevels(DecodeBatch& batch);
     MetalLCD::Receipt Present(CAMetalLayer* layer, const Layout::FramebufferLayout& layout,
                               const MetalLCD::Pipelines& pipelines, MetalLCD::Filter filter,
                               MetalLCD::EdgeMode edge, const MetalGuestAuthority::GuestReader& ram,

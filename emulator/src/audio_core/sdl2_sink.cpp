@@ -5,9 +5,6 @@
 #include <string>
 #include <vector>
 #include <SDL.h>
-#ifdef CARA_MAC_AUDIO_TAP
-#include "cara/native_mac/recording.h"
-#endif
 #include "audio_core/audio_types.h"
 #include "audio_core/sdl2_sink.h"
 #include "common/assert.h"
@@ -92,10 +89,6 @@ void SDL2Sink::Impl::Callback(void* impl_, u8* buffer, int buffer_size_in_bytes)
     const size_t num_frames = buffer_size_in_bytes / (2 * sizeof(s16));
 
     impl->cb(reinterpret_cast<s16*>(buffer), num_frames);
-#ifdef CARA_MAC_AUDIO_TAP
-    if (const auto tap = Cara::Recording::audio_tap.load())
-        tap(buffer, buffer_size_in_bytes, impl->sample_rate);
-#endif
 }
 
 std::vector<std::string> ListSDL2SinkDevices() {
