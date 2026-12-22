@@ -1341,9 +1341,11 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
         libraryController.chooseFolder=^{ [owner chooseROMsFolder]; };
         libraryController.showSettings=^{ [owner showFullSettings]; };
         libraryController.statesForGame=^NSArray*(NSURL* url) { return [owner libraryStatesForGame:url]; };
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
         libraryController.onlineRooms=^(NSURL* url, UINavigationController* navigation) {
             [owner showOnlineRoomsForGame:url navigation:navigation];
         };
+#endif
         libraryController.startFromState=^(NSURL* url,NSString* filename) { EmulatorController* c=owner; if(!c) return; c->pendingLibraryState=filename; [c openGameURL:url]; };
         libraryController.gameSettings=^(NSURL* url) { EmulatorController* c=owner; if (c) [c showGameSettings:url navigation:(UINavigationController*)c->libraryController.presentedViewController]; };
         libraryController.clearGameSettings=^(NSURL* url) { EmulatorController* c=owner; if(!c) return; [c->libraryStore setMetadata:@{@"overrides":@{},@"actionLayout":CaraNewActionLayout()} forGame:url]; if([c->gameURL.URLByStandardizingPath isEqual:url.URLByStandardizingPath]) { [c reloadActionLayout]; CaraGameOverrides=nil; [c applySavedPlayPolicy]; c->stretchAudio=[CaraEmulationValue(@"audioStretching") boolValue]; c->stretchAudioDirty=true; } };
@@ -1419,6 +1421,7 @@ static std::filesystem::path PedometerHistoryPath() {
     return std::filesystem::path(documents.fileSystemRepresentation) / "cara/nand/cara-steps.txt";
 }
 - (void)refreshNearbyStreetPass {
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
     if (libraryVisible && !backgroundAt && !running && !openingGame && !saveSync.busy && !stateSync.busy &&
         self.view.window.windowScene.activationState == UISceneActivationStateForegroundActive &&
         [NSUserDefaults.standardUserDefaults boolForKey:@"nearbyStreetPass"]) {
@@ -1426,6 +1429,7 @@ static std::filesystem::path PedometerHistoryPath() {
         [nearbyPass startWithNand:[NSURL fileURLWithFileSystemRepresentation:
             PedometerHistoryPath().parent_path().c_str() isDirectory:YES relativeToURL:nil]];
     } else [nearbyPass stop];
+#endif
 }
 - (void)exportStreetPass {
     NSURL* packet = [[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES]
@@ -1597,10 +1601,12 @@ static std::filesystem::path PedometerHistoryPath() {
         @"symbol":@"antenna.radiowaves.left.and.right",@"keepOpen":@YES,
         @"action":^{ [owner showNetworkSettings]; }
     }];
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
     if (gameLoaded && running && !stop) {
         [network addObject:@{@"title":@"Online Rooms",@"symbol":@"globe",@"keepOpen":@YES,
             @"action":^{ [owner showOnlineRoomsInNavigation:(UINavigationController*)owner.presentedViewController]; }}];
     }
+#endif
     [sections addObject:@{@"title":@"Local multiplayer",@"rows":network}];
     NSMutableArray* activity = [NSMutableArray arrayWithObjects:
         action(@"Export StreetPass messages…", @"square.and.arrow.up", available, ^{ [owner exportStreetPass]; }),
@@ -1608,6 +1614,8 @@ static std::filesystem::path PedometerHistoryPath() {
     if (CMPedometer.isStepCountingAvailable) {
         [activity addObject:action(@"Import today’s device steps", @"figure.walk", available, ^{ [owner importPedometerSteps]; })];
     }
+    NSString* activityFooter = @"Earn one coin per 100 steps, up to 10 per day and 300 in your wallet.";
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
     [activity insertObject:@{@"title":@"Nearby StreetPass", @"symbol":@"antenna.radiowaves.left.and.right",
         @"subtitle":nearbyPass.statusText ?: @"Off",
         @"value":@([NSUserDefaults.standardUserDefaults boolForKey:@"nearbyStreetPass"]),
@@ -1615,9 +1623,11 @@ static std::filesystem::path PedometerHistoryPath() {
             [NSUserDefaults.standardUserDefaults setBool:on forKey:@"nearbyStreetPass"];
             [owner refreshNearbyStreetPass];
         }} atIndex:0];
+    activityFooter = [@"Nearby StreetPass shares registered title IDs and public game messages with other enabled Cara libraries while this library is open. " stringByAppendingString:activityFooter];
+#endif
     [activity addObject:action(@"Record 100 simulated steps", @"shoeprints.fill", available, ^{ [owner recordPedometerSteps]; })];
     [sections addObject:@{@"title":@"3DS activity", @"rows":activity,
-        @"footer":@"Nearby StreetPass shares registered title IDs and public game messages with other enabled Cara libraries while this library is open. Earn one coin per 100 steps, up to 10 per day and 300 in your wallet."}];
+        @"footer":activityFooter}];
     NSMutableArray* locations=[NSMutableArray arrayWithObject:@{@"title":@"ROMs folder",@"subtitle":libraryStore.folderName?:@"Roms",@"symbol":@"folder",@"enabled":@(available),@"action":^{ [owner chooseROMsFolder]; }}];
     [locations addObject:action(@"Open game from Files…",@"doc.badge.plus",!openingGame,^{ EmulatorController* c=owner; if (c) { c->pickingSkin=NO; [c openROM]; } })];
     if (libraryStore.hasCustomFolder) [locations addObject:action(@"Use Cara’s Roms folder",@"folder.fill",available,^{ EmulatorController* c=owner; if (c) { [c->libraryStore useDefaultFolder]; [c->libraryController reloadLibrary]; [c resumeFromMenu]; } })];
@@ -1750,6 +1760,7 @@ static std::filesystem::path PedometerHistoryPath() {
     UINavigationController* navigation=(UINavigationController*)self.presentedViewController;
     if ([navigation isKindOfClass:UINavigationController.class]) [navigation pushViewController:mappings animated:YES];
 }
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
 - (void)showOnlineRoomsForGame:(NSURL*)url navigation:(UINavigationController*)navigation {
     if (!navigation.topViewController.viewIfLoaded.window || openingGame) return;
     if (gameLoaded && running && !stop && [gameURL.URLByStandardizingPath isEqual:url.URLByStandardizingPath]) {
@@ -1839,6 +1850,7 @@ static std::filesystem::path PedometerHistoryPath() {
     sheet.modalInPresentation=YES;
     [self presentViewController:sheet animated:YES completion:nil];
 }
+#endif
 - (void)showNetworkSettings {
     CaraNetworkController* controller=[CaraNetworkController new];
     __weak EmulatorController* owner=self;
@@ -2778,6 +2790,7 @@ static std::filesystem::path PedometerHistoryPath() {
 #endif
             }
             if (result==Core::System::ResultStatus::Success) Cara::GuestGPUTrace::Arm(user+"guest-gpu-trace.csv");
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
             NSDictionary<NSString*, NSString*>* roomIdentity=nil;
             if (!target_frames && result==Core::System::ResultStatus::Success && system.GetTitleID()) {
                 const std::string version=system.GetAppLoader().ReadOnlineGameVersion();
@@ -2790,16 +2803,21 @@ static std::filesystem::path PedometerHistoryPath() {
                         @"title_id":[NSString stringWithFormat:@"%016llx",(unsigned long long)system.GetTitleID()]};
                 }
             }
+#endif
             gameLoaded=result==Core::System::ResultStatus::Success;
             const char* open_error = gameLoaded ? nullptr : Frontend::Apple::GameOpenError(result, rom);
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (self->sessionGeneration!=session) return;
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
                 self->onlineGameIdentity=roomIdentity;
+#endif
                 if (open_error)
                     self->sessionFailure = [NSString stringWithUTF8String:open_error];
                 [self updateSessionPresentation];
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
                 if (showOnlineRooms && !self.presentedViewController)
                     [self showOnlineRoomsInNavigation:nil];
+#endif
             });
             if (result == Core::System::ResultStatus::Success) {
                 const auto benchmark_start = std::chrono::steady_clock::now();

@@ -18,6 +18,9 @@ def xcrun(*args):
 
 with app_info.open('rb') as stream:
     app = plistlib.load(stream)
+if len(sys.argv) > 4 and sys.argv[4] == "OFF":
+    app.pop("NSLocalNetworkUsageDescription", None)
+    app.pop("NSBonjourServices", None)
 with icon_info.open('rb') as stream:
     icons = plistlib.load(stream)
 expected_alternates = {"AppIconSilver", "AppIconAmber", "AppIconLime", "AppIconOnyx"}
