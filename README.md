@@ -10,7 +10,7 @@ iPhone, iPad, Android, and Linux. FastInterp lets iPhone and iPad run games
 without JIT, while Cara’s graphics work focuses on smooth play and accurate
 game behavior.
 
-[Download for iPhone and iPad on the App Store](https://apps.apple.com/us/app/cara-emulator/id6838367217) ·
+[Download Cara 0.1.1 for iPhone and iPad on the App Store](https://apps.apple.com/us/app/cara-emulator/id6838367217) ·
 [Other downloads](https://dmikey.github.io/cara/#get-cara) ·
 [GitHub releases](https://github.com/dmikey/cara/releases) ·
 [Documentation](#documentation) ·
@@ -18,6 +18,9 @@ game behavior.
 
 ## Features
 
+- **Record gameplay on iPhone and iPad.** New in 0.1.1, **Menu → Record MP4**
+  captures both screens and game audio without the touch controls. Tap
+  **Stop Recording**, then open **Cara → Recordings** in Files to share your clip.
 - **A library you can make your own.** On iPhone and iPad, import games from
   Files, organize favorites, and choose game artwork.
 - **Touch or controller play.** Customize touch skins on iPhone and iPad, or
