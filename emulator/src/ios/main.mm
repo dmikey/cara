@@ -823,6 +823,9 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     CaraSkin* controllerLandscapeSkin;
     CaraStatsView* performanceHUD;
     CaraDeviceStatusView* deviceStatusHUD;
+    UIButton* fastForwardButton;
+    std::atomic<bool> fastForwardToggled;
+    std::atomic<bool> fastForwardHeld;
     CaraSessionIndicator* statusIndicator;
     NSString* pickingSkinOrientation;
     NSDictionary* currentRepresentation;
@@ -832,6 +835,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     BOOL pickingSaveFolder;
     BOOL openingGame;
     BOOL confirmingArchive;
+    BOOL recordNextGame;
     BOOL launchingOffline;
     CaraSaveSync* saveSync;
     CaraSaveSync* stateSync;
@@ -1019,7 +1023,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     NSString* mode=[NSUserDefaults.standardUserDefaults stringForKey:@"playMode"];
     if (![@[@"accuracy",@"performance"] containsObject:mode]) mode=@"performance";
     [NSUserDefaults.standardUserDefaults setObject:mode forKey:@"playMode"];
-    [NSUserDefaults.standardUserDefaults registerDefaults:@{@"maximumSpeedPercent":@100,@"audioStretching":@NO,@"fixedGuestClockEnabled":@NO,@"fixedGuestClockPercent":@100,@"speedLimitEnabled":@YES,@"physicalControllerAutoSkin":@YES}];
+    [NSUserDefaults.standardUserDefaults registerDefaults:@{@"maximumSpeedPercent":@100,@"audioStretching":@NO,@"fixedGuestClockEnabled":@NO,@"fixedGuestClockPercent":@100,@"speedLimitEnabled":@YES,@"physicalControllerAutoSkin":@YES,@"fastForwardButtonEnabled":@NO}];
     const auto policy=CaraSavedPlayPolicy();
     adaptiveCPU=policy.adaptive; fixedGuestClock=policy.guest_clock; maximumSpeedLimit=policy.maximum_speed; speedLimitEnabled=policy.limit_speed;
     adaptiveCPUDirty=false; guestClock=policy.guest_clock;
@@ -1027,6 +1031,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     saveSync=[[CaraSaveSync alloc] initWithRoot:[saveDocuments URLByAppendingPathComponent:@"cara" isDirectory:YES]];
     stateSync=[[CaraSaveSync alloc] initWithRoot:[saveDocuments URLByAppendingPathComponent:@"cara" isDirectory:YES] statesOnly:YES];
     stop=false; running=false; gameLoaded=false; sessionGeneration=0; framePending[0]=false; framePending[1]=false;
+    fastForwardToggled=false; fastForwardHeld=false;
     top=[UIImageView new]; bottom=[UIImageView new];
     top.backgroundColor=bottom.backgroundColor=UIColor.blackColor;
     top.contentMode=bottom.contentMode=UIViewContentModeScaleAspectFit;
@@ -1076,11 +1081,27 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     skinControls.menuPressed=^{ [weakSelf showMenu]; };
     actionControls=[[CaraActionControls alloc] initWithFrame:CGRectZero]; [self.view addSubview:actionControls];
     actionControls.inputChanged=^(NSSet<NSString*>* pressed,CGPoint circle,CGPoint cstick) { EmulatorController* c=weakSelf; if(c) [c->inputHub updateSurface:@"actions" buttons:pressed circle:circle cstick:cstick touch:CGPointMake(-1,-1)]; };
-    inputHub.commandChanged=^(NSString* command,BOOL down) { if (down && [command isEqual:@"menu"]) [weakSelf showMenu]; };
+    inputHub.commandChanged=^(NSString* command,BOOL down) {
+        EmulatorController* controller=weakSelf;
+        if (!controller) return;
+        if (down && [command isEqual:@"menu"]) [controller showMenu];
+        if ([command isEqual:@"fastForward"]) {
+            controller->fastForwardHeld=down;
+            dispatch_async(dispatch_get_main_queue(), ^{ [controller updateFastForwardButton]; });
+        }
+    };
     performanceHUD=[[CaraStatsView alloc] initWithFrame:CGRectZero]; [self.view addSubview:performanceHUD];
     deviceStatusHUD=[CaraDeviceStatusView new];
     deviceStatusHUD.hidden=YES;
     [self.view addSubview:deviceStatusHUD];
+    fastForwardButton=[UIButton buttonWithType:UIButtonTypeSystem];
+    fastForwardButton.configuration=[UIButtonConfiguration tintedButtonConfiguration];
+    [fastForwardButton setTitle:@"FF" forState:UIControlStateNormal];
+    fastForwardButton.titleLabel.font=[UIFont monospacedSystemFontOfSize:13 weight:UIFontWeightBold];
+    fastForwardButton.accessibilityIdentifier=@"fast-forward-button";
+    fastForwardButton.hidden=YES;
+    [fastForwardButton addTarget:self action:@selector(toggleFastForward) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:fastForwardButton];
     status=[UILabel new]; status.text=@"Stopped";
     status.font=[UIFont monospacedDigitSystemFontOfSize:13 weight:UIFontWeightMedium]; status.textColor=[UIColor colorWithRed:.7 green:.8 blue:.7 alpha:1];
     status.numberOfLines=2; status.userInteractionEnabled=NO; status.hidden=YES;
@@ -1105,6 +1126,33 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
         }];
     }
 }
+- (void)updateFastForwardButton {
+    const BOOL active=fastForwardToggled.load() || fastForwardHeld.load();
+    fastForwardButton.selected=active;
+    fastForwardButton.tintColor=active?[UIColor colorWithRed:1 green:.55 blue:.18 alpha:1]:
+        [UIColor colorWithRed:.77 green:.79 blue:.70 alpha:1];
+    fastForwardButton.accessibilityLabel=active?@"Fast Forward on":@"Fast Forward off";
+    fastForwardButton.accessibilityHint=@"Double tap to toggle fast forward.";
+}
+- (void)toggleFastForward {
+    if (!running || stop || !gameLoaded || !speedLimitEnabled.load()) return;
+    fastForwardToggled=!fastForwardToggled.load();
+    [self updateFastForwardButton];
+}
+- (void)layoutFastForwardButton {
+    const CGRect safe=UIEdgeInsetsInsetRect(self.view.bounds,self.view.safeAreaInsets);
+    const CGRect badge=deviceStatusHUD.frame;
+    const CGRect button=CGRectMake(CGRectGetMinX(badge)-46,CGRectGetMidY(badge)-18,40,36);
+    fastForwardButton.frame=button;
+    fastForwardButton.hidden=deviceStatusHUD.hidden ||
+        ![NSUserDefaults.standardUserDefaults boolForKey:@"fastForwardButtonEnabled"] ||
+        !running || stop || !gameLoaded || !speedLimitEnabled.load() ||
+        !CGRectContainsRect(safe,button) || CGRectIntersectsRect(button,top.frame) ||
+        CGRectIntersectsRect(button,bottom.frame) ||
+        (!performanceHUD.hidden && CGRectIntersectsRect(button,performanceHUD.frame)) ||
+        (!menuFallback.hidden && CGRectIntersectsRect(button,menuFallback.frame));
+    [self updateFastForwardButton];
+}
 - (void)layoutPadDeviceStatusForMetrics:(CGRect)metrics indicator:(CGRect)indicator {
     const CGRect safe=UIEdgeInsetsInsetRect(self.view.bounds,self.view.safeAreaInsets);
     const CGFloat width=MIN(152,MAX(0,CGRectGetWidth(safe)-16));
@@ -1127,6 +1175,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     deviceStatusHUD.hidden=libraryVisible || menuVisible ||
         [self sessionPresentation]!=Cara::SessionPresentation::Running;
     deviceStatusHUD.monitoring=!deviceStatusHUD.hidden;
+    [self layoutFastForwardButton];
 }
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
@@ -1161,6 +1210,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
             deviceStatusHUD.hidden=YES;
             deviceStatusHUD.monitoring=NO;
         }
+        fastForwardButton.hidden=YES;
         return;
     }
     if (rep!=currentRepresentation) {
@@ -1212,6 +1262,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
         deviceStatusHUD.frame=badge;
         deviceStatusHUD.hidden=!fits || [self sessionPresentation]!=Cara::SessionPresentation::Running;
         deviceStatusHUD.monitoring=!deviceStatusHUD.hidden;
+        [self layoutFastForwardButton];
     }
     const CGFloat portraitStatusY=mapping.height-(defaultControllerSkin?90:170);
     const CGRect messageFrame=CaraSkinRect(rep[@"caraMessageFrame"]);
@@ -1271,6 +1322,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
         if (state!=Cara::SessionPresentation::Running) {
             deviceStatusHUD.hidden=YES;
             deviceStatusHUD.monitoring=NO;
+            fastForwardButton.hidden=YES;
         } else {
             [self.view setNeedsLayout];
         }
@@ -1565,28 +1617,6 @@ static std::filesystem::path PedometerHistoryPath() {
             action(@"Save state…",@"square.and.arrow.down",YES,^{ [owner showStateSlots:YES]; }),
             action(@"Load state…",@"arrow.counterclockwise",YES,^{ [owner showStateSlots:NO]; }),
         ]];
-#ifdef CARA_IOS_GLES
-        if (gameLoaded && !stop
-#ifdef CARA_PRIVATE_IOS_METAL_LCD
-            && emuWindow && !emuWindow->native_metal_only
-#endif
-        ) {
-            const bool recording = Cara::Movie::Recording();
-            [game addObject:action(recording ? @"Stop Recording" : @"Record MP4",
-                recording ? @"stop.circle.fill" : @"record.circle", !Cara::Movie::Finishing(), ^{
-                EmulatorController* c = owner;
-                if (!c || !c->running || !c->gameLoaded || c->stop) return;
-                if (recording) {
-                    [c finishMovie];
-                } else if (NSString* failure = Cara::Movie::StartRecording()) {
-                    [c shellError:@"Recording unavailable" message:failure];
-                } else {
-                    c->sessionNotice=@"Recording MP4";
-                    [c updateSessionPresentation];
-                }
-            })];
-        }
-#endif
         if (gameURL) {
             NSURL* url=gameURL;
             [game insertObject:@{@"title":@"Game settings",@"symbol":@"gamecontroller",@"keepOpen":@YES,
@@ -1667,6 +1697,44 @@ static std::filesystem::path PedometerHistoryPath() {
 #endif
     NSMutableArray* general=[NSMutableArray array];
     [general addObject:@{@"title":@"Sound",@"symbol":@"speaker.wave.2",@"value":@(!AudioCore::IsIOSAudioMuted()),@"change":^(BOOL on) { AudioCore::SetIOSAudioMuted(!on); [NSUserDefaults.standardUserDefaults setBool:!on forKey:@"audioMuted"]; }}];
+    [general addObject:@{@"title":@"Fast Forward button",@"symbol":@"forward.fill",
+        @"subtitle":@"Show FF beside the time and battery. Tap it to run as fast as this device allows.",
+        @"value":@([NSUserDefaults.standardUserDefaults boolForKey:@"fastForwardButtonEnabled"]),
+        @"change":^(BOOL on) {
+            EmulatorController* c=owner;
+            if (!c) return;
+            [NSUserDefaults.standardUserDefaults setBool:on forKey:@"fastForwardButtonEnabled"];
+            if (!on) c->fastForwardToggled=false;
+            [c updateFastForwardButton];
+            [c.view setNeedsLayout];
+        }}];
+#ifdef CARA_IOS_GLES
+    const BOOL canRecord=running && gameLoaded && !stop
+#ifdef CARA_PRIVATE_IOS_METAL_LCD
+        && emuWindow && !emuWindow->native_metal_only
+#endif
+        && !Cara::Movie::Finishing();
+    const BOOL recording=Cara::Movie::Recording();
+    [general addObject:@{@"title":recording?@"Stop Recording":@"Start Recording",
+        @"subtitle":canRecord?@"Save both screens and game audio as an MP4 in Cara → Recordings.":@"Open a game to record an MP4.",
+        @"symbol":recording?@"stop.circle.fill":@"record.circle",@"enabled":@(canRecord),
+        @"action":^{
+            EmulatorController* c=owner;
+            if (!c || !c->running || !c->gameLoaded || c->stop) return;
+            if (Cara::Movie::Recording()) [c finishMovie];
+            else if (NSString* failure=Cara::Movie::StartRecording())
+                [c shellError:@"Recording unavailable" message:failure];
+            else {
+                c->sessionNotice=@"Recording MP4";
+                [c updateSessionPresentation];
+            }
+        }}];
+    if (!running && !openingGame) [general addObject:@{
+        @"title":@"Record next game from first frame",@"symbol":@"record.circle",
+        @"subtitle":@"Start recording before the next game presents its first frame.",
+        @"value":@(recordNextGame),@"change":^(BOOL on) { EmulatorController* c=owner; if (c) c->recordNextGame=on; }
+    }];
+#endif
     if (@available(iOS 18.0,*)) {
         if (gameLoaded && running && !stop) [general addObject:@{@"title":@"Game Mode",@"symbol":@"speedometer",@"keepOpen":@YES,
             @"action":^{
@@ -1895,6 +1963,7 @@ static std::filesystem::path PedometerHistoryPath() {
 - (void)applySavedPlayPolicy {
     const auto policy=CaraSavedPlayPolicy();
     adaptiveCPU=policy.adaptive; fixedGuestClock=policy.guest_clock; maximumSpeedLimit=policy.maximum_speed; speedLimitEnabled=policy.limit_speed; adaptiveCPUDirty=true;
+    if (!policy.limit_speed) fastForwardToggled=false;
     if (emuWindow) emuWindow->adaptiveFrameSkip=CaraAdaptiveFrameSkipEnabled();
     [NSUserDefaults.standardUserDefaults setBool:policy.adaptive forKey:@"adaptiveGuestCPU"];
     [self updateSessionPresentation];
@@ -1966,6 +2035,7 @@ static std::filesystem::path PedometerHistoryPath() {
 }
 - (void)showMenu {
     if (openingGame || self.presentedViewController) return;
+    fastForwardToggled=false; fastForwardHeld=false;
     [self ensureLibrary]; menuVisible=YES; [self applyInterfacePausePolicy]; [self resetSkinInput];
     [self updateSessionPresentation];
     [self showFullSettings];
@@ -1981,9 +2051,10 @@ static std::filesystem::path PedometerHistoryPath() {
     [slots addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* action) { [self resumeFromMenu]; }]];
     [self presentViewController:slots animated:YES completion:nil];
 }
-- (void)stopGame { [self finishMovie]; if(relayClient) relayClient->Disconnect(); stop=true; sessionNotice=nil; AudioCore::SetIOSAudioPaused(true); [self resetSkinInput]; [self updateSessionPresentation]; }
+- (void)stopGame { [self finishMovie]; if(relayClient) relayClient->Disconnect(); stop=true; fastForwardToggled=false; fastForwardHeld=false; sessionNotice=nil; AudioCore::SetIOSAudioPaused(true); [self resetSkinInput]; [self updateSessionPresentation]; }
 - (void)sceneWillResignActive {
     [self finishMovie];
+    fastForwardToggled=false; fastForwardHeld=false;
     [nearbyPass stop];
     if (backgroundAt > 0) return;
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
@@ -2516,6 +2587,24 @@ static std::filesystem::path PedometerHistoryPath() {
 #else
         false;
 #endif
+#ifdef CARA_IOS_GLES
+    const BOOL recordFromFirstFrame=recordNextGame || std::getenv("CARA_RECORD_NEXT_GAME")!=nullptr;
+    recordNextGame=NO;
+    if (recordFromFirstFrame) {
+#ifdef CARA_PRIVATE_IOS_METAL_LCD
+        const BOOL canRecord=!emuWindow->native_metal_only;
+#else
+        const BOOL canRecord=YES;
+#endif
+        if (!canRecord) [self shellError:@"Recording unavailable" message:@"Select the OpenGL ES renderer to record an MP4."];
+        else if (NSString* failure=Cara::Movie::StartRecording())
+            [self shellError:@"Recording unavailable" message:failure];
+        else {
+            sessionNotice=@"Recording MP4";
+            [self updateSessionPresentation];
+        }
+    }
+#endif
     worker = std::thread([self,rom,user,session,url,requestedState,showOnlineRooms,gpu_timing,async_shaders,first_use_fallback] {
         Cara::gpu_completion_policy = gpu_timing;
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
@@ -2834,7 +2923,8 @@ static std::filesystem::path PedometerHistoryPath() {
                 const char* bounded_pacing_env=std::getenv("CARA_BOUNDED_FRAME_PACING");
                 const bool bounded_frame_pacing=!bounded_pacing_env || std::strcmp(bounded_pacing_env,"1")==0;
                 Cara::FramePacer frame_pacer(paced_speed,bounded_frame_pacing);
-                pace_frames=Cara::ShouldPaceFrames(target_frames!=0,benchmark_paced,has_speed_override,self->speedLimitEnabled.load());
+                pace_frames=Cara::ShouldPaceFrames(target_frames!=0,benchmark_paced,has_speed_override,
+                    self->speedLimitEnabled.load() && !self->fastForwardToggled.load() && !self->fastForwardHeld.load());
                 const auto reset_pacing=[&](std::chrono::steady_clock::time_point at) {
                     const double seconds=host_seconds(at);
                     frame_pacer.Reset(seconds);
@@ -3246,7 +3336,8 @@ static std::filesystem::path PedometerHistoryPath() {
                     if (saveFrame && emuWindow->frames>=saveFrame) { saveFrame=0; std::fflush(nullptr); [saveSync captureCommittedSave]; }
                     const auto work_started=clock_control.Enabled()?std::chrono::steady_clock::now():std::chrono::steady_clock::time_point{};
                     emuWindow->presentation_paced=Cara::ShouldPaceFrames(target_frames!=0,
-                        benchmark_paced,has_speed_override,self->speedLimitEnabled.load());
+                        benchmark_paced,has_speed_override,self->speedLimitEnabled.load() &&
+                        !self->fastForwardToggled.load() && !self->fastForwardHeld.load());
                     emuWindow->presentation_speed=has_speed_override?paced_speed:self->maximumSpeedLimit.load();
                     Network::DrainRelayPackets(system);
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
@@ -3658,7 +3749,8 @@ static std::filesystem::path PedometerHistoryPath() {
                     }
                     if (emuWindow->frames != paced_frame) {
                         const auto now=std::chrono::steady_clock::now();
-                        const bool should_pace=Cara::ShouldPaceFrames(target_frames!=0,benchmark_paced,has_speed_override,self->speedLimitEnabled.load());
+                        const bool should_pace=Cara::ShouldPaceFrames(target_frames!=0,benchmark_paced,has_speed_override,
+                            self->speedLimitEnabled.load() && !self->fastForwardToggled.load() && !self->fastForwardHeld.load());
                         const bool pacing_changed=should_pace!=pace_frames; pace_frames=should_pace;
                         if (!has_speed_override) paced_speed=self->maximumSpeedLimit.load();
                         if (!pace_frames || pacing_changed || emuWindow->frames<paced_frame) {

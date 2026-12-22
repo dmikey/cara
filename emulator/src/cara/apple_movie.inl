@@ -51,7 +51,20 @@ bool Begin(int w, int h, Clock::time_point start) {
 }
 
 void Picture(NSData* data, int w, int h, Clock::time_point now) {
-    if (failure || (!writer && !Begin(w,h,now)) || !video.readyForMoreMediaData) return;
+    if (failure || (!writer && !Begin(w,h,now))) return;
+    if (!video.readyForMoreMediaData && !hasFrame) {
+        // The first LCD image defines the beginning of the movie. Wait on the
+        // encoder queue rather than silently replacing it with a later image.
+        const auto deadline=Clock::now()+std::chrono::seconds(2);
+        while (!video.readyForMoreMediaData && writer.status==AVAssetWriterStatusWriting &&
+               Clock::now()<deadline)
+            [NSThread sleepForTimeInterval:.005];
+        if (!video.readyForMoreMediaData) {
+            failure=writer.error.localizedDescription ?: @"The encoder could not accept the first frame.";
+            return;
+        }
+    }
+    if (!video.readyForMoreMediaData) return;
     CVPixelBufferRef buffer = nullptr;
     if (!pixels.pixelBufferPool || CVPixelBufferPoolCreatePixelBuffer(nullptr,pixels.pixelBufferPool,&buffer)) return;
     if (CVPixelBufferLockBaseAddress(buffer,0)) { CVPixelBufferRelease(buffer); return; }
