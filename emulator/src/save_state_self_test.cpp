@@ -191,6 +191,21 @@ int main(int argc, char** argv) {
         }
         std::cout << "Numbered slots and slot bounds passed" << std::endl;
         const auto original = Read(path);
+        if (original[8] == 2) {
+            system.SaveStateToPath(path);
+            if (Read(path + ".previous") != original)
+                throw std::runtime_error("Previous state not retained");
+            auto broken = Read(path);
+            broken.back() ^= 1;
+            // Replace the file, never edit a hard-linked backup in place.
+            Write(path + ".broken", broken);
+            std::filesystem::rename(path + ".broken", path);
+            bool refused = false;
+            try { system.SaveStateToPath(path); } catch (const std::exception&) { refused = true; }
+            if (!refused || Read(path + ".previous") != original || Read(path) != broken)
+                throw std::runtime_error("Corrupt slot displaced a valid recovery copy");
+            Write(path, original);
+        }
         auto reject = [&](std::vector<u8> bytes, const char* label) {
             const auto before = Inspect(system); const auto invalid = output + "/invalid.carastate"; Write(invalid, bytes);
             bool rejected = false; try { system.LoadStateFromPath(invalid); } catch (const std::exception&) { rejected = true; }
@@ -204,6 +219,10 @@ int main(int argc, char** argv) {
         bytes = original; bytes[144] ^= 1; reject(bytes, "Wrong system mode");
         bytes = original; bytes[148] ^= 1; reject(bytes, "Wrong game revision");
         bytes = original; bytes[180] ^= 1; reject(bytes, "Wrong CPU backend");
+        if (original[8] == 2) {
+            bytes = original; bytes[194] ^= 1; reject(bytes, "Unknown ARM schema");
+            bytes = original; bytes[24] ^= 1; reject(bytes, "Corrupt timestamp");
+        }
         bytes = original; bytes.back() ^= 0x80; reject(bytes, "Corrupt payload");
         // A valid checksum/compression envelope containing a late archive truncation
         // exercises rollback after the engine has already begun deserialization.
@@ -216,7 +235,13 @@ int main(int argc, char** argv) {
         if (ZSTD_isError(packed)) throw std::runtime_error("Unable to compress rollback fixture");
         compressed.resize(packed); bytes.assign(original.begin(), original.begin()+256);
         U64(bytes, 32, packed); U64(bytes, 40, archive.size());
-        CryptoPP::SHA256().CalculateDigest(bytes.data()+112, compressed.data(), compressed.size());
+        CryptoPP::SHA256 checksum;
+        if (bytes[8] == 2) {
+            std::fill_n(bytes.data()+112, 32, 0);
+            checksum.Update(bytes.data(), bytes.size());
+        }
+        checksum.Update(compressed.data(), compressed.size());
+        checksum.Final(bytes.data()+112);
         bytes.insert(bytes.end(), compressed.begin(), compressed.end());
         reject(bytes, "Late deserialization failure");
         system.Shutdown();

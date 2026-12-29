@@ -1,6 +1,9 @@
 // Copyright 2020 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include <algorithm>
 #include <array>
+#include <filesystem>
+#include "core/state_format.h"
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -25,6 +28,7 @@ const char* GetSaveStateBuildFingerprint() { return CARA_STATE_FINGERPRINT; }
 
 namespace {
 constexpr std::array<u8, 8> magic{'C','A','R','A','S','T','0','1'};
+constexpr std::array<u8, 8> magic_v2{'C','A','R','A','S','T','0','2'};
 constexpr u64 max_archive_size = 768ull * 1024 * 1024;
 #pragma pack(push, 1)
 struct Header {
@@ -50,6 +54,16 @@ std::array<u8, 32> Digest(const u8* bytes, std::size_t size) {
     CryptoPP::SHA256().CalculateDigest(digest.data(), bytes, size);
     return digest;
 }
+std::array<u8, 32> StateDigest(Header header, const std::vector<u8>& compressed) {
+    if (header.version == 1) return Digest(compressed.data(), compressed.size());
+    header.digest.fill(0);
+    CryptoPP::SHA256 hash;
+    hash.Update(reinterpret_cast<const u8*>(&header), sizeof(header));
+    hash.Update(compressed.data(), compressed.size());
+    hash.Final(header.digest.data());
+    return header.digest;
+}
+
 std::string StatePath(u64 title, u32 slot, const std::array<u8, 32>* game_hash = nullptr) {
     if (slot < 1 || slot > SaveStateSlotCount) throw std::runtime_error("Invalid save-state slot");
     if (!title && game_hash) {
@@ -61,7 +75,8 @@ std::string StatePath(u64 title, u32 slot, const std::array<u8, 32>* game_hash =
 }
 u32 CPUBackend() {
 #ifdef CARA_NATIVE_CPU_JIT
-    if(dynamic_cast<ARM_Dynarmic*>(&Core::System::GetInstance().GetCore(0)))return 2;
+    auto& system = Core::System::GetInstance();
+    if (system.IsPoweredOn() && dynamic_cast<ARM_Dynarmic*>(&system.GetCore(0))) return 2;
 #endif
     const char* backend = std::getenv("CARA_CPU_BACKEND"); return backend && std::strcmp(backend, "dyncom") == 0 ? 1 : 0; }
 void CheckOffline() {
@@ -78,7 +93,7 @@ void Restore(System& system, const std::string& bytes) {
     std::istringstream stream(bytes, std::ios::binary);
     iarchive archive(stream);
     archive & system;
-    if (stream.bad()) throw std::runtime_error("Unable to read save-state archive");
+    if (stream.fail() || stream.peek() != std::char_traits<char>::eof()) throw std::runtime_error("Unable to read save-state archive");
 }
 std::vector<u8> Compress(const std::string& bytes) {
     std::unique_ptr<ZSTD_CCtx, decltype(&ZSTD_freeCCtx)> context(ZSTD_createCCtx(), ZSTD_freeCCtx);
@@ -102,13 +117,77 @@ Header ReadHeader(FileUtil::IOFile& file) {
     Header header;
     if (file.GetSize() < sizeof(header) || file.ReadBytes(&header, sizeof(header)) != sizeof(header))
         throw std::runtime_error("Save-state file is incomplete");
-    if (header.magic_bytes != magic || header.version != 1 || header.header_size != sizeof(header))
+    if (header.header_size != sizeof(header) ||
+        !((header.magic_bytes == magic && header.version == 1) ||
+          (header.magic_bytes == magic_v2 && header.version == 2)))
         throw std::runtime_error("Not a supported Cara save state");
     if (!header.compressed_size || !header.archive_size || header.archive_size > max_archive_size ||
         header.compressed_size > max_archive_size || file.GetSize() != sizeof(header) + header.compressed_size)
         throw std::runtime_error("Save-state size is invalid");
     return header;
 }
+
+// Check the actual staged bytes before touching either the slot or its backup.
+// Bound extra memory even for large New 3DS states.
+void VerifyStagedFile(const std::string& path, const Header& expected, const std::vector<u8>& data) {
+    FileUtil::IOFile file(path, "rb");
+    if (!file.IsOpen()) throw std::runtime_error("Cannot verify staged state");
+    const auto header = ReadHeader(file);
+    if (std::memcmp(&header, &expected, sizeof(header)))
+        throw std::runtime_error("Staged save-state header did not match");
+    std::array<u8, 16384> buffer;
+    for (std::size_t at = 0; at < data.size(); at += buffer.size()) {
+        const auto n = std::min(buffer.size(), data.size() - at);
+        if (file.ReadBytes(buffer.data(), n) != n || std::memcmp(buffer.data(), data.data()+at, n))
+            throw std::runtime_error("Staged save-state payload did not match");
+    }
+}
+
+void PreserveSlot(const std::string& path, const Header& next) {
+    namespace fs = std::filesystem;
+    if (!fs::is_regular_file(fs::symlink_status(path)))
+        throw std::runtime_error("Cannot replace a linked save state");
+    FileUtil::IOFile old(path, "rb");
+    if (!old.IsOpen()) throw std::runtime_error("Cannot read the existing save state");
+    auto header = ReadHeader(old);
+    const bool legacy = header.version == 1;
+    const auto backup = path + (legacy ? ".v1-backup" : ".previous");
+    if (!legacy) {
+        // Never evict a good recovery copy for a corrupt or mismatched slot.
+        if (header.title != next.title || header.game_hash != next.game_hash ||
+            header.new_3ds != next.new_3ds ||
+            !StateFormat::Compatible(&header, CARA_STATE_FINGERPRINT, next.cpu_backend))
+            throw std::runtime_error("Existing state is incompatible. Choose another slot.");
+        const auto expected = header.digest;
+        header.digest.fill(0);
+        CryptoPP::SHA256 hash;
+        hash.Update(reinterpret_cast<const u8*>(&header), sizeof(header));
+        std::array<u8, 16384> buffer;
+        for (auto left = header.compressed_size; left;) {
+            const auto n = std::min<u64>(buffer.size(), left);
+            if (old.ReadBytes(buffer.data(), n) != n)
+                throw std::runtime_error("Cannot verify previous state");
+            hash.Update(buffer.data(), n);
+            left -= n;
+        }
+        if (!hash.Verify(expected.data()))
+            throw std::runtime_error("Existing state is corrupt. Choose another slot.");
+    }
+    old.Close();
+    if (fs::exists(backup) && fs::equivalent(path, backup)) return;
+    if (legacy && fs::exists(backup))
+        throw std::runtime_error("A legacy backup already exists. Choose another slot.");
+    const auto stage = backup + ".partial";
+    std::error_code error;
+    fs::create_hard_link(path, stage, error);
+    if (error && !fs::copy_file(path, stage))
+        throw std::runtime_error("Unable to preserve the previous state");
+    if (std::rename(stage.c_str(), backup.c_str()) != 0) {
+        FileUtil::Delete(stage);
+        throw std::runtime_error("Unable to commit save-state backup");
+    }
+}
+
 }
 
 std::vector<SaveStateInfo> ListSaveStates(u64 title) {
@@ -124,7 +203,7 @@ std::vector<SaveStateInfo> ListSaveStates(u64 title) {
             const auto header = ReadHeader(file);
             if (header.title != title) continue;
             SaveStateInfo info{}; info.slot = slot; info.time = header.timestamp;
-            info.status = std::memcmp(header.engine.data(), CARA_STATE_FINGERPRINT, 64) == 0
+            info.status = StateFormat::Compatible(&header, CARA_STATE_FINGERPRINT, CPUBackend())
                 ? SaveStateInfo::ValidationStatus::OK : SaveStateInfo::ValidationStatus::RevisionDismatch;
             states.push_back(info);
         } catch (const std::exception&) { /* An incomplete file is not a usable slot. */ }
@@ -149,7 +228,12 @@ void System::SaveStateToPath(const std::string& path) const {
     header.game_hash = StateGameHash();
     header.cpu_backend = CPUBackend();
     std::memcpy(header.engine.data(), CARA_STATE_FINGERPRINT, 64);
-    header.digest = Digest(compressed.data(), compressed.size());
+    if (StateFormat::Portable(header.cpu_backend)) {
+        header.version = 2;
+        header.magic_bytes = magic_v2;
+        header.reserved = StateFormat::Schema;
+    }
+    header.digest = StateDigest(header, compressed);
     if (!FileUtil::CreateFullPath(path)) throw std::runtime_error("Unable to create save-state directory");
     const auto temporary = path + ".tmp";
     try {
@@ -158,6 +242,10 @@ void System::SaveStateToPath(const std::string& path) const {
             file.WriteBytes(compressed.data(), compressed.size()) != compressed.size() || !file.Flush())
             throw std::runtime_error("Unable to write save state");
         file.Close();
+        if (header.version == 2) {
+            VerifyStagedFile(temporary, header, compressed);
+            if (FileUtil::Exists(path)) PreserveSlot(path, header);
+        }
         if (std::rename(temporary.c_str(), path.c_str()) != 0) throw std::runtime_error("Unable to commit save state");
     } catch (...) { FileUtil::Delete(temporary); throw; }
 }
@@ -169,15 +257,14 @@ void System::LoadStateFromPath(const std::string& path) {
     if (!file.IsOpen()) throw std::runtime_error("No save state exists in this slot");
     const auto header = ReadHeader(file);
     if (header.title != GetTitleID() || header.game_hash != StateGameHash()) throw std::runtime_error("Save state belongs to another game or game revision");
-    if (std::memcmp(header.engine.data(), CARA_STATE_FINGERPRINT, 64) != 0)
-        throw std::runtime_error("Save state was created by an incompatible engine build");
-    if (header.cpu_backend != CPUBackend()) throw std::runtime_error("Save state uses a different CPU backend");
-    if (bool(header.new_3ds) != Settings::values.is_new_3ds)
+    if (!StateFormat::Compatible(&header, CARA_STATE_FINGERPRINT, CPUBackend()))
+        throw std::runtime_error("Incompatible save-state format, engine or CPU backend");
+    if (header.new_3ds > 1 || bool(header.new_3ds) != Settings::values.is_new_3ds)
         throw std::runtime_error("Save state uses a different 3DS system mode");
     std::vector<u8> compressed(header.compressed_size);
     if (file.ReadBytes(compressed.data(), compressed.size()) != compressed.size()) throw std::runtime_error("Unable to read save state");
     file.Close();
-    if (Digest(compressed.data(), compressed.size()) != header.digest) throw std::runtime_error("Save-state checksum failed");
+    if (StateDigest(header, compressed) != header.digest) throw std::runtime_error("Save-state checksum failed");
     const auto frame_size = ZSTD_getFrameContentSize(compressed.data(), compressed.size());
     if (frame_size != header.archive_size) throw std::runtime_error("Save-state compression size is invalid");
     std::string incoming(header.archive_size, '\0');
