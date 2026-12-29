@@ -99,14 +99,16 @@ static void MemoryFill(const Regs::MemoryFillConfig& config) {
         return;
     }
 
-    u8* start = g_memory->GetPhysicalPointer(start_addr);
-    if (!start) {
+    // The fill end is exclusive. It may be exactly one byte past VRAM.
+    // Validate the full span against a single backing before either path.
+    auto region = g_memory->GetPhysicalRef(start_addr);
+    if (!region) {
         LOG_CRITICAL(HW_GPU, "invalid start address {:#010X}", start_addr);
         return;
     }
 
-    u8* end = g_memory->GetPhysicalPointer(end_addr);
-    if (!end) {
+    const auto size = end_addr - start_addr;
+    if (size > region.GetSize()) {
         LOG_CRITICAL(HW_GPU, "invalid end address {:#010X}", end_addr);
         return;
     }
@@ -114,15 +116,16 @@ static void MemoryFill(const Regs::MemoryFillConfig& config) {
     if (VideoCore::Rasterizer()->AccelerateFill(config))
         return;
 
-    Memory::RasterizerInvalidateRegion(start_addr,end_addr - start_addr);
+    Memory::RasterizerInvalidateRegion(start_addr, size);
+    u8* start = region.GetPtr();
+    u8* end = start + size;
 
     if (config.fill_24bit) {
         // fill with 24-bit values
-        for (u8* ptr = start; ptr < end; ptr += 3) {
-            ptr[0] = config.value_24bit_r;
-            ptr[1] = config.value_24bit_g;
-            ptr[2] = config.value_24bit_b;
-        }
+        const u8 rgb[] = {static_cast<u8>(config.value_24bit_r), static_cast<u8>(config.value_24bit_g),
+                          static_cast<u8>(config.value_24bit_b)};
+        for (std::size_t offset = 0; offset < size; offset += 3)
+            std::memcpy(start + offset, rgb, std::min<std::size_t>(3, size - offset));
     } else if (config.fill_32bit) {
         // fill with 32-bit values
         if (end > start) {

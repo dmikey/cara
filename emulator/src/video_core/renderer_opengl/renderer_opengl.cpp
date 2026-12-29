@@ -974,8 +974,16 @@ void RendererOpenGL::RenderScreenshot() {
 
         std::vector<u32> pixels(layout.width * layout.height);
         glReadPixels(0, 0, layout.width, layout.height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
-        if (native_capture) {
+        if (native_capture)
             screenshot_state.Apply();
+        // Mac PNG and raw capture writers both expect RGBA, as returned by
+        // glReadPixels. Only invert rows; the legacy path also swaps R and B.
+#if defined(CARA_MAC_ATLAS_PIPELINE)
+        constexpr bool rgba_output = true;
+#else
+        const bool rgba_output = native_capture;
+#endif
+        if (rgba_output) {
             if (!Common::ImageRows::FlipCanonicalRGBA(pixels, layout.width, layout.height))
                 throw std::runtime_error("Invalid canonical screenshot image dimensions");
         } else {
