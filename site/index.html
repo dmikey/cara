@@ -6,352 +6,64 @@
   <meta name="description" content="Cara is a new, open-source Nintendo 3DS emulator and portable core for Android, iOS, macOS, and Linux.">
   <link rel="icon" type="image/png" href="assets/cara-citrus.png">
   <title>Cara | Nintendo 3DS emulator</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --background: #fbfaf7;
-      --paper: #fff;
-      --ink: #202923;
-      --muted: #505952;
-      --rule: #dadfd8;
-      --leaf: #1c4939;
-      --leaf-dark: #153729;
-      --accent: #934012;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--background);
-      color: var(--ink);
-      font: 1rem / 1.62 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    .page {
-      width: min(calc(100% - 5rem), 74rem);
-      margin-inline: auto;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem 1.5rem;
-      min-height: 4.75rem;
-      padding-block: 0.8rem;
-      border-bottom: 1px solid var(--rule);
-    }
-
-    .project-name {
-      margin: 0;
-      color: var(--leaf-dark);
-      font-size: 1.5rem;
-      font-weight: 720;
-      letter-spacing: -0.035em;
-    }
-
-    nav ul, .actions, .build-list, .project-links {
-      padding: 0;
-      margin: 0;
-      list-style: none;
-    }
-
-    nav ul, .actions, .project-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.4rem 1.5rem;
-    }
-
-    a {
-      color: var(--leaf);
-      text-underline-offset: 0.19em;
-    }
-
-    a:hover { text-decoration-thickness: 0.13em; }
-
-    a:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 0.25rem;
-    }
-
-    nav a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 2.75rem;
-      color: var(--ink);
-      font-size: 0.9375rem;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    nav a:hover { text-decoration: underline; }
-
-    .skip-link {
-      position: absolute;
-      z-index: 2;
-      inset: 0.5rem auto auto 0.5rem;
-      transform: translateY(-200%);
-      padding: 0.5rem 0.75rem;
-      background: var(--paper);
-    }
-
-    .skip-link:focus { transform: none; }
-
-    h1, h2 { margin: 0; }
-
-    h1 {
-      max-width: 11ch;
-      font-size: clamp(2.85rem, 6.5vw, 5.25rem);
-      font-weight: 720;
-      line-height: 0.98;
-      letter-spacing: -0.061em;
-    }
-
-    h2 {
-      font-size: clamp(1.5rem, 2.5vw, 2rem);
-      font-weight: 690;
-      line-height: 1.14;
-      letter-spacing: -0.035em;
-    }
-
-    p { margin-block: 0.85rem 0; }
-
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-      align-items: center;
-      gap: clamp(2rem, 5vw, 4.5rem);
-      padding-block: clamp(2.75rem, 6.3vw, 5.15rem);
-    }
-
-    .hero-copy { min-width: 0; }
-
-    .intro {
-      max-width: 34ch;
-      margin-top: 1.45rem;
-      color: var(--muted);
-      font-size: clamp(1.125rem, 1.75vw, 1.35rem);
-      line-height: 1.48;
-    }
-
-    .actions {
-      margin-top: 1.75rem;
-      gap: 0.6rem 1.35rem;
-    }
-
-    .actions a { font-weight: 640; }
-
-    .release-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 2.9rem;
-      padding: 0.55rem 1.15rem;
-      border-radius: 0.375rem;
-      background: var(--leaf);
-      color: #fff;
-      text-decoration: none;
-    }
-
-    .release-link:hover { background: var(--leaf-dark); }
-
-    .source-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 2.9rem;
-    }
-
-    .hero-art {
-      display: grid;
-      min-width: 0;
-      min-height: 19rem;
-      place-items: center;
-    }
-
-    .hero-mark {
-      display: block;
-      width: min(100%, 25rem);
-      height: auto;
-      border-radius: 22%;
-    }
-
-    .downloads {
-      padding-block: clamp(1.6rem, 4.2vw, 2.75rem);
-      border-block: 1px solid var(--rule);
-      scroll-margin-top: 1.25rem;
-    }
-
-    .section-heading {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.5rem 1.5rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .section-heading a { font-size: 0.9375rem; }
-
-    .download-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.2rem 1rem;
-    }
-
-    .build-list {
-      overflow: hidden;
-      border: 1px solid var(--rule);
-      border-radius: 0.5rem;
-      background: var(--paper);
-    }
-
-    .build-list li {
-      display: grid;
-      grid-template-columns: minmax(8rem, 0.8fr) minmax(0, 2.15fr);
-      align-items: baseline;
-      gap: 0.2rem 1.2rem;
-      padding: 0.85rem 1.15rem;
-    }
-
-    .build-list li + li { border-top: 1px solid var(--rule); }
-
-    .build-platform { font-weight: 640; }
-
-    .build-availability {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.15rem 1rem;
-      min-width: 0;
-    }
-
-    .build-note { color: var(--muted); }
-    .build-availability a { font-weight: 640; }
-
-    .project {
-      padding-block: clamp(2rem, 4.7vw, 3.55rem);
-      scroll-margin-top: 1.25rem;
-    }
-
-    .project > p { max-width: 66ch; }
-
-    .project-lead {
-      color: var(--muted);
-      font-size: 1.125rem;
-    }
-
-    .project-features {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.4rem clamp(1.25rem, 3vw, 2.75rem);
-      margin-block: 1.6rem;
-      padding-block: 1.4rem;
-      border-block: 1px solid var(--rule);
-    }
-
-    .project-features h3 {
-      margin: 0;
-      font-size: 1.0625rem;
-      line-height: 1.35;
-    }
-
-    .project-features p { margin-top: 0.45rem; }
-
-    .preservation {
-      border-top: 1px solid var(--rule);
-      padding-block: 1.5rem 2rem;
-    }
-
-    .preservation p { max-width: 66ch; }
-
-    .project-links {
-      margin-top: 1.05rem;
-      gap: 0.45rem 1.25rem;
-      font-size: 0.9375rem;
-    }
-
-    .credit, .hardware-note {
-      color: var(--muted);
-      font-size: 0.9375rem;
-    }
-
-    .hardware-note { margin-top: 1.2rem; }
-    .credit { margin-top: 1.1rem; }
-
-    footer {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem 1.75rem;
-      justify-content: space-between;
-      border-top: 1px solid var(--rule);
-      padding-block: 1.25rem 2rem;
-      color: var(--muted);
-      font-size: 0.875rem;
-    }
-
-    footer p { margin: 0; }
-
-    @media (max-width: 50rem) {
-      .page { width: calc(100% - 3rem); }
-
-      .hero {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1.85rem;
-      }
-
-      h1 { max-width: 12ch; }
-      .hero-art {
-        width: min(100%, 23rem);
-        min-height: 0;
-        justify-self: center;
-      }
-
-      .hero-mark { width: min(100%, 16rem); }
-    }
-
-    @media (max-width: 42rem) {
-      .project-features { grid-template-columns: minmax(0, 1fr); }
-    }
-
-    @media (max-width: 29rem) {
-      .page { width: calc(100% - 2rem); }
-      header { gap: 0 0.65rem; }
-      nav ul { gap: 0.1rem 0.85rem; }
-      .build-list li { grid-template-columns: minmax(0, 1fr); }
-      .build-availability { justify-content: flex-start; }
-    }
-      .build-list li[hidden] { display: none; }
-  </style>
+  <link rel="stylesheet" href="assets/site.css">
   <script src="assets/release-downloads.js?v=2" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#content">Skip to content</a>
-  <div class="page">
+  <a class="skip" href="#intro">Skip to content</a>
+  <div class="wrap">
     <header>
-      <p class="project-name">Cara</p>
-      <nav aria-label="Project">
-        <ul>
-          <li><a href="#get-cara">Downloads</a></li>
-          <li><a href="#project">Project</a></li>
-        </ul>
+      <a class="brand" href="./"><img src="assets/cara-citrus.png" width="62" height="62" alt="">Cara</a>
+      <nav aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#get-cara">Downloads</a>
+        <a href="#project">Project</a>
+        <a class="source" href="https://github.com/dmikey/cara">GitHub ↗</a>
       </nav>
     </header>
-
-    <main id="content" tabindex="-1">
+    <main>
       <section class="hero" aria-labelledby="intro">
-        <div class="hero-copy">
-          <h1 id="intro">Nintendo&nbsp;3DS emulator</h1>
-          <p class="intro">Cara is a new, open-source Nintendo 3DS emulator and portable core for Android, iOS, macOS, and Linux.</p>
-          <ul class="actions">
-            <li><a class="release-link" href="#get-cara">Downloads</a></li>
-            <li><a class="source-link" href="https://github.com/dmikey/cara">View source</a></li>
-          </ul>
+        <div class="intro">
+          <p class="label">Open-source 3DS emulator</p>
+          <h1 id="intro">Play at<br><span>your pace.</span></h1>
+          <p class="lead">Rewind a missed jump. Fast forward through an intro. Play your Nintendo 3DS games on your phone, handheld or desktop.</p>
+          <div class="actions">
+            <a class="primary" href="#get-cara">Download Cara <span aria-hidden="true">↓</span></a>
+            <a href="#features">Explore features</a>
+          </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <img class="hero-mark" src="assets/cara-citrus-1024.png" width="1024" height="1024" alt="">
+        <div class="art"><img src="assets/handheld.svg" width="600" height="570" alt="Illustration of a citrus-orange handheld showing a mountain sunset above a trail map"></div>
+      </section>
+
+      <section id="features" aria-label="Gameplay features">
+        <div class="trio">
+          <details>
+            <summary>
+              <svg viewBox="0 0 44 32" aria-hidden="true"><path d="M21 2v28L1 16zm21 0v28L22 16z"/></svg>
+              <strong>Rewind</strong>Step back to a recent moment and give it another go.
+            </summary>
+            <p>On iPhone and iPad, choose Settings → General → Rewind memory, then Menu → Rewind in a single-player game. Saving a rewind point can briefly pause play.</p>
+          </details>
+          <details>
+            <summary>
+              <svg viewBox="0 0 44 32" aria-hidden="true"><path d="M2 2v28l20-14zm21 0v28l20-14z"/></svg>
+              <strong>Fast Forward</strong>Speed through familiar scenes at up to 2× or go uncapped.
+            </summary>
+            <p>On iPhone and iPad, enable the Fast Forward button in Settings → General. Tap it beside the clock to switch speeds. Keep the normal speed limit enabled. Actual speed depends on your game and device.</p>
+          </details>
+          <details>
+            <summary>
+              <svg viewBox="0 0 44 32" aria-hidden="true"><path d="M4 12a26 26 0 0 1 36 0M10 18a18 18 0 0 1 24 0M16 24a9 9 0 0 1 12 0M22 29v.1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+              <strong>amiibo</strong>Scan a figure on a compatible iPhone or choose a tag file on Android.
+            </summary>
+            <p>In an NFC-enabled iPhone build, activate the game’s reader and choose Menu → Scan amiibo. Identification is read-only. Games that require authentication or writing are unsupported. Android prompts for a compatible .bin file.</p>
+          </details>
+        </div>
+        <p class="note">Features vary by platform and build. Some options may arrive in test builds before the App Store.</p>
+        <div class="more">
+          <div><h3>Pick up where you left off</h3><p>Instant Resume saves your place when you switch games. Use Save Sync with a shared folder to move compatible saves between Mac, iPhone and iPad.</p></div>
+          <div><h3>Make both screens yours</h3><p>Choose a layout for each game, connect a controller or play with touch controls. Find your favorites in a library with custom cover art.</p></div>
+          <div><h3>Record the whole run</h3><p>On iPhone and iPad, choose Menu → Record MP4 to capture both screens and game audio. Touch controls stay out of the video.</p></div>
         </div>
       </section>
 
@@ -412,22 +124,9 @@
       </section>
 
       <section class="project" id="project" aria-labelledby="project-heading">
-        <h2 id="project-heading">What we built</h2>
-        <p class="project-lead">One portable core powers Cara’s standalone apps. We work on rendering accuracy, shader reuse, and CPU efficiency together, then test changes on real phones, handhelds, and computers.</p>
-        <div class="project-features">
-          <div>
-            <h3>Rendering accuracy</h3>
-            <p>Lighting, fog, transparency, and both screens matter. We compare rendered output and game behavior while improving the graphics pipeline.</p>
-          </div>
-          <div>
-            <h3>Rendering tuned for real hardware</h3>
-            <p>OpenGL and OpenGL ES reuse textures, shaders, and graphics state to reduce repeated work. Adreno, Mali, and Apple GPU tuning is tested separately.</p>
-          </div>
-          <div>
-            <h3>FastInterp and optional JIT</h3>
-            <p>FastInterp runs games without JIT. Optional JIT is available on Mac and supported Android builds. Both use the same graphics core.</p>
-          </div>
-        </div>
+        <h2 id="project-heading">Inside Cara</h2>
+        <p>Lighting, fog and transparency can change how a scene feels. We compare both screens on real devices and tune OpenGL and OpenGL ES for Apple, Adreno and Mali GPUs. Cara reuses textures and shaders to reduce work between frames.</p>
+        <p>FastInterp runs games without JIT on iPhone and iPad. Mac and supported Android builds also offer JIT. Both use the same graphics core.</p>
         <p>Cara builds on Citra and Citra MMJ and adapts Azahar’s FastInterp. The core and app are open source under GPL-2.0-or-later.</p>
         <ul class="project-links">
           <li><a href="https://github.com/dmikey/cara/blob/main/docs/technology.md">How Cara works</a></li>
@@ -449,7 +148,7 @@
 
     <footer>
       <p><a href="privacy.html">Privacy Policy</a></p>
-      <p>Cara is an independent project with no affiliation to Nintendo.</p>
+      <p>Nintendo 3DS and amiibo are trademarks of Nintendo. Cara is an independent project and is not affiliated with, sponsored by, or endorsed by Nintendo.</p>
       <p>A <a href="https://citrusvariety.ucr.edu/crc3994">Cara Cara</a> is a pink-fleshed navel orange.</p>
     </footer>
   </div>
