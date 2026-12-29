@@ -23,6 +23,14 @@ std::optional<PlaySettings> saved_play_settings;
 bool preferences_closed = false;
 unsigned binding_revision = 0;
 NSWindow* welcome_window=nil;
+// The library is a normal top-level window. A modal session here blocks
+// AppKit's About panel and keeps it below the library.
+void FinishLibrary() {
+    [NSApp stop:nil];
+    [NSApp postEvent:[NSEvent otherEventWithType:NSEventTypeApplicationDefined
+        location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:0 context:nil
+        subtype:0 data1:0 data2:0] atStart:NO];
+}
 NSWindow* settings_window=nil;
 std::string startup_rom;
 u64 active_title = 0;
@@ -501,8 +509,8 @@ void CleanupPreferences(CaraPreferencesActions* a){[a stopBinding];if(a->key_mon
 @implementation CaraWelcomeActions
 -(void)open:(id)sender{(void)sender;Cara::MacUI::HandleStartupOpen();}
 -(void)settings:(id)sender{(void)sender;Cara::MacUI::ShowPreferences();}
--(void)quit:(id)sender{(void)sender;[NSApp abortModal];}
--(BOOL)windowShouldClose:(NSWindow*)window{(void)window;[NSApp abortModal];return NO;}
+-(void)quit:(id)sender{(void)sender;FinishLibrary();}
+-(BOOL)windowShouldClose:(NSWindow*)window{(void)window;FinishLibrary();return NO;}
 @end
 namespace Cara::MacUI {
 std::optional<PlaySettings> ActivateGameSettings(std::uint64_t title) {
@@ -551,7 +559,7 @@ std::string PickGame() {
     }
     return panel.URL.fileSystemRepresentation;
 }
-bool HandleStartupOpen(){if(!welcome_window)return false;const auto rom=PickGame();if(!rom.empty()){startup_rom=rom;[NSApp stopModalWithCode:NSModalResponseOK];}return true;}
+bool HandleStartupOpen(){if(!welcome_window)return false;const auto rom=PickGame();if(!rom.empty()){startup_rom=rom;FinishLibrary();}return true;}
 void ShowPreferences(){
  if(settings_window){[settings_window makeKeyAndOrderFront:nil];return;}
  @autoreleasepool{try{auto* a=BuildPreferences();if(auto* k=InputCommon::GetKeyboard())k->ReleaseAllKeys();
@@ -568,9 +576,9 @@ std::string Welcome(){
  startup_rom.clear();auto* a=[[CaraWelcomeActions alloc]init];welcome_window=[[NSWindow alloc]initWithContentRect:NSMakeRect(0,0,600,400) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];welcome_window.title=@"Cara";welcome_window.releasedWhenClosed=NO;welcome_window.delegate=a;
  BuildLibrary(welcome_window, ^(NSURL* url) {
      startup_rom=url.fileSystemRepresentation;
-     [NSApp stopModalWithCode:NSModalResponseOK];
+     FinishLibrary();
  });
- NativeGameMenu::Install();[welcome_window center];[welcome_window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];[NSApp runModalForWindow:welcome_window];[welcome_window close];[welcome_window release];welcome_window=nil;[a release];return startup_rom;
+ NativeGameMenu::Install();[welcome_window center];[welcome_window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];[NSApp run];[welcome_window close];[welcome_window release];welcome_window=nil;[a release];return startup_rom;
  }
 }
 int SelfTest(const std::string& out){
@@ -713,11 +721,20 @@ int SelfTest(const std::string& out){
   require(ReadGame().empty() && Read(ConfigPath())==before_cancel && SwapBinding()==swap &&
           TakeSavedPlaySettings()==saved.play,"global reset failed");
   active_title=0;
+  __block bool about_in_front=false;
   auto* welcome_timer=[NSTimer timerWithTimeInterval:.1 repeats:NO block:^(NSTimer*){
-      snapshot(welcome_window,"welcome.png");[NSApp abortModal];}];
-  [[NSRunLoop mainRunLoop]addTimer:welcome_timer forMode:NSModalPanelRunLoopMode];
+      snapshot(welcome_window,"welcome.png");
+      [NSApp orderFrontStandardAboutPanel:nil];
+      [[NSRunLoop mainRunLoop]addTimer:[NSTimer timerWithTimeInterval:.25 repeats:NO block:^(NSTimer*){
+      [NSApp updateWindows];
+      NSWindow* about=NSApp.keyWindow;
+      about_in_front=[about isKindOfClass:NSPanel.class] && about!=welcome_window && !NSApp.modalWindow && about.isVisible;
+      if (about && about!=welcome_window) [about close];
+      FinishLibrary();}] forMode:NSDefaultRunLoopMode];}];
+  [[NSRunLoop mainRunLoop]addTimer:welcome_timer forMode:NSDefaultRunLoopMode];
   require(Welcome().empty(),"Welcome automatically selected a game");
-  std::ofstream(out+"/ui-result.json")<<"{\"settings_window\":true,\"keyboard_capture\":true,\"virtual_controller_button\":true,\"virtual_controller_stick\":true,\"live_profile_updated\":true,\"cpu_choice_unchanged\":true,\"save_roundtrip\":true,\"play_controls_locked_and_restored\":true,\"display_scale_saved\":true,\"cancel_unchanged\":true,\"welcome_empty\":true,\"per_game_settings\":true,\"jit_available\":"<<(MacPreferences::JitAvailable()?"true":"false")<<",\"game_loaded\":false}\n";
+  require(about_in_front,"About panel blocked by library");
+  std::ofstream(out+"/ui-result.json")<<"{\"settings_window\":true,\"keyboard_capture\":true,\"virtual_controller_button\":true,\"virtual_controller_stick\":true,\"live_profile_updated\":true,\"cpu_choice_unchanged\":true,\"save_roundtrip\":true,\"play_controls_locked_and_restored\":true,\"display_scale_saved\":true,\"cancel_unchanged\":true,\"about_in_front\":true,\"welcome_empty\":true,\"per_game_settings\":true,\"jit_available\":"<<(MacPreferences::JitAvailable()?"true":"false")<<",\"game_loaded\":false}\n";
   return 0;
  }catch(const std::exception& e){std::ofstream(out+"/ui-error.txt")<<e.what();return 1;}}
 }
