@@ -20,6 +20,7 @@ struct PlaySettings {
     bool limit_speed = true;
     unsigned maximum_speed_percent = 100;
     bool adaptive_frame_skip = true;
+    bool instant_resume = true;
     bool async_metal_shaders = true;
     MetalTextureFilter texture_filter = MetalTextureFilter::Game;
     bool double_resolution = false;
@@ -86,6 +87,7 @@ struct PlaySettings {
         result.guest_clock_percent = percent(ini.Get("Play", "guest_clock_percent"), 25);
         result.limit_speed = flag("Play", "limit_speed", true);
         result.maximum_speed_percent = percent(ini.Get("Play", "maximum_speed_percent"), 50);
+        result.instant_resume = flag("Play", "instant_resume", true);
         result.adaptive_frame_skip = flag("Play", "adaptive_frame_skip", true);
         result.double_resolution = flag("Renderer", "double_resolution", false);
         result.metal_supersampling = flag("Renderer", "metal_supersampling", false);
@@ -108,6 +110,7 @@ struct PlaySettings {
         ini.Set("Play", "guest_clock_percent", std::to_string(guest_clock_percent));
         ini.Set("Play", "limit_speed", limit_speed ? "true" : "false");
         ini.Set("Play", "maximum_speed_percent", std::to_string(maximum_speed_percent));
+        ini.Set("Play", "instant_resume", instant_resume ? "true" : "false");
         ini.Set("Play", "adaptive_frame_skip", adaptive_frame_skip ? "true" : "false");
         ini.Set("Renderer", "async_metal_shaders", async_metal_shaders ? "true" : "false");
         ini.Set("Renderer", "double_resolution", double_resolution ? "true" : "false");

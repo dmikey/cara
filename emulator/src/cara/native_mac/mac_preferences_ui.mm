@@ -6,7 +6,7 @@
 #include <filesystem>
 #include <memory>
 #include <utility>
-#include "cara/native_mac/mac_preferences.h"
+#include "cara/native_mac/game_preferences.h"
 #include "cara/native_mac/mac_preferences_ui.h"
 #include "cara/native_mac/game_menu.h"
 #include "input_common/main.h"
@@ -22,8 +22,42 @@ unsigned binding_revision = 0;
 NSWindow* welcome_window=nil;
 NSWindow* settings_window=nil;
 std::string startup_rom;
+u64 active_title = 0;
+bool has_profile = false;
 std::string Read(const std::filesystem::path& p){std::ifstream f(p,std::ios::binary);return {std::istreambuf_iterator<char>(f),{}};}
 std::filesystem::path ConfigPath(){const char* p=std::getenv("CARA_USER_DIR");if(!p||p[0]!='/')throw std::runtime_error("Choose a valid Cara data directory");return std::filesystem::path(p)/"config/sdl2-config.ini";}
+std::filesystem::path GamePath() {
+    return Cara::MacPreferences::ProfilePath(ConfigPath(), active_title);
+}
+std::string ReadGame() {
+    if (!active_title) return {};
+    const auto path = GamePath();
+    if (std::filesystem::is_symlink(path) || std::filesystem::is_symlink(path.parent_path()) ||
+        std::filesystem::is_symlink(ConfigPath().parent_path()))
+        throw std::runtime_error("Game settings must stay inside the Cara config folder.");
+    if (!std::filesystem::exists(path)) return {};
+    if (!std::filesystem::is_regular_file(path) || std::filesystem::file_size(path) > 256 * 1024)
+        throw std::runtime_error("Cannot read game settings.");
+    std::ifstream f(path, std::ios::binary);
+    if (!f) throw std::runtime_error("Cannot read game settings.");
+    return {std::istreambuf_iterator<char>(f), {}};
+}
+void ApplyLayout(Cara::Desktop::Arrangement layout) {
+    layout.revision = Cara::Desktop::screens.revision + 1;
+    Cara::Desktop::screens = layout;
+}
+void InheritGlobal(const std::string& expected) {
+    if (!active_title || ReadGame() != expected)
+        throw std::runtime_error("Game settings changed. Reopen Settings.");
+    const Model globals(Read(ConfigPath()));
+    const auto controls = globals.Controls(Settings::values.current_input_profile);
+    std::filesystem::remove(GamePath());
+    has_profile = false;
+    ApplyLayout({});
+    ++binding_revision;
+    Settings::ApplyInputProfile(controls);
+    saved_play_settings = globals.play;
+}
 NSString* Text(const std::string& s){return [NSString stringWithUTF8String:s.c_str()]?:@"";}
 std::string String(NSString* s){return s.UTF8String?:"";}
 void Alert(NSString* title,NSString* detail){NSAlert* a=[[[NSAlert alloc]init]autorelease];a.messageText=title;a.informativeText=detail;[a runModal];}
@@ -51,7 +85,9 @@ SDL_Scancode Key(NSEvent* e){
 @public std::unique_ptr<Model> model;NSTableView* table;NSPopUpButton* engine;NSTextField* status;NSButton* bind;
 NSTabView* tabs;
 NSButton* tab_buttons[3];
-NSPopUpButton *mode, *scale;
+NSPopUpButton *mode, *scale, *arrangement;
+NSButton* instantResume;
+std::string previousGameSettings;
 NSButton *doubleResolution, *fixedClock, *limitSpeed, *frameSkip, *resetTuning;
 NSSlider *guestClock, *maximumSpeed;
 NSTextField *guestClockValue, *maximumSpeedValue, *modeDescription;
@@ -59,6 +95,7 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
 }
 -(void)change:(id)sender;-(void)save:(id)sender;-(void)cancel:(id)sender;-(void)reset:(id)sender;-(void)tick:(id)sender;
 -(void)updatePlayControls;
+-(void)useGlobal:(id)sender;
 -(void)selectSettingsTab:(NSButton*)sender;
 -(void)changePlayOption:(id)sender;
 -(void)restorePlayTuning:(id)sender;
@@ -105,6 +142,7 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
     [mode selectItemAtIndex:performance ? 1 : 0];
     fixedClock.state = !performance || play.fixed_guest_clock ? NSControlStateValueOn : NSControlStateValueOff;
     limitSpeed.state = !performance || play.limit_speed ? NSControlStateValueOn : NSControlStateValueOff;
+    instantResume.state = play.instant_resume ? NSControlStateValueOn : NSControlStateValueOff;
     frameSkip.state = play.SkipHostFrames() ? NSControlStateValueOn : NSControlStateValueOff;
     fixedClock.enabled = limitSpeed.enabled = frameSkip.enabled = resetTuning.enabled = performance;
     guestClock.enabled = performance && play.fixed_guest_clock;
@@ -131,6 +169,8 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
         play.fixed_guest_clock = fixedClock.state == NSControlStateValueOn;
     else if (sender == limitSpeed)
         play.limit_speed = limitSpeed.state == NSControlStateValueOn;
+    else if (sender == instantResume)
+        play.instant_resume = instantResume.state == NSControlStateValueOn;
     else if (sender == frameSkip)
         play.adaptive_frame_skip = frameSkip.state == NSControlStateValueOn;
     else if (sender == guestClock)
@@ -146,6 +186,7 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
 -(void)restorePlayTuning:(id)sender {
     (void)sender;
     auto& play = model->play;
+    const bool resumeBefore = play.instant_resume;
     const auto modeBefore = play.mode;
     const auto filterBefore = play.texture_filter;
     const bool resolutionBefore = play.double_resolution;
@@ -154,6 +195,7 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
     const auto asyncBefore = play.async_metal_shaders;
     play = PlaySettings{};
     play.mode = modeBefore;
+    play.instant_resume = resumeBefore;
     play.texture_filter = filterBefore;
     play.double_resolution = resolutionBefore;
     play.display_scale = scaleBefore;
@@ -186,16 +228,43 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
 }
 -(void)save:(id)sender{
  (void)sender;[self stopBinding];try{
-  const auto path=ConfigPath();if(Read(path)!=model->original)throw std::runtime_error("Settings changed elsewhere. Close and reopen Settings to reload them.");
-  model->backend=String([engine.selectedItem representedObject]);const auto text=model->Serialize(Cara::MacPreferences::JitAvailable());
+  const auto path = GamePath();
+  if (ReadGame() != previousGameSettings ||
+      ((!active_title || previousGameSettings.empty()) && Read(ConfigPath()) != model->original))
+      throw std::runtime_error("Settings changed elsewhere. Close and reopen Settings to reload them.");
+  model->backend = String([engine.selectedItem representedObject]);
+  auto layout = Cara::Desktop::screens;
+  if (active_title) layout.mode = static_cast<Cara::Desktop::Mode>(arrangement.indexOfSelectedItem);
+  const auto text = active_title ? Cara::MacPreferences::SaveProfile(*model, active_title, layout)
+                                 : model->Serialize(Cara::MacPreferences::JitAvailable());
+  if (active_title && !Cara::MacPreferences::ValidProfile(text, active_title))
+      throw std::runtime_error("Could not validate game settings.");
   if(std::filesystem::is_symlink(path)||std::filesystem::is_symlink(path.parent_path()))throw std::runtime_error("Settings path must be inside the Cara data directory");
   std::filesystem::create_directories(path.parent_path());NSError* error=nil;
   NSData* data=[NSData dataWithBytes:text.data() length:text.size()];
   if(![data writeToFile:Text(path.string()) options:NSDataWritingAtomic error:&error])throw std::runtime_error(String(error.localizedDescription));
+  if (active_title) {
+      ApplyLayout(layout);
+      has_profile = true;
+  }
   ++binding_revision;
   model->original=text;Settings::ApplyInputProfile(model->Controls(Settings::values.current_input_profile));
   saved_play_settings=model->play;[NSApp stopModalWithCode:NSModalResponseOK];
  }catch(const std::exception& e){Alert(@"Could not save settings",Text(e.what()));}
+}
+-(void)useGlobal:(id)sender {
+    (void)sender;
+    [self stopBinding];
+    NSAlert* alert = [[[NSAlert alloc] init] autorelease];
+    alert.messageText = @"Use global settings for this game?";
+    alert.informativeText = @"This removes its custom settings and layout. CPU engine and resolution changes apply next time you open the game.";
+    [alert addButtonWithTitle:@"Cancel"];
+    [alert addButtonWithTitle:@"Use Global Settings"];
+    if ([alert runModal] != NSAlertSecondButtonReturn) return;
+    try {
+        InheritGlobal(previousGameSettings);
+        [NSApp stopModalWithCode:NSModalResponseOK];
+    } catch (const std::exception& e) { Alert(@"Could not reset settings", Text(e.what())); }
 }
 -(void)cancel:(id)sender{(void)sender;[self stopBinding];[NSApp abortModal];}
 -(BOOL)windowShouldClose:(NSWindow*)window{(void)window;[self cancel:nil];return NO;}
@@ -225,11 +294,21 @@ NSSlider* PlaySlider(NSString* title, CGFloat y, double minimum, CaraPreferences
     return slider;
 }
 CaraPreferencesActions* BuildPreferences(){
- auto* a=[[CaraPreferencesActions alloc]init];a->model=std::make_unique<Model>(Read(ConfigPath()));
+ const auto local = ReadGame();
+ const auto valid = Cara::MacPreferences::ValidProfile(local, active_title);
+ auto* a=[[CaraPreferencesActions alloc]init];
+ a->previousGameSettings = local;
+ a->model = std::make_unique<Model>(valid ? local : Read(ConfigPath()));
  auto* window=[[NSWindow alloc]initWithContentRect:NSMakeRect(0,0,620,439) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable backing:NSBackingStoreBuffered defer:NO];window.title=@"Cara Settings";window.releasedWhenClosed=NO;window.delegate=a;settings_window=window;
  window.contentView=[[[CaraPreferencesRoot alloc]initWithFrame:window.contentView.bounds]autorelease];auto* root=window.contentView;
  a->tabs=[[[NSTabView alloc]initWithFrame:NSMakeRect(18,63,584,326)]autorelease];
  a->tabs.tabViewType=NSNoTabsBezelBorder;
+ if (active_title) {
+     window.title = @"Cara Settings — This Game";
+     [root addSubview:Label(@"Save applies only to this game.", NSMakeRect(372,398,230,22),12)];
+     if (!local.empty())
+         [root addSubview:Button(@"Use Global Settings…",NSMakeRect(18,18,181,32),a,@selector(useGlobal:))];
+ }
  auto* emulation=PreferencesTab(a->tabs,@"Emulation");
  auto* display=PreferencesTab(a->tabs,@"Display");
  auto* controls=PreferencesTab(a->tabs,@"Controls");
@@ -274,6 +353,19 @@ CaraPreferencesActions* BuildPreferences(){
  [emulation addSubview:Label(@"Limits screen updates without skipping guest GPU work.",NSMakeRect(239,64,301,22))];
  a->resetTuning=Button(@"Reset performance settings",NSMakeRect(15,16,213,32),a,@selector(restorePlayTuning:));
  [emulation addSubview:a->resetTuning];
+ a->instantResume=PlayCheckbox(@"Instant resume",NSMakeRect(239,32,298,24),a);
+ a->instantResume.toolTip=@"Turning this off also stops automatic recovery saves.";
+ [emulation addSubview:a->instantResume];
+ [emulation addSubview:Label(@"Hold Shift when opening a game to start fresh.",NSMakeRect(239,10,310,22),12)];
+ if (active_title) {
+     [display addSubview:Label(@"Layout",NSMakeRect(15,58,125,22))];
+     a->arrangement=[[[NSPopUpButton alloc]initWithFrame:NSMakeRect(141,54,220,30) pullsDown:NO]autorelease];
+     [a->arrangement setAccessibilityLabel:@"Game layout"];
+     [a->arrangement addItemsWithTitles:@[@"Stacked",@"Side by Side",@"Picture in Picture"]];
+     [a->arrangement selectItemAtIndex:static_cast<NSInteger>(Cara::Desktop::screens.mode)];
+     [display addSubview:a->arrangement];
+     [display addSubview:Label(@"Save also remembers screen order, FPS visibility and inset size and position.",NSMakeRect(15,12,535,36),12)];
+ }
 
  [display addSubview:Label(@"Scaling",NSMakeRect(15,281,125,22))];
  a->scale=[[[NSPopUpButton alloc]initWithFrame:NSMakeRect(141,277,194,30) pullsDown:NO]autorelease];
@@ -312,10 +404,31 @@ void CleanupPreferences(CaraPreferencesActions* a){[a stopBinding];if(a->key_mon
 -(BOOL)windowShouldClose:(NSWindow*)window{(void)window;[NSApp abortModal];return NO;}
 @end
 namespace Cara::MacUI {
+std::optional<PlaySettings> ActivateGameSettings(std::uint64_t title) {
+    active_title = title;
+    has_profile = false;
+    ++binding_revision;
+    try {
+        const auto text = ReadGame();
+        if (!MacPreferences::ValidProfile(text, title)) return std::nullopt;
+        const Model game(text);
+        const auto controls = game.Controls(Settings::values.current_input_profile);
+        const auto layout = MacPreferences::ReadLayout(MacPreferences::Ini(text));
+        Settings::ApplyInputProfile(controls);
+        Settings::values.use_cpu_jit = game.backend == "jit";
+        setenv("CARA_CPU_BACKEND", game.backend.c_str(), 1);
+        ApplyLayout(layout);
+        has_profile = true;
+        return game.play;
+    } catch (const std::exception& ex) {
+        SDL_Log("Using global settings for this title: %s", ex.what());
+        return std::nullopt;
+    }
+}
 std::optional<PlaySettings> TakeSavedPlaySettings(){return std::exchange(saved_play_settings,std::nullopt);}
 unsigned BindingRevision() { return binding_revision; }
 std::string SwapBinding() {
-    Cara::MacPreferences::Ini ini(Read(ConfigPath()));
+    Cara::MacPreferences::Ini ini(Read(has_profile ? GamePath() : ConfigPath()));
     return ini.Get("Controls","swap_screens",Cara::MacPreferences::Keyboard(SDL_SCANCODE_TAB));
 }
 bool TakePreferencesClosed(){return std::exchange(preferences_closed,false);}
@@ -452,11 +565,41 @@ int SelfTest(const std::string& out){
   [[NSRunLoop mainRunLoop]addTimer:cancel_timer forMode:NSModalPanelRunLoopMode];
   [NSApp runModalForWindow:settings_window];CleanupPreferences(a);
   require(Read(ConfigPath())==before_cancel && !TakeSavedPlaySettings(),"Cancel changed settings");
+  constexpr u64 test_title = 0x000400000fff0100ULL;
+  require(!ActivateGameSettings(test_title),"new game did not inherit globals");
+  a=BuildPreferences();
+  [a reset:nil];
+  [a->arrangement selectItemAtIndex:2];
+  a->instantResume.state=NSControlStateValueOff;[a changePlayOption:a->instantResume];
+  Desktop::screens.x=.25;
+  Desktop::screens.percent=34;
+  const auto sample = MacPreferences::SaveProfile(*a->model,test_title,Desktop::screens);
+  require(MacPreferences::ValidProfile(sample,test_title),"invalid profile serialization");
+  auto* game_timer=[NSTimer timerWithTimeInterval:.05 repeats:NO block:^(NSTimer*){[a save:nil];}];
+  [[NSRunLoop mainRunLoop]addTimer:game_timer forMode:NSModalPanelRunLoopMode];
+  require([NSApp runModalForWindow:settings_window]==NSModalResponseOK,"game settings save failed");
+  CleanupPreferences(a);
+  const auto profile=ReadGame();
+  require(!MacPreferences::ValidProfile(profile,test_title+1) &&
+          !MacPreferences::ValidProfile(profile.substr(0,profile.size()/2),test_title),
+          "foreign or incomplete settings accepted");
+  require(Read(ConfigPath())==before_cancel && !ActivateGameSettings(test_title+1) && ReadGame().empty(),
+          "game settings leaked across titles");
+  ApplyLayout({});
+  const auto restored=ActivateGameSettings(test_title);
+  require(restored && !restored->instant_resume && restored->guest_clock_percent==155 &&
+          restored->double_resolution && Desktop::screens.mode==Desktop::Mode::Pip &&
+          Desktop::screens.x==.25 && Desktop::screens.percent==34 &&
+          SwapBinding()==MacPreferences::Keyboard(SDL_SCANCODE_TAB),"game settings restore failed");
+  InheritGlobal(profile);
+  require(ReadGame().empty() && Read(ConfigPath())==before_cancel && SwapBinding()==swap &&
+          TakeSavedPlaySettings()==saved.play,"global reset failed");
+  active_title=0;
   auto* welcome_timer=[NSTimer timerWithTimeInterval:.1 repeats:NO block:^(NSTimer*){
       snapshot(welcome_window,"welcome.png");[NSApp abortModal];}];
   [[NSRunLoop mainRunLoop]addTimer:welcome_timer forMode:NSModalPanelRunLoopMode];
   require(Welcome().empty(),"Welcome automatically selected a game");
-  std::ofstream(out+"/ui-result.json")<<"{\"settings_window\":true,\"keyboard_capture\":true,\"virtual_controller_button\":true,\"virtual_controller_stick\":true,\"live_profile_updated\":true,\"cpu_choice_unchanged\":true,\"save_roundtrip\":true,\"play_controls_locked_and_restored\":true,\"display_scale_saved\":true,\"cancel_unchanged\":true,\"welcome_empty\":true,\"jit_available\":"<<(MacPreferences::JitAvailable()?"true":"false")<<",\"game_loaded\":false}\n";
+  std::ofstream(out+"/ui-result.json")<<"{\"settings_window\":true,\"keyboard_capture\":true,\"virtual_controller_button\":true,\"virtual_controller_stick\":true,\"live_profile_updated\":true,\"cpu_choice_unchanged\":true,\"save_roundtrip\":true,\"play_controls_locked_and_restored\":true,\"display_scale_saved\":true,\"cancel_unchanged\":true,\"welcome_empty\":true,\"per_game_settings\":true,\"jit_available\":"<<(MacPreferences::JitAvailable()?"true":"false")<<",\"game_loaded\":false}\n";
   return 0;
  }catch(const std::exception& e){std::ofstream(out+"/ui-error.txt")<<e.what();return 1;}}
 }

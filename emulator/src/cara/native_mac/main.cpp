@@ -5,6 +5,9 @@
 #include "cara/native_mac/native_command_policy.h"
 #include "cara/native_mac/native_replay_ledger.h"
 #include "cara/native_mac/game_menu.h"
+#include "cara/native_mac/resume_checkpoints.h"
+#include "cara/native_mac/recording.h"
+#include <fmt/format.h>
 #include "cara/adaptive_clock.h"
 #include "cara/p3d_completion.h"
 #include "cara/native_mac/mac_preferences.h"
@@ -66,6 +69,7 @@
 #include "core/core.h"
 #include "core/frontend/applets/default_applets.h"
 #include "core/savestate.h"
+#include "core/state_format.h"
 #include "core/settings.h"
 #include "video_core/renderer_opengl/gl_vars.h"
 #include "video_core/video_core.h"
@@ -400,8 +404,22 @@ static int RunNativeMain(int argc, char** argv) {
         SCOPE_EXIT({if(!window.StopCommandQueue())shutdown_failed=true;});
         Cara::gpu_completion_policy = Cara::GetGPUCompletionPolicy(
             !diagnostics && play_settings.mode == Cara::PlayMode::Performance);
+        const bool fresh_start = !diagnostics && Cara::NativeGameMenu::FreshStartRequested();
         core_load_started=true;
-        const auto loaded = system.Load(window, argv[1]);
+        const auto loaded = diagnostics ? system.Load(window, argv[1]) :
+            system.LoadWithTitleSettings(window, argv[1], [&](u64 title) {
+                if (const auto game = Cara::MacUI::ActivateGameSettings(title)) {
+                    play_settings = *game;
+                    Cara::gpu_completion_policy = Cara::GetGPUCompletionPolicy(
+                        play_settings.mode == Cara::PlayMode::Performance);
+                    const auto policy = play_settings.Policy();
+                    Settings::values.resolution_factor = play_settings.double_resolution ? 2 : 1;
+                    Settings::values.use_frame_limit = policy.limit_speed;
+                    Settings::values.frame_limit = policy.maximum_speed;
+                    window.SetPresentationOptions(static_cast<unsigned>(play_settings.display_scale),
+                                                  play_settings.SkipHostFrames());
+                }
+            });
         std::cout << "Native load result: " << static_cast<unsigned>(loaded) << std::endl;
         if (loaded != Core::System::ResultStatus::Success) {
             const auto* message = Frontend::Apple::GameOpenError(loaded, argv[1]);
@@ -512,6 +530,43 @@ static int RunNativeMain(int argc, char** argv) {
             window.ResetPresentationPacing();
             discard_sample_at = VideoCore::GetCurrentFrame() + 1;
         };
+        using Resume = Cara::Mac::ResumeCheckpoints;
+        std::optional<Resume> resume;
+        const auto open_resume = [&](bool restore) {
+            if (diagnostics || relay || !play_settings.instant_resume || resume) return;
+            const auto& image = system.StateGameHash();
+            if (image == std::array<u8, 32>{}) return;
+            try {
+                std::string key = fmt::format("{:016X}-", system.GetTitleID());
+                for (const auto byte : image) key += fmt::format("{:02X}", byte);
+                key += Settings::values.is_new_3ds ? "-new-" : "-old-";
+                const auto* backend = std::getenv("CARA_CPU_BACKEND");
+                const bool dyncom = backend && std::strcmp(backend, "dyncom") == 0;
+                const unsigned cpu = Settings::values.use_cpu_jit ? 2 : dyncom ? 1 : 0;
+                // V2 selects the CPU at restore. A backend switch should neither
+                // lose progress nor create a second pair of automatic snapshots.
+                if (Core::StateFormat::Portable(cpu))
+                    key += "apple-v2";
+                else
+                    key += cpu == 2 ? "jit" : dyncom ? "dyncom" : "fastinterp";
+                resume.emplace(std::filesystem::path(FileUtil::GetUserPath(
+                    FileUtil::UserPath::StatesDir)) / "resume" / key);
+                if (restore && !fresh_start && !Cara::NativeGameMenu::FreshStartRequested()) {
+                    const bool restored = resume->Restore(
+                        [&](const std::string& path) { system.LoadStateFromPath(path); },
+                        [&](const std::exception& error) {
+                            if (!system.IsPoweredOn()) throw;
+                            LOG_WARNING(Frontend, "Skipping unusable checkpoint: {}", error.what());
+                        });
+                    if (restored) LOG_INFO(Frontend, "Resumed from saved checkpoint");
+                }
+                resume->Start(Resume::Clock::now());
+            } catch (const std::exception& error) {
+                if (!system.IsPoweredOn()) throw;
+                resume.reset();
+                LOG_WARNING(Frontend, "Automatic resume unavailable: {}", error.what());
+            }
+        };
         const auto record_state = [&](const char* operation, unsigned slot = 1) {
             std::ofstream state(directory + "native-state-status.json");
             state << "{\"operation\":\"" << operation
@@ -537,6 +592,7 @@ static int RunNativeMain(int argc, char** argv) {
             Cara::NativeDiagnosticClock::ApplyAfterLoad(system.CoreTiming(),system.GetNumCores(),
                 Cara::NativeScriptOnlyInput::Enabled(),"startup-normal-load");
         } else {
+            open_resume(true);
             system.perf_stats->SetBoundedFramePacing(true);
             apply_guest_policy();
         }
@@ -623,6 +679,20 @@ static int RunNativeMain(int argc, char** argv) {
             std::cout << "HOST_QOS thread=gl effective=" << static_cast<unsigned>(qos_class_self())
                       << " requested=" << static_cast<unsigned>(requested) << " relative=" << relative << std::endl;
         }
+        u32 last_resume_frame = VideoCore::GetCurrentFrame();
+        bool advanced = false;
+        const auto checkpoint = [&](bool closing) {
+            if (!resume || !play_settings.instant_resume || !system.IsPoweredOn()) return;
+            try {
+                if (!closing && (!resume->Due(Resume::Clock::now()) || Cara::Recording::Active()))
+                    return;
+                resume->Publish([&](const std::string& path) { system.SaveStateToPath(path); });
+                if (!closing) resume_play_pacing();
+            } catch (const std::exception& error) {
+                LOG_WARNING(Frontend, "Could not save resume checkpoint: {}", error.what());
+                if (closing) Cara::NativeGameMenu::StateFailure(error.what());
+            }
+        };
         while (window.IsOpen() && !stop_requested) {
             matched_input.Apply(VideoCore::GetCurrentFrame());
             if (relay) {
@@ -657,6 +727,15 @@ static int RunNativeMain(int argc, char** argv) {
                     const auto previous_policy = play_settings.Policy();
                     const auto policy = saved->Policy();
                     play_settings = *saved;
+                    if (!play_settings.instant_resume && resume) {
+                        try {
+                            resume->Confirm();
+                        } catch (const std::exception& error) {
+                            LOG_WARNING(Frontend, "Could not keep resume state: {}", error.what());
+                        }
+                        resume.reset();
+                    }
+                    open_resume(false);
                     Settings::values.use_frame_limit = policy.limit_speed;
                     Settings::values.frame_limit = policy.maximum_speed;
                     window.SetPresentationOptions(static_cast<unsigned>(play_settings.display_scale),
@@ -745,9 +824,22 @@ static int RunNativeMain(int argc, char** argv) {
             }
             if (!diagnostics && state_command != EmuWindow_SDL2::StateCommand::None)
                 resume_play_pacing();
+            // Do not checkpoint during a failed run or from an SDL callback.
+            // Check the wall clock only on new LCD frames, not every CPU slice.
+            if (resume && VideoCore::GetCurrentFrame() != last_resume_frame) {
+                last_resume_frame = VideoCore::GetCurrentFrame();
+                advanced = true;
+                if (state_command == EmuWindow_SDL2::StateCommand::None &&
+                    window.IsOpen() && !stop_requested)
+                    checkpoint(false);
+            }
             if (window.TakeBenchmarkStop())
                 break;
         }
+        // Only a normal host close or game switch should replace the last
+        // valid checkpoint. Never serialize after a guest shutdown or fault.
+        if (advanced && !window.IsOpen() && !stop_requested)
+            checkpoint(true);
         matched_input.Finish();
         replay_ledger.Write(directory);
         // Explicit test boundary, after the measured run and before GL teardown.

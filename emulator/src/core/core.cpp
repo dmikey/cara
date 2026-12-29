@@ -364,6 +364,12 @@ static void LoadOverrides(u64 title_id) {
 }
 
 System::ResultStatus System::Load(Frontend::EmuWindow& emu_window, const std::string& filepath) {
+    return LoadWithTitleSettings(emu_window, filepath, {});
+}
+
+System::ResultStatus System::LoadWithTitleSettings(Frontend::EmuWindow& emu_window,
+                                                  const std::string& filepath,
+                                                  const std::function<void(u64)>& configure) {
     FileUtil::SetCurrentRomPath(filepath);
     app_loader = Loader::GetLoader(filepath);
     if (!app_loader) {
@@ -394,6 +400,8 @@ System::ResultStatus System::Load(Frontend::EmuWindow& emu_window, const std::st
     if (app_loader->ReadProgramId(title_id) != Loader::ResultStatus::Success) {
         LOG_ERROR(Core, "Failed to find title id for ROM");
     }
+    if (configure && title_id)
+        configure(title_id);
     LoadOverrides(title_id);
 
     ASSERT(system_mode.first);

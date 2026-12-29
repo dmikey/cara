@@ -5,6 +5,7 @@
 #pragma once
 #include <boost/serialization/access.hpp>
 
+#include <functional>
 #include <memory>
 #include <string>
 #include "common/common_types.h"
@@ -140,6 +141,11 @@ public:
      * @returns ResultStatus code, indicating if the operation succeeded.
      */
     ResultStatus Load(Frontend::EmuWindow& emu_window, const std::string& filepath);
+
+    // Apply frontend preferences after identifying the title and before mandatory
+    // compatibility overrides and core initialization. Never reopen the archive.
+    ResultStatus LoadWithTitleSettings(Frontend::EmuWindow& emu_window, const std::string& filepath,
+                                       const std::function<void(u64)>& configure);
 
     /**
      * Indicates if the emulated system is powered on (all subsystems initialized and able to run an

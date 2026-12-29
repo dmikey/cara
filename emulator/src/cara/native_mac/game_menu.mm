@@ -101,6 +101,10 @@ Cara::NativeGameMenu::StateRequest state_request;
 @end
 
 namespace Cara::NativeGameMenu {
+bool FreshStartRequested() {
+    // The ROM chooser can close before SDL has received keyboard events.
+    return ([NSEvent modifierFlags] & NSEventModifierFlagShift) != 0;
+}
 bool RequestState(StateAction action, unsigned slot) {
     if (!Core::System::GetInstance().IsPoweredOn() || closing_for_open || slot < 1 || slot > 10 || action == StateAction::None || state_request.action != StateAction::None) return false;
     state_request = {action, slot};

@@ -11,7 +11,15 @@ Open Cara to choose a game. Opening the app does not start a previous game or re
 
 Saving control mappings queues a reload at the game’s next normal input update, so the current game uses the new controls. CPU engine changes apply when the next game is opened; saving Settings does not replace a running CPU. Accuracy fixes the guest CPU and speed limit at 100%. Performance allows an adaptive or fixed guest clock, a speed limit, and adaptive frame skip. Mac gameplay uses the same bounded refresh pacing as iOS. Guest GPU completion timing applies when you reopen the game, while clock and speed changes apply after you save Settings. CPU JIT is independent of shader JIT, which remains disabled in this Mac product.
 
-Settings live in `config/sdl2-config.ini` inside the app's game data directory. Editing CPU and input choices preserves the other sections. A packaged local app uses `~/Library/Application Support/Cara` unless packaged with an explicit data directory. Game saves are separate from CPU-specific save states. State headers continue to reject another backend or incompatible engine build; the app never rewrites state headers to make them load.
+Global settings live in `config/sdl2-config.ini` inside the app's game data directory. Editing CPU and input choices preserves the other sections. A packaged local app uses `~/Library/Application Support/Cara` unless packaged with an explicit data directory. Game saves are separate from CPU-specific save states. State headers continue to reject another backend or incompatible engine build; the app never rewrites state headers to make them load.
+
+## Per-game settings
+
+Choose **Settings** before opening a game to edit the defaults. During play, **Cara Settings — This Game** saves a separate copy of your graphics, controls, CPU, performance and [instant resume](mac-resume.md) choices for the current game. In **Display**, choose a layout before saving. Cara also remembers the current screen order, FPS bar visibility, and picture-in-picture size and position. Adjust those in the game window before saving the profile.
+
+Games with a saved profile keep those choices when you edit the defaults. Select **Use Global Settings…** in that game's settings to remove the copy and return to the default layout and current global settings. Reopen the game to apply changes to the CPU engine, internal resolution or GPU timing.
+
+Profiles use the game's numeric title ID in `config/games/<title-id>.ini`, so moving a game file does not lose its settings. Games without a usable title ID use global settings. Diagnostic replays ignore these profiles.
 
 ## Experimental M1 CPU JIT
 
