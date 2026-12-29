@@ -22,6 +22,9 @@
 #ifdef CARA_IOS_GLES
 #if defined(__APPLE__)
 #include <sys/sysctl.h>
+#ifdef CARA_MAC_ATLAS_PIPELINE
+#include "video_core/renderer_opengl/gl_command_queue.h"
+#endif
 #elif defined(__ANDROID__)
 #include <sys/system_properties.h>
 #ifdef CARA_ANDROID_GLES_ATLAS
@@ -943,7 +946,7 @@ public:
             SetShaderSamplerBindings(p.handle);
         }
     }
-#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+#if defined(CARA_IOS_GLES) && (defined(CARA_IOS) || defined(CARA_MAC_ATLAS_PIPELINE))
     // The validated linked-program archive is already in first-use order.
     // Keep indices, never pointers into a vector the live draw path can grow.
     std::size_t prediction_cursor = 0;
@@ -954,6 +957,14 @@ public:
         if (prediction_cursor >= predicted_entries.size()) return;
         const auto start = std::chrono::steady_clock::now();
         if (deadline - start < prediction_cost + std::chrono::milliseconds(2)) return;
+#ifdef CARA_MAC_ATLAS_PIPELINE
+        // Keep the manager and state cache on the producer. The normal GL
+        // wrappers own dispatch to the current context. Never drain the FIFO
+        // or split an in-flight guest batch just to issue a speculative link.
+        if (!CommandQueue::CanWarmProgram() ||
+            deadline - std::chrono::steady_clock::now() < prediction_cost + std::chrono::milliseconds(2))
+            return;
+#endif
         const auto index = predicted_entries[prediction_cursor++];
         const auto key = ios_entry_keys[index];
         auto& program = program_cache[key];
@@ -1026,17 +1037,40 @@ public:
             return;
         }
         const auto start = std::chrono::steady_clock::now();
-#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
-        if (ShaderProgramManager::PredictiveWarmupEnabled() && ios_formats.empty()) {
+#if defined(CARA_IOS_GLES) && (defined(CARA_IOS) || defined(CARA_MAC_ATLAS_PIPELINE))
+        if (ShaderProgramManager::PredictiveWarmupEnabled()) {
             // A hardware-vertex session rarely needs CPU-transformed fallback
             // pairs, and vice versa. Leave those available on ordinary demand.
             const auto trivial = GenerateTrivialVertexShader(false);
-            for (const auto& entry : ios_entries) {
+            for (auto& entry : ios_entries) {
+                const auto key = IOSPipelineCache::Key(entry.vertex, entry.fragment);
+                const auto index = ios_entry_keys.size();
+                ios_entry_keys.push_back(key);
+                if ((entry.vertex != trivial) == Settings::values.use_hw_shader) {
+                    auto& program = program_cache[key];
+                    // Preserve cheap binary restores. Never trust a stale driver
+                    // blob or retry a rejected format at every launch.
+                    if (!entry.binary.empty() && !program.handle) {
+                        if (glProgramBinary && std::find(ios_formats.begin(), ios_formats.end(),
+                                 static_cast<GLint>(entry.format)) != ios_formats.end()) {
+                            const std::vector<GLbyte> binary(entry.binary.begin(), entry.binary.end());
+                            program.Create(entry.format, binary);
+                        }
+                        if (program.handle) {
+                            BindIOSProgram(program);
+                        } else {
+                            entry.binary.clear();
+                            entry.format = 0;
+                            ios_dirty = true;
+                            ios_last_miss = std::chrono::steady_clock::now();
+                        }
+                    }
+                    if (!program.handle) predicted_entries.push_back(index);
+                }
                 ios_bytes += IOSArchiveEntryBytes(entry);
-                if ((entry.vertex != trivial) == Settings::values.use_hw_shader)
-                    predicted_entries.push_back(ios_entry_keys.size());
-                ios_entry_keys.push_back(IOSPipelineCache::Key(entry.vertex, entry.fragment));
             }
+            LOG_INFO(Render_OpenGL, "GL prediction: queued {} source pairs from {} archive entries",
+                     predicted_entries.size(), ios_entries.size());
             return;
         }
 #endif
@@ -1157,7 +1191,7 @@ public:
             fs_source.size() > IOSPipelineCache::MaxSource)
             return;
 
-#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+#if defined(CARA_IOS_GLES) && (defined(CARA_IOS) || defined(CARA_MAC_ATLAS_PIPELINE))
         // Demand may have overtaken a queued link. Its archive record remains valid.
         if (ShaderProgramManager::PredictiveWarmupEnabled() &&
             std::find(ios_entry_keys.begin(), ios_entry_keys.end(), key) != ios_entry_keys.end())
@@ -1692,13 +1726,21 @@ bool ShaderProgramManager::TryApplyAsyncIndexed(OpenGLState& state) {
 }
 #endif
 
-#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+#if defined(CARA_IOS_GLES) && (defined(CARA_IOS) || defined(CARA_MAC_ATLAS_PIPELINE))
 // Sample the preference before the session starts. Never switch cache
 // policies on a running GL context. Matched replays have an explicit override.
 static std::atomic<bool> predictive_warmup{false};
 void ShaderProgramManager::SetPredictiveWarmup(bool enabled) {
+#ifdef CARA_MAC_ATLAS_PIPELINE
+    if (const auto* value = std::getenv("CARA_MAC_PREDICTIVE_GL"))
+#else
     if (const auto* value = std::getenv("CARA_IOS_PREDICTIVE_GLES"))
+#endif
         enabled = std::strcmp(value, "1") == 0;
+#ifdef CARA_MAC_ATLAS_PIPELINE
+    // With no pacing deadline, preserve the configured eager cache policy.
+    enabled = enabled && Settings::values.use_frame_limit;
+#endif
     predictive_warmup.store(enabled, std::memory_order_relaxed);
 }
 bool ShaderProgramManager::PredictiveWarmupEnabled() {

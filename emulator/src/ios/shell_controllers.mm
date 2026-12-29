@@ -544,10 +544,17 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     NSArray* states=self.statesForGame?self.statesForGame(game.url):@[];
     NSDictionary* latest=nil;
     NSDictionary* suspended=nil;
+    NSDictionary* automatic=nil;
     for (NSDictionary* record in states) {
         if (![record[@"compatible"] boolValue]) continue;
-        if ([record[@"suspended"] boolValue]) suspended=record;
+        if ([record[@"automatic"] boolValue]) automatic=record;
+        else if ([record[@"suspended"] boolValue]) suspended=record;
         else if (!latest) latest=record;
+    }
+    if (!active && automatic) {
+        [rows addObject:@{@"title":@"Resume game",@"subtitle":automatic[@"subtitle"]?:@"",
+            @"sound":@"launch",@"symbol":@"play.fill",
+            @"action":^{ if(owner.openGame) owner.openGame(game.url); }}];
     }
     if (!active && suspended) {
         NSString* filename=suspended[@"filename"];
@@ -556,7 +563,12 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
             @"action":^{ if(owner.startFromState) owner.startFromState(game.url,filename); }}];
     }
     if(!active && latest) { NSString* filename=latest[@"filename"]; [rows addObject:@{@"title":@"Resume latest state",@"sound":@"launch",@"symbol":@"play.fill",@"action":^{ if(owner.startFromState) owner.startFromState(game.url,filename); }}]; }
-    [rows addObject:@{@"title":active||latest||suspended?@"Start from beginning":@"Start game",@"subtitle":@"Keeps in-game saves and save states.",@"sound":@"launch",@"symbol":@"play",@"action":^{ if(owner.openGame) owner.openGame(game.url); }}];
+    const BOOL offerFreshStart=active || latest || suspended || automatic;
+    [rows addObject:@{@"title":offerFreshStart?@"Start from beginning":@"Start game",
+        @"subtitle":@"Keeps in-game saves and numbered slots.",@"sound":@"launch",@"symbol":@"play",@"action":^{
+            if (offerFreshStart && owner.startFresh) owner.startFresh(game.url);
+            else if (owner.openGame) owner.openGame(game.url);
+        }}];
     __weak CaraSettingsController* roomDetails=details;
     if (self.checkGameFile) [rows addObject:@{@"title":@"Check File",@"symbol":@"doc.text.magnifyingglass",@"keepOpen":@YES,
         @"subtitle":@"Check for missing data, encryption issues or an unsupported format.",
@@ -565,7 +577,7 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
         @"subtitle":active ? @"Create or browse rooms for this game." : @"Open this game to verify its hash and version.",
         @"action":^{ if (owner.onlineRooms) owner.onlineRooms(game.url, roomDetails.navigationController); }}];
     NSMutableArray* sections=[NSMutableArray arrayWithObject:@{@"title":@"GAME",@"rows":rows}]; NSMutableArray* stateRows=[NSMutableArray new];
-    for(NSDictionary* record in states) { if ([record[@"suspended"] boolValue]) continue; NSMutableDictionary* row=[@{@"title":record[@"title"]?:@"Save state",@"subtitle":record[@"subtitle"]?:@"",@"symbol":@"clock.arrow.circlepath",@"enabled":record[@"compatible"]?:@NO} mutableCopy]; if([record[@"compatible"] boolValue] && self.startFromState) { row[@"sound"]=@"launch"; row[@"action"]=^{ if(owner.startFromState) owner.startFromState(game.url,record[@"filename"]); }; } [stateRows addObject:row]; }
+    for(NSDictionary* record in states) { if ([record[@"suspended"] boolValue] || [record[@"automatic"] boolValue]) continue; NSMutableDictionary* row=[@{@"title":record[@"title"]?:@"Save state",@"subtitle":record[@"subtitle"]?:@"",@"symbol":@"clock.arrow.circlepath",@"enabled":record[@"compatible"]?:@NO} mutableCopy]; if(record[@"preview"]) row[@"preview"]=record[@"preview"]; if([record[@"compatible"] boolValue] && self.startFromState) { row[@"sound"]=@"launch"; row[@"action"]=^{ if(owner.startFromState) owner.startFromState(game.url,record[@"filename"]); }; } [stateRows addObject:row]; }
     if(!stateRows.count) [stateRows addObject:@{@"title":@"No save states on this device",@"subtitle":@"Create a state from the game menu. In-game saves are separate.",@"symbol":@"tray"}];
     [sections addObject:@{@"title":@"Save states",@"rows":stateRows,@"footer":@"Only compatible save states can be loaded."}];
     const NSUInteger compatibilityIndex=sections.count;
@@ -912,7 +924,7 @@ static UIImage* CaraThemePreview(NSInteger style) {
     UITableViewCell* cell=[[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
     cell.textLabel.text=row[@"title"]; cell.textLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody]; cell.textLabel.adjustsFontForContentSizeCategory=YES; cell.textLabel.numberOfLines=0;
     cell.detailTextLabel.text=row[@"subtitle"]; cell.detailTextLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleCaption1]; cell.detailTextLabel.adjustsFontForContentSizeCategory=YES; cell.detailTextLabel.numberOfLines=0;
-    UIImage* preview=row[@"imageName"]?[UIImage imageNamed:row[@"imageName"]]:nil;
+    UIImage* preview=row[@"preview"] ?: (row[@"imageName"]?[UIImage imageNamed:row[@"imageName"]]:nil);
     cell.imageView.image=preview?:[UIImage systemImageNamed:row[@"symbol"]?:@"circle"];
     if (preview) {
         cell.imageView.layer.cornerRadius=10;

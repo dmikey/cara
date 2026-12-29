@@ -54,6 +54,7 @@ static CGPoint ReadStick(GCControllerDirectionPad* stick) {
 - (instancetype)initWithDefaults:(NSUserDefaults*)defaults { return [self initWithDefaults:defaults observesDevices:YES]; }
 - (instancetype)initWithDefaults:(NSUserDefaults*)defaults observesDevices:(BOOL)observesDevices {
     if ((self=[super init])) {
+        _stylusPosition=CGPointMake(160,120);
         preferences=defaults; surfaces=[NSMutableDictionary new]; _touchPoint=CGPointMake(-1,-1); keysDown=[NSMutableSet new]; padDown=[NSMutableSet new]; suppressedKeys=[NSMutableSet new]; suppressedPad=[NSMutableSet new]; lastCommands=[NSSet new];
         if (observesDevices) {
         [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(devicesChanged:) name:GCControllerDidConnectNotification object:nil];
@@ -192,11 +193,39 @@ static CGPoint ReadStick(GCControllerDirectionPad* stick) {
     else [keysDown addObject:key];
     [self rebuild];
 }
+- (BOOL)controllerHasStylus {
+    return selected.extendedGamepad.rightThumbstick && selected.extendedGamepad.rightThumbstickButton;
+}
+- (BOOL)stylusMoving {
+    if (!self.stylusVisible) return NO;
+    return (padCStick.x>0 && _stylusPosition.x<319) || (padCStick.x<0 && _stylusPosition.x>0) ||
+           (padCStick.y>0 && _stylusPosition.y>0) || (padCStick.y<0 && _stylusPosition.y<239);
+}
+- (BOOL)stylusVisible {
+    return self.stylusEnabled && self.active && !captureTarget && self.controllerHasStylus;
+}
+- (BOOL)stylusDown { return self.stylusVisible && [padDown containsObject:@"R3"]; }
+- (void)setStylusEnabled:(BOOL)value {
+    if (_stylusEnabled==value) return;
+    _stylusEnabled=value;
+    if ([padDown containsObject:@"R3"]) {
+        [padDown removeObject:@"R3"];
+        [suppressedPad addObject:@"R3"];
+    }
+    [self rebuild];
+}
+- (void)advanceStylus:(double)seconds {
+    if (!self.stylusVisible || CGPointEqualToPoint(padCStick,CGPointZero)) return;
+    const double step=MIN(0.05,MAX(0.,seconds))*280.;
+    CGPoint next=CGPointMake(MIN(319.,MAX(0.,_stylusPosition.x+step*padCStick.x)),
+                             MIN(239.,MAX(0.,_stylusPosition.y-step*padCStick.y)));
+    if (!CGPointEqualToPoint(next,_stylusPosition)) { _stylusPosition=next; [self rebuild]; }
+}
 - (void)rebuild {
     NSMutableSet* logical=[NSMutableSet new];
     if (self.active && !captureTarget) {
         NSDictionary* pad=[self bindings:NO],*keyboard=[self bindings:YES];
-        for (NSString* name in padDown) if (pad[name]) [logical addObject:pad[name]];
+        for (NSString* name in padDown) if (pad[name] && !(self.stylusVisible && [name isEqual:@"R3"])) [logical addObject:pad[name]];
         for (NSString* key in keysDown) if (keyboard[key]) [logical addObject:keyboard[key]];
     }
     NSMutableSet* commands=[NSMutableSet new];
@@ -211,7 +240,8 @@ static CGPoint ReadStick(GCControllerDirectionPad* stick) {
     CGPoint keyboardCStick=NormalizeStick(CGPointMake(axis(@"cstickRight",@"cstickLeft"),axis(@"cstickUp",@"cstickDown")),0);
     CGPoint circle=self.active && !captureTarget?(CGPointEqualToPoint(padCircle,CGPointZero)?keyboardCircle:padCircle):CGPointZero;
     CGPoint cstick=self.active && !captureTarget?(CGPointEqualToPoint(padCStick,CGPointZero)?keyboardCStick:padCStick):CGPointZero;
-    _touchPoint=CGPointMake(-1,-1);
+    if (self.stylusVisible) cstick=keyboardCStick;
+    _touchPoint=self.stylusDown?_stylusPosition:CGPointMake(-1,-1);
     if (self.active && !captureTarget) for (NSString* source in [surfaces.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
         NSDictionary* surface=surfaces[source]; [logical unionSet:surface[@"buttons"]];
         CGPoint surfaceCircle=CGPointMake([surface[@"cx"] doubleValue],[surface[@"cy"] doubleValue]),surfaceStick=CGPointMake([surface[@"sx"] doubleValue],[surface[@"sy"] doubleValue]),touch=CGPointMake([surface[@"tx"] doubleValue],[surface[@"ty"] doubleValue]);

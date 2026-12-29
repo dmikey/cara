@@ -438,6 +438,7 @@ EmuWindow_SDL2::~EmuWindow_SDL2() {
     StopCommandQueue();
     Cara::Recording::Stop();
     TouchReleased();
+    ReleaseStylus();
     swap_button.reset();
     Network::Shutdown();
     InputCommon::Shutdown();
@@ -446,25 +447,44 @@ EmuWindow_SDL2::~EmuWindow_SDL2() {
     SDL_DestroyWindow(render_window);
     SDL_Quit();
 }
-static void PresentWindow(SDL_Window* window, bool wide, int fps, int speed, int clock) {
+void EmuWindow_SDL2::CapturePreview(const std::string& path) {
+    if (path.empty()) return;
+    int width=0, height=0;
+    SDL_GL_GetDrawableSize(render_window,&width,&height);
+    auto capture=[path,width,height] { Cara::Recording::CapturePreview(path,width,height); };
+    if (render_queue) {
+        OpenGL::CommandQueue::Flush();
+        render_queue->Submit(capture);
+        OpenGL::CommandQueue::Drain();
+    } else if (IsOwnedContextCurrent()) {
+        capture();
+    }
+}
+static void PresentWindow(SDL_Window* window, bool wide, int fps, int speed, int clock,
+                          Cara::Recording::Pointer pointer) {
     if (Cara::Recording::Active() || fps >= 0) {
         int width = 0, height = 0;
         SDL_GL_GetDrawableSize(window, &width, &height);
         if (fps >= 0) Cara::Recording::DrawFPS(width,height,wide,fps,speed,clock);
         Cara::Recording::Present(width, height, wide);
     }
+    if (pointer.visible) Cara::Recording::DrawPointer(pointer);
     SDL_GL_SwapWindow(window);
 }
 void EmuWindow_SDL2::SwapBuffers() {
     const int speed = speed_percent, clock = clock_percent;
+    const auto& layout=GetFramebufferLayout();
+    const auto& lcd=layout.bottom_screen;
+    const Cara::Recording::Pointer pointer{stylus.visible && layout.bottom_screen_enabled,stylus.down,
+        int(lcd.left+stylus.x*lcd.GetWidth()/320.),int(layout.height-lcd.top-stylus.y*lcd.GetHeight()/240.)};
     const int fps = Cara::Desktop::screens.fps ? game_fps : -1;
     const bool wide = Cara::Desktop::screens.mode == Cara::Desktop::Mode::Pip && !diagnostic_window_locked;
     if (render_queue) {
         OpenGL::CommandQueue::Flush();
         auto* window = render_window;
-        render_queue->Submit([window, wide, fps, speed, clock] { PresentWindow(window, wide, fps, speed, clock); });
+        render_queue->Submit([window, wide, fps, speed, clock, pointer] { PresentWindow(window, wide, fps, speed, clock, pointer); });
     } else {
-        PresentWindow(render_window, wide, fps, speed, clock);
+        PresentWindow(render_window, wide, fps, speed, clock, pointer);
     }
 }
 
@@ -783,6 +803,58 @@ void EmuWindow_SDL2::NativeFrameDiagnostics() {
     };
 }
 
+void EmuWindow_SDL2::ReleaseStylus() {
+    if (stylus.down) TouchReleased();
+    stylus.Suspend();
+    Cara::stylus_mask.device=nullptr;
+    if (stylus_pad) SDL_GameControllerClose(stylus_pad);
+    stylus_pad=nullptr;
+}
+
+void EmuWindow_SDL2::PollStylus() {
+    if (!stylus_enabled || diagnostic_window_locked || Cara::NativeScriptOnlyInput::Enabled()) return;
+    if (stylus_pad && !SDL_GameControllerGetAttached(stylus_pad)) ReleaseStylus();
+    const auto now=SDL_GetTicks();
+    if (!stylus_pad && (!next_pad_check || SDL_TICKS_PASSED(now,next_pad_check))) {
+        next_pad_check=now+500;
+        for (int i=0;i<SDL_NumJoysticks();++i) {
+            if (!SDL_IsGameController(i)) continue;
+            auto* pad=SDL_GameControllerOpen(i);
+            if (!pad) continue;
+            const auto x=SDL_GameControllerGetBindForAxis(pad,SDL_CONTROLLER_AXIS_RIGHTX);
+            const auto y=SDL_GameControllerGetBindForAxis(pad,SDL_CONTROLLER_AXIS_RIGHTY);
+            const auto r=SDL_GameControllerGetBindForButton(pad,SDL_CONTROLLER_BUTTON_RIGHTSTICK);
+            if (x.bindType!=SDL_CONTROLLER_BINDTYPE_AXIS || y.bindType!=SDL_CONTROLLER_BINDTYPE_AXIS ||
+                r.bindType!=SDL_CONTROLLER_BINDTYPE_BUTTON) {
+                SDL_GameControllerClose(pad);
+                continue;
+            }
+            stylus_pad=pad;
+            auto& mask=Cara::stylus_mask;
+            mask.horizontal=x.value.axis;
+            mask.vertical=y.value.axis;
+            mask.click=r.value.button;
+            mask.device=SDL_GameControllerGetJoystick(pad);
+            break;
+        }
+    }
+    if (!stylus_pad) return;
+    const double elapsed=(now-stylus_tick)/1000.;
+    stylus_tick=now;
+    if (!is_open || SDL_GetKeyboardFocus()!=render_window || !GetFramebufferLayout().bottom_screen_enabled ||
+        (SDL_GetMouseState(nullptr,nullptr)&SDL_BUTTON_LMASK)) {
+        if (stylus.down) TouchReleased();
+        stylus.Suspend();
+        return;
+    }
+    const bool before=stylus.down;
+    stylus.Update(SDL_GameControllerGetAxis(stylus_pad,SDL_CONTROLLER_AXIS_RIGHTX)/32767.,
+                  SDL_GameControllerGetAxis(stylus_pad,SDL_CONTROLLER_AXIS_RIGHTY)/32767.,
+                  SDL_GameControllerGetButton(stylus_pad,SDL_CONTROLLER_BUTTON_RIGHTSTICK),elapsed);
+    if (stylus.down) TouchNormalized(stylus.x/320.,stylus.y/240.);
+    else if (before) TouchReleased();
+}
+
 void EmuWindow_SDL2::PollEvents() {
     if (!Cara::NativeScriptOnlyInput::Enabled() && !diagnostic_window_locked) {
         if (binding_revision != Cara::MacUI::BindingRevision()) {
@@ -829,6 +901,7 @@ void EmuWindow_SDL2::PollEvents() {
                     UpdateDisplayRefreshRate();
                 break;
             case SDL_WINDOWEVENT_FOCUS_LOST:
+                stylus.Suspend();
                 moving_inset = false;
                 if (!Cara::NativeScriptOnlyInput::Enabled())
                     keyboard_latch.Release(*InputCommon::GetKeyboard());
@@ -887,6 +960,7 @@ void EmuWindow_SDL2::PollEvents() {
             keyboard_latch.Reconcile(*InputCommon::GetKeyboard(), physical, count);
     }
 
+    PollStylus();
     const u32 current_time = SDL_GetTicks();
     if (current_time > last_time + 2000) {
         const auto results = Core::System::GetInstance().GetAndResetPerfStats();

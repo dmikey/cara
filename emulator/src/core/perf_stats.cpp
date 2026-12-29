@@ -97,6 +97,14 @@ FrameLimiter::Clock::duration FrameLimiter::PaceBoundedFrame(microseconds curren
     if (deadline <= seconds)
         return Clock::duration::zero();
     const auto target = MonotonicClock::time_point(duration_cast<MonotonicClock::duration>(DoubleSecs(deadline)));
+#ifdef CARA_MAC_ATLAS_PIPELINE
+    if (idle_work) {
+        idle_work(target);
+        const auto before_sleep = MonotonicClock::now();
+        std::this_thread::sleep_until(target);
+        return duration_cast<Clock::duration>(MonotonicClock::now() - before_sleep);
+    }
+#endif
     std::this_thread::sleep_until(target);
     return duration_cast<Clock::duration>(MonotonicClock::now() - now);
 }
@@ -129,6 +137,16 @@ FrameLimiter::Clock::duration FrameLimiter::DoFrameLimiting(microseconds current
 
     auto pacing_sleep = Clock::duration::zero();
     if (frame_limiting_delta_err > microseconds::zero()) {
+#ifdef CARA_MAC_ATLAS_PIPELINE
+        const auto before_work = now;
+        if (idle_work) {
+            const auto target = std::chrono::steady_clock::now() + frame_limiting_delta_err;
+            idle_work(target);
+            now = Clock::now();
+            std::this_thread::sleep_until(target);
+            frame_limiting_delta_err -= duration_cast<microseconds>(now - before_work);
+        } else
+#endif
         std::this_thread::sleep_for(frame_limiting_delta_err);
         auto now_after_sleep = Clock::now();
         pacing_sleep = now_after_sleep - now;

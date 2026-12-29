@@ -48,7 +48,7 @@ class RasterizerOpenGL : public VideoCore::RasterizerInterface {
 public:
     RasterizerOpenGL();
     ~RasterizerOpenGL() override;
-#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+#if defined(CARA_IOS_GLES) && (defined(CARA_IOS) || defined(CARA_MAC_ATLAS_PIPELINE))
     void WarmNextProgram(std::chrono::steady_clock::time_point deadline) {
         if (shader_program_manager)
             shader_program_manager->WarmNextProgram(deadline);

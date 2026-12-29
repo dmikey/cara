@@ -7,6 +7,7 @@
 @interface CaraLibraryController : UIViewController
 @property(strong,nonatomic) CaraLibraryStore* store;
 @property(copy,nonatomic) void(^openGame)(NSURL*);
+@property(copy,nonatomic) void(^startFresh)(NSURL*);
 @property(copy,nonatomic) void(^checkGameFile)(NSURL*, UIViewController*);
 @property(copy,nonatomic) void(^onlineRooms)(NSURL*, UINavigationController*);
 // State rows contain title, subtitle, compatible, and filename; the engine validates again on load.

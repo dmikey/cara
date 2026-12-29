@@ -1,4 +1,6 @@
 #include "core/frontend/apple/cia_open.h"
+#include "cara/native_mac/mac_library.h"
+#include "ios/game_file_check.h"
 #include "core/frontend/apple/game_open_error.h"
 #include "cara/console_activity.h"
 #include <SDL.h>
@@ -71,6 +73,7 @@
 #include "core/savestate.h"
 #include "core/state_format.h"
 #include "core/settings.h"
+#include "cara/lcd_options.h"
 #include "video_core/renderer_opengl/gl_vars.h"
 #include "video_core/video_core.h"
 // Optional audit wraps existing driver queries; it never adds a query in the loop.
@@ -143,6 +146,9 @@ static void WriteNativeManifest(const std::string& directory, const EmuWindow_SD
     out << ",\"actual_swap_interval\":" << SDL_GL_GetSwapInterval();
     out << ",\"use_present_thread\":" << v.use_present_thread;
     out << ",\"use_shader_cache\":" << v.use_shader_cache;
+#ifdef CARA_MAC_ATLAS_PIPELINE
+    out << ",\"predictive_shaders\":" << (Core::FrameLimiter::idle_work != nullptr);
+#endif
     out << ",\"custom_textures\":" << v.custom_textures;
     out << ",\"async_shader_compile\":" << v.async_shader_compile;
     out << ",\"use_direct_display\":" << v.use_direct_display;
@@ -198,6 +204,13 @@ static volatile std::sig_atomic_t stop_requested = 0;
 static void StopNative(int) {
     stop_requested = 1;
 }
+const char* Cara::MacUI::InspectGame(const std::string& path, std::uint64_t& title) {
+    u64 id = 0;
+    const char* error = Cara::GameFile::CheckFile(path, false, id);
+    title = id;
+    return error;
+}
+
 static int RunNativeMain(int argc, char** argv) {
     try {
         if (argc < 2 || std::string(argv[1]) == "--help") {
@@ -298,6 +311,17 @@ static int RunNativeMain(int argc, char** argv) {
         Config config;
         const bool diagnostics =
             NativeMac::DeveloperCommands::One(std::getenv("CARA_NATIVE_DIAGNOSTICS"));
+        // Keep the shared archive index alive until the real loader takes ownership.
+        FileUtil::IOFile checked_image;
+        if (!diagnostics) {
+            u64 id = 0;
+            if (const auto* problem = Cara::GameFile::CheckFile(argv[1], true, id, &checked_image)) {
+                std::cerr << "Cara could not open this game: " << problem << std::endl;
+                if (!std::getenv("CARA_NATIVE_GUI_OPEN")) return 3;
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Couldn’t open game", problem, nullptr);
+                return 92;
+            }
+        }
         Cara::MacPreferences::PlaySettings play_settings;
         if (!diagnostics) {
             std::string ini_text;
@@ -306,7 +330,10 @@ static int RunNativeMain(int argc, char** argv) {
             play_settings = Cara::MacPreferences::PlaySettings::Read(
                 Cara::MacPreferences::Ini(std::move(ini_text)));
             const auto policy = play_settings.Policy();
-            Settings::values.resolution_factor = play_settings.double_resolution ? 2 : 1;
+            Settings::values.resolution_factor = play_settings.render_scale;
+            Settings::values.custom_textures = play_settings.custom_textures;
+            Cara::lcd_options = {play_settings.lcd_color, play_settings.smooth_edges, play_settings.stereo_sbs};
+            Settings::values.factor_3d = play_settings.stereo_sbs ? 100 : 0;
             Settings::values.use_frame_limit = policy.limit_speed;
             Settings::values.frame_limit = policy.maximum_speed;
         }
@@ -327,6 +354,7 @@ static int RunNativeMain(int argc, char** argv) {
         SCOPE_EXIT({ if (relay) relay->Disconnect(); Network::InstallRelaySession(nullptr); });
         EmuWindow_SDL2 window(fullscreen);
         if (!diagnostics) {
+            window.SetStylus(play_settings.controller_stylus);
             window.SetPresentationOptions(static_cast<unsigned>(play_settings.display_scale),
                                           play_settings.SkipHostFrames());
             Cara::NativeGameMenu::Install();
@@ -405,6 +433,24 @@ static int RunNativeMain(int argc, char** argv) {
         Cara::gpu_completion_policy = Cara::GetGPUCompletionPolicy(
             !diagnostics && play_settings.mode == Cara::PlayMode::Performance);
         const bool fresh_start = !diagnostics && Cara::NativeGameMenu::FreshStartRequested();
+#ifdef CARA_MAC_ATLAS_PIPELINE
+        const bool configured_cache = Settings::values.use_shader_cache;
+        const auto configure_prediction = [&] {
+            OpenGL::ShaderProgramManager::SetPredictiveWarmup(play_settings.UsePredictiveShaders());
+            const bool enabled = OpenGL::ShaderProgramManager::PredictiveWarmupEnabled() &&
+                Settings::values.use_frame_limit;
+            Settings::values.use_shader_cache = configured_cache ||
+                (enabled && !std::getenv("CARA_NATIVE_SHADER_CACHE"));
+            Core::FrameLimiter::idle_work = nullptr;
+            if (enabled && Settings::values.use_shader_cache)
+                Core::FrameLimiter::idle_work = [](std::chrono::steady_clock::time_point deadline) {
+                    if (auto* gl = dynamic_cast<OpenGL::RasterizerOpenGL*>(VideoCore::Rasterizer()))
+                        gl->WarmNextProgram(deadline);
+                };
+        };
+        configure_prediction();
+        SCOPE_EXIT({ Core::FrameLimiter::idle_work = nullptr; });
+#endif
         core_load_started=true;
         const auto loaded = diagnostics ? system.Load(window, argv[1]) :
             system.LoadWithTitleSettings(window, argv[1], [&](u64 title) {
@@ -413,13 +459,21 @@ static int RunNativeMain(int argc, char** argv) {
                     Cara::gpu_completion_policy = Cara::GetGPUCompletionPolicy(
                         play_settings.mode == Cara::PlayMode::Performance);
                     const auto policy = play_settings.Policy();
-                    Settings::values.resolution_factor = play_settings.double_resolution ? 2 : 1;
+                    Settings::values.resolution_factor = play_settings.render_scale;
+                    Settings::values.custom_textures = play_settings.custom_textures;
+                    Cara::lcd_options = {play_settings.lcd_color, play_settings.smooth_edges, play_settings.stereo_sbs};
+                    Settings::values.factor_3d = play_settings.stereo_sbs ? 100 : 0;
                     Settings::values.use_frame_limit = policy.limit_speed;
                     Settings::values.frame_limit = policy.maximum_speed;
+#ifdef CARA_MAC_ATLAS_PIPELINE
+                    configure_prediction();
+#endif
+                    window.SetStylus(play_settings.controller_stylus);
                     window.SetPresentationOptions(static_cast<unsigned>(play_settings.display_scale),
                                                   play_settings.SkipHostFrames());
                 }
             });
+        checked_image.Close();
         std::cout << "Native load result: " << static_cast<unsigned>(loaded) << std::endl;
         if (loaded != Core::System::ResultStatus::Success) {
             const auto* message = Frontend::Apple::GameOpenError(loaded, argv[1]);
@@ -430,6 +484,19 @@ static int RunNativeMain(int argc, char** argv) {
                 return 92;
             }
             return 3;
+        }
+        if (!diagnostics) {
+            const auto title = system.GetTitleID();
+            if (std::getenv("CARA_NATIVE_GUI_OPEN"))
+                Cara::MacUI::RecordLibraryOpen(argv[1], title);
+            // Match the manual slot identity used by Core::StatePath.
+            auto prefix = FileUtil::GetUserPath(FileUtil::UserPath::StatesDir);
+            if (title) prefix += fmt::format("{:016X}", title);
+            else {
+                prefix += "homebrew-";
+                for (auto byte : system.StateGameHash()) prefix += fmt::format("{:02X}", byte);
+            }
+            Cara::NativeGameMenu::SetStatePreviews(prefix);
         }
         if(controller_fixture) {
             const auto checks=Cara::ControllerPlayTest::Run(system);
@@ -738,6 +805,7 @@ static int RunNativeMain(int argc, char** argv) {
                     open_resume(false);
                     Settings::values.use_frame_limit = policy.limit_speed;
                     Settings::values.frame_limit = policy.maximum_speed;
+                    window.SetStylus(play_settings.controller_stylus);
                     window.SetPresentationOptions(static_cast<unsigned>(play_settings.display_scale),
                                                   play_settings.SkipHostFrames());
                     if (previous_policy.adaptive != policy.adaptive ||
@@ -747,6 +815,7 @@ static int RunNativeMain(int argc, char** argv) {
                 }
                 const auto frame = VideoCore::GetCurrentFrame();
                 if (Cara::MacUI::TakePreferencesClosed()) {
+                    window.SetStylus(play_settings.controller_stylus);
                     // PollEvents opens Settings after frame timing ends. The next sample
                     // includes the modal pause, which should never lower the guest clock.
                     resume_play_pacing();
@@ -786,6 +855,8 @@ static int RunNativeMain(int argc, char** argv) {
                 switch (state_command) {
                 case EmuWindow_SDL2::StateCommand::Save:
                     system.SaveState(state_slot);
+                    if (!diagnostics)
+                        window.CapturePreview(Cara::NativeGameMenu::StateFile(state_slot));
                     record_state("save", state_slot);
                     if (menu_state.action != Cara::NativeGameMenu::StateAction::None) window.StateCompleted(true, state_slot);
                     WriteNativeProfileSnapshot(directory + "native-saved-state", VideoCore::GetCurrentFrame());

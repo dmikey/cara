@@ -926,7 +926,8 @@ void CachedSurface::UploadGLTexture(const Common::Rectangle<u32>& rect,
         AllocateSurfaceTexture(texture.handle, tuple, custom_tex_info->width, custom_tex_info->height);
     }
 
-    const u8* upload_data=gl_buffer.data()+buffer_offset;
+    // Replacement coordinates are relative to the pack, not to guest staging.
+    const u8* upload_data = custom_tex_info ? nullptr : gl_buffer.data() + buffer_offset;
     if (!GLES && pixel_format == PixelFormat::D24 && !custom_tex_info) {
         depth_upload_buffer.resize(size_t(stride)*height);
         for (u32 y=rect.bottom; y<rect.top; ++y) for (u32 x=rect.left; x<rect.right; ++x) {
@@ -955,7 +956,7 @@ void CachedSurface::UploadGLTexture(const Common::Rectangle<u32>& rect,
         }
     } else if (custom_tex_info) {
         glPixelStorei(GL_UNPACK_ROW_LENGTH, static_cast<GLint>(custom_tex_info->width));
-        glTexSubImage2D(GL_TEXTURE_2D, 0, x0, y0, custom_tex_info->width, custom_tex_info->height,
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, custom_tex_info->width, custom_tex_info->height,
                         GL_RGBA, GL_UNSIGNED_BYTE, custom_tex_info->tex.data());
     } else {
         glPixelStorei(GL_UNPACK_ROW_LENGTH, static_cast<GLint>(stride));
@@ -972,8 +973,10 @@ void CachedSurface::UploadGLTexture(const Common::Rectangle<u32>& rect,
         scaled_rect.top *= res_scale;
         scaled_rect.right *= res_scale;
         scaled_rect.bottom *= res_scale;
-        BlitTextures(unscaled_tex.handle, {0, custom_rect.GetHeight(), custom_rect.GetWidth(), 0},
-                     texture.handle, scaled_rect, type);
+        const auto source_rect = custom_tex_info
+            ? custom_rect
+            : Common::Rectangle<u32>{0, rect.GetHeight(), rect.GetWidth(), 0};
+        BlitTextures(unscaled_tex.handle, source_rect, texture.handle, scaled_rect, type);
     }
 
     InvalidateAllWatcher();

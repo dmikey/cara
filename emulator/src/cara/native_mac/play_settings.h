@@ -13,6 +13,8 @@ namespace Cara::MacPreferences {
 
 enum class DisplayScale : unsigned { Fit = 0, Lossless2x = 2, Lossless4x = 4 };
 
+enum class ShaderPrediction : unsigned { Automatic, On, Off };
+
 struct PlaySettings {
     PlayMode mode = DefaultPlayMode;
     bool fixed_guest_clock = false;
@@ -21,9 +23,15 @@ struct PlaySettings {
     unsigned maximum_speed_percent = 100;
     bool adaptive_frame_skip = true;
     bool instant_resume = true;
+    bool controller_stylus = false;
     bool async_metal_shaders = true;
     MetalTextureFilter texture_filter = MetalTextureFilter::Game;
-    bool double_resolution = false;
+    unsigned render_scale = 1;
+    bool custom_textures = false;
+    bool stereo_sbs = false;
+    bool smooth_edges = false;
+    bool lcd_color = false;
+    ShaderPrediction predictive_shaders = ShaderPrediction::Automatic;
     bool metal_supersampling = false;
     DisplayScale display_scale = DisplayScale::Fit;
 
@@ -36,6 +44,11 @@ struct PlaySettings {
 
     bool SkipHostFrames() const {
         return mode == PlayMode::Performance && adaptive_frame_skip;
+    }
+
+    bool UsePredictiveShaders() const {
+        // No Mac configuration has qualified yet. iPad profiles are GLES-only.
+        return predictive_shaders == ShaderPrediction::On;
     }
 
     bool UseAsyncMetalShaders() const {
@@ -87,9 +100,21 @@ struct PlaySettings {
         result.guest_clock_percent = percent(ini.Get("Play", "guest_clock_percent"), 25);
         result.limit_speed = flag("Play", "limit_speed", true);
         result.maximum_speed_percent = percent(ini.Get("Play", "maximum_speed_percent"), 50);
+        result.controller_stylus = flag("Play", "controller_stylus", false);
         result.instant_resume = flag("Play", "instant_resume", true);
         result.adaptive_frame_skip = flag("Play", "adaptive_frame_skip", true);
-        result.double_resolution = flag("Renderer", "double_resolution", false);
+        const auto render = ini.Get("Renderer", "render_scale");
+        result.render_scale = render.size() == 1 && render[0] >= '1' && render[0] <= '4'
+            ? static_cast<unsigned>(render[0] - '0')
+            : (flag("Renderer", "double_resolution", false) ? 2u : 1u);
+        result.custom_textures = flag("Renderer", "custom_textures", false);
+        result.stereo_sbs = flag("Renderer", "stereo_sbs", false);
+        result.smooth_edges = flag("Renderer", "smooth_edges", false);
+        result.lcd_color = flag("Renderer", "lcd_color", false);
+        const auto prediction = ini.Get("Renderer", "predictive_shaders");
+        if (!prediction.empty() && prediction != "auto")
+            result.predictive_shaders = flag("Renderer", "predictive_shaders", false)
+                ? ShaderPrediction::On : ShaderPrediction::Off;
         result.metal_supersampling = flag("Renderer", "metal_supersampling", false);
         result.async_metal_shaders = flag("Renderer", "async_metal_shaders", true);
         const auto filter = ini.Get("Renderer", "texture_filter");
@@ -110,10 +135,19 @@ struct PlaySettings {
         ini.Set("Play", "guest_clock_percent", std::to_string(guest_clock_percent));
         ini.Set("Play", "limit_speed", limit_speed ? "true" : "false");
         ini.Set("Play", "maximum_speed_percent", std::to_string(maximum_speed_percent));
+        ini.Set("Play", "controller_stylus", controller_stylus ? "true" : "false");
         ini.Set("Play", "instant_resume", instant_resume ? "true" : "false");
         ini.Set("Play", "adaptive_frame_skip", adaptive_frame_skip ? "true" : "false");
         ini.Set("Renderer", "async_metal_shaders", async_metal_shaders ? "true" : "false");
-        ini.Set("Renderer", "double_resolution", double_resolution ? "true" : "false");
+        ini.Set("Renderer", "render_scale", std::to_string(render_scale));
+        ini.Set("Renderer", "double_resolution", render_scale == 2 ? "true" : "false");
+        ini.Set("Renderer", "custom_textures", custom_textures ? "true" : "false");
+        ini.Set("Renderer", "stereo_sbs", stereo_sbs ? "true" : "false");
+        ini.Set("Renderer", "smooth_edges", smooth_edges ? "true" : "false");
+        ini.Set("Renderer", "lcd_color", lcd_color ? "true" : "false");
+        ini.Set("Renderer", "predictive_shaders",
+                predictive_shaders == ShaderPrediction::Automatic ? "auto" :
+                predictive_shaders == ShaderPrediction::On ? "true" : "false");
         ini.Set("Renderer", "metal_supersampling", metal_supersampling ? "true" : "false");
         ini.Set("Renderer", "texture_filter", texture_filter == MetalTextureFilter::Nearest ? "nearest" :
                                               texture_filter == MetalTextureFilter::Linear ? "linear" : "game");

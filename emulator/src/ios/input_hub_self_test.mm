@@ -22,8 +22,8 @@ static void WaitFor(BOOL(^condition)(void),NSString* message) {
 }
 int main() { @autoreleasepool {
     InputTestDefaults* defaults=[InputTestDefaults new]; CaraInputHub* hub=[[CaraInputHub alloc] initWithDefaults:defaults];
-    __block NSSet* buttons; __block CGPoint circle=CGPointZero; __block BOOL fast=NO;
-    hub.inputChanged=^(NSSet* value,CGPoint left,CGPoint right) { buttons=value; circle=left; };
+    __block NSSet* buttons; __block CGPoint circle=CGPointZero,rightValue=CGPointZero; __block BOOL fast=NO;
+    hub.inputChanged=^(NSSet* value,CGPoint left,CGPoint right) { buttons=value; circle=left; rightValue=right; };
     hub.commandChanged=^(NSString* command,BOOL down) { if ([command isEqual:@"fastForward"]) fast=down; };
     hub.active=YES;
     [hub handleKeyboardCode:GCKeyCodeKeyJ pressed:YES]; Check([buttons containsObject:@"a"],@"keyboard A press");
@@ -42,6 +42,33 @@ int main() { @autoreleasepool {
     // Snapshot setters update values but do not promise hardware callbacks.
     // Inject the public profile event after writing the native synthetic value.
     const auto event=[&](GCControllerElement* element) { if (controller.extendedGamepad.valueChangedHandler) controller.extendedGamepad.valueChangedHandler(controller.extendedGamepad,element); Drain(); };
+    auto* pad=controller.extendedGamepad;
+    [pad.rightThumbstick.xAxis setValue:1];
+    WaitFor(^BOOL { return pad.rightThumbstick.xAxis.value>.9; },@"right stick moved");
+    event(pad.rightThumbstick);
+    Check(rightValue.x>.9 && !hub.stylusVisible,@"default C-stick");
+    hub.stylusEnabled=YES;
+    if (pad.rightThumbstickButton) {
+        Check(hub.controllerHasStylus && hub.stylusMoving,@"stylus animation starts with stick motion");
+        [hub advanceStylus:.04];
+        Check(hub.stylusPosition.x>160 && rightValue.x==0 && hub.touchPoint.x<0,@"cursor moves without touch");
+        [pad.rightThumbstickButton setValue:1];
+        WaitFor(^BOOL { return pad.rightThumbstickButton.isPressed; },@"R3 down");
+        event(pad.rightThumbstickButton);
+        Check(hub.touchPoint.x>160,@"R3 touches");
+        for (int i=0;i<20;i++) [hub advanceStylus:.04];
+        Check(hub.touchPoint.x==319 && !hub.stylusMoving,@"drag stops animation at right edge");
+        [hub updateSurface:@"finger" buttons:[NSSet set] circle:CGPointZero cstick:CGPointZero touch:CGPointMake(9,9)];
+        Check(hub.touchPoint.x==9,@"finger takes priority");
+        [hub clearSurfaces];
+        hub.active=NO; hub.active=YES;
+        Check(hub.touchPoint.x<0 && !hub.stylusMoving,@"held R3 and stick suppressed after pause");
+        [pad.rightThumbstickButton setValue:0];
+        event(pad.rightThumbstickButton);
+    } else Check(rightValue.x>.9,@"controller without R3 keeps C-stick");
+    hub.stylusEnabled=NO;
+    [pad.rightThumbstick.xAxis setValue:0];
+    event(pad.rightThumbstick);
     [controller.extendedGamepad.buttonA setValue:1]; WaitFor(^BOOL { return controller.extendedGamepad.buttonA.isPressed; },@"snapshot press value arrives"); event(controller.extendedGamepad.buttonA); Check([buttons containsObject:@"a"],@"native GameController snapshot button routed");
     [controller.extendedGamepad.buttonA setValue:0]; WaitFor(^BOOL { return !controller.extendedGamepad.buttonA.isPressed; },@"snapshot release value arrives"); event(controller.extendedGamepad.buttonA); Check(![buttons containsObject:@"a"],@"native GameController snapshot release routed");
     [controller.extendedGamepad.leftThumbstick.xAxis setValue:.8]; WaitFor(^BOOL { return controller.extendedGamepad.leftThumbstick.xAxis.value>.79; },@"snapshot axis value arrives"); event(controller.extendedGamepad.leftThumbstick.xAxis); Check(circle.x>.7 && circle.y==0,@"native controller analog and deadzone");

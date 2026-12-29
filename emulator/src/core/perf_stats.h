@@ -15,6 +15,10 @@ namespace Core {
 class FrameLimiter {
 public:
     using Clock = std::chrono::high_resolution_clock;
+#ifdef CARA_MAC_ATLAS_PIPELINE
+    // Thread-local to the host session. No core or renderer pointer survives a state load.
+    inline static thread_local void (*idle_work)(std::chrono::steady_clock::time_point) = nullptr;
+#endif
 
     Clock::duration DoFrameLimiting(std::chrono::microseconds current_system_time_us);
     void SetBoundedFramePacing(bool enabled);

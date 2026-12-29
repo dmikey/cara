@@ -7,14 +7,17 @@
 #include <memory>
 #include <utility>
 #include "cara/native_mac/game_preferences.h"
+#include "cara/native_mac/mac_library.h"
 #include "cara/native_mac/mac_preferences_ui.h"
 #include "cara/native_mac/game_menu.h"
+#include "cara/apple_shader_storage.h"
 #include "input_common/main.h"
 #include "input_common/keyboard.h"
 namespace {
 using Cara::MacPreferences::DisplayScale;
 using Cara::MacPreferences::Model;
 using Cara::MacPreferences::PlaySettings;
+using Cara::MacPreferences::ShaderPrediction;
 using Cara::PlayMode;
 std::optional<PlaySettings> saved_play_settings;
 bool preferences_closed = false;
@@ -84,11 +87,17 @@ SDL_Scancode Key(NSEvent* e){
 @interface CaraPreferencesActions:NSObject<NSTableViewDataSource,NSTableViewDelegate,NSWindowDelegate,NSTabViewDelegate>{
 @public std::unique_ptr<Model> model;NSTableView* table;NSPopUpButton* engine;NSTextField* status;NSButton* bind;
 NSTabView* tabs;
-NSButton* tab_buttons[3];
-NSPopUpButton *mode, *scale, *arrangement;
+NSButton* tab_buttons[4];
+NSTextField* shaderSummary;
+NSButton* clearShaders;
+NSPopUpButton *mode, *scale, *arrangement, *renderScale, *predictiveShaders;
 NSButton* instantResume;
+NSButton* stylus;
 std::string previousGameSettings;
-NSButton *doubleResolution, *fixedClock, *limitSpeed, *frameSkip, *resetTuning;
+NSButton *lcd_color;
+NSButton *smooth_edges;
+NSButton *stereo_sbs;
+NSButton *customTextures, *fixedClock, *limitSpeed, *frameSkip, *resetTuning;
 NSSlider *guestClock, *maximumSpeed;
 NSTextField *guestClockValue, *maximumSpeedValue, *modeDescription;
 NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<InputCommon::Polling::DevicePoller>> pollers;
@@ -136,12 +145,33 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
  (void)sender;SDL_PumpEvents();if(waiting<0)return;
  for(auto& p:pollers){auto value=p->GetNextInput();if(value.Has("engine")){[self accept:value.Serialize()];break;}}
 }
+-(void)refreshShaderStorage {
+    const auto cache = Cara::AppleShaderStorage::Inspect(ConfigPath().parent_path().parent_path().string());
+    clearShaders.enabled = !active_title && cache.files && !cache.failed;
+    shaderSummary.stringValue = cache.failed ? @"Shader cache unavailable" :
+        [NSString stringWithFormat:@"Shader cache for all games · %@",
+         [NSByteCountFormatter stringFromByteCount:cache.bytes countStyle:NSByteCountFormatterCountStyleFile]];
+}
+-(void)clearShaderCache:(id)sender {
+    (void)sender;
+    if (active_title) return;
+    NSAlert* alert = [[[NSAlert alloc] init] autorelease];
+    alert.messageText = @"Clear the shader cache for all games?";
+    alert.informativeText = @"Games may pause while shaders rebuild. This won’t affect your games or saves.";
+    [alert addButtonWithTitle:@"Cancel"];
+    [alert addButtonWithTitle:@"Clear Cache"];
+    if ([alert runModal] != NSAlertSecondButtonReturn || active_title) return;
+    const auto result = Cara::AppleShaderStorage::Inspect(ConfigPath().parent_path().parent_path().string(), true);
+    [self refreshShaderStorage];
+    if (result.failed) shaderSummary.stringValue = @"Couldn’t clear all shader files.";
+}
 -(void)updatePlayControls {
     const auto& play = model->play;
     const bool performance = play.mode == PlayMode::Performance;
     [mode selectItemAtIndex:performance ? 1 : 0];
     fixedClock.state = !performance || play.fixed_guest_clock ? NSControlStateValueOn : NSControlStateValueOff;
     limitSpeed.state = !performance || play.limit_speed ? NSControlStateValueOn : NSControlStateValueOff;
+    stylus.state = play.controller_stylus ? NSControlStateValueOn : NSControlStateValueOff;
     instantResume.state = play.instant_resume ? NSControlStateValueOn : NSControlStateValueOff;
     frameSkip.state = play.SkipHostFrames() ? NSControlStateValueOn : NSControlStateValueOff;
     fixedClock.enabled = limitSpeed.enabled = frameSkip.enabled = resetTuning.enabled = performance;
@@ -158,7 +188,12 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
     modeDescription.stringValue = performance
         ? @"Cara adjusts the guest clock under load unless you set a fixed clock. Guest GPU timing applies when you open a game."
         : @"Locks guest clock and speed to 100%. Guest GPU timing applies when you open a game.";
-    doubleResolution.state = play.double_resolution ? NSControlStateValueOn : NSControlStateValueOff;
+    [predictiveShaders selectItemAtIndex:static_cast<NSInteger>(play.predictive_shaders)];
+    [renderScale selectItemAtIndex:play.render_scale - 1];
+    lcd_color.state = play.lcd_color ? NSControlStateValueOn : NSControlStateValueOff;
+    smooth_edges.state = play.smooth_edges ? NSControlStateValueOn : NSControlStateValueOff;
+    stereo_sbs.state = play.stereo_sbs ? NSControlStateValueOn : NSControlStateValueOff;
+    customTextures.state = play.custom_textures ? NSControlStateValueOn : NSControlStateValueOff;
     [scale selectItemWithTag:static_cast<NSInteger>(play.display_scale)];
 }
 -(void)changePlayOption:(id)sender {
@@ -169,6 +204,7 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
         play.fixed_guest_clock = fixedClock.state == NSControlStateValueOn;
     else if (sender == limitSpeed)
         play.limit_speed = limitSpeed.state == NSControlStateValueOn;
+    else if (sender == stylus) play.controller_stylus = stylus.state == NSControlStateValueOn;
     else if (sender == instantResume)
         play.instant_resume = instantResume.state == NSControlStateValueOn;
     else if (sender == frameSkip)
@@ -177,27 +213,57 @@ NSInteger waiting;id key_monitor;NSTimer* timer;std::vector<std::unique_ptr<Inpu
         play.guest_clock_percent = 5 * std::lround(guestClock.doubleValue / 5);
     else if (sender == maximumSpeed)
         play.maximum_speed_percent = 5 * std::lround(maximumSpeed.doubleValue / 5);
-    else if (sender == doubleResolution)
-        play.double_resolution = doubleResolution.state == NSControlStateValueOn;
+    else if (sender == predictiveShaders)
+        play.predictive_shaders = static_cast<ShaderPrediction>(predictiveShaders.indexOfSelectedItem);
+    else if (sender == renderScale)
+        play.render_scale = static_cast<unsigned>(renderScale.indexOfSelectedItem + 1);
+    else if (sender == lcd_color) play.lcd_color = lcd_color.state == NSControlStateValueOn;
+    else if (sender == smooth_edges) play.smooth_edges = smooth_edges.state == NSControlStateValueOn;
+    else if (sender == stereo_sbs) play.stereo_sbs = stereo_sbs.state == NSControlStateValueOn;
+    else if (sender == customTextures)
+        play.custom_textures = customTextures.state == NSControlStateValueOn;
     else if (sender == scale)
         play.display_scale = static_cast<DisplayScale>(scale.selectedTag);
     [self updatePlayControls];
 }
+-(void)openTextures:(id)sender {
+    (void)sender;
+    try {
+        auto root = ConfigPath().parent_path().parent_path() / "load" / "textures";
+        if (active_title) root /= String([NSString stringWithFormat:@"%016llX",(unsigned long long)active_title]);
+        std::filesystem::create_directories(root);
+        [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:Text(root.string()) isDirectory:YES]];
+    } catch (const std::exception& e) {
+        Alert(@"Cannot open texture folder", Text(e.what()));
+    }
+}
 -(void)restorePlayTuning:(id)sender {
     (void)sender;
     auto& play = model->play;
+    const bool stylusBefore = play.controller_stylus;
     const bool resumeBefore = play.instant_resume;
     const auto modeBefore = play.mode;
     const auto filterBefore = play.texture_filter;
-    const bool resolutionBefore = play.double_resolution;
+    const auto predictionBefore = play.predictive_shaders;
+    const auto resolutionBefore = play.render_scale;
+    const bool lcd_colorBefore = play.lcd_color;
+    const bool smooth_edgesBefore = play.smooth_edges;
+    const bool stereo_sbsBefore = play.stereo_sbs;
+    const bool texturesBefore = play.custom_textures;
     const auto scaleBefore = play.display_scale;
     const auto supersamplingBefore = play.metal_supersampling;
     const auto asyncBefore = play.async_metal_shaders;
     play = PlaySettings{};
     play.mode = modeBefore;
     play.instant_resume = resumeBefore;
+    play.controller_stylus = stylusBefore;
     play.texture_filter = filterBefore;
-    play.double_resolution = resolutionBefore;
+    play.predictive_shaders = predictionBefore;
+    play.render_scale = resolutionBefore;
+    play.lcd_color = lcd_colorBefore;
+    play.smooth_edges = smooth_edgesBefore;
+    play.stereo_sbs = stereo_sbsBefore;
+    play.custom_textures = texturesBefore;
     play.display_scale = scaleBefore;
     play.async_metal_shaders = asyncBefore;
     play.metal_supersampling = supersamplingBefore;
@@ -305,7 +371,7 @@ CaraPreferencesActions* BuildPreferences(){
  a->tabs.tabViewType=NSNoTabsBezelBorder;
  if (active_title) {
      window.title = @"Cara Settings — This Game";
-     [root addSubview:Label(@"Save applies only to this game.", NSMakeRect(372,398,230,22),12)];
+     [root addSubview:Label(@"Save applies only to this game.", NSMakeRect(414,398,195,22),12)];
      if (!local.empty())
          [root addSubview:Button(@"Use Global Settings…",NSMakeRect(18,18,181,32),a,@selector(useGlobal:))];
  }
@@ -314,9 +380,27 @@ CaraPreferencesActions* BuildPreferences(){
  auto* controls=PreferencesTab(a->tabs,@"Controls");
  a->tabs.delegate=a;
  [root addSubview:a->tabs];
- NSArray<NSString*>* tabTitles = @[@"Emulation", @"Display", @"Controls"];
+ NSMutableArray<NSString*>* tabTitles = [@[@"Emulation", @"Display", @"Controls"] mutableCopy];
+ [tabTitles autorelease];
+#ifdef CARA_MAC_ATLAS_PIPELINE
+ auto* shaders = PreferencesTab(a->tabs, @"Shaders");
+ [tabTitles addObject:@"Shaders"];
+ [shaders addSubview:Label(@"Predictive Shader Compilation",NSMakeRect(15,266,294,26))];
+ a->predictiveShaders = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(314,266,194,30) pullsDown:NO] autorelease];
+ [a->predictiveShaders addItemsWithTitles:@[@"Automatic", @"On", @"Off"]];
+ a->predictiveShaders.target = a;
+ a->predictiveShaders.action = @selector(changePlayOption:);
+ [shaders addSubview:a->predictiveShaders];
+ [shaders addSubview:Label(@"Automatic uses tested game and Mac combinations only. On prepares saved shaders between frames when the speed limit is on. Reopen your game to apply.",NSMakeRect(15,201,528,58))];
+ a->shaderSummary = Label(@"",NSMakeRect(15,148,528,28));
+ [shaders addSubview:a->shaderSummary];
+ a->clearShaders = Button(@"Clear Shader Cache…",NSMakeRect(15,104,210,32),a,@selector(clearShaderCache:));
+ [shaders addSubview:a->clearShaders];
+ [shaders addSubview:Label(active_title ? @"Close your game to clear the cache from the library." : @"Cara automatically rebuilds incompatible shaders. Clear the cache if you see persistent graphics glitches.",NSMakeRect(15,30,528,63))];
+ [a refreshShaderStorage];
+#endif
  for (NSInteger index = 0; index < tabTitles.count; ++index) {
-     auto* button = Button(tabTitles[index], NSMakeRect(18 + 116 * index, 392, 108, 32),
+     auto* button = Button(tabTitles[index], NSMakeRect(18 + 98 * index, 392, 96, 32),
                            a, @selector(selectSettingsTab:));
      [button setButtonType:NSButtonTypePushOnPushOff];
      button.tag=index;
@@ -375,17 +459,34 @@ CaraPreferencesActions* BuildPreferences(){
  [a->scale itemAtIndex:1].tag=static_cast<NSInteger>(DisplayScale::Lossless2x);
  [a->scale itemAtIndex:2].tag=static_cast<NSInteger>(DisplayScale::Lossless4x);
  a->scale.target=a;a->scale.action=@selector(changePlayOption:);[display addSubview:a->scale];
- [display addSubview:Label(@"Lossless modes center the screens at whole pixel multiples. Smaller windows use the largest whole multiple that fits. Below 1×, the screens fit the window.",NSMakeRect(15,205,528,59))];
- a->doubleResolution=PlayCheckbox(@"2× Native Resolution",NSMakeRect(15,158,320,26),a);
- [display addSubview:a->doubleResolution];
- [display addSubview:Label(@"Render 3D scenes at twice the width and height. Reopen the game to apply. This can reduce performance.",NSMakeRect(15,93,528,58))];
+ [display addSubview:Label(@"Lossless scaling uses whole pixels when the window is large enough.",NSMakeRect(15,245,528,24),12)];
+ [display addSubview:Label(@"3D resolution",NSMakeRect(15,210,125,22))];
+ a->renderScale=[[[NSPopUpButton alloc]initWithFrame:NSMakeRect(141,205,194,30) pullsDown:NO]autorelease];
+ [a->renderScale setAccessibilityLabel:@"3D resolution"];
+ [a->renderScale addItemsWithTitles:@[@"1× Native",@"2× Native",@"3× Native",@"4× Native"]];
+ a->renderScale.target=a;a->renderScale.action=@selector(changePlayOption:);
+ [display addSubview:a->renderScale];
+ a->customTextures=PlayCheckbox(@"Use custom textures",NSMakeRect(15,163,230,26),a);
+ a->lcd_color=PlayCheckbox(@"LCD colors",NSMakeRect(15,106,176,26),a);
+ [display addSubview:a->lcd_color];
+ a->smooth_edges=PlayCheckbox(@"Smooth edges",NSMakeRect(191,106,176,26),a);
+ [display addSubview:a->smooth_edges];
+ a->stereo_sbs=PlayCheckbox(@"Side-by-side 3D",NSMakeRect(367,106,176,26),a);
+ [display addSubview:a->stereo_sbs];
+ [display addSubview:a->customTextures];
+ [display addSubview:Button(@"Open Texture Folder…",NSMakeRect(268,159,210,32),a,@selector(openTextures:))];
+ [display addSubview:Label(@"Reopen to apply. LCD colors approximate the original display.",NSMakeRect(15,134,528,22),12)];
+ a->stereo_sbs.toolTip=@"For 3D games on displays that combine left and right views.";
  [a updatePlayControls];
 
  [controls addSubview:Label(@"Select an action to change its keyboard key, controller button or stick.",NSMakeRect(15,283,528,25))];
- auto* scroll=[[[NSScrollView alloc]initWithFrame:NSMakeRect(15,81,528,198)]autorelease];scroll.hasVerticalScroller=YES;scroll.borderType=NSBezelBorder;
+ auto* scroll=[[[NSScrollView alloc]initWithFrame:NSMakeRect(15,112,528,167)]autorelease];scroll.hasVerticalScroller=YES;scroll.borderType=NSBezelBorder;
  a->table=[[[NSTableView alloc]initWithFrame:scroll.bounds]autorelease];a->table.rowHeight=28;a->table.allowsMultipleSelection=NO;a->table.dataSource=a;a->table.delegate=a;
  for(auto col:{std::pair{@"action",@"Action"},std::pair{@"binding",@"Binding"}}){auto* c=[[[NSTableColumn alloc]initWithIdentifier:col.first]autorelease];c.title=col.second;c.width=[col.first isEqualToString:@"action"]?214:292;[a->table addTableColumn:c];}
  scroll.documentView=a->table;[controls addSubview:scroll];
+ a->stylus=PlayCheckbox(@"Use right stick as stylus · Press R3 to touch the lower screen",NSMakeRect(15,80,528,26),a);
+ a->stylus.state=a->model->play.controller_stylus ? NSControlStateValueOn : NSControlStateValueOff;
+ [controls addSubview:a->stylus];
  a->bind=Button(@"Change binding…",NSMakeRect(15,44,164,32),a,@selector(change:));a->bind.enabled=NO;[controls addSubview:a->bind];[controls addSubview:Button(@"Restore default controls",NSMakeRect(189,44,190,32),a,@selector(reset:))];
  a->status=Label(@"Controls apply on Save.",NSMakeRect(15,8,528,30));[controls addSubview:a->status];
  [root addSubview:Button(@"Cancel",NSMakeRect(402,18,90,32),a,@selector(cancel:))];auto* save=Button(@"Save",NSMakeRect(502,18,100,32),a,@selector(save:));save.keyEquivalent=@"\r";[root addSubview:save];
@@ -465,9 +566,10 @@ void ShowPreferences(){
 std::string Welcome(){
  @autoreleasepool{
  startup_rom.clear();auto* a=[[CaraWelcomeActions alloc]init];welcome_window=[[NSWindow alloc]initWithContentRect:NSMakeRect(0,0,600,400) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];welcome_window.title=@"Cara";welcome_window.releasedWhenClosed=NO;welcome_window.delegate=a;
- welcome_window.contentView=[[[CaraPreferencesRoot alloc]initWithFrame:welcome_window.contentView.bounds]autorelease];auto* root=welcome_window.contentView;auto* icon=[[[NSImageView alloc]initWithFrame:NSMakeRect(248,255,104,104)]autorelease];icon.image=NSApp.applicationIconImage;[root addSubview:icon];
- auto* title=Label(@"Welcome to Cara",NSMakeRect(50,206,500,42),30);title.alignment=NSTextAlignmentCenter;[root addSubview:title];auto* body=Label(@"Choose a Nintendo 3DS game to begin.\nAdjust emulation, display and controls in Settings.",NSMakeRect(50,139,500,52),15);body.alignment=NSTextAlignmentCenter;[root addSubview:body];
- auto* open=Button(@"Open Game…",NSMakeRect(187,83,226,40),a,@selector(open:));open.keyEquivalent=@"\r";[root addSubview:open];[root addSubview:Button(@"Settings…",NSMakeRect(235,35,130,32),a,@selector(settings:))];
+ BuildLibrary(welcome_window, ^(NSURL* url) {
+     startup_rom=url.fileSystemRepresentation;
+     [NSApp stopModalWithCode:NSModalResponseOK];
+ });
  NativeGameMenu::Install();[welcome_window center];[welcome_window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];[NSApp runModalForWindow:welcome_window];[welcome_window close];[welcome_window release];welcome_window=nil;[a release];return startup_rom;
  }
 }
@@ -502,9 +604,22 @@ int SelfTest(const std::string& out){
   [a selectSettingsTab:a->tab_buttons[1]];
   require(a->tab_buttons[0].state==NSControlStateValueOff &&
           a->tab_buttons[1].state==NSControlStateValueOn,"Display tab selection failed");
-  a->doubleResolution.state=NSControlStateValueOn; [a changePlayOption:a->doubleResolution];
+  [a->renderScale selectItemAtIndex:3]; [a changePlayOption:a->renderScale];
+  a->customTextures.state=NSControlStateValueOn; [a changePlayOption:a->customTextures];
   [a->scale selectItemWithTag:static_cast<NSInteger>(DisplayScale::Lossless4x)];[a changePlayOption:a->scale];
   snapshot(settings_window,"display.png");
+#ifdef CARA_MAC_ATLAS_PIPELINE
+  [a selectSettingsTab:a->tab_buttons[3]];
+  require(a->tab_buttons[3].state==NSControlStateValueOn && a->predictiveShaders,
+          "Shaders tab missing");
+  [a->predictiveShaders selectItemAtIndex:0];
+  [a changePlayOption:a->predictiveShaders];
+  require(a->model->play.predictive_shaders == ShaderPrediction::Automatic &&
+          !a->model->play.UsePredictiveShaders(),"unqualified Mac enabled automatic prediction");
+  [a->predictiveShaders selectItemAtIndex:1];
+  [a changePlayOption:a->predictiveShaders];
+  snapshot(settings_window,"shaders.png");
+#endif
   [a selectSettingsTab:a->tab_buttons[2]];
   require(a->tab_buttons[1].state==NSControlStateValueOff &&
           a->tab_buttons[2].state==NSControlStateValueOn,"Controls tab selection failed");
@@ -550,8 +665,11 @@ int SelfTest(const std::string& out){
       &&saved.buttons[1].value==button&&saved.analogs[0].controller==analog,"binding persistence failed");
   require(SwapBinding()==swap,"swap controller persistence failed");
   require(saved.backend==(MacPreferences::JitAvailable()?"jit":"fastinterp"),"backend persistence failed");
+#ifdef CARA_MAC_ATLAS_PIPELINE
+  require(saved.play.UsePredictiveShaders(),"shader prediction setting did not persist");
+#endif
   require(saved.play.guest_clock_percent==155 && saved.play.maximum_speed_percent==125 &&
-          saved.play.double_resolution && saved.play.display_scale==DisplayScale::Lossless4x,
+          saved.play.render_scale==4 && saved.play.custom_textures && saved.play.display_scale==DisplayScale::Lossless4x,
           "play settings persistence failed");
   const auto applied = TakeSavedPlaySettings();
   require(applied && *applied==saved.play,"Save did not publish the runtime play settings");
@@ -588,7 +706,7 @@ int SelfTest(const std::string& out){
   ApplyLayout({});
   const auto restored=ActivateGameSettings(test_title);
   require(restored && !restored->instant_resume && restored->guest_clock_percent==155 &&
-          restored->double_resolution && Desktop::screens.mode==Desktop::Mode::Pip &&
+          restored->render_scale==4 && restored->custom_textures && Desktop::screens.mode==Desktop::Mode::Pip &&
           Desktop::screens.x==.25 && Desktop::screens.percent==34 &&
           SwapBinding()==MacPreferences::Keyboard(SDL_SCANCODE_TAB),"game settings restore failed");
   InheritGlobal(profile);

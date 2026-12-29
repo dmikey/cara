@@ -124,7 +124,7 @@ class ShaderProgramManager {
 public:
     ShaderProgramManager(bool separable, UnusedQuaternion::Policy unused_quaternion_policy = {});
     ~ShaderProgramManager();
-#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+#if defined(CARA_IOS_GLES) && (defined(CARA_IOS) || defined(CARA_MAC_ATLAS_PIPELINE))
     static void SetPredictiveWarmup(bool enabled);
     static bool PredictiveWarmupEnabled();
     void WarmNextProgram(std::chrono::steady_clock::time_point deadline);

@@ -14,6 +14,12 @@ bool LodePNGImageInterface::DecodePNG(std::vector<u8>& dst, u32& width, u32& hei
     image.version = PNG_IMAGE_VERSION;
     if (!png_image_begin_read_from_file(&image, path.c_str()))
         return false;
+    // Never allocate from unbounded dimensions supplied by a texture pack.
+    if (image.width > 8192 || image.height > 8192 ||
+        static_cast<u64>(image.width) * image.height > 16 * 1024 * 1024) {
+        png_image_free(&image);
+        return false;
+    }
     image.format = PNG_FORMAT_RGBA;
     dst.resize(PNG_IMAGE_SIZE(image));
     const bool okay = png_image_finish_read(&image, nullptr, dst.data(), 0, nullptr) != 0;

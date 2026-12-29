@@ -6,6 +6,8 @@
 #pragma once
 
 #include <memory>
+#include "stylus.h"
+struct _SDL_GameController;
 #include "core/frontend/input.h"
 #include "cara/presentation_guard.h"
 #include "cara/native_mac/keyboard_latch.h"
@@ -21,6 +23,11 @@ public:
     ~EmuWindow_SDL2();
 
     void SwapBuffers() override;
+    void SetStylus(bool enabled) {
+        ReleaseStylus();
+        stylus_enabled = enabled;
+        next_pad_check = 0;
+    }
     u32 GetIntegerOutputScale() const override { return integer_output_scale; }
     bool ShouldPresentFrame() override;
     void SetPresentationOptions(u32 output_scale, bool adaptive_frame_skip);
@@ -33,6 +40,7 @@ public:
     };
     StateCommand TakeStateCommand();
     void StateCompleted(bool saved, unsigned slot);
+    void CapturePreview(const std::string& path);
     bool TakeBenchmarkStop();
     void BeginBenchmark();
     // Drain normal work, or join/reclaim a failed context before core teardown.
@@ -54,6 +62,12 @@ public:
     bool IsOpen() const;
 
 private:
+    void PollStylus();
+    void ReleaseStylus();
+    Cara::Stylus stylus;
+    _SDL_GameController* stylus_pad = nullptr;
+    u32 stylus_tick = 0, next_pad_check = 0;
+    bool stylus_enabled = false;
     void NativeFrameDiagnostics();
     // Explicit diagnostic benchmark guard; interactive windows retain their behavior.
     void ValidateDiagnosticGeometry(const char* boundary, bool record = false) const;

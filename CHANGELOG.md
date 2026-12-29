@@ -2,12 +2,21 @@
 
 ## Latest changes
 
+### Apple development builds
+
+- Browse covers in the new Mac library. Search, see recent games, mark favorites, check a file and change its artwork.
+- Instant Resume and periodic recovery now work on iPhone and iPad too. Save slots show dates and pictures for new captures.
+- Use a controller’s right stick as a stylus. Click it to tap or hold it to drag. On mobile, find the option to hide touch controls under **Controls**.
+- Choose a 3D resolution from 1× to 4×. Optional effects include gentler LCD colors, smoother edges and side-by-side output for games that supply a second view. LCD colors are approximate.
+- Install extracted PNG texture packs by game ID. Mac opens the texture folder. On iPhone and iPad use **Library & storage → Import texture pack**.
+- Manage previously seen shaders and clear the cache without removing games, covers or saves. [Automatic tuning and limits](docs/apple-predictive-shaders.md).
+
 ### iPhone and iPad
 
 - Choose **Check File** in game details to check for damaged or unsupported games and see why a file cannot open.
 - See offline compatibility notes and test results for identified games. Each report names the hardware and scene tested.
 - Cached covers and custom images load independently of online artwork searches. A failed download can be retried on a later library refresh.
-- Try **Predictive Shader Compilation** in Display to prepare previously seen graphics effects between frames. This option is off by default.
+- Use **Automatic game tuning** in Display or turn it off to set **Predictive Shader Compilation** yourself.
 
 ### Mac
 

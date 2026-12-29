@@ -67,6 +67,9 @@ void QueueLUT(DriverTransactions::LUTBody body, GLuint texture, unsigned unit, G
 #endif
 void Flush();
 void Drain();
+#ifdef CARA_MAC_ATLAS_PIPELINE
+bool CanWarmProgram();
+#endif
 void SubmitHost(std::function<void()> job,std::size_t bytes=0);
 void UploadBufferOwned(GLenum target,GLintptr offset,std::vector<std::uint8_t> bytes,
                        bool orphan,GLsizeiptr fullsize,bool check_error=false,std::shared_ptr<void> reservation={},GLsizeiptr map_reserved_size=0);

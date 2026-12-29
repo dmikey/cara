@@ -2,6 +2,7 @@
 // Licensed under GPLv2 or any later version
 // Refer to the license.txt file included.
 
+#include <cinttypes>
 #include <fmt/format.h>
 #include "common/file_util.h"
 #include "core.h"
@@ -84,7 +85,7 @@ void CustomTexCache::FindCustomTextures(u64 program_id) {
             u64 hash;
             u32 format; // unused
             // TODO: more modern way of doing this
-            if (std::sscanf(file.virtualName.c_str(), "tex1_%ux%u_%lX_%u.", &width, &height, &hash, &format) == 4) {
+            if (std::sscanf(file.virtualName.c_str(), "tex1_%9ux%9u_%16" SCNx64 "_%9u.", &width, &height, &hash, &format) == 4) {
                 AddTexturePath(hash, file.physicalName);
             }
         }
@@ -92,32 +93,35 @@ void CustomTexCache::FindCustomTextures(u64 program_id) {
 }
 
 void CustomTexCache::PreloadTextures() {
-    for (const auto& path : custom_texture_paths) {
-        LoadTexture(path.second);
+    // Invalid images remove their own entries. Advance before decoding.
+    for (auto it = custom_texture_paths.begin(); it != custom_texture_paths.end();) {
+        const auto& path = (it++)->second;
+        LoadTexture(path);
     }
 }
 
 const CustomTexInfo* CustomTexCache::LoadTexture(const CustomTexPathInfo& path_info) {
     const auto& image_interface = Core::System::GetInstance().GetImageInterface();
-    auto& tex_info = custom_textures[path_info.hash];
-    auto* result = &tex_info;
-    if (image_interface->DecodePNG(tex_info.tex, tex_info.width, tex_info.height, path_info.path)) {
-        // Make sure the texture size is a power of 2
-        if (!(tex_info.width & (tex_info.width - 1)) &&
-            !(tex_info.height & (tex_info.height - 1))) {
-            LOG_DEBUG(Render_OpenGL, "Loaded custom texture from {}", path_info.path);
-            FlipCustomTexture(reinterpret_cast<u32*>(tex_info.tex.data()), tex_info.width, tex_info.height);
-            tex_info.hash = path_info.hash;
-        } else {
-            LOG_ERROR(Render_OpenGL, "Texture {} size is not a power of 2", path_info.path);
-            custom_textures.erase(path_info.hash);
-            custom_texture_paths.erase(path_info.hash);
-            result = nullptr;
-        }
-    } else {
+    CustomTexInfo candidate{};
+    const auto hash = path_info.hash;
+    if (!image_interface ||
+        !image_interface->DecodePNG(candidate.tex, candidate.width, candidate.height, path_info.path)) {
         LOG_ERROR(Render_OpenGL, "Failed to load custom texture {}", path_info.path);
+    } else if (!candidate.width || !candidate.height ||
+               (candidate.width & (candidate.width - 1)) ||
+               (candidate.height & (candidate.height - 1)) ||
+               u64(candidate.width) * candidate.height > UINT32_MAX / 4 ||
+               candidate.tex.size() != u64(candidate.width) * candidate.height * 4) {
+        LOG_ERROR(Render_OpenGL, "Invalid custom texture dimensions or data: {}", path_info.path);
+    } else {
+        LOG_DEBUG(Render_OpenGL, "Loaded custom texture from {}", path_info.path);
+        FlipCustomTexture(reinterpret_cast<u32*>(candidate.tex.data()), candidate.width, candidate.height);
+        candidate.hash = hash;
+        return &custom_textures.emplace(hash, std::move(candidate)).first->second;
     }
-    return result;
+    // A failed replacement must remain a cache miss on subsequent draws.
+    custom_texture_paths.erase(hash);
+    return nullptr;
 }
 
 } // namespace Core

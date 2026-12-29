@@ -8,6 +8,13 @@ FOUNDATION_EXPORT NSNotificationName const CaraInputHubDidChangeNotification;
 @interface CaraInputHub : NSObject
 @property(nonatomic) BOOL active;
 @property(nonatomic,readonly) CGPoint touchPoint;
+@property(nonatomic) BOOL stylusEnabled;
+@property(nonatomic,readonly) BOOL stylusVisible;
+@property(nonatomic,readonly) BOOL stylusMoving;
+@property(nonatomic,readonly) BOOL controllerHasStylus;
+@property(nonatomic,readonly) BOOL stylusDown;
+@property(nonatomic,readonly) CGPoint stylusPosition;
+- (void)advanceStylus:(double)seconds;
 // Surface sources merge with hardware; clearing one source cannot release another.
 - (void)updateSurface:(NSString*)source buttons:(NSSet<NSString*>*)buttons circle:(CGPoint)circle cstick:(CGPoint)cstick touch:(CGPoint)touch;
 - (void)clearSurfaces;

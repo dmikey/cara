@@ -16,6 +16,9 @@
 #include <utility>
 #include <vector>
 #include <SDL.h>
+#ifdef __APPLE__
+#include "cara/native_mac/stylus.h"
+#endif
 #include "common/assert.h"
 #include "common/logging/log.h"
 #include "common/math_util.h"
@@ -88,6 +91,9 @@ public:
 
     bool GetButton(int button) const {
         std::lock_guard lock{mutex};
+#ifdef __APPLE__
+        if (Cara::stylus_mask.Reserved(sdl_joystick.get(), button, true)) return 0;
+#endif
         return state.buttons.at(button);
     }
 
@@ -98,6 +104,9 @@ public:
 
     float GetAxis(int axis) const {
         std::lock_guard lock{mutex};
+#ifdef __APPLE__
+        if (Cara::stylus_mask.Reserved(sdl_joystick.get(), axis, false)) return 0;
+#endif
         return state.axes.at(axis) / 32767.0f;
     }
 

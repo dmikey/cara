@@ -22,24 +22,24 @@ game behavior.
 - **Record gameplay on iPhone and iPad.** New in 0.1.1, **Menu → Record MP4**
   captures both screens and game audio without the touch controls. Tap
   **Stop Recording**, then open **Cara → Recordings** in Files to share your clip.
-- **A library you can make your own.** On iPhone and iPad, import games from
-  Files, organize favorites, and choose game artwork.
-- **Touch or controller play.** Customize touch skins on iPhone and iPad, or
-  use a supported controller. Controller and keyboard options vary by platform.
-- **Save your place.** Resume from per-game save states. On iPhone and iPad,
-  choose an iCloud Drive folder to sync your in-game saves and compatible
-  save states. Keep regular in-game saves when updating Cara.
-- **Check a game on iPhone or iPad (development builds).** Choose **Check File**
-  in game details to check the file and see available compatibility notes.
-  Reports identify the test device and scene. Your custom covers stay in place.
-- **Prepare shaders between frames (development builds).** Turn on **Predictive
-  Shader Compilation** in Display to reuse shader combinations from earlier
-  sessions on iPhone and iPad. [How it works](docs/ios-library-and-shaders.md)
-- **Mac development builds.** Save graphics, controls, screen layout and
-  performance preferences in [per-game settings](docs/mac-settings.md#per-game-settings).
-  With [Instant Resume and crash recovery](docs/mac-resume.md) enabled, Cara
-  tries to load the latest compatible checkpoint when you reopen a game,
-  even after a crash. Automatic checkpoints leave your manual saves untouched.
+- **Browse your library.** Search games, mark favorites and pick your own
+  cover art. **Check File** explains common launch problems. Where available,
+  compatibility notes show which device and part of the game we tested.
+- **Pick up where you left off.** Instant Resume keeps automatic recovery
+  points separate from your numbered saves. Look for the picture and date
+  to find a moment you remember. Keep using in-game saves for long-term progress.
+- **Play your way.** Save settings for individual games. On iPhone and iPad,
+  hide touch controls when a gamepad connects. On Mac, iPhone and iPad,
+  turn on **Right stick as stylus** and press the stick to tap or hold to drag.
+- **Choose a sharper picture.** Try 2×, 3× or 4× 3D resolution, custom PNG
+  textures or smoother edges. Return to 1× if a demanding scene slows down.
+- **Prepare familiar scenes.** Cara can use time between frames to prepare
+  effects from previous sessions. [Shader settings and tested profiles](docs/apple-predictive-shaders.md)
+  explain where this runs automatically.
+
+These Apple features describe the development builds. Store versions can differ.
+On iPhone and iPad you can also sync compatible saves through iCloud Drive.
+
 - **Play straight from supported archives.** The Apple apps open compatible
   single-game ZIP and 7z archives and Azahar’s `.z3ds` and `.zcci` cartridge
   images. See the [compressed cartridge guide](docs/native-mac-dev.md#zip-cartridge-images).

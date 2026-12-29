@@ -138,6 +138,7 @@ private:
     OGLTexture bg_texture;
 
     /// Display information for top and bottom screens respectively
+    bool stereo_frame = false;
     std::array<ScreenInfo, 3> screen_infos;
 
     // Shader uniform location indices

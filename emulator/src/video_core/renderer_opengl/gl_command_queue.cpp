@@ -590,6 +590,17 @@ void Flush() {
 #endif
  q.Submit([batch] { for(auto& job:batch->jobs)job(); },bytes);++stats.submitted_batches;
 }
+#ifdef CARA_MAC_ATLAS_PIPELINE
+bool CanWarmProgram() {
+    auto* active = owner.load();
+    if (!active) return true; // The frontend owns the current context directly.
+    Producer();
+    if (!pending.empty()) return false;
+    const auto state = active->GetStats();
+    return state.accepting && state.worker_running && !state.poisoned &&
+           !state.resetting && !state.live_jobs;
+}
+#endif
 void Drain() {auto* active=owner.load();if(!active)return;auto& q=*active;if(q.IsWorkerThread())throw std::logic_error("GL Drain on worker");Flush();q.Drain();}
 void SubmitHost(std::function<void()> job,std::size_t bytes) {auto& q=Owner();Producer();Flush();q.Submit(std::move(job),bytes);}
 void Uninstall() {

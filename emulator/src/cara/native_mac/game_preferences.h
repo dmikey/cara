@@ -79,6 +79,12 @@ inline bool ValidProfile(const std::string& text, u64 title) {
             if (eq == line.npos) return false;
             const auto key = Trim(line.substr(0, eq));
             const auto value = ini.Get(section, key);
+            if (section == "Play" && key == "controller_stylus" && value.empty()) continue;
+            // Older profiles stored the resolution as a single boolean.
+            if (section == "Renderer" && value.empty() &&
+                (key == "lcd_color" || key == "smooth_edges" || key == "stereo_sbs" ||
+                 key == "render_scale" || key == "custom_textures" || key == "predictive_shaders"))
+                continue;
             if (section == "Controls") {
                 // Controller packages may serialize their keys in a different order.
                 if (value.empty() || !Common::ParamPackage(value).Has("engine")) return false;

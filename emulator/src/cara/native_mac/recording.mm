@@ -5,6 +5,8 @@
 #import <OpenGL/gl3.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #include "recording.h"
+#import "ios/state_preview.h"
+#import <ImageIO/ImageIO.h>
 #include <algorithm>
 #include <chrono>
 #include <cstring>
@@ -16,6 +18,75 @@ void Report(NSString* reason) {
     alert.messageText = @"Could not save recording";
     alert.informativeText = reason;
     [alert runModal];
+}
+
+static NSData* ReadFrame(int x,int y,int w,int h, GLenum source) {
+    NSMutableData* data = [[NSMutableData alloc] initWithLength:size_t(w)*h*4];
+    GLint fbo, buffer, pack, align, length, rows, skip;
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING,&fbo);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER,0);
+    glGetIntegerv(GL_READ_BUFFER,&buffer);
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING,&pack);
+    glGetIntegerv(GL_PACK_ALIGNMENT,&align);
+    glGetIntegerv(GL_PACK_ROW_LENGTH,&length);
+    glGetIntegerv(GL_PACK_SKIP_ROWS,&rows);
+    glGetIntegerv(GL_PACK_SKIP_PIXELS,&skip);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER,0);
+    glReadBuffer(source);
+    glPixelStorei(GL_PACK_ALIGNMENT,4);
+    glPixelStorei(GL_PACK_ROW_LENGTH,0);
+    glPixelStorei(GL_PACK_SKIP_ROWS,0);
+    glPixelStorei(GL_PACK_SKIP_PIXELS,0);
+    glReadPixels(x,y,w,h,GL_BGRA,GL_UNSIGNED_BYTE,data.mutableBytes);
+    glPixelStorei(GL_PACK_SKIP_PIXELS,skip);
+    glPixelStorei(GL_PACK_SKIP_ROWS,rows);
+    glPixelStorei(GL_PACK_ROW_LENGTH,length);
+    glPixelStorei(GL_PACK_ALIGNMENT,align);
+    glReadBuffer(buffer);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER,pack);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER,fbo);
+    return data;
+}
+
+// Save only the last displayed frame, never the desktop. No readback occurs
+// during normal gameplay. A missing preview does not invalidate a saved game.
+void CapturePreview(const std::string& path,int w,int h) {
+    if (w<2 || h<2 || size_t(w)*h>32*1024*1024) return;
+    @autoreleasepool {
+        @try {
+            NSURL* state=[NSURL fileURLWithFileSystemRepresentation:path.c_str() isDirectory:NO relativeToURL:nil];
+            NSData* data=ReadFrame(0,0,w,h,GL_FRONT);
+            if (!data.length) return;
+            CGColorSpaceRef rgb=CGColorSpaceCreateDeviceRGB();
+            const CGBitmapInfo format=kCGBitmapByteOrder32Little|CGBitmapInfo(kCGImageAlphaNoneSkipFirst);
+            CGDataProviderRef provider=CGDataProviderCreateWithCFData((__bridge CFDataRef)data);
+            CGImageRef image=CGImageCreate(w,h,8,32,size_t(w)*4,rgb,format,provider,nullptr,false,kCGRenderingIntentDefault);
+            CGDataProviderRelease(provider);
+            const auto scale=std::min({1.,320./w,240./h});
+            const size_t width=std::max(1,int(w*scale)), height=std::max(1,int(h*scale));
+            CGContextRef target=CGBitmapContextCreate(nullptr,width,height,8,width*4,rgb,format);
+            CGColorSpaceRelease(rgb);
+            if (target && image) {
+                CGContextTranslateCTM(target,0,height);
+                CGContextScaleCTM(target,1,-1);
+                CGContextDrawImage(target,CGRectMake(0,0,width,height),image);
+                CGImageRef thumb=CGBitmapContextCreateImage(target);
+                NSMutableData* jpeg=[NSMutableData data];
+                CGImageDestinationRef output=CGImageDestinationCreateWithData((__bridge CFMutableDataRef)jpeg,CFSTR("public.jpeg"),1,nullptr);
+                if (output && thumb) {
+                    CGImageDestinationAddImage(output,thumb,nullptr);
+                    if (CGImageDestinationFinalize(output))
+                        CaraWritePreview(state,CaraPreviewURL(state),jpeg);
+                }
+                if (output) CFRelease(output);
+                if (thumb) CGImageRelease(thumb);
+            }
+            if (target) CGContextRelease(target);
+            if (image) CGImageRelease(image);
+        } @catch (NSException*) {
+            NSLog(@"Cara could not generate a slot preview.");
+        }
+    }
 }
 
 void Present(int w, int h, bool wide) {
@@ -30,30 +101,7 @@ void Present(int w, int h, bool wide) {
             w=unit*16; h=unit*9;
         }
         auto now = Clock::now();
-        NSMutableData* data = [[NSMutableData alloc] initWithLength:size_t(w)*h*4];
-        GLint fbo, buffer, pack, align, length, rows, skip;
-        glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING,&fbo);
-        glBindFramebuffer(GL_READ_FRAMEBUFFER,0);
-        glGetIntegerv(GL_READ_BUFFER,&buffer);
-        glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING,&pack);
-        glGetIntegerv(GL_PACK_ALIGNMENT,&align);
-        glGetIntegerv(GL_PACK_ROW_LENGTH,&length);
-        glGetIntegerv(GL_PACK_SKIP_ROWS,&rows);
-        glGetIntegerv(GL_PACK_SKIP_PIXELS,&skip);
-        glBindBuffer(GL_PIXEL_PACK_BUFFER,0);
-        glReadBuffer(GL_BACK);
-        glPixelStorei(GL_PACK_ALIGNMENT,4);
-        glPixelStorei(GL_PACK_ROW_LENGTH,0);
-        glPixelStorei(GL_PACK_SKIP_ROWS,0);
-        glPixelStorei(GL_PACK_SKIP_PIXELS,0);
-        glReadPixels(x,y,w,h,GL_BGRA,GL_UNSIGNED_BYTE,data.mutableBytes);
-        glPixelStorei(GL_PACK_SKIP_PIXELS,skip);
-        glPixelStorei(GL_PACK_SKIP_ROWS,rows);
-        glPixelStorei(GL_PACK_ROW_LENGTH,length);
-        glPixelStorei(GL_PACK_ALIGNMENT,align);
-        glReadBuffer(buffer);
-        glBindBuffer(GL_PIXEL_PACK_BUFFER,pack);
-        glBindFramebuffer(GL_READ_FRAMEBUFFER,fbo);
+        NSData* data = ReadFrame(x,y,w,h,GL_BACK);
         dispatch_async(queue, ^{
             @autoreleasepool { if (session.load()==id) Picture(data,w,h,now); }
             dispatch_semaphore_signal(pictures);
@@ -129,6 +177,30 @@ void Cara::Recording::DrawFPS(int width, int height, bool wide, int fps, int spe
     span(77,2,1,7,rule);
     glyph(82,15,label); glyph(86,11,label); glyph(90,16,label);
     value(96,clock); glyph(109,17,number);
+    glColorMask(mask[0],mask[1],mask[2],mask[3]);
+    glScissor(box[0],box[1],box[2],box[3]);
+    if (!scissor) glDisable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER,fbo);
+}
+
+void Cara::Recording::DrawPointer(Pointer pointer) {
+    GLint fbo, box[4];
+    GLboolean mask[4];
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,&fbo);
+    glGetIntegerv(GL_SCISSOR_BOX,box);
+    glGetBooleanv(GL_COLOR_WRITEMASK,mask);
+    const auto scissor=glIsEnabled(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER,0);
+    glEnable(GL_SCISSOR_TEST);
+    glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+    constexpr GLfloat outline[]{0,0,0,1}, hover[]{1,1,1,1}, pressed[]{.1f,.95f,.8f,1};
+    for (int radius : {3,1}) {
+        const auto* color=radius==3 ? outline : pointer.down ? pressed : hover;
+        glScissor(pointer.x-radius,pointer.y-10,2*radius+1,21);
+        glClearBufferfv(GL_COLOR,0,color);
+        glScissor(pointer.x-10,pointer.y-radius,21,2*radius+1);
+        glClearBufferfv(GL_COLOR,0,color);
+    }
     glColorMask(mask[0],mask[1],mask[2],mask[3]);
     glScissor(box[0],box[1],box[2],box[3]);
     if (!scissor) glDisable(GL_SCISSOR_TEST);

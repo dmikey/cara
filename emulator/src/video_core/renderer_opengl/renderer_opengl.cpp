@@ -35,6 +35,7 @@
 #include "core/frontend/emu_window.h"
 #include "core/frontend/framebuffer_layout.h"
 #include "core/hw/gpu.h"
+#include "cara/lcd_options.h"
 #include "core/hw/hw.h"
 #include "core/hw/lcd.h"
 #include "core/memory.h"
@@ -543,6 +544,20 @@ out vec4 color;
 uniform sampler2D color_texture;
 void main() {
     color = texture(color_texture, frag_tex_coord);
+#ifdef CARA_SMOOTH
+    vec2 d = vec2(0.5) / vec2(textureSize(color_texture, 0));
+    vec2 lo = d, hi = vec2(1.0) - d;
+    color = 0.5 * color + 0.125 * (
+        texture(color_texture, clamp(frag_tex_coord + d,lo,hi)) +
+        texture(color_texture, clamp(frag_tex_coord - d,lo,hi)) +
+        texture(color_texture, clamp(frag_tex_coord + vec2(d.x,-d.y),lo,hi)) +
+        texture(color_texture, clamp(frag_tex_coord + vec2(-d.x,d.y),lo,hi)));
+#endif
+#ifdef CARA_LCD
+    // Visual approximation only. Preserve black and white and reduce saturation.
+    float luma = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));
+    color.rgb = mix(vec3(luma), color.rgb, 0.84);
+#endif
 }
 )";
 
@@ -736,7 +751,16 @@ void RendererOpenGL::SwapBuffers() {
     state.viewport.height = layout.height;
     state.Apply();
 
-    for (int i : {0, 2}) {
+    const auto& fb = GPU::g_regs.framebuffer_config[0];
+    const PAddr right = fb.active_fb == 0 ? fb.address_right1 : fb.address_right2;
+    const PAddr left = fb.active_fb == 0 ? fb.address_left1 : fb.address_left2;
+    const u64 bytes = u64(fb.stride) * fb.height;
+    stereo_frame = Cara::lcd_options.stereo && fb.address_right1 && fb.address_right2 &&
+        right != left && bytes && u64(right) + bytes <= (1ULL << 32) &&
+        VideoCore::Memory()->IsValidPhysicalAddress(right) &&
+        VideoCore::Memory()->IsValidPhysicalAddress(right + bytes - 1);
+    for (int i : {0, 1, 2}) {
+        if (i == 1 && !stereo_frame) continue;
         int fb_id = i == 2 ? 1 : 0;
         const auto& framebuffer = GPU::g_regs.framebuffer_config[fb_id];
 
@@ -1329,6 +1353,8 @@ void RendererOpenGL::InitOpenGLObjects() {
     if (GLES) {
         frag_source += fragment_shader_precision_OES;
     }
+    if (Cara::lcd_options.lcd) frag_source += "\n#define CARA_LCD\n";
+    if (Cara::lcd_options.smooth) frag_source += "\n#define CARA_SMOOTH\n";
     if (!Settings::values.pp_shader_name.empty()) {
         std::string pp_shader = FileUtil::GetUserPath(FileUtil::UserPath::ShaderDir) +
                                 Settings::values.pp_shader_name + ".glsl";
@@ -1600,7 +1626,7 @@ void RendererOpenGL::DrawLCDTextures(const Layout::FramebufferLayout& layout, bo
     const auto& bottom_screen = layout.bottom_screen;
     const auto& bottom_texcoords = screen_infos[2].display_texcoords;
 
-    const std::array<ScreenRectVertex, 8> vertices = {{
+    std::array<ScreenRectVertex, 12> vertices = {{
         // top screen
         ScreenRectVertex(top_screen.left, top_screen.top, top_texcoords.bottom, top_texcoords.left),
         ScreenRectVertex(top_screen.left, top_screen.top + top_screen.GetHeight(),
@@ -1620,9 +1646,22 @@ void RendererOpenGL::DrawLCDTextures(const Layout::FramebufferLayout& layout, bo
         ScreenRectVertex(bottom_screen.left + bottom_screen.GetWidth(),
                          bottom_screen.top + bottom_screen.GetHeight(), bottom_texcoords.top,
                          bottom_texcoords.right),
+        // Extra vertices are used only when a game supplies a right eye.
+        ScreenRectVertex(0,0,0,0), ScreenRectVertex(0,0,0,0),
+        ScreenRectVertex(0,0,0,0), ScreenRectVertex(0,0,0,0),
     }};
+    if (stereo_frame) {
+        const auto mid = top_screen.left + top_screen.GetWidth()/2;
+        const auto& r = screen_infos[1].display_texcoords;
+        vertices[2] = ScreenRectVertex(mid, top_screen.top, top_texcoords.bottom, top_texcoords.right);
+        vertices[3] = ScreenRectVertex(mid, top_screen.bottom, top_texcoords.top, top_texcoords.right);
+        vertices[8] = ScreenRectVertex(mid, top_screen.top, r.bottom, r.left);
+        vertices[9] = ScreenRectVertex(mid, top_screen.bottom, r.top, r.left);
+        vertices[10] = ScreenRectVertex(top_screen.right, top_screen.top, r.bottom, r.right);
+        vertices[11] = ScreenRectVertex(top_screen.right, top_screen.bottom, r.top, r.right);
+    }
     // prefer `glBufferData` than `glBufferSubData` on mobile device
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices.data(), GL_STREAM_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, (stereo_frame ? 12 : 8) * sizeof(ScreenRectVertex), vertices.data(), GL_STREAM_DRAW);
 
     // Draws texture to the emulator window,
     // rotating the texture to correct for the 3DS's LCD rotation.
@@ -1637,6 +1676,10 @@ void RendererOpenGL::DrawLCDTextures(const Layout::FramebufferLayout& layout, bo
         float src_height = screen_info.texture.height * Settings::values.resolution_factor;
         glUniform4f(uniform_resolution, res_width, res_height, src_width, src_height);
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        if (stereo_frame) {
+            OpenGLState::BindTexture2D(0, screen_infos[1].display_texture);
+            glDrawArrays(GL_TRIANGLE_STRIP, 8, 4);
+        }
     };
     // The smaller top LCD is the foreground inset in swapped Mac PiP.
 #if defined(CARA_MAC_ATLAS_PIPELINE)

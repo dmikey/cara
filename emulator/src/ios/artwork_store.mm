@@ -4,6 +4,18 @@
 #import <CommonCrypto/CommonDigest.h>
 #include <cmath>
 
+#if TARGET_OS_OSX
+static NSImage* ArtworkFromCG(CGImageRef cg) { return [[NSImage alloc] initWithCGImage:cg size:NSZeroSize]; }
+static NSData* ArtworkJPEG(NSImage* image,double quality) {
+    CGImageRef cg=[image CGImageForProposedRect:nullptr context:nil hints:nil];
+    if(!cg) return nil;
+    return [[[NSBitmapImageRep alloc] initWithCGImage:cg] representationUsingType:NSBitmapImageFileTypeJPEG properties:@{NSImageCompressionFactor:@(quality)}];
+}
+#else
+static UIImage* ArtworkFromCG(CGImageRef cg) { return [UIImage imageWithCGImage:cg]; }
+#define ArtworkJPEG UIImageJPEGRepresentation
+#endif
+
 static const NSUInteger CaraArtworkMaxBytes=12*1024*1024;
 static NSString* ArtworkKey(NSURL* game, BOOL legacy=NO) {
     NSData* data=[game.URLByStandardizingPath.absoluteString dataUsingEncoding:NSUTF8StringEncoding];
@@ -43,7 +55,7 @@ static BOOL ArtworkCatalogNameIsValid(NSString* name) {
         [name.pathExtension.lowercaseString isEqual:@"png"] && ![name containsString:@".."] &&
         ![name containsString:@":"];
 }
-static UIImage* ArtworkImage(NSData* data,NSUInteger maximum) {
+static CaraArtImage* ArtworkImage(NSData* data,NSUInteger maximum) {
     if(!data.length || data.length>CaraArtworkMaxBytes) return nil;
     CGImageSourceRef source=CGImageSourceCreateWithData((__bridge CFDataRef)data,nullptr); if(!source) return nil;
     NSDictionary* properties=CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source,0,nullptr));
@@ -52,18 +64,22 @@ static UIImage* ArtworkImage(NSData* data,NSUInteger maximum) {
     if(width<=0 || height<=0 || width*height>100000000) { CFRelease(source); return nil; }
     NSDictionary* options=@{(__bridge NSString*)kCGImageSourceCreateThumbnailFromImageAlways:@YES,(__bridge NSString*)kCGImageSourceCreateThumbnailWithTransform:@YES,(__bridge NSString*)kCGImageSourceThumbnailMaxPixelSize:@(maximum),(__bridge NSString*)kCGImageSourceShouldCacheImmediately:@YES};
     CGImageRef cg=CGImageSourceCreateThumbnailAtIndex(source,0,(__bridge CFDictionaryRef)options); CFRelease(source);
-    UIImage* image=cg?[UIImage imageWithCGImage:cg]:nil; if(cg) CGImageRelease(cg); return image;
+    CaraArtImage* image=cg?ArtworkFromCG(cg):nil; if(cg) CGImageRelease(cg); return image;
 }
 
 // Libretro often stores 3DS captures as a 400x480 two-screen stack.
 // Extract the upper 400x240 screen only for that layout; custom art is untouched.
-static UIImage* ArtworkHero(UIImage* image) {
+static CaraArtImage* ArtworkHero(CaraArtImage* image) {
+#if TARGET_OS_OSX
+    return image;
+#else
     if(!image.CGImage) return image;
     size_t width=CGImageGetWidth(image.CGImage),height=CGImageGetHeight(image.CGImage);
     double ratio=double(width)/height;
     if(ratio<.82 || ratio>.85) return image;
     CGImageRef top=CGImageCreateWithImageInRect(image.CGImage,CGRectMake(0,0,width,floor(width*.6)));
-    UIImage* result=top?[UIImage imageWithCGImage:top]:image; if(top) CGImageRelease(top); return result;
+    CaraArtImage* result=top?ArtworkFromCG(top):image; if(top) CGImageRelease(top); return result;
+#endif
 }
 
 @implementation CaraArtworkStore {
@@ -200,11 +216,11 @@ static UIImage* ArtworkHero(UIImage* image) {
     }
     return [unique.array sortedArrayUsingSelector:@selector(localizedStandardCompare:)];
 }
-- (UIImage*)catalogImageNamed:(NSString*)name hero:(BOOL)hero {
+- (CaraArtImage*)catalogImageNamed:(NSString*)name hero:(BOOL)hero {
     NSString* category=ArtworkCategory(hero);
     if (!ArtworkCatalogNameIsValid(name) || ![[self index:category] containsObject:name]) return nil;
     NSData* bytes=[self download:[ArtworkCatalogURL(category) URLByAppendingPathComponent:name]];
-    UIImage* image=ArtworkImage(bytes,hero?1920:1024);
+    CaraArtImage* image=ArtworkImage(bytes,hero?1920:1024);
     if (!image) {
         bytes = [self download:ArtworkRepositoryImageURL(category, name)];
         image = ArtworkImage(bytes, hero ? 1920 : 1024);
@@ -226,7 +242,7 @@ static UIImage* ArtworkHero(UIImage* image) {
     NSMutableDictionary* result=[NSMutableDictionary new];
     for(NSString* kind in @[@"cover",@"hero"]) {
         NSString* file=[kind stringByAppendingString:@".jpg"];
-        UIImage* image=ArtworkImage([NSData dataWithContentsOfURL:[self file:file game:game custom:YES]], [kind isEqual:@"hero"]?1920:1024);
+        CaraArtImage* image=ArtworkImage([NSData dataWithContentsOfURL:[self file:file game:game custom:YES]], [kind isEqual:@"hero"]?1920:1024);
         if(!image) image=ArtworkImage([NSData dataWithContentsOfURL:[self file:file game:game custom:NO]], [kind isEqual:@"hero"]?1920:1024);
         if(image) result[kind]=image;
     }
@@ -239,6 +255,9 @@ static UIImage* ArtworkHero(UIImage* image) {
     NSMutableDictionary* result=[local mutableCopy];
     BOOL downloadedAny=NO;
     for(NSString* kind in @[@"cover",@"hero"]) {
+#if TARGET_OS_OSX
+        if([kind isEqual:@"hero"]) continue;
+#endif
         if(result[kind]) continue;
         NSString* file=[kind stringByAppendingString:@".jpg"];
         NSString* attempt=[ArtworkKey(game) stringByAppendingString:kind];
@@ -248,8 +267,8 @@ static UIImage* ArtworkHero(UIImage* image) {
         BOOL hero=[kind isEqual:@"hero"];
         NSString* category=ArtworkCategory(hero);
         NSString* name=[CaraArtworkStore matchName:[self index:category] game:game title:title]; if(!name) continue;
-        UIImage* image=[self catalogImageNamed:name hero:hero];
-        if(image) { [attemptedGames removeObjectForKey:attempt]; downloadedAny=YES; [UIImageJPEGRepresentation(image,.92) writeToURL:[self file:file game:game custom:NO] atomically:YES]; result[kind]=image; }
+        CaraArtImage* image=[self catalogImageNamed:name hero:hero];
+        if(image) { [attemptedGames removeObjectForKey:attempt]; downloadedAny=YES; [ArtworkJPEG(image,.92) writeToURL:[self file:file game:game custom:NO] atomically:YES]; result[kind]=image; }
     }
     if(downloadedAny) [self trimCache];
     return result;
@@ -259,12 +278,12 @@ static UIImage* ArtworkHero(UIImage* image) {
     NSNumber* size=nil; [url getResourceValue:&size forKey:NSURLFileSizeKey error:nil];
     NSData* data=nil; if(size && size.unsignedLongLongValue<=CaraArtworkMaxBytes) data=[NSData dataWithContentsOfURL:url options:NSDataReadingMappedIfSafe error:error];
     if(scoped) [url stopAccessingSecurityScopedResource];
-    UIImage* image=ArtworkImage(data,hero?1920:1024);
+    CaraArtImage* image=ArtworkImage(data,hero?1920:1024);
     if(!image) { if(error) *error=ArtworkError(@"Choose a supported image smaller than 12 MB and 100 megapixels."); return NO; }
     return [self saveArtworkImage:image forGame:game hero:hero error:error];
 }
-- (BOOL)saveArtworkImage:(UIImage*)image forGame:(NSURL*)game hero:(BOOL)hero error:(NSError**)error {
-    NSData* bytes=image?UIImageJPEGRepresentation(image,.92):nil;
+- (BOOL)saveArtworkImage:(CaraArtImage*)image forGame:(NSURL*)game hero:(BOOL)hero error:(NSError**)error {
+    NSData* bytes=image?ArtworkJPEG(image,.92):nil;
     if (!bytes.length) {
         if(error) *error=ArtworkError(@"This image couldn’t be saved.");
         return NO;

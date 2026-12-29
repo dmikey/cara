@@ -1,5 +1,6 @@
 #import <Cocoa/Cocoa.h>
 #include "recording.h"
+#import "ios/state_preview.h"
 #include "desktop_layout.h"
 
 #include <SDL.h>
@@ -10,6 +11,7 @@
 
 namespace {
 std::string requested_rom;
+std::string state_prefix;
 bool closing_for_open = false;
 Cara::NativeGameMenu::StateRequest state_request;
 }
@@ -94,8 +96,22 @@ Cara::NativeGameMenu::StateRequest state_request;
         item.title = Cara::Recording::Active() ? @"Stop Recording" : @"Record MP4…";
         return Cara::Recording::Active() || (Core::System::GetInstance().IsPoweredOn() && !closing_for_open);
     }
-    if (item.action == @selector(saveState:) || item.action == @selector(loadState:))
-        return Core::System::GetInstance().IsPoweredOn() && !closing_for_open;
+    if (item.action == @selector(saveState:) || item.action == @selector(loadState:)) {
+        const bool playing=Core::System::GetInstance().IsPoweredOn() && !closing_for_open;
+        item.image=nil;
+        if (!playing || state_prefix.empty()) return playing;
+        const auto file=Cara::NativeGameMenu::StateFile((unsigned)item.tag);
+        NSURL* state=[NSURL fileURLWithFileSystemRepresentation:file.c_str() isDirectory:NO relativeToURL:nil];
+        if (NSData* jpeg=CaraReadPreview(state,CaraPreviewURL(state))) {
+            NSImage* image=[[[NSImage alloc] initWithData:jpeg] autorelease];
+            if (image.size.width>0 && image.size.height>0) {
+                const CGFloat factor=MIN(68.0/image.size.width,44.0/image.size.height);
+                image.size=NSMakeSize(image.size.width*factor,image.size.height*factor);
+                item.image=image;
+            }
+        }
+        return YES;
+    }
     return YES;
 }
 @end
@@ -182,6 +198,11 @@ void Install() {
     [root release];
 }
 
+void SetStatePreviews(const std::string& prefix) { state_prefix=prefix; }
+std::string StateFile(unsigned slot) {
+    if (state_prefix.empty() || !slot || slot>10) return {};
+    return state_prefix + (slot<10 ? ".0" : ".") + std::to_string(slot) + ".carastate";
+}
 std::string TakeRequestedROM() {
     std::string result = std::move(requested_rom);
     requested_rom.clear();

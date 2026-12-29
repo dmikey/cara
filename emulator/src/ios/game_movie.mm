@@ -54,6 +54,57 @@ void Finish(void (^completion)(NSString*)) {
     });
 }
 
+static void ReadPixels(NSMutableData* data,int y,int w,int h) {
+    GLint buffer, read, alignment, length, rows, columns;
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &buffer);
+    glGetIntegerv(GL_READ_BUFFER, &read);
+    glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
+    glGetIntegerv(GL_PACK_ROW_LENGTH, &length);
+    glGetIntegerv(GL_PACK_SKIP_ROWS, &rows);
+    glGetIntegerv(GL_PACK_SKIP_PIXELS, &columns);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+    glReadBuffer(GL_COLOR_ATTACHMENT0);
+    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+    glPixelStorei(GL_PACK_SKIP_ROWS, 0);
+    glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
+    glReadPixels(0, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, data.mutableBytes);
+    glPixelStorei(GL_PACK_SKIP_PIXELS, columns);
+    glPixelStorei(GL_PACK_SKIP_ROWS, rows);
+    glPixelStorei(GL_PACK_ROW_LENGTH, length);
+    glPixelStorei(GL_PACK_ALIGNMENT, alignment);
+    glReadBuffer(read);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, buffer);
+}
+
+// Only explicit manual saves read back the top LCD. The output contains no
+// controls, system status, menus or other content from the device screen.
+NSData* TopScreenJPEG(unsigned factor) {
+    if (!factor || factor>4) return nil;
+    const int w=400*factor,h=240*factor;
+    NSMutableData* rgba=[NSMutableData dataWithLength:size_t(w)*h*4];
+    if (!rgba) return nil;
+    ReadPixels(rgba,h,w,h);
+    if (glGetError()!=GL_NO_ERROR) return nil;
+    CGDataProviderRef provider=CGDataProviderCreateWithCFData((__bridge CFDataRef)rgba);
+    if (!provider) return nil;
+    CGColorSpaceRef space=CGColorSpaceCreateDeviceRGB();
+    CGImageRef source=CGImageCreate(w,h,8,32,w*4,space,kCGImageAlphaNoneSkipLast,
+                                     provider,nullptr,false,kCGRenderingIntentDefault);
+    CGColorSpaceRelease(space);
+    CGDataProviderRelease(provider);
+    if (!source) return nil;
+    UIImage* image=[UIImage imageWithCGImage:source scale:1 orientation:UIImageOrientationDownMirrored];
+    CGImageRelease(source);
+    UIGraphicsImageRendererFormat* format=[UIGraphicsImageRendererFormat defaultFormat];
+    format.scale=1;
+    format.opaque=YES;
+    UIGraphicsImageRenderer* renderer=[[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(300,180) format:format];
+    return [renderer JPEGDataWithCompressionQuality:0.83 actions:^(UIGraphicsImageRendererContext*) {
+        [image drawInRect:CGRectMake(0,0,300,180)];
+    }];
+}
+
 // The caller binds the stacked LCD framebuffer before presentation scaling or skin overlays.
 void ReadLCDs(int w, int h) {
     using namespace Cara::Recording;
@@ -66,26 +117,7 @@ void ReadLCDs(int w, int h) {
             dispatch_semaphore_signal(pictures);
             return;
         }
-        GLint buffer, read, alignment, length, rows, columns;
-        glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &buffer);
-        glGetIntegerv(GL_READ_BUFFER, &read);
-        glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
-        glGetIntegerv(GL_PACK_ROW_LENGTH, &length);
-        glGetIntegerv(GL_PACK_SKIP_ROWS, &rows);
-        glGetIntegerv(GL_PACK_SKIP_PIXELS, &columns);
-        glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-        glReadBuffer(GL_COLOR_ATTACHMENT0);
-        glPixelStorei(GL_PACK_ALIGNMENT, 4);
-        glPixelStorei(GL_PACK_ROW_LENGTH, 0);
-        glPixelStorei(GL_PACK_SKIP_ROWS, 0);
-        glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
-        glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, data.mutableBytes);
-        glPixelStorei(GL_PACK_SKIP_PIXELS, columns);
-        glPixelStorei(GL_PACK_SKIP_ROWS, rows);
-        glPixelStorei(GL_PACK_ROW_LENGTH, length);
-        glPixelStorei(GL_PACK_ALIGNMENT, alignment);
-        glReadBuffer(read);
-        glBindBuffer(GL_PIXEL_PACK_BUFFER, buffer);
+        ReadPixels(data,0,w,h);
         dispatch_async(queue, ^{
             @autoreleasepool {
                 if (session.load() == token) Picture(data, w, h, now);
