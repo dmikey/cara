@@ -17,9 +17,9 @@ public:
     }
     void Disable() { store.reset(); }
     void Confirm() { if (store) store->Confirm(); }
-    template<class Load, class OnFailure>
-    bool Restore(bool automatic, Load load, OnFailure failure) {
-        return automatic && store && store->Restore(load, failure);
+    template<class Load, class OnFailure, class Eligible = std::nullptr_t>
+    bool Restore(bool automatic, Load load, OnFailure failure, Eligible eligible = nullptr) {
+        return automatic && store && store->Restore(load, failure, eligible);
     }
     void Start(Time now) {
         if (store) store->Start(now);

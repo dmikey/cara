@@ -1310,6 +1310,10 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
         cloudFeedbackTimer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer* timer) {
             EmulatorController* controller=owner; if (!controller) { [timer invalidate]; return; }
             [controller->saveSync refreshCloudStatus]; [controller->stateSync refreshCloudStatus];
+            if (controller->libraryVisible && !controller->running && !controller->openingGame &&
+                !controller->backgroundAt && !controller->stateSync.busy && !controller.presentedViewController &&
+                controller.view.window.windowScene.activationState==UISceneActivationStateForegroundActive)
+                [controller->saveSync checkIdleSaves];
         }];
     }
 }
@@ -2461,6 +2465,7 @@ static std::filesystem::path PedometerHistoryPath() {
             [NSUserDefaults.standardUserDefaults objectForKey:@"instantResume"];
         NSMutableSet* listed=[NSMutableSet new];
         NSDictionary* automatic=nil;
+        NSDate* imported=[saveSync lastImportForTitle:info[@"titleID"]];
         for (NSDictionary* entry in [catalog historyForResume:resume suspend:checkpoint]) {
             NSMutableDictionary* item=[entry mutableCopy];
             if (item[@"jpeg"]) item[@"preview"]=[UIImage imageWithData:item[@"jpeg"] scale:3];
@@ -2472,7 +2477,8 @@ static std::filesystem::path PedometerHistoryPath() {
                 [shortcut removeObjectForKey:@"history"];
                 [records addObject:shortcut];
             }
-            if (enabled.boolValue && ([kind isEqual:@"latest"] || (!automatic && [kind isEqual:@"previous"])))
+            if (enabled.boolValue && (!imported || [item[@"date"] compare:imported]==NSOrderedDescending) &&
+                ([kind isEqual:@"latest"] || (!automatic && [kind isEqual:@"previous"])))
                 automatic=item;
             // Suspend and Instant Resume can be two names for a single checkpoint.
             if (![listed containsObject:item[@"header"]]) {
@@ -3585,11 +3591,19 @@ static std::filesystem::path PedometerHistoryPath() {
                     !std::getenv("CARA_STATE_TEST_SAVE_FRAME") && !std::getenv("CARA_STATE_TEST_LOAD_FRAME")) {
                     try {
                         if (resumeDirectory.fileSystemRepresentation) recovery.Open(resumeDirectory.fileSystemRepresentation);
+                        NSDate* imported=[saveSync lastImportForTitle:titleID];
                         if (recovery.Restore(!requestedState.length && canRecover(),
                                 [&](const std::string& path) { system.LoadStateFromPath(path); },
                                 [&](const std::exception& error) {
                                     if (!system.IsPoweredOn()) throw;
                                     LOG_WARNING(Frontend,"Skipping unavailable resume state: {}",error.what());
+                                }, [&](const std::filesystem::path& file) {
+                                    if (!imported) return true;
+                                    NSURL* url=[NSURL fileURLWithFileSystemRepresentation:file.c_str()
+                                        isDirectory:NO relativeToURL:nil];
+                                    NSDate* date=nil;
+                                    return [url getResourceValue:&date forKey:NSURLContentModificationDateKey error:nil]
+                                        && [date compare:imported]==NSOrderedDescending;
                                 })) {
                             LOG_INFO(Frontend,"Restored automatic checkpoint");
                         }

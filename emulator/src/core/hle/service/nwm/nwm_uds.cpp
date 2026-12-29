@@ -20,6 +20,7 @@
 #include "core/hle/kernel/shared_page.h"
 #include "core/hle/lock.h"
 #include "core/hle/result.h"
+#include "core/hle/service/dlp/discovery.h"
 #include "core/hle/service/nwm/nwm_uds.h"
 #include "core/hle/service/nwm/uds_beacon.h"
 #include "core/hle/service/nwm/uds_connection.h"
@@ -1401,6 +1402,63 @@ void NWM_UDS::SendTo(Kernel::HLERequestContext& ctx) {
     SendPacket(packet);
 
     rb.Push(RESULT_SUCCESS);
+}
+
+bool NWM_UDS::ReadDownloadPlayAdvertisement(const NetworkInfo& selected, u32 checksum_seed,
+                                             bool state, DLP::Advertisement& out) {
+    std::lock_guard lock(connection_status_mutex);
+    if (!initialized || connection_status.status != static_cast<u32>(NetworkStatus::ConnectedAsSpectator) ||
+        selected.host_mac_address != network_info.host_mac_address ||
+        selected.channel != network_channel || selected.network_id != network_info.network_id ||
+        selected.wlan_comm_id != network_info.wlan_comm_id || selected.id != network_info.id)
+        return false;
+
+    if (relay_session) {
+        const auto status = relay_session->GetStatus();
+        if (status.state != Network::RelayClient::State::Connected ||
+            status.generation != relay_generation)
+            return false;
+    }
+
+    const auto channel = channel_data.find(1);
+    if (channel == channel_data.end())
+        return false;
+
+    // A spectator queue is already filtered by host, channel and destination.
+    // Borrow a bounded suffix under the same lock as PullPacket. No duplicate
+    // packet storage, guest queue consumption or work on the normal receive path.
+    const auto& queue = channel->second.received_packets;
+    std::array<DLP::Frame, 4> frames{};
+    constexpr auto header = sizeof(LLCHeader) + sizeof(SecureDataHeader);
+    size_t count = 0;
+    size_t examined = 0;
+    for (auto it = queue.rbegin(); it != queue.rend() && examined < 8; ++it, ++examined) {
+        if (it->size() < header + 16)
+            return false;
+        const auto envelope = ParseSecureDataHeader(*it);
+        if (envelope.GetActualDataSize() != it->size() - header || envelope.is_management ||
+            envelope.src_node_id != HostDestNodeId || envelope.dest_node_id != BroadcastNetworkNodeId ||
+            envelope.data_channel != 1)
+            return false;
+        const auto payload = DLP::Frame(*it).subspan(header);
+        const auto part = payload[12];
+        if (part >= frames.size())
+            return false;
+        if (!frames[part].empty()) {
+            if (!std::equal(payload.begin(), payload.end(), frames[part].begin(), frames[part].end()))
+                return false;
+            continue;
+        }
+        frames[part] = payload;
+        if (++count == frames.size()) {
+            auto result = DLP::DecodeAdvertisement(frames, checksum_seed, state);
+            if (!result)
+                return false;
+            out = std::move(*result);
+            return true;
+        }
+    }
+    return false;
 }
 
 void NWM_UDS::PullPacket(Kernel::HLERequestContext& ctx) {

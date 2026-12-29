@@ -46,6 +46,27 @@ for a future lookup. It cannot establish that the service recognizes a file.
 The tests also check 3DSX code-only hashing and failures on invalid or missing
 files. They pin the observed region count so an upstream change prompts review.
 
+## Check a local catalog
+
+The optional lookup tool uses the raw HTTP JSON response from
+[RetroAchievements GameList](https://api-docs.retroachievements.org/v1/get-game-list).
+Use an authorized export for console 62 with hashes included and the achievement
+filter off (`i=62`, `h=1`, `f=0`). Cara does not request your web API key or
+send the name, path, hash or game file anywhere. A private export is not
+included.
+
+```sh
+python3 -B tests/retro_3ds_lookup_test.py
+"$work/retro_3ds" "$work/counter.elf" | python3 tools/retro_3ds_lookup.py GameList.json
+```
+
+Replace the counter fixture with a local game for a real lookup. A match
+returns the game’s catalog link and listed achievement count. Zero means the
+export reports no achievements. A null count means unknown. If multiple games
+share the same hash, the tool returns every candidate. A missing match only
+applies to the supplied export. Check the number of rows missing hashes before
+drawing conclusions. Tests use synthetic listings, not a live account.
+
 ## Before enabling the app
 
 Confirm an actual published set and recognized game hash. Verify its memory

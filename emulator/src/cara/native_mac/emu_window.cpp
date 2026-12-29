@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <sys/resource.h>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -512,6 +513,10 @@ bool benchmark_capture_done = false;
 u32 benchmark_base_frame = 0;
 u32 benchmark_warmup = 300;
 u32 benchmark_end = 1200;
+// Buffer only interior samples. The two existing GPU-complete snapshots supply
+// the endpoints, so the final drain is charged to the measured interval.
+std::vector<std::pair<u32, long long>> refresh_marks;
+bool collect_marks = false;
 std::vector<NativeMac::CircleSegment> benchmark_route;
 } // namespace
 static u32 NativeFrameOption(const char* name, u32 fallback);
@@ -541,6 +546,10 @@ void EmuWindow_SDL2::BeginBenchmark() {
         throw std::runtime_error("Native benchmark requires warmup < end frame");
     const auto* route = std::getenv("CARA_NATIVE_CIRCLE_SEGMENTS");
     benchmark_route = NativeMac::ParseCircleSegments(route ? route : "");
+    collect_marks = NativeWindowFlag("CARA_NATIVE_REFRESH_MARKS");
+    refresh_marks.clear();
+    if (collect_marks)
+        refresh_marks.reserve(benchmark_end - benchmark_warmup);
     benchmark_base_frame = VideoCore::GetCurrentFrame();
     benchmark_active = true;
     WriteNativeProfileSnapshot(FileUtil::GetUserPath(FileUtil::UserPath::UserDir) +
@@ -598,12 +607,29 @@ void EmuWindow_SDL2::NativeFrameDiagnostics() {
                                            "native-benchmark-before",
                                        completed,true);
         }
+        if (collect_marks && relative > benchmark_warmup && relative < benchmark_end &&
+            refresh_marks.size() < benchmark_end - benchmark_warmup) {
+            auto now = std::chrono::steady_clock::now().time_since_epoch();
+            refresh_marks.emplace_back(completed,
+                std::chrono::duration_cast<std::chrono::nanoseconds>(now).count());
+        }
         if (!wrote_end && relative >= benchmark_end) {
             wrote_end = true;
             ValidateDiagnosticGeometry("after", true);
             WriteNativeProfileSnapshot(FileUtil::GetUserPath(FileUtil::UserPath::UserDir) +
                                            "native-benchmark-after",
                                        completed,true);
+            if (collect_marks) {
+                std::ofstream marks(FileUtil::GetUserPath(FileUtil::UserPath::UserDir) +
+                                    "native-refresh-marks.csv");
+                struct rusage usage{};
+                marks << "frame,steady_wall_ns\n";
+                for (auto [frame, ns] : refresh_marks)
+                    marks << frame << ',' << ns << '\n';
+                // macOS ru_maxrss is in bytes and covers the process lifetime.
+                if (getrusage(RUSAGE_SELF, &usage) == 0)
+                    marks << "peak_rss_bytes," << usage.ru_maxrss << '\n';
+            }
             benchmark_capture_pending = true;
         }
     }

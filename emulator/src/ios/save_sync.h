@@ -26,6 +26,9 @@ typedef NS_ENUM(NSUInteger,CaraSyncContent) { CaraSyncGameSaves, CaraSyncSaveSta
 - (instancetype)initWithRoot:(NSURL*)root folder:(NSURL*)folder device:(NSString*)device;
 - (instancetype)initWithRoot:(NSURL*)root folder:(NSURL*)folder device:(NSString*)device statesOnly:(BOOL)statesOnly;
 - (void)refreshCloudStatus;
+// Admit only while the library is idle. A launch must drain the queue first.
+- (void)checkIdleSaves;
+- (NSDate*)lastImportForTitle:(NSString*)titleID;
 - (BOOL)connectFolder:(NSURL*)url error:(NSError**)error;
 - (void)disconnect;
 - (void)requestSync:(BOOL)allowRestore resolution:(NSString*)resolution completion:(void(^)(NSDictionary*,NSError*))completion;

@@ -3,6 +3,8 @@
 
 #include <chrono>
 #include <utility>
+#include <type_traits>
+#include <cstddef>
 #include <filesystem>
 #include <stdexcept>
 #include <string>
@@ -34,11 +36,14 @@ public:
     // Quarantine a generation before loading it. If restore itself crashes,
     // the next launch can still try the other, independently committed file.
     // The loader validates game, engine, CPU, system mode and archive digest.
-    template<class Load, class OnFailure>
-    bool Restore(Load load, OnFailure failure) {
+    template<class Load, class OnFailure, class Eligible = std::nullptr_t>
+    bool Restore(Load load, OnFailure failure, Eligible eligible = nullptr) {
         for (const auto* name : {"latest", "previous"}) {
             const auto file = dir / name;
             if (!std::filesystem::exists(file)) continue;
+            if constexpr (!std::is_same_v<Eligible, std::nullptr_t>) {
+                if (!eligible(file)) continue;
+            }
             const auto pending = dir / (std::string(name) + ".restoring");
             std::filesystem::rename(file, pending);
             try {

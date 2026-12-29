@@ -22,6 +22,10 @@
 #include "network/network.h"
 #include "network/relay_client.h"
 
+namespace Service::DLP {
+struct Advertisement;
+}
+
 namespace Core {
 class System;
 }
@@ -140,6 +144,11 @@ public:
     class ThreadCallback;
     // Foreground emulation worker only. No asynchronous core callback ownership.
     std::size_t DrainRelayPackets();
+
+    // Read a complete advertisement from the current spectator binding. The caller
+    // owns session context and must discard results when that session ends.
+    bool ReadDownloadPlayAdvertisement(const NetworkInfo& selected, u32 checksum_seed,
+                                       bool state, DLP::Advertisement& out);
 
 private:
     friend struct RelayHLETestDriver; // Linked only by the standalone service-HLE witness.

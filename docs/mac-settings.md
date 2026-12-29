@@ -122,6 +122,15 @@ and publishes in the background. A clean close also waits for the final
 checkpoint. Large libraries can pause play during capture or delay launch and
 exit. Games that omit the commit signal may only publish on close.
 
+While the library is open and active, Cara checks small version files every
+15 seconds. A quiet folder does not trigger another full save copy. Cara
+retries incomplete downloads, refuses to roll back to an older visible
+version and leaves conflicts for you to resolve. On iPhone and iPad, an
+imported title save blocks automatic loading of an older Instant Resume
+checkpoint for that title. Newer checkpoints, unrelated titles and the
+option to manually load older states are preserved. Separate extdata
+changes cannot always be attributed to a particular game.
+
 Incoming changes apply only while stopped. Use **Save Sync… → Sync Now** to
 check again. Cancel a conflict to preserve both versions. Selecting a version
 chooses the whole save set for all games, including deletions. Local replacements
@@ -135,7 +144,10 @@ not participate. This is folder replication with no remote lock. Never play the
 same save on two devices concurrently. Keep independent backups.
 
 The ROM-free macOS test uses temporary roots and a local folder. It exercises
-bookmarks, capture order, conflicts and disconnect without requiring iCloud.
+bookmarks, idle updates, unchanged checks, incomplete downloads, older folder
+views, capture order, conflicts, resume eligibility and disconnect without
+requiring iCloud. It does not prove that a provider will deliver files
+within 15 seconds.
 
 ```sh
 clang++ -std=c++20 -fobjc-arc -Iemulator/src -framework AppKit tests/mac_save_sync.mm \

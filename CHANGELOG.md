@@ -4,6 +4,11 @@
 
 ### Apple development builds
 
+- Added offline test reports for 138 game IDs. New Mac benchmark runs can record refresh timing and peak memory.
+- Added three smart collections and kept Continue Playing thumbnails visible over per-game backgrounds.
+- Save Sync checks for new versions while the library is open. Older automatic checkpoints are skipped for titles with newly imported saves.
+- Added a Download Play discovery check and an offline RetroAchievements lookup for developers. Guest launch and achievement unlocks are unavailable.
+
 - About now opens in front of the Mac library.
 - On iPhone and iPad, Continue Playing can show your latest compatible save picture.
   Browse by playtime, genre, custom collection or games ready to resume.

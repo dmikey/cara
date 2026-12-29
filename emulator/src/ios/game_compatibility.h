@@ -40,6 +40,24 @@ static inline NSDictionary* CaraMacTransferReport(NSString* elapsed) {
     };
 }
 
+// Bundled scalar reports only. No game files or network access during scrolling.
+static inline NSDictionary* CaraEvidenceIndex() {
+    static NSDictionary* index;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSURL* url = [NSBundle.mainBundle URLForResource:@"GameEvidence" withExtension:@"json"];
+        NSData* data = url ? [NSData dataWithContentsOfURL:url] : nil;
+        id parsed = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+        if ([parsed isKindOfClass:NSDictionary.class]) index = parsed;
+    });
+    return index;
+}
+
+static inline NSString* CaraEvidenceEnvironment(NSDictionary* row) {
+    return [NSString stringWithFormat:@"%@ · %@ · %@ · %@%% guest clock · build %@",
+            row[@"hardware"], row[@"cpu"], row[@"renderer"], row[@"clock"], row[@"revision"]];
+}
+
 static inline NSDictionary* CaraCompatibilityReport(NSString* titleID) {
     if (!titleID) return nil;
     static NSDictionary* reports;
@@ -63,7 +81,14 @@ static inline NSDictionary* CaraCompatibilityReport(NSString* titleID) {
             },
         };
     });
-    return reports[titleID];
+    if (reports[titleID]) return reports[titleID];
+    NSDictionary* row = [CaraEvidenceIndex()[titleID] lastObject];
+    if (!row) return nil;
+    return @{@"scope": @"Startup measured",
+             @"environment": CaraEvidenceEnvironment(row),
+             @"performance": [NSString stringWithFormat:@"%.2f ms per refresh over %@ intervals.",
+                              [row[@"wall_ms"] doubleValue], row[@"intervals"]],
+             @"limits": @"Startup measurements alone cannot confirm gameplay or picture quality."};
 }
 
 static inline NSDictionary* CaraCompatibilitySection(NSString* titleID) {
@@ -74,13 +99,54 @@ static inline NSDictionary* CaraCompatibilitySection(NSString* titleID) {
         return @{@"title":@"Compatibility",
                  @"rows":@[@{@"title":message, @"symbol":@"info.circle"}]};
     }
-    return @{@"title":@"Compatibility",
-             @"rows":@[
-                 @{@"title":report[@"scope"], @"subtitle":report[@"environment"],
-                   @"symbol":@"checkmark.circle"},
-                 @{@"title":@"Measured performance", @"subtitle":report[@"performance"],
-                   @"symbol":@"speedometer"},
-                 @{@"title":@"Known issue", @"subtitle":report[@"issue"],
-                   @"symbol":@"info.circle"}],
-             @"footer":report[@"limits"]};
+    NSMutableArray* rows = [@[
+        @{@"title":report[@"scope"], @"subtitle":report[@"environment"], @"symbol":@"info.circle"},
+        @{@"title":@"Measured performance", @"subtitle":report[@"performance"], @"symbol":@"speedometer"}
+    ] mutableCopy];
+    if (!report[@"issue"]) [rows removeLastObject];
+    if (report[@"issue"]) [rows addObject:@{@"title":@"Known issue", @"subtitle":report[@"issue"],
+                                            @"symbol":@"info.circle"}];
+    NSMutableSet* seen = [NSMutableSet set];
+    for (NSDictionary* run in [CaraEvidenceIndex()[titleID] reverseObjectEnumerator]) {
+        if (run[@"predictive"] && ![run[@"predictive"] boolValue]) continue;
+        NSArray* key = @[run[@"hardware"], run[@"renderer"], run[@"cpu"], run[@"scene"], run[@"cache"]];
+        if ([seen containsObject:key]) continue;
+        [seen addObject:key];
+        NSString* device = run[@"hardware"];
+        NSString* heading = [NSString stringWithFormat:@"%@ · %@ · %@", device, run[@"scene"], run[@"renderer"]];
+        if ([device isEqual:@"iPad16,3"]) heading = @"iPad Pro M4 · Startup";
+        NSMutableArray* lines = [NSMutableArray array];
+        if (report[@"issue"]) [lines addObject:CaraEvidenceEnvironment(run)];
+        [lines addObject:[NSString stringWithFormat:@"%.2f ms per refresh · %@ intervals",
+                          [run[@"wall_ms"] doubleValue],run[@"intervals"]]];
+        if ([run[@"process_ms"] isKindOfClass:NSNumber.class])
+            [lines addObject:[NSString stringWithFormat:@"CPU time per refresh · %.2f ms",
+                              [run[@"process_ms"] doubleValue]]];
+        if ([run[@"gpu_ms"] isKindOfClass:NSNumber.class])
+            [lines addObject:[NSString stringWithFormat:@"GPU time per refresh · %.2f ms",
+                              [run[@"gpu_ms"] doubleValue]]];
+        if ([run[@"peak_mib"] isKindOfClass:NSNumber.class])
+            [lines addObject:[NSString stringWithFormat:@"Peak memory · %@ MiB",run[@"peak_mib"]]];
+        NSDictionary* pace = run[@"pacing"];
+        if ([pace isKindOfClass:NSDictionary.class]) {
+            [lines addObject:[NSString stringWithFormat:@"99%% of refreshes within %.2f ms · slowest %.2f ms at #%ld",
+                [pace[@"p99"] doubleValue],[pace[@"worst"] doubleValue],
+                (long)([run[@"first"] integerValue]+[pace[@"worst_offset"] integerValue])]];
+        }
+        if (![run[@"cache"] isEqual:@"unknown"])
+            [lines addObject:[NSString stringWithFormat:@"Shader cache · %@",run[@"cache"]]];
+        if ([run[@"shader_ms"] isKindOfClass:NSNumber.class])
+            [lines addObject:[NSString stringWithFormat:@"Shader work · %@ ms",run[@"shader_ms"]]];
+        [lines addObject:[NSString stringWithFormat:@"Top screen · %@\nBottom screen · %@\nGameplay · %@",
+                          run[@"top"],run[@"bottom"],run[@"gameplay"]]];
+        if ([run[@"recommendation"] isEqual:@"predictive warmup"])
+            [lines addObject:@"Recommended for this model · Automatic game tuning at 1× with a fixed 100% clock, normal speed and frame skip off. Both screens matched at refreshes 600 and 960."];
+        NSDictionary* diff = run[@"regression"];
+        if ([diff isKindOfClass:NSDictionary.class] && [diff[@"review"] count])
+            [lines addObject:[NSString stringWithFormat:@"Check for a regression since %@ · %@",
+                diff[@"previous"],[diff[@"review"] componentsJoinedByString:@", "]]];
+        [rows addObject:@{@"title":heading, @"subtitle":[lines componentsJoinedByString:@"\n"],
+                          @"symbol":@"chart.bar"}];
+    }
+    return @{@"title":@"Compatibility", @"rows":rows, @"footer":report[@"limits"]};
 }

@@ -8,6 +8,7 @@
 #include <utility>
 #include "cara/native_mac/game_preferences.h"
 #include "cara/native_mac/mac_library.h"
+#include "cara/native_mac/mac_save_sync.h"
 #include "cara/native_mac/mac_preferences_ui.h"
 #include "cara/native_mac/game_menu.h"
 #include "cara/apple_shader_storage.h"
@@ -578,7 +579,7 @@ std::string Welcome(){
      startup_rom=url.fileSystemRepresentation;
      FinishLibrary();
  });
- NativeGameMenu::Install();[welcome_window center];[welcome_window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];[NSApp run];[welcome_window close];[welcome_window release];welcome_window=nil;[a release];return startup_rom;
+ NativeGameMenu::Install();[welcome_window center];[welcome_window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];StartLibrarySaveSync();[NSApp run];StopLibrarySaveSync();[welcome_window close];[welcome_window release];welcome_window=nil;[a release];return startup_rom;
  }
 }
 int SelfTest(const std::string& out){

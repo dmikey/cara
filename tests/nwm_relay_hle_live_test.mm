@@ -25,6 +25,7 @@
 #include "core/hle/kernel/shared_memory.h"
 #include "core/hle/kernel/shared_page.h"
 #include "core/hle/kernel/thread.h"
+#include "dlp_fixture.h"
 #include "core/hle/service/nwm/nwm_uds.h"
 #include "core/hle/service/nwm/uds_data.h"
 #include "core/hle/service/sm/sm.h"
@@ -130,11 +131,39 @@ struct RelayHLETestDriver {
   emit(packet(Cara::Relay::Kind::Data,GenerateDataPayload(icon_frame,1,0xffff,1,0)));
   Check(HasPacket(uds),"Spectator failed to receive host broadcast");
   Pull(uds,icon_frame,1);
+  constexpr u32 seed=0xabcdef21;
+  auto parts=DLP::Test::MakePackets(seed);
+  DLP::Advertisement result{};
+  auto scan=[&]{return uds.ReadDownloadPlayAdvertisement(info,seed,false,result);};
+  auto broadcast=[&](const auto& part){emit(packet(Cara::Relay::Kind::Data,GenerateDataPayload(part,1,0xffff,1,0)));};
+  std::array<unsigned,4> order{0,1,2,3};
+  do {
+   for (auto part:order) {
+    broadcast(parts[part]);
+    if (part!=order.back()) Check(!scan(),"Incomplete advertisement accepted");
+   }
+   auto wrong=info; wrong.network_id=1+static_cast<u32>(info.network_id);
+   Check(!uds.ReadDownloadPlayAdvertisement(wrong,seed,false,result)&&
+         !uds.ReadDownloadPlayAdvertisement(info,seed+1,false,result)&&
+         !uds.ReadDownloadPlayAdvertisement(info,seed,true,result),"Mismatched scan session accepted");
+   Check(scan()&&result.title_id==0x0004000100001200ULL&&result.name==u"A"&&
+         result.description==u"あ"&&result.tiled_icon.front()==0xfe00&&result.tiled_icon.back()==3,
+         "UDS scan did not yield the advertised child and icon");
+   for (auto part:order) Pull(uds,parts[part],1);
+  } while (std::next_permutation(order.begin(),order.end()));
+  for(auto part:{0,1,1,2,3}) broadcast(parts[part]);
+  Check(scan(),"Exact retransmission blocked discovery");
+  for(auto part:{0,1,1,2,3}) Pull(uds,parts[part],1);
+  auto conflict=parts[1]; conflict.back()^=1;
+  broadcast(parts[0]); broadcast(parts[1]); broadcast(conflict); broadcast(parts[2]); broadcast(parts[3]);
+  Check(!scan()&&result.title_id==0x0004000100001200ULL,"Ambiguous advertisement published");
+  std::cout<<"PASS UDS Download Play metadata and icon, 24 orders, session and duplicate checks, preserved PullPacket\n";
   auto leave=Context(uds,0xa,0,0);
   uds.DisconnectNetwork(*leave);
   Check(Status(uds)==unsigned(NetworkStatus::NotConnected)&&relay.sent.empty()&&uds.channel_data.empty(),
         "Spectator disconnected as an active player");
   Check(listen()==0,"Spectator could not resume");
+  Bind(uds); broadcast(parts[3]); Check(!scan(),"Prior scan leaked across reconnect");
   emit(packet(Cara::Relay::Kind::Deauthentication,{},2),true);
   Check(Status(uds)==unsigned(NetworkStatus::NotConnected),"Spectator did not release departed host");
   std::cout<<"PASS passive UDS spectator connect, receive, isolation, disconnect and host departure\n";

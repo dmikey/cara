@@ -7,6 +7,8 @@
 
 namespace {
 CaraSaveSync* channel;
+CaraSaveSync* idle;
+NSTimer* watch;
 NSURL* Root() {
     const char* path = std::getenv("CARA_USER_DIR");
     if (!path || path[0] != '/') return nil;
@@ -53,13 +55,34 @@ bool Reconcile(CaraSaveSync* sync) {
 }
 
 namespace Cara::MacUI {
+void StartLibrarySaveSync() {
+    NSURL* root = Root();
+    if (watch || !root || ![NSFileManager.defaultManager fileExistsAtPath:
+            [root URLByAppendingPathComponent:@"save-sync.json"].path]) return;
+    idle = [[CaraSaveSync alloc] initWithRoot:root];
+    if (!idle.enabled) { idle = nil; return; }
+    watch = [NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer*) {
+        if (!NSApp.modalWindow && NSApp.active) [idle checkIdleSaves];
+    }];
+    [idle checkIdleSaves];
+}
+
+void StopLibrarySaveSync() {
+    [watch invalidate];
+    watch = nil;
+    [idle waitForPendingCaptures];
+    idle = nil;
+}
+
 void ShowSaveSync() {
+    StopLibrarySaveSync();
+    struct ResumeWatch { ~ResumeWatch() { StartLibrarySaveSync(); } } resume;
     @autoreleasepool {
         CaraSaveSync* sync = [[CaraSaveSync alloc] initWithRoot:Root()];
         NSAlert* alert = [NSAlert new];
         alert.messageText = @"In-game save sync";
         alert.informativeText = sync.enabled ?
-            @"Sync before play, after saves and on clean exit. Instant Resume is skipped while connected. Disconnect keeps local files." :
+            @"Sync in the library, before play, after saves and on clean exit. Instant Resume is skipped while connected. Disconnect keeps local files." :
             @"Select the same folder as on iPhone or iPad, above Cara Saves. Use one device at a time and wait for uploads. Save states stay local.";
         [alert addButtonWithTitle:sync.enabled ? @"Sync Now" : @"Choose Folder…"];
         [alert addButtonWithTitle:@"Cancel"];

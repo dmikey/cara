@@ -2,6 +2,7 @@
 #import "cara/native_mac/mac_save_sync.h"
 #import "ios/save_sync.h"
 #include <cassert>
+#include "ios/instant_resume.h"
 #include <cstdlib>
 #include <cstdio>
 
@@ -36,11 +37,61 @@ int main() { @autoreleasepool {
     put(mac, @"three");
     FinishSaveSync();
     assert([peer syncStoppedWithResolution:nil error:nil] && [get(phone) isEqual:@"three"]);
+    // The library can remain open while a second device changes the save.
+    CaraSaveSync* watcher = [[CaraSaveSync alloc] initWithRoot:mac];
+    NSDate* unchanged = watcher.lastFolderWrite;
+    [watcher checkIdleSaves];
+    [watcher waitForPendingCaptures];
+    assert([watcher.lastFolderWrite isEqual:unchanged]);
+    put(phone, @"idle update");
+    auto published = [peer syncStoppedWithResolution:nil error:nil];
+    assert(published);
+    auto heads = [folder URLByAppendingPathComponent:@"Cara Saves/Heads/Phone.json"];
+    auto pointer = [NSData dataWithContentsOfURL:heads];
+    assert(pointer);
+    auto manifest = [[[folder URLByAppendingPathComponent:@"Cara Saves/Snapshots"]
+        URLByAppendingPathComponent:published[@"snapshot"]] URLByAppendingPathComponent:@"manifest.json"];
+    NSData* valid = [NSData dataWithContentsOfURL:manifest];
+    assert(valid && [NSFileManager.defaultManager removeItemAtURL:manifest error:nil]);
+    [watcher checkIdleSaves];
+    [watcher waitForPendingCaptures];
+    assert([get(mac) isEqual:@"three"] && [watcher.phase isEqual:@"error"]);
+    assert([valid writeToURL:manifest atomically:YES]);
+    [watcher checkIdleSaves];
+    [watcher waitForPendingCaptures];
+    assert([get(mac) isEqual:@"idle update"]);
+    NSDate* imported = [watcher lastImportForTitle:@"0004000012340000"];
+    assert(imported && ![watcher lastImportForTitle:@"0004000011111111"]);
+    assert([[[[CaraSaveSync alloc] initWithRoot:mac] lastImportForTitle:@"0004000012340000"] isEqual:imported]);
+    // Reverting the folder to an older visible snapshot must not roll back the device.
+    assert([NSFileManager.defaultManager removeItemAtURL:heads error:nil]);
+    [watcher checkIdleSaves];
+    [watcher waitForPendingCaptures];
+    assert([get(mac) isEqual:@"idle update"] && [watcher.phase isEqual:@"error"]);
+    assert([pointer writeToURL:heads atomically:YES]);
+    [watcher checkIdleSaves];
+    [watcher waitForPendingCaptures];
+    assert(![watcher.phase isEqual:@"error"]);
+    {
+        Cara::iOS::InstantResume recovery;
+        auto dir = [temp URLByAppendingPathComponent:@"Instant"];
+        recovery.Open(dir.fileSystemRepresentation);
+        NSData* bytes = [@"checkpoint" dataUsingEncoding:NSUTF8StringEncoding];
+        assert([bytes writeToURL:[dir URLByAppendingPathComponent:@"latest"] atomically:YES]);
+        auto load = [](const std::string&) {};
+        auto failed = [](const std::exception&) { assert(false); };
+        assert(!recovery.Restore(true,load,failed,[](auto&){ return false; }));
+        assert(recovery.Restore(true,load,failed,[](auto&){ return true; }));
+        recovery.Confirm();
+    }
     // A concurrent edit cannot be pulled into a running core or silently published.
     put(phone, @"phone edit");
     assert([peer syncStoppedWithResolution:nil error:nil]);
     put(mac, @"mac edit");
     CaraSaveSync* running = [[CaraSaveSync alloc] initWithRoot:mac];
+    [watcher checkIdleSaves];
+    [watcher waitForPendingCaptures];
+    assert([watcher.phase isEqual:@"conflict"] && [get(mac) isEqual:@"mac edit"]);
     [running captureCommittedSave];
     [running waitForPendingCaptures];
     assert([running.phase isEqual:@"conflict"] && [get(mac) isEqual:@"mac edit"]);

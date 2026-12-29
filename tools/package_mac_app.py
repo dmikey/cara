@@ -56,6 +56,7 @@ def main():
     binary = macos / 'cara-core'
     shutil.copy2(build / 'bin/cara', binary)
     (resources / 'Credits.rtf').write_text(r"{\rtf1\ansi\qc\b Contributors\b0\line Derek Anderson}", encoding='ascii')
+    shutil.copy2(ROOT / 'emulator/src/ios/GameEvidence.json', resources / 'GameEvidence.json')
     shutil.copy2(ROOT / 'tools/mac_runtime.json', resources / 'runtime.json')
     dependencies = bundle(binary, contents / 'Frameworks', args.sdl3_library)
     launcher = macos / 'Cara'
