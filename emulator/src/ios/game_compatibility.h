@@ -84,11 +84,12 @@ static inline NSDictionary* CaraCompatibilityReport(NSString* titleID) {
     if (reports[titleID]) return reports[titleID];
     NSDictionary* row = [CaraEvidenceIndex()[titleID] lastObject];
     if (!row) return nil;
-    return @{@"scope": @"Startup measured",
+    BOOL played = [row[@"gameplay"] isEqual:@"pass"];
+    return @{@"scope": played ? @"Gameplay tested" : @"Performance measured",
              @"environment": CaraEvidenceEnvironment(row),
              @"performance": [NSString stringWithFormat:@"%.2f ms per refresh over %@ intervals.",
                               [row[@"wall_ms"] doubleValue], row[@"intervals"]],
-             @"limits": @"Startup measurements alone cannot confirm gameplay or picture quality."};
+             @"limits": @"Results cover the tested sections only. Matching screens show repeatability across runs, not accuracy against a real 3DS."};
 }
 
 static inline NSDictionary* CaraCompatibilitySection(NSString* titleID) {
@@ -114,9 +115,16 @@ static inline NSDictionary* CaraCompatibilitySection(NSString* titleID) {
         [seen addObject:key];
         NSString* device = run[@"hardware"];
         NSString* heading = [NSString stringWithFormat:@"%@ · %@ · %@", device, run[@"scene"], run[@"renderer"]];
-        if ([device isEqual:@"iPad16,3"]) heading = @"iPad Pro M4 · Startup";
+        if ([device isEqual:@"iPad16,3"]) {
+            NSString* scene = [run[@"scene"] isEqual:@"gameplay"] ? @"Gameplay" : @"Startup";
+            heading = [NSString stringWithFormat:@"iPad Pro M4 · %@", scene];
+            if ([run[@"cache"] isEqual:@"cold"]) heading = [heading stringByAppendingString:@" · Cold cache"];
+            if ([run[@"cache"] isEqual:@"warm"]) heading = [heading stringByAppendingString:@" · Warm cache"];
+        }
         NSMutableArray* lines = [NSMutableArray array];
-        if (report[@"issue"]) [lines addObject:CaraEvidenceEnvironment(run)];
+        [lines addObject:CaraEvidenceEnvironment(run)];
+        if (run[@"matched_workload"] && ![run[@"matched_workload"] boolValue])
+            [lines addObject:@"The two runs differed. Compare timings with caution."];
         [lines addObject:[NSString stringWithFormat:@"%.2f ms per refresh · %@ intervals",
                           [run[@"wall_ms"] doubleValue],run[@"intervals"]]];
         if ([run[@"process_ms"] isKindOfClass:NSNumber.class])
@@ -133,10 +141,20 @@ static inline NSDictionary* CaraCompatibilitySection(NSString* titleID) {
                 [pace[@"p99"] doubleValue],[pace[@"worst"] doubleValue],
                 (long)([run[@"first"] integerValue]+[pace[@"worst_offset"] integerValue])]];
         }
-        if (![run[@"cache"] isEqual:@"unknown"])
+        if ([run[@"from_checkpoint"] boolValue])
+            [lines addObject:@"Replayed from a gameplay checkpoint."];
+        NSDictionary* full = run[@"full_replay"];
+        if (full) [lines addObject:[NSString stringWithFormat:@"Full replay including lead-in · slowest %.2f ms at #%ld",
+                    [full[@"pacing"][@"worst"] doubleValue], (long)[full[@"pacing"][@"worst_offset"] integerValue] + 1]];
+        if ([run[@"prewarm_ms"] isKindOfClass:NSNumber.class])
+            [lines addObject:[NSString stringWithFormat:@"Preparation before timing · %.2f ms",
+                              [run[@"prewarm_ms"] doubleValue]]];
+        if ([run[@"restored_programs"] integerValue] > 0)
+            [lines addObject:[NSString stringWithFormat:@"%@ shaders prepared before play", run[@"restored_programs"]]];
+        if (![device isEqual:@"iPad16,3"] && ![run[@"cache"] isEqual:@"unknown"])
             [lines addObject:[NSString stringWithFormat:@"Shader cache · %@",run[@"cache"]]];
-        if ([run[@"shader_ms"] isKindOfClass:NSNumber.class])
-            [lines addObject:[NSString stringWithFormat:@"Shader work · %@ ms",run[@"shader_ms"]]];
+        if ([run[@"shader_ms"] isKindOfClass:NSNumber.class] && [run[@"shader_ms"] doubleValue] > 0)
+            [lines addObject:[NSString stringWithFormat:@"Shader compilation · %.2f ms total",[run[@"shader_ms"] doubleValue]]];
         [lines addObject:[NSString stringWithFormat:@"Top screen · %@\nBottom screen · %@\nGameplay · %@",
                           run[@"top"],run[@"bottom"],run[@"gameplay"]]];
         if ([run[@"recommendation"] isEqual:@"predictive warmup"])

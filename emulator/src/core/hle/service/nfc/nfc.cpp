@@ -63,6 +63,14 @@ struct IdentificationBlockReply {
 static_assert(sizeof(IdentificationBlockReply) == 0x36,
               "IdentificationBlockReply is an invalid size");
 
+void Module::Interface::UnsupportedAppData(Kernel::HLERequestContext& ctx) {
+    // The generic missing-command fallback returns success. Never acknowledge
+    // an unavailable save or return placeholder bytes as application data.
+    const IPC::Header header{ctx.CommandBuffer()[0]};
+    IPC::RequestBuilder rb(ctx, header.command_id, 1, 0);
+    rb.Push(UnimplementedFunction(ErrorModule::NFC));
+}
+
 void Module::Interface::Initialize(Kernel::HLERequestContext& ctx) {
     IPC::RequestParser rp(ctx, 0x01, 1, 0);
     u8 param = rp.Pop<u8>();

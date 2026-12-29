@@ -4,6 +4,9 @@
 
 ### Apple development builds
 
+- Compare gameplay with cold and warm shader caches in the library. Reports retain the slowest refresh from the full replay, including the lead-in.
+- Unsupported amiibo save operations now report an error to the game. Scanning remains read-only.
+
 - Added offline test reports for 138 game IDs. New Mac benchmark runs can record refresh timing and peak memory.
 - Added three smart collections and kept Continue Playing thumbnails visible over per-game backgrounds.
 - Save Sync checks for new versions while the library is open. Older automatic checkpoints are skipped for titles with newly imported saves.

@@ -55,7 +55,7 @@ coming to the App Store. Menu paths are for iPhone and iPad unless noted.
 
 ### Set up each game
 
-- **Check how a game ran.** [Game reports](docs/game-evidence.md) show the device and renderer used, timing, and which screens were checked. A startup measurement leaves gameplay unrated.
+- **Check how a game ran.** [Game reports](docs/game-evidence.md) and [M4 gameplay checks](docs/m4-gameplay-checks.md) show the device and renderer used, timing, and which screens were checked. A startup measurement leaves gameplay unrated.
 - **Find your next game.** Browse Played this week, Custom settings and Unfiled. Continue Playing keeps the latest save picture in front of your chosen background.
 
 - **Library.** Search, favorite games and choose cover art. On iPhone and iPad,

@@ -85,6 +85,7 @@ extern "C" int __llvm_profile_write_file(void);
 #include <mutex>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include "common/scm_rev.h"
@@ -93,6 +94,8 @@ extern "C" int __llvm_profile_write_file(void);
 #include <iomanip>
 #include <thread>
 #include <sstream>
+#include <stdexcept>
+#include <string>
 #include "common/detached_tasks.h"
 #include "common/file_util.h"
 #include "common/sevenzip_rom.h"
@@ -296,6 +299,22 @@ static NSDictionary* CaptureProfileMemoryU32(Core::System& system, NSArray* prob
         [values addObject:entry];
     }
     return @{@"frame":@(frame),@"phase":phase,@"probes":values};
+}
+
+// Only the diagnostic checkpoint is scoped here. Normal saves and their
+// validation remain owned by the core, including checks on replacement.
+static std::string ComparisonCheckpointFilename(const Core::System& system) {
+    const char* mode = std::getenv("CARA_PROFILE_PER_TITLE");
+    if (!mode || std::strcmp(mode, "1") != 0)
+        return "profile-comparison.carastate";
+
+    const auto title = system.GetTitleID();
+    if (!title)
+        throw std::runtime_error("Comparison checkpoint requires a valid title ID");
+    char name[sizeof("profile-comparison-0000000000000000.carastate")];
+    std::snprintf(name, sizeof(name), "profile-comparison-%016llX.carastate",
+                  static_cast<unsigned long long>(title));
+    return name;
 }
 
 static bool CaptureBurst(unsigned frame, const char* start_key = "CARA_CAPTURE_BURST_START",
@@ -3672,7 +3691,7 @@ static std::filesystem::path PedometerHistoryPath() {
             }
 #endif
             if (result==Core::System::ResultStatus::Success && std::getenv("CARA_PROFILE_LOAD")) {
-                try { if(relayClient) relayClient->Disconnect(); system.LoadStateFromPath(user+"profile-comparison.carastate"); }
+                try { if(relayClient) relayClient->Disconnect(); system.LoadStateFromPath(user + ComparisonCheckpointFilename(system)); }
                 catch (const std::exception& error) {
                     LOG_ERROR(Frontend,"Comparison checkpoint: {}",error.what());
                     result=Core::System::ResultStatus::ErrorUnknown;
@@ -4028,7 +4047,7 @@ static std::filesystem::path PedometerHistoryPath() {
                         if (profile_save_frame && !profile_saved && emuWindow->frames>=profile_save_frame) {
                             profile_saved=true; // One attempt; an unsupported checkpoint must not end play.
                             std::string failure;
-                            try { system.SaveStateToPath(user+"profile-comparison.carastate"); }
+                            try { system.SaveStateToPath(user + ComparisonCheckpointFilename(system)); }
                             catch (const std::exception& error) { failure=error.what(); }
                             std::ofstream(user+"profile-checkpoint-status.json")
                                 << "{\"saved\":" << (failure.empty()?"true":"false") << ",\"frame\":" << emuWindow->frames
@@ -4080,7 +4099,7 @@ static std::filesystem::path PedometerHistoryPath() {
                                         archive & system;
                                     },[&] { if (system.IsPoweredOn()) system.Shutdown(); });
                                 });
-                            } else if (command==101) system.SaveStateToPath(user+"profile-comparison.carastate");
+                            } else if (command==101) system.SaveStateToPath(user + ComparisonCheckpointFilename(system));
                             else {
                                 NSString* name=expectedSlotName;
                                 NSURL* folder=[NSURL fileURLWithPath:[NSString stringWithUTF8String:FileUtil::GetUserPath(FileUtil::UserPath::StatesDir).c_str()] isDirectory:YES];

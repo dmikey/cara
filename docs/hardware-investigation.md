@@ -325,6 +325,15 @@ confirmed the scene looked correct before capturing the comparison checkpoint.
 `CARA_PROFILE_CHECKPOINT=1` exposes a dedicated capture action; it writes
 `profile-comparison.carastate` without using normal save slots. `CARA_PROFILE_LOAD=1`
 restores that checkpoint at launch using the usual title/build/backend validation.
+
+For multi-game iOS runs, set `CARA_PROFILE_PER_TITLE=1` when saving and loading.
+Both the capture action and `CARA_PROFILE_SAVE_FRAME` then use the loaded title
+ID in the filename, for example `profile-comparison-0004000000147100.carastate`
+for LBX USA. A missing title ID fails the request. There is no fallback to the
+shared file, no migration, and no change to regular save slots. Copy
+`profile-checkpoint-status.json` after each timed save because this receipt is
+still shared. Leave the flag unset to use the original shared checkpoint.
+
 Compare both representations in the same binary at fixed 100% guest clock, with
 verification disabled and equivalent warm-up/measurement windows. A bounded run
 pauses at its end; that deliberate pause is not a game freeze.

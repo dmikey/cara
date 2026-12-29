@@ -79,6 +79,9 @@ public:
         void RemoveAmiibo();
 
     protected:
+        // Identity-only scans cannot supply or commit application data.
+        void UnsupportedAppData(Kernel::HLERequestContext& ctx);
+
         /**
          * NFC::Initialize service function
          *  Inputs:

@@ -3291,6 +3291,142 @@
       "thread_ms": 3.87,
       "top": "unverified",
       "wall_ms": 17.2048
+    },
+    {
+      "boot": "refreshes observed",
+      "bottom": "matched pair",
+      "cache": "cold",
+      "checkpoints": [
+        4500,
+        5400
+      ],
+      "clock": 100,
+      "cpu": "FastInterp",
+      "end_footprint_mib": 658.92,
+      "first": 4321,
+      "from_checkpoint": false,
+      "full_replay": {
+        "intervals": 5400,
+        "pacing": {
+          "p50": 16.759709,
+          "p99": 23.793,
+          "worst": 891.0755,
+          "worst_offset": 3085
+        },
+        "wall_ms": 17.062235
+      },
+      "gameplay": "pass",
+      "gpu_ms": null,
+      "gpu_wait_ms": 0.0,
+      "hardware": "iPad16,3",
+      "intervals": 1080,
+      "matched_workload": true,
+      "pacing": {
+        "p50": 16.742875,
+        "p99": 23.424459,
+        "worst": 42.197708,
+        "worst_offset": 417
+      },
+      "peak_mib": null,
+      "prewarm_ms": null,
+      "process_ms": 5.453319,
+      "recommendation": null,
+      "regression": null,
+      "renderer": "GLES",
+      "restored_programs": 0,
+      "revision": "53b75f2a",
+      "scale": 1,
+      "scene": "gameplay",
+      "shader_ms": 5.13384,
+      "slowest_120": {
+        "first": 5063,
+        "mean_ms": 16.906323
+      },
+      "source": "b24156d7e2c7ad1206c28add1ae9701caede7dec9163b9e6bb7a2abf2cea11f6",
+      "submission_ms": 0.507622,
+      "thermal_state": 0,
+      "thread_ms": 4.869401,
+      "top": "matched pair",
+      "uniform_panels": {
+        "bottom": [],
+        "top": []
+      },
+      "wall_ms": 16.714302,
+      "worst_window": {
+        "first": 4681,
+        "last": 4800,
+        "shader_ms": 0.0,
+        "submission_ms": 0.592888,
+        "thread_ms": 5.126865
+      }
+    },
+    {
+      "boot": "refreshes observed",
+      "bottom": "matched pair",
+      "cache": "warm",
+      "checkpoints": [
+        4500,
+        5400
+      ],
+      "clock": 100,
+      "cpu": "FastInterp",
+      "end_footprint_mib": 661.31,
+      "first": 4321,
+      "from_checkpoint": false,
+      "full_replay": {
+        "intervals": 5400,
+        "pacing": {
+          "p50": 16.753584,
+          "p99": 22.666708,
+          "worst": 593.296125,
+          "worst_offset": 271
+        },
+        "wall_ms": 16.924256
+      },
+      "gameplay": "pass",
+      "gpu_ms": null,
+      "gpu_wait_ms": 0.0,
+      "hardware": "iPad16,3",
+      "intervals": 1080,
+      "matched_workload": true,
+      "pacing": {
+        "p50": 16.740916,
+        "p99": 22.741625,
+        "worst": 39.556083,
+        "worst_offset": 417
+      },
+      "peak_mib": null,
+      "prewarm_ms": 38.984,
+      "process_ms": 5.446489,
+      "recommendation": null,
+      "regression": null,
+      "renderer": "GLES",
+      "restored_programs": 79,
+      "revision": "53b75f2a",
+      "scale": 1,
+      "scene": "gameplay",
+      "shader_ms": 0.0,
+      "slowest_120": {
+        "first": 4619,
+        "mean_ms": 16.87369
+      },
+      "source": "b24156d7e2c7ad1206c28add1ae9701caede7dec9163b9e6bb7a2abf2cea11f6",
+      "submission_ms": 0.488355,
+      "thermal_state": 0,
+      "thread_ms": 4.859448,
+      "top": "matched pair",
+      "uniform_panels": {
+        "bottom": [],
+        "top": []
+      },
+      "wall_ms": 16.715245,
+      "worst_window": {
+        "first": 4681,
+        "last": 4800,
+        "shader_ms": 0.0,
+        "submission_ms": 0.595265,
+        "thread_ms": 5.118413
+      }
     }
   ],
   "0004000000147100": [
@@ -4074,6 +4210,142 @@
       "thread_ms": 5.01,
       "top": "unverified",
       "wall_ms": 18.1682
+    },
+    {
+      "boot": "refreshes observed",
+      "bottom": "matched pair",
+      "cache": "cold",
+      "checkpoints": [
+        2580,
+        3960
+      ],
+      "clock": 100,
+      "cpu": "FastInterp",
+      "end_footprint_mib": 610.25,
+      "first": 2401,
+      "from_checkpoint": false,
+      "full_replay": {
+        "intervals": 3960,
+        "pacing": {
+          "p50": 16.733958,
+          "p99": 21.954875,
+          "worst": 39.606,
+          "worst_offset": 726
+        },
+        "wall_ms": 16.71115
+      },
+      "gameplay": "pass",
+      "gpu_ms": null,
+      "gpu_wait_ms": 0.0,
+      "hardware": "iPad16,3",
+      "intervals": 1560,
+      "matched_workload": true,
+      "pacing": {
+        "p50": 16.746458,
+        "p99": 20.760542,
+        "worst": 27.841625,
+        "worst_offset": 1211
+      },
+      "peak_mib": null,
+      "prewarm_ms": null,
+      "process_ms": 5.800728,
+      "recommendation": null,
+      "regression": null,
+      "renderer": "GLES",
+      "restored_programs": 0,
+      "revision": "53b75f2a",
+      "scale": 1,
+      "scene": "gameplay",
+      "shader_ms": 0.0,
+      "slowest_120": {
+        "first": 3493,
+        "mean_ms": 16.81421
+      },
+      "source": "b24156d7e2c7ad1206c28add1ae9701caede7dec9163b9e6bb7a2abf2cea11f6",
+      "submission_ms": 0.276416,
+      "thermal_state": 0,
+      "thread_ms": 5.285153,
+      "top": "matched pair",
+      "uniform_panels": {
+        "bottom": [],
+        "top": []
+      },
+      "wall_ms": 16.713078,
+      "worst_window": {
+        "first": 3601,
+        "last": 3720,
+        "shader_ms": 0.0,
+        "submission_ms": 0.352194,
+        "thread_ms": 5.326677
+      }
+    },
+    {
+      "boot": "refreshes observed",
+      "bottom": "matched pair",
+      "cache": "warm",
+      "checkpoints": [
+        2580,
+        3960
+      ],
+      "clock": 100,
+      "cpu": "FastInterp",
+      "end_footprint_mib": 607.8,
+      "first": 2401,
+      "from_checkpoint": false,
+      "full_replay": {
+        "intervals": 3960,
+        "pacing": {
+          "p50": 16.727583,
+          "p99": 21.787666,
+          "worst": 33.34425,
+          "worst_offset": 726
+        },
+        "wall_ms": 16.711423
+      },
+      "gameplay": "pass",
+      "gpu_ms": null,
+      "gpu_wait_ms": 0.0,
+      "hardware": "iPad16,3",
+      "intervals": 1560,
+      "matched_workload": true,
+      "pacing": {
+        "p50": 16.719584,
+        "p99": 20.801625,
+        "worst": 30.025167,
+        "worst_offset": 1211
+      },
+      "peak_mib": null,
+      "prewarm_ms": 21.138,
+      "process_ms": 5.926023,
+      "recommendation": null,
+      "regression": null,
+      "renderer": "GLES",
+      "restored_programs": 42,
+      "revision": "53b75f2a",
+      "scale": 1,
+      "scene": "gameplay",
+      "shader_ms": 0.0,
+      "slowest_120": {
+        "first": 3493,
+        "mean_ms": 16.806169
+      },
+      "source": "b24156d7e2c7ad1206c28add1ae9701caede7dec9163b9e6bb7a2abf2cea11f6",
+      "submission_ms": 0.289196,
+      "thermal_state": 0,
+      "thread_ms": 5.387347,
+      "top": "matched pair",
+      "uniform_panels": {
+        "bottom": [],
+        "top": []
+      },
+      "wall_ms": 16.712971,
+      "worst_window": {
+        "first": 3601,
+        "last": 3720,
+        "shader_ms": 0.0,
+        "submission_ms": 0.375964,
+        "thread_ms": 5.500949
+      }
     }
   ],
   "00040000001D7100": [
