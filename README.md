@@ -19,50 +19,95 @@ game behavior.
 
 ## Features
 
-- **Record gameplay on iPhone and iPad.** New in 0.1.1, **Menu → Record MP4**
-  captures both screens and game audio without the touch controls. Tap
-  **Stop Recording**, then open **Cara → Recordings** in Files to share your clip.
-- **Browse your library.** Search games, mark favorites and pick your own
-  cover art. **Check File** explains common launch problems. Where available,
-  compatibility notes show which device and part of the game we tested.
-- **Pick up where you left off.** Instant Resume keeps automatic recovery
-  points separate from your numbered saves. Look for the picture and date
-  to find a moment you remember. Keep using in-game saves for long-term progress.
-- **Play your way.** Save settings for individual games. On iPhone and iPad,
-  hide touch controls when a gamepad connects. On Mac, iPhone and iPad,
-  turn on **Right stick as stylus** and press the stick to tap or hold to drag.
-- **Choose a sharper picture.** Try 2×, 3× or 4× 3D resolution, custom PNG
-  textures or smoother edges. Return to 1× if a demanding scene slows down.
-- **Prepare familiar scenes.** Cara can use time between frames to prepare
-  effects from previous sessions. [Shader settings and tested profiles](docs/apple-predictive-shaders.md)
-  explain where this runs automatically.
-- **Play straight from supported archives.** The Apple apps open compatible
-  single-game ZIP and 7z archives and Azahar’s `.z3ds` and `.zcci` cartridge
-  images. See the [compressed cartridge guide](docs/native-mac-dev.md#zip-cartridge-images).
-- **Choose how each game plays.** Accuracy uses the original 3DS CPU clock and
-  normal game speed. Performance can adjust the emulated CPU clock and combine
-  screen updates when the host falls behind, while the game’s rendering still runs.
-- **Play together.** Use password-protected private rooms with supported in-game
-  local wireless multiplayer. Online Rooms is available in development builds.
+- **Save and resume.** Rewind a mistake or pick up where you left off.
+- **Per-game settings.** Customize controls, graphics and screen layouts.
+- **Speed and battery.** Fast-forward through familiar scenes or turn on Battery Saver.
+- **Game library.** Browse favorites, track playtime and choose cover art.
+- **MP4 recording.** Capture both screens and game audio without touch controls.
+- **amiibo.** Scan figures on compatible iPhones or load tag files on Android.
+- **Local multiplayer.** Play supported wireless games with friends.
 
-- **Organize your handheld library.** On iPhone and iPad, find a recent
-  game by its gameplay picture, check playtime and group games into collections.
-  Open **Game details** to choose a genre, cover and banner.
-- **Arrange both screens.** In **Display → Edit screen layout**, drag and resize
-  each screen. Keep separate arrangements for touch, controller and external displays.
-- **Go back a few seconds.** Enable **General → Rewind memory**. Use the game
-  menu or assign a two-finger swipe. Larger histories use more memory.
-- **Share a highlight.** Enable **General → Recording button**. Tap once to
-  record and again to save the MP4 and open the share sheet.
+Features vary by device and build. Some are still in development.
 
-These Apple features describe the development builds. Store versions can differ.
-On iPhone and iPad you can also sync compatible saves through iCloud Drive.
+<details>
+<summary><strong>Explore features and settings by platform</strong></summary>
 
-### Apple development builds
+**Using the iPhone or iPad App Store release?** In 0.1.1, choose **Menu → Record MP4**
+to capture both screens and game audio without the touch controls. Choose **Stop Recording** to save your clip in **Files → Cara → Recordings**.
 
-- **Recognize an amiibo.** On an NFC-capable iPhone, open **Settings → General → Scan amiibo** with no game running. Cara shows the name and series offline for bundled figures. It checks [AmiiboAPI](https://amiiboapi.org/) for new models and caches artwork by public model number. The tag’s unique serial number stays on your device. Scanning is read-only.
-- **Share saves between devices.** Choose the same [Save Sync folder](docs/mac-settings.md) on your Mac and mobile device. Let the folder finish syncing before switching devices.
-- **Play nearby.** In builds with sharing enabled, [pair two Apple devices](docs/apple-nearby-play.md) with a code for local multiplayer. Physical match testing is pending. [Download Play](docs/download-play-progress.md) cannot launch a guest game yet.
+The guide below covers the latest development builds. Some options are still
+coming to the App Store. Menu paths are for iPhone and iPad unless noted.
+
+### Pick up where you left off
+
+- **Instant Resume** saves your place when you stop or switch games. Turn it on
+  in **Settings → General**. After an unexpected exit, reopen the game to try
+  the last usable checkpoint. On Mac, hold Shift while opening to skip resume once.
+- **Rewind** lets you retry a tricky jump. Choose **General → Rewind memory**
+  (128, 256 or 512 MB), then select **Rewind** in the game menu. Capturing a
+  rewind point can briefly pause play. Rewind is unavailable in multiplayer.
+- **Save History** shows local recovery points alongside your numbered slots.
+  Use the pictures and dates to find a moment, then restore it without replacing
+  a manual slot. Keep regular in-game saves for long-term progress.
+- **Save Sync** lets Mac, iPhone and iPad share compatible saves through a
+  [shared folder](docs/mac-settings.md) such as iCloud Drive. Let it finish
+  syncing before switching devices. See [portable save states](#portable-save-states-v2).
+
+### Set up each game
+
+- **Library.** Search, favorite games and choose cover art. On iPhone and iPad,
+  browse **Continue Playing**, track playtime and organize games by genre or
+  collection. Open **Game details** to change the banner or use **Check File**
+  to diagnose launch problems. Compatibility notes identify the device and scene tested.
+- **Per-game settings.** Open **Game settings** during play or **This Game**
+  in [Mac settings](docs/mac-settings.md#per-game-settings) to customize one
+  title without changing your defaults.
+- **Controls.** Remap buttons, import touch skins and hide touch controls when
+  a gamepad connects. On Apple devices, enable **Right stick as stylus**,
+  click the stick to tap or hold it down to drag.
+- **Screen layouts.** In **Display → Edit screen layout**, drag and resize
+  both screens. Save separate layouts for touch, controller and external displays.
+  Mac also offers stacked, side-by-side and 16:9 picture-in-picture layouts
+  with a movable inset and a **Swap Screens** shortcut.
+- **Game files.** Apple builds open compatible single-game ZIP and 7z archives
+  and Azahar’s `.z3ds` and `.zcci` images. [Supported archives](docs/native-mac-dev.md#zip-cartridge-images)
+
+### Settings worth trying on iPhone and iPad
+
+| Where to look | What you can do |
+| --- | --- |
+| **General → Fast Forward button** | Show a shortcut beside the clock. Choose 1.25×, 1.5×, 2× or Unlimited under **Fast Forward speed**. Actual speed depends on the game and device. |
+| **General → Two-finger swipe up / down** | Assign each direction to open the menu, toggle Fast Forward or rewind. Fast Forward needs a speed limit enabled. |
+| **General → Button feedback** | Choose light, medium or strong taps on devices with haptics. |
+| **General → Recording button** | Tap once to capture both screens and game audio, then again to save and share. Choose **Record next game from first frame** before launch to capture the opening. Mac has **File → Record MP4**. |
+| **General → Performance profile** | Pick Balanced, Battery Saver or Maximum Performance before launching a game. |
+| **Advanced → Play mode and Emulation** | Accuracy keeps the guest clock and speed at 100%. Performance lets you adjust the clock, speed limit and **Adaptive Frame Skip**, which combines display updates while keeping game rendering intact. |
+| **Display** | Choose 1× to 4× 3D resolution, approximate original LCD colors, smooth edges or side-by-side 3D for games that supply a second view. |
+| **Display → Automatic game tuning** | Let Cara decide when to prepare familiar effects between frames, or turn it off to set [Predictive Shader Compilation](docs/apple-predictive-shaders.md) yourself. |
+| **Display → Native (Fit) or Lossless** | Fit each screen to its layout or scale the final image at 2× or 4×. This setting is independent of 3D resolution. |
+| **Library & storage → Import texture pack** | Load an extracted PNG texture pack for a game. On Mac, open the game’s texture folder. |
+| **Controls → Performance bar** | Show game FPS, emulation speed and guest CPU clock. |
+| **Advanced → Audio stretching** | Smooth out audio when emulation speed varies. |
+
+### amiibo and multiplayer
+
+- **Scan an amiibo on iPhone.** In an NFC-enabled build on a compatible iPhone,
+  choose **Settings → General → Scan amiibo** with no game open to see a
+  figure’s name and series. Cara recognizes bundled models offline and looks
+  up new models and artwork by public model number through [AmiiboAPI](https://amiiboapi.org/).
+  The unique tag serial stays on your device.
+- **Use a figure during play.** Activate the game’s reader, then choose
+  **Menu → Scan amiibo**. Choose **Remove amiibo** to lift it. This is
+  [read-only identification](docs/apple-handheld-validation.md). Games that
+  require authentication or writing to the figure are unsupported.
+- **On Android**, supported games open a file picker when they request an amiibo. Choose a compatible `.bin` file from Cara’s amiibo folder.
+- **Play together.** Use password-protected private rooms for supported local
+  wireless games. Sharing-enabled development builds also offer Online Rooms
+  and [nearby pairing](docs/apple-nearby-play.md) with a code on Apple devices.
+  A full nearby match on physical devices is still unverified.
+  [Download Play](docs/download-play-progress.md) cannot launch a guest game yet.
+
+</details>
 
 ## Platforms
 
