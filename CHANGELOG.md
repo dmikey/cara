@@ -4,6 +4,8 @@
 
 ### Apple development builds
 
+- Record both screens in a 1080p widescreen MP4 on iPhone and iPad. Choose which side shows the smaller screen and whether to include the FPS bar. Your play layout stays the same. On iPhone, recordings default to 30 fps to leave more time for gameplay. You can turn off the limit in General.
+
 - Choose which parts of the in-game display to keep in Settings → Appearance. The status light, clock, battery icon and battery percentage each have their own switch.
 - Added more iPad gameplay results to game details.
 - Added release checks to keep experimental Download Play and public sharing out of the App Store build.

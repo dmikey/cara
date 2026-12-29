@@ -88,3 +88,86 @@ Both LCDs matched the control exactly at 2706 and 3000. The MP4 contained
 3,000 H.264 frames and AAC audio. The decoded video showed the lab, the
 lower screen and the performance bar. Video and audio durations differed
 by 24 ms. The Mac recording smoke test also passed.
+
+## iPhone 17e follow-up
+
+The phone ran the same executable as the M4, signed for a separate development
+container. The cold first boot reached a different scene and had a 1,101 ms
+interval at refresh 531. Exclude it from the paired comparisons. On warm
+boots the controls and recordings submitted 3,000 presentations, 2,257,297
+GPU vertex draws and 1,165,427,622 vertices. Both raw LCDs at refreshes 2706
+and 3000 matched the M4 control byte for byte. The 1080p runs used the FPS
+overlay and recorded game audio. No guest clock reduction or frame skip.
+
+The initial sequence ran at 54.91 refreshes/s off, 35.58 on and 47.46 off.
+The video contained 2,995 frames. The changing control rules out treating
+this sequence as a clean measure of recording cost. After a pause the
+reverse order produced 37.08 on and 40.73 off. The phone reported serious
+thermal pressure at all six samples in each of those runs. The case came
+off during the test series.
+
+### Case off
+
+The following runs used 100-second idle gaps and sampled the app's thermal
+state five times during the replay and again at the end. The 30 fps option
+limits video sampling only. Game speed is measured in emulated refreshes
+per wall second, independent of the encoded video frame rate.
+
+| Recording | Refreshes/s | Median ms | p99 ms | Worst ms | Slowest 120 mean ms | MP4 frames |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Off | 41.12 | 24.99 | 33.19 | 59.89 | 29.64 | — |
+| PiP with 30 fps limit | 38.40 | 26.61 | 35.99 | 64.41 | 31.51 | 2,338 |
+| PiP at presentation rate | 34.25 | 30.64 | 38.19 | 61.67 | 34.48 | 3,000 |
+
+All three reported serious thermal pressure at each sample. The 30 fps
+video limit ran first, followed by off, then full-rate PiP. These single
+runs do not isolate temperature, background load or a case effect. The
+phone did not match the M4's sustained pace. Keeping all 3,000 video
+frames while the game advances more slowly is still a gameplay regression.
+
+### Phone compositor trials
+
+The lower-priority RGBA8 Core Image context managed 34.63 refreshes/s,
+with 39.69 ms p99 and a 36.86 ms slowest 120-refresh average. We dropped
+it because both tail measures got worse.
+
+The next trial rendered the wide phone composition into video-range NV12
+buffers for H.264. At 1920×1080 this changes nominal output storage from
+8.29 MB to 3.11 MB per frame before padding. This is a format comparison,
+not measured memory traffic. Stacked recording still needs packed BGRA
+for its direct pixel writes. iPad and Mac keep their existing formats.
+
+Full-rate NV12 recorded 3,000 frames at 36.44 game refreshes/s, p99
+37.79 ms and slowest 120 mean 32.68 ms. Worst interval rose to 68.11 ms.
+The first 600 averaged 54.22 versus 45.54 with BGRA. The last 600 averaged
+34.05 versus 33.11. The average overstates the sustained benefit.
+Both LCD samples matched, and decoded upper and lower screen regions
+had mean absolute RGB errors below 4 on a 0–255 scale against the raw
+reference at both checkpoints.
+
+With no launch override for movieLimit30, the NV12 trial produced 2,469
+frames in 82.97 seconds. Gameplay averaged 36.16 refreshes/s, p99 38.68 ms,
+worst 56.13 ms and slowest 120 mean 34.84 ms. This fell behind the 30 fps
+BGRA trial. Keep the existing BGRA path and leave NV12 out of the release.
+These are sequential tests with variable thermal limits, not a general
+ranking of pixel formats.
+
+### Release default
+
+Register movieLimit30 on phones so a saved choice still wins. The first
+frame always goes to the writer. Later presentations before the next
+video deadline skip capture work only. Leave iPad at presentation rate.
+To reproduce, omit the movieLimit30 launch argument on a fresh profile.
+
+On the final pair the off control averaged 40.60 refreshes/s, with 33.67 ms
+p99 and a 29.80 ms slowest 120 mean. With the default recording settings
+and FPS overlay the result was 35.26 refreshes/s, 38.44 ms p99, 60.38 ms
+worst and 35.07 ms slowest 120 mean. The last 600 averaged 39.06 off vs
+33.35 on. Both runs remained at serious thermal pressure. The control ran
+on the preceding QA binary with the recorder inactive. The new build made
+a 2,527-frame 1080p MP4 starting at zero with a 42 ms difference between
+video and audio durations. Both sampled LCD pairs matched the control.
+The 30 fps video limit reduces capture requests, but its earlier gain
+did not repeat at the same magnitude. The observed 13% gameplay deficit
+remains open. Profile sustained gameplay with and without composition
+from a nominal thermal start before making any performance claims.

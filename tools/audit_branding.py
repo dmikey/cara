@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCOPES = ['core', 'common', 'video_core', 'audio_core', 'network', 'web_service', 'ios', 'cara', 'cara_qt', 'dedicated_room', 'android']
 # These are provenance or external/on-disk contracts, not Cara product branding.
 ALLOWED = {
+    'emulator/src/core/hle/service/dlp/lifecycle.inc': ['// IPC layouts and state numbers informed by Azahar bfb6fce6, GPL-2.0-or-later.'],
+    'emulator/src/core/hle/service/dlp/guest_formats.h': ["// IPC layouts based on Azahar's DLP service (bfb6fce6), GPL-2.0-or-later."],
     'emulator/src/ios/shell_controllers.mm': ['@"Cara is built on the open-source Citra emulator. See the bundled source and license notices."'],
     'emulator/src/cara/p3d_completion.h': ['Approximate geometry/command constants adapted from Citra/Azahar DelayGenerator'],
     'emulator/src/core/hle/service/gsp/interrupt_relay_policy.h': ['Queue semantics adapted from Azahar PR'],

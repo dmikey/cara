@@ -1216,6 +1216,10 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     NSString* mode=[NSUserDefaults.standardUserDefaults stringForKey:@"playMode"];
     if (![@[@"accuracy",@"performance"] containsObject:mode]) mode=@"performance";
     [NSUserDefaults.standardUserDefaults setObject:mode forKey:@"playMode"];
+    // Keep the recorder lighter on phones. Explicit choices override registered defaults.
+    [NSUserDefaults.standardUserDefaults registerDefaults:@{
+        @"movieLimit30": @(UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone)
+    }];
     [NSUserDefaults.standardUserDefaults registerDefaults:@{@"instantResume":@YES,@"adaptiveFrameSkipEnabled":@YES,@"maximumSpeedPercent":@100,@"audioStretching":@NO,@"fixedGuestClockEnabled":@NO,@"fixedGuestClockPercent":@100,@"speedLimitEnabled":@YES,@"physicalControllerAutoSkin":@YES,@"fastForwardButtonEnabled":@NO}];
     instantResumeEnabled=[CaraEmulationValue(@"instantResume") boolValue];
     const auto policy=CaraSavedPlayPolicy();
@@ -2277,7 +2281,7 @@ static std::filesystem::path PedometerHistoryPath() {
         @"value":@(![moviePrefs boolForKey:@"movieStacked"]),
         @"change":^(BOOL on) { [moviePrefs setBool:!on forKey:@"movieStacked"]; }}];
     [recordingRows addObject:@{@"title":@"Limit PiP video to 30 fps",@"symbol":@"film",
-        @"subtitle":@"Reduce recording overhead without limiting the game’s frame rate.",
+        @"subtitle":@"Record fewer frames to keep gameplay smooth. This only limits the video.",
         @"value":@([moviePrefs boolForKey:@"movieLimit30"]),
         @"change":^(BOOL on) { [moviePrefs setBool:on forKey:@"movieLimit30"]; }}];
     [recordingRows addObject:@{@"title":@"PiP on the left",@"symbol":@"rectangle.inset.bottomleft.filled",
