@@ -10,6 +10,7 @@
 #include "core/hle/service/nfc/nfc.h"
 #include "core/hle/service/sm/sm.h"
 #import "figure_reader.h"
+#import "figure_card.h"
 #include "core/hle/service/cecd/streetpass.h"
 #include "cara/guest_gpu_trace.h"
 #ifdef CARA_INTERNAL_HOST_PC_SAMPLER
@@ -1312,6 +1313,25 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
         }];
     }
 }
+- (void)scanLibraryFigure {
+    if (running || openingGame) { [self resumeFromMenu]; return; }
+    if (!figureReader) figureReader=[CaraFigureReader new];
+    __weak EmulatorController* owner=self;
+    [figureReader begin:^(const Cara::iOS::FigureIdentity* figure,NSString* error){
+        if (!figure) {
+            if (error.length) [owner shellError:@"Reader unavailable" message:error];
+            else [owner resumeFromMenu];
+            return;
+        }
+        CaraFigureCard* card=[CaraFigureCard new];
+        card.modelKey=CaraModelKey(figure->model);
+        card.modalInPresentation=YES;
+        card.finished=^(BOOL again){
+            if (again) [owner scanLibraryFigure]; else [owner resumeFromMenu];
+        };
+        [owner presentViewController:card animated:YES completion:nil];
+    }];
+}
 - (void)scanFigure {
     if (!figureReader) figureReader=[CaraFigureReader new];
     __weak EmulatorController* owner=self;
@@ -2181,18 +2201,9 @@ static std::filesystem::path PedometerHistoryPath() {
             }}];
     }
     if (stopped && NFCTagReaderSession.readingAvailable) {
-        [general addObject:action(@"Test amiibo reader",@"wave.3.right",YES,^{
-            EmulatorController* c=owner;
-            if (!c) return;
-            if (!c->figureReader) c->figureReader=[CaraFigureReader new];
-            [c->figureReader begin:^(const Cara::iOS::FigureIdentity* figure,NSString* error){
-                if (figure) {
-                    NSString* info=[NSString stringWithFormat:@"Read model %04X. Open an amiibo-compatible game to use the figure.",unsigned(figure->model[4])*256+figure->model[5]];
-                    [owner shellError:@"Figure detected" message:info];
-                } else if (error.length) [owner shellError:@"Reader unavailable" message:error];
-                else [owner resumeFromMenu];
-            }];
-        })];
+        [general insertObject:@{@"title":@"Scan amiibo",@"symbol":@"wave.3.right",
+            @"subtitle":@"See your figure and series. Artwork loads online by model number.",
+            @"action":^{ [owner scanLibraryFigure]; }} atIndex:0];
     }
     [general addObjectsFromArray:[self handheldRows]];
     [sections addObject:@{@"title":@"General",@"rows":general}];

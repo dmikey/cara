@@ -14,6 +14,8 @@ public:
     ~DLP_CLNT() = default;
 
 private:
+    void Unsupported(Kernel::HLERequestContext& ctx);
+
     SERVICE_SERIALIZATION_SIMPLE
 };
 

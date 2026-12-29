@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #import "cara/native_mac/mac_library.h"
+#include "cara/native_mac/mac_save_sync.h"
 #import "cara/native_mac/mac_preferences_ui.h"
 #import "cara/native_mac/MacArt.h"
 #import "ios/game_compatibility.h"
@@ -145,6 +146,7 @@ void Cara::MacUI::RecordLibraryOpen(const char* path, std::uint64_t title) {
 @property(strong) NSButton* add;
 @property(strong) NSButton* settings;
 @property(strong) NSButton* direct;
+@property(strong) NSButton* syncButton;
 @property NSUInteger generation;
 @end
 
@@ -164,6 +166,7 @@ void Cara::MacUI::RecordLibraryOpen(const char* path, std::uint64_t title) {
     self.filters.selectedSegment = 0;
     self.add = [self button:@"Add Games…" action:@selector(addGames:)];
     self.settings = [self button:@"Settings…" action:@selector(preferences:)];
+    self.syncButton = [self button:@"Save Sync…" action:@selector(syncSaves:)];
     self.direct = [self button:@"Open Game…" action:@selector(open:)];
     self.grid = [NSCollectionView new];
     NSCollectionViewFlowLayout* flow = [NSCollectionViewFlowLayout new];
@@ -188,7 +191,7 @@ void Cara::MacUI::RecordLibraryOpen(const char* path, std::uint64_t title) {
     self.inspector.contentView = [CaraLibraryClip new];
     self.inspector.hasVerticalScroller = YES;
     self.inspector.drawsBackground = NO;
-    for (NSView* view in @[self.count,self.filters,self.search,self.add,self.direct,self.settings,
+    for (NSView* view in @[self.count,self.filters,self.search,self.syncButton,self.add,self.direct,self.settings,
                            self.scroll,self.empty,self.inspector]) [self addSubview:view];
     self.wantsLayer=YES;
     [self reload];
@@ -201,6 +204,7 @@ void Cara::MacUI::RecordLibraryOpen(const char* path, std::uint64_t title) {
     self.count.frame = NSMakeRect(24,h-51,280,34);
     self.filters.frame = NSMakeRect(20,h-92,225,30);
     self.search.frame = NSMakeRect(265,h-91,w-601,26);
+    self.syncButton.frame = NSMakeRect(w-552,h-54,124,36);
     self.add.frame = NSMakeRect(w-282,h-54,126,36);
     self.direct.frame = NSMakeRect(w-420,h-54,135,36);
     self.settings.frame = NSMakeRect(w-146,h-54,122,36);
@@ -211,6 +215,7 @@ void Cara::MacUI::RecordLibraryOpen(const char* path, std::uint64_t title) {
 - (void)controlTextDidChange:(NSNotification*)note { [self reload]; }
 - (void)filter:(id)sender { [self reload]; }
 - (void)open:(id)sender { Cara::MacUI::HandleStartupOpen(); }
+- (void)syncSaves:(id)sender { Cara::MacUI::ShowSaveSync(); }
 - (void)preferences:(id)sender { Cara::MacUI::ShowPreferences(); }
 - (void)reload {
     ++_generation;

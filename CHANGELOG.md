@@ -13,8 +13,9 @@
   Navigate Cara menus with a gamepad. Choose two-finger shortcuts, haptics,
   Fast Forward speed and a performance profile in General.
 - Add a recording button during play and share a finished MP4.
-- Added a read-only amiibo identification path on NFC-capable iPhones.
-  Physical figure compatibility is still being tested.
+- **Scan amiibo** on iPhone shows a figure card. New models can appear without an app update. Previously downloaded pictures are cached for offline use.
+- Mac Save Sync can use a shared folder with iPhone and iPad.
+- Added nearby pairing to development builds with sharing enabled.
 - The Apple package installer can stage complete DLC packages independently
   from game updates. Existing DLC is protected from replacement.
 

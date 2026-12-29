@@ -23,6 +23,7 @@ static NSString* const Resource = @"encounter";
 - (NSString*)statusText { return detail ?: @"Off"; }
 - (void)startWithNand:(NSURL*)nand {
     if (session) return;
+    if (!nand.isFileURL) { detail = @"StreetPass needs a local library."; return; }
     NSMutableData* titles = [NSMutableData dataWithBytes:"CP01" length:4];
     try {
         for (auto title : RegisteredStreetPassTitles(nand.fileSystemRepresentation)) {
@@ -30,6 +31,7 @@ static NSString* const Resource = @"encounter";
             [titles appendBytes:&word length:sizeof(word)];
         }
     } catch (const std::exception& e) { detail = [NSString stringWithUTF8String:e.what()]; return; }
+    if (titles.length > 4 + 24 * 4) { detail = @"Too many registered StreetPass games."; return; }
     if (titles.length == 4) { detail = @"Enable StreetPass inside a game first."; return; }
     nandURL = nand;
     hello = titles;
@@ -47,6 +49,7 @@ static NSString* const Resource = @"encounter";
     [browser stopBrowsingForPeers]; [advertiser stopAdvertisingPeer]; [session disconnect];
     browser.delegate = nil; advertiser.delegate = nil; session.delegate = nil;
     browser = nil; advertiser = nil; session = nil; hello = nil; detail = nil;
+    invited = nil; answered = nil; received = nil; nandURL = nil;
 }
 - (void)browser:(MCNearbyServiceBrowser*)b foundPeer:(MCPeerID*)peer withDiscoveryInfo:(NSDictionary*)info {
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -104,7 +107,7 @@ static NSString* const Resource = @"encounter";
 }
 - (void)session:(MCSession*)s didStartReceivingResourceWithName:(NSString*)name fromPeer:(MCPeerID*)peer
    withProgress:(NSProgress*)progress {
-    if (![name isEqual:Resource] || progress.totalUnitCount > int64_t(MaxStreetPassFile)) [progress cancel];
+    if (![name isEqual:Resource] || progress.totalUnitCount <= 0 || progress.totalUnitCount > int64_t(MaxStreetPassFile)) [progress cancel];
 }
 - (void)session:(MCSession*)s didFinishReceivingResourceWithName:(NSString*)name fromPeer:(MCPeerID*)peer
           atURL:(NSURL*)url withError:(NSError*)error {

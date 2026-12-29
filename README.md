@@ -58,6 +58,12 @@ game behavior.
 These Apple features describe the development builds. Store versions can differ.
 On iPhone and iPad you can also sync compatible saves through iCloud Drive.
 
+### Apple development builds
+
+- **Recognize an amiibo.** On an NFC-capable iPhone, open **Settings → General → Scan amiibo** with no game running. Cara shows the name and series offline for bundled figures. It checks [AmiiboAPI](https://amiiboapi.org/) for new models and caches artwork by public model number. The tag’s unique serial number stays on your device. Scanning is read-only.
+- **Share saves between devices.** Choose the same [Save Sync folder](docs/mac-settings.md) on your Mac and mobile device. Let the folder finish syncing before switching devices.
+- **Play nearby.** In builds with sharing enabled, [pair two Apple devices](docs/apple-nearby-play.md) with a code for local multiplayer. Physical match testing is pending. [Download Play](docs/download-play-progress.md) cannot launch a guest game yet.
+
 ## Platforms
 
 | Platform | What to expect |
@@ -138,6 +144,8 @@ Cara builds on [Citra](https://github.com/citra-emu),
 [warmenhoven’s FastInterp](https://github.com/azahar-emu/azahar/pull/2376).
 Save-state support builds on work by Hamish Milne and other Citra contributors.
 See the [research credits](docs/research-references.md) for additional references.
+
+Contributor: Derek Anderson.
 
 Cara’s app icon was inspired by Human Trash from the RetroHandhelds.gg Discord.
 

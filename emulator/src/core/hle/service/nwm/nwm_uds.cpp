@@ -337,14 +337,24 @@ void NWM_UDS::HandleEAPoLPacket(const Network::WifiPacket& packet) {
 }
 
 void NWM_UDS::HandleSecureDataPacket(const Network::WifiPacket& packet) {
+    if (packet.data.size() < sizeof(LLCHeader) + sizeof(SecureDataHeader))
+        return;
     auto secure_data = ParseSecureDataHeader(packet.data);
     std::unique_lock hle_lock(HLE::g_hle_lock, std::defer_lock);
     std::unique_lock lock(connection_status_mutex, std::defer_lock);
     std::lock(hle_lock, lock);
 
-    if (connection_status.status != static_cast<u32>(NetworkStatus::ConnectedAsHost) &&
-        connection_status.status != static_cast<u32>(NetworkStatus::ConnectedAsClient)) {
-        // TODO(B3N30): Handle spectators
+    if (connection_status.status == static_cast<u32>(NetworkStatus::ConnectedAsSpectator)) {
+        // Also enforce passive reception for the legacy room transport.
+        if (packet.channel != network_channel ||
+            packet.transmitter_address != network_info.host_mac_address ||
+            packet.destination_address != Network::BroadcastMac ||
+            secure_data.src_node_id != HostDestNodeId ||
+            secure_data.dest_node_id != BroadcastNetworkNodeId ||
+            !Cara::Relay::PayloadValid(Cara::Relay::Kind::Data, packet.data))
+            return;
+    } else if (connection_status.status != static_cast<u32>(NetworkStatus::ConnectedAsHost) &&
+               connection_status.status != static_cast<u32>(NetworkStatus::ConnectedAsClient)) {
         LOG_DEBUG(Service_NWM, "Ignored SecureDataPacket, because connection status is {}",
                   connection_status.status);
         return;
@@ -583,7 +593,8 @@ bool NWM_UDS::AdmitRelayPacket(const Network::RelayClient::Packet& packet) {
     using Role = Network::UDSRelay::Role;
     snapshot.role = status == NetworkStatus::ConnectedAsHost ? Role::Hosting :
                     status == NetworkStatus::Connecting ? Role::Connecting :
-                    status == NetworkStatus::ConnectedAsClient ? Role::Client : Role::Offline;
+                    status == NetworkStatus::ConnectedAsClient ? Role::Client :
+                    status == NetworkStatus::ConnectedAsSpectator ? Role::Spectator : Role::Offline;
     snapshot.local = relay_session->GetLocalMac();
     snapshot.host = network_info.host_mac_address;
     snapshot.channel = network_channel;
@@ -658,7 +669,9 @@ void NWM_UDS::RelayPeerLeft(const Network::RelayClient::Mac& mac) {
     {
         std::lock_guard lock(connection_status_mutex);
         const auto status = static_cast<NetworkStatus>(static_cast<u32>(connection_status.status));
-        disconnect_host = (status == NetworkStatus::Connecting || status == NetworkStatus::ConnectedAsClient) &&
+        disconnect_host = (status == NetworkStatus::Connecting ||
+                           status == NetworkStatus::ConnectedAsClient ||
+                           status == NetworkStatus::ConnectedAsSpectator) &&
                           mac == network_info.host_mac_address;
         auto peer = node_map.find(mac);
         if (!disconnect_host && peer != node_map.end()) {
@@ -1275,8 +1288,10 @@ void NWM_UDS::DisconnectNetwork(Kernel::HLERequestContext& ctx) {
 
     using Network::WifiPacket;
     WifiPacket deauth;
+    bool spectator;
     {
         std::lock_guard lock(connection_status_mutex);
+        spectator = connection_status.status == static_cast<u32>(NetworkStatus::ConnectedAsSpectator);
         if (connection_status.status == static_cast<u32>(NetworkStatus::ConnectedAsHost)) {
             // A real 3ds makes strange things here. We do the same
             u16_le tmp_node_id = connection_status.network_node_id;
@@ -1303,7 +1318,8 @@ void NWM_UDS::DisconnectNetwork(Kernel::HLERequestContext& ctx) {
         deauth.type = WifiPacket::PacketType::Deauthentication;
     }
 
-    SendPacket(deauth);
+    if (!spectator)
+        SendPacket(deauth);
 
     for (auto& bind_node : channel_data) {
         bind_node.second.event->Signal();
@@ -1434,7 +1450,8 @@ void NWM_UDS::PullPacket(Kernel::HLERequestContext& ctx) {
     auto secure_data = ParseSecureDataHeader(next_packet);
     auto data_size = secure_data.GetActualDataSize();
 
-    if (data_size > max_out_buff_size) {
+    if (data_size > max_out_buff_size || data_size > buff_size ||
+        data_size > next_packet.size() - sizeof(LLCHeader) - sizeof(SecureDataHeader)) {
         IPC::RequestBuilder rb = rp.MakeBuilder(1, 0);
         rb.Push(ResultCode(ErrorDescription::TooLarge, ErrorModule::UDS,
                            ErrorSummary::WrongArgument, ErrorLevel::Usage));
@@ -1498,6 +1515,41 @@ private:
 void NWM_UDS::ConnectToNetwork(Kernel::HLERequestContext& ctx, u16 command_id,
                                const u8* network_info_buffer, std::size_t network_info_size,
                                u8 connection_type, std::vector<u8> passphrase) {
+    // A type-2 spectator tunes to the host's broadcasts without joining the
+    // player roster. No authentication, outbound data or deauthentication frames.
+    if (connection_type == 2) {
+        IPC::RequestBuilder rb(ctx, command_id, 1, 0);
+        std::lock_guard lock(connection_status_mutex);
+        if (!initialized || connection_status.status != static_cast<u32>(NetworkStatus::NotConnected)) {
+            rb.Push(ResultCode(ErrCodes::WrongStatus, ErrorModule::UDS,
+                               ErrorSummary::InvalidState, ErrorLevel::Status));
+            return;
+        }
+        NetworkInfo selected{};
+        if (network_info_size != sizeof(selected) && network_info_size != 0x3c) {
+            rb.Push(ResultCode(ErrorDescription::InvalidSize, ErrorModule::UDS,
+                               ErrorSummary::WrongArgument, ErrorLevel::Usage));
+            return;
+        }
+        std::memcpy(&selected, network_info_buffer, network_info_size);
+        if (!Cara::Relay::Unicast(selected.host_mac_address) ||
+            selected.channel == 0 || selected.channel > 14 || (static_cast<u16>(selected.attributes) & 1) ||
+            selected.application_data_size > ApplicationDataSize) {
+            rb.Push(ResultCode(ErrorDescription::NotAuthorized, ErrorModule::UDS,
+                               ErrorSummary::WrongArgument, ErrorLevel::Status));
+            return;
+        }
+        network_info = selected;
+        network_channel = selected.channel;
+        node_map.clear();
+        node_info.clear();
+        connection_status = {};
+        connection_status.status = static_cast<u32>(NetworkStatus::ConnectedAsSpectator);
+        connection_status_event->Signal();
+        rb.Push(RESULT_SUCCESS);
+        return;
+    }
+
     network_info = {};
     std::memcpy(&network_info, network_info_buffer, network_info_size);
 

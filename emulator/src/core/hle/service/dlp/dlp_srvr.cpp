@@ -6,6 +6,7 @@
 #include "common/common_types.h"
 #include "common/logging/log.h"
 #include "core/hle/ipc_helpers.h"
+#include "core/hle/service/dlp/dlp.h"
 #include "core/hle/result.h"
 #include "core/hle/service/dlp/dlp_srvr.h"
 
@@ -24,25 +25,29 @@ void DLP_SRVR::IsChild(Kernel::HLERequestContext& ctx) {
     LOG_WARNING(Service_DLP, "(STUBBED) called");
 }
 
+void DLP_SRVR::Unsupported(Kernel::HLERequestContext& ctx) {
+    ReplyUnsupported(ctx);
+}
+
 DLP_SRVR::DLP_SRVR() : ServiceFramework("dlp:SRVR", 1) {
     static const FunctionInfo functions[] = {
         // clang-format off
-        {0x00010183, nullptr, "Initialize"},
-        {0x00020000, nullptr, "Finalize"},
-        {0x00030000, nullptr, "GetServerState"},
-        {0x00040000, nullptr, "GetEventDescription"},
-        {0x00050080, nullptr, "StartAccepting"},
-        {0x00060000, nullptr, "EndAccepting"},
-        {0x00070000, nullptr, "StartDistribution"},
-        {0x000800C0, nullptr, "SendWirelessRebootPassphrase"},
-        {0x00090040, nullptr, "AcceptClient"},
-        {0x000A0040, nullptr, "DisconnectClient"},
-        {0x000B0042, nullptr, "GetConnectingClients"},
-        {0x000C0040, nullptr, "GetClientInfo"},
-        {0x000D0040, nullptr, "GetClientState"},
+        {0x00010183, &DLP_SRVR::Unsupported, "Initialize"},
+        {0x00020000, &DLP_SRVR::Unsupported, "Finalize"},
+        {0x00030000, &DLP_SRVR::Unsupported, "GetServerState"},
+        {0x00040000, &DLP_SRVR::Unsupported, "GetEventDescription"},
+        {0x00050080, &DLP_SRVR::Unsupported, "StartAccepting"},
+        {0x00060000, &DLP_SRVR::Unsupported, "EndAccepting"},
+        {0x00070000, &DLP_SRVR::Unsupported, "StartDistribution"},
+        {0x000800C0, &DLP_SRVR::Unsupported, "SendWirelessRebootPassphrase"},
+        {0x00090040, &DLP_SRVR::Unsupported, "AcceptClient"},
+        {0x000A0040, &DLP_SRVR::Unsupported, "DisconnectClient"},
+        {0x000B0042, &DLP_SRVR::Unsupported, "GetConnectingClients"},
+        {0x000C0040, &DLP_SRVR::Unsupported, "GetClientInfo"},
+        {0x000D0040, &DLP_SRVR::Unsupported, "GetClientState"},
         {0x000E0040, &DLP_SRVR::IsChild, "IsChild"},
-        {0x000F0303, nullptr, "InitializeWithName"},
-        {0x00100000, nullptr, "GetDupNoticeNeed"},
+        {0x000F0303, &DLP_SRVR::Unsupported, "InitializeWithName"},
+        {0x00100000, &DLP_SRVR::Unsupported, "GetDupNoticeNeed"},
         // clang-format on
     };
 

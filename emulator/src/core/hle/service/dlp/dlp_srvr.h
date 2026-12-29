@@ -14,6 +14,8 @@ public:
     ~DLP_SRVR() = default;
 
 private:
+    void Unsupported(Kernel::HLERequestContext& ctx);
+
     void IsChild(Kernel::HLERequestContext& ctx);
 
     SERVICE_SERIALIZATION_SIMPLE

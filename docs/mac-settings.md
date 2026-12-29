@@ -106,3 +106,45 @@ The MP4 includes game audio and both screens stacked together, without touch
 controls or microphone audio. It measures 400 × 480 at 1× or 800 × 960 at
 2× Native Resolution. Recording can reduce performance. If the encoder
 falls behind, Cara can drop video frames from the recording.
+
+## Sync in-game saves with iPhone or iPad
+
+In the native Mac SDL app library, click **Save Sync… → Choose Folder…**.
+Select the same trusted folder you chose on iOS, one level above **Cara Saves**.
+Use matching game versions and save paths. Finish syncing on one device and
+wait for the folder provider to upload and download changes before playing on
+another. A folder update alone does not confirm delivery.
+
+Cara checks the folder before starting a game. While connected, it skips Mac
+Instant Resume. Load progress through the game's own menu. After a guest save
+commit and 120 quiet frames, Cara checkpoints local saves between core runs
+and publishes in the background. A clean close also waits for the final
+checkpoint. Large libraries can pause play during capture or delay launch and
+exit. Games that omit the commit signal may only publish on close.
+
+Incoming changes apply only while stopped. Use **Save Sync… → Sync Now** to
+check again. Cancel a conflict to preserve both versions. Selecting a version
+chooses the whole save set for all games, including deletions. Local replacements
+are backed up under **SaveBackups** in the Cara data directory. Choose
+**Disconnect** for offline play. Disconnection keeps both local and folder data.
+Automatic checkpoints from before connection may still exist after disconnect.
+
+This uses the iOS in-game save and extdata channel only. It excludes save states,
+ROMs, controls and cheats. The separate Metal test host and diagnostic runs do
+not participate. This is folder replication with no remote lock. Never play the
+same save on two devices concurrently. Keep independent backups.
+
+The ROM-free macOS test uses temporary roots and a local folder. It exercises
+bookmarks, capture order, conflicts and disconnect without requiring iCloud.
+
+```sh
+clang++ -std=c++20 -fobjc-arc -Iemulator/src -framework AppKit tests/mac_save_sync.mm \
+  emulator/src/cara/native_mac/mac_save_sync.mm emulator/src/ios/save_sync.mm \
+  -o "$TMPDIR/cara-mac-save-test" && "$TMPDIR/cara-mac-save-test"
+```
+
+A separate development harness also round-tripped a synthetic save from Mac
+to a physical M4 iPad Pro and back to a fresh Mac process. The iPad changed
+the save and the restored file matched its SHA-256 digest. The harness copied
+the shared folder manually and injected temporary roots. It did not exercise
+the shipping game UI, real game saves or iCloud delivery.

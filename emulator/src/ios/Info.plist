@@ -66,11 +66,12 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_cara-pass-v1._tcp</string>
+		<string>_cara-play-v1._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Cara uses the camera when the 3DS game requests a live camera feed.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Nearby StreetPass finds other enabled Cara libraries to exchange public messages for your registered games.</string>
+	<string>Cara finds nearby players for local games and exchanges public game messages when you enable Nearby StreetPass.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Cara uses the microphone when the 3DS game requests microphone input.</string>
 	<key>NSMotionUsageDescription</key>

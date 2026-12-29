@@ -431,6 +431,7 @@ static BOOL CopyFile(NSURL* source,NSURL* destination,NSString* hash,NSNumber* e
         if (completion) dispatch_async(dispatch_get_main_queue(),^{ completion(result,error); });
     } });
 }
+- (void)waitForPendingCaptures { dispatch_sync(queue, ^{}); }
 - (void)captureCommittedSave {
     if (!self.enabled) return;
     [self beginSync];

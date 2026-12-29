@@ -6,6 +6,14 @@
 #include "network/relay_client.h"
 #include "network/relay_session.h"
 
+#if defined(CARA_APPLE_NEARBY_PLAY) && !defined(CARA_IOS_DISABLE_PUBLIC_SHARING)
+#define CARA_HAS_NEARBY_PLAY 1
+@protocol CaraPlayControl
+- (void)stop;
+- (void)pump;
+@end
+#endif
+
 namespace Network::Detail {
 struct AppleState {
     std::mutex mutex;
@@ -13,6 +21,9 @@ struct AppleState {
     __strong NSURLSession* session = nil;
     __strong NSURLSessionWebSocketTask* task = nil;
     __strong NSData* join = nil;
+#ifdef CARA_HAS_NEARBY_PLAY
+    __strong id<CaraPlayControl> nearby = nil;
+#endif
     bool sending{};
     std::string instance;
     AppleState() : wire([] { RelayClient::Mac mac{}; arc4random_buf(mac.data(),mac.size());
@@ -26,6 +37,12 @@ static void Stop(const std::shared_ptr<AppleState>& s, std::uint64_t generation)
     {
         std::lock_guard lock(s->mutex);
         if(s->wire.status.generation!=generation) return;
+#ifdef CARA_HAS_NEARBY_PLAY
+        if (auto nearby = s->nearby) {
+            s->nearby = nil;
+            dispatch_async(dispatch_get_main_queue(), ^{ [nearby stop]; });
+        }
+#endif
         session=s->session;task=s->task;s->session=nil;s->task=nil;s->join=nil;s->sending=false;
     }
     [task cancelWithCloseCode:NSURLSessionWebSocketCloseCodeGoingAway reason:nil];
@@ -72,7 +89,15 @@ static void Pump(const std::shared_ptr<AppleState>& s) {
     NSURLSessionWebSocketTask* task;NSData* data;std::uint64_t generation;
     {
         std::lock_guard lock(s->mutex);
-        if(s->sending || s->wire.status.state!=RelayClient::State::Connected || s->wire.outgoing.empty() || !s->task) return;
+        if(s->sending || s->wire.status.state!=RelayClient::State::Connected || s->wire.outgoing.empty()) return;
+#ifdef CARA_HAS_NEARBY_PLAY
+        if (auto nearby = s->nearby) {
+            s->sending = true;
+            dispatch_async(dispatch_get_main_queue(), ^{ [nearby pump]; });
+            return;
+        }
+#endif
+        if (!s->task) return;
         s->sending=true;task=s->task;generation=s->wire.status.generation;
         const auto& frame=s->wire.outgoing.front();data=[NSData dataWithBytes:frame.data() length:frame.size()];
     }
@@ -90,6 +115,10 @@ static void Pump(const std::shared_ptr<AppleState>& s) {
     }];
 }
 } // namespace Network::Detail
+
+#ifdef CARA_HAS_NEARBY_PLAY
+#include "network/nearby_play_apple.inc"
+#endif
 
 @interface CaraRelayDelegate : NSObject<NSURLSessionWebSocketDelegate> {
 @public
@@ -143,6 +172,23 @@ public:
         @autoreleasepool {
             std::lock_guard lifecycle_lock(lifecycle_mutex);
             DisconnectLocked();
+#ifdef CARA_HAS_NEARBY_PLAY
+            if (Detail::ValidNearbyConfig(config)) {
+                CaraLocalPlay* nearby = [CaraLocalPlay new];
+                nearby->hosting = config.endpoint == "cara-nearby://host";
+                nearby->code = [NSString stringWithUTF8String:config.room.c_str()];
+                nearby->owner = state;
+                {
+                    std::lock_guard lock(state->mutex);
+                    state->wire.Begin();
+                    nearby->generation = state->wire.status.generation;
+                    state->nearby = nearby;
+                }
+                Detail::NotifyRelayWork();
+                dispatch_async(dispatch_get_main_queue(), ^{ [nearby start]; });
+                return true;
+            }
+#endif
             auto string=[](const std::string& value) {return [[NSString alloc] initWithBytes:value.data() length:value.size() encoding:NSUTF8StringEncoding];};
             NSString* endpoint=string(config.endpoint);NSString* room=string(config.room);NSString* password=string(config.password);
             NSURLComponents* parts=endpoint ? [NSURLComponents componentsWithString:endpoint] : nil;

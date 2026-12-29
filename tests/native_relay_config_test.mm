@@ -8,6 +8,11 @@ int main() {
     assert(parse(R"({"room":"test","password":"fixture-only"})"));
     assert(c.endpoint=="wss://carap2p.therad.ninja/relay" && c.room=="test" && c.password=="fixture-only");
     assert(parse(R"({"endpoint":"WSS://example.com/relay","room":"test","password":"fixture-only"})"));
+    assert(parse(R"({"endpoint":"cara-nearby://join","room":"000012345678","password":""})"));
+    assert(c.password.empty() && c.room=="000012345678");
+    assert(parse(R"({"endpoint":"cara-nearby://host","room":"000012345678","password":""})"));
+    assert(!parse(R"({"endpoint":"cara-nearby://join","room":"12345678901x","password":""})"));
+    assert(!parse(R"({"endpoint":"cara-nearby://host","room":"123456789012","password":"secret"})"));
     for (auto input : {"", "null", "[]", "{", R"({"room":"test"})", R"({"room":1,"password":"x"})",
          R"({"room":"test","password":"x","extra":"x"})",R"({"room":"","password":"x"})",
          R"({"room":"a\u0000b","password":"x"})",R"({"room":"a","password":"x\u0000y"})"}) assert(!parse(input));

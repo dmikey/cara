@@ -3,12 +3,19 @@
 // Refer to the license.txt file included.
 
 #include "core/core.h"
+#include "core/hle/ipc_helpers.h"
 #include "core/hle/service/dlp/dlp.h"
 #include "core/hle/service/dlp/dlp_clnt.h"
 #include "core/hle/service/dlp/dlp_fkcl.h"
 #include "core/hle/service/dlp/dlp_srvr.h"
 
 namespace Service::DLP {
+
+void ReplyUnsupported(Kernel::HLERequestContext& ctx) {
+    const IPC::Header header{ctx.CommandBuffer()[0]};
+    IPC::RequestBuilder rb(ctx, header.command_id, 1, 0);
+    rb.Push(UnimplementedFunction(ErrorModule::DLP));
+}
 
 void InstallInterfaces(Core::System& system) {
     auto& service_manager = system.ServiceManager();

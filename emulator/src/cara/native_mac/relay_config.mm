@@ -13,6 +13,15 @@ bool ParseRelayConfig(std::string_view input, Network::RelayClient::Config& conf
         NSString* endpoint=object[@"endpoint"] ?: @"wss://carap2p.therad.ninja/relay";
         NSString* room=object[@"room"], *password=object[@"password"];
         if (![endpoint isKindOfClass:NSString.class] || ![room isKindOfClass:NSString.class] || ![password isKindOfClass:NSString.class]) return false;
+        if ([endpoint isEqual:@"cara-nearby://join"] || [endpoint isEqual:@"cara-nearby://host"]) {
+            if (password.length || room.length != 12 || [room rangeOfCharacterFromSet:
+                [[NSCharacterSet characterSetWithCharactersInString:@"0123456789"] invertedSet]].location != NSNotFound)
+                return false;
+            config = {};
+            config.endpoint = endpoint.UTF8String;
+            config.room = room.UTF8String;
+            return true;
+        }
         NSURLComponents* url=[NSURLComponents componentsWithString:endpoint];
         if (![url.scheme.lowercaseString isEqual:@"wss"] || !url.host.length || !url.URL ||
             url.user!=nil || url.password!=nil || url.query!=nil || url.fragment!=nil || ![url.path isEqual:@"/relay"]) return false;

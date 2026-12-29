@@ -3,7 +3,7 @@
 #include <array>
 #include "network/wifi_envelope.h"
 namespace Network::UDSRelay {
-enum class Role { Offline, Hosting, Connecting, Client };
+enum class Role { Offline, Hosting, Connecting, Client, Spectator };
 struct Peer {
     Cara::Relay::Mac mac{};
     unsigned node{};
@@ -40,6 +40,13 @@ inline bool Allows(const Cara::Relay::Packet& packet,const Snapshot& s) {
     const Peer* peer=nullptr;
     for(unsigned i=0;i<s.peer_count;++i) if(s.peers[i].mac==packet.transmitter) peer=&s.peers[i];
     const bool host=packet.transmitter==s.host && Unicast(s.host);
+    // Passive spectators have no assigned node or peer map. Only host-originated
+    // broadcasts are attributable without a client authentication exchange.
+    if (s.role == Role::Spectator) {
+        return host && packet.kind == Kind::Data && packet.destination == Broadcast &&
+               BE(packet.payload,6) == 0x876d && BE(packet.payload,18) == 0xffff &&
+               BE(packet.payload,20) == 1;
+    }
     const bool room=s.maximum>=2 && s.maximum<=16 && s.total>=1 && s.total<s.maximum && s.free_node && s.storage_ready;
     switch(packet.kind) {
     case Kind::Authentication:

@@ -1,9 +1,11 @@
 #include "core/frontend/apple/cia_open.h"
 #include "cara/native_mac/mac_library.h"
+#include "cara/native_mac/mac_save_sync.h"
 #include "ios/game_file_check.h"
 #include "core/frontend/apple/game_open_error.h"
 #include "cara/console_activity.h"
 #include <SDL.h>
+#include "common/save_events.h"
 #include "cara/native_mac/native_command_policy.h"
 #include "cara/native_mac/native_replay_ledger.h"
 #include "cara/native_mac/game_menu.h"
@@ -322,6 +324,9 @@ static int RunNativeMain(int argc, char** argv) {
                 return 92;
             }
         }
+        bool sync_saves = false;
+        if (!diagnostics && std::getenv("CARA_NATIVE_GUI_OPEN") &&
+            !Cara::MacUI::PrepareSaveSync(sync_saves)) return 92;
         Cara::MacPreferences::PlaySettings play_settings;
         if (!diagnostics) {
             std::string ini_text;
@@ -600,7 +605,7 @@ static int RunNativeMain(int argc, char** argv) {
         using Resume = Cara::Mac::ResumeCheckpoints;
         std::optional<Resume> resume;
         const auto open_resume = [&](bool restore) {
-            if (diagnostics || relay || !play_settings.instant_resume || resume) return;
+            if (diagnostics || relay || sync_saves || !play_settings.instant_resume || resume) return;
             const auto& image = system.StateGameHash();
             if (image == std::array<u8, 32>{}) return;
             try {
@@ -746,6 +751,9 @@ static int RunNativeMain(int argc, char** argv) {
             std::cout << "HOST_QOS thread=gl effective=" << static_cast<unsigned>(qos_class_self())
                       << " requested=" << static_cast<unsigned>(requested) << " relative=" << relative << std::endl;
         }
+        u64 observed_save = Cara::save_commit_generation.load(std::memory_order_relaxed);
+        u32 commit_frame = 0;
+        bool pending_save = false;
         u32 last_resume_frame = VideoCore::GetCurrentFrame();
         bool advanced = false;
         const auto checkpoint = [&](bool closing) {
@@ -786,6 +794,17 @@ static int RunNativeMain(int argc, char** argv) {
                 flush_copy_trace(true);
                 flush_gpu_trace(true);
                 return 4;
+            }
+            if (sync_saves) {
+                const auto generation = Cara::save_commit_generation.load(std::memory_order_relaxed);
+                if (generation != observed_save) {
+                    observed_save = generation;
+                    commit_frame = VideoCore::GetCurrentFrame();
+                    pending_save = true;
+                }
+                // Match the iOS quiet period. Capture only between core runs.
+                if (pending_save && VideoCore::GetCurrentFrame() - commit_frame >= 120 &&
+                    Cara::MacUI::CaptureSaveSync()) pending_save = false;
             }
             replay_ledger.Observe(system, VideoCore::GetCurrentFrame());
             if (!diagnostics) {
@@ -934,6 +953,7 @@ static int RunNativeMain(int argc, char** argv) {
         flush_gpu_trace(true);
         finish_query_census();
         close_core();
+        if (sync_saves && !shutdown_failed) Cara::MacUI::FinishSaveSync();
         return shutdown_failed?2:0;
     } catch (const std::exception& error) {
         std::cerr << "Native host failed: " << error.what() << std::endl;

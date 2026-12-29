@@ -4,35 +4,40 @@
 
 #include "common/archives.h"
 #include "core/hle/ipc_helpers.h"
+#include "core/hle/service/dlp/dlp.h"
 #include "core/hle/service/dlp/dlp_clnt.h"
 
 SERIALIZE_EXPORT_IMPL(Service::DLP::DLP_CLNT)
 
 namespace Service::DLP {
 
+void DLP_CLNT::Unsupported(Kernel::HLERequestContext& ctx) {
+    ReplyUnsupported(ctx);
+}
+
 DLP_CLNT::DLP_CLNT() : ServiceFramework("dlp:CLNT", 1) {
     static const FunctionInfo functions[] = {
         // clang-format off
-        {0x000100C3, nullptr, "Initialize"},
-        {0x00020000, nullptr, "Finalize"},
-        {0x00030000, nullptr, "GetEventDesc"},
-        {0x00040000, nullptr, "GetChannel"},
-        {0x00050180, nullptr, "StartScan"},
-        {0x00060000, nullptr, "StopScan"},
-        {0x00070080, nullptr, "GetServerInfo"},
-        {0x00080100, nullptr, "GetTitleInfo"},
-        {0x00090040, nullptr, "GetTitleInfoInOrder"},
-        {0x000A0080, nullptr, "DeleteScanInfo"},
-        {0x000B0100, nullptr, "PrepareForSystemDownload"},
-        {0x000C0000, nullptr, "StartSystemDownload"},
-        {0x000D0100, nullptr, "StartTitleDownload"},
-        {0x000E0000, nullptr, "GetMyStatus"},
-        {0x000F0040, nullptr, "GetConnectingNodes"},
-        {0x00100040, nullptr, "GetNodeInfo"},
-        {0x00110000, nullptr, "GetWirelessRebootPassphrase"},
-        {0x00120000, nullptr, "StopSession"},
-        {0x00130100, nullptr, "GetCupVersion"},
-        {0x00140100, nullptr, "GetDupAvailability"},
+        {0x000100C3, &DLP_CLNT::Unsupported, "Initialize"},
+        {0x00020000, &DLP_CLNT::Unsupported, "Finalize"},
+        {0x00030000, &DLP_CLNT::Unsupported, "GetEventDesc"},
+        {0x00040000, &DLP_CLNT::Unsupported, "GetChannel"},
+        {0x00050180, &DLP_CLNT::Unsupported, "StartScan"},
+        {0x00060000, &DLP_CLNT::Unsupported, "StopScan"},
+        {0x00070080, &DLP_CLNT::Unsupported, "GetServerInfo"},
+        {0x00080100, &DLP_CLNT::Unsupported, "GetTitleInfo"},
+        {0x00090040, &DLP_CLNT::Unsupported, "GetTitleInfoInOrder"},
+        {0x000A0080, &DLP_CLNT::Unsupported, "DeleteScanInfo"},
+        {0x000B0100, &DLP_CLNT::Unsupported, "PrepareForSystemDownload"},
+        {0x000C0000, &DLP_CLNT::Unsupported, "StartSystemDownload"},
+        {0x000D0100, &DLP_CLNT::Unsupported, "StartTitleDownload"},
+        {0x000E0000, &DLP_CLNT::Unsupported, "GetMyStatus"},
+        {0x000F0040, &DLP_CLNT::Unsupported, "GetConnectingNodes"},
+        {0x00100040, &DLP_CLNT::Unsupported, "GetNodeInfo"},
+        {0x00110000, &DLP_CLNT::Unsupported, "GetWirelessRebootPassphrase"},
+        {0x00120000, &DLP_CLNT::Unsupported, "StopSession"},
+        {0x00130100, &DLP_CLNT::Unsupported, "GetCupVersion"},
+        {0x00140100, &DLP_CLNT::Unsupported, "GetDupAvailability"},
         // clang-format on
     };
 

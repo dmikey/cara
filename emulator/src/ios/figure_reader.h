@@ -56,7 +56,7 @@ typedef void (^CaraFigureCompletion)(const Cara::iOS::FigureIdentity*, NSString*
                     [session invalidateSessionWithErrorMessage:@"Could not read the figure ID."]; return;
                 }
                 CaraFigureCompletion done=self.finish; self.finish=nil;
-                session.alertMessage=@"Figure read. Use Remove amiibo in the game menu to lift it.";
+                session.alertMessage=@"Figure read.";
                 [session invalidateSession];
                 if (done) done(&identity,nil);
             }];

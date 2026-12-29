@@ -9,6 +9,9 @@
     NSTimer* refreshTimer;
     NSString* formError;
     BOOL displayedActive;
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+    NSString* hostCode;
+#endif
 }
 - (instancetype)init {
     return [super initWithStyle:UITableViewStyleInsetGrouped];
@@ -67,21 +70,39 @@
     NSDictionary* state=[self currentStatus];
     NSString* text=formError?:state[@"detail"]?:@"Not connected";
     const BOOL active=[state[@"active"] boolValue];
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+    if (!active) hostCode=nil;
+    if (hostCode && [text isEqual:@"Connecting"])
+        text=[NSString stringWithFormat:@"Nearby code  %@ %@ %@  ·  Waiting for another player",
+            [hostCode substringToIndex:4],[hostCode substringWithRange:NSMakeRange(4,4)],[hostCode substringFromIndex:8]];
+#endif
     // Replacing live action cells every second can interrupt a tap or accessibility focus.
     if([statusLabel.text isEqual:text] && displayedActive==active) return;
     statusLabel.text=text;
     displayedActive=active;
-    [self.tableView reloadSections:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1,2)]
+    [self.tableView reloadSections:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1,[self numberOfSectionsInTableView:self.tableView]-1)]
                  withRowAnimation:UITableViewRowAnimationNone];
 }
-- (NSInteger)numberOfSectionsInTableView:(UITableView*)tableView { return 3; }
+- (NSInteger)numberOfSectionsInTableView:(UITableView*)tableView {
+#ifdef CARA_IOS_DISABLE_PUBLIC_SHARING
+    return 3;
+#else
+    return 4;
+#endif
+}
 - (NSInteger)tableView:(UITableView*)tableView numberOfRowsInSection:(NSInteger)section {
     return section==0?3:section==1?1:2;
 }
 - (NSString*)tableView:(UITableView*)tableView titleForHeaderInSection:(NSInteger)section {
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+    if (section==3) return @"Nearby Apple devices";
+#endif
     return @[@"Private room",@"Connection",@" "][section];
 }
 - (NSString*)tableView:(UITableView*)tableView titleForFooterInSection:(NSInteger)section {
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+    if (section==3) return @"No relay needed. Host on one device and enter the code on another within 90 seconds. Use the same game, then choose local wireless in the game. Two players only.";
+#endif
     if(section==0) return @"Use an existing room and its password on both devices. Passwords are kept only for this connection.";
     if(section==2) return @"Choose local wireless inside the game after joining. Games keep running while connected, including under menus. Leaving Cara or loading a state disconnects the room. To exchange StreetPass files, use 3DS activity in Library & storage.";
     return nil;
@@ -104,10 +125,19 @@
         BOOL active=[state[@"active"] boolValue];
         BOOL enabled=indexPath.row==0?!active:active;
         cell.textLabel.text=indexPath.row==0?@"Join room":@"Disconnect";
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+        if (indexPath.section==3) {
+            enabled=!active;
+            cell.textLabel.text=indexPath.row==0?@"Host Nearby Game":@"Enter Nearby Code…";
+        }
+#endif
         cell.isAccessibilityElement=YES;
         cell.accessibilityLabel=cell.textLabel.text;
         cell.accessibilityIdentifier=indexPath.row==0?@"cara.network.join":@"cara.network.leave";
-        cell.textLabel.textColor=enabled?(indexPath.row==0?self.view.tintColor:UIColor.systemRedColor):UIColor.tertiaryLabelColor;
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+        if (indexPath.section==3) cell.accessibilityIdentifier=indexPath.row==0?@"cara.nearby.host":@"cara.nearby.join";
+#endif
+        cell.textLabel.textColor=enabled?(indexPath.row==0 || indexPath.section==3?self.view.tintColor:UIColor.systemRedColor):UIColor.tertiaryLabelColor;
         cell.userInteractionEnabled=enabled;
         cell.selectionStyle=enabled?UITableViewCellSelectionStyleDefault:UITableViewCellSelectionStyleNone;
         cell.accessibilityTraits=UIAccessibilityTraitButton|(enabled?0:UIAccessibilityTraitNotEnabled);
@@ -116,6 +146,41 @@
 }
 - (void)tableView:(UITableView*)tableView didSelectRowAtIndexPath:(NSIndexPath*)indexPath {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
+#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+    if (indexPath.section==3) {
+        if ([[self currentStatus][@"active"] boolValue] || !self.joinRoom) return;
+        [self.view endEditing:YES];
+        passwordField.text=@"";
+        formError=nil;
+        if (indexPath.row==0) {
+            hostCode=[NSString stringWithFormat:@"%04u%08u",arc4random_uniform(10000),arc4random_uniform(100000000)];
+            self.joinRoom(@"cara-nearby://host",hostCode,@"");
+            [self updateStatus];
+            [self.tableView scrollToRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:1]
+                atScrollPosition:UITableViewScrollPositionMiddle animated:YES];
+        } else {
+            UIAlertController* prompt=[UIAlertController alertControllerWithTitle:@"Join nearby game"
+                message:@"Enter the host’s 12-digit code." preferredStyle:UIAlertControllerStyleAlert];
+            [prompt addTextFieldWithConfigurationHandler:^(UITextField* field) {
+                field.keyboardType=UIKeyboardTypeNumberPad;
+                field.placeholder=@"0000 0000 0000";
+            }];
+            [prompt addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+            __weak UITextField* input=prompt.textFields.firstObject;
+            [prompt addAction:[UIAlertAction actionWithTitle:@"Join" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) {
+                NSString* digits=[input.text stringByReplacingOccurrencesOfString:@" " withString:@""];
+                if (digits.length!=12 || [digits rangeOfCharacterFromSet:
+                        [[NSCharacterSet characterSetWithCharactersInString:@"0123456789"] invertedSet]].location!=NSNotFound)
+                    self->formError=@"Use the 12 digits shown on the host.";
+                else if (![[self currentStatus][@"active"] boolValue])
+                    self.joinRoom(@"cara-nearby://join",digits,@"");
+                [self updateStatus];
+            }]];
+            [self presentViewController:prompt animated:YES completion:nil];
+        }
+        return;
+    }
+#endif
     if(indexPath.section!=2) return;
     const BOOL active=[[self currentStatus][@"active"] boolValue];
     if((indexPath.row==0 && active) || (indexPath.row==1 && !active)) {

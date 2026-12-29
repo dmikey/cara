@@ -12,6 +12,9 @@ class System;
 
 namespace Service::DLP {
 
+/// Return an explicit error instead of the generic unknown-command success reply.
+void ReplyUnsupported(Kernel::HLERequestContext& ctx);
+
 /// Initializes the DLP services.
 void InstallInterfaces(Core::System& system);
 

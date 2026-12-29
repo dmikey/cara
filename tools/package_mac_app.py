@@ -55,6 +55,7 @@ def main():
     macos.mkdir()
     binary = macos / 'cara-core'
     shutil.copy2(build / 'bin/cara', binary)
+    (resources / 'Credits.rtf').write_text(r"{\rtf1\ansi\qc\b Contributors\b0\line Derek Anderson}", encoding='ascii')
     shutil.copy2(ROOT / 'tools/mac_runtime.json', resources / 'runtime.json')
     dependencies = bundle(binary, contents / 'Frameworks', args.sdl3_library)
     launcher = macos / 'Cara'
@@ -101,8 +102,8 @@ def main():
                 CFBundleIdentifier='org.cara.mac', CFBundlePackageType='APPL',
                 CFBundleIconFile='cara.icns', CFBundleShortVersionString='0.2',
                 LSApplicationCategoryType='public.app-category.games', LSSupportsGameMode=True,
-                NSLocalNetworkUsageDescription='Nearby StreetPass exchanges public game messages with other enabled Cara libraries.',
-                NSBonjourServices=['_cara-pass-v1._tcp'],
+                NSLocalNetworkUsageDescription='Cara finds nearby players for local games and exchanges public game messages when you enable Nearby StreetPass.',
+                NSBonjourServices=['_cara-pass-v1._tcp', '_cara-play-v1._tcp'],
                 CFBundleVersion='20261117.1', LSMinimumSystemVersion=deployment,
                 NSHighResolutionCapable=True)
     (contents / 'Info.plist').write_bytes(plistlib.dumps(info))

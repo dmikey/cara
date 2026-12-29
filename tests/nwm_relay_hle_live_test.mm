@@ -110,6 +110,34 @@ struct RelayHLETestDriver {
   auto packet=[&](Cara::Relay::Kind kind,std::vector<u8> data,unsigned tx=2){return Network::RelayClient::Packet{kind,11,M(tx),Cara::Relay::Broadcast,std::move(data)};};
   auto emit=[&](Network::RelayClient::Packet p,bool left=false){relay.Emit(std::move(p),left);Network::DrainRelayPackets(uds.system);};
   auto reset_host=[&]{uds.system.CoreTiming().UnscheduleEvent(uds.beacon_broadcast_event,0);uds.node_map.clear();relay.local=M(1);Initialize(uds);Host(uds);uds.network_channel=11;uds.network_info.channel=11;relay.sent.clear();};
+  // Download Play scanning is a passive UDS subscription, with no player slot.
+  auto info=Parameters();info.channel=11;info.host_mac_address=M(2);
+  auto listen=[&] {
+   auto ctx=Context(uds,0x1e,2,4);
+   uds.ConnectToNetwork(*ctx,0x1e,reinterpret_cast<const u8*>(&info),sizeof(info),2,{});
+   return ctx->CommandBuffer()[1];
+  };
+  info.attributes=1;
+  Check(listen()!=0&&Status(uds)==unsigned(NetworkStatus::NotConnected),"Spectator restriction ignored");
+  info.attributes=0;
+  Check(listen()==0&&Status(uds)==unsigned(NetworkStatus::ConnectedAsSpectator)&&Node(uds)==0&&
+        relay.sent.empty()&&StatusSignalled(uds),"Spectator joined as an active player");
+  Bind(uds);
+  emit(packet(Cara::Relay::Kind::Data,GenerateDataPayload({1},1,2,1,0)));
+  emit(packet(Cara::Relay::Kind::Data,GenerateDataPayload({1},1,0xffff,1,0),3));
+  Check(!HasPacket(uds),"Private or unrelated host data reached spectator");
+  const std::vector<u8> icon_frame(0x5a8,0x55);
+  emit(packet(Cara::Relay::Kind::Data,GenerateDataPayload(icon_frame,1,0xffff,1,0)));
+  Check(HasPacket(uds),"Spectator failed to receive host broadcast");
+  Pull(uds,icon_frame,1);
+  auto leave=Context(uds,0xa,0,0);
+  uds.DisconnectNetwork(*leave);
+  Check(Status(uds)==unsigned(NetworkStatus::NotConnected)&&relay.sent.empty()&&uds.channel_data.empty(),
+        "Spectator disconnected as an active player");
+  Check(listen()==0,"Spectator could not resume");
+  emit(packet(Cara::Relay::Kind::Deauthentication,{},2),true);
+  Check(Status(uds)==unsigned(NetworkStatus::NotConnected),"Spectator did not release departed host");
+  std::cout<<"PASS passive UDS spectator connect, receive, isolation, disconnect and host departure\n";
   // Pending authentication departure frees capacity without a guest-node deauth/assert.
   reset_host();uds.connection_status.max_nodes=2;uds.network_info.max_nodes=2;uds.node_map[M(2)]={false,0};uds.connection_status_event->Clear();
   emit(packet(Cara::Relay::Kind::Deauthentication,{},2),true);Check(uds.node_map.empty()&&Count(uds)==1&&!StatusSignalled(uds),"Pending-auth departure leaked capacity or signalled a node loss");

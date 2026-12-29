@@ -31,6 +31,8 @@ typedef NS_ENUM(NSUInteger,CaraSyncContent) { CaraSyncGameSaves, CaraSyncSaveSta
 - (void)requestSync:(BOOL)allowRestore resolution:(NSString*)resolution completion:(void(^)(NSDictionary*,NSError*))completion;
 // Called only by the paused emulation worker after a committed save, or after shutdown.
 - (void)captureCommittedSave;
+// Shutdown barrier for callers outside the sync queue.
+- (void)waitForPendingCaptures;
 - (NSDictionary*)syncStoppedWithResolution:(NSString*)resolution error:(NSError**)error;
 @end
 

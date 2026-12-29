@@ -1143,6 +1143,7 @@ static UIImage* CaraThemePreview(NSInteger style) {
                 @{@"title": @"Version",
                   @"subtitle": [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"Development build",
                   @"symbol": @"app"},
+                @{@"title": @"Contributors", @"subtitle": @"Derek Anderson", @"symbol": @"person.2"},
                 @{@"title": @"Privacy Policy",
                   @"symbol": @"hand.raised",
                   @"action": ^{
