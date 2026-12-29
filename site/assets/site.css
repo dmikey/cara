@@ -53,7 +53,48 @@ h1 span { color: var(--orange) }
 .art:before, .art:after { content: ""; position: absolute; z-index: -1; pointer-events: none }
 .art:before { inset: -15% -4%; background: radial-gradient(ellipse, #ee682655, #ff692412 47%, transparent 70%) }
 .art:after { inset: -7% 0; background: radial-gradient(#ffbe815c 1px, transparent 1.3px) center / 19px 19px; mask-image: radial-gradient(ellipse, black 28%, transparent 72%) }
-.art img { display: block; width: 95%; height: auto; margin: auto; transform: rotate(8deg); filter: drop-shadow(0 26px 18px #0007) }
+/* Landscape iPad Air. Both viewports use the original illustrated LCDs. */
+.air {
+  position: relative;
+  width: 98%;
+  margin: 6% auto;
+  aspect-ratio: 1.44;
+  container-type: inline-size;
+  transform: perspective(1250px) rotateY(-9deg) rotateX(5deg) rotateZ(6deg);
+  border-radius: 5.3% / 7.6%;
+  background: linear-gradient(125deg, #eefaff, #87a0bb 18%, #d4e5fa 42%, #8198b1 73%, #daeaff);
+  box-shadow: 0 2px #93adca, 0 4px #5d718c, 0 5px #253449, 0 28px 34px #0009;
+}
+.air:before, .air:after { content: ""; position: absolute }
+.air:before {
+  inset: .48% .35%;
+  border-radius: 5% / 7.2%;
+  background: linear-gradient(125deg, #23252b, #060709 48%, #16171c);
+}
+.air:after {
+  top: 2.1%; left: 49.5%; width: 1%; aspect-ratio: 1;
+  border-radius: 50%; background: radial-gradient(circle at 60% 40%, #3e4568, #0c1325 42%, #090912 64%);
+  box-shadow: 0 0 0 1px #2c2c35;
+}
+.display { position: absolute; inset: 5.5% 3.85%; background: #08080c; overflow: hidden; border-radius: 1.4% / 2% }
+.scene, .inset { position: absolute; background-image: url(handheld.svg); background-repeat: no-repeat }
+.scene { width: 100%; aspect-ratio: 5/3; top: 50%; transform: translateY(-50%); background-size: 168% auto; background-position: 50% 12.62% }
+.inset {
+  width: 28%; aspect-ratio: 4/3; right: 3%; bottom: 8%;
+  background-size: 247% auto; background-position: 50% 84%;
+  border-radius: 1.2cqw; border: .42cqw solid #161728;
+  box-shadow: 0 0 0 .15cqw #ffffff80, 0 .7cqw 2cqw #0006;
+}
+.stick, .pad i { position: absolute; border-radius: 50%; border: .25cqw solid #fffb; background: #15152e66 }
+.stick { width: 13%; aspect-ratio: 1; bottom: 11%; left: 5% }
+.stick:after { content: ""; position: absolute; inset: 17%; border-radius: 50%; background: #ffffff40; border: .2cqw solid #fffc }
+.pad { position: absolute; right: 5%; top: 14%; width: 19%; aspect-ratio: 1 }
+.pad i { width: 34%; aspect-ratio: 1; display: grid; place-items: center; font: bold 2.5cqw Arial }
+.pad i:first-child { left: 33% }
+.pad i:nth-child(2) { top: 33% }
+.pad i:nth-child(3) { top: 33%; right: 0 }
+.pad i:last-child { bottom: 0; left: 33% }
+.home-indicator { position: absolute; width: 28%; left: 36%; bottom: 1.8%; height: .8%; border-radius: 10px; background: #fffe }
 .trio, .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: start }
 details { --accent: #87efad; background: linear-gradient(145deg, #202023, #18181a); border-radius: 21px; border: 1px solid var(--line); color: var(--sub) }
 details:nth-child(2) { --accent: var(--orange) }
