@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #import "ios/shell_controllers.h"
 #import "ios/game_compatibility.h"
+#import "ios/game_report.h"
 #import <QuartzCore/QuartzCore.h>
 #import <AudioToolbox/AudioToolbox.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
@@ -926,9 +927,24 @@ static NSString* CaraPlayDuration(NSTimeInterval seconds) {
                       @"action":^{ [owner chooseGenre:game]; }}];
     NSMutableArray* sections=[NSMutableArray arrayWithObject:@{@"title":@"Library",@"rows":rows}]; NSMutableArray* stateRows=[NSMutableArray new];
     for(NSDictionary* record in states) { if ([record[@"suspended"] boolValue] || [record[@"automatic"] boolValue]) continue; NSMutableDictionary* row=[@{@"title":record[@"title"]?:@"Save state",@"subtitle":record[@"subtitle"]?:@"",@"symbol":@"clock.arrow.circlepath",@"enabled":record[@"compatible"]?:@NO} mutableCopy]; if(record[@"preview"]) row[@"preview"]=record[@"preview"]; if([record[@"compatible"] boolValue] && self.startFromState) { row[@"sound"]=@"launch"; row[@"action"]=^{ if(owner.startFromState) owner.startFromState(game.url,record[@"filename"]); }; } [stateRows addObject:row]; }
-    if(!stateRows.count) [stateRows addObject:@{@"title":@"No save states on this device",@"subtitle":@"Create a state from the game menu. In-game saves are separate.",@"symbol":@"tray"}];
-    [sections addObject:@{@"title":@"Save states",@"rows":stateRows,@"footer":@"Only compatible save states can be loaded."}];
-
+    if (stateRows.count) [sections addObject:@{@"title":@"Save states",@"rows":stateRows}];
+    [sections addObject:@{@"title":@"Help",@"rows":@[
+        @{@"title":@"Report a problem",@"symbol":@"envelope",@"keepOpen":@YES,
+          @"subtitle":@"Review the email and add a screenshot before sending.",
+          @"action":^{
+              NSDictionary* metadata=[owner.store metadataForGame:game.url];
+              NSString* key=CaraCurrentTitleID(metadata,game.modified,game.fileSize) ?: game.reportID;
+              UIDevice* device=UIDevice.currentDevice;
+              NSString* platform=[NSString stringWithFormat:@"%@ · %@ %@",device.model,device.systemName,device.systemVersion];
+              [UIApplication.sharedApplication openURL:CaraReportDraft(key,platform) options:@{} completionHandler:^(BOOL opened) {
+                  if (opened || !roomDetails || roomDetails.presentedViewController) return;
+                  UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Couldn’t open email"
+                      message:@"Email hello@therad.ninja with the game name and what happened." preferredStyle:UIAlertControllerStyleAlert];
+                  [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+                  [roomDetails presentViewController:alert animated:YES completion:nil];
+              }];
+          }}
+    ]}];
     if(self.gameSettings) [sections addObject:@{@"title":@"Preferences",@"rows":@[@{@"title":@"Game settings",@"symbol":@"slider.horizontal.3",@"keepOpen":@YES,@"action":^{ if(owner.gameSettings) owner.gameSettings(game.url); }}]}];
     [sections addObject:@{@"title":@"Manage game",@"rows":@[
         @{@"title":@"Rename…",@"symbol":@"pencil",@"action":^{ [owner renameGame:game]; }},
@@ -950,19 +966,9 @@ static NSString* CaraPlayDuration(NSTimeInterval seconds) {
         NSMutableArray* updated=[playRows mutableCopy];
         NSMutableDictionary* verdict=[CaraPlayerReport(titleID) mutableCopy];
         if (verdict) {
-            if ([verdict[@"title"] isEqual:@"Gameplay tested"]) verdict[@"tint"]=UIColor.systemGreenColor;
-            verdict[@"keepOpen"]=@YES;
-            verdict[@"action"]=[^{
-                CaraSettingsController* report=[CaraSettingsController new];
-                report.title=@"Test results";
-                report.usesLibraryAppearance=YES;
-                report.sectionsProvider=^NSArray* { return @[CaraCompatibilitySection(titleID)]; };
-                [roomDetails.navigationController pushViewController:report animated:YES];
-            } copy];
+            if ([verdict[@"playable"] boolValue]) verdict[@"tint"]=UIColor.systemGreenColor;
         } else {
-            verdict=[@{@"title":titleID ? @"Not tested yet" : @"Identify this game",
-                       @"subtitle":titleID ? @"You can still play. We haven’t tested this version yet." :
-                           @"Use Check File to look up test results for this copy.",
+            verdict=[@{@"title":titleID ? @"Not tested yet" : @"Check compatibility",
                        @"symbol":@"questionmark.circle"} mutableCopy];
             if (!titleID && owner.checkGameFile) {
                 verdict[@"keepOpen"]=@YES;

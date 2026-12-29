@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #import "ios/game_compatibility.h"
+#import "ios/game_report.h"
 #include <cassert>
 int main() {
     @autoreleasepool {
+        NSURL* draft=CaraReportDraft(@"0004000000147100",@"iPad");
+        assert([draft.absoluteString hasPrefix:@"mailto:hello@therad.ninja?subject="]);
+        assert([draft.absoluteString containsString:@"0004000000147100"]);
+        assert(![CaraReportDraft(@"my-private.3ds",@"Mac").absoluteString containsString:@"private"]);
         NSDictionary* index = CaraEvidenceIndex();
         assert(index.count >= 137);
         for (NSString* key in index) {
@@ -11,10 +16,15 @@ int main() {
             assert([summary[@"subtitle"] length]);
             bool played = [index[key] filteredArrayUsingPredicate:
                 [NSPredicate predicateWithFormat:@"gameplay == 'pass'"]].count > 0;
-            assert([summary[@"title"] isEqual:played ? @"Gameplay tested" : @"Startup tested"]);
+            assert([summary[@"playable"] boolValue] == played);
+            assert([summary[@"title"] hasPrefix:played ? @"Playable on " : @"Starts on "]);
+            assert([summary[@"subtitle"] length] < 64);
+            assert(![summary[@"subtitle"] containsString:@"ms "]);
             assert([section[@"rows"] count] >= 2);
             assert([section[@"footer"] length]);
         }
+        assert([CaraPlayerReport(@"0004000000055F00")[@"title"] isEqual:@"Starts on iPad"]);
+        assert([CaraPlayerReport(@"0004000000147100")[@"title"] isEqual:@"Playable on iPad"]);
         NSString* report = [CaraCompatibilitySection(@"0004000000055F00") description];
         assert([report containsString:@"Automatic game tuning"]);
         assert([report containsString:@"#310"]);

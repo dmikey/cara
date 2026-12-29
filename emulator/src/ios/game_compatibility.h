@@ -169,23 +169,31 @@ static inline NSDictionary* CaraCompatibilitySection(NSString* titleID) {
     return @{@"title":@"Compatibility", @"rows":rows, @"footer":report[@"limits"]};
 }
 
-// Keep the verdict separate from the optional measurements. A timed startup
-// alone is never evidence of working gameplay or accurate graphics.
+// Summarize the strongest verified result for this exact title. A timed
+// startup is not proof of playable graphics. Keep the tested platform visible.
 static inline NSDictionary* CaraPlayerReport(NSString* titleID) {
-    NSDictionary* report=CaraCompatibilityReport(titleID);
-    if (!report) return nil;
-    if ([report[@"scope"] isEqual:@"Gameplay tested"]) {
-        NSString* note=@"We played part of this game. See what we tested.";
-        if ([titleID isEqual:@"0004000000147100"])
-            note=@"We walked around the shop on iPad Pro M4. The characters and map appeared on both test runs.";
-        else if ([titleID isEqual:@"00040000001D1C00"])
-            note=@"We reached the fourth microgame on iPad Pro M4. Both screens matched on two runs.";
-        else if ([titleID isEqual:@"0004000000137E00"])
-            note=@"We played World 1-1 on iPad Pro M4. Both screens matched. Loading can pause briefly.";
-        return @{@"title":@"Gameplay tested", @"subtitle":note, @"symbol":@"checkmark.circle.fill"};
+    if (!titleID) return nil;
+    NSArray* runs=CaraEvidenceIndex()[titleID];
+    BOOL ipadStartup=NO, macStartup=NO;
+    NSMutableSet* evaluated=[NSMutableSet set];
+    for (NSDictionary* run in runs.reverseObjectEnumerator) {
+        BOOL ipad=[run[@"hardware"] isEqual:@"iPad16,3"];
+        BOOL mac=[run[@"hardware"] isEqual:@"M1"];
+        if (!ipad && !mac) continue;
+        if ([run[@"scene"] isEqual:@"startup"] && [run[@"boot"] isEqual:@"refreshes observed"]) {
+            if (ipad) ipadStartup=YES;
+            if (mac) macStartup=YES;
+        }
+        if (![run[@"scene"] isEqual:@"gameplay"] || [evaluated containsObject:run[@"hardware"]]) continue;
+        [evaluated addObject:run[@"hardware"]];
+        if (![run[@"gameplay"] isEqual:@"pass"]) continue;
+        BOOL both=[run[@"top"] hasPrefix:@"matched "] && [run[@"bottom"] hasPrefix:@"matched "];
+        return @{@"title":ipad ? @"Playable on iPad" : @"Playable on Mac",
+                 @"subtitle":both ? @"Early gameplay worked on both screens." : @"Early gameplay worked.",
+                 @"symbol":@"checkmark.circle.fill", @"playable":@YES};
     }
-    NSString* note=[report[@"environment"] containsString:@"M4"] ?
-        @"We checked startup on iPad Pro M4. We haven’t verified gameplay yet." :
-        @"We checked startup on Mac. Gameplay on iPhone and iPad is still unverified.";
-    return @{@"title":@"Startup tested", @"subtitle":note, @"symbol":@"info.circle.fill"};
+    if (ipadStartup || macStartup)
+        return @{@"title":ipadStartup ? @"Starts on iPad" : @"Starts on Mac",
+                 @"subtitle":@"Gameplay hasn’t been verified.", @"symbol":@"info.circle.fill"};
+    return nil;
 }

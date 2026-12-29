@@ -4,6 +4,7 @@
 #import "cara/native_mac/mac_preferences_ui.h"
 #import "cara/native_mac/MacArt.h"
 #import "ios/game_compatibility.h"
+#import "ios/game_report.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 namespace {
@@ -311,13 +312,12 @@ void Cara::MacUI::RecordLibraryOpen(const char* path, std::uint64_t title) {
         [detail addArrangedSubview:actions];
         [actions.widthAnchor constraintEqualToConstant:254].active=YES;
         line(@"Compatibility",15,NSFontWeightSemibold);
-        if (key) line(key,12,NSFontWeightRegular);
-        NSDictionary* section=CaraCompatibilitySection(key);
-        for (NSDictionary* row in section[@"rows"]) {
-            line(row[@"title"],13,NSFontWeightMedium);
-            if (row[@"subtitle"]) line(row[@"subtitle"],12,NSFontWeightRegular);
-        }
-        if (section[@"footer"]) line(section[@"footer"],12,NSFontWeightRegular);
+        NSDictionary* verdict=CaraPlayerReport(key);
+        line(verdict[@"title"] ?: (key ? @"Not tested yet" : @"Choose Check File to identify this game."),13,NSFontWeightMedium);
+        if (verdict[@"subtitle"]) line(verdict[@"subtitle"],12,NSFontWeightRegular);
+        NSButton* report=[self button:@"Report a problem by email…" action:@selector(reportGame:)];
+        report.identifier=key;
+        [detail addArrangedSubview:report];
     } else {
         line(@"Game details",18,NSFontWeightSemibold);
         line(@"Select a game to check its file, view test results or choose a custom cover.",13,NSFontWeightRegular);
@@ -325,6 +325,11 @@ void Cara::MacUI::RecordLibraryOpen(const char* path, std::uint64_t title) {
     detail.frame=NSMakeRect(0,0,274,detail.fittingSize.height);
     self.inspector.documentView=detail;
     [detail scrollPoint:NSMakePoint(0,detail.isFlipped ? 0 : NSHeight(detail.bounds))];
+}
+- (void)reportGame:(NSButton*)sender {
+    NSString* platform=[@"Mac · " stringByAppendingString:NSProcessInfo.processInfo.operatingSystemVersionString];
+    if (![NSWorkspace.sharedWorkspace openURL:CaraReportDraft(sender.identifier,platform)])
+        Notice(@"Couldn’t open email",@"Email hello@therad.ninja with the game name and what happened.");
 }
 - (void)start:(NSString*)path {
     if (!path || !self.entries[path]) return;

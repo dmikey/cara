@@ -2469,7 +2469,7 @@ static std::filesystem::path PedometerHistoryPath() {
     [self updateSessionPresentation];
 }
 - (NSArray*)libraryStatesForGame:(NSURL*)url {
-    NSDictionary* info=[libraryStore metadataForGame:url]; if(!info[@"stateID"] || !info[@"gameHash"]) return @[@{@"title":@"Open this game to check its states",@"subtitle":@"Cara needs the title identity and game revision before it can list compatible states.",@"compatible":@NO}];
+    NSDictionary* info=[libraryStore metadataForGame:url]; if(!info[@"stateID"] || !info[@"gameHash"]) return @[];
     NSURL* documents=[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
     CaraStateCatalog* catalog=[[CaraStateCatalog alloc] initWithDirectory:[documents URLByAppendingPathComponent:@"cara/states"] gameID:info[@"stateID"] fingerprint:[NSString stringWithUTF8String:Core::GetSaveStateBuildFingerprint()] gameHash:info[@"gameHash"] new3DS:[info[@"new3DS"] boolValue] backend:strcmp(CaraSelectedCPUBackend(),"dyncom")==0?1:0];
     BOOL access=[url startAccessingSecurityScopedResource]; NSDictionary* fileInfo=[url resourceValuesForKeys:@[NSURLContentModificationDateKey,NSURLFileSizeKey] error:nil]; if(access) [url stopAccessingSecurityScopedResource];

@@ -55,11 +55,10 @@ coming to the App Store. Menu paths are for iPhone and iPad unless noted.
 
 ### Set up each game
 
-- **See what works before you play.** In the latest iPhone and iPad development
-  builds, open **Game details** and look under the title. **Gameplay tested**
-  tells you how far we played. **Startup tested** means we checked the opening
-  only. Tap the result for screen checks and timings. **Not tested yet** means
-  you can try the game, but we don’t have a report for your version.
+- **See what works before you play.** In Game details, **Playable** means we
+  tested early gameplay. **Starts** means we checked the opening only. The
+  label names the device we tested. **Not tested yet** means we don’t have
+  results for your version.
   [How we test games](docs/m4-gameplay-checks.md)
 - **Find your next game.** Browse Played this week, Custom settings and Unfiled. Continue Playing keeps the latest save picture in front of your chosen background.
 
