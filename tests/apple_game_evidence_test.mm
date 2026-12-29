@@ -4,6 +4,9 @@
 #include <cassert>
 int main() {
     @autoreleasepool {
+        assert([CaraReportGame(@"  WarioWare Gold  ",nil) isEqual:@"WarioWare Gold"]);
+        assert([CaraReportGame(nil,@"00040000001d1c00") isEqual:@"Game 00040000001D1C00"]);
+        assert([CaraReportGame(@" ",@"private.3ds") isEqual:@"Unidentified game"]);
         NSURL* draft=CaraReportURL(@"0004000000147100",@"iPad");
         assert([draft.host isEqual:@"carareports.therad.ninja"] && [draft.scheme isEqual:@"https"]);
         assert(!draft.query && [draft.fragment hasPrefix:@"diagnostics="]);

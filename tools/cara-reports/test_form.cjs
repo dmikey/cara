@@ -14,7 +14,7 @@ async function exercise(native) {
     const messages=[];
     const send=async body=>{messages.push(body);return {ticket:'123'}};
     const document={getElementById:id=>nodes[id],querySelector:()=>({remove(){}})};
-    const window={scrollTo(){},caraDraft:{photo:'abcd',details:'Example'},webkit:{messageHandlers:{caraReport:{postMessage:send}}}};
+    const window={scrollTo(){},caraDraft:{game:'WarioWare Gold',photo:'abcd',details:'Example'},webkit:{messageHandlers:{caraReport:{postMessage:send}}}};
     vm.runInNewContext(source,{document,window,URLSearchParams,crypto:webcrypto,
         history:{replaceState(){}},location:{protocol:native?'file:':'https:',hash:'#diagnostics=Example'},
         fetch:async (path,options)=>{
@@ -22,7 +22,11 @@ async function exercise(native) {
             return {ok:true,json:()=>send(JSON.parse(options.body))};
         }});
     const preview=()=>nodes.details.onsubmit({preventDefault(){}});
-    nodes.game.value='Game';nodes.description.value='Freeze';nodes.category.value='Crash or freeze';
+    if(native) {
+        assert.equal(nodes.game.value,'WarioWare Gold');
+        assert.equal(nodes.game.required,false);
+    } else nodes.game.value='Game';
+    nodes.description.value='Freeze';nodes.category.value='Crash or freeze';
     preview();
     assert.equal(nodes.tech.textContent,'Example');
     assert.equal(nodes.photo.hidden,!native);
@@ -34,6 +38,7 @@ async function exercise(native) {
     await nodes.send.onclick();
     assert.equal(messages.length,1);
     assert.equal(messages[0].reviewed,true);
+    assert.equal(messages[0].game,native?'WarioWare Gold':'Game');
     assert.equal(messages[0].description,'[Crash or freeze] Freeze at menu');
     assert.equal(messages[0].diagnostics,'');
     assert.equal(messages[0].screenshot,'');

@@ -27,6 +27,7 @@
 @property(nonatomic) BOOL syncing;
 - (void)reloadLibrary;
 - (void)suspendArtwork;
+- (NSString*)reportTitleForURL:(NSURL*)url;
 @end
 
 @interface CaraSettingsController : UIViewController <UIAdaptivePresentationControllerDelegate,UITableViewDataSource,UITableViewDelegate>

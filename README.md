@@ -22,7 +22,8 @@ game behavior.
 - **Save and resume.** Rewind a mistake or pick up where you left off.
 - **Report a problem.** In Game details on iPhone or iPad, choose **Report a problem**.
   During play, use **Menu → Report a problem** to include both screens and the last
-  30 seconds of performance data. You can remove either attachment before you tap **Send report**.
+  30 seconds of performance data. Cara fills in the game title. Review what you want to share,
+  then tap **Send report** to return to your game. **Back to game** closes the form without sending.
   You can also use the [private report form](https://carareports.therad.ninja/).
 - **Per-game settings.** Customize controls, graphics and screen layouts.
 - **Speed and battery.** Fast-forward through familiar scenes or turn on Battery Saver.

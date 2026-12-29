@@ -2036,6 +2036,18 @@ static std::filesystem::path PedometerHistoryPath() {
         }]];
     [self.presentedViewController presentViewController:prompt animated:YES completion:nil];
 }
+- (void)presentGameReport:(NSString*)key details:(NSString*)details photo:(NSData*)photo game:(NSString*)game {
+    UINavigationController* menu=settingsController.navigationController;
+    if (!menu || menu!=reportPresenter || menu!=self.presentedViewController ||
+        menu.isBeingDismissed || menu.topViewController!=settingsController) return;
+    __weak EmulatorController* owner=self;
+    const unsigned session=sessionGeneration;
+    NSString* title=game.length ? game : [libraryController reportTitleForURL:gameURL];
+    CaraShowReport(menu,key,details,photo,title,^{
+        EmulatorController* c=owner;
+        if (c && c->sessionGeneration==session) [c resumeFromMenu];
+    });
+}
 - (NSArray*)settingsSections {
     __weak EmulatorController* owner=self;
     const BOOL stopped=!running && !openingGame;
@@ -2062,26 +2074,27 @@ static std::filesystem::path PedometerHistoryPath() {
                 [c resumeFromMenu];
             })];
         }
-        [game addObject:@{@"title":@"Report a problem",@"symbol":@"text.bubble",@"keepOpen":@YES,
+        [game insertObject:@{@"title":@"Report a problem",@"symbol":@"text.bubble",@"keepOpen":@YES,
+            @"subtitle":@"Review both screens and diagnostics before sending.",
             @"action":^{
                 EmulatorController* c=owner;
                 if (!c || !c->gameURL) return;
                 NSString* key=[c->libraryStore metadataForGame:c->gameURL][@"titleID"];
+                c->reportPresenter=c.presentedViewController;
                 if (!c->gameLoaded || !c->running || c->stop) {
-                    CaraShowReport(c.presentedViewController,key,nil);
+                    [c presentGameReport:key details:nil photo:nil game:nil];
                     return;
                 }
                 const unsigned ticket=++c->reportSerial;
-                c->reportPresenter=c.presentedViewController;
                 c->reportRequest.store(ticket);
                 // A stalled emulation thread must not prevent opening a report.
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW,2*NSEC_PER_SEC),dispatch_get_main_queue(),^{
                     if (c->reportSerial!=ticket || !c->reportPresenter) return;
                     ++c->reportSerial;
                     c->reportRequest=0;
-                    CaraShowReport(c->reportPresenter,key,@"Session capture timed out");
+                    [c presentGameReport:key details:@"Session capture timed out" photo:nil game:nil];
                 });
-            }}];
+            }} atIndex:0];
         if (rewindBudgetMiB.load() && !multiplayerSession.load())
             [game addObject:action(@"Rewind",@"gobackward",gameLoaded,^{ [owner rewindOnce]; [owner resumeFromMenu]; })];
         if (std::getenv("CARA_PROFILE_CHECKPOINT")) [game addObject:action(@"Capture comparison checkpoint",@"camera.viewfinder",YES,^{ EmulatorController* controller=owner; if (controller) stateCommand.store(101,std::memory_order_release); })];
@@ -4314,7 +4327,7 @@ static std::filesystem::path PedometerHistoryPath() {
                             dispatch_async(dispatch_get_main_queue(), ^{
                                 if (self->sessionGeneration!=session || self->reportSerial!=ticket || !self->reportPresenter) return;
                                 ++self->reportSerial;
-                                CaraShowReport(self->reportPresenter,key,details,image,gameName);
+                                [self presentGameReport:key details:details photo:image game:gameName];
                             });
                         }
                     }

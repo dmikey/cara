@@ -82,9 +82,10 @@ el('file').onchange = async () => {
 el('details').onsubmit = event => {
   event.preventDefault();
   if (el('next').disabled) return;
-  draft = {nonce, screenshot, game:el('game').value.trim(), description:el('description').value.trim(),
+  const game = el('game').value.trim() || (local ? 'Unidentified game' : '');
+  draft = {nonce, screenshot, game, description:el('description').value.trim(),
     diagnostics:el('include').checked ? el('diagnostics').value.trim() : ''};
-  if (!draft.game || !draft.description) { el('error').textContent='Enter the game and a description.'; return; }
+  if (!draft.game || !draft.description) { el('error').textContent=local ? 'Tell us what happened.' : 'Enter the game and a description.'; return; }
   if (el('category').value) draft.description = '[' + el('category').value + '] ' + draft.description;
   display(draft);
   heading('Review your report','Check your details and screenshot before sending.');
@@ -107,7 +108,9 @@ el('send').onclick = async () => {
   }
 };
 if (local) {
-  el('game').value = (window.caraDraft.game || '').slice(0,120);
+  el('game').required = false;
+  el('game').value = Array.from(window.caraDraft.game || 'Unidentified game').slice(0,120).join('');
+  el('game').placeholder = 'Unidentified game';
   el('diagnostics').value = window.caraDraft.details;
   if (window.caraDraft.photo) {
     screenshot = window.caraDraft.photo;

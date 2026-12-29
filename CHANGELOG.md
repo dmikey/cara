@@ -6,7 +6,7 @@
 
 - See whether a game starts or is playable on the device we tested. The game card keeps the technical measurements out of the way.
 - Save states appear when there are entries to show. Cara still verifies each state before loading.
-- Report a problem from Cara on iPhone, iPad and Mac. During play on iPhone and iPad, preview both screens and the last 30 seconds of performance data. Edit or remove details before sending.
+- Report a problem from Cara on iPhone, iPad and Mac. During play on iPhone and iPad, preview both screens and the last 30 seconds of performance data. Report a problem is first in the game menu. Cara fills in the game title and resumes play after delivery.
 
 - On iPhone and iPad, see how far we got in a game right under its title. Tap for test results. Local cartridges and supported CIA games can match a report before you play.
 - Kept local multiplayer and removed Online Rooms from the iPhone and iPad menus.

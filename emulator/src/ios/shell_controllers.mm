@@ -675,6 +675,17 @@ static NSString* CaraPlayDuration(NSTimeInterval seconds) {
     [self presentViewController:menu animated:YES completion:nil];
 }
 - (void)tabChanged { CaraMenuSound(@"focus"); [self filterGames]; }
+- (NSString*)reportTitleForURL:(NSURL*)url {
+    NSString* override=[self.store displayTitleOverrideForGame:url];
+    if (override.length) return override;
+    // The ordinary library label may fall back to a private file name.
+    for (CaraLibraryGame* item in games) {
+        if (![item.url isEqual:url]) continue;
+        NSString* title=[artworkCache objectForKey:ArtworkCacheKey(item)][@"title"];
+        return [title isEqual:item.title] ? nil : title;
+    }
+    return nil;
+}
 - (NSString*)displayTitleForGame:(CaraLibraryGame*)game {
     return [self.store displayTitleOverrideForGame:game.url] ?: [artworkCache objectForKey:ArtworkCacheKey(game)][@"title"] ?: game.title;
 }
@@ -934,7 +945,7 @@ static NSString* CaraPlayDuration(NSTimeInterval seconds) {
           @"action":^{
               NSDictionary* metadata=[owner.store metadataForGame:game.url];
               NSString* key=CaraCurrentTitleID(metadata,game.modified,game.fileSize) ?: game.reportID;
-              CaraShowReport(roomDetails,key,nil,nil,metadata[@"title"]);
+              CaraShowReport(roomDetails,key,nil,nil,[owner reportTitleForURL:game.url]);
           }}
     ]}];
     if(self.gameSettings) [sections addObject:@{@"title":@"Preferences",@"rows":@[@{@"title":@"Game settings",@"symbol":@"slider.horizontal.3",@"keepOpen":@YES,@"action":^{ if(owner.gameSettings) owner.gameSettings(game.url); }}]}];

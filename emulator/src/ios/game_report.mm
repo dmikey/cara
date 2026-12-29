@@ -10,6 +10,7 @@
 // Only the bundled page can reach this bridge. No remote content runs with
 // access to the draft. Reject redirects so a report never changes destination.
 @interface CaraReportSender : NSObject <WKScriptMessageHandlerWithReply, NSURLSessionTaskDelegate, WKNavigationDelegate>
+@property(nonatomic,copy) dispatch_block_t sent;
 @end
 @implementation CaraReportSender
 - (void)URLSession:(NSURLSession*)session task:(NSURLSessionTask*)task
@@ -38,20 +39,27 @@
         NSInteger status=[(NSHTTPURLResponse*)response statusCode];
         id result=data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
         if (!error && status/100==2 && [result isKindOfClass:NSDictionary.class] &&
-            [result[@"ticket"] isKindOfClass:NSString.class]) reply(result,nil);
-        else reply(nil,status==429?@"429":@"Failed");
+            [result[@"ticket"] isKindOfClass:NSString.class] && [result[@"ticket"] length]) {
+            reply(result,nil);
+            if (self.sent) self.sent();
+        } else reply(nil,status==429?@"429":@"Failed");
     }] resume];
     [client finishTasksAndInvalidate];
 }
 @end
 
 @interface CaraReportPanel : UIViewController
+@property(nonatomic,copy) dispatch_block_t resume;
 @end
 @implementation CaraReportPanel
-- (void)closeReport { [self dismissViewControllerAnimated:YES completion:nil]; }
+- (void)closeReport {
+    UINavigationController* menu=self.navigationController;
+    if (!menu || menu.topViewController!=self || menu.isBeingDismissed) return;
+    [menu dismissViewControllerAnimated:YES completion:self.resume];
+}
 @end
 
-void CaraShowReport(UIViewController* presenter, NSString* key, NSString* settings, NSData* photo, NSString* game) {
+void CaraShowReport(UIViewController* presenter, NSString* key, NSString* settings, NSData* photo, NSString* game, dispatch_block_t resume) {
     if (!presenter || presenter.presentedViewController) return;
     UIDevice* device=UIDevice.currentDevice;
     struct utsname model{};
@@ -63,7 +71,7 @@ void CaraShowReport(UIViewController* presenter, NSString* key, NSString* settin
     if (key.length==16 && [key isEqual:[NSUserDefaults.standardUserDefaults stringForKey:@"reportInterruptedTitle"]])
         details=[details stringByAppendingString:@"\nPrevious session ended unexpectedly (cause unknown)"];
     NSString* image=[photo base64EncodedStringWithOptions:0] ?: @"";
-    NSData* json=[NSJSONSerialization dataWithJSONObject:@{@"game":game ?: @"",@"details":details,@"photo":image.length<=1800000?image:@""} options:0 error:nil];
+    NSData* json=[NSJSONSerialization dataWithJSONObject:@{@"game":CaraReportGame(game,key),@"details":details,@"photo":image.length<=1800000?image:@""} options:0 error:nil];
     NSString* script=[@"window.caraDraft=" stringByAppendingString:[[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding]];
     WKWebViewConfiguration* config=[WKWebViewConfiguration new];
     config.websiteDataStore=WKWebsiteDataStore.nonPersistentDataStore;
@@ -80,6 +88,21 @@ void CaraShowReport(UIViewController* presenter, NSString* key, NSString* settin
     web.scrollView.keyboardDismissMode=UIScrollViewKeyboardDismissModeInteractive;
     web.underPageBackgroundColor=UIColor.systemGroupedBackgroundColor;
     panel.view.tintColor=UIColor.systemTealColor;
+    if (resume) {
+        panel.resume=resume;
+        panel.navigationItem.hidesBackButton=YES;
+        panel.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"Back to game"
+            style:UIBarButtonItemStyleDone target:panel action:@selector(closeReport)];
+        __weak CaraReportPanel* weakPanel=panel;
+        sender.sent=^{
+            // Leave the receipt visible briefly. Failed requests stay on the review screen.
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW,1500*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
+                [weakPanel closeReport];
+            });
+        };
+        [(UINavigationController*)presenter pushViewController:panel animated:YES];
+        return;
+    }
     panel.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:panel action:@selector(closeReport)];
     [presenter presentViewController:[[UINavigationController alloc] initWithRootViewController:panel] animated:YES completion:nil];
 }
