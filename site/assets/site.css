@@ -197,3 +197,17 @@ footer { padding-top: 26px }
 @media (max-width: 600px) {
   .more { grid-template-columns: 1fr }
 }
+
+/* Phone layout uses a wider display and the camera island on the left. */
+@media (max-width: 760px) {
+  .art { width: min(98%, 475px) }
+  .air { aspect-ratio: 2.08; border-radius: 8.5% / 17.68%; margin: 8% auto }
+  .air:before { inset: 1% .48%; border-radius: 8.1% / 16.85% }
+  .air:after { top: 37%; left: 2.8%; width: 3.6%; height: 26%; border-radius: 4cqw; background: #030306; box-shadow: 0 0 0 .12cqw #252333 }
+  .display { inset: 3.9% 1.88%; border-radius: 7% / 14.6%; background: #19162b }
+  .scene { width: 77%; left: 11.5% }
+  .pad { right: 3%; top: 8%; width: 17% }
+  .stick { left: 7%; bottom: 12%; width: 12% }
+  .inset { width: 21%; right: 4%; bottom: 9% }
+  .home-indicator { width: 32%; left: 34%; height: 1.1%; bottom: 2.6% }
+}
