@@ -540,6 +540,53 @@ void GSP_GPU::SignalInterrupt(InterruptId interrupt_id, u64 transfer_ns) {
 
 MICROPROFILE_DEFINE(GPU_GSP_DMA, "GPU", "GSP DMA", MP_RGB(100, 0, 255));
 
+// Some games read tiled VRAM into ordinary heap memory, which has no fixed
+// physical offset. Only publish a physical address for a fully mapped,
+// contiguous FCRAM range. Never reinterpret the invalid-address marker.
+static PAddr HeapTransferOutput(const Command& command, u32& bytes) {
+    const auto& params = command.display_transfer;
+    const VAddr addr = params.out_buffer_address;
+    if (addr < Memory::HEAP_VADDR || addr >= Memory::HEAP_VADDR_END || (addr & 7))
+        return 0;
+
+    GPU::Regs::DisplayTransferConfig config{};
+    config.flags = params.flags;
+    config.output_size = params.out_buffer_size;
+    const u32 width = config.output_width;
+    const u32 height = config.output_height;
+    // Limit this path to complete, unscaled tiles with no format conversion.
+    if (params.in_buffer_size != params.out_buffer_size || !width || !height ||
+        (width & 7) || (height & 7) || (params.flags & ~0x7701u) ||
+        config.input_format != config.output_format ||
+        config.output_format.Value() > GPU::Regs::PixelFormat::RGBA4)
+        return 0;
+    const u64 size = u64(width) * height * GPU::Regs::BytesPerPixel(config.output_format);
+    const VAddr src = params.in_buffer_address;
+    if (size > Memory::HEAP_VADDR_END - addr || (src & 7) || src < Memory::VRAM_VADDR ||
+        src >= Memory::VRAM_VADDR_END || size > Memory::VRAM_VADDR_END - src)
+        return 0;
+
+    auto& memory = Core::System::GetInstance().Memory();
+    const auto table = memory.GetCurrentPageTable();
+    if (!table)
+        return 0;
+    const auto first = addr >> Memory::PAGE_BITS;
+    const auto last = (addr + size - 1) >> Memory::PAGE_BITS;
+    const auto base = reinterpret_cast<std::uintptr_t>(memory.GetFCRAMPointer(0));
+    const auto start = reinterpret_cast<std::uintptr_t>(table->GetPointerArray()[first]);
+    if (start < base || start - base >= Memory::FCRAM_N3DS_SIZE ||
+        (start - base) % Memory::PAGE_SIZE != 0 ||
+        (last - first + 1) * Memory::PAGE_SIZE > Memory::FCRAM_N3DS_SIZE - (start - base))
+        return 0;
+    for (auto page = first; page <= last; ++page) {
+        if (reinterpret_cast<std::uintptr_t>(table->GetPointerArray()[page]) !=
+            start + (page - first) * Memory::PAGE_SIZE)
+            return 0;
+    }
+    bytes = static_cast<u32>(size);
+    return Memory::FCRAM_PADDR + static_cast<u32>(start - base) + (addr & Memory::PAGE_MASK);
+}
+
 /// Executes the next GSP command
 static void ExecuteCommand(const Command& command) {
     // Utility function to convert register ID to address
@@ -625,10 +672,12 @@ static void ExecuteCommand(const Command& command) {
 
     case CommandId::SET_DISPLAY_TRANSFER: {
         auto& params = command.display_transfer;
+        u32 heap_bytes = 0;
+        const PAddr heap_output = HeapTransferOutput(command, heap_bytes);
         WriteGPURegister(static_cast<u32>(GPU_REG_INDEX(display_transfer_config.input_address)),
                          VirtualToPhysicalAddress(params.in_buffer_address) >> 3);
         WriteGPURegister(static_cast<u32>(GPU_REG_INDEX(display_transfer_config.output_address)),
-                         VirtualToPhysicalAddress(params.out_buffer_address) >> 3);
+                         (heap_output ? heap_output : VirtualToPhysicalAddress(params.out_buffer_address)) >> 3);
         WriteGPURegister(static_cast<u32>(GPU_REG_INDEX(display_transfer_config.input_size)),
                          params.in_buffer_size);
         WriteGPURegister(static_cast<u32>(GPU_REG_INDEX(display_transfer_config.output_size)),
@@ -636,6 +685,9 @@ static void ExecuteCommand(const Command& command) {
         WriteGPURegister(static_cast<u32>(GPU_REG_INDEX(display_transfer_config.flags)),
                          params.flags);
         WriteGPURegister(static_cast<u32>(GPU_REG_INDEX(display_transfer_config.trigger)), 1);
+        // Nonlinear CPU mappings do not participate in rasterizer page marking.
+        if (heap_output)
+            Memory::RasterizerFlushAndInvalidateRegion(heap_output, heap_bytes);
         break;
     }
 
