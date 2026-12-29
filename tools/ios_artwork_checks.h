@@ -27,6 +27,16 @@ static void CheckArtwork() {
     [@"not an image" writeToURL:input atomically:YES encoding:NSUTF8StringEncoding error:nil];
     check(![store importImage:input forGame:game hero:NO error:&error] && error!=nil,@"invalid import rejected");
     check([reopened artworkForURL:game title:@"Testing"][@"hero"]!=nil,@"invalid import preserves artwork");
+    // The same filename in two folders must not share a custom cover.
+    NSURL* docs=[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
+    NSURL* local=[docs URLByAppendingPathComponent:@"Roms/Testing.3ds"];
+    NSURL* other=[docs URLByAppendingPathComponent:@"Other/Testing.3ds"];
+    check([store saveArtworkImage:original forGame:local hero:NO error:&error],@"local cover saved");
+    check([reopened localArtworkForURL:local][@"cover"]!=nil,@"custom cover available without catalog");
+    check([reopened localArtworkForURL:other][@"cover"]==nil,@"same filename kept separate");
+    check([reopened localArtworkForURL:game][@"hero"]!=nil,@"cached hero available without catalog");
+    [reopened removeOverridesForGame:local];
+    check([store localArtworkForURL:local][@"cover"]==nil,@"custom cover reset");
     if([NSProcessInfo.processInfo.environment[@"CARA_ARTWORK_LIVE_CHECK"] isEqual:@"1"]) {
         NSURL* live=[NSURL fileURLWithPath:@"/fixture/Legend of Zelda, The - A Link Between Worlds (USA) (En,Fr,Es).3ds"];
         NSURL* liveRoot=[root URLByAppendingPathComponent:@"Live"]; CaraArtworkStore* online=[[CaraArtworkStore alloc] initWithRoot:liveRoot];

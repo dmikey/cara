@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// clang++ -std=c++20 -fobjc-arc -framework Foundation -Iemulator/src tests/ios_game_compatibility_test.mm -o /tmp/cara-compatibility-test
+#import "ios/game_compatibility.h"
+#include <cassert>
+
+int main() {
+    @autoreleasepool {
+        NSDate* date = [NSDate dateWithTimeIntervalSince1970:1234];
+        NSString* darkMoon = @"0004000000055F00";
+        NSMutableDictionary* info = [@{@"titleID":darkMoon.lowercaseString,
+                                       @"romSize":@42, @"romModified":date} mutableCopy];
+        NSString* key = CaraCurrentTitleID(info, date, 42);
+        assert([key isEqualToString:darkMoon]);
+        NSDictionary* report = CaraCompatibilityReport(key);
+        assert([report[@"scope"] isEqualToString:@"Startup tested"]);
+        assert([report[@"environment"] containsString:@"M4"]);
+        assert([report[@"environment"] containsString:@"build 9"]);
+        assert([report[@"performance"] containsString:@"16.74 ms"]);
+        assert([report[@"issue"] length] > 0);
+        assert([CaraCompatibilitySection(key)[@"rows"] count] == 3);
+        assert(!CaraCurrentTitleID(info, [date dateByAddingTimeInterval:1], 42));
+        assert(!CaraCurrentTitleID(info, date, 43));
+        assert(!CaraCurrentTitleID(@{}, date, 42));
+        NSDictionary* checked = @{@"checkedTitleID":@"000400000017EA00",
+                                  @"checkedModified":date, @"checkedSize":@42};
+        NSString* hyrule = CaraCurrentTitleID(checked, date, 42);
+        assert(!CaraCurrentTitleID(checked, date, 43));
+        assert([CaraCompatibilityReport(hyrule)[@"performance"] containsString:@"17.19"]);
+        assert([CaraCompatibilitySection(hyrule)[@"footer"] containsString:@"Mac startup only"]);
+        assert([CaraCompatibilityReport(@"0004000000081E00")[@"performance"] containsString:@"21.36"]);
+        for (id bad in @[@"", @"0004000000055F0", @"0004000000055F00 ",
+                         @"0000000000000000", @"0004000000055G00", @3, NSNull.null]) {
+            info[@"titleID"] = bad;
+            assert(!CaraCurrentTitleID(info, date, 42));
+        }
+        info[@"titleID"] = @"0004000000055F01";
+        info[@"displayTitle"] = @"Luigi’s Mansion: Dark Moon";
+        NSString* other = CaraCurrentTitleID(info, date, 42);
+        assert(other && !CaraCompatibilityReport(other));
+        assert([CaraCompatibilitySection(other)[@"rows"] count] == 1);
+        assert(![CaraCompatibilitySection(other) isEqual:CaraCompatibilitySection(nil)]);
+    }
+}

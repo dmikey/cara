@@ -5,8 +5,15 @@
 #include <cmath>
 
 static const NSUInteger CaraArtworkMaxBytes=12*1024*1024;
-static NSString* ArtworkKey(NSURL* game) {
+static NSString* ArtworkKey(NSURL* game, BOOL legacy=NO) {
     NSData* data=[game.URLByStandardizingPath.absoluteString dataUsingEncoding:NSUTF8StringEncoding];
+    // The app container UUID can change across installs. Use the relative
+    // path only inside our own Documents directory, never the display name.
+    NSString* prefix=[NSHomeDirectory().stringByStandardizingPath stringByAppendingString:@"/Documents/"];
+    NSString* path=game.path.stringByStandardizingPath;
+    if(!legacy && game.isFileURL && [path hasPrefix:prefix])
+        data=[[@"documents:" stringByAppendingString:[path substringFromIndex:prefix.length]]
+            dataUsingEncoding:NSUTF8StringEncoding];
     unsigned char digest[CC_SHA256_DIGEST_LENGTH]; CC_SHA256(data.bytes,(CC_LONG)data.length,digest);
     NSMutableString* key=[NSMutableString new]; for(unsigned char byte : digest) [key appendFormat:@"%02x",byte]; return key;
 }
@@ -63,11 +70,11 @@ static UIImage* ArtworkHero(UIImage* image) {
     NSURL* root;
     NSMutableDictionary* indexes;
     NSMutableDictionary* indexAttempts;
-    NSMutableSet* attemptedGames;
+    NSMutableDictionary<NSString*,NSDate*>* attemptedGames;
     NSDictionary<NSString*, NSArray<NSString*>*>* repositoryIndex;
 }
 - (instancetype)initWithRoot:(NSURL*)url {
-    if((self=[super init])) { root=url; indexes=[NSMutableDictionary new]; indexAttempts=[NSMutableDictionary new]; attemptedGames=[NSMutableSet new]; [NSFileManager.defaultManager createDirectoryAtURL:root withIntermediateDirectories:YES attributes:nil error:nil]; }
+    if((self=[super init])) { root=url; indexes=[NSMutableDictionary new]; indexAttempts=[NSMutableDictionary new]; attemptedGames=[NSMutableDictionary new]; [NSFileManager.defaultManager createDirectoryAtURL:root withIntermediateDirectories:YES attributes:nil error:nil]; }
     NSURL* cache=[root URLByAppendingPathComponent:@"Cache"];
     [NSFileManager.defaultManager createDirectoryAtURL:cache withIntermediateDirectories:YES attributes:nil error:nil];
     [cache setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];
@@ -103,7 +110,17 @@ static UIImage* ArtworkHero(UIImage* image) {
 - (NSURL*)file:(NSString*)name game:(NSURL*)game custom:(BOOL)custom {
     NSURL* dir=[[root URLByAppendingPathComponent:custom?@"Custom":@"Cache"] URLByAppendingPathComponent:ArtworkKey(game)];
     [NSFileManager.defaultManager createDirectoryAtURL:dir withIntermediateDirectories:YES attributes:nil error:nil];
-    return [dir URLByAppendingPathComponent:name];
+    NSURL* target=[dir URLByAppendingPathComponent:name];
+    if(![NSFileManager.defaultManager fileExistsAtPath:target.path]) {
+        NSString* old=ArtworkKey(game,YES);
+        if(![dir.lastPathComponent isEqual:old]) {
+            NSURL* legacy=[[dir.URLByDeletingLastPathComponent URLByAppendingPathComponent:old] URLByAppendingPathComponent:name];
+            if([NSFileManager.defaultManager fileExistsAtPath:legacy.path] &&
+               ![NSFileManager.defaultManager moveItemAtURL:legacy toURL:target error:nil] &&
+               ![NSFileManager.defaultManager fileExistsAtPath:target.path]) return legacy;
+        }
+    }
+    return target;
 }
 - (NSData*)download:(NSURL*)url {
     NSAssert(!NSThread.isMainThread,@"Artwork networking must stay off the main thread");
@@ -145,12 +162,14 @@ static UIImage* ArtworkHero(UIImage* image) {
     return repositoryIndex[kind];
 }
 - (NSArray*)index:(NSString*)kind {
-    if(indexes[kind]) return indexes[kind];
+    if([indexes[kind] count]) return indexes[kind];
+    NSDate* attempt=indexAttempts[kind];
+    if(attempt && -attempt.timeIntervalSinceNow<60) return @[];
     NSURL* path=[root URLByAppendingPathComponent:[kind stringByAppendingString:@".plist"]];
     NSDictionary* saved=[NSDictionary dictionaryWithContentsOfURL:path]; NSArray* names=[saved[@"names"] isKindOfClass:NSArray.class]?saved[@"names"]:nil;
     NSDate* date=[saved[@"date"] isKindOfClass:NSDate.class]?saved[@"date"]:NSDate.distantPast;
     if(-date.timeIntervalSinceNow<7*24*3600) { indexes[kind]=names?:@[]; return indexes[kind]; }
-    if(indexAttempts[kind]) return names?:@[]; indexAttempts[kind]=@YES;
+    indexAttempts[kind]=NSDate.date;
     NSURL* url=ArtworkCatalogURL(kind);
     NSString* html=[[NSString alloc] initWithData:[self download:url] encoding:NSUTF8StringEncoding];
     NSMutableArray* parsed=[NSMutableArray new];
@@ -203,20 +222,34 @@ static UIImage* ArtworkHero(UIImage* image) {
     [files sortUsingComparator:^NSComparisonResult(NSDictionary* a,NSDictionary* b) { return [a[@"date"] compare:b[@"date"]]; }];
     for(NSDictionary* file in files) { if(total<=256ull*1024*1024) break; if([NSFileManager.defaultManager removeItemAtURL:file[@"url"] error:nil]) total-=[file[@"size"] unsignedLongLongValue]; }
 }
-- (NSDictionary*)artworkForURL:(NSURL*)game title:(NSString*)title {
-    NSMutableDictionary* result=[NSMutableDictionary new]; NSString* key=ArtworkKey(game); BOOL downloadedAny=NO;
+- (NSDictionary*)localArtworkForURL:(NSURL*)game {
+    NSMutableDictionary* result=[NSMutableDictionary new];
     for(NSString* kind in @[@"cover",@"hero"]) {
         NSString* file=[kind stringByAppendingString:@".jpg"];
         UIImage* image=ArtworkImage([NSData dataWithContentsOfURL:[self file:file game:game custom:YES]], [kind isEqual:@"hero"]?1920:1024);
         if(!image) image=ArtworkImage([NSData dataWithContentsOfURL:[self file:file game:game custom:NO]], [kind isEqual:@"hero"]?1920:1024);
-        if(image) { result[kind]=image; continue; }
-        NSString* attempt=[key stringByAppendingString:kind]; if([attemptedGames containsObject:attempt]) continue;
-        [attemptedGames addObject:attempt];
+        if(image) result[kind]=image;
+    }
+    return result;
+}
+- (NSDictionary*)artworkForURL:(NSURL*)game title:(NSString*)title {
+    return [self artworkForURL:game title:title local:[self localArtworkForURL:game]];
+}
+- (NSDictionary*)artworkForURL:(NSURL*)game title:(NSString*)title local:(NSDictionary*)local {
+    NSMutableDictionary* result=[local mutableCopy];
+    BOOL downloadedAny=NO;
+    for(NSString* kind in @[@"cover",@"hero"]) {
+        if(result[kind]) continue;
+        NSString* file=[kind stringByAppendingString:@".jpg"];
+        NSString* attempt=[ArtworkKey(game) stringByAppendingString:kind];
+        NSDate* last=attemptedGames[attempt];
+        if(last && -last.timeIntervalSinceNow<60) continue;
+        attemptedGames[attempt]=NSDate.date;
         BOOL hero=[kind isEqual:@"hero"];
         NSString* category=ArtworkCategory(hero);
         NSString* name=[CaraArtworkStore matchName:[self index:category] game:game title:title]; if(!name) continue;
-        image=[self catalogImageNamed:name hero:hero];
-        if(image) { downloadedAny=YES; [UIImageJPEGRepresentation(image,.92) writeToURL:[self file:file game:game custom:NO] atomically:YES]; result[kind]=image; }
+        UIImage* image=[self catalogImageNamed:name hero:hero];
+        if(image) { [attemptedGames removeObjectForKey:attempt]; downloadedAny=YES; [UIImageJPEGRepresentation(image,.92) writeToURL:[self file:file game:game custom:NO] atomically:YES]; result[kind]=image; }
     }
     if(downloadedAny) [self trimCache];
     return result;

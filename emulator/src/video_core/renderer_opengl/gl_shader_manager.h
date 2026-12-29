@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <chrono>
 #include <memory>
 #include "video_core/renderer_opengl/gl_shader_unused_quaternion.h"
 #include <glad/glad.h>
@@ -123,6 +124,11 @@ class ShaderProgramManager {
 public:
     ShaderProgramManager(bool separable, UnusedQuaternion::Policy unused_quaternion_policy = {});
     ~ShaderProgramManager();
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    static void SetPredictiveWarmup(bool enabled);
+    static bool PredictiveWarmupEnabled();
+    void WarmNextProgram(std::chrono::steady_clock::time_point deadline);
+#endif
 
     bool UseProgrammableVertexShader(const Pica::Regs& regs, Pica::Shader::ShaderSetup& setup,
                                      unsigned ios_indexed_inputs = false, u16 ios_input_mask = 0xffff,

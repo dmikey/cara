@@ -30,7 +30,18 @@ int main() { @autoreleasepool {
     TestLibraryDefaults* defaults=[TestLibraryDefaults new];
     CaraLibraryStore* store=[[CaraLibraryStore alloc] initWithDocuments:docs defaults:defaults];
     Check([NSFileManager.defaultManager fileExistsAtPath:store.defaultFolder.path],@"default Roms created");
-    Put([docs URLByAppendingPathComponent:@"legacy.3ds"]);
+    NSURL* localMetadataURL=[docs URLByAppendingPathComponent:@"legacy.3ds"];
+    Put(localMetadataURL);
+    [defaults setObject:@{localMetadataURL.URLByStandardizingPath.path:@{@"displayTitle":@"Old name"}} forKey:@"libraryMetadata"];
+    Check([[store displayTitleOverrideForGame:localMetadataURL] isEqual:@"Old name"],@"legacy title");
+    [store setMetadata:@{@"checkedTitleID":@"0004000000055F00"} forGame:localMetadataURL];
+    [store setDisplayTitle:nil forGame:localMetadataURL];
+    NSURL* moved=[root URLByAppendingPathComponent:@"Replacement/Documents"];
+    CaraLibraryStore* fresh=[[CaraLibraryStore alloc] initWithDocuments:moved defaults:defaults];
+    NSURL* relocated=[moved URLByAppendingPathComponent:@"legacy.3ds"];
+    Check([[fresh metadataForGame:relocated][@"checkedTitleID"] isEqual:@"0004000000055F00"] &&
+          ![fresh displayTitleOverrideForGame:relocated],@"identification survives container changes and renaming");
+    Check(![fresh metadataForGame:[external URLByAppendingPathComponent:@"legacy.3ds"]].count,@"external file isolated");
     Put([store.defaultFolder URLByAppendingPathComponent:@"Nested/Second.CCI"]);
     Put([store.defaultFolder URLByAppendingPathComponent:@"Third.3dsx"]);
     Put([store.defaultFolder URLByAppendingPathComponent:@"notes.txt"]);

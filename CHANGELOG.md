@@ -2,6 +2,13 @@
 
 ## Latest changes
 
+### iPhone and iPad
+
+- Choose **Check File** in game details to check for damaged or unsupported games and see why a file cannot open.
+- See offline compatibility notes and test results for identified games. Each report names the hardware and scene tested.
+- Cached covers and custom images load independently of online artwork searches. A failed download can be retried on a later library refresh.
+- Try **Predictive Shader Compilation** in Display to prepare previously seen graphics effects between frames. This option is off by default.
+
 ### Mac
 
 - **Instant Resume** saves your progress when you close a game or switch to another. Hold Shift while opening a game to skip resuming once.

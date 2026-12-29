@@ -84,10 +84,22 @@ static NSError* LibraryError(NSString* message) {
     return YES;
 }
 - (NSString*)keyForGame:(NSURL*)url { return url.URLByStandardizingPath.path; }
-- (NSDictionary*)metadataForGame:(NSURL*)url { return [preferences dictionaryForKey:@"libraryMetadata"][[self keyForGame:url]]?:@{}; }
+// Match the cover store's relative identity for local files. Files-provider
+// URLs stay distinct. Older absolute records migrate on the next metadata edit.
+- (NSString*)metadataKeyForGame:(NSURL*)url {
+    NSString* path=url.standardizedURL.path;
+    NSString* prefix=[documents.standardizedURL.path stringByAppendingString:@"/"];
+    return [path hasPrefix:prefix] ? [@"documents:" stringByAppendingString:[path substringFromIndex:prefix.length]] : path;
+}
+- (NSDictionary*)metadataForGame:(NSURL*)url {
+    NSDictionary* all=[preferences dictionaryForKey:@"libraryMetadata"];
+    return all[[self metadataKeyForGame:url]] ?: all[[self keyForGame:url]] ?: @{};
+}
 - (void)setMetadata:(NSDictionary*)metadata forGame:(NSURL*)url {
     NSMutableDictionary* all=[[preferences dictionaryForKey:@"libraryMetadata"] mutableCopy]?:[NSMutableDictionary new];
-    NSMutableDictionary* value=[[self metadataForGame:url] mutableCopy]; [value addEntriesFromDictionary:metadata]; all[[self keyForGame:url]]=value; [preferences setObject:all forKey:@"libraryMetadata"];
+    NSMutableDictionary* value=[[self metadataForGame:url] mutableCopy]; [value addEntriesFromDictionary:metadata];
+    [all removeObjectForKey:[self keyForGame:url]];
+    all[[self metadataKeyForGame:url]]=value; [preferences setObject:all forKey:@"libraryMetadata"];
 }
 - (NSString*)displayTitleOverrideForGame:(NSURL*)url {
     id title=[self metadataForGame:url][@"displayTitle"];
@@ -99,11 +111,12 @@ static NSError* LibraryError(NSString* message) {
         [self setMetadata:@{@"displayTitle":trimmed} forGame:url];
         return;
     }
-    NSString* key=[self keyForGame:url];
+    NSString* key=[self metadataKeyForGame:url];
     NSMutableDictionary* all=[[preferences dictionaryForKey:@"libraryMetadata"] mutableCopy];
-    NSMutableDictionary* value=[all[key] mutableCopy];
+    NSMutableDictionary* value=[[self metadataForGame:url] mutableCopy];
     if (!value[@"displayTitle"]) return;
     [value removeObjectForKey:@"displayTitle"];
+    [all removeObjectForKey:[self keyForGame:url]];
     if (value.count) all[key]=value;
     else [all removeObjectForKey:key];
     [preferences setObject:all forKey:@"libraryMetadata"];

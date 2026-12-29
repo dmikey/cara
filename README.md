@@ -29,6 +29,12 @@ game behavior.
 - **Save your place.** Resume from per-game save states. On iPhone and iPad,
   choose an iCloud Drive folder to sync your in-game saves and compatible
   save states. Keep regular in-game saves when updating Cara.
+- **Check a game on iPhone or iPad (development builds).** Choose **Check File**
+  in game details to check the file and see available compatibility notes.
+  Reports identify the test device and scene. Your custom covers stay in place.
+- **Prepare shaders between frames (development builds).** Turn on **Predictive
+  Shader Compilation** in Display to reuse shader combinations from earlier
+  sessions on iPhone and iPad. [How it works](docs/ios-library-and-shaders.md)
 - **Mac development builds.** Save graphics, controls, screen layout and
   performance preferences in [per-game settings](docs/mac-settings.md#per-game-settings).
   With [Instant Resume and crash recovery](docs/mac-resume.md) enabled, Cara

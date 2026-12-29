@@ -4,6 +4,7 @@
 #import <CoreMotion/CoreMotion.h>
 #include "core/frontend/apple/cia_open.h"
 #include "core/frontend/apple/game_open_error.h"
+#include "ios/game_file_check.h"
 #include "core/hle/service/ptm/step_history.h"
 #include "core/hle/service/cecd/streetpass.h"
 #include "cara/guest_gpu_trace.h"
@@ -102,6 +103,54 @@ extern "C" int __llvm_profile_write_file(void);
 #include "video_core/video_core.h"
 
 static std::atomic<u64> displayLinkSequence{0};
+// A ZIP index can take seconds to build. Hold it only for a single launch
+// and drop it before boot if Files hands us a different revision.
+struct CaraCheckedZip {
+    FileUtil::IOFile file;
+    NSDictionary* revision = nil;
+    static NSDictionary* Revision(NSURL* url) {
+        NSDictionary* values=[url resourceValuesForKeys:@[NSURLFileResourceIdentifierKey,
+            NSURLContentModificationDateKey,NSURLFileSizeKey] error:nil];
+        return values.count==3 && values[NSURLContentModificationDateKey] &&
+            values[NSURLFileResourceIdentifierKey] && values[NSURLFileSizeKey] ? values : nil;
+    }
+};
+using CaraZipLease = std::shared_ptr<CaraCheckedZip>;
+static void CaraInspectGameFile(CaraLibraryStore* store, NSURL* url, BOOL checkedBaseCIA, CaraZipLease zip, void (^completion)(NSString*)) {
+    const BOOL scoped=[url startAccessingSecurityScopedResource];
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0), ^{
+        __block NSDictionary* metadata=nil;
+        __block NSString* problem=@"Choose an accessible copy of the game in Files.";
+        NSError* error=nil;
+        [[[NSFileCoordinator alloc] initWithFilePresenter:nil] coordinateReadingItemAtURL:url options:0 error:&error byAccessor:^(NSURL* file) {
+            if (!file.fileSystemRepresentation) return;
+            std::unique_ptr<FileUtil::SevenZipLoadScope> archive;
+            if ([file.pathExtension.lowercaseString isEqual:@"7z"]) {
+                NSURL* caches=[NSFileManager.defaultManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject;
+                NSURL* folder=[caches URLByAppendingPathComponent:@"Cartridges/7z" isDirectory:YES];
+                archive=std::make_unique<FileUtil::SevenZipLoadScope>(folder.fileSystemRepresentation ?: "",
+                                                                    FileUtil::SevenZipLoadScope::Progress{});
+            }
+            u64 title=0;
+            if (zip) zip->revision=CaraCheckedZip::Revision(file);
+            const char* result=Cara::GameFile::CheckFile(file.fileSystemRepresentation,checkedBaseCIA,title,
+                                                         zip ? &zip->file : nullptr);
+            if (!result && title) {
+                NSDictionary* info=[file resourceValuesForKeys:@[NSURLContentModificationDateKey,NSURLFileSizeKey] error:nil];
+                if (info[NSURLContentModificationDateKey] && info[NSURLFileSizeKey])
+                    metadata=@{@"checkedTitleID":[NSString stringWithFormat:@"%016llX",(unsigned long long)title],
+                               @"checkedModified":info[NSURLContentModificationDateKey],@"checkedSize":info[NSURLFileSizeKey]};
+            }
+            problem=result ? [NSString stringWithUTF8String:result] : nil;
+        }];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (metadata && !error) [store setMetadata:metadata forGame:url];
+            completion(error.localizedDescription ?: problem);
+            if (scoped) [url stopAccessingSecurityScopedResource];
+        });
+    });
+}
+
 // Shared by software, GLES and private Metal launch/metadata paths.
 static std::string CaraCoreUserPath() {
     NSString* documents=NSSearchPathForDirectoriesInDomains(NSDocumentDirectory,NSUserDomainMask,YES).firstObject;
@@ -1388,6 +1437,23 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     if (!libraryController) {
         libraryController=[CaraLibraryController new]; libraryController.store=libraryStore;
         __weak EmulatorController* owner=self;
+        libraryController.checkGameFile=^(NSURL* url, UIViewController* presenter) {
+            if (!presenter || presenter.presentedViewController) return;
+            UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Checking file…"
+                message:url.lastPathComponent preferredStyle:UIAlertControllerStyleAlert];
+            [presenter presentViewController:alert animated:YES completion:^{
+                EmulatorController* c=owner;
+                CaraInspectGameFile(c ? c->libraryStore : nil,url,NO,nullptr,^(NSString* issue) {
+                    if (!issue && c) {
+                        if ([presenter isKindOfClass:CaraSettingsController.class]) [(CaraSettingsController*)presenter refresh];
+                        [c->libraryController reloadLibrary];
+                    }
+                    alert.title=issue ? @"Game file issue" : @"File recognized";
+                    alert.message=issue ?: @"The game headers passed inspection. This check doesn’t test gameplay.";
+                    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+                });
+            }];
+        };
         libraryController.openGame=^(NSURL* url) { EmulatorController* c=owner; if(c) c->pendingLibraryState=nil; [owner openGameURL:url]; };
         libraryController.addGame=^{ EmulatorController* controller=owner; if (!controller) return; controller->pickingSkin=NO; [controller openROM]; };
         libraryController.chooseFolder=^{ [owner chooseROMsFolder]; };
@@ -1680,6 +1746,12 @@ static std::filesystem::path PedometerHistoryPath() {
         @"subtitle":@"Render 3D scenes at twice the width and height. This can reduce performance.",
         @"value":@([displayDefaults boolForKey:@"glesSupersampling"]),
         @"change":^(BOOL enabled) { [displayDefaults setBool:enabled forKey:@"glesSupersampling"]; }}];
+#ifdef CARA_IOS
+    [display addObject:@{@"title":@"Predictive Shader Compilation", @"symbol":@"clock.arrow.circlepath",
+        @"subtitle":@"Prepare shaders from previous sessions between frames. Takes effect when you reopen a game.",
+        @"value":@([displayDefaults boolForKey:@"predictiveGLES"]),
+        @"change":^(BOOL enabled) { [displayDefaults setBool:enabled forKey:@"predictiveGLES"]; }}];
+#endif
     const NSInteger outputScale = [displayDefaults integerForKey:@"losslessScreenScale"];
     for (NSInteger multiplier : {0, 2, 4}) {
         NSString* name = multiplier ? [NSString stringWithFormat:@"Lossless %ld×", (long)multiplier]
@@ -2299,6 +2371,29 @@ static std::filesystem::path PedometerHistoryPath() {
 }
 - (void)openPlayableGameURL:(NSURL*)url forOnlineRooms:(BOOL)showOnlineRooms {
     if (![CaraLibraryStore isGameURL:url]) { status.text=@"Choose a 3DS game, cartridge archive or game update."; [self resumeFromMenu]; return; }
+    // Verify the selection before ending an existing game or changing its bookmark.
+    // A non-indexed 7z can require a full temporary extraction. Its confirmed
+    // launch uses the existing loader with progress once. Check File remains
+    // available separately for inspecting it without starting a game.
+    if (std::getenv("CARA_BENCHMARK_FRAMES") || [url.pathExtension.lowercaseString isEqual:@"7z"]) {
+        [self openCheckedGameURL:url forOnlineRooms:showOnlineRooms zip:nullptr];
+        return;
+    }
+    openingGame=YES;
+    status.text=@"Checking game file…";
+    CaraZipLease zip;
+    if ([url.pathExtension.lowercaseString isEqual:@"zip"]) zip=std::make_shared<CaraCheckedZip>();
+    CaraInspectGameFile(libraryStore,url, [url.pathExtension.lowercaseString isEqual:@"cia"], zip, ^(NSString* issue) {
+        self->openingGame=NO;
+        if (issue) {
+            self->pendingLibraryState=nil;
+            [self shellError:@"Game file issue" message:issue];
+            return;
+        }
+        [self openCheckedGameURL:url forOnlineRooms:showOnlineRooms zip:zip];
+    });
+}
+- (void)openCheckedGameURL:(NSURL*)url forOnlineRooms:(BOOL)showOnlineRooms zip:(CaraZipLease)zip {
     [self ensureLibrary];
     if(relayClient && (gameURL || worker.joinable())) relayClient->Disconnect();
     [self finishMovie];
@@ -2318,7 +2413,7 @@ static std::filesystem::path PedometerHistoryPath() {
             [[[NSFileCoordinator alloc] initWithFilePresenter:nil] coordinateReadingItemAtURL:url options:0 error:&error byAccessor:^(NSURL* actual) {
                 if ([actual checkResourceIsReachableAndReturnError:&error]) readable=actual;
             }];
-            dispatch_async(dispatch_get_main_queue(), ^{ self->openingGame=NO; if (readable) [self startROM:readable showOnlineRooms:showOnlineRooms]; else [self shellError:@"Game unavailable" message:error.localizedDescription?:@"Select this game again in Files."]; });
+            dispatch_async(dispatch_get_main_queue(), ^{ self->openingGame=NO; if (readable) [self startROM:readable showOnlineRooms:showOnlineRooms zip:zip]; else [self shellError:@"Game unavailable" message:error.localizedDescription?:@"Select this game again in Files."]; });
         });
     }];
 }
@@ -2471,7 +2566,7 @@ static std::filesystem::path PedometerHistoryPath() {
     archiveProgress.progress=fraction;
     archivePanel.hidden=NO;
 }
-- (void)startROM:(NSURL*)url showOnlineRooms:(BOOL)showOnlineRooms {
+- (void)startROM:(NSURL*)url showOnlineRooms:(BOOL)showOnlineRooms zip:(CaraZipLease)zip {
     onlineGameIdentity=nil;
     [self hideLibrary];
     NSString* requestedState=pendingLibraryState; pendingLibraryState=nil;
@@ -2574,6 +2669,10 @@ static std::filesystem::path PedometerHistoryPath() {
     emuWindow->present = [weakSelf,session](unsigned s,unsigned w,unsigned h,const std::vector<u8>& p,unsigned frame) {
         [weakSelf showFrame:s width:w height:h pixels:p frame:frame session:session];
     };
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    OpenGL::ShaderProgramManager::SetPredictiveWarmup(
+        [NSUserDefaults.standardUserDefaults boolForKey:@"predictiveGLES"]);
+#endif
     const bool async_shaders =
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
         emuWindow->native_metal_only && CaraAsyncShadersPreference(CaraEmulationValue(@"playMode"));
@@ -2605,7 +2704,7 @@ static std::filesystem::path PedometerHistoryPath() {
         }
     }
 #endif
-    worker = std::thread([self,rom,user,session,url,requestedState,showOnlineRooms,gpu_timing,async_shaders,first_use_fallback] {
+    worker = std::thread([self,rom,user,session,url,requestedState,showOnlineRooms,gpu_timing,async_shaders,first_use_fallback,zip] {
         Cara::gpu_completion_policy = gpu_timing;
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
         Cara::ConfigureMetalGeneralFragment(async_shaders);
@@ -2740,6 +2839,8 @@ static std::filesystem::path PedometerHistoryPath() {
             }
             NSURL* suspendCheckpoint = nil;
             const auto loadStart=std::chrono::steady_clock::now();
+            if (zip && ![zip->revision isEqual:CaraCheckedZip::Revision(url)])
+                zip->file.Close();
             auto result=[&] {
                 if (![url.pathExtension.lowercaseString isEqual:@"7z"])
                     return system.Load(*emuWindow,rom);
@@ -2757,6 +2858,7 @@ static std::filesystem::path PedometerHistoryPath() {
                     });
                 return system.Load(*emuWindow,rom);
             }();
+            if (zip) zip->file.Close();
             if ([url.pathExtension.lowercaseString isEqual:@"7z"]) {
                 LOG_INFO(Frontend,"7z system load took {:.3f}s, result={}",
                     std::chrono::duration<double>(std::chrono::steady_clock::now()-loadStart).count(),unsigned(result));
@@ -3761,6 +3863,14 @@ static std::filesystem::path PedometerHistoryPath() {
                             const double deadline=frame_pacer.Advance(emuWindow->frames-paced_frame,host_seconds(now));
                             if (deadline<=host_seconds(now)) ++late_paced_frames;
                             const auto wake=std::chrono::steady_clock::time_point(std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<double>(deadline)));
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+                            if (OpenGL::ShaderProgramManager::PredictiveWarmupEnabled() &&
+                                !paused && !stop && emuWindow->graphics_context &&
+                                EAGLContext.currentContext == emuWindow->graphics_context) {
+                                if (auto* gl = dynamic_cast<OpenGL::RasterizerOpenGL*>(VideoCore::Rasterizer()))
+                                    gl->WarmNextProgram(wake);
+                            }
+#endif
                             std::this_thread::sleep_until(wake);
                         }
                         paced_frame=emuWindow->frames;

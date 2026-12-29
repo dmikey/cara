@@ -2,10 +2,13 @@
 #pragma once
 #import <UIKit/UIKit.h>
 
-// All methods run on the library's serial artwork queue, never the emulation thread.
+// Use the serial artwork queue for catalog operations. Local image reads may run independently.
 @interface CaraArtworkStore : NSObject
 - (instancetype)initWithRoot:(NSURL*)root;
+// Returns decoded images from disk only, with custom images taking priority.
+- (NSDictionary*)localArtworkForURL:(NSURL*)game;
 - (NSDictionary*)artworkForURL:(NSURL*)game title:(NSString*)title;
+- (NSDictionary*)artworkForURL:(NSURL*)game title:(NSString*)title local:(NSDictionary*)local;
 - (NSArray<NSString*>*)catalogNamesForHero:(BOOL)hero;
 - (UIImage*)catalogImageNamed:(NSString*)name hero:(BOOL)hero;
 - (BOOL)saveArtworkImage:(UIImage*)image forGame:(NSURL*)game hero:(BOOL)hero error:(NSError**)error;

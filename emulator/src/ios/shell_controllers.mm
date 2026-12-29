@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #import "ios/shell_controllers.h"
+#import "ios/game_compatibility.h"
 #import <QuartzCore/QuartzCore.h>
 #import <AudioToolbox/AudioToolbox.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
@@ -337,6 +338,8 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     CaraLibraryGame* artworkImportGame;
     BOOL artworkImportHero;
     dispatch_queue_t artworkQueue;
+    dispatch_queue_t artworkDiskQueue;
+    NSMutableDictionary<NSString*,NSMutableArray*>* pendingArtwork;
     std::atomic<unsigned> artworkGeneration;
     CaraLibraryGame* recent;
     BOOL scanning;
@@ -357,6 +360,8 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     artworkCache=[NSCache new]; artworkCache.totalCostLimit=32*1024*1024; artworkCache.countLimit=80;
     NSURL* artworkRoot=[[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject URLByAppendingPathComponent:@"CaraArtwork"];
     artworkStore=[[CaraArtworkStore alloc] initWithRoot:artworkRoot];
+    pendingArtwork=[NSMutableDictionary new];
+    artworkDiskQueue=dispatch_queue_create("com.dmikey.cara.library.local-art",DISPATCH_QUEUE_SERIAL);
     artworkQueue=dispatch_queue_create("com.dmikey.cara.library.artwork",DISPATCH_QUEUE_SERIAL);
     hero=[UIView new]; hero.backgroundColor=UIColor.secondarySystemGroupedBackgroundColor; hero.layer.cornerRadius=24; hero.clipsToBounds=YES;
     heroArtwork=[UIImageView new]; heroArtwork.contentMode=UIViewContentModeScaleAspectFit; heroArtwork.layer.cornerRadius=20; heroArtwork.clipsToBounds=YES; heroArtwork.tintColor=CaraAccent();
@@ -454,30 +459,64 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     else collection.backgroundView=nil;
 }
 - (void)updateSearchResultsForSearchController:(UISearchController*)controller { [self filterGames]; }
+- (void)invalidateArtworkRequests {
+    ++artworkGeneration;
+    [pendingArtwork removeAllObjects];
+}
 - (void)artwork:(CaraLibraryGame*)game completion:(void(^)(NSDictionary*))apply {
-    NSString* key=ArtworkCacheKey(game); NSDictionary* cached=[artworkCache objectForKey:key]; if(cached) { apply(cached); return; }
+    NSString* key=ArtworkCacheKey(game);
+    NSDictionary* cached=[artworkCache objectForKey:key];
+    if(cached) {
+        apply(cached);
+        NSDate* retry=cached[@"retryAfter"];
+        if(!retry || retry.timeIntervalSinceNow>0) return;
+    }
+    // Library refreshes, details and the recent-game tile share one request.
+    if(pendingArtwork[key]) { [pendingArtwork[key] addObject:[apply copy]]; return; }
+    pendingArtwork[key]=[NSMutableArray arrayWithObject:[apply copy]];
     NSString* titleOverride=[self.store displayTitleOverrideForGame:game.url];
-    unsigned generation=artworkGeneration.load(); dispatch_async(artworkQueue,^{ @autoreleasepool {
+    unsigned generation=artworkGeneration.load();
+    dispatch_async(artworkDiskQueue,^{ @autoreleasepool {
         if(generation!=self->artworkGeneration.load()) return;
         NSMutableDictionary* metadata=[(ReadGameArtwork(game)?:@{}) mutableCopy];
         NSString* originalTitle=metadata[@"title"]?:game.title;
         metadata[@"title"]=titleOverride?:originalTitle;
-        NSDictionary* embedded=[metadata copy];
-        dispatch_async(dispatch_get_main_queue(),^{ if(generation==self->artworkGeneration.load()) apply(embedded); });
-        NSDictionary* external=[self->artworkStore artworkForURL:game.url title:originalTitle];
-        if(external[@"cover"]) metadata[@"image"]=external[@"cover"];
-        if(external[@"hero"]) metadata[@"hero"]=external[@"hero"];
-        NSUInteger cost=0; for(NSString* field in @[@"image",@"hero"]) { UIImage* image=metadata[field]; if(image.CGImage) cost+=CGImageGetBytesPerRow(image.CGImage)*CGImageGetHeight(image.CGImage); }
-        dispatch_async(dispatch_get_main_queue(),^{
+        NSDictionary* local=[self->artworkStore localArtworkForURL:game.url];
+        void (^publish)(NSDictionary*,BOOL)=^(NSDictionary* art,BOOL complete) {
+            NSMutableDictionary* value=[metadata mutableCopy];
+            if(art[@"cover"]) value[@"image"]=art[@"cover"];
+            if(art[@"hero"]) value[@"hero"]=art[@"hero"];
+            if(!art[@"cover"] || !art[@"hero"])
+                value[@"retryAfter"]=[NSDate dateWithTimeIntervalSinceNow:60];
+            NSUInteger cost=0;
+            for(NSString* field in @[@"image",@"hero"]) {
+                UIImage* image=value[field];
+                if(image.CGImage) cost+=CGImageGetBytesPerRow(image.CGImage)*CGImageGetHeight(image.CGImage);
+            }
+            dispatch_async(dispatch_get_main_queue(),^{
+                if(generation!=self->artworkGeneration.load()) return;
+                [self->artworkCache setObject:value forKey:key cost:cost];
+                NSArray* listeners=[self->pendingArtwork[key] copy];
+                if(complete) [self->pendingArtwork removeObjectForKey:key];
+                for(void (^listener)(NSDictionary*) in listeners) listener(value);
+            });
+        };
+        BOOL ready=local[@"cover"] && local[@"hero"];
+        publish(local,ready);
+        if(!ready) dispatch_async(self->artworkQueue,^{ @autoreleasepool {
             if(generation!=self->artworkGeneration.load()) return;
-            [self->artworkCache setObject:metadata forKey:key cost:cost];
-            apply(metadata);
-        });
+            publish([self->artworkStore artworkForURL:game.url title:originalTitle local:local],YES);
+        } });
     } });
 }
 - (NSInteger)collectionView:(UICollectionView*)view numberOfItemsInSection:(NSInteger)section { return filtered.count; }
 - (UICollectionViewCell*)collectionView:(UICollectionView*)view cellForItemAtIndexPath:(NSIndexPath*)path {
-    CaraGameCell* cell=[view dequeueReusableCellWithReuseIdentifier:@"game" forIndexPath:path]; CaraLibraryGame* game=filtered[path.item]; [cell configure:game]; NSString* key=cell.gameKey; cell.titleLabel.hidden=[NSUserDefaults.standardUserDefaults boolForKey:@"libraryHideTitles"]; cell.subtitle.text=[[self.store metadataForGame:game.url][@"favorite"] boolValue]?@"★ Favorite":@"Nintendo 3DS";
+    CaraGameCell* cell=[view dequeueReusableCellWithReuseIdentifier:@"game" forIndexPath:path]; CaraLibraryGame* game=filtered[path.item]; [cell configure:game]; NSString* key=cell.gameKey; cell.titleLabel.hidden=[NSUserDefaults.standardUserDefaults boolForKey:@"libraryHideTitles"];
+    NSDictionary* metadata=[self.store metadataForGame:game.url];
+    BOOL favorite=[metadata[@"favorite"] boolValue];
+    NSString* scope=CaraCompatibilityReport(CaraCurrentTitleID(metadata,game.modified,game.fileSize))[@"scope"];
+    cell.subtitle.text=scope ? (favorite ? [@"★ " stringByAppendingString:scope] : scope)
+                             : (favorite ? @"★ Favorite" : @"Nintendo 3DS");
     cell.titleLabel.text=[self displayTitleForGame:game];
     cell.accessibilityLabel=[NSString stringWithFormat:@"%@, %@",cell.titleLabel.text,cell.subtitle.text];
     [self artwork:game completion:^(NSDictionary* m) {
@@ -495,7 +534,10 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     CaraSettingsController* details=[CaraSettingsController new]; details.title=@"Game details"; details.usesLibraryAppearance=YES; __weak CaraLibraryController* owner=self;
     NSString* displayTitle=[self displayTitleForGame:game];
     NSMutableArray* rows=[NSMutableArray new]; NSDictionary* info=[self.store metadataForGame:game.url];
-    [rows addObject:@{@"title":displayTitle,@"subtitle":[NSString stringWithFormat:@"Nintendo 3DS · %@\n%@%@",[NSByteCountFormatter stringFromByteCount:game.fileSize countStyle:NSByteCountFormatterCountStyleFile],game.url.lastPathComponent,info[@"titleID"]?[@"\nTitle ID: " stringByAppendingString:info[@"titleID"]]:@""],@"symbol":@"gamecontroller"}];
+    NSString* gameSummary=[NSString stringWithFormat:@"Nintendo 3DS · %@\n%@",
+        [NSByteCountFormatter stringFromByteCount:game.fileSize countStyle:NSByteCountFormatterCountStyleFile],
+        game.url.lastPathComponent];
+    [rows addObject:@{@"title":displayTitle,@"subtitle":gameSummary,@"symbol":@"gamecontroller"}];
     [rows addObject:@{@"title":@"Favorite",@"symbol":@"star",@"value":info[@"favorite"]?:@NO,@"change":^(BOOL value) { CaraMenuSound(@"favorite"); [owner.store setFavorite:value game:game.url]; [owner filterGames]; }}];
     BOOL active=self.canResume && [game.url.URLByStandardizingPath isEqual:self.activeGameURL.URLByStandardizingPath];
     if(active) [rows addObject:@{@"title":@"Resume game",@"sound":@"launch",@"symbol":@"play.fill",@"action":^{ if(owner.resumeGame) owner.resumeGame(); }}];
@@ -516,6 +558,9 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     if(!active && latest) { NSString* filename=latest[@"filename"]; [rows addObject:@{@"title":@"Resume latest state",@"sound":@"launch",@"symbol":@"play.fill",@"action":^{ if(owner.startFromState) owner.startFromState(game.url,filename); }}]; }
     [rows addObject:@{@"title":active||latest||suspended?@"Start from beginning":@"Start game",@"subtitle":@"Keeps in-game saves and save states.",@"sound":@"launch",@"symbol":@"play",@"action":^{ if(owner.openGame) owner.openGame(game.url); }}];
     __weak CaraSettingsController* roomDetails=details;
+    if (self.checkGameFile) [rows addObject:@{@"title":@"Check File",@"symbol":@"doc.text.magnifyingglass",@"keepOpen":@YES,
+        @"subtitle":@"Check for missing data, encryption issues or an unsupported format.",
+        @"action":^{ if (owner.checkGameFile) owner.checkGameFile(game.url, roomDetails); }}];
     if (self.onlineRooms) [rows addObject:@{@"title":@"Online Rooms",@"symbol":@"globe",@"keepOpen":@YES,
         @"subtitle":active ? @"Create or browse rooms for this game." : @"Open this game to verify its hash and version.",
         @"action":^{ if (owner.onlineRooms) owner.onlineRooms(game.url, roomDetails.navigationController); }}];
@@ -523,6 +568,7 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     for(NSDictionary* record in states) { if ([record[@"suspended"] boolValue]) continue; NSMutableDictionary* row=[@{@"title":record[@"title"]?:@"Save state",@"subtitle":record[@"subtitle"]?:@"",@"symbol":@"clock.arrow.circlepath",@"enabled":record[@"compatible"]?:@NO} mutableCopy]; if([record[@"compatible"] boolValue] && self.startFromState) { row[@"sound"]=@"launch"; row[@"action"]=^{ if(owner.startFromState) owner.startFromState(game.url,record[@"filename"]); }; } [stateRows addObject:row]; }
     if(!stateRows.count) [stateRows addObject:@{@"title":@"No save states on this device",@"subtitle":@"Create a state from the game menu. In-game saves are separate.",@"symbol":@"tray"}];
     [sections addObject:@{@"title":@"Save states",@"rows":stateRows,@"footer":@"Only compatible save states can be loaded."}];
+    const NSUInteger compatibilityIndex=sections.count;
     if(self.gameSettings) [sections addObject:@{@"title":@"Preferences",@"rows":@[@{@"title":@"Game settings",@"symbol":@"slider.horizontal.3",@"keepOpen":@YES,@"action":^{ if(owner.gameSettings) owner.gameSettings(game.url); }}]}];
     [sections addObject:@{@"title":@"Manage game",@"rows":@[
         @{@"title":@"Rename…",@"symbol":@"pencil",@"action":^{ [owner renameGame:game]; }},
@@ -535,7 +581,21 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
         @{@"title":@"Choose cover from Files…",@"symbol":@"photo",@"action":^{ [owner chooseArtwork:game hero:NO]; }},
         @{@"title":@"Choose hero banner from Files…",@"symbol":@"photo.on.rectangle",@"action":^{ [owner chooseArtwork:game hero:YES]; }},
         @{@"title":@"Use automatic artwork",@"symbol":@"arrow.counterclockwise",@"action":^{ [owner resetArtwork:game]; }}]}];
-    details.sections=sections;
+    // Re-evaluate identification after Check File completes. Build new rows
+    // so UIKit can finish laying out the previous data before the reload.
+    details.sectionsProvider=^NSArray* {
+        NSDictionary* metadata=[owner.store metadataForGame:game.url];
+        NSString* titleID=CaraCurrentTitleID(metadata,game.modified,game.fileSize);
+        NSMutableArray* result=[sections mutableCopy];
+        if (titleID) {
+            NSMutableArray* updated=[rows mutableCopy];
+            updated[0]=@{@"title":displayTitle,@"symbol":@"gamecontroller",
+                         @"subtitle":[gameSummary stringByAppendingFormat:@"\nTitle ID: %@",titleID]};
+            result[0]=@{@"title":@"GAME",@"rows":updated};
+        }
+        [result insertObject:CaraCompatibilitySection(titleID) atIndex:compatibilityIndex];
+        return result;
+    };
     [details loadViewIfNeeded];
     UIView* banner=[[UIView alloc] initWithFrame:CGRectMake(0,0,600,190)]; banner.backgroundColor=[CaraAccent() colorWithAlphaComponent:.08];
     UIImageView* image=[[UIImageView alloc] initWithFrame:CGRectMake(0,14,600,164)]; image.autoresizingMask=UIViewAutoresizingFlexibleWidth; image.contentMode=UIViewContentModeScaleAspectFit; image.image=[UIImage systemImageNamed:@"gamecontroller"]; image.tintColor=CaraAccent(); [banner addSubview:image]; details.tableView.tableHeaderView=banner;
@@ -579,13 +639,13 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
 }
 - (void)saveDisplayTitle:(NSString*)title game:(CaraLibraryGame*)game {
     [self.store setDisplayTitle:title forGame:game.url];
-    ++artworkGeneration;
+    [self invalidateArtworkRequests];
     [artworkCache removeObjectForKey:ArtworkCacheKey(game)];
     [self filterGames];
 }
 - (void)browseArtwork:(CaraLibraryGame*)game hero:(BOOL)isHero {
     // Skip queued automatic image lookups while the user is making a choice.
-    ++artworkGeneration;
+    [self invalidateArtworkRequests];
     CaraArtworkBrowser* browser=[[CaraArtworkBrowser alloc] initWithStore:artworkStore queue:artworkQueue
         game:game.url title:[self displayTitleForGame:game] hero:isHero];
     __weak CaraLibraryController* owner=self;
@@ -614,14 +674,14 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     dispatch_async(artworkQueue,^{ @autoreleasepool {
         NSError* error=nil; BOOL success=[self->artworkStore importImage:urls.firstObject forGame:game.url hero:isHero error:&error];
         dispatch_async(dispatch_get_main_queue(),^{
-            [self->artworkCache removeAllObjects]; ++self->artworkGeneration;
+            [self->artworkCache removeObjectForKey:ArtworkCacheKey(game)]; [self invalidateArtworkRequests];
             if(success) [self filterGames];
             else { UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Couldn’t import artwork" message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert]; [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]]; [self presentViewController:alert animated:YES completion:nil]; }
         });
     } });
 }
 - (void)resetArtwork:(CaraLibraryGame*)game {
-    dispatch_async(artworkQueue,^{ [self->artworkStore removeOverridesForGame:game.url]; dispatch_async(dispatch_get_main_queue(),^{ [self->artworkCache removeAllObjects]; ++self->artworkGeneration; [self filterGames]; }); });
+    dispatch_async(artworkQueue,^{ [self->artworkStore removeOverridesForGame:game.url]; dispatch_async(dispatch_get_main_queue(),^{ [self->artworkCache removeObjectForKey:ArtworkCacheKey(game)]; [self invalidateArtworkRequests]; [self filterGames]; }); });
 }
 - (void)confirmGame:(CaraLibraryGame*)game operation:(NSString*)operation {
     BOOL deleteFile=[operation isEqual:@"delete"], settings=[operation isEqual:@"settings"];
@@ -637,7 +697,7 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     [sheet addAction:[UIAlertAction actionWithTitle:@"Open game from Files…" style:UIAlertActionStyleDefault handler:^(UIAlertAction* a) { if(self.addGame) self.addGame(); }]]; [sheet addAction:[UIAlertAction actionWithTitle:@"Choose ROMs folder…" style:UIAlertActionStyleDefault handler:^(UIAlertAction* a) { if(self.chooseFolder) self.chooseFolder(); }]]; [sheet addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* a) { CaraMenuSound(@"cancel"); }]]; sheet.popoverPresentationController.sourceView=self.view; sheet.popoverPresentationController.sourceRect=CGRectMake(30,self.view.bounds.size.height-40,1,1); [self presentViewController:sheet animated:YES completion:nil];
 }
 - (void)setSyncDetail:(NSString*)value { _syncDetail=[value copy]; syncLabel.text=value; }
-- (void)suspendArtwork { ++artworkGeneration; }
+- (void)suspendArtwork { [self invalidateArtworkRequests]; }
 @end
 
 @interface CaraSliderCell : UITableViewCell
