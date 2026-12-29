@@ -2,6 +2,12 @@
 
 ## Latest changes
 
+### Mac
+
+- **Instant Resume** saves your progress when you close a game or switch to another. Hold Shift while opening a game to skip resuming once.
+- Save separate graphics, controls, layout and performance settings for each game in **Cara Settings — This Game** during play.
+- With Instant Resume on, Cara periodically saves checkpoints separately from your numbered slots. After a crash, reopen the game to resume from the latest usable checkpoint.
+
 ### Save states
 
 - Move a compatible `.carastate` checkpoint between an Apple silicon Mac running JIT and an iPhone or iPad running FastInterp. Both devices need a v2-capable build, the same game revision, matching game data and the same 3DS system mode.
