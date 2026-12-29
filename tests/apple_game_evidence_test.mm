@@ -4,10 +4,11 @@
 #include <cassert>
 int main() {
     @autoreleasepool {
-        NSURL* draft=CaraReportDraft(@"0004000000147100",@"iPad");
-        assert([draft.absoluteString hasPrefix:@"mailto:hello@therad.ninja?subject="]);
+        NSURL* draft=CaraReportURL(@"0004000000147100",@"iPad");
+        assert([draft.host isEqual:@"carareports.therad.ninja"] && [draft.scheme isEqual:@"https"]);
+        assert(!draft.query && [draft.fragment hasPrefix:@"diagnostics="]);
         assert([draft.absoluteString containsString:@"0004000000147100"]);
-        assert(![CaraReportDraft(@"my-private.3ds",@"Mac").absoluteString containsString:@"private"]);
+        assert(![CaraReportURL(@"my-private.3ds",@"Mac").absoluteString containsString:@"private"]);
         NSDictionary* index = CaraEvidenceIndex();
         assert(index.count >= 137);
         for (NSString* key in index) {

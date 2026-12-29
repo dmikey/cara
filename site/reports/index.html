@@ -3,51 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Report a game issue · Cara</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;padding:clamp(18px,5vw,48px) 18px;max-width:650px;font:17px/1.5 system-ui;color:#193934;background:#f7f8f5}
-header{display:flex;align-items:center;gap:12px;font-weight:750;font-size:21px}img{border-radius:12px}
-h1{font-size:clamp(30px,6vw,42px);line-height:1.12;letter-spacing:-.04em;margin:32px 0 10px}
-p{color:#49625e;margin:8px 0 20px}
-form,section{background:white;border:1px solid #dce5df;border-radius:22px;padding:clamp(16px,4vw,28px)}
-label{display:block;font-weight:600}input,textarea{width:100%;border:1px solid #acc2bb;border-radius:10px;margin:6px 0 18px;padding:12px;font:inherit;color:inherit;resize:vertical}
-small{display:block;color:#49625e;margin:0 0 18px}button,a{display:inline-block;padding:12px 18px;border:0;background:#05675c;color:white;border-radius:12px;text-decoration:none;font:600 16px system-ui;cursor:pointer}
-#edit{background:#edf5f1;color:#124d43;margin-right:8px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
-:focus-visible{outline:3px solid #ed9039;outline-offset:3px}
-</style>
-<header><img width="44" height="44" src="../assets/cara-citrus.png" alt="">Cara Support</header>
-<main>
-<h1>Report a game issue</h1>
-<p>Help us reproduce the problem. A few details about where it happened make a big difference.</p>
-<form id="details">
-<label>Game<input required maxlength="100" id="game" placeholder="Game title and edition"></label>
-<label>Device and Cara version<input maxlength="90" id="device" placeholder="For example, iPad Pro M4 · Cara 0.1.1"></label>
-<label>What happened?<textarea required maxlength="500" id="description" rows="5" placeholder="Where were you in the game? What did you do just before the problem?"></textarea></label>
-<small>You can add a screenshot in your email app. Leave out personal details, game files and saves.</small>
-<button>Review report</button>
-</form>
-<section hidden id="review">
-<strong>To hello@therad.ninja</strong>
-<pre id="preview"></pre>
-<p>Nothing has been sent. Add a screenshot if it helps, then choose Send in your email app.</p>
-<button id="edit">Edit</button><a id="compose">Open email</a>
-</section>
-</main>
-<script>
-const field=id=>document.getElementById(id)
-field('details').addEventListener('submit', event=>{
-  event.preventDefault()
-  const text=['Game: '+field('game').value.trim(),'Device: '+(field('device').value.trim()||'Not specified'),field('description').value.trim()].join('\r\n\r\n')
-  field('preview').textContent=text
-  field('compose').href='mailto:hello@therad.ninja?subject=Cara%20game%20report&body='+encodeURIComponent(text)
-  field('details').hidden=true
-  field('review').hidden=false
-  field('edit').focus()
-})
-field('edit').onclick=()=>{
-  field('review').hidden=true
-  field('details').hidden=false
-  field('description').focus()
-}
-</script>
+<meta http-equiv="refresh" content="0; url=https://carareports.therad.ninja/">
+<link rel="canonical" href="https://carareports.therad.ninja/">
+<title>Report a problem · Cara</title>
+<p><a href="https://carareports.therad.ninja/">Open Cara’s private report form</a> or <a href="mailto:hello@therad.ninja">email support</a>.</p>
 </html>

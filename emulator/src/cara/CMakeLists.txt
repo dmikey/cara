@@ -85,7 +85,7 @@ if (CARA_MAC_SDL_DEV_HOST)
     set_source_files_properties(native_mac/game_menu.mm native_mac/mac_preferences_ui.mm PROPERTIES COMPILE_FLAGS "-fno-objc-arc")
     set_source_files_properties(native_mac/recording.mm native_mac/mac_library.mm native_mac/mac_save_sync.mm ../ios/save_sync.mm ../ios/artwork_store.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
     target_compile_definitions(audio_core PRIVATE CARA_MAC_AUDIO_TAP)
-    target_link_libraries(cara PRIVATE "-framework AppKit" "-framework ImageIO" "-framework AVFoundation"
+    target_link_libraries(cara PRIVATE "-framework WebKit" "-framework AppKit" "-framework ImageIO" "-framework AVFoundation"
         "-framework CoreMedia" "-framework CoreVideo" "-framework OpenGL"
         "-framework UniformTypeIdentifiers")
     find_package(PNG REQUIRED)

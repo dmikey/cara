@@ -20,6 +20,9 @@ game behavior.
 ## Features
 
 - **Save and resume.** Rewind a mistake or pick up where you left off.
+- **Report a problem.** In Game details on iPhone or iPad, choose **Report a problem**.
+  Add a screenshot if it helps, review the details and tap **Send report**.
+  You can also use the [private report form](https://carareports.therad.ninja/).
 - **Per-game settings.** Customize controls, graphics and screen layouts.
 - **Speed and battery.** Fast-forward through familiar scenes or turn on Battery Saver.
 - **Game library.** Browse favorites, track playtime and choose cover art.

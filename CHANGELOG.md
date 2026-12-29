@@ -6,7 +6,7 @@
 
 - See whether a game starts or is playable on the device we tested. The game card keeps the technical measurements out of the way.
 - Save states appear when there are entries to show. Cara still verifies each state before loading.
-- Use Report a problem to prepare an email. Review it and add a screenshot if helpful before sending.
+- On iPhone, iPad and Mac, choose Report a problem to add a screenshot, edit diagnostics and review your report before sending it directly from Cara.
 
 - On iPhone and iPad, see how far we got in a game right under its title. Tap for test results. Local cartridges and supported CIA games can match a report before you play.
 - Kept local multiplayer and removed Online Rooms from the iPhone and iPad menus.

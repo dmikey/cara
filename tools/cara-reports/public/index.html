@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Report a problem · Cara</title>
+<link rel="stylesheet" href="/form.css">
+<header><img width="42" height="42" src="/cara.png" alt="">Cara <span>Game support</span></header>
+<main>
+<h1 id="title" tabindex="-1">Report a problem</h1>
+<p id="hint">Tell us where you were in the game and what went wrong.</p>
+<form id="details" method="post">
+<label>Game<input required maxlength="120" id="game" placeholder="Game title and edition"></label>
+<label>What happened?<textarea required maxlength="2000" id="description" rows="4" placeholder="What did you do just before the problem? Does it happen every time?"></textarea></label>
+<label>Screenshot <span>Optional</span><input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label>
+<img id="thumb" hidden alt="Selected screenshot">
+<button id="remove" class="quiet" type="button" hidden>Remove screenshot</button>
+<label>Diagnostics <span>Optional</span><textarea maxlength="700" id="diagnostics" rows="4" placeholder="Device, operating system, Cara version and settings"></textarea></label>
+<small>Remove any personal details. Never include game files, save states or passwords.</small>
+<button id="next" type="submit">Review report →</button>
+</form>
+<section hidden id="review">
+<h2 id="name"></h2><p id="story"></p>
+<img id="photo" hidden alt="Screenshot included in the report">
+<div id="info"><h3>Diagnostics</h3><pre id="tech"></pre></div>
+<div id="actions">
+<small>Only the details shown above will be submitted. Cara support receives a private link by email. Anyone with that link can read the report for 14 days.</small>
+<button id="edit" class="quiet">Edit</button><button id="send">Send report</button>
+</div>
+</section>
+<p role="alert" id="error"></p>
+<noscript>Enable JavaScript to review a report or contact hello@therad.ninja.</noscript>
+</main>
+<script src="/form.js"></script>
+</html>

@@ -929,20 +929,12 @@ static NSString* CaraPlayDuration(NSTimeInterval seconds) {
     for(NSDictionary* record in states) { if ([record[@"suspended"] boolValue] || [record[@"automatic"] boolValue]) continue; NSMutableDictionary* row=[@{@"title":record[@"title"]?:@"Save state",@"subtitle":record[@"subtitle"]?:@"",@"symbol":@"clock.arrow.circlepath",@"enabled":record[@"compatible"]?:@NO} mutableCopy]; if(record[@"preview"]) row[@"preview"]=record[@"preview"]; if([record[@"compatible"] boolValue] && self.startFromState) { row[@"sound"]=@"launch"; row[@"action"]=^{ if(owner.startFromState) owner.startFromState(game.url,record[@"filename"]); }; } [stateRows addObject:row]; }
     if (stateRows.count) [sections addObject:@{@"title":@"Save states",@"rows":stateRows}];
     [sections addObject:@{@"title":@"Help",@"rows":@[
-        @{@"title":@"Report a problem",@"symbol":@"envelope",@"keepOpen":@YES,
-          @"subtitle":@"Review the email and add a screenshot before sending.",
+        @{@"title":@"Report a problem",@"symbol":@"text.bubble",@"keepOpen":@YES,
+          @"subtitle":@"Add a screenshot and review what you share.",
           @"action":^{
               NSDictionary* metadata=[owner.store metadataForGame:game.url];
               NSString* key=CaraCurrentTitleID(metadata,game.modified,game.fileSize) ?: game.reportID;
-              UIDevice* device=UIDevice.currentDevice;
-              NSString* platform=[NSString stringWithFormat:@"%@ · %@ %@",device.model,device.systemName,device.systemVersion];
-              [UIApplication.sharedApplication openURL:CaraReportDraft(key,platform) options:@{} completionHandler:^(BOOL opened) {
-                  if (opened || !roomDetails || roomDetails.presentedViewController) return;
-                  UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Couldn’t open email"
-                      message:@"Email hello@therad.ninja with the game name and what happened." preferredStyle:UIAlertControllerStyleAlert];
-                  [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-                  [roomDetails presentViewController:alert animated:YES completion:nil];
-              }];
+              CaraShowReport(roomDetails,key,nil);
           }}
     ]}];
     if(self.gameSettings) [sections addObject:@{@"title":@"Preferences",@"rows":@[@{@"title":@"Game settings",@"symbol":@"slider.horizontal.3",@"keepOpen":@YES,@"action":^{ if(owner.gameSettings) owner.gameSettings(game.url); }}]}];

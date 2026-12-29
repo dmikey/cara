@@ -390,7 +390,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
         target_compile_definitions(cara-ios PRIVATE CARA_IOS_DISABLE_PUBLIC_SHARING=1)
     endif()
     target_link_libraries(cara-ios PRIVATE core common libzstd_static Threads::Threads
-        "-framework Foundation" "-lobjc" "-framework UIKit" "-framework CoreGraphics" "-framework UniformTypeIdentifiers" "-framework ImageIO" "-framework QuartzCore" "-framework GameController" "-framework AudioToolbox"
+        "-framework Foundation" "-lobjc" "-framework UIKit" "-framework SafariServices" "-framework CoreGraphics" "-framework UniformTypeIdentifiers" "-framework ImageIO" "-framework QuartzCore" "-framework GameController" "-framework AudioToolbox"
         "-framework CoreNFC" "-framework AVFoundation" "-framework CoreMotion" "-framework CoreMedia" "-framework CoreVideo" z)
     set_target_properties(cara-ios PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/ios/Info.plist"

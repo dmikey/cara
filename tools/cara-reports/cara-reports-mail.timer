@@ -1,0 +1,8 @@
+[Unit]
+Description=Notify Cara support and expire old reports
+[Timer]
+OnActiveSec=5s
+OnUnitInactiveSec=30s
+AccuracySec=3s
+[Install]
+WantedBy=timers.target

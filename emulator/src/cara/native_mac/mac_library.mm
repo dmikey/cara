@@ -6,6 +6,12 @@
 #import "ios/game_compatibility.h"
 #import "ios/game_report.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+// On case-insensitive volumes Cara's network/network.h shadows the
+// Network umbrella header used by newer WebKit SDKs.
+#if __has_include(<Network/proxy_config.h>)
+#import <Network/proxy_config.h>
+#endif
+#import <WebKit/WebKit.h>
 
 namespace {
 NSURL* LibraryFile() {
@@ -131,6 +137,46 @@ void Cara::MacUI::RecordLibraryOpen(const char* path, std::uint64_t title) {
 }
 @end
 
+@interface CaraReportWindow : NSWindowController<WKUIDelegate,WKNavigationDelegate>
+@end
+@implementation CaraReportWindow
+- (instancetype)initWithReport:(NSURL*)url {
+    NSWindow* panel=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,600,680)
+        styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskResizable
+        backing:NSBackingStoreBuffered defer:NO];
+    if ((self=[super initWithWindow:panel])) {
+        panel.title=@"Report a problem";
+        panel.minSize=NSMakeSize(340,410);
+        [panel center];
+        WKWebViewConfiguration* config=[WKWebViewConfiguration new];
+        config.websiteDataStore=WKWebsiteDataStore.nonPersistentDataStore;
+        WKWebView* web=[[WKWebView alloc] initWithFrame:panel.contentView.bounds configuration:config];
+        web.UIDelegate=self;
+        web.navigationDelegate=self;
+        panel.contentView=web;
+        [web loadRequest:[NSURLRequest requestWithURL:url]];
+    }
+    return self;
+}
+- (void)webView:(WKWebView*)web decidePolicyForNavigationAction:(WKNavigationAction*)action
+    decisionHandler:(void (^)(WKNavigationActionPolicy))decision {
+    NSURL* url=action.request.URL;
+    BOOL allowed=[url.scheme isEqual:@"https"] && [url.host isEqual:@"carareports.therad.ninja"] && !url.port;
+    decision(allowed ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
+}
+- (void)webView:(WKWebView*)web runOpenPanelWithParameters:(WKOpenPanelParameters*)params
+    initiatedByFrame:(WKFrameInfo*)frame completionHandler:(void (^)(NSArray<NSURL*>*))completion {
+    NSOpenPanel* picker=[NSOpenPanel openPanel];
+    picker.allowedContentTypes=@[UTTypePNG,UTTypeJPEG,UTTypeWebP];
+    [picker beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse result) {
+        completion(result==NSModalResponseOK ? picker.URLs : nil);
+    }];
+}
+- (void)webView:(WKWebView*)web didFailProvisionalNavigation:(WKNavigation*)nav withError:(NSError*)error {
+    if (error.code!=NSURLErrorCancelled) Notice(@"Couldn’t open reports",@"Check your connection and try again.");
+}
+@end
+
 @interface CaraMacLibrary : NSView<NSCollectionViewDataSource, NSCollectionViewDelegate, NSSearchFieldDelegate>
 @property(strong) NSMutableDictionary* entries;
 @property(strong) NSArray<NSString*>* visible;
@@ -144,6 +190,7 @@ void Cara::MacUI::RecordLibraryOpen(const char* path, std::uint64_t title) {
 @property(strong) NSTextField* count;
 @property(strong) NSScrollView* scroll;
 @property(strong) NSScrollView* inspector;
+@property(strong) CaraReportWindow* reportWindow;
 @property(strong) NSButton* add;
 @property(strong) NSButton* settings;
 @property(strong) NSButton* direct;
@@ -315,7 +362,7 @@ void Cara::MacUI::RecordLibraryOpen(const char* path, std::uint64_t title) {
         NSDictionary* verdict=CaraPlayerReport(key);
         line(verdict[@"title"] ?: (key ? @"Not tested yet" : @"Choose Check File to identify this game."),13,NSFontWeightMedium);
         if (verdict[@"subtitle"]) line(verdict[@"subtitle"],12,NSFontWeightRegular);
-        NSButton* report=[self button:@"Report a problem by email…" action:@selector(reportGame:)];
+        NSButton* report=[self button:@"Report a problem…" action:@selector(reportGame:)];
         report.identifier=key;
         [detail addArrangedSubview:report];
     } else {
@@ -328,8 +375,9 @@ void Cara::MacUI::RecordLibraryOpen(const char* path, std::uint64_t title) {
 }
 - (void)reportGame:(NSButton*)sender {
     NSString* platform=[@"Mac · " stringByAppendingString:NSProcessInfo.processInfo.operatingSystemVersionString];
-    if (![NSWorkspace.sharedWorkspace openURL:CaraReportDraft(sender.identifier,platform)])
-        Notice(@"Couldn’t open email",@"Email hello@therad.ninja with the game name and what happened.");
+    if (!self.reportWindow.window.isVisible)
+        self.reportWindow=[[CaraReportWindow alloc] initWithReport:CaraReportURL(sender.identifier,platform)];
+    [self.reportWindow showWindow:self];
 }
 - (void)start:(NSString*)path {
     if (!path || !self.entries[path]) return;

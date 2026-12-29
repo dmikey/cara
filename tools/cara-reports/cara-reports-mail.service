@@ -1,0 +1,18 @@
+[Unit]
+Description=Cara private report inbox
+[Service]
+DynamicUser=yes
+User=cara-reports
+StateDirectory=cara-reports
+StateDirectoryMode=0700
+WorkingDirectory=/opt/cara-reports
+UMask=0077
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+MemoryMax=320M
+Environment=PYTHONDONTWRITEBYTECODE=1
+Type=oneshot
+LoadCredential=mail:/etc/cara-reports/mail
+ExecStart=/usr/bin/python3 inbox.py

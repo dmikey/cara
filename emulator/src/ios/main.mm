@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #import <UIKit/UIKit.h>
+#import "ios/game_report.h"
 #import <QuartzCore/QuartzCore.h>
 #import <CoreMotion/CoreMotion.h>
 #include "core/frontend/apple/cia_open.h"
@@ -2043,6 +2044,17 @@ static std::filesystem::path PedometerHistoryPath() {
                 [c resumeFromMenu];
             })];
         }
+        [game addObject:@{@"title":@"Report a problem",@"symbol":@"text.bubble",@"keepOpen":@YES,
+            @"action":^{
+                EmulatorController* c=owner;
+                if (!c || !c->gameURL) return;
+                NSString* key=[c->libraryStore metadataForGame:c->gameURL][@"titleID"];
+                NSString* speed=c->speedLimitEnabled.load() ?
+                    [NSString stringWithFormat:@"%u%%",c->maximumSpeedLimit.load()] : @"Unlimited";
+                NSString* settings=[NSString stringWithFormat:@"Guest clock: %u%% · Speed limit: %@",
+                    c->guestClock.load(),speed];
+                CaraShowReport(c.presentedViewController,key,settings);
+            }}];
         if (rewindBudgetMiB.load() && !multiplayerSession.load())
             [game addObject:action(@"Rewind",@"gobackward",gameLoaded,^{ [owner rewindOnce]; [owner resumeFromMenu]; })];
         if (std::getenv("CARA_PROFILE_CHECKPOINT")) [game addObject:action(@"Capture comparison checkpoint",@"camera.viewfinder",YES,^{ EmulatorController* controller=owner; if (controller) stateCommand.store(101,std::memory_order_release); })];

@@ -1,0 +1,19 @@
+[Unit]
+Description=Cara private report inbox
+[Service]
+DynamicUser=yes
+User=cara-reports
+StateDirectory=cara-reports
+StateDirectoryMode=0700
+WorkingDirectory=/opt/cara-reports
+UMask=0077
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+MemoryMax=320M
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/gunicorn --bind 127.0.0.1:24876 --workers 2 --timeout 20 inbox:app
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target
