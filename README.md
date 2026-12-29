@@ -36,10 +36,6 @@ game behavior.
 - **Prepare familiar scenes.** Cara can use time between frames to prepare
   effects from previous sessions. [Shader settings and tested profiles](docs/apple-predictive-shaders.md)
   explain where this runs automatically.
-
-These Apple features describe the development builds. Store versions can differ.
-On iPhone and iPad you can also sync compatible saves through iCloud Drive.
-
 - **Play straight from supported archives.** The Apple apps open compatible
   single-game ZIP and 7z archives and Azahar’s `.z3ds` and `.zcci` cartridge
   images. See the [compressed cartridge guide](docs/native-mac-dev.md#zip-cartridge-images).
@@ -48,6 +44,9 @@ On iPhone and iPad you can also sync compatible saves through iCloud Drive.
   screen updates when the host falls behind, while the game’s rendering still runs.
 - **Play together.** Use password-protected private rooms with supported in-game
   local wireless multiplayer. Online Rooms is available in development builds.
+
+These Apple features describe the development builds. Store versions can differ.
+On iPhone and iPad you can also sync compatible saves through iCloud Drive.
 
 ## Platforms
 

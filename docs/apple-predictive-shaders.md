@@ -64,3 +64,9 @@ On the M1, JIT and OpenGL with the same Mac input script, 100% guest CPU, a 100%
 | Usual 2 | 20.66 | 7.96 | 6.87 | 15.95 |
 
 Mac guest ticks and pixel hashes for both LCDs agreed at 600, 900 and 961. All four runs closed cleanly with no GL errors. Mac queued 54 pairs when forced. The logs did not show a completed prediction queue. Keep ordinary prewarming for Mac Automatic until a matched run demonstrates a gain including startup.
+
+## M4 resolution check
+
+On the same 960-refresh M4 startup, with smoothing and the approximate LCD preset enabled, the two-screen capture measured 800×960 at 2× (20.289 s), 1200×1440 at 3× (20.673 s) and 1600×1920 at 4× (23.617 s). The 1× timing table used the normal display settings, so this is not a resolution-only comparison. Both screens showed file selection at 600. At 960 the lower LCD was solid by design on the 1× reference and the higher resolutions. Keep 1× for speed. A fixed internal scale mainly affects 3D geometry. Text and pre-rendered art can stay at their original resolution.
+
+A separate 4× experiment polled the previous GLES fence at zero timeout just before presentation, with a downshift threshold of six consecutive late fences. It never triggered, even in the slow part of the replay. The test took 23.709 s. Both complete LCD captures matched fixed 4× exactly. The signal cannot distinguish a slow frame from work already drained before the poll. Do not enable it as a dynamic mode. A reliable device GPU duration measurement and coverage of render-target invalidation across live transitions remain open.

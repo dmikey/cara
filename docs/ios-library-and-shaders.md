@@ -14,7 +14,7 @@ Cover art is independent of compatibility. Custom images take priority over down
 
 ## Predictive Shader Compilation
 
-Turn on **Settings → Display → Predictive Shader Compilation** and reopen a game. The option starts off. On iOS OpenGL ES devices using a source cache, Cara uses the order in which previous sessions encountered shader pairs. It tries one relevant program at a time when there is time before the next refresh. Gameplay still selects the exact shader it needs. A missing prediction uses normal compilation.
+New settings use [Automatic game tuning](apple-predictive-shaders.md). To make your own choice, turn off **Automatic game tuning** in **Settings → Display**, set **Predictive Shader Compilation** and reopen the game. On iOS OpenGL ES devices using a source cache, Cara uses the order in which previous sessions encountered shader pairs. It tries one relevant program at a time when there is time before the next refresh. Gameplay still selects the exact shader it needs. A missing prediction uses normal compilation.
 
 This cannot predict unseen effects on the first launch. A separate change simplifies vertex programs whose jumps depend on values fixed for a draw. That change also works with an empty Cara cache.
 
