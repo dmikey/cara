@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/release.yml'
       - 'emulator/**'
+      - 'CHANGELOG.md'
+      - 'tools/release_notes.py'
+      - 'tests/test_release_notes.py'
       - 'tools/build.py'
       - 'tools/build_mac_sdl.py'
       - 'tests/portable_state_gate.py'
@@ -124,6 +127,20 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ inputs.release_tag || github.event.release.tag_name || github.sha }}
+      - name: Test release note selection
+        run: python3 -m unittest discover -s tests -p test_release_notes.py
+      - name: Prepare changelog for publication
+        id: changes
+        if: github.event_name == 'schedule' || inputs.nightly || inputs.release_candidate != '' || ((github.event_name == 'release' || inputs.release_tag != '') && !startsWith(github.event.release.tag_name || inputs.release_tag, 'Cara.RC.'))
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: python3 tools/release_notes.py --tag "$TAG" --output changes.md
+      - uses: actions/upload-artifact@v4
+        if: steps.changes.outcome == 'success'
+        with:
+          name: changelog-notes
+          path: changes.md
+          if-no-files-found: error
       - name: Check nightly dispatch
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.nightly)
         env:
@@ -230,6 +247,10 @@ jobs:
           pattern: Cara-*
           path: dist
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: changelog-notes
+          path: release-text
       - name: Checksums and release assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -247,7 +268,22 @@ jobs:
           (cd dist && sha256sum -- * > ../SHA256SUMS.txt)
           case "$RELEASE_TAG" in ""|-*) echo "Invalid release tag" >&2; exit 1;; esac
           git check-ref-format "refs/tags/$RELEASE_TAG"
-          gh release view "$RELEASE_TAG" >/dev/null
+          gh release view "$RELEASE_TAG" --json body > existing.json
+          python3 - <<'PYCODE'
+          import json
+          from pathlib import Path
+          old = json.loads(Path('existing.json').read_text())['body'] or ''
+          start, end = '<!-- cara-changes -->', '<!-- /cara-changes -->'
+          block = start + '\n' + Path('release-text/changes.md').read_text() + end
+          if start in old or end in old:
+              if old.count(start) != 1 or old.count(end) != 1 or old.index(end) < old.index(start):
+                  raise ValueError('Check the release note markers before publishing')
+              notes = old.partition(start)[0] + block + old.partition(end)[2]
+          else:
+              notes = block + ('\n\n' + old if old else '')
+          Path('notes.md').write_text(notes)
+          PYCODE
+          gh release edit "$RELEASE_TAG" --notes-file notes.md
           gh release upload "$RELEASE_TAG" dist/* SHA256SUMS.txt --clobber
 
   nightly-sign:
@@ -433,6 +469,10 @@ jobs:
         with:
           name: Cara-Windows-x86_64-OpenGL
           path: work/windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: changelog-notes
+          path: release-text
       - name: Verify exact packages and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -446,7 +486,10 @@ jobs:
           python3 tools/verify_release_candidate.py dist --source-revision "$EXPECTED_SHA" \
             --android-cert-sha256 "$ANDROID_CERT_SHA256"
           (cd dist && sha256sum -- * > ../SHA256SUMS.txt)
-          cat > notes.md <<EOF
+          cat release-text/changes.md > notes.md
+          cat >> notes.md <<EOF
+
+          ## Downloads
           Cara release candidate from $EXPECTED_SHA.
 
           - macOS: Developer ID-signed and notarized arm64 app with optional CPU JIT.
@@ -496,6 +539,10 @@ jobs:
         with:
           name: Cara-Windows-x86_64-OpenGL
           path: work/windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: changelog-notes
+          path: release-text
       - name: Verify and publish matching signed products
         env:
           GH_TOKEN: ${{ github.token }}
@@ -511,13 +558,16 @@ jobs:
           (cd dist && sha256sum -- * > ../SHA256SUMS.txt)
           stamp=$(date -u +%Y%m%d)
           tag="nightly-$stamp-${EXPECTED_SHA:0:12}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cat release-text/changes.md > notes.md
+          echo >> notes.md
+          echo '## Downloads' >> notes.md
           printf '%s\n' \
             "Automated Cara nightly from commit $EXPECTED_SHA." \
             "The macOS app is Developer ID-signed and notarized, with optional ARM64 CPU JIT." \
             "iPhone and iPad builds are distributed separately through Apple." \
             "Android APK and AAB use the configured upload key. Play installs update through Play." \
             "Linux and Windows packages use the SDL/OpenGL host and FastInterp; desktop packages are unsigned." \
-            "Verify downloaded files using SHA256SUMS.txt." > notes.md
+            "Verify downloaded files using SHA256SUMS.txt." >> notes.md
           gh release create "$tag" dist/* SHA256SUMS.txt --draft --prerelease --latest=false \
             --target "$EXPECTED_SHA" --title "Cara Nightly $stamp · ${EXPECTED_SHA:0:12}" --notes-file notes.md
           gh release edit "$tag" --draft=false --latest=false

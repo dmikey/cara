@@ -1,0 +1,21 @@
+# Cara changelog
+
+## Latest changes
+
+### Save states
+
+- Move a compatible `.carastate` checkpoint between an Apple silicon Mac running JIT and an iPhone or iPad running FastInterp. Both devices need a v2-capable build, the same game revision, matching game data and the same 3DS system mode.
+- Upgrade a supported v1 checkpoint by loading it with its original CPU backend and saving again. Use a new slot to keep both versions available.
+- Cara now checks a new state before replacing a slot. It keeps the original v1 file during an upgrade and one previous copy on later v2 replacements. [Migration and recovery instructions](https://github.com/dmikey/cara/blob/main/docs/save-states.md).
+
+### Graphics
+
+- Fixed a red and blue channel swap in Mac OpenGL captures.
+- Fixed a memory fill that Cara rejected when it ended exactly at the edge of video memory.
+- Reduced repeated vertex work in the Mac OpenGL renderer for scenes that don’t use lighting.
+
+## 0.1.1
+
+### iPhone and iPad
+
+- Record both screens and game audio to MP4 without the touch controls. Choose **Menu → Record MP4** during play, then **Stop Recording**. Find the clip in **Cara → Recordings** in Files.

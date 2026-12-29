@@ -107,3 +107,20 @@ When those are absent it uses the existing CARA_ASC_UPLOAD_KEY_BASE64,
 CARA_ASC_UPLOAD_KEY_ID and CARA_ASC_UPLOAD_ISSUER_ID environment secrets.
 Use one complete set. The iOS certificate and provisioning profile are
 required only for the private TestFlight job.
+
+## Release notes
+
+Add user-facing changes to [CHANGELOG.md](../CHANGELOG.md) under **Latest changes**.
+Nightlies and release candidates use that section from the commit being built.
+The workflow keeps download and signing instructions below the changes.
+
+For a stable release, move the relevant bullets under a heading such as
+`## 0.1.2` before tagging the commit. Both `0.1.2` and `v0.1.2` select that
+section. Keep at least one bullet under **Latest changes** before the next
+nightly. A missing, empty or duplicate entry stops the packaging workflow.
+
+The stable workflow updates the notes on an existing GitHub release. It
+preserves text outside the generated comment markers. It does not create
+a stable release or update the App Store listing. Preview the notes locally
+with `python3 tools/release_notes.py --output notes.md`. Add `--tag v0.1.1`
+to preview a stable version.

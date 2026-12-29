@@ -13,6 +13,7 @@ game behavior.
 [Download Cara 0.1.1 for iPhone and iPad on the App Store](https://apps.apple.com/us/app/cara-emulator/id6838367217) ·
 [Other downloads](https://dmikey.github.io/cara/#get-cara) ·
 [GitHub releases](https://github.com/dmikey/cara/releases) ·
+[Changelog](CHANGELOG.md) ·
 [Documentation](#documentation) ·
 [Report an issue](https://github.com/dmikey/cara/issues)
 
@@ -49,6 +50,20 @@ game behavior.
 Game compatibility, performance, and available features vary by platform.
 Native Metal is in development for Apple devices through separate experimental
 builds. Reusing Cara’s core in Delta is a development goal.
+
+## Portable save states v2
+
+Save on an Apple silicon Mac with JIT and pick up on an iPhone or iPad with
+FastInterp, or go the other way. Both devices need a build with v2 support,
+the same game revision, matching game data and the same 3DS system mode.
+The file extension stays `.carastate`.
+
+To upgrade a supported older state, load it with the original CPU backend,
+check your progress and save to a new slot. Cara checks replacement files
+before committing them and keeps a local recovery copy. Keep your regular
+in-game saves too.
+
+[Upgrade or recover a save state](docs/save-states.md#portable-v2-on-apple-silicon)
 
 ## Launch Cara from Daijishō on Android
 
