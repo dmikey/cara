@@ -102,10 +102,26 @@ Recording** to finish. Look in **Files > On My iPad > Cara > Recordings**
 or the equivalent folder on iPhone. Closing the game or leaving the app
 also ends the recording.
 
-The MP4 includes game audio and both screens stacked together, without touch
-controls or microphone audio. It measures 400 × 480 at 1× or 800 × 960 at
-2× Native Resolution. Recording can reduce performance. If the encoder
-falls behind, Cara can drop video frames from the recording.
+The default MP4 is 1920 × 1080. The upper screen keeps its original shape
+and the touch screen appears in the lower right. Rotating your device,
+swapping screens or changing the play layout leaves the movie layout alone.
+The recording includes game audio and excludes touch controls, system status,
+menus and microphone audio.
+
+Choose **Settings → General → Recording** before starting the next recording.
+
+- **Record in 1080p PiP** is on by default. Turn it off to stack both screens
+  at the source resolution (400 × 480 at 1×).
+- **Limit PiP video to 30 fps** reduces capture work before reading back the
+  two screens. It does not cap gameplay. Leave it off to capture every
+  presented frame the recorder can handle.
+- **PiP on the left** moves the inset to the lower left.
+- **FPS bar in PiP recordings** shows game FPS, emulation speed and guest
+  clock after the first performance sample. The on-screen bar is independent.
+
+Recording can slow gameplay. The encoder can drop video frames if it falls
+behind. A 1080p file scales the game image without changing the game's
+internal resolution.
 
 ## Sync in-game saves with iPhone or iPad
 

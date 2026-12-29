@@ -1,12 +1,95 @@
 #define GLES_SILENCE_DEPRECATION
 #import <OpenGLES/ES3/gl.h>
+#import <OpenGLES/ES3/glext.h>
 #import <UIKit/UIKit.h>
+#import <CoreImage/CoreImage.h>
 #include "game_movie.h"
 #include "cara/apple_movie.inl"
 
 namespace Cara::Movie {
 namespace {
 std::atomic<bool> finishing{};
+// The session owns its composition until FinishMovie has drained the serial writer.
+bool widescreen, insetLeft, includeStats, limitCapture;
+CIContext* context;
+CIImage *mask, *border, *bar;
+NSString *stats, *drawnStats;
+
+CIImage* Artwork(CGSize size, void (^paint)(CGContextRef)) {
+    UIGraphicsImageRendererFormat* format=[UIGraphicsImageRendererFormat defaultFormat];
+    format.scale=1;
+    format.preferredRange=UIGraphicsImageRendererFormatRangeStandard;
+    UIGraphicsImageRenderer* renderer=[[UIGraphicsImageRenderer alloc] initWithSize:size format:format];
+    UIImage* image=[renderer imageWithActions:^(UIGraphicsImageRendererContext* c){ paint(c.CGContext); }];
+    return [CIImage imageWithCGImage:image.CGImage];
+}
+
+CIImage* Position(CIImage* image, CGRect crop, CGFloat x, CGFloat y, CGFloat scale) {
+    return [[image imageByCroppingToRect:crop] imageByApplyingTransform:
+        CGAffineTransformMake(scale,0,0,scale,x-crop.origin.x*scale,y-crop.origin.y*scale)];
+}
+
+bool Compose(NSData* data, int w, int h, CVPixelBufferRef buffer, CVPixelBufferRef shared) {
+    if (w<=0 || w%400 || h!=w/400*480 || (!shared && data.length!=size_t(w)*h*4)) return false;
+    const int factor=w/400;
+    if (!context) {
+        context=[CIContext contextWithOptions:@{kCIContextCacheIntermediates:@NO}];
+        mask=Artwork(CGSizeMake(400,300),^(CGContextRef) {
+            [UIColor.whiteColor setFill];
+            [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0,0,400,300) cornerRadius:16] fill];
+        });
+        border=Artwork(CGSizeMake(464,364),^(CGContextRef c) {
+            CGContextSetShadowWithColor(c,CGSizeMake(0,5),16,UIColor.blackColor.CGColor);
+            [[UIColor colorWithWhite:1 alpha:.9] setFill];
+            [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(29,29,406,306) cornerRadius:19] fill];
+        });
+    }
+    if (!context || !mask || !border) return false;
+    CIImage* raw=shared ? [CIImage imageWithCVPixelBuffer:shared options:@{kCIImageColorSpace:NSNull.null}] : [CIImage imageWithBitmapData:data bytesPerRow:w*4 size:CGSizeMake(w,h)
+                                      format:kCIFormatRGBA8 colorSpace:nil];
+    CIImage* lcd=[(shared ? raw : [raw imageByApplyingOrientation:kCGImagePropertyOrientationDownMirrored]) imageBySettingAlphaOneInExtent:raw.extent];
+    // Preserve 5:3 and 4:3. Crop out the lower LCD's two 40-pixel gutters.
+    CIImage* main=Position(lcd,CGRectMake(0,h/2,w,h/2),60,0,1800.0/w);
+    CIImage* touch=Position(lcd,CGRectMake(40*factor,0,320*factor,h/2),0,0,1.25/factor);
+    CIImage* rounded=[touch imageByApplyingFilter:@"CIBlendWithAlphaMask"
+        withInputParameters:@{kCIInputMaskImageKey:mask,kCIInputBackgroundImageKey:
+            [CIImage imageWithColor:[CIColor colorWithRed:0 green:0 blue:0 alpha:0]]}];
+    CGFloat x=insetLeft?32:1488;
+    CIImage* result=[main imageByCompositingOverImage:[CIImage imageWithColor:
+        [CIColor colorWithRed:.035 green:.047 blue:.065]]];
+    result=[[border imageByApplyingTransform:CGAffineTransformMakeTranslation(x-32,0)]
+        imageByCompositingOverImage:result];
+    result=[[rounded imageByApplyingTransform:CGAffineTransformMakeTranslation(x,32)]
+        imageByCompositingOverImage:result];
+    if (includeStats && stats) {
+        if (![drawnStats isEqual:stats]) {
+            drawnStats=stats;
+            NSDictionary* style=@{NSFontAttributeName:[UIFont monospacedDigitSystemFontOfSize:27 weight:UIFontWeightSemibold],
+                                  NSForegroundColorAttributeName:UIColor.whiteColor};
+            CGFloat width=ceil([stats sizeWithAttributes:style].width)+40;
+            bar=Artwork(CGSizeMake(width,56),^(CGContextRef) {
+                [[UIColor colorWithWhite:.04 alpha:.84] setFill];
+                [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0,0,width,56) cornerRadius:14] fill];
+                [stats drawAtPoint:CGPointMake(20,11) withAttributes:style];
+            });
+        }
+        result=[[bar imageByApplyingTransform:CGAffineTransformMakeTranslation(88,998)]
+            imageByCompositingOverImage:result];
+    }
+    if (!result) return false;
+    [context render:result toCVPixelBuffer:buffer bounds:CGRectMake(0,0,1920,1080) colorSpace:nil];
+    return true;
+}
+
+}
+
+void UpdatePerformance(double gameFPS, double speed, int clock) {
+    const auto id=Cara::Recording::session.load();
+    if (!id || !includeStats || Finishing() || !(gameFPS>=0)) return;
+    dispatch_async(Cara::Recording::queue, ^{
+        if (id==Cara::Recording::session.load())
+            stats=[NSString stringWithFormat:@"%.0f FPS    %.0f%% Speed    %d%% CLK",gameFPS,speed,clock];
+    });
 }
 
 bool Recording() { return Cara::Recording::Active() && !finishing.load(); }
@@ -26,6 +109,11 @@ NSString* StartRecording() {
     date.dateFormat = @"yyyy-MM-dd HH.mm.ss";
     NSString* name = [NSString stringWithFormat:@"Cara %@ %@.mp4", [date stringFromDate:NSDate.date],
                       [NSUUID.UUID.UUIDString substringToIndex:8]];
+    NSUserDefaults* prefs=NSUserDefaults.standardUserDefaults;
+    widescreen=![prefs boolForKey:@"movieStacked"];
+    limitCapture=widescreen && [prefs boolForKey:@"movieLimit30"];
+    insetLeft=[prefs boolForKey:@"movieInsetLeft"];
+    includeStats=widescreen && [prefs boolForKey:@"movieShowFPS"];
     Cara::Recording::Start([folder URLByAppendingPathComponent:name]);
     return nil;
 }
@@ -55,6 +143,7 @@ void Finish(void (^completion)(NSString*, NSURL*)) {
         @autoreleasepool {
             NSString* error = Cara::Recording::FinishMovie();
             dispatch_async(dispatch_get_main_queue(), ^{
+                context=nil; mask=nil; border=nil; bar=nil; stats=nil; drawnStats=nil;
                 finishing.store(false);
                 endTask();
                 if (!error) [NSUserDefaults.standardUserDefaults setObject:output.lastPathComponent forKey:@"latestGameplayMP4"];
@@ -120,13 +209,159 @@ static NSData* ScreenJPEG(unsigned factor, bool both) {
 NSData* TopScreenJPEG(unsigned factor) { return ScreenJPEG(factor,false); }
 NSData* ReportJPEG(unsigned factor) { return ScreenJPEG(factor,true); }
 
+// The presentation thread owns the GL names. A slot remains reserved until
+// Core Image finishes sampling its pixel buffer on the serial encoder queue.
+namespace {
+using namespace Cara::Recording;
+struct Surface {
+    dispatch_semaphore_t freeSlot{};
+    CVPixelBufferRef pixels{};
+    CVOpenGLESTextureRef texture{};
+    GLuint fbo{};
+    GLsync fence{};
+    Clock::time_point stamp{};
+    unsigned long token{};
+};
+struct Pool {
+    CVOpenGLESTextureCacheRef cache{};
+    // A cold encoder can take four presentation intervals to begin writing.
+    // Bound the ring to 3.7 MiB at 1x, and 8.8 MiB at 2x.
+    Surface slots[5]{};
+    unsigned capacity{};
+    unsigned write{},read{},waiting{};
+    int w{},h{};
+    bool disabled{};
+};
+thread_local Pool pool;
+
+void Retire(bool drain) {
+    while (pool.waiting) {
+        auto& slot=pool.slots[pool.read];
+        const auto status=glClientWaitSync(slot.fence,drain?GL_SYNC_FLUSH_COMMANDS_BIT:0,drain?1000000000ULL:0);
+        if (!drain && status==GL_TIMEOUT_EXPIRED) break;
+        glDeleteSync(slot.fence);
+        slot.fence=nullptr;
+        const auto stamp=slot.stamp;
+        const auto token=slot.token;
+        const int w=pool.w,h=pool.h;
+        CVPixelBufferRef src=CVPixelBufferRetain(slot.pixels);
+        dispatch_semaphore_t gate=slot.freeSlot;
+        dispatch_async(queue, ^{
+            @autoreleasepool {
+                if (session.load()==token) {
+                    if (status==GL_WAIT_FAILED || status==GL_TIMEOUT_EXPIRED) failure=@"Screen capture timed out.";
+                    else Picture(nil,w,h,stamp,^bool(NSData*,int,int,CVPixelBufferRef out) {
+                        return Compose(nil,w,h,out,src);
+                    });
+                }
+                CVPixelBufferRelease(src);
+                dispatch_semaphore_signal(gate);
+            }
+        });
+        pool.read=(pool.read+1)%pool.capacity;
+        --pool.waiting;
+    }
+}
+}
+void DrainReadback() {
+    if (!pool.cache && !pool.disabled) return;
+    Retire(true);
+    for (auto& slot:pool.slots) {
+        if (slot.fbo) glDeleteFramebuffers(1,&slot.fbo);
+        if (slot.texture) CFRelease(slot.texture);
+        if (slot.pixels) CVPixelBufferRelease(slot.pixels);
+    }
+    if (pool.cache) CFRelease(pool.cache);
+    pool={};
+}
+
+static bool Allocate(int w,int h) {
+    auto gl=EAGLContext.currentContext;
+    if (!gl || CVOpenGLESTextureCacheCreate(nullptr,nullptr,gl,nullptr,&pool.cache)) return false;
+    NSDictionary* attrs=@{(id)kCVPixelBufferIOSurfacePropertiesKey:@{},
+                          (id)kCVPixelBufferOpenGLESCompatibilityKey:@YES};
+    pool.w=w; pool.h=h;
+    pool.capacity=w==400 ? 5 : 3;
+    for (unsigned i=0;i<pool.capacity;++i) {
+        auto& slot=pool.slots[i];
+        slot.freeSlot=dispatch_semaphore_create(1);
+        if (CVPixelBufferCreate(nullptr,w,h,kCVPixelFormatType_32BGRA,
+                                (__bridge CFDictionaryRef)attrs,&slot.pixels)) return false;
+        if (CVOpenGLESTextureCacheCreateTextureFromImage(nullptr,pool.cache,slot.pixels,nullptr,
+            GL_TEXTURE_2D,GL_RGBA,w,h,GL_BGRA,GL_UNSIGNED_BYTE,0,&slot.texture)) return false;
+        glGenFramebuffers(1,&slot.fbo);
+        glBindFramebuffer(GL_DRAW_FRAMEBUFFER,slot.fbo);
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,
+                               CVOpenGLESTextureGetName(slot.texture),0);
+        if (glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE) return false;
+    }
+    return true;
+}
+
+static bool CopyLCDs(int w,int h,unsigned long token,Clock::time_point now) {
+    if (pool.disabled) return false;
+    GLint draw=0;
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,&draw);
+    if (!pool.cache) {
+        GLint texture=0;
+        glGetIntegerv(GL_TEXTURE_BINDING_2D,&texture);
+        bool ok=Allocate(w,h);
+        glBindTexture(GL_TEXTURE_2D,texture);
+        if (!ok) {
+            glBindFramebuffer(GL_DRAW_FRAMEBUFFER,draw);
+            DrainReadback();
+            pool.disabled=true;
+            return false;
+        }
+    }
+    auto& slot=pool.slots[pool.write];
+    // Never block gameplay behind a slow writer. A busy slot belongs to an
+    // earlier frame until the GPU fence and serial composition have both finished.
+    if (dispatch_semaphore_wait(slot.freeSlot,DISPATCH_TIME_NOW)) return true;
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER,slot.fbo);
+    const bool scissor=glIsEnabled(GL_SCISSOR_TEST);
+    if (scissor) glDisable(GL_SCISSOR_TEST);
+    glBlitFramebuffer(0,0,w,h,0,h,w,0,GL_COLOR_BUFFER_BIT,GL_NEAREST);
+    if (scissor) glEnable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER,draw);
+    slot.fence=glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE,0);
+    if (!slot.fence) {
+        dispatch_semaphore_signal(slot.freeSlot);
+        DrainReadback();
+        pool.disabled=true;
+        return false;
+    }
+    slot.stamp=now; slot.token=token;
+    ++pool.waiting; pool.write=(pool.write+1)%pool.capacity;
+    return true;
+}
 // The caller binds the stacked LCD framebuffer before presentation scaling or skin overlays.
 void ReadLCDs(int w, int h) {
     using namespace Cara::Recording;
     const auto token = session.load();
-    if (!token || finishing.load() || dispatch_semaphore_wait(pictures, DISPATCH_TIME_NOW)) return;
+    if (!token || finishing.load()) return;
+    // Only the GLES presentation thread advances this clock. Always take frame one.
+    // Skip readback entirely between movie samples. Do not slow guest presentation.
+    static thread_local unsigned long lastToken=0;
+    static thread_local Clock::time_point due;
+    const auto now=Clock::now();
+    if (pool.cache && (pool.w!=w || pool.h!=h || !widescreen)) DrainReadback();
+    Retire(false);
+    if (limitCapture && lastToken==token && now<due) return;
+    const bool first=lastToken!=token;
+    if (limitCapture) {
+        constexpr auto step=std::chrono::nanoseconds(1000000000/30);
+        if (lastToken!=token || now-due>=step) due=now;
+        due+=step;
+    }
+    lastToken=token;
     @autoreleasepool {
-        const auto now = Clock::now();
+        if (widescreen && w<=800 && CopyLCDs(w,h,token,now)) {
+            // Submit frame one even if no second presentation follows.
+            if (first) Retire(true);
+            return;
+        }
+        if (dispatch_semaphore_wait(pictures, DISPATCH_TIME_NOW)) return;
         NSMutableData* data = [NSMutableData dataWithLength:size_t(w)*h*4];
         if (!data) {
             dispatch_semaphore_signal(pictures);
@@ -135,7 +370,12 @@ void ReadLCDs(int w, int h) {
         ReadPixels(data,0,w,h);
         dispatch_async(queue, ^{
             @autoreleasepool {
-                if (session.load() == token) Picture(data, w, h, now);
+                if (session.load() == token) {
+                    if (widescreen) Picture(data,w,h,now,^bool(NSData* d,int a,int b,CVPixelBufferRef out){
+                        return Compose(d,a,b,out,nullptr);
+                    });
+                    else Picture(data,w,h,now);
+                }
             }
             dispatch_semaphore_signal(pictures);
         });

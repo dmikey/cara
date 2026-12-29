@@ -93,6 +93,7 @@ coming to the App Store. Menu paths are for iPhone and iPad unless noted.
 | **General → Two-finger swipe up / down** | Assign each direction to open the menu, toggle Fast Forward or rewind. Fast Forward needs a speed limit enabled. |
 | **General → Button feedback** | Choose light, medium or strong taps on devices with haptics. |
 | **General → Recording button** | Tap once to capture both screens and game audio, then again to save and share. Choose **Record next game from first frame** before launch to capture the opening. Mac has **File → Record MP4**. |
+| **General → Record in 1080p PiP** | Record widescreen video with the touch screen in either lower corner, regardless of your play layout. Include an optional FPS bar or switch back to stacked screens. |
 | **General → Performance profile** | Pick Balanced, Battery Saver or Maximum Performance before launching a game. |
 | **Advanced → Play mode and Emulation** | Accuracy keeps the guest clock and speed at 100%. Performance lets you adjust the clock, speed limit and **Adaptive Frame Skip**, which combines display updates while keeping game rendering intact. |
 | **Display** | Choose 1× to 4× 3D resolution, approximate original LCD colors, smooth edges or side-by-side 3D for games that supply a second view. |

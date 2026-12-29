@@ -637,6 +637,7 @@ public:
         }
 #endif
 #ifdef CARA_IOS_GLES
+        Cara::Movie::DrainReadback();
         [EAGLContext setCurrentContext:nil];
 #endif
     }
@@ -755,7 +756,7 @@ public:
                     const auto saved = OpenGL::OpenGLState::BindReadFramebuffer(framebuffer);
                     Cara::Movie::ReadLCDs(400 * presentation_scale, 480 * presentation_scale);
                     OpenGL::OpenGLState::BindReadFramebuffer(saved);
-                }
+                } else Cara::Movie::DrainReadback();
                 RecordPresentation();
                 const auto presentStart=Cara::Reports::Clock::now();
                 if (![graphics_context presentRenderbuffer:GL_RENDERBUFFER])
@@ -2262,20 +2263,38 @@ static std::filesystem::path PedometerHistoryPath() {
             [c.view setNeedsLayout];
         }}];
 #ifdef CARA_IOS_GLES
-    [general addObject:@{@"title":@"Recording button",@"symbol":@"record.circle",
+    NSMutableArray* recordingRows=[NSMutableArray array];
+    [recordingRows addObject:@{@"title":@"Recording button",@"symbol":@"record.circle",
         @"subtitle":@"Tap once to record both screens and game audio. Tap again to save and share the MP4.",
         @"value":@([NSUserDefaults.standardUserDefaults boolForKey:@"recordButtonEnabled"]),
         @"change":^(BOOL on) {
             [NSUserDefaults.standardUserDefaults setBool:on forKey:@"recordButtonEnabled"];
             [owner.view setNeedsLayout];
         }}];
+    NSUserDefaults* moviePrefs=NSUserDefaults.standardUserDefaults;
+    [recordingRows addObject:@{@"title":@"Record in 1080p PiP",@"symbol":@"pip",
+        @"subtitle":@"Make a widescreen MP4 with the touch screen in the corner. Turn off for stacked screens.",
+        @"value":@(![moviePrefs boolForKey:@"movieStacked"]),
+        @"change":^(BOOL on) { [moviePrefs setBool:!on forKey:@"movieStacked"]; }}];
+    [recordingRows addObject:@{@"title":@"Limit PiP video to 30 fps",@"symbol":@"film",
+        @"subtitle":@"Reduce recording overhead without limiting the game’s frame rate.",
+        @"value":@([moviePrefs boolForKey:@"movieLimit30"]),
+        @"change":^(BOOL on) { [moviePrefs setBool:on forKey:@"movieLimit30"]; }}];
+    [recordingRows addObject:@{@"title":@"PiP on the left",@"symbol":@"rectangle.inset.bottomleft.filled",
+        @"subtitle":@"Move the recording inset from the bottom right to the bottom left.",
+        @"value":@([moviePrefs boolForKey:@"movieInsetLeft"]),
+        @"change":^(BOOL on) { [moviePrefs setBool:on forKey:@"movieInsetLeft"]; }}];
+    [recordingRows addObject:@{@"title":@"FPS bar in PiP recordings",@"symbol":@"chart.bar",
+        @"subtitle":@"Include game FPS, speed and guest clock in the video.",
+        @"value":@([moviePrefs boolForKey:@"movieShowFPS"]),
+        @"change":^(BOOL on) { [moviePrefs setBool:on forKey:@"movieShowFPS"]; }}];
     if (NSURL* latest=Cara::Movie::LatestMovie()) {
-        [general addObject:@{@"title":@"Share latest recording",@"symbol":@"square.and.arrow.up",
+        [recordingRows addObject:@{@"title":@"Share latest recording",@"symbol":@"square.and.arrow.up",
             @"subtitle":latest.lastPathComponent,@"action":^{ [owner shareMovie:latest]; }}];
     }
     const BOOL canRecord=[self movieAvailable];
     const BOOL recording=Cara::Movie::Recording();
-    [general addObject:@{@"title":recording?@"Stop Recording and Share":@"Start Recording",
+    [recordingRows addObject:@{@"title":recording?@"Stop Recording and Share":@"Start Recording",
         @"subtitle":canRecord?@"Save both screens and game audio as an MP4 in Cara → Recordings.":@"Open a game to record an MP4.",
         @"symbol":recording?@"stop.circle.fill":@"record.circle",@"enabled":@(canRecord),
         @"action":^{
@@ -2283,7 +2302,7 @@ static std::filesystem::path PedometerHistoryPath() {
             [c resumeFromMenu];
             [c toggleMovie];
         }}];
-    if (!running && !openingGame) [general addObject:@{
+    if (!running && !openingGame) [recordingRows addObject:@{
         @"title":@"Record next game from first frame",@"symbol":@"record.circle",
         @"subtitle":@"Start recording before the next game presents its first frame.",
         @"value":@(recordNextGame),@"change":^(BOOL on) { EmulatorController* c=owner; if (c) c->recordNextGame=on; }
@@ -2306,6 +2325,10 @@ static std::filesystem::path PedometerHistoryPath() {
     }
     [general addObjectsFromArray:[self handheldRows]];
     [sections addObject:@{@"title":@"General",@"rows":general}];
+#ifdef CARA_IOS_GLES
+    [sections addObject:@{@"title":@"Recording",@"rows":recordingRows,
+        @"footer":@"Changes apply to your next recording. Your play layout stays the same."}];
+#endif
     [sections addObject:@{@"title":@"Audio",@"rows":@[
         @{@"title":@"Audio stretching",@"subtitle":@"Adjust audio when emulation speed varies.",@"symbol":@"waveform",@"value":@(stretchAudio.load()),@"change":^(BOOL on) { EmulatorController* c=owner; if (!c) return; c->stretchAudio=on; c->stretchAudioDirty=true; [NSUserDefaults.standardUserDefaults setBool:on forKey:@"audioStretching"]; }},
     ]}];
@@ -3365,6 +3388,7 @@ static std::filesystem::path PedometerHistoryPath() {
             const double elapsed = now - controller->lastHUDTime;
             const double fps = (frame - controller->lastHUDFrame) / std::max(elapsed, 0.001);
             controller->lastHUDTime = now; controller->lastHUDFrame = frame;
+            Cara::Movie::UpdatePerformance(gameFPS, fps*100.0/59.833997, controller->guestClock.load());
             [controller trackCurrentGame];
             if (Cara::AcceptSessionFrame([controller sessionPresentation],session,controller->sessionGeneration))
                 [controller->performanceHUD updateGameFPS:gameFPS speed:fps*100.0/59.833997 guestClock:controller->guestClock.load() adaptive:controller->adaptiveCPU.load()];

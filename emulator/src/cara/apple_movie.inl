@@ -31,8 +31,16 @@ bool Begin(int w, int h, Clock::time_point start) {
     NSError* error = nil;
     writer = [[AVAssetWriter alloc] initWithURL:scratch fileType:AVFileTypeMPEG4 error:&error];
     if (!writer) { failure = error.localizedDescription ?: @"Cannot open MP4."; return false; }
-    video = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:@{
-        AVVideoCodecKey:AVVideoCodecTypeH264, AVVideoWidthKey:@(width), AVVideoHeightKey:@(height)}];
+    NSMutableDictionary* settings = [@{
+        AVVideoCodecKey:AVVideoCodecTypeH264, AVVideoWidthKey:@(width), AVVideoHeightKey:@(height)} mutableCopy];
+#if defined(CARA_IOS)
+    if (wide) settings[AVVideoCompressionPropertiesKey]=@{
+        AVVideoAllowFrameReorderingKey:@NO,
+        AVVideoAverageBitRateKey:@12000000,
+        AVVideoMaxKeyFrameIntervalDurationKey:@2,
+        AVVideoProfileLevelKey:AVVideoProfileLevelH264MainAutoLevel};
+#endif
+    video = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:settings];
     audio = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeAudio outputSettings:@{
         AVFormatIDKey:@(kAudioFormatMPEG4AAC), AVNumberOfChannelsKey:@2,
         AVSampleRateKey:@48000, AVEncoderBitRateKey:@128000}];
@@ -50,8 +58,9 @@ bool Begin(int w, int h, Clock::time_point start) {
     return true;
 }
 
-void Picture(NSData* data, int w, int h, Clock::time_point now) {
-    if (failure || (!writer && !Begin(w,h,now))) return;
+using Composer = bool (^)(NSData*, int, int, CVPixelBufferRef);
+void Picture(NSData* data, int w, int h, Clock::time_point now, Composer compose = nullptr) {
+    if (failure || (!writer && !Begin(compose ? 1920 : w, compose ? 1080 : h, now))) return;
     if (!video.readyForMoreMediaData && !hasFrame) {
         // The first LCD image defines the beginning of the movie. Wait on the
         // encoder queue rather than silently replacing it with a later image.
@@ -66,33 +75,48 @@ void Picture(NSData* data, int w, int h, Clock::time_point now) {
     }
     if (!video.readyForMoreMediaData) return;
     CVPixelBufferRef buffer = nullptr;
-    if (!pixels.pixelBufferPool || CVPixelBufferPoolCreatePixelBuffer(nullptr,pixels.pixelBufferPool,&buffer)) return;
-    if (CVPixelBufferLockBaseAddress(buffer,0)) { CVPixelBufferRelease(buffer); return; }
-    const auto stride = CVPixelBufferGetBytesPerRow(buffer);
-    auto* dst = static_cast<unsigned char*>(CVPixelBufferGetBaseAddress(buffer));
-    auto* src = static_cast<const unsigned char*>(data.bytes);
-    // GL rows start at the bottom. Keep the first frame's dimensions on resize.
-    const double scale = std::min(double(width)/w, double(height)/h);
-    const int dw = std::max(1,int(w*scale)), dh = std::max(1,int(h*scale));
-    if (dw != width || dh != height) std::memset(dst,0,stride*height);
-    for (int y=0; y<dh; ++y) {
-        auto* row = dst + (y+(height-dh)/2)*stride + (width-dw)/2*4;
-        auto* source = src + size_t(h-1-y*h/dh)*w*4;
-#if defined(CARA_IOS)
-        // GLES guarantees RGBA8 reads. Convert to the encoder's BGRA on its queue.
-        for (int x=0;x<dw;++x) {
-            const int offset = 4*(x*w/dw);
-            row[4*x]=source[offset+2];
-            row[4*x+1]=source[offset+1];
-            row[4*x+2]=source[offset];
-            row[4*x+3]=255;
-        }
-#else
-        if (dw==w) std::memcpy(row,source,w*4);
-        else for (int x=0;x<dw;++x) std::memcpy(row+x*4,source+(x*w/dw)*4,4);
-#endif
+    if (!pixels.pixelBufferPool || CVPixelBufferPoolCreatePixelBuffer(nullptr,pixels.pixelBufferPool,&buffer)) {
+        if (!hasFrame) failure = @"Could not allocate the first movie frame.";
+        return;
     }
-    CVPixelBufferUnlockBaseAddress(buffer,0);
+    if (compose) {
+        if (!compose(data, w, h, buffer)) {
+            failure = @"Could not compose the game screens.";
+            CVPixelBufferRelease(buffer);
+            return;
+        }
+    } else {
+        if (CVPixelBufferLockBaseAddress(buffer,0)) {
+            if (!hasFrame) failure = @"Could not access the first movie frame.";
+            CVPixelBufferRelease(buffer);
+            return;
+        }
+        const auto stride = CVPixelBufferGetBytesPerRow(buffer);
+        auto* dst = static_cast<unsigned char*>(CVPixelBufferGetBaseAddress(buffer));
+        auto* src = static_cast<const unsigned char*>(data.bytes);
+        // GL rows start at the bottom. Keep the first frame's dimensions on resize.
+        const double scale = std::min(double(width)/w, double(height)/h);
+        const int dw = std::max(1,int(w*scale)), dh = std::max(1,int(h*scale));
+        if (dw != width || dh != height) std::memset(dst,0,stride*height);
+        for (int y=0; y<dh; ++y) {
+            auto* row = dst + (y+(height-dh)/2)*stride + (width-dw)/2*4;
+            auto* source = src + size_t(h-1-y*h/dh)*w*4;
+#if defined(CARA_IOS)
+            // GLES guarantees RGBA8 reads. Convert to the encoder's BGRA on its queue.
+            for (int x=0;x<dw;++x) {
+                const int offset = 4*(x*w/dw);
+                row[4*x]=source[offset+2];
+                row[4*x+1]=source[offset+1];
+                row[4*x+2]=source[offset];
+                row[4*x+3]=255;
+            }
+#else
+            if (dw==w) std::memcpy(row,source,w*4);
+            else for (int x=0;x<dw;++x) std::memcpy(row+x*4,source+(x*w/dw)*4,4);
+#endif
+        }
+        CVPixelBufferUnlockBaseAddress(buffer,0);
+    }
     auto time = CMTimeMake(std::chrono::duration_cast<std::chrono::microseconds>(now-epoch).count(),1000000);
     if (![pixels appendPixelBuffer:buffer withPresentationTime:time])
         failure = writer.error.localizedDescription ?: @"Video encoding failed.";
