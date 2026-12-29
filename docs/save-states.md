@@ -6,9 +6,28 @@ States are compressed `.carastate` files in Cara's user-data `states` directory.
 
 A state restores the emulated ARM CPUs, timing events, RAM/VRAM, kernel objects, service state, PICA registers and shader programs, and HLE DSP state. Decoded interpreter blocks and host GPU caches are rebuilt. Operations run on the emulation thread between guest slices. They do not allocate executable memory or enable JIT.
 
-State loading requires the same game executable, engine fingerprint, CPU backend, and 3DS system mode. The engine fingerprint includes engine source, compiler, architecture and pointer size. Generated build dates and branch metadata are excluded. Updates can invalidate states; regular game saves are the durable format. Multiplayer must be disconnected. States are local; the existing iCloud save-folder feature continues to sync game saves only.
+## Portable v2 on Apple silicon
+
+Use the same game executable, game revision, system mode and matching game data. Disconnect multiplayer first. On Apple arm64, FastInterp and native JIT write CARAST02. The destination chooses its own CPU. The original engine fingerprint is diagnostic. iOS still runs FastInterp. Other targets retain the v1 policy.
+
+To migrate, open a compatible v1 checkpoint on its original CPU backend, check your progress, then save again. Prefer a new slot. Loading alone never rewrites the file. Only the current fingerprint, its exact pre-v2 equivalent for the same toolchain and core, and explicitly tested historical writer/backend pairs in state_format.h are accepted. For unsupported files, keep the original and its matching app build. Never change the header to force a load.
+
+Before a v2 replacement Cara rereads the staged file. The original v1 slot is retained as a .v1-backup sibling. Subsequent v2 replacements keep one .previous sibling, after checking the previous file's identity and checksum. A preservation failure stops replacement. To recover, copy the sibling to a fresh slot with the correct game ID and .carastate extension while Cara is closed. These siblings are local files outside the normal slot list. Keep a separate backup of the user directory, including regular game saves. A device loss, app deletion or filesystem failure can take local copies with it.
+
+The 256-byte v2 header contains the schema vector at offset 184. The digest covers the header with the digest field zeroed and the compressed payload. The payload remains one Boost graph with shared identity across CPU, services, memory and kernel. Review every serializer change, bump affected schema revisions and add tested readers before accepting a changed layout. Unknown revisions fail closed. Only load trusted local files. A checksum detects corruption but does not establish the author.
 
 The file envelope checks format, exact size, Zstandard frame size, SHA-256 checksum and compatibility before applying an archive. The current session is captured for rollback if deserialization fails. Writes use a temporary file and atomic replacement. Loading does not rewind files already written by a game's own save commands.
+
+## Release requirement
+
+The release workflow runs the Apple arm64 save-state check before Mac packaging and before TestFlight or release publication. A failure blocks those paths. Reproduce it on an Apple silicon Mac after the native JIT build with:
+
+```sh
+cmake --build work/build-mac-release --target cara-portable-state-test -j2
+python3 tests/portable_state_gate.py work/build-mac-release/bin/cara-portable-state-test
+```
+
+The test starts fresh processes for JIT and FastInterp, compares 85 guest values before resuming, checks that the counter advances, exercises v1 envelopes, verifies backup bytes and tests rejection and rollback. Its v1 envelopes use the current graph. Before changing that graph, retain a private historical fixture, verify it with both physical devices, and provide an upgrade reader or reject the change. CI does not establish game compatibility or replace that device test.
 
 ## Validation
 

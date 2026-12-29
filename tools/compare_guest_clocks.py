@@ -71,7 +71,7 @@ def presentation_metadata(value):
 def compare(directory, warmup=300, end_frame=None):
     manifest = read(directory / 'comparison.json')
     checkpoint = (directory / 'profile-comparison.carastate').read_bytes()
-    require(len(checkpoint) >= 112 and checkpoint[:8] == b'CARAST01', 'Invalid checkpoint header')
+    require(len(checkpoint) >= 112 and checkpoint[:8] in (b'CARAST01', b'CARAST02'), 'Invalid checkpoint header')
     require(hashlib.sha256(checkpoint).hexdigest() == manifest['checkpoint_sha256'],
             'Checkpoint hash differs from comparison.json')
     title = struct.unpack_from('<Q', checkpoint, 16)[0]

@@ -2,6 +2,7 @@
 #pragma once
 #import <Foundation/Foundation.h>
 #include <array>
+#include "../core/state_format.h"
 #include <cstdint>
 #include <cstring>
 
@@ -47,19 +48,14 @@ inline NSDate* CaraCompatibleSuspendCheckpoint(NSURL* url, NSData* gameHash,
     @finally { [file closeFile]; }
     if (header.length != 256) return nil;
     const auto* bytes = static_cast<const std::uint8_t*>(header.bytes);
-    std::uint32_t version{}, headerSize{};
+    std::uint32_t headerSize{};
     std::uint64_t compressed{};
-    std::memcpy(&version, bytes + 8, sizeof(version));
     std::memcpy(&headerSize, bytes + 12, sizeof(headerSize));
     std::memcpy(&compressed, bytes + 32, sizeof(compressed));
-    if (std::memcmp(bytes, "CARAST01", 8) != 0 || version != 1 || headerSize != header.length ||
+    if (!Core::StateFormat::Compatible(bytes, engine.UTF8String, backend) || headerSize != header.length ||
         fileSize <= headerSize || compressed != fileSize - headerSize) return nil;
-    NSString* fingerprint = [[NSString alloc] initWithBytes:bytes + 48 length:64
-                                                   encoding:NSASCIIStringEncoding];
-    std::uint32_t mode{}, savedBackend{};
+    std::uint32_t mode{};
     std::memcpy(&mode, bytes + 144, sizeof(mode));
-    std::memcpy(&savedBackend, bytes + 180, sizeof(savedBackend));
-    return [fingerprint isEqualToString:engine] && mode == unsigned(new3DS) &&
-        savedBackend == backend && std::memcmp(bytes + 148, gameHash.bytes, 32) == 0
+    return mode == unsigned(new3DS) && std::memcmp(bytes + 148, gameHash.bytes, 32) == 0
         ? attributes[NSURLContentModificationDateKey] : nil;
 }

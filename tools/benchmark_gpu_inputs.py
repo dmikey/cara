@@ -141,7 +141,7 @@ def main():
     if not copy(checkpoint.name, checkpoint):
         raise RuntimeError('Capture a comparison checkpoint in Cara before running this tool')
     checkpoint_bytes = checkpoint.read_bytes()
-    if len(checkpoint_bytes) < 112 or checkpoint_bytes[:8] != b'CARAST01':
+    if len(checkpoint_bytes) < 112 or checkpoint_bytes[:8] not in (b'CARAST01', b'CARAST02'):
         raise RuntimeError('Invalid comparison checkpoint header')
     checkpoint_title = struct.unpack_from('<Q', checkpoint_bytes, 16)[0]
     checkpoint_fingerprint = checkpoint_bytes[48:112].decode('ascii')

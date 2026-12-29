@@ -1,3 +1,4 @@
+#include "../core/state_format.h"
 // SPDX-License-Identifier: GPL-2.0-or-later
 #import "ios/state_catalog.h"
 #import "ios/save_sync.h"
@@ -64,9 +65,8 @@ static NSError* StateError(NSString* text) { return [NSError errorWithDomain:@"C
             record.locked=!metadataValid || [row[@"locked"] boolValue];
             if (header.length==256) {
                 const auto* data=(const uint8_t*)header.bytes;
-                NSString* fingerprint=[[NSString alloc] initWithBytes:data+48 length:64 encoding:NSASCIIStringEncoding];
-                uint32_t mode=0,backend=0; memcpy(&mode,data+144,4); memcpy(&backend,data+180,4);
-                record.compatible=!memcmp(data,"CARAST01",8) && [fingerprint isEqual:engine] && mode==unsigned(expectedNew3DS) && backend==expectedBackend && expectedGameHash.length==32 && !memcmp(data+148,expectedGameHash.bytes,32);
+                uint32_t mode=0; memcpy(&mode,data+144,4);
+                record.compatible=Core::StateFormat::Compatible(data, engine.UTF8String, expectedBackend) && mode==unsigned(expectedNew3DS) && expectedGameHash.length==32 && !memcmp(data+148,expectedGameHash.bytes,32);
             }
             [records addObject:record];
         }
@@ -102,7 +102,7 @@ static NSError* StateError(NSString* text) { return [NSError errorWithDomain:@"C
         // opt a state out of automatic cleanup, including across cloud restores.
         for (NSString* category in @[@"auto",@"backup"]) {
             unsigned kept=0;
-            for (CaraStateRecord* record in [self records]) if ([record.kind isEqual:category] && !record.locked) {
+            for (CaraStateRecord* record in [self records]) if ([record.kind isEqual:category] && !record.locked && record.compatible) {
                 if (++kept>3) { [NSFileManager.defaultManager removeItemAtURL:[self urlForFilename:record.filename] error:nil]; [metadata removeObjectForKey:record.filename]; }
             }
             [self writeMetadata:nil];

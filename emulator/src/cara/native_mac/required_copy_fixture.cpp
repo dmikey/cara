@@ -3,6 +3,7 @@
 // Cara gl_native_required_copy_self_test.cpp (GPL-2.0-or-later), not a game asset.
 #include "cara/native_mac/required_copy_fixture.h"
 #include <algorithm>
+#include "core/state_format.h"
 #include <array>
 #include <cstdlib>
 #include <cstring>
@@ -287,7 +288,7 @@ Result RunRequiredCopyIntegration(Core::System& system){
   Require(CommandQueue::SnapshotStats().pending_commands==0,"Save boundary left pending records");
   std::array<char,256> header{};std::ifstream archive(path,std::ios::binary);archive.read(header.data(),header.size());
   u32 backend{};std::memcpy(&backend,header.data()+180,4);
-  archive_ok=archive.gcount()==256&&std::memcmp(header.data(),"CARAST01",8)==0&&backend==0&&
+  archive_ok=archive.gcount()==256&&Core::StateFormat::Compatible(header.data(), Core::GetSaveStateBuildFingerprint(), 0)&&backend==0&&
       std::string(header.data()+48,64)==Core::GetSaveStateBuildFingerprint();
   Require(archive_ok,"own archive header/FP/backend mismatch");
   std::vector<u8> observed(size);system.Memory().ReadBlock(*system.Kernel().GetCurrentProcess(),va,observed.data(),observed.size());

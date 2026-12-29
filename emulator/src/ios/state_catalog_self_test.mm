@@ -76,6 +76,20 @@ int main() { @autoreleasepool {
     Check(![checkpoint isEqual:CaraSuspendCheckpointURL(suspended,otherHash,true,true)] &&
           CaraCompatibleSuspendCheckpoint(checkpoint,otherHash,fingerprint,false,0)==nil,
           @"wrong ROM revision is declined");
+    if (Core::StateFormat::AppleArm64) {
+        auto* v2=static_cast<uint8_t*>(resumeHeader.mutableBytes);
+        v2[7]='2'; v2[8]=2; v2[180]=2;
+        std::memcpy(v2+184, Core::StateFormat::Schema.data(), 72);
+        Check([resumeHeader writeToURL:checkpoint atomically:YES] &&
+              CaraCompatibleSuspendCheckpoint(checkpoint,hash,@"other build",false,0)!=nil,
+              @"FastInterp accepts a portable JIT checkpoint");
+        v2[194]++;
+        Check([resumeHeader writeToURL:checkpoint atomically:YES] &&
+              CaraCompatibleSuspendCheckpoint(checkpoint,hash,fingerprint,false,0)==nil,
+              @"unknown CPU schema refused");
+        v2[194]--;
+        Check([resumeHeader writeToURL:checkpoint atomically:YES], @"restore v2 fixture");
+    }
     NSURL* link=[suspended URLByAppendingPathComponent:@"linked.carastate"];
     Check([NSFileManager.defaultManager createSymbolicLinkAtURL:link withDestinationURL:checkpoint error:nil] &&
           CaraCompatibleSuspendCheckpoint(link,hash,fingerprint,false,0)==nil, @"symbolic link is declined");
