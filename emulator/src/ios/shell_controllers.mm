@@ -306,7 +306,7 @@ static NSDictionary* ReadGameArtwork(CaraLibraryGame* game) {
             preview.navigationItem.rightBarButtonItem.enabled=YES;
             UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Couldn’t save artwork"
                 message:failure.localizedDescription preferredStyle:UIAlertControllerStyleAlert];
-            [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+            [alert addAction:[UIAlertAction cara_actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
             [self.navigationController.topViewController presentViewController:alert animated:YES completion:nil];
         });
     });
@@ -317,6 +317,14 @@ static NSDictionary* ReadGameArtwork(CaraLibraryGame* game) {
 
 static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     return [NSString stringWithFormat:@"%@-%@-%llu",game.url,game.modified,game.fileSize];
+}
+
+static NSString* CaraPlayDuration(NSTimeInterval seconds) {
+    if (!(seconds>0)) return @"";
+    NSInteger minutes=(NSInteger)seconds/60;
+    if (!minutes) return [NSString stringWithFormat:@"%lds",long(MAX(1,(NSInteger)seconds))];
+    if (minutes<60) return [NSString stringWithFormat:@"%ldm",long(minutes)];
+    return [NSString stringWithFormat:@"%ldh %ldm",long(minutes/60),long(minutes%60)];
 }
 
 @interface CaraLibraryController () <UICollectionViewDataSource,UICollectionViewDelegate,UISearchResultsUpdating,UIDocumentPickerDelegate>
@@ -333,6 +341,14 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     UIImageView* heroArtwork;
     UIView* hero;
     UIButton* heroPlay;
+    UILabel* eyebrow;
+    UIButton* filterButton;
+    NSString* collectionName;
+    NSMutableSet<NSURL*>* resumeURLs;
+    NSDictionary* checkpoint;
+    unsigned checkpointGeneration;
+    BOOL checking;
+    BOOL librarySuspended;
     NSCache* artworkCache;
     CaraArtworkStore* artworkStore;
     CaraLibraryGame* artworkImportGame;
@@ -346,6 +362,7 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     BOOL reloadPending;
     BOOL sortRecent;
     UILabel* syncLabel;
+    UILabel* playSummary;
     UIStackView* libraryBody;
     UIButton* footerAdd;
 }
@@ -365,26 +382,48 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     artworkQueue=dispatch_queue_create("com.dmikey.cara.library.artwork",DISPATCH_QUEUE_SERIAL);
     hero=[UIView new]; hero.backgroundColor=UIColor.secondarySystemGroupedBackgroundColor; hero.layer.cornerRadius=24; hero.clipsToBounds=YES;
     heroArtwork=[UIImageView new]; heroArtwork.contentMode=UIViewContentModeScaleAspectFit; heroArtwork.layer.cornerRadius=20; heroArtwork.clipsToBounds=YES; heroArtwork.tintColor=CaraAccent();
-    UILabel* eyebrow=[UILabel new]; eyebrow.text=@"JUMP BACK IN"; eyebrow.font=[UIFont systemFontOfSize:12 weight:UIFontWeightBold]; eyebrow.textColor=CaraAccent();
-    heroTitle=[UILabel new]; heroTitle.font=[UIFont systemFontOfSize:28 weight:UIFontWeightBold]; heroTitle.numberOfLines=2;
+    eyebrow=[UILabel new]; eyebrow.text=@"CONTINUE PLAYING"; eyebrow.adjustsFontSizeToFitWidth=YES; eyebrow.font=[UIFont systemFontOfSize:12 weight:UIFontWeightBold]; eyebrow.textColor=CaraAccent();
+    heroTitle=[UILabel new]; heroTitle.font=[UIFont systemFontOfSize:24 weight:UIFontWeightBold]; heroTitle.adjustsFontSizeToFitWidth=YES; heroTitle.minimumScaleFactor=.65; heroTitle.numberOfLines=2;
     heroSubtitle=[UILabel new]; heroSubtitle.font=[UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline]; heroSubtitle.textColor=UIColor.secondaryLabelColor; heroSubtitle.numberOfLines=2;
-    heroPlay=[UIButton buttonWithType:UIButtonTypeSystem]; heroPlay.configuration=[UIButtonConfiguration filledButtonConfiguration]; [heroPlay addTarget:self action:@selector(openRecent) forControlEvents:UIControlEventTouchUpInside]; heroPlay.layer.cornerRadius=20;
+    heroPlay=[UIButton buttonWithType:UIButtonTypeSystem]; UIButtonConfiguration* play=[UIButtonConfiguration filledButtonConfiguration];
+    play.image=[UIImage systemImageNamed:@"play.fill"]; play.imagePadding=6; play.cornerStyle=UIButtonConfigurationCornerStyleCapsule;
+    heroPlay.configuration=play; [heroPlay addTarget:self action:@selector(openRecent) forControlEvents:UIControlEventTouchUpInside]; heroPlay.layer.cornerRadius=20;
     UIStackView* copy=[[UIStackView alloc] initWithArrangedSubviews:@[eyebrow,heroTitle,heroSubtitle,heroPlay]]; copy.axis=UILayoutConstraintAxisVertical; copy.spacing=10;
-    UIStackView* heroBody=[[UIStackView alloc] initWithArrangedSubviews:@[copy,heroArtwork]]; heroBody.spacing=24; heroBody.alignment=UIStackViewAlignmentCenter; heroBody.translatesAutoresizingMaskIntoConstraints=NO; [hero addSubview:heroBody];
-    NSLayoutConstraint* heroArtworkWidth=[heroArtwork.widthAnchor constraintEqualToAnchor:heroBody.widthAnchor multiplier:.45];
-    heroArtworkWidth.priority=UILayoutPriorityDefaultHigh;
-    [NSLayoutConstraint activateConstraints:@[[heroBody.leadingAnchor constraintEqualToAnchor:hero.leadingAnchor constant:24],[heroBody.trailingAnchor constraintEqualToAnchor:hero.trailingAnchor constant:-24],[heroBody.topAnchor constraintEqualToAnchor:hero.topAnchor constant:20],[heroBody.bottomAnchor constraintEqualToAnchor:hero.bottomAnchor constant:-20],heroArtworkWidth,[heroArtwork.heightAnchor constraintEqualToConstant:145]]];
+    UIStackView* heroBody=[[UIStackView alloc] initWithArrangedSubviews:@[copy,heroArtwork]]; heroBody.spacing=12; heroBody.alignment=UIStackViewAlignmentCenter; heroBody.translatesAutoresizingMaskIntoConstraints=NO; [hero addSubview:heroBody];
+    NSLayoutConstraint* heroArtworkWidth=[heroArtwork.widthAnchor constraintEqualToAnchor:heroBody.widthAnchor multiplier:.40];
+    heroArtworkWidth.priority=999;
+    NSLayoutConstraint* heroBottom=[heroBody.bottomAnchor constraintEqualToAnchor:hero.bottomAnchor constant:-20];
+    heroBottom.priority=999;
+    [heroArtwork setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
+    heroArtwork.backgroundColor=[CaraAccent() colorWithAlphaComponent:.08];
+    hero.layer.cornerCurve=kCACornerCurveContinuous;
+    heroArtwork.layer.cornerCurve=kCACornerCurveContinuous;
+    [NSLayoutConstraint activateConstraints:@[[heroBody.leadingAnchor constraintEqualToAnchor:hero.leadingAnchor constant:24],[heroBody.trailingAnchor constraintEqualToAnchor:hero.trailingAnchor constant:-24],[heroBody.topAnchor constraintEqualToAnchor:hero.topAnchor constant:20],heroBottom,heroArtworkWidth,[heroArtwork.heightAnchor constraintEqualToConstant:145]]];
     countLabel=[UILabel new]; countLabel.font=[UIFont systemFontOfSize:23 weight:UIFontWeightBold]; countLabel.text=@"Your collection";
     UIButton* sort=[UIButton buttonWithType:UIButtonTypeSystem]; sort.configuration=[UIButtonConfiguration borderedButtonConfiguration]; [sort setTitle:@"Sort" forState:UIControlStateNormal]; sort.showsMenuAsPrimaryAction=YES;
     __weak CaraLibraryController* owner=self;
     sort.menu=[UIMenu menuWithChildren:@[[UIAction actionWithTitle:@"Title" image:[UIImage systemImageNamed:@"textformat.abc"] identifier:nil handler:^(UIAction* a) { CaraLibraryController* c=owner; if(c) { c->sortRecent=NO; CaraMenuSound(@"select"); [c filterGames]; } }],[UIAction actionWithTitle:@"Recently played" image:[UIImage systemImageNamed:@"clock"] identifier:nil handler:^(UIAction* a) { CaraLibraryController* c=owner; if(c) { c->sortRecent=YES; CaraMenuSound(@"select"); [c filterGames]; } }]]];
-    UIStackView* heading=[[UIStackView alloc] initWithArrangedSubviews:@[countLabel,[UIView new],sort]]; heading.alignment=UIStackViewAlignmentCenter;
+    filterButton=[UIButton buttonWithType:UIButtonTypeSystem];
+    [filterButton setImage:[UIImage systemImageNamed:@"line.3.horizontal.decrease.circle"] forState:UIControlStateNormal];
+    [filterButton.widthAnchor constraintEqualToConstant:44].active=YES;
+    filterButton.accessibilityLabel=@"Smart collections";
+    [filterButton addTarget:self action:@selector(chooseCollection) forControlEvents:UIControlEventTouchUpInside];
+    countLabel.adjustsFontSizeToFitWidth=YES; countLabel.minimumScaleFactor=.57;
+    UIStackView* heading=[[UIStackView alloc] initWithArrangedSubviews:@[countLabel,[UIView new],filterButton,sort]]; heading.alignment=UIStackViewAlignmentCenter;
     UICollectionViewFlowLayout* layout=[UICollectionViewFlowLayout new]; layout.minimumInteritemSpacing=18; layout.minimumLineSpacing=22;
     collection=[[UICollectionView alloc] initWithFrame:CGRectZero collectionViewLayout:layout]; collection.backgroundColor=UIColor.clearColor; collection.alwaysBounceVertical=YES; collection.delegate=self; collection.dataSource=self; [collection registerClass:CaraGameCell.class forCellWithReuseIdentifier:@"game"];
     UIRefreshControl* refresh=[UIRefreshControl new]; [refresh addTarget:self action:@selector(reloadLibrary) forControlEvents:UIControlEventValueChanged]; collection.refreshControl=refresh;
     footerAdd=[UIButton buttonWithType:UIButtonTypeSystem]; footerAdd.configuration=[UIButtonConfiguration borderedButtonConfiguration]; [footerAdd setTitle:@"＋  Add games" forState:UIControlStateNormal]; [footerAdd addTarget:self action:@selector(addTapped) forControlEvents:UIControlEventTouchUpInside];
     syncLabel=[UILabel new]; syncLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleCaption1]; syncLabel.textColor=UIColor.secondaryLabelColor; syncLabel.numberOfLines=2;
-    UIStackView* footer=[[UIStackView alloc] initWithArrangedSubviews:@[footerAdd,syncLabel]]; footer.spacing=20; footer.alignment=UIStackViewAlignmentCenter;
+    playSummary=[UILabel new];
+    playSummary.font=[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+    playSummary.textColor=CaraAccent();
+    playSummary.adjustsFontSizeToFitWidth=YES;
+    playSummary.hidden=YES;
+    UIStackView* footerText=[[UIStackView alloc] initWithArrangedSubviews:@[playSummary,syncLabel]];
+    footerText.axis=UILayoutConstraintAxisVertical;
+    footerText.spacing=2;
+    UIStackView* footer=[[UIStackView alloc] initWithArrangedSubviews:@[footerAdd,footerText]]; footer.spacing=20; footer.alignment=UIStackViewAlignmentCenter;
     UIStackView* body=[[UIStackView alloc] initWithArrangedSubviews:@[hero,heading,collection,footer]]; libraryBody=body; body.axis=UILayoutConstraintAxisVertical; body.spacing=18; body.translatesAutoresizingMaskIntoConstraints=NO; [self.view addSubview:body];
     [NSLayoutConstraint activateConstraints:@[[body.leadingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor constant:24],[body.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-24],[body.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:12],[body.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-12]]];
     [self reloadLibrary];
@@ -394,14 +433,163 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews]; CGFloat width=collection.bounds.size.width; NSInteger columns=MAX(2,MIN(6,NSInteger(width/158))); CGFloat side=floor((width-(columns-1)*18)/columns);
     UICollectionViewFlowLayout* layout=(id)collection.collectionViewLayout; CGSize size=CGSizeMake(side,side+64); if(!CGSizeEqualToSize(layout.itemSize,size)) layout.itemSize=size;
-    hero.hidden=!recent || self.view.bounds.size.height<600; heroArtwork.hidden=self.view.bounds.size.width<600;
+    hero.hidden=!recent || self.view.safeAreaLayoutGuide.layoutFrame.size.height<510 || tabs.selectedSegmentIndex!=0 || collectionName.length || search.searchBar.text.length;
+    heroArtwork.hidden=self.view.bounds.size.width<335;
+    heroTitle.numberOfLines=self.view.safeAreaLayoutGuide.layoutFrame.size.height<620?1:2;
+    libraryBody.spacing=self.view.bounds.size.height<800?9:18;
     tabs.apportionsSegmentWidthsByContent=YES;
     BOOL narrow=self.view.bounds.size.width<700;
     if(narrow && tabs.superview!=libraryBody) { self.navigationItem.titleView=nil; [libraryBody insertArrangedSubview:tabs atIndex:0]; }
     else if(!narrow && tabs.superview==libraryBody) { [libraryBody removeArrangedSubview:tabs]; [tabs removeFromSuperview]; self.navigationItem.titleView=tabs; }
     if(!narrow) tabs.frame=CGRectMake(0,0,MIN(560,self.view.bounds.size.width-200),34);
 }
-- (void)reloadLibrary { [self applyAppearance]; if(scanning) { reloadPending=YES; return; } scanning=YES; [self.store scan:^(NSArray* result,NSString* error) { self->scanning=NO; self->games=result; [self->collection.refreshControl endRefreshing]; [self filterGames]; if(error) self->syncLabel.text=error; if(self->reloadPending) { self->reloadPending=NO; [self reloadLibrary]; } }]; }
+- (void)reloadLibrary {
+    librarySuspended=NO;
+    [self applyAppearance];
+    if (scanning) { reloadPending=YES; return; }
+    scanning=YES;
+    [self.store scan:^(NSArray* result,NSString* error) {
+        self->scanning=NO;
+        if (self->librarySuspended) return;
+        self->games=result;
+        [self->collection.refreshControl endRefreshing];
+        [self refreshCheckpoints];
+        if (error) self->syncLabel.text=error;
+        if (self->reloadPending) { self->reloadPending=NO; [self reloadLibrary]; }
+    }];
+}
+- (void)refreshCheckpoints {
+    unsigned token=++checkpointGeneration;
+    checkpoint=nil;
+    recent=nil;
+    resumeURLs=[NSMutableSet new];
+    NSMutableArray* candidates=[NSMutableArray new];
+    NSDate* last=NSDate.distantPast;
+    for (CaraLibraryGame* game in games) {
+        NSDictionary* data=[self.store metadataForGame:game.url];
+        if (data[@"lastPlayed"] && [data[@"lastPlayed"] compare:last]==NSOrderedDescending) {
+            recent=game; last=data[@"lastPlayed"];
+        }
+        if (self.statesForGame && data[@"stateID"] && data[@"gameHash"]) [candidates addObject:game];
+    }
+    if (self.canResume) for (CaraLibraryGame* game in games) {
+        if ([game.url.URLByStandardizingPath isEqual:self.activeGameURL.URLByStandardizingPath]) {
+            recent=game;
+            [resumeURLs addObject:game.url];
+            break;
+        }
+    }
+    checking=candidates.count>0;
+    [self filterGames];
+    if (checking) [self inspectCheckpoints:candidates index:0 generation:token];
+}
+- (BOOL)liveRecent {
+    return self.canResume && [recent.url.URLByStandardizingPath isEqual:self.activeGameURL.URLByStandardizingPath];
+}
+- (void)inspectCheckpoints:(NSArray<CaraLibraryGame*>*)list index:(NSUInteger)i generation:(unsigned)token {
+    // The session catalog reads live settings. Yield between titles and discard stale scans.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,12*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
+        if (self->checkpointGeneration!=token) return;
+        CaraLibraryGame* game=list[i];
+        NSDictionary* item=self.statesForGame?CaraNewestCheckpoint(self.statesForGame(game.url)):nil;
+        if (item) {
+            [self->resumeURLs addObject:game.url];
+            NSComparisonResult order=[item[@"date"] compare:self->checkpoint[@"date"]?:NSDate.distantPast];
+            if (![self liveRecent] && (order==NSOrderedDescending ||
+                (order==NSOrderedSame && [game.url.path compare:self->recent.url.path]==NSOrderedAscending))) {
+                self->recent=game;
+                self->checkpoint=item;
+            }
+        }
+        if (i+1<list.count) [self inspectCheckpoints:list index:i+1 generation:token];
+        else { self->checking=NO; [self filterGames]; }
+    });
+}
+- (void)updateContinueCard {
+    if (!recent) return;
+    BOOL live=[self liveRecent];
+    NSDictionary* info=[self.store metadataForGame:recent.url];
+    BOOL pending=checking && !live;
+    heroTitle.text=[self displayTitleForGame:recent];
+    eyebrow.text=live || checkpoint ? @"CONTINUE PLAYING" : @"LAST PLAYED";
+    NSDate* date=checkpoint[@"date"]?:info[@"lastPlayed"];
+    NSString* when=date?[[NSRelativeDateTimeFormatter new] localizedStringForDate:date relativeToDate:NSDate.date]:nil;
+    NSString* source=live?@"Paused":pending?@"Checking saves…":checkpoint?@"Saved":@"Played";
+    NSString* elapsed=CaraPlayDuration([info[@"playSeconds"] doubleValue]);
+    heroSubtitle.text=[NSString stringWithFormat:@"%@%@%@",source,
+        when && !live && !pending?[@" " stringByAppendingString:when]:@"",
+        elapsed.length?[@"  ·  " stringByAppendingString:elapsed]:@""];
+    heroPlay.enabled=!pending;
+    [heroPlay setTitle:live || checkpoint?@"Resume":@"Start game" forState:UIControlStateNormal];
+    heroArtwork.image=live?nil:checkpoint[@"preview"];
+    heroArtwork.contentMode=UIViewContentModeScaleAspectFit;
+    if (heroArtwork.image || pending) return;
+    CaraLibraryGame* target=recent;
+    [self artwork:target completion:^(NSDictionary* m) {
+        if (self->recent!=target || self->checkpoint[@"preview"]) return;
+        self->heroArtwork.image=m[@"hero"]?:m[@"image"]?:[UIImage systemImageNamed:@"gamecontroller"];
+        self->heroArtwork.contentMode=m[@"hero"]?UIViewContentModeScaleAspectFill:UIViewContentModeScaleAspectFit;
+        self->heroTitle.text=[self displayTitleForGame:target];
+    }];
+}
+- (void)chooseCollection {
+    UIAlertController* menu=[UIAlertController alertControllerWithTitle:@"Smart collections" message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    NSMutableOrderedSet* collections=[NSMutableOrderedSet new];
+    NSMutableOrderedSet* genres=[NSMutableOrderedSet new];
+    for (CaraLibraryGame* game in games) {
+        NSDictionary* entry=[self.store metadataForGame:game.url];
+        for (NSString* label in entry[@"collections"])
+            [collections addObject:[@"Folder · " stringByAppendingString:label]];
+        NSString* genre=entry[@"genre"];
+        if (genre.length) [genres addObject:genre];
+    }
+    NSArray* names=[@[@"All games",@"Ready to resume",@"Most played",@"Never played",@"No genre"] arrayByAddingObjectsFromArray:[genres.array sortedArrayUsingSelector:@selector(localizedStandardCompare:)]];
+    names=[names arrayByAddingObjectsFromArray:[collections.array sortedArrayUsingSelector:@selector(localizedStandardCompare:)]];
+    for (NSString* name in names) {
+        [menu addAction:[UIAlertAction cara_actionWithTitle:name style:UIAlertActionStyleDefault handler:^(UIAlertAction* item) {
+            self->collectionName=[name isEqual:@"All games"]?nil:name;
+            [self filterGames];
+        }]];
+    }
+    [menu addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    menu.popoverPresentationController.sourceView=filterButton;
+    menu.popoverPresentationController.sourceRect=filterButton.bounds;
+    [self presentViewController:menu animated:YES completion:nil];
+}
+- (void)editCollections:(CaraLibraryGame*)game {
+    UIAlertController* dialog=[UIAlertController alertControllerWithTitle:@"Collections"
+        message:@"Separate names with commas. Leave blank to remove this game from all collections."
+        preferredStyle:UIAlertControllerStyleAlert];
+    [dialog addTextFieldWithConfigurationHandler:^(UITextField* field) {
+        field.placeholder=@"Road trips, Family";
+        field.text=[[self.store metadataForGame:game.url][@"collections"] componentsJoinedByString:@", "];
+    }];
+    __weak UIAlertController* weakDialog=dialog;
+    [dialog addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [dialog addAction:[UIAlertAction cara_actionWithTitle:@"Save" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) {
+        NSMutableOrderedSet* labels=[NSMutableOrderedSet new];
+        for (NSString* part in [weakDialog.textFields.firstObject.text componentsSeparatedByString:@","]) {
+            NSString* label=[part stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+            if (label.length) [labels addObject:label];
+        }
+        [self.store setMetadata:@{@"collections":labels.array} forGame:game.url];
+        [self filterGames];
+    }]];
+    [self presentViewController:dialog animated:YES completion:nil];
+}
+- (void)chooseGenre:(CaraLibraryGame*)game {
+    UIAlertController* menu=[UIAlertController alertControllerWithTitle:@"Genre" message:[self displayTitleForGame:game] preferredStyle:UIAlertControllerStyleActionSheet];
+    for (NSString* genre in @[@"Action",@"Adventure",@"Fighting",@"Platformer",@"Puzzle",@"Racing",@"Rhythm",@"Role-playing",@"Simulation",@"Sports",@"Strategy",@"Other",@"No genre"]) {
+        [menu addAction:[UIAlertAction cara_actionWithTitle:genre style:UIAlertActionStyleDefault handler:^(UIAlertAction* item) {
+            [self.store setMetadata:@{@"genre":[genre isEqual:@"No genre"]?@"":genre} forGame:game.url];
+            [self filterGames];
+        }]];
+    }
+    [menu addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    menu.popoverPresentationController.sourceView=self.view;
+    menu.popoverPresentationController.sourceRect=CGRectMake(CGRectGetMidX(self.view.bounds),CGRectGetMidY(self.view.bounds),1,1);
+    [self presentViewController:menu animated:YES completion:nil];
+}
 - (void)tabChanged { CaraMenuSound(@"focus"); [self filterGames]; }
 - (NSString*)displayTitleForGame:(CaraLibraryGame*)game {
     return [self.store displayTitleOverrideForGame:game.url] ?: [artworkCache objectForKey:ArtworkCacheKey(game)][@"title"] ?: game.title;
@@ -438,20 +626,49 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     return background;
 }
 - (void)filterGames {
-    NSString* query=search.searchBar.text?:@""; NSInteger tab=tabs.selectedSegmentIndex;
+    NSString* query=search.searchBar.text?:@"";
+    NSInteger tab=tabs.selectedSegmentIndex;
+    BOOL most=[collectionName isEqual:@"Most played"];
+    NSMutableDictionary<NSURL*,NSDictionary*>* info=[NSMutableDictionary new];
+    NSTimeInterval total=0;
+    for (CaraLibraryGame* game in games) {
+        NSDictionary* item=[self.store metadataForGame:game.url];
+        info[game.url]=item;
+        total+=[item[@"playSeconds"] doubleValue];
+    }
     filtered=[games filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(CaraLibraryGame* game,NSDictionary* b) {
-        NSDictionary* metadata=[self.store metadataForGame:game.url];
-        BOOL matches=!query.length || [[self displayTitleForGame:game] localizedStandardContainsString:query] ||
-            [game.title localizedStandardContainsString:query];
-        return matches && (tab!=1 || [metadata[@"favorite"] boolValue]) && (tab!=2 || metadata[@"lastPlayed"]);
+        NSDictionary* item=info[game.url];
+        if (tab==1 && ![item[@"favorite"] boolValue]) return NO;
+        if (tab==2 && !item[@"lastPlayed"]) return NO;
+        if (query.length && ![[self displayTitleForGame:game] localizedStandardContainsString:query] &&
+            ![game.title localizedStandardContainsString:query] && ![item[@"genre"] localizedStandardContainsString:query]) return NO;
+        NSString* name=self->collectionName;
+        if (!name) return YES;
+        if (most) return [item[@"playSeconds"] doubleValue]>0;
+        if ([name isEqual:@"Never played"]) return !item[@"lastPlayed"] && ![item[@"playSeconds"] doubleValue];
+        if ([name isEqual:@"Ready to resume"]) return [self->resumeURLs containsObject:game.url];
+        if ([name isEqual:@"No genre"]) return ![item[@"genre"] length];
+        if ([name hasPrefix:@"Folder · "])
+            return [item[@"collections"] containsObject:[name substringFromIndex:[@"Folder · " length]]];
+        return [name isEqual:item[@"genre"]];
     }]];
-    filtered=[filtered sortedArrayUsingComparator:^NSComparisonResult(CaraLibraryGame* a,CaraLibraryGame* b) { if(self->sortRecent || tab==2) { NSComparisonResult date=[[self.store metadataForGame:b.url][@"lastPlayed"]?:NSDate.distantPast compare:[self.store metadataForGame:a.url][@"lastPlayed"]?:NSDate.distantPast]; if(date!=NSOrderedSame) return date; } return [[self displayTitleForGame:a] localizedStandardCompare:[self displayTitleForGame:b]]; }];
-    countLabel.text=[NSString stringWithFormat:@"%@ · %lu",tab==1?@"Favorites":tab==2?@"Recently played":@"Your collection",(unsigned long)filtered.count];
-    recent=nil; NSDate* latest=NSDate.distantPast; for(CaraLibraryGame* game in games) { NSDate* date=[self.store metadataForGame:game.url][@"lastPlayed"]; if(date && [date compare:latest]==NSOrderedDescending) { latest=date; recent=game; } }
-    if(recent) { heroTitle.text=[self displayTitleForGame:recent]; heroSubtitle.text=[@"Last played " stringByAppendingString:[NSDateFormatter localizedStringFromDate:latest dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle]]; BOOL resume=self.canResume && [recent.url.URLByStandardizingPath isEqual:self.activeGameURL.URLByStandardizingPath]; [heroPlay setTitle:resume?@"▶  Resume game":@"▶  Game details" forState:UIControlStateNormal]; CaraLibraryGame* heroGame=recent; heroArtwork.image=nil; [self artwork:heroGame completion:^(NSDictionary* m) { if(![self->recent.url isEqual:heroGame.url]) return; self->heroArtwork.image=m[@"hero"]?:m[@"image"]?:[UIImage systemImageNamed:@"gamecontroller"]; self->heroArtwork.contentMode=m[@"hero"]?UIViewContentModeScaleAspectFill:UIViewContentModeScaleAspectFit; self->heroTitle.text=m[@"title"]?:heroGame.title; }]; }
+    filtered=[filtered sortedArrayUsingComparator:^NSComparisonResult(CaraLibraryGame* a,CaraLibraryGame* b) {
+        NSComparisonResult order=NSOrderedSame;
+        if (most) order=[info[b.url][@"playSeconds"] compare:info[a.url][@"playSeconds"]];
+        else if (self->sortRecent || tab==2)
+            order=[info[b.url][@"lastPlayed"]?:NSDate.distantPast compare:info[a.url][@"lastPlayed"]?:NSDate.distantPast];
+        if (order==NSOrderedSame) order=[[self displayTitleForGame:a] localizedStandardCompare:[self displayTitleForGame:b]];
+        return order==NSOrderedSame?[a.url.path compare:b.url.path]:order;
+    }];
+    countLabel.text=[NSString stringWithFormat:@"%@ · %lu",collectionName?:(tab==1?@"Favorites":tab==2?@"Recently played":@"Collection"),(unsigned long)filtered.count];
+    filterButton.tintColor=collectionName?CaraAccent():UIColor.secondaryLabelColor;
+    filterButton.accessibilityValue=collectionName?:@"All games";
+    [self updateContinueCard];
     const BOOL phoneWelcome=self.traitCollection.userInterfaceIdiom==UIUserInterfaceIdiomPhone &&
         games && !games.count && tab==0 && !query.length;
     footerAdd.hidden=phoneWelcome;
+    playSummary.hidden=total<=0;
+    playSummary.text=[NSString stringWithFormat:@"%@ played across your library",CaraPlayDuration(total)];
     syncLabel.text=self.syncDetail?:(phoneWelcome?nil:@"Add games from Files. Your saves stay on this device.");
     [collection reloadData]; [self.view setNeedsLayout];
     if (phoneWelcome) collection.backgroundView=[self phoneLibraryWelcome];
@@ -517,6 +734,12 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     NSString* scope=CaraCompatibilityReport(CaraCurrentTitleID(metadata,game.modified,game.fileSize))[@"scope"];
     cell.subtitle.text=scope ? (favorite ? [@"★ " stringByAppendingString:scope] : scope)
                              : (favorite ? @"★ Favorite" : @"Nintendo 3DS");
+    NSString* duration=CaraPlayDuration([metadata[@"playSeconds"] doubleValue]);
+    if (duration.length || [metadata[@"genre"] length]) {
+        NSString* genre=metadata[@"genre"]?:@"";
+        cell.subtitle.text=[NSString stringWithFormat:@"%@%@%@%@",favorite?@"★ ":@"",genre,
+                            genre.length && duration.length?@" · ":@"",duration];
+    }
     cell.titleLabel.text=[self displayTitleForGame:game];
     cell.accessibilityLabel=[NSString stringWithFormat:@"%@, %@",cell.titleLabel.text,cell.subtitle.text];
     [self artwork:game completion:^(NSDictionary* m) {
@@ -528,7 +751,31 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     }]; return cell;
 }
 - (void)collectionView:(UICollectionView*)view didSelectItemAtIndexPath:(NSIndexPath*)path { [self showDetails:filtered[path.item]]; }
-- (void)openRecent { if(self.canResume && [recent.url.URLByStandardizingPath isEqual:self.activeGameURL.URLByStandardizingPath]) { CaraMenuSound(@"launch"); if(self.resumeGame) self.resumeGame(); } else if(recent) [self showDetails:recent]; }
+- (UICollectionView*)controllerGrid { return collection; }
+- (void)toggleControllerSort {
+    sortRecent=!sortRecent;
+    [self filterGames];
+}
+- (void)openRecent {
+    if (!recent || !heroPlay.enabled) return;
+    CaraMenuSound(@"launch");
+    if ([self liveRecent]) { if (self.resumeGame) self.resumeGame(); return; }
+    if (checkpoint) {
+        NSDictionary* current=self.statesForGame?CaraNewestCheckpoint(self.statesForGame(recent.url)):nil;
+        if (![current[@"date"] isEqual:checkpoint[@"date"]] ||
+            ![current[@"filename"]?:@"" isEqual:checkpoint[@"filename"]?:@""]) {
+            [self refreshCheckpoints];
+            return;
+        }
+        if (current[@"filename"] && self.startFromState) {
+            self.startFromState(recent.url,current[@"filename"]);
+            return;
+        }
+    }
+    if (self.openGame) self.openGame(recent.url);
+}
+- (UISegmentedControl*)controllerTabs { return tabs; }
+- (UIButton*)controllerContinue { return hero.hidden?nil:heroPlay; }
 - (void)showDetails:(CaraLibraryGame*)game {
     CaraMenuSound(@"select");
     CaraSettingsController* details=[CaraSettingsController new]; details.title=@"Game details"; details.usesLibraryAppearance=YES; __weak CaraLibraryController* owner=self;
@@ -537,6 +784,11 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     NSString* gameSummary=[NSString stringWithFormat:@"Nintendo 3DS · %@\n%@",
         [NSByteCountFormatter stringFromByteCount:game.fileSize countStyle:NSByteCountFormatterCountStyleFile],
         game.url.lastPathComponent];
+    NSString* duration=CaraPlayDuration([info[@"playSeconds"] doubleValue]);
+    if (duration.length) {
+        NSInteger launches=[info[@"launchCount"] integerValue];
+        gameSummary=[gameSummary stringByAppendingFormat:@"\n%@ played · %ld %@",duration,long(launches),launches==1?@"launch":@"launches"];
+    }
     [rows addObject:@{@"title":displayTitle,@"subtitle":gameSummary,@"symbol":@"gamecontroller"}];
     [rows addObject:@{@"title":@"Favorite",@"symbol":@"star",@"value":info[@"favorite"]?:@NO,@"change":^(BOOL value) { CaraMenuSound(@"favorite"); [owner.store setFavorite:value game:game.url]; [owner filterGames]; }}];
     BOOL active=self.canResume && [game.url.URLByStandardizingPath isEqual:self.activeGameURL.URLByStandardizingPath];
@@ -546,7 +798,7 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     NSDictionary* suspended=nil;
     NSDictionary* automatic=nil;
     for (NSDictionary* record in states) {
-        if (![record[@"compatible"] boolValue]) continue;
+        if (![record[@"compatible"] boolValue] || [record[@"history"] boolValue]) continue;
         if ([record[@"automatic"] boolValue]) automatic=record;
         else if ([record[@"suspended"] boolValue]) suspended=record;
         else if (!latest) latest=record;
@@ -576,6 +828,11 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     if (self.onlineRooms) [rows addObject:@{@"title":@"Online Rooms",@"symbol":@"globe",@"keepOpen":@YES,
         @"subtitle":active ? @"Create or browse rooms for this game." : @"Open this game to verify its hash and version.",
         @"action":^{ if (owner.onlineRooms) owner.onlineRooms(game.url, roomDetails.navigationController); }}];
+    [rows addObject:@{@"title":@"Collections",@"symbol":@"folder",
+                      @"subtitle":[info[@"collections"] count]?[info[@"collections"] componentsJoinedByString:@", "]:@"Add to a collection",
+                      @"action":^{ [owner editCollections:game]; }}];
+    [rows addObject:@{@"title":@"Genre",@"symbol":@"tag",@"subtitle":[info[@"genre"] length]?info[@"genre"]:@"No genre",
+                      @"action":^{ [owner chooseGenre:game]; }}];
     NSMutableArray* sections=[NSMutableArray arrayWithObject:@{@"title":@"GAME",@"rows":rows}]; NSMutableArray* stateRows=[NSMutableArray new];
     for(NSDictionary* record in states) { if ([record[@"suspended"] boolValue] || [record[@"automatic"] boolValue]) continue; NSMutableDictionary* row=[@{@"title":record[@"title"]?:@"Save state",@"subtitle":record[@"subtitle"]?:@"",@"symbol":@"clock.arrow.circlepath",@"enabled":record[@"compatible"]?:@NO} mutableCopy]; if(record[@"preview"]) row[@"preview"]=record[@"preview"]; if([record[@"compatible"] boolValue] && self.startFromState) { row[@"sound"]=@"launch"; row[@"action"]=^{ if(owner.startFromState) owner.startFromState(game.url,record[@"filename"]); }; } [stateRows addObject:row]; }
     if(!stateRows.count) [stateRows addObject:@{@"title":@"No save states on this device",@"subtitle":@"Create a state from the game menu. In-game saves are separate.",@"symbol":@"tray"}];
@@ -640,12 +897,12 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
     }];
     __weak CaraLibraryController* owner=self;
     __weak UIAlertController* editing=alert;
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     if ([self.store displayTitleOverrideForGame:game.url]) {
-        [alert addAction:[UIAlertAction actionWithTitle:@"Use original title" style:UIAlertActionStyleDefault
+        [alert addAction:[UIAlertAction cara_actionWithTitle:@"Use original title" style:UIAlertActionStyleDefault
             handler:^(UIAlertAction* action) { [owner saveDisplayTitle:nil game:game]; }]];
     }
-    [alert addAction:[UIAlertAction actionWithTitle:@"Save" style:UIAlertActionStyleDefault
+    [alert addAction:[UIAlertAction cara_actionWithTitle:@"Save" style:UIAlertActionStyleDefault
         handler:^(UIAlertAction* action) { [owner saveDisplayTitle:editing.textFields.firstObject.text game:game]; }]];
     [self presentViewController:alert animated:YES completion:nil];
 }
@@ -688,7 +945,7 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
         dispatch_async(dispatch_get_main_queue(),^{
             [self->artworkCache removeObjectForKey:ArtworkCacheKey(game)]; [self invalidateArtworkRequests];
             if(success) [self filterGames];
-            else { UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Couldn’t import artwork" message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert]; [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]]; [self presentViewController:alert animated:YES completion:nil]; }
+            else { UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Couldn’t import artwork" message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert]; [alert addAction:[UIAlertAction cara_actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]]; [self presentViewController:alert animated:YES completion:nil]; }
         });
     } });
 }
@@ -697,19 +954,19 @@ static NSString* ArtworkCacheKey(CaraLibraryGame* game) {
 }
 - (void)confirmGame:(CaraLibraryGame*)game operation:(NSString*)operation {
     BOOL deleteFile=[operation isEqual:@"delete"], settings=[operation isEqual:@"settings"];
-    if(deleteFile && (self.gameFileInUse?self.gameFileInUse(game.url):(self.canResume && [game.url.URLByStandardizingPath isEqual:self.activeGameURL.URLByStandardizingPath]))) { UIAlertController* active=[UIAlertController alertControllerWithTitle:@"Stop this game first" message:@"Stop the running game from the game menu before deleting its file." preferredStyle:UIAlertControllerStyleAlert]; [active addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]]; [self presentViewController:active animated:YES completion:nil]; return; }
+    if(deleteFile && (self.gameFileInUse?self.gameFileInUse(game.url):(self.canResume && [game.url.URLByStandardizingPath isEqual:self.activeGameURL.URLByStandardizingPath]))) { UIAlertController* active=[UIAlertController alertControllerWithTitle:@"Stop this game first" message:@"Stop the running game from the game menu before deleting its file." preferredStyle:UIAlertControllerStyleAlert]; [active addAction:[UIAlertAction cara_actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]]; [self presentViewController:active animated:YES completion:nil]; return; }
     UIAlertController* alert=[UIAlertController alertControllerWithTitle:settings?@"Clear game settings?":deleteFile?@"Delete game file?":@"Remove from library?" message:settings?@"This game’s emulation overrides and controller layout will be reset. Saves and states are kept.":deleteFile?[NSString stringWithFormat:@"Permanently delete %@ from its original location? In-game saves and save states are kept.",game.url.lastPathComponent]:@"The game file, in-game saves, and save states are kept. Add the game from Files to show it again." preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* a) { CaraMenuSound(@"cancel"); }]];
-    [alert addAction:[UIAlertAction actionWithTitle:settings?@"Clear settings":deleteFile?@"Delete game file":@"Remove from library" style:UIAlertActionStyleDestructive handler:^(UIAlertAction* a) { CaraMenuSound(@"confirm"); if(settings) { if(self.clearGameSettings) self.clearGameSettings(game.url); } else if(deleteFile) { if(self.gameFileInUse && self.gameFileInUse(game.url)) return; NSError* error=nil; if(![self.store deleteGameFile:game.url error:&error]) { UIAlertController* failure=[UIAlertController alertControllerWithTitle:@"Couldn’t delete game" message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert]; [failure addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]]; [self presentViewController:failure animated:YES completion:nil]; } } else [self.store removeGame:game.url]; [self reloadLibrary]; }]]; [self presentViewController:alert animated:YES completion:nil];
+    [alert addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* a) { CaraMenuSound(@"cancel"); }]];
+    [alert addAction:[UIAlertAction cara_actionWithTitle:settings?@"Clear settings":deleteFile?@"Delete game file":@"Remove from library" style:UIAlertActionStyleDestructive handler:^(UIAlertAction* a) { CaraMenuSound(@"confirm"); if(settings) { if(self.clearGameSettings) self.clearGameSettings(game.url); } else if(deleteFile) { if(self.gameFileInUse && self.gameFileInUse(game.url)) return; NSError* error=nil; if(![self.store deleteGameFile:game.url error:&error]) { UIAlertController* failure=[UIAlertController alertControllerWithTitle:@"Couldn’t delete game" message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert]; [failure addAction:[UIAlertAction cara_actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]]; [self presentViewController:failure animated:YES completion:nil]; } } else [self.store removeGame:game.url]; [self reloadLibrary]; }]]; [self presentViewController:alert animated:YES completion:nil];
 }
 - (void)settingsTapped { CaraMenuSound(@"select"); if(self.showSettings) self.showSettings(); }
 - (void)addTapped {
     CaraMenuSound(@"select");
     UIAlertController* sheet=[UIAlertController alertControllerWithTitle:@"Add games" message:@"Games stay in their original location." preferredStyle:UIAlertControllerStyleActionSheet];
-    [sheet addAction:[UIAlertAction actionWithTitle:@"Open game from Files…" style:UIAlertActionStyleDefault handler:^(UIAlertAction* a) { if(self.addGame) self.addGame(); }]]; [sheet addAction:[UIAlertAction actionWithTitle:@"Choose ROMs folder…" style:UIAlertActionStyleDefault handler:^(UIAlertAction* a) { if(self.chooseFolder) self.chooseFolder(); }]]; [sheet addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* a) { CaraMenuSound(@"cancel"); }]]; sheet.popoverPresentationController.sourceView=self.view; sheet.popoverPresentationController.sourceRect=CGRectMake(30,self.view.bounds.size.height-40,1,1); [self presentViewController:sheet animated:YES completion:nil];
+    [sheet addAction:[UIAlertAction cara_actionWithTitle:@"Open game from Files…" style:UIAlertActionStyleDefault handler:^(UIAlertAction* a) { if(self.addGame) self.addGame(); }]]; [sheet addAction:[UIAlertAction cara_actionWithTitle:@"Choose ROMs folder…" style:UIAlertActionStyleDefault handler:^(UIAlertAction* a) { if(self.chooseFolder) self.chooseFolder(); }]]; [sheet addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* a) { CaraMenuSound(@"cancel"); }]]; sheet.popoverPresentationController.sourceView=self.view; sheet.popoverPresentationController.sourceRect=CGRectMake(30,self.view.bounds.size.height-40,1,1); [self presentViewController:sheet animated:YES completion:nil];
 }
 - (void)setSyncDetail:(NSString*)value { _syncDetail=[value copy]; syncLabel.text=value; }
-- (void)suspendArtwork { [self invalidateArtworkRequests]; }
+- (void)suspendArtwork { librarySuspended=YES; reloadPending=NO; ++checkpointGeneration; [self invalidateArtworkRequests]; }
 @end
 
 @interface CaraSliderCell : UITableViewCell
@@ -801,8 +1058,17 @@ static UIImage* CaraThemePreview(NSInteger style) {
     }
     return names;
 }
+- (void)stepCategory:(NSInteger)step {
+    NSArray* categories=[self settingCategories];
+    NSInteger count=categories.count;
+    NSInteger index=[categories indexOfObject:selectedCategory];
+    if (!count || index==NSNotFound) return;
+    selectedCategory=categories[(index+step+count)%count];
+    [self refresh];
+    [self.tableView setContentOffset:CGPointMake(0,-self.tableView.adjustedContentInset.top)];
+}
 - (void)chooseCategory {
-    UIAlertController* menu=[UIAlertController alertControllerWithTitle:@"Settings" message:nil preferredStyle:UIAlertControllerStyleActionSheet]; for(NSString* name in [self settingCategories]) [menu addAction:[UIAlertAction actionWithTitle:name style:UIAlertActionStyleDefault handler:^(UIAlertAction* a) { self->selectedCategory=name; [self refresh]; }]]; [menu addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* a) { CaraMenuSound(@"cancel"); }]]; menu.popoverPresentationController.barButtonItem=self.navigationItem.leftBarButtonItem; [self presentViewController:menu animated:YES completion:nil];
+    UIAlertController* menu=[UIAlertController alertControllerWithTitle:@"Settings" message:nil preferredStyle:UIAlertControllerStyleActionSheet]; for(NSString* name in [self settingCategories]) [menu addAction:[UIAlertAction cara_actionWithTitle:name style:UIAlertActionStyleDefault handler:^(UIAlertAction* a) { self->selectedCategory=name; [self refresh]; }]]; [menu addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* a) { CaraMenuSound(@"cancel"); }]]; menu.popoverPresentationController.barButtonItem=self.navigationItem.leftBarButtonItem; [self presentViewController:menu animated:YES completion:nil];
 }
 - (void)changeAppIcon:(NSString*)iconName {
     UIApplication* app=UIApplication.sharedApplication;
@@ -820,7 +1086,7 @@ static UIImage* CaraThemePreview(NSInteger style) {
             if (error && settings.viewIfLoaded.window) {
                 UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Couldn’t change app icon"
                     message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert];
-                [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+                [alert addAction:[UIAlertAction cara_actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
                 [settings presentViewController:alert animated:YES completion:nil];
             }
         });
@@ -1143,3 +1409,5 @@ static UIImage* CaraThemePreview(NSInteger style) {
     [CATransaction commit]; self.accessibilityValue=status;
 }
 @end
+
+#include "ios/menu_navigation.inc"

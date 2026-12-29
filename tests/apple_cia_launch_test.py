@@ -77,7 +77,15 @@ def main():
         run(base, "Break reason: ASSERT")
         assert save.read_bytes() == b"existing base save"
         assert len(list(title_tree.rglob("*.app"))) == 1
-        print("PASS direct CIA boot, update overlay, repeat install, rollback and save preservation")
+        dlc_title = BASE_TITLE | (0x8c << 32)
+        run(package("bad-dlc.cia", dlc_title, bytes(512)), "Could not install DLC", 3)
+        assert len(list(title_tree.rglob("*.app"))) == 1
+        dlc = package("addon.cia", dlc_title, executable(3))
+        run(dlc, "DLC installed")
+        run(dlc, "Existing DLC cannot be replaced", 3)
+        assert len(list(title_tree.rglob("*.app"))) == 2
+        assert save.read_bytes() == b"existing base save"
+        print("PASS direct CIA boot, update overlay, DLC installation, rollback and save preservation")
 
 
 if __name__ == "__main__":

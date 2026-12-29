@@ -2,6 +2,8 @@
 #pragma once
 #import <Foundation/Foundation.h>
 
+FOUNDATION_EXPORT NSDictionary* CaraNewestCheckpoint(NSArray<NSDictionary*>* records);
+
 @interface CaraLibraryGame : NSObject
 @property(copy,nonatomic) NSURL* url;
 @property(copy,nonatomic) NSString* title;
@@ -26,6 +28,8 @@
 - (void)setDisplayTitle:(NSString*)title forGame:(NSURL*)url;
 - (void)setFavorite:(BOOL)value game:(NSURL*)url;
 - (void)recordPlayed:(NSURL*)url;
+// Main-thread monotonic heartbeat. Pass nil at pause, stop and background.
+- (void)trackPlayingGame:(NSURL*)url uptime:(NSTimeInterval)uptime;
 - (void)removeGame:(NSURL*)url;
 - (BOOL)deleteGameFile:(NSURL*)url error:(NSError**)error;
 - (void)scan:(void(^)(NSArray<CaraLibraryGame*>*,NSString*))completion;

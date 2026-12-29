@@ -45,6 +45,16 @@ game behavior.
 - **Play together.** Use password-protected private rooms with supported in-game
   local wireless multiplayer. Online Rooms is available in development builds.
 
+- **Organize your handheld library.** On iPhone and iPad, find a recent
+  game by its gameplay picture, check playtime and group games into collections.
+  Open **Game details** to choose a genre, cover and banner.
+- **Arrange both screens.** In **Display → Edit screen layout**, drag and resize
+  each screen. Keep separate arrangements for touch, controller and external displays.
+- **Go back a few seconds.** Enable **General → Rewind memory**. Use the game
+  menu or assign a two-finger swipe. Larger histories use more memory.
+- **Share a highlight.** Enable **General → Recording button**. Tap once to
+  record and again to save the MP4 and open the share sheet.
+
 These Apple features describe the development builds. Store versions can differ.
 On iPhone and iPad you can also sync compatible saves through iCloud Drive.
 

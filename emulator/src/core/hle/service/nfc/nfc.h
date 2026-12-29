@@ -75,6 +75,7 @@ public:
 
         bool LoadAmiibo(const std::string& fullpath);
 
+        void PresentFigure(const std::array<u8, 7>& uid, const std::array<u8, 7>& model);
         void RemoveAmiibo();
 
     protected:

@@ -4,6 +4,20 @@
 
 ### Apple development builds
 
+- About now opens in front of the Mac library.
+- On iPhone and iPad, Continue Playing can show your latest compatible save picture.
+  Browse by playtime, genre, custom collection or games ready to resume.
+- Restore older saves from Save History. Optional in-memory Rewind steps back
+  through recent snapshots. Saving these snapshots may briefly interrupt gameplay.
+- Move and resize each screen for touch, controller and external display layouts.
+  Navigate Cara menus with a gamepad. Choose two-finger shortcuts, haptics,
+  Fast Forward speed and a performance profile in General.
+- Add a recording button during play and share a finished MP4.
+- Added a read-only amiibo identification path on NFC-capable iPhones.
+  Physical figure compatibility is still being tested.
+- The Apple package installer can stage complete DLC packages independently
+  from game updates. Existing DLC is protected from replacement.
+
 - Browse covers in the new Mac library. Search, see recent games, mark favorites, check a file and change its artwork.
 - Instant Resume and periodic recovery now work on iPhone and iPad too. Save slots show dates and pictures for new captures.
 - Use a controller’s right stick as a stylus. Click it to tap or hold it to drag. On mobile, find the option to hide touch controls under **Controls**.

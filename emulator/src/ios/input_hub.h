@@ -19,6 +19,8 @@ FOUNDATION_EXPORT NSNotificationName const CaraInputHubDidChangeNotification;
 - (void)updateSurface:(NSString*)source buttons:(NSSet<NSString*>*)buttons circle:(CGPoint)circle cstick:(CGPoint)cstick touch:(CGPoint)touch;
 - (void)clearSurfaces;
 @property(copy,nonatomic) void(^inputChanged)(NSSet<NSString*>*,CGPoint,CGPoint);
+// Rising physical edges while gameplay is suspended. Independent of game bindings.
+@property(copy,nonatomic) void(^navigationPressed)(NSString*);
 @property(copy,nonatomic) void(^commandChanged)(NSString*,BOOL);
 @property(copy,readonly,nonatomic) NSString* controllerName;
 @property(readonly,nonatomic) BOOL controllerConnected;

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #import "ios/state_catalog.h"
+#import "ios/state_history.h"
 #import "ios/suspend_checkpoint.h"
 #import "ios/save_sync.h"
 #include <cstdio>
@@ -90,6 +91,37 @@ int main() { @autoreleasepool {
         v2[194]--;
         Check([resumeHeader writeToURL:checkpoint atomically:YES], @"restore v2 fixture");
     }
+    // Local history must stay outside the sync channel. Require a stable
+    // selection across updates to rotating resume and manual-slot backups.
+    NSURL* resume=[directory URLByAppendingPathComponent:NSUUID.UUID.UUIDString isDirectory:YES];
+    Check([NSFileManager.defaultManager createDirectoryAtURL:resume withIntermediateDirectories:YES attributes:nil error:nil],@"history directory");
+    CaraStateCatalog* history=[[CaraStateCatalog alloc] initWithDirectory:directory gameID:catalog.gameID
+        fingerprint:fingerprint gameHash:hash new3DS:NO backend:0];
+    NSDictionary* paths=CaraHistoryFiles(directory,catalog.gameID,resume,checkpoint);
+    NSURL* latest=paths[@"latest"];
+    NSData* preview=[@"test thumbnail" dataUsingEncoding:NSUTF8StringEncoding];
+    Check([resumeHeader writeToURL:latest atomically:YES],@"seed latest");
+    CaraPublishResumePreview(resume,preview);
+    NSString* selection=CaraHistorySelection(@"latest",CaraPreviewHeader(latest));
+    Check([CaraHistoryResolve(selection,paths) isEqual:latest],@"resolve selected generation");
+    Check([NSFileManager.defaultManager moveItemAtURL:latest toURL:paths[@"previous"] error:nil],@"rotate resume");
+    static_cast<uint8_t*>(resumeHeader.mutableBytes)[24]++;
+    Check([resumeHeader writeToURL:latest atomically:YES],@"publish replacement");
+    CaraPublishResumePreview(resume,nil);
+    Check(!CaraHistoryResolve(selection,paths) && !CaraHistoryResolve(CaraHistorySelection(@"../latest",CaraPreviewHeader(latest)),paths),
+        @"rotation and traversal rejected");
+    Check(!CaraReadPreview(latest,CaraPreviewURL(latest)) &&
+        [preview isEqual:CaraReadPreview(paths[@"previous"],CaraPreviewURL(paths[@"previous"]))],
+        @"previous thumbnail follows the original header");
+    for (NSString* key in @[@"before-load",@"01.previous",@"02.v1-backup"]) {
+        NSURL* file=paths[key];
+        Check([resumeHeader writeToURL:file atomically:YES] &&
+              !CaraIsStatePath([@"states" stringByAppendingPathComponent:file.lastPathComponent]),@"local history excluded from sync");
+    }
+    Check([history historyForResume:resume suspend:checkpoint].count==6,@"resume generations, suspend, undo and both slot backup formats");
+    Check([NSFileManager.defaultManager createSymbolicLinkAtURL:paths[@"03.previous"] withDestinationURL:latest error:nil] &&
+          !CaraHistoryResolve(CaraHistorySelection(@"03.previous",CaraPreviewHeader(latest)),paths),@"linked history rejected");
+    [NSFileManager.defaultManager removeItemAtURL:CaraPreviewURL(latest).URLByDeletingLastPathComponent error:nil];
     NSURL* link=[suspended URLByAppendingPathComponent:@"linked.carastate"];
     Check([NSFileManager.defaultManager createSymbolicLinkAtURL:link withDestinationURL:checkpoint error:nil] &&
           CaraCompatibleSuspendCheckpoint(link,hash,fingerprint,false,0)==nil, @"symbolic link is declined");

@@ -43,6 +43,7 @@ static CGPoint ReadStick(GCControllerDirectionPad* stick) {
     CGPoint padCircle,padCStick;
     BOOL suppressCircle,suppressCStick;
     NSDictionary<NSString*,GCControllerButtonInput*>* selectedButtons;
+    NSString* navigationDirection;
     NSString* captureTarget;
     BOOL captureKeyboard;
     void(^captureCompletion)(NSError*);
@@ -148,6 +149,7 @@ static CGPoint ReadStick(GCControllerDirectionPad* stick) {
     return buttons;
 }
 - (void)suppressHeldPadInputs {
+    navigationDirection=nil;
     [padDown removeAllObjects];
     [suppressedPad removeAllObjects];
     for (NSString* name in selectedButtons)
@@ -157,6 +159,7 @@ static CGPoint ReadStick(GCControllerDirectionPad* stick) {
     suppressCStick=!CGPointEqualToPoint(ReadStick(pad.rightThumbstick),CGPointZero);
 }
 - (void)pollPad {
+    NSSet* previous=(!self.active && !captureTarget && self.navigationPressed)?[padDown copy]:nil;
     NSDictionary* buttons=selectedButtons;
     for (NSString* name in buttons) {
         const BOOL pressed=[buttons[name] isPressed];
@@ -171,6 +174,22 @@ static CGPoint ReadStick(GCControllerDirectionPad* stick) {
     if (CGPointEqualToPoint(cstick,CGPointZero)) suppressCStick=NO;
     padCircle=suppressCircle?CGPointZero:circle;
     padCStick=suppressCStick?CGPointZero:cstick;
+    if (previous) {
+        // Collapse diagonals and overlapping D-pad/stick input to one movement.
+        // A stick must pass through the inner dead zone before another step.
+        NSString* direction=nil;
+        for (NSString* key in @[@"Up",@"Down",@"Left",@"Right"])
+            if ([padDown containsObject:key]) { direction=key; break; }
+        const CGFloat magnitude=MAX(fabs(padCircle.x),fabs(padCircle.y));
+        if (!direction && magnitude>.55)
+            direction=fabs(padCircle.x)>fabs(padCircle.y)?
+                (padCircle.x>0?@"Right":@"Left"):(padCircle.y>0?@"Up":@"Down");
+        NSString* edge=(!navigationDirection && direction)?direction:nil;
+        if (direction || magnitude<.25) navigationDirection=direction;
+        for (NSString* key in @[@"B",@"A",@"Start",@"Select",@"X",@"Y",@"L",@"R",@"L3",@"R3"])
+            if ([padDown containsObject:key] && ![previous containsObject:key]) { edge=key; break; }
+        if (edge) self.navigationPressed(edge);
+    }
     [self rebuild];
 }
 - (void)updateSurface:(NSString*)source buttons:(NSSet<NSString*>*)buttons circle:(CGPoint)circle cstick:(CGPoint)cstick touch:(CGPoint)touch {
@@ -181,7 +200,8 @@ static CGPoint ReadStick(GCControllerDirectionPad* stick) {
 - (void)setActive:(BOOL)value {
     if (_active==value) return; _active=value;
     [keysDown removeAllObjects]; [padDown removeAllObjects];
-    if (value) { [self suppressHeldPadInputs]; [self pollPad]; }
+    [self suppressHeldPadInputs];
+    if (value) { [self pollPad]; }
     else { [surfaces removeAllObjects]; padCircle=padCStick=CGPointZero; [self rebuild]; }
 }
 - (void)handleKeyboardCode:(GCKeyCode)code pressed:(BOOL)pressed {

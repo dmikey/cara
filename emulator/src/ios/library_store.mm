@@ -1,6 +1,22 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #import "ios/library_store.h"
 
+#include <cmath>
+
+NSDictionary* CaraNewestCheckpoint(NSArray<NSDictionary*>* records) {
+    NSDictionary* best=nil;
+    for (NSDictionary* item in records) {
+        if (![item[@"compatible"] boolValue] || [item[@"history"] boolValue] ||
+            (![item[@"automatic"] boolValue] && ![item[@"filename"] length]) ||
+            ![item[@"date"] isKindOfClass:NSDate.class]) continue;
+        NSComparisonResult order=[item[@"date"] compare:best[@"date"]?:NSDate.distantPast];
+        if (!best || order==NSOrderedDescending ||
+            (order==NSOrderedSame && [item[@"filename"]?:@"" compare:best[@"filename"]?:@""]==NSOrderedAscending))
+            best=item;
+    }
+    return best;
+}
+
 @implementation CaraLibraryGame
 @end
 
@@ -15,6 +31,8 @@ static NSError* LibraryError(NSString* message) {
     NSUserDefaults* preferences;
     dispatch_queue_t scanQueue;
     unsigned scanGeneration;
+    NSURL* playing;
+    NSTimeInterval lastFlush;
 }
 @synthesize defaultFolder=_defaultFolder, locationError=_locationError;
 - (instancetype)initWithDocuments:(NSURL*)url defaults:(NSUserDefaults*)defaults {
@@ -122,7 +140,24 @@ static NSError* LibraryError(NSString* message) {
     [preferences setObject:all forKey:@"libraryMetadata"];
 }
 - (void)setFavorite:(BOOL)value game:(NSURL*)url { [self setMetadata:@{@"favorite":@(value)} forGame:url]; }
-- (void)recordPlayed:(NSURL*)url { [self setMetadata:@{@"lastPlayed":NSDate.date} forGame:url]; }
+- (void)recordPlayed:(NSURL*)url {
+    NSInteger launches=[[self metadataForGame:url][@"launchCount"] integerValue];
+    [self setMetadata:@{@"lastPlayed":NSDate.date,@"launchCount":@(launches+1)} forGame:url];
+}
+- (void)trackPlayingGame:(NSURL*)url uptime:(NSTimeInterval)uptime {
+    if (!std::isfinite(uptime) || uptime<0 || (!playing && !url)) return;
+    BOOL changed=![playing isEqual:url];
+    if (playing) {
+        NSTimeInterval elapsed=uptime-lastFlush;
+        if (elapsed<0 || (!changed && elapsed<5)) return;
+        if (elapsed>0) {
+            double seconds=[[self metadataForGame:playing][@"playSeconds"] doubleValue];
+            [self setMetadata:@{@"playSeconds":@(seconds+elapsed)} forGame:playing];
+        }
+    }
+    lastFlush=uptime;
+    playing=url;
+}
 - (void)removeGame:(NSURL*)url {
     NSMutableArray* hidden=[[preferences arrayForKey:@"libraryHiddenPaths"] mutableCopy]?:[NSMutableArray new];
     if (![hidden containsObject:[self keyForGame:url]]) [hidden addObject:[self keyForGame:url]];

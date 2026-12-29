@@ -1,6 +1,7 @@
 #include "../core/state_format.h"
 // SPDX-License-Identifier: GPL-2.0-or-later
 #import "ios/state_catalog.h"
+#import "ios/state_history.h"
 #import "ios/save_sync.h"
 #include <cstring>
 
@@ -72,6 +73,28 @@ static NSError* StateError(NSString* text) { return [NSError errorWithDomain:@"C
         }
         return [records sortedArrayUsingComparator:^NSComparisonResult(CaraStateRecord* a,CaraStateRecord* b) { return [b.date compare:a.date]; }];
     }
+}
+- (NSArray<NSDictionary*>*)historyForResume:(NSURL*)resume suspend:(NSURL*)suspend {
+    NSDictionary* paths=CaraHistoryFiles(_directory,_gameID,resume,suspend);
+    NSMutableArray* items=[NSMutableArray new];
+    for (NSString* key in paths) {
+        NSURL* file=paths[key];
+        NSDate* date=CaraCompatibleSuspendCheckpoint(file,expectedGameHash,engine,expectedNew3DS,expectedBackend);
+        if (!date) continue;
+        NSData* header=CaraPreviewHeader(file);
+        NSString* selection=CaraHistorySelection(key,header);
+        if (!selection) continue;
+        NSMutableDictionary* item=[@{@"title":CaraHistoryTitle(key),@"filename":selection,
+            @"history":@YES,@"kind":key,@"date":date,@"compatible":@YES,@"header":header,
+            @"subtitle":[NSDateFormatter localizedStringFromDate:date dateStyle:NSDateFormatterMediumStyle
+                                                       timeStyle:NSDateFormatterMediumStyle]} mutableCopy];
+        NSData* jpeg=CaraReadPreview(file,CaraPreviewURL(file));
+        if (jpeg) item[@"jpeg"]=jpeg;
+        [items addObject:item];
+    }
+    return [items sortedArrayUsingComparator:^NSComparisonResult(NSDictionary* a, NSDictionary* b) {
+        return [b[@"date"] compare:a[@"date"]];
+    }];
 }
 - (NSString*)newFilename:(NSString*)kind {
     if ([kind isEqual:@"quick"]) return [_gameID stringByAppendingString:@".quick.carastate"];

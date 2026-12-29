@@ -427,7 +427,8 @@ InstallStatus InstallCIA(const std::string& path,
 
 #ifdef __APPLE__
 InstallStatus InstallGameUpdate(const std::string& path, u64 title) {
-    if ((title >> 32) != TID_HIGH_UPDATE || GetTitleMediaType(title) != Service::FS::MediaType::SDMC)
+    const bool dlc=(title >> 32)==TID_HIGH_DLC;
+    if ((!dlc && (title >> 32) != TID_HIGH_UPDATE) || GetTitleMediaType(title) != Service::FS::MediaType::SDMC)
         return InstallStatus::ErrorInvalid;
     static std::mutex install_mutex;
     std::lock_guard lock(install_mutex);
@@ -436,6 +437,10 @@ InstallStatus InstallGameUpdate(const std::string& path, u64 title) {
     std::error_code ec;
     std::filesystem::create_directories(destination.parent_path(), ec);
     if (ec) return InstallStatus::ErrorFailedToOpenFile;
+    // DLC packages can contain different subsets. Never replace installed items
+    // with a partial set, or merge two packages without validating their manifests.
+    if (dlc && (std::filesystem::exists(destination, ec) || ec))
+        return InstallStatus::ErrorAborted;
     auto staging = (destination.parent_path() / ".cara-update-XXXXXX").string();
     if (!mkdtemp(staging.data())) return InstallStatus::ErrorFailedToOpenFile;
     pending_title = title;
@@ -447,6 +452,26 @@ InstallStatus InstallGameUpdate(const std::string& path, u64 title) {
     });
     auto result = InstallCIA(path);
     if (result != InstallStatus::Success) return result;
+    if (dlc) {
+        // DLC has no boot program. Check the complete staged set before publication.
+        FileSys::TitleMetadata tmd;
+        if (tmd.Load(GetTitleMetadataPath(Service::FS::MediaType::SDMC, title)) !=
+                Loader::ResultStatus::Success ||
+            tmd.GetTitleID() != title || !tmd.GetContentCount() || tmd.GetContentCount() > 65535)
+            return InstallStatus::ErrorInvalid;
+        for (std::size_t i = 0; i < tmd.GetContentCount(); ++i) {
+            const auto file = GetTitleContentPath(Service::FS::MediaType::SDMC, title, static_cast<u16>(i));
+            if (!tmd.GetContentSizeByIndex(i) || std::filesystem::file_size(file, ec) !=
+                    tmd.GetContentSizeByIndex(i) || ec)
+                return InstallStatus::ErrorInvalid;
+            FileSys::NCCHContainer content(file);
+            if (content.Load() != Loader::ResultStatus::Success)
+                return InstallStatus::ErrorInvalid;
+        }
+        auto prepared = std::filesystem::path(staging) / "content";
+        return renamex_np(prepared.c_str(), destination.c_str(), RENAME_EXCL) == 0
+                   ? InstallStatus::Success : InstallStatus::ErrorAborted;
+    }
     // Verify the boot content is readable before replacing the active copy.
     FileSys::NCCHContainer main(GetTitleContentPath(Service::FS::MediaType::SDMC, title));
     const auto status = main.Load();

@@ -16,6 +16,7 @@
 @property(copy,readonly,nonatomic) NSURL* directory;
 - (instancetype)initWithDirectory:(NSURL*)directory gameID:(NSString*)gameID fingerprint:(NSString*)fingerprint gameHash:(NSData*)gameHash new3DS:(BOOL)new3DS backend:(unsigned)backend;
 - (NSArray<CaraStateRecord*>*)records;
+- (NSArray<NSDictionary*>*)historyForResume:(NSURL*)resume suspend:(NSURL*)suspend;
 - (NSString*)newFilename:(NSString*)kind;
 - (BOOL)prepareToSave:(NSString*)filename error:(NSError**)error;
 - (void)didSave:(NSString*)filename name:(NSString*)name kind:(NSString*)kind;

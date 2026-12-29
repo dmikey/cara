@@ -2,6 +2,7 @@
 #import "ios/input_hub.h"
 #include "ios/session_overlay.h"
 #include <cstdio>
+#include <initializer_list>
 #include <cstdlib>
 #include <cmath>
 @interface InputTestDefaults : NSUserDefaults
@@ -43,6 +44,24 @@ int main() { @autoreleasepool {
     // Inject the public profile event after writing the native synthetic value.
     const auto event=[&](GCControllerElement* element) { if (controller.extendedGamepad.valueChangedHandler) controller.extendedGamepad.valueChangedHandler(controller.extendedGamepad,element); Drain(); };
     auto* pad=controller.extendedGamepad;
+    NSMutableArray* navigation=[NSMutableArray new];
+    hub.navigationPressed=^(NSString* button) { [navigation addObject:button]; };
+    [pad.buttonA setValue:1]; event(pad.buttonA);
+    hub.active=NO; event(pad.buttonA);
+    Check(!navigation.count,@"held gameplay press cannot confirm menu item");
+    [pad.buttonA setValue:0]; event(pad.buttonA);
+    [pad.buttonA setValue:1]; event(pad.buttonA); event(pad.buttonA);
+    Check(navigation.count==1 && [navigation.firstObject isEqual:@"A"] && !buttons.count,@"one physical menu edge with no gameplay");
+    hub.active=YES; event(pad.buttonA);
+    Check(!buttons.count,@"held confirm cannot leak into play");
+    [pad.buttonA setValue:0]; event(pad.buttonA);
+    hub.active=NO;
+    for (float value : { .9f, .55f, .85f, 0.f, .9f, 0.f }) {
+        [pad.leftThumbstick.xAxis setValue:value]; event(pad.leftThumbstick);
+    }
+    Check([navigation isEqual:@[@"A",@"Right",@"Right"]],@"stick hysteresis and neutral rearm");
+    hub.navigationPressed=nil;
+    hub.active=YES;
     [pad.rightThumbstick.xAxis setValue:1];
     WaitFor(^BOOL { return pad.rightThumbstick.xAxis.value>.9; },@"right stick moved");
     event(pad.rightThumbstick);

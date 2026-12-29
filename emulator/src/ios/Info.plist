@@ -2,7 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleDocumentTypes</key>
+	<key>NFCReaderUsageDescription</key>
+    <string>Read a figure’s ID so your game can recognize it. Cara never writes to the figure.</string>
+    <key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
@@ -79,7 +81,17 @@
 		<false/>
 		<key>UISceneConfigurations</key>
 		<dict>
-			<key>UIWindowSceneSessionRoleApplication</key>
+			<key>UIWindowSceneSessionRoleExternalDisplayNonInteractive</key>
+            <array><dict>
+                <key>UISceneConfigurationName</key><string>Default</string>
+                <key>UISceneDelegateClassName</key><string>CaraDisplayDelegate</string>
+            </dict></array>
+            <key>UIWindowSceneSessionRoleExternalDisplay</key>
+            <array><dict>
+                <key>UISceneConfigurationName</key><string>Default</string>
+                <key>UISceneDelegateClassName</key><string>CaraDisplayDelegate</string>
+            </dict></array>
+            <key>UIWindowSceneSessionRoleApplication</key>
 			<array>
 				<dict>
 					<key>UISceneConfigurationName</key>

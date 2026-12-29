@@ -202,6 +202,8 @@ def app_store_entitlements(profile, bundle_id, now):
         'com.apple.developer.team-identifier': team,
         'get-task-allow': False,
         'beta-reports-active': True,
+        **({'com.apple.developer.nfc.readersession.formats': ['TAG']}
+           if 'TAG' in entitlements.get('com.apple.developer.nfc.readersession.formats', []) else {}),
         'keychain-access-groups': [app_id],
     }
 

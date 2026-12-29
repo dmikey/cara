@@ -138,6 +138,11 @@ if ((CARA_SOFTWARE_PRESENTATION OR CARA_MAC_SDL_DEV_HOST) AND NOT CMAKE_SYSTEM_N
     add_executable(cara-android-atlas-uniform-policy-self-test ../../tests/android_atlas_uniform_policy_test.cpp)
     target_include_directories(cara-android-atlas-uniform-policy-self-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     add_test(NAME cara-android-atlas-uniform-policy COMMAND cara-android-atlas-uniform-policy-self-test)
+    add_executable(cara-ios-rewind-self-test ../../tests/ios_rewind_test.cpp)
+    target_compile_options(cara-ios-rewind-self-test PRIVATE -UNDEBUG)
+    target_include_directories(cara-ios-rewind-self-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(cara-ios-rewind-self-test PRIVATE libzstd_static)
+    add_test(NAME cara-ios-rewind COMMAND cara-ios-rewind-self-test)
     add_executable(cara-ios-pipeline-cache-self-test ../../tests/ios_pipeline_cache_test.cpp)
     target_compile_options(cara-ios-pipeline-cache-self-test PRIVATE -UNDEBUG)
     add_executable(cara-fastinterp-decoded-record-self-test ../../tests/fastinterp_decoded_record_test.cpp)
@@ -381,9 +386,9 @@ if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
     else()
         target_compile_definitions(cara-ios PRIVATE CARA_IOS_DISABLE_PUBLIC_SHARING=1)
     endif()
-    target_link_libraries(cara-ios PRIVATE core common Threads::Threads
+    target_link_libraries(cara-ios PRIVATE core common libzstd_static Threads::Threads
         "-framework Foundation" "-lobjc" "-framework UIKit" "-framework CoreGraphics" "-framework UniformTypeIdentifiers" "-framework ImageIO" "-framework QuartzCore" "-framework GameController" "-framework AudioToolbox"
-        "-framework AVFoundation" "-framework CoreMotion" "-framework CoreMedia" "-framework CoreVideo" z)
+        "-framework CoreNFC" "-framework AVFoundation" "-framework CoreMotion" "-framework CoreMedia" "-framework CoreVideo" z)
     set_target_properties(cara-ios PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/ios/Info.plist"
         XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED NO

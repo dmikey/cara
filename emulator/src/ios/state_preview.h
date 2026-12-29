@@ -14,8 +14,10 @@ inline NSData* CaraPreviewHeader(NSURL* state) {
 }
 inline NSURL* CaraPreviewURL(NSURL* state) {
     NSURL* base=[NSFileManager.defaultManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject;
-    return [[base URLByAppendingPathComponent:@"Cara/StatePreviews" isDirectory:YES]
-        URLByAppendingPathComponent:state.lastPathComponent];
+    NSURL* folder=[base URLByAppendingPathComponent:@"Cara/StatePreviews" isDirectory:YES];
+    if ([@[@"latest",@"previous",@"before-load"] containsObject:state.lastPathComponent])
+        folder=[folder URLByAppendingPathComponent:state.URLByDeletingLastPathComponent.lastPathComponent isDirectory:YES];
+    return [folder URLByAppendingPathComponent:state.lastPathComponent];
 }
 inline BOOL CaraWritePreview(NSURL* state, NSURL* target, NSData* jpeg) {
     NSData* header=CaraPreviewHeader(state);

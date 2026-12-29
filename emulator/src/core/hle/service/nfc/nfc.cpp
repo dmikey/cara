@@ -344,6 +344,27 @@ bool Module::Interface::LoadAmiibo(const std::string& fullpath) {
     return success;
 }
 
+// Physical readers supply public identity only. Never carry forward application
+// data or a backing filename from a previously mounted image.
+void Module::Interface::PresentFigure(const std::array<u8, 7>& uid,
+                                      const std::array<u8, 7>& model) {
+    std::lock_guard lock(HLE::g_hle_lock);
+    nfc->amiibo_in_range = false;
+    nfc->SyncTagState();
+    AmiiboData figure{};
+    figure.uuid = uid;
+    figure.char_id = static_cast<u16>(model[0] | (model[1] << 8));
+    figure.char_variant = model[2];
+    figure.figure_type = model[3];
+    figure.model_number = static_cast<u16>((model[4] << 8) | model[5]);
+    figure.series = model[6];
+    nfc->amiibo_data = figure;
+    nfc->amiibo_filename.clear();
+    nfc->amiibo_decrypted = false;
+    nfc->amiibo_in_range = true;
+    nfc->SyncTagState();
+}
+
 void Module::Interface::RemoveAmiibo() {
     std::lock_guard lock(HLE::g_hle_lock);
     nfc->amiibo_in_range = false;

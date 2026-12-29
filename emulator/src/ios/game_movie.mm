@@ -31,8 +31,17 @@ NSString* StartRecording() {
 }
 
 // Start and stop on the main thread. Drain the encoder away from UIKit and the GL thread.
-void Finish(void (^completion)(NSString*)) {
+NSURL* LatestMovie() {
+    NSString* name=[NSUserDefaults.standardUserDefaults stringForKey:@"latestGameplayMP4"];
+    if (![name isEqual:name.lastPathComponent] || ![name hasPrefix:@"Cara "] || ![name.pathExtension isEqual:@"mp4"]) return nil;
+    NSURL* documents=[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
+    NSURL* url=[[documents URLByAppendingPathComponent:@"Recordings"] URLByAppendingPathComponent:name];
+    return [url checkResourceIsReachableAndReturnError:nil]?url:nil;
+}
+
+void Finish(void (^completion)(NSString*, NSURL*)) {
     if (!Cara::Recording::Active() || finishing.exchange(true)) return;
+    NSURL* output=Cara::Recording::destination; // FinishMovie clears the shared writer state.
     UIApplication* app = UIApplication.sharedApplication;
     __block UIBackgroundTaskIdentifier task = UIBackgroundTaskInvalid;
     void (^endTask)() = ^{
@@ -48,7 +57,8 @@ void Finish(void (^completion)(NSString*)) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 finishing.store(false);
                 endTask();
-                completion(error);
+                if (!error) [NSUserDefaults.standardUserDefaults setObject:output.lastPathComponent forKey:@"latestGameplayMP4"];
+                completion(error,error?nil:output);
             });
         }
     });

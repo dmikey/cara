@@ -7,6 +7,9 @@
 #include "ios/game_file_check.h"
 #include "cara/apple_shader_storage.h"
 #include "core/hle/service/ptm/step_history.h"
+#include "core/hle/service/nfc/nfc.h"
+#include "core/hle/service/sm/sm.h"
+#import "figure_reader.h"
 #include "core/hle/service/cecd/streetpass.h"
 #include "cara/guest_gpu_trace.h"
 #ifdef CARA_INTERNAL_HOST_PC_SAMPLER
@@ -18,6 +21,7 @@
 #include <sys/resource.h>
 #include <time.h>
 #import "ios/skin_controls.h"
+#import "ios/screen_layout.h"
 #import "core/frontend/apple/nearby_streetpass.h"
 #import "ios/action_layout.h"
 #import "ios/input_hub.h"
@@ -37,8 +41,11 @@ extern "C" int __llvm_profile_write_file(void);
 #include "ios/session_overlay.h"
 #include "network/relay_client.h"
 #import "ios/state_catalog.h"
+#import "ios/state_history.h"
 #import "ios/instant_resume_url.h"
 #include "ios/instant_resume.h"
+#include "ios/rewind_history.h"
+#include "common/archives.h"
 #import "ios/game_resolution.h"
 #import "ios/state_preview.h"
 #include "ios/texture_pack.h"
@@ -313,6 +320,12 @@ static std::atomic<bool> digitalToCircle{false};
 static std::atomic<bool> paused{false};
 // Commands are consumed between guest slices, on the emulation/GL owner thread.
 static std::atomic<int> stateCommand{0};
+static std::atomic<unsigned> rewindBudgetMiB{0};
+static std::atomic<bool> purgeRewind{false};
+static bool CaraRequestRewind() {
+    int idle=0;
+    return rewindBudgetMiB.load() && stateCommand.compare_exchange_strong(idle,102);
+}
 class Button final : public Input::ButtonDevice {
     unsigned index;
 public:
@@ -874,6 +887,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     UIImageView* top;
     UIImageView* bottom;
 #ifdef CARA_IOS_GLES
+    UIView* displayContainer;
     CaraGPUView* gpuSurface;
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
     CaraNativeMetalLcdView* metalLcdSurface;
@@ -887,6 +901,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     UIView* skinBorder;
     CaraSkinControls* skinControls;
     CaraInputHub* inputHub;
+    CaraMenuNavigation* menuNavigation;
     UIView* stylusCursor;
     CADisplayLink* stylusLink;
     CaraActionControls* actionControls;
@@ -899,6 +914,11 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     CaraSkin* controllerLandscapeSkin;
     CaraStatsView* performanceHUD;
     CaraDeviceStatusView* deviceStatusHUD;
+    std::atomic<unsigned> fastForwardPercent;
+    NSArray<UISwipeGestureRecognizer*>* handheldSwipes;
+    NSInteger hapticStrength;
+    NSSet* previousActionButtons;
+    NSSet* previousSkinButtons;
     UIButton* fastForwardButton;
     std::atomic<bool> fastForwardToggled;
     std::atomic<bool> fastForwardHeld;
@@ -912,6 +932,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     BOOL openingGame;
     BOOL confirmingArchive;
     BOOL recordNextGame;
+    UIButton* movieButton;
     BOOL launchingOffline;
     CaraSaveSync* saveSync;
     CaraSaveSync* stateSync;
@@ -957,6 +978,10 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     std::atomic<bool> framePending[2];
     unsigned frameCount;
     unsigned sessionGeneration;
+    CaraFigureReader* figureReader;
+    std::atomic<int> figureCommand;
+    Cara::iOS::FigureIdentity pendingFigure;
+    std::mutex figureLock;
     CFTimeInterval startedAt;
     CFTimeInterval backgroundAt;
     CFTimeInterval lastHUDTime;
@@ -974,6 +999,32 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     [skinControls reset]; [actionControls reset];
     // Discard pending short-tap latches, then restore any hardware-owned holds.
     buttons.Clear(); uiButtonMask=0; [inputHub clearSurfaces];
+}
+- (void)displayChanged:(NSNotification*)notification { [self.view setNeedsLayout]; }
+- (void)editScreenLayout:(UINavigationController*)navigation {
+    CaraScreenEditor* editor=[CaraScreenEditor new];
+    editor.deviceSize=self.view.safeAreaLayoutGuide.layoutFrame.size;
+    editor.initialMode=CaraExternalHost?2:(inputHub.controllerConnected?1:0);
+    __weak EmulatorController* owner=self;
+    editor.saved=^{ [owner.view setNeedsLayout]; };
+    editor.skinFrames=^CaraScreenPair(NSInteger mode,BOOL wide,CGRect area) {
+        EmulatorController* c=owner;
+        if (!c) return CaraDefaultPair(area);
+        BOOL physical=mode==1 && [NSUserDefaults.standardUserDefaults boolForKey:@"physicalControllerAutoSkin"];
+        CaraSkin* skin=physical?(wide?c->controllerLandscapeSkin:c->controllerPortraitSkin):(wide?c->landscapeSkin:c->portraitSkin);
+        NSDictionary* rep=[skin representationForPad:UIDevice.currentDevice.userInterfaceIdiom==UIUserInterfaceIdiomPad landscape:wide];
+        if (!rep && physical) rep=CaraControllerSkinRepresentation(wide);
+        if (!rep) return CaraDefaultPair(area);
+        CGSize size=CGSizeMake([rep[@"mappingSize"][@"width"] doubleValue],[rep[@"mappingSize"][@"height"] doubleValue]);
+        CGRect art=CaraAspectFit(size,area);
+        auto frame=[&](int i) {
+            CGRect r=CaraAspectFit(CGSizeMake(i?320:400,240),CaraSkinRect(rep[@"screens"][i][@"outputFrame"]));
+            CGFloat scale=art.size.width/size.width;
+            return CGRectMake(art.origin.x+r.origin.x*scale,art.origin.y+r.origin.y*scale,r.size.width*scale,r.size.height*scale);
+        };
+        return CaraScreenPair{frame(0),frame(1)};
+    };
+    [navigation pushViewController:editor animated:YES];
 }
 - (void)reloadActionLayout {
     NSDictionary* saved=gameURL?[libraryStore metadataForGame:gameURL][@"actionLayout"]:nil;
@@ -1138,7 +1189,11 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     [self.view addSubview:top]; [self.view addSubview:bottom];
 #ifdef CARA_IOS_GLES
     gpuSurface=[[CaraGPUView alloc] initWithFrame:self.view.bounds];
-    [self.view addSubview:gpuSurface];
+    displayContainer=[[UIView alloc] initWithFrame:self.view.bounds];
+    displayContainer.userInteractionEnabled=NO;
+    [self.view addSubview:displayContainer];
+    [displayContainer addSubview:gpuSurface];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(displayChanged:) name:CaraDisplayChanged object:nil];
     presentationLink=[CADisplayLink displayLinkWithTarget:[CaraDisplayClock new] selector:@selector(tick:)];
     if (@available(iOS 15.0,*)) presentationLink.preferredFrameRateRange=CAFrameRateRangeMake(60,60,60);
     else presentationLink.preferredFramesPerSecond=60;
@@ -1157,6 +1212,14 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     const char* inputLock=std::getenv("CARA_BENCHMARK_INPUT_LOCK");
     const bool benchmarkInputLock=std::getenv("CARA_BENCHMARK_FRAMES") && inputLock && std::strcmp(inputLock,"1")==0;
     inputHub=[[CaraInputHub alloc] initWithDefaults:NSUserDefaults.standardUserDefaults];
+    menuNavigation=[CaraMenuNavigation new];
+    inputHub.navigationPressed=^(NSString* button) {
+        EmulatorController* c=weakSelf;
+        if (!c || c->backgroundAt>0 || c->openingGame) return;
+        UIViewController* root=c.presentedViewController;
+        if (!root && c->libraryVisible) root=c->libraryNavigation;
+        if (root) [c->menuNavigation press:button from:root];
+    };
     stylusCursor=[[UIView alloc] initWithFrame:CGRectMake(0,0,16,16)];
     stylusCursor.hidden=YES;
     stylusCursor.userInteractionEnabled=NO;
@@ -1192,10 +1255,11 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
         CGPoint touch=controller->inputHub.touchPoint;
         if (controller->emuWindow) controller->emuWindow->touch=touch.x<0 ? -1 : int(unsigned(touch.x) | (unsigned(touch.y)<<16));
     };
-    skinControls.inputChanged=^(NSSet<NSString*>* pressed,CGPoint circle,CGPoint cstick,CGPoint touch) { EmulatorController* c=weakSelf; if(c) [c->inputHub updateSurface:@"skin" buttons:pressed circle:circle cstick:cstick touch:touch]; };
+    skinControls.inputChanged=^(NSSet<NSString*>* pressed,CGPoint circle,CGPoint cstick,CGPoint touch) { EmulatorController* c=weakSelf; [c touchFeedback:pressed actions:NO]; if(c) [c->inputHub updateSurface:@"skin" buttons:pressed circle:circle cstick:cstick touch:touch]; };
+    [self installHandheldOptions];
     skinControls.menuPressed=^{ [weakSelf showMenu]; };
     actionControls=[[CaraActionControls alloc] initWithFrame:CGRectZero]; [self.view addSubview:actionControls];
-    actionControls.inputChanged=^(NSSet<NSString*>* pressed,CGPoint circle,CGPoint cstick) { EmulatorController* c=weakSelf; if(c) [c->inputHub updateSurface:@"actions" buttons:pressed circle:circle cstick:cstick touch:CGPointMake(-1,-1)]; };
+    actionControls.inputChanged=^(NSSet<NSString*>* pressed,CGPoint circle,CGPoint cstick) { EmulatorController* c=weakSelf; [c touchFeedback:pressed actions:YES]; if(c) [c->inputHub updateSurface:@"actions" buttons:pressed circle:circle cstick:cstick touch:CGPointMake(-1,-1)]; };
     inputHub.commandChanged=^(NSString* command,BOOL down) {
         EmulatorController* controller=weakSelf;
         if (!controller) return;
@@ -1217,6 +1281,13 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     fastForwardButton.hidden=YES;
     [fastForwardButton addTarget:self action:@selector(toggleFastForward) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:fastForwardButton];
+#ifdef CARA_IOS_GLES
+    movieButton=[UIButton buttonWithType:UIButtonTypeSystem];
+    movieButton.accessibilityIdentifier=@"gameplay-record-button";
+    movieButton.hidden=YES;
+    [movieButton addTarget:self action:@selector(toggleMovie) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:movieButton];
+#endif
     status=[UILabel new]; status.text=@"Stopped";
     status.font=[UIFont monospacedDigitSystemFontOfSize:13 weight:UIFontWeightMedium]; status.textColor=[UIColor colorWithRed:.7 green:.8 blue:.7 alpha:1];
     status.numberOfLines=2; status.userInteractionEnabled=NO; status.hidden=YES;
@@ -1241,6 +1312,27 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
         }];
     }
 }
+- (void)scanFigure {
+    if (!figureReader) figureReader=[CaraFigureReader new];
+    __weak EmulatorController* owner=self;
+    const auto generation=sessionGeneration;
+    [figureReader begin:^(const Cara::iOS::FigureIdentity* figure,NSString* error){
+        EmulatorController* c=owner;
+        if (!c || generation!=c->sessionGeneration || c->stop || !c->gameLoaded) return;
+        if (figure) {
+            std::lock_guard lock(c->figureLock);
+            c->pendingFigure=*figure;
+            c->figureCommand.store(1,std::memory_order_release);
+        }
+        if (error.length) {
+            UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Scan unavailable" message:error preferredStyle:UIAlertControllerStyleAlert];
+            [alert addAction:[UIAlertAction cara_actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction*){ [owner resumeFromMenu]; }]];
+            [c presentViewController:alert animated:YES completion:nil];
+        } else [c resumeFromMenu];
+    }];
+}
+#include "handheld_controls.inc"
+
 - (void)updateFastForwardButton {
     const BOOL active=fastForwardToggled.load() || fastForwardHeld.load();
     fastForwardButton.selected=active;
@@ -1297,9 +1389,18 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     [self updateDeviceSensors];
     libraryNavigation.view.frame=self.view.bounds;
 #ifdef CARA_IOS_GLES
-    gpuSurface.frame=self.view.bounds;
+    UIView* external=CaraExternalHost;
+    if (CGRectIsEmpty(external.safeAreaLayoutGuide.layoutFrame)) external=nil;
+    UIView* host=external?:self.view;
+    if (displayContainer.superview!=host) {
+        if (external) [external addSubview:displayContainer];
+        else [self.view insertSubview:displayContainer belowSubview:skinArt];
+    }
+    displayContainer.frame=host.bounds;
+    gpuSurface.frame=displayContainer.bounds;
+    gpuSurface.contentScaleFactor=host.window.windowScene.screen.scale?:UIScreen.mainScreen.scale;
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
-    metalLcdSurface.frame=self.view.bounds;
+    metalLcdSurface.frame=displayContainer.bounds;
     metalLcdSurface.contentScaleFactor=gpuSurface.contentScaleFactor;
 #endif
 #endif
@@ -1353,7 +1454,23 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     }
     skinArt.frame=canvas; skinControls.frame=canvas; [skinControls setNeedsDisplay];
     const auto convert=[&](CGRect r) { return CGRectMake(canvas.origin.x+r.origin.x/mapping.width*canvas.size.width,canvas.origin.y+r.origin.y/mapping.height*canvas.size.height,r.size.width/mapping.width*canvas.size.width,r.size.height/mapping.height*canvas.size.height); };
-    top.frame=convert(skinControls.upperScreen); bottom.frame=convert(skinControls.lowerScreen);
+    CaraScreenPair pair={convert(skinControls.upperScreen),convert(skinControls.lowerScreen)};
+    BOOL custom=CaraDecodePair([NSUserDefaults.standardUserDefaults arrayForKey:CaraScreenKey(inputHub.controllerConnected?1:0,landscape)],safe,pair);
+    top.frame=pair.upper; bottom.frame=pair.lower;
+    CGRect touchFrame=CGRectZero;
+    if (custom && !CGRectIsEmpty(canvas)) {
+        UIBezierPath* path=[UIBezierPath bezierPathWithRect:skinArt.bounds];
+        for (CGRect screen : (CGRect[]){pair.upper,pair.lower})
+            [path appendPath:[UIBezierPath bezierPathWithRect:CGRectOffset(screen,-canvas.origin.x,-canvas.origin.y)]];
+        CAShapeLayer* mask=[CAShapeLayer layer]; mask.path=path.CGPath; mask.fillRule=kCAFillRuleEvenOdd;
+        skinArt.layer.mask=mask;
+        CGFloat sx=mapping.width/canvas.size.width,sy=mapping.height/canvas.size.height;
+        touchFrame=CGRectMake((pair.lower.origin.x-canvas.origin.x)*sx,(pair.lower.origin.y-canvas.origin.y)*sy,
+            pair.lower.size.width*sx,pair.lower.size.height*sy);
+    } else skinArt.layer.mask=nil;
+    if (!CGRectEqualToRect(touchFrame,skinControls.customTouchScreen)) {
+        [skinControls reset]; skinControls.customTouchScreen=touchFrame;
+    }
     [self refreshStylus];
     const BOOL phone=self.traitCollection.userInterfaceIdiom==UIUserInterfaceIdiomPhone;
     const CGRect skinMenu=phone?CaraSkinTouchMenuFrame(rep):CGRectNull;
@@ -1391,9 +1508,15 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     statusIndicator.frame=hud.indicator;
     status.adjustsFontSizeToFitWidth=YES; status.minimumScaleFactor=0.7;
 #ifdef CARA_IOS_GLES
+    [self layoutMovieButton];
     const auto upscale = Cara::LCDUpscaleFactor(
         [CaraEmulationValue(@"losslessScreenScale") integerValue]);
-    if (emuWindow) emuWindow->SetDisplayLayout(top.frame, bottom.frame, self.view.bounds.size,
+    if (external) {
+        CGRect area=external.safeAreaLayoutGuide.layoutFrame;
+        pair=CaraDefaultPair(area);
+        CaraDecodePair([NSUserDefaults.standardUserDefaults arrayForKey:CaraScreenKey(2,area.size.width>area.size.height)],area,pair);
+    }
+    if (emuWindow) emuWindow->SetDisplayLayout(pair.upper, pair.lower, host.bounds.size,
                                               gpuSurface.contentScaleFactor, upscale);
 #endif
 }
@@ -1408,11 +1531,11 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     UIAlertController* limits=[UIAlertController alertControllerWithTitle:@"Maximum speed" message:@"Limits game speed. 100% is the default." preferredStyle:UIAlertControllerStyleAlert];
     for (NSUInteger percent : {100u,105u,125u,150u,200u}) {
         NSString* title=[NSString stringWithFormat:@"%@%lu%%%@",maximumSpeedLimit.load()==percent?@"✓ ":@"",(unsigned long)percent,percent==100?@" (Default)":@""];
-        [limits addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) {
+        [limits addAction:[UIAlertAction cara_actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) {
             [self setMaximumSpeedPercent:percent]; [self resumeFromMenu];
         }]];
     }
-    [limits addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* action) { [self resumeFromMenu]; }]];
+    [limits addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* action) { [self resumeFromMenu]; }]];
     [self presentViewController:limits animated:YES completion:nil];
 }
 - (Cara::SessionPresentation)sessionPresentation {
@@ -1431,7 +1554,13 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     Cara::SetIOSDeviceSensorContext([self sessionPresentation]==Cara::SessionPresentation::Running &&
         !menuVisible && !libraryVisible && scene.activationState==UISceneActivationStateForegroundActive,orientation);
 }
+- (void)trackCurrentGame {
+    if (!libraryStore || std::getenv("CARA_BENCHMARK_FRAMES")) return;
+    BOOL active=running && gameLoaded && !stop && !paused && backgroundAt<=0 && !libraryVisible && !menuVisible;
+    [libraryStore trackPlayingGame:active?gameURL:nil uptime:NSProcessInfo.processInfo.systemUptime];
+}
 - (void)updateSessionPresentation {
+    [self trackCurrentGame];
     const auto state=[self sessionPresentation];
     [self updateDeviceSensors];
     if (deviceStatusHUD) {
@@ -1444,8 +1573,10 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
         }
     }
     const auto overlay=Cara::OverlayPolicy(state==Cara::SessionPresentation::Running,libraryVisible,menuVisible,backgroundAt>0,[self relayKeepsRunning]);
+    if (!overlay.accept_game_input) movieButton.hidden=YES;
     const BOOL acceptsInput=overlay.accept_game_input;
     BOOL wasAcceptingInput=inputHub.active; inputHub.active=acceptsInput;
+    if (acceptsInput || backgroundAt>0) [menuNavigation reset];
     if (wasAcceptingInput && !acceptsInput) [self resetSkinInput];
     actionControls.userInteractionEnabled=overlay.accept_game_input;
     NSString* label=[NSString stringWithUTF8String:Cara::SessionPresentationLabel(state)];
@@ -1517,7 +1648,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
                     }
                     alert.title=issue ? @"Game file issue" : @"File recognized";
                     alert.message=issue ?: @"The game headers passed inspection. This check doesn’t test gameplay.";
-                    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+                    [alert addAction:[UIAlertAction cara_actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
                 });
             }];
         };
@@ -1564,7 +1695,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
 - (void)shellError:(NSString*)title message:(NSString*)message {
     status.text=message;
     UIAlertController* alert=[UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { [self resumeFromMenu]; }]];
+    [alert addAction:[UIAlertAction cara_actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { [self resumeFromMenu]; }]];
     [self presentViewController:alert animated:YES completion:nil];
 }
 - (void)chooseROMsFolder {
@@ -1728,18 +1859,100 @@ static std::filesystem::path PedometerHistoryPath() {
         }
     });
 }
-- (void)finishMovie {
+#ifdef CARA_IOS_GLES
+- (BOOL)movieAvailable {
+    return running && gameLoaded && !stop
+#ifdef CARA_PRIVATE_IOS_METAL_LCD
+        && emuWindow && !emuWindow->native_metal_only
+#endif
+        && !Cara::Movie::Finishing();
+}
+- (void)layoutMovieButton {
+    movieButton.hidden=YES;
+    if (![NSUserDefaults.standardUserDefaults boolForKey:@"recordButtonEnabled"] ||
+        menuVisible || libraryVisible || ![self movieAvailable] ||
+        [self sessionPresentation]!=Cara::SessionPresentation::Running) return;
+    const CGRect safe=CGRectInset(self.view.safeAreaLayoutGuide.layoutFrame,4,4);
+    // Prefer an empty spot near the top edge. Allow a translucent overlap on
+    // the upper LCD only if the skin leaves no room for a full touch target.
+    CGRect fallback=CGRectNull;
+    for (int row=0; row<3 && movieButton.hidden; ++row) {
+        CGFloat y=row==2?CGRectGetMaxY(safe)-44:CGRectGetMinY(safe)+row*48;
+        for (CGFloat x=CGRectGetMaxX(safe)-44; x>=CGRectGetMinX(safe); x-=24) {
+            CGRect rect=CGRectMake(x,y,44,44);
+            if (!CGRectContainsRect(safe,rect) || CGRectIntersectsRect(rect,bottom.frame)) continue;
+            BOOL occupied=NO;
+            for (UIView* view in @[fastForwardButton,menuFallback,performanceHUD,deviceStatusHUD,statusIndicator])
+                if (!view.hidden && CGRectIntersectsRect(rect,view.frame)) { occupied=YES; break; }
+            if (occupied) continue;
+            for (UIView* controls in @[skinControls,actionControls]) {
+                if (controls.hidden) continue;
+                for (int i=0;i<9;++i) {
+                    CGPoint point=CGPointMake(x+2+20*(i%3),y+2+20*(i/3));
+                    if ([controls pointInside:[controls convertPoint:point fromView:self.view] withEvent:nil]) { occupied=YES; break; }
+                }
+                if (occupied) break;
+            }
+            if (occupied) continue;
+            if (CGRectIntersectsRect(rect,top.frame)) {
+                if (CGRectIsNull(fallback)) fallback=rect;
+                continue;
+            }
+            movieButton.frame=rect; movieButton.hidden=NO; break;
+        }
+    }
+    if (movieButton.hidden && !CGRectIsNull(fallback)) { movieButton.frame=fallback; movieButton.hidden=NO; }
+    BOOL active=Cara::Movie::Recording();
+    UIButtonConfiguration* style=[UIButtonConfiguration filledButtonConfiguration];
+    style.cornerStyle=UIButtonConfigurationCornerStyleCapsule;
+    style.contentInsets=NSDirectionalEdgeInsetsZero;
+    style.baseBackgroundColor=active?UIColor.systemRedColor:[UIColor.blackColor colorWithAlphaComponent:.72];
+    style.baseForegroundColor=active?UIColor.whiteColor:UIColor.systemRedColor;
+    style.image=[UIImage systemImageNamed:active?@"stop.fill":@"record.circle"];
+    movieButton.configuration=style;
+    movieButton.accessibilityLabel=active?@"Stop recording and share MP4":@"Record gameplay";
+}
+- (void)shareMovie:(NSURL*)url {
+    if (!url || ![url checkResourceIsReachableAndReturnError:nil]) {
+        [self shellError:@"Recording unavailable" message:@"The recording was moved or deleted."]; return;
+    }
+    UIActivityViewController* sheet=[[UIActivityViewController alloc] initWithActivityItems:@[url] applicationActivities:nil];
+    sheet.popoverPresentationController.sourceView=self.view;
+    sheet.popoverPresentationController.sourceRect=movieButton.hidden?
+        CGRectMake(CGRectGetMidX(self.view.bounds),CGRectGetMidY(self.view.bounds),1,1):movieButton.frame;
+    __weak EmulatorController* owner=self;
+    sheet.completionWithItemsHandler=^(UIActivityType type,BOOL completed,NSArray* items,NSError* error) {
+        EmulatorController* c=owner; if (!c) return;
+        [c resumeFromMenu];
+        if (error) c->status.text=@"Sharing failed · MP4 saved in Cara → Recordings";
+    };
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+- (void)toggleMovie {
+    if (![self movieAvailable]) return;
+    if (Cara::Movie::Recording()) { [self finishMovieAndShare:YES]; return; }
+    if (NSString* failure=Cara::Movie::StartRecording()) {
+        [self shellError:@"Recording unavailable" message:failure]; return;
+    }
+    sessionNotice=@"Recording MP4";
+    [self updateSessionPresentation];
+}
+#endif
+- (void)finishMovie { [self finishMovieAndShare:NO]; }
+- (void)finishMovieAndShare:(BOOL)share {
 #ifdef CARA_IOS_GLES
     if (!Cara::Movie::Recording()) return;
+    movieButton.hidden=YES;
     const auto generation=sessionGeneration;
     __weak EmulatorController* owner=self;
-    Cara::Movie::Finish(^(NSString* failure) {
+    Cara::Movie::Finish(^(NSString* failure,NSURL* output) {
         EmulatorController* c=owner;
         if (!c || c->sessionGeneration!=generation) return;
         c->sessionNotice=nil;
         [c updateSessionPresentation];
-        if (UIApplication.sharedApplication.applicationState == UIApplicationStateActive)
-            [c shellError:failure ? @"Recording failed" : @"Recording saved"
+        if (UIApplication.sharedApplication.applicationState!=UIApplicationStateActive || c.presentedViewController) return;
+        if (share && output && !c->libraryVisible && !c->stop) [c shareMovie:output];
+        else [c shellError:failure ? @"Recording failed" : @"Recording saved"
                    message:failure ?: @"Find the MP4 in Files → On My iPad or On My iPhone → Cara → Recordings."];
     });
 #endif
@@ -1749,8 +1962,8 @@ static std::filesystem::path PedometerHistoryPath() {
     UIAlertController* prompt = [UIAlertController alertControllerWithTitle:@"Clear the shader cache for all games?"
         message:@"Games may pause while shaders rebuild. This won’t affect your games or saves."
         preferredStyle:UIAlertControllerStyleAlert];
-    [prompt addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-    [prompt addAction:[UIAlertAction actionWithTitle:@"Clear Cache" style:UIAlertActionStyleDestructive
+    [prompt addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [prompt addAction:[UIAlertAction cara_actionWithTitle:@"Clear Cache" style:UIAlertActionStyleDestructive
         handler:^(UIAlertAction*) {
             if (self->running || self->openingGame) return;
             const auto result = Cara::AppleShaderStorage::Inspect(CaraCoreUserPath(), true);
@@ -1776,6 +1989,17 @@ static std::filesystem::path PedometerHistoryPath() {
             [game insertObject:@{@"title":@"Game settings",@"symbol":@"gamecontroller",@"keepOpen":@YES,
                 @"action":^{ [owner showGameSettings:url navigation:(UINavigationController*)owner.presentedViewController]; }} atIndex:0];
         }
+        if (NFCTagReaderSession.readingAvailable) {
+            [game addObject:action(@"Scan amiibo",@"wave.3.right",gameLoaded,^{ [owner scanFigure]; })];
+            [game addObject:action(@"Remove amiibo",@"eject",gameLoaded,^{
+                EmulatorController* c=owner;
+                if (!c) return;
+                { std::lock_guard lock(c->figureLock); c->figureCommand=2; }
+                [c resumeFromMenu];
+            })];
+        }
+        if (rewindBudgetMiB.load() && !multiplayerSession.load())
+            [game addObject:action(@"Rewind",@"gobackward",gameLoaded,^{ [owner rewindOnce]; [owner resumeFromMenu]; })];
         if (std::getenv("CARA_PROFILE_CHECKPOINT")) [game addObject:action(@"Capture comparison checkpoint",@"camera.viewfinder",YES,^{ EmulatorController* controller=owner; if (controller) stateCommand.store(101,std::memory_order_release); })];
         NSMutableDictionary* stopRow=[action(@"Stop game",@"stop.circle",YES,^{ [owner stopGame]; [owner showLibrary]; }) mutableCopy]; stopRow[@"destructive"]=@YES; [game addObject:stopRow];
         [sections addObject:@{@"title":@"Current game",@"rows":game,@"footer":@"Keep using in-game saves. Save states require a matching Cara engine build, game revision, and system mode."}];
@@ -1852,6 +2076,9 @@ static std::filesystem::path PedometerHistoryPath() {
 #ifdef CARA_IOS_GLES
     NSUserDefaults* displayDefaults = NSUserDefaults.standardUserDefaults;
     NSMutableArray* display = [NSMutableArray array];
+    [display addObject:@{@"title":@"Edit screen layout",@"symbol":@"rectangle.3.group",
+        @"subtitle":@"Move and resize each screen for touch, a controller or a second display.",
+        @"keepOpen":@YES,@"action":^{ [owner editScreenLayout:(UINavigationController*)owner.presentedViewController]; }}];
     const unsigned resolution=CaraResolution(nil,displayDefaults);
     for (unsigned factor=1;factor<=4;++factor) {
         [display addObject:@{@"title":[NSString stringWithFormat:@"%u× Native Resolution",factor],
@@ -1905,7 +2132,7 @@ static std::filesystem::path PedometerHistoryPath() {
             [owner applySavedPlayPolicy];
         }}];
     [general addObject:@{@"title":@"Fast Forward button",@"symbol":@"forward.fill",
-        @"subtitle":@"Show FF beside the time and battery. Tap it to run as fast as this device allows.",
+        @"subtitle":@"Show FF beside the time and battery. Tap it to switch speeds.",
         @"value":@([NSUserDefaults.standardUserDefaults boolForKey:@"fastForwardButtonEnabled"]),
         @"change":^(BOOL on) {
             EmulatorController* c=owner;
@@ -1916,25 +2143,26 @@ static std::filesystem::path PedometerHistoryPath() {
             [c.view setNeedsLayout];
         }}];
 #ifdef CARA_IOS_GLES
-    const BOOL canRecord=running && gameLoaded && !stop
-#ifdef CARA_PRIVATE_IOS_METAL_LCD
-        && emuWindow && !emuWindow->native_metal_only
-#endif
-        && !Cara::Movie::Finishing();
+    [general addObject:@{@"title":@"Recording button",@"symbol":@"record.circle",
+        @"subtitle":@"Tap once to record both screens and game audio. Tap again to save and share the MP4.",
+        @"value":@([NSUserDefaults.standardUserDefaults boolForKey:@"recordButtonEnabled"]),
+        @"change":^(BOOL on) {
+            [NSUserDefaults.standardUserDefaults setBool:on forKey:@"recordButtonEnabled"];
+            [owner.view setNeedsLayout];
+        }}];
+    if (NSURL* latest=Cara::Movie::LatestMovie()) {
+        [general addObject:@{@"title":@"Share latest recording",@"symbol":@"square.and.arrow.up",
+            @"subtitle":latest.lastPathComponent,@"action":^{ [owner shareMovie:latest]; }}];
+    }
+    const BOOL canRecord=[self movieAvailable];
     const BOOL recording=Cara::Movie::Recording();
-    [general addObject:@{@"title":recording?@"Stop Recording":@"Start Recording",
+    [general addObject:@{@"title":recording?@"Stop Recording and Share":@"Start Recording",
         @"subtitle":canRecord?@"Save both screens and game audio as an MP4 in Cara → Recordings.":@"Open a game to record an MP4.",
         @"symbol":recording?@"stop.circle.fill":@"record.circle",@"enabled":@(canRecord),
         @"action":^{
             EmulatorController* c=owner;
-            if (!c || !c->running || !c->gameLoaded || c->stop) return;
-            if (Cara::Movie::Recording()) [c finishMovie];
-            else if (NSString* failure=Cara::Movie::StartRecording())
-                [c shellError:@"Recording unavailable" message:failure];
-            else {
-                c->sessionNotice=@"Recording MP4";
-                [c updateSessionPresentation];
-            }
+            [c resumeFromMenu];
+            [c toggleMovie];
         }}];
     if (!running && !openingGame) [general addObject:@{
         @"title":@"Record next game from first frame",@"symbol":@"record.circle",
@@ -1948,10 +2176,25 @@ static std::filesystem::path PedometerHistoryPath() {
                 UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Game Mode"
                     message:@"In Control Center, open Game Overlay → Controls to change Game Mode."
                     preferredStyle:UIAlertControllerStyleAlert];
-                [alert addAction:[UIAlertAction actionWithTitle:@"Done" style:UIAlertActionStyleDefault handler:nil]];
+                [alert addAction:[UIAlertAction cara_actionWithTitle:@"Done" style:UIAlertActionStyleDefault handler:nil]];
                 [owner.presentedViewController presentViewController:alert animated:YES completion:nil];
             }}];
     }
+    if (stopped && NFCTagReaderSession.readingAvailable) {
+        [general addObject:action(@"Test amiibo reader",@"wave.3.right",YES,^{
+            EmulatorController* c=owner;
+            if (!c) return;
+            if (!c->figureReader) c->figureReader=[CaraFigureReader new];
+            [c->figureReader begin:^(const Cara::iOS::FigureIdentity* figure,NSString* error){
+                if (figure) {
+                    NSString* info=[NSString stringWithFormat:@"Read model %04X. Open an amiibo-compatible game to use the figure.",unsigned(figure->model[4])*256+figure->model[5]];
+                    [owner shellError:@"Figure detected" message:info];
+                } else if (error.length) [owner shellError:@"Reader unavailable" message:error];
+                else [owner resumeFromMenu];
+            }];
+        })];
+    }
+    [general addObjectsFromArray:[self handheldRows]];
     [sections addObject:@{@"title":@"General",@"rows":general}];
     [sections addObject:@{@"title":@"Audio",@"rows":@[
         @{@"title":@"Audio stretching",@"subtitle":@"Adjust audio when emulation speed varies.",@"symbol":@"waveform",@"value":@(stretchAudio.load()),@"change":^(BOOL on) { EmulatorController* c=owner; if (!c) return; c->stretchAudio=on; c->stretchAudioDirty=true; [NSUserDefaults.standardUserDefaults setBool:on forKey:@"audioStretching"]; }},
@@ -2055,9 +2298,9 @@ static std::filesystem::path PedometerHistoryPath() {
     UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Open game for Online Rooms"
         message:@"Cara checks the game hash and installed version after the game loads."
         preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     __weak EmulatorController* owner=self;
-    [alert addAction:[UIAlertAction actionWithTitle:@"Open Game" style:UIAlertActionStyleDefault
+    [alert addAction:[UIAlertAction cara_actionWithTitle:@"Open Game" style:UIAlertActionStyleDefault
                                           handler:^(UIAlertAction* action) {
         [navigation dismissViewControllerAnimated:YES completion:^{
             EmulatorController* c=owner;
@@ -2075,7 +2318,7 @@ static std::filesystem::path PedometerHistoryPath() {
         UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Game hash unavailable"
             message:@"Cara needs a Nintendo 3DS game with a readable game hash and version to use Online Rooms."
             preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) {
+        [alert addAction:[UIAlertAction cara_actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) {
             if (!navigation) [self resumeFromMenu];
         }]];
         if (navigation) [navigation presentViewController:alert animated:YES completion:nil];
@@ -2201,29 +2444,44 @@ static std::filesystem::path PedometerHistoryPath() {
             [NSUserDefaults.standardUserDefaults objectForKey:@"playMode"]);
         const auto checkpoint = CaraSuspendCheckpointURL(CaraSuspendDirectory(), info[@"gameHash"],
                                                          timing.render, timing.transfer);
-        NSDate* date = CaraCompatibleSuspendCheckpoint(checkpoint, info[@"gameHash"],
-            [NSString stringWithUTF8String:Core::GetSaveStateBuildFingerprint()], [info[@"new3DS"] boolValue],
-            std::strcmp(CaraSelectedCPUBackend(), "dyncom") == 0 ? 1 : 0);
+        NSURL* resume=CaraInstantResumeURL(checkpoint,info[@"titleID"],[info[@"new3DS"] boolValue],
+            std::strcmp(CaraSelectedCPUBackend(),"dyncom")==0 ? 1 : 0);
         NSNumber* enabled=info[@"overrides"][@"instantResume"] ?:
             [NSUserDefaults.standardUserDefaults objectForKey:@"instantResume"];
-        if (enabled.boolValue) {
-            NSDate* automatic=CaraInstantResumeDate(checkpoint,info[@"titleID"],info[@"gameHash"],
-                [NSString stringWithUTF8String:Core::GetSaveStateBuildFingerprint()], [info[@"new3DS"] boolValue],
-                std::strcmp(CaraSelectedCPUBackend(), "dyncom")==0 ? 1 : 0);
-            if (automatic) [records addObject:@{@"automatic":@YES,@"compatible":@YES,
-                @"subtitle":[NSDateFormatter localizedStringFromDate:automatic
-                    dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle]}];
+        NSMutableSet* listed=[NSMutableSet new];
+        NSDictionary* automatic=nil;
+        for (NSDictionary* entry in [catalog historyForResume:resume suspend:checkpoint]) {
+            NSMutableDictionary* item=[entry mutableCopy];
+            if (item[@"jpeg"]) item[@"preview"]=[UIImage imageWithData:item[@"jpeg"] scale:3];
+            [item removeObjectForKey:@"jpeg"];
+            NSString* kind=item[@"kind"];
+            if ([kind isEqual:@"suspend"]) {
+                NSMutableDictionary* shortcut=[item mutableCopy];
+                shortcut[@"suspended"]=@YES;
+                [shortcut removeObjectForKey:@"history"];
+                [records addObject:shortcut];
+            }
+            if (enabled.boolValue && ([kind isEqual:@"latest"] || (!automatic && [kind isEqual:@"previous"])))
+                automatic=item;
+            // Suspend and Instant Resume can be two names for a single checkpoint.
+            if (![listed containsObject:item[@"header"]]) {
+                [records addObject:item];
+                [listed addObject:item[@"header"]];
+            }
         }
-        if (date) [records addObject:@{@"filename":CaraSuspendSelection, @"suspended":@YES,
-            @"compatible":@YES, @"subtitle":[NSDateFormatter localizedStringFromDate:date
-                dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle]}];
+        if (automatic) {
+            NSMutableDictionary* shortcut=[automatic mutableCopy];
+            shortcut[@"automatic"]=@YES;
+            [shortcut removeObjectForKey:@"history"];
+            [records insertObject:shortcut atIndex:0];
+        }
     }
     for (CaraStateRecord* state in catalog.records) {
         NSURL* file=[catalog urlForFilename:state.filename];
         NSString* slot=state.filename.stringByDeletingPathExtension.pathExtension;
         NSString* title=slot.integerValue && [state.name isEqual:@"Save state"]
             ? [NSString stringWithFormat:@"Slot %ld",(long)slot.integerValue] : state.name;
-        NSMutableDictionary* item=[@{@"title":title,@"filename":state.filename,
+        NSMutableDictionary* item=[@{@"title":title,@"filename":state.filename,@"date":state.date,
             @"compatible":@(state.compatible && sameRevision),@"locked":@(state.locked),
             @"subtitle":[NSString stringWithFormat:@"%@ · %@",
                 [NSDateFormatter localizedStringFromDate:state.date dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle],
@@ -2255,6 +2513,17 @@ static std::filesystem::path PedometerHistoryPath() {
     __weak EmulatorController* owner=self;
     void(^save)(NSString*,id)=^(NSString* key,id value) { values[key]=value; EmulatorController* c=owner; if(!c) return; [c->libraryStore setMetadata:@{@"overrides":values} forGame:url]; if([c->gameURL.URLByStandardizingPath isEqual:url.URLByStandardizingPath]) { CaraGameOverrides=[values copy]; [c applySavedPlayPolicy]; c->stretchAudio=[CaraEmulationValue(@"audioStretching") boolValue]; c->stretchAudioDirty=true; } };
     id(^value)(NSString*)=^id(NSString* key) { return values[key]?:[NSUserDefaults.standardUserDefaults objectForKey:key]; };
+    NSString* titleID=[libraryStore metadataForGame:url][@"titleID"];
+    NSMutableArray* installed=[NSMutableArray new];
+    unsigned long long base=0;
+    if (titleID.length==16 && [[NSScanner scannerWithString:titleID] scanHexLongLong:&base] && (base>>32)==0x40000 && !openingGame) {
+        for (u64 type : {0x4000eULL,0x4008cULL}) {
+            u64 tid=(type<<32)|(base&0xffffffffULL);
+            auto folder=Service::AM::GetTitlePath(Service::AM::GetTitleMediaType(tid),tid)+"content/";
+            BOOL present=[NSFileManager.defaultManager fileExistsAtPath:[NSString stringWithUTF8String:folder.c_str()]];
+            [installed addObject:@{@"title":type==0x4000e?@"Game update":@"DLC",@"symbol":@"shippingbox",@"subtitle":present?@"Installed":@"Not installed"}];
+        }
+    }
     settings.sectionsProvider=^NSArray* {
     BOOL accuracy=[value(@"playMode") isEqual:@"accuracy"];
 #ifdef CARA_IOS_GLES
@@ -2283,6 +2552,7 @@ static std::filesystem::path PedometerHistoryPath() {
 #ifdef CARA_IOS_GLES
     @{@"title":@"Display",@"rows":display,@"footer":@"Reopen the game to change 3D resolution. Higher settings need more memory."},
 #endif
+    @{@"title":@"Game content",@"rows":installed,@"footer":installed.count?@"Use Add Games to open an update or DLC package in Files. Install while the game is stopped.":@"Open the game once to check for installed updates and DLC."},
     @{@"title":@"Touch controls",@"rows":@[CaraActionLayoutSettingsRow(^{ EmulatorController* c=owner; if (c) [c editActionLayout:url navigation:weakSettings.navigationController]; })]},@{@"title":@"Emulation",@"rows":@[
         @{@"title":@"Instant Resume",@"value":@([value(@"instantResume") boolValue]),
           @"change":^(BOOL on) { save(@"instantResume",@(on)); }},
@@ -2325,7 +2595,8 @@ static std::filesystem::path PedometerHistoryPath() {
         return;
     }
     NSMutableDictionary* records=[NSMutableDictionary new];
-    for (NSDictionary* item in [self libraryStatesForGame:gameURL])
+    NSArray* allStates=[self libraryStatesForGame:gameURL];
+    for (NSDictionary* item in allStates)
         if (item[@"filename"]) records[item[@"filename"]]=item;
     NSURL* folder=[NSURL fileURLWithPath:[NSString stringWithUTF8String:FileUtil::GetUserPath(FileUtil::UserPath::StatesDir).c_str()] isDirectory:YES];
     CaraSettingsController* picker=[CaraSettingsController new];
@@ -2366,18 +2637,48 @@ static std::filesystem::path PedometerHistoryPath() {
             if (!occupied) { submit(); return; }
             UIAlertController* alert=[UIAlertController alertControllerWithTitle:
                 [NSString stringWithFormat:saving?@"Replace slot %u?":@"Load slot %u?",slot]
-                message:saving?@"The current checkpoint in this slot will be replaced.":@"Any unsaved progress since this checkpoint will be lost."
+                message:saving?@"The current checkpoint in this slot will be replaced.":@"Your current progress will be kept in Save History until the next load. In-game saves stay unchanged."
                 preferredStyle:UIAlertControllerStyleAlert];
-            [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-            [alert addAction:[UIAlertAction actionWithTitle:saving?@"Replace":@"Load"
+            [alert addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+            [alert addAction:[UIAlertAction cara_actionWithTitle:saving?@"Replace":@"Load"
                 style:saving?UIAlertActionStyleDestructive:UIAlertActionStyleDefault
                 handler:^(UIAlertAction*) { submit(); }]];
             [weakPicker presentViewController:alert animated:YES completion:nil];
         };
         [rows addObject:row];
     }
-    picker.sections=@[@{@"title":gameURL.lastPathComponent.stringByDeletingPathExtension,
+    NSMutableArray* sections=[NSMutableArray new];
+    if (!saving) {
+        NSMutableArray* history=[NSMutableArray new];
+        for (NSDictionary* item in allStates) {
+            if (![item[@"history"] boolValue]) continue;
+            NSMutableDictionary* row=[@{@"title":item[@"title"],@"subtitle":item[@"subtitle"],
+                @"symbol":@"clock.arrow.circlepath",@"keepOpen":@YES} mutableCopy];
+            if (item[@"preview"]) row[@"preview"]=item[@"preview"];
+            row[@"action"]=^{
+                UIAlertController* confirm=[UIAlertController alertControllerWithTitle:item[@"title"]
+                    message:@"Restore this checkpoint? Your current progress will be kept until the next load. In-game saves stay unchanged."
+                    preferredStyle:UIAlertControllerStyleAlert];
+                [confirm addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+                [confirm addAction:[UIAlertAction cara_actionWithTitle:@"Restore" style:UIAlertActionStyleDefault handler:^(UIAlertAction*) {
+                    [weakPicker dismissViewControllerAnimated:YES completion:^{
+                        EmulatorController* c=owner;
+                        if (!c || generation!=c->sessionGeneration || !c->running || c->stop) return;
+                        c->status.text=@"Restoring checkpoint…";
+                        c->expectedSlotName=item[@"filename"];
+                        stateCommand.store(-103,std::memory_order_release);
+                    }];
+                }]];
+                [weakPicker presentViewController:confirm animated:YES completion:nil];
+            };
+            [history addObject:row];
+        }
+        if (history.count) [sections addObject:@{@"title":@"Save History",@"rows":history,
+            @"footer":@"Recovery points are stored on this device. Restoring leaves numbered slots intact."}];
+    }
+    [sections addObject:@{@"title":gameURL.lastPathComponent.stringByDeletingPathExtension,
         @"rows":rows,@"footer":@"In-game saves are separate. Older checkpoints may have no preview."}];
+    picker.sections=sections;
     picker.finished=^{ [owner resumeFromMenu]; };
     UINavigationController* nav=[[UINavigationController alloc] initWithRootViewController:picker];
     nav.modalPresentationStyle=UIModalPresentationPageSheet;
@@ -2404,6 +2705,10 @@ static std::filesystem::path PedometerHistoryPath() {
     pendingSuspendTask.compare_exchange_strong(pending, UIBackgroundTaskInvalid);
     suspendTask = UIBackgroundTaskInvalid;
     [UIApplication.sharedApplication endBackgroundTask:task];
+}
+- (void)didReceiveMemoryWarning {
+    [super didReceiveMemoryWarning];
+    purgeRewind=true;
 }
 - (void)checkpointSuspendedGame {
     if (!running || stop || std::getenv("CARA_BENCHMARK_FRAMES") ||
@@ -2480,7 +2785,7 @@ static std::filesystem::path PedometerHistoryPath() {
 }
 - (void)skinError:(NSString*)message {
     UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Could not import skin" message:message preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { [self resumeFromMenu]; }]];
+    [alert addAction:[UIAlertAction cara_actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { [self resumeFromMenu]; }]];
     [self presentViewController:alert animated:YES completion:nil];
 }
 - (void)importSkin:(NSURL*)url {
@@ -2564,21 +2869,21 @@ static std::filesystem::path PedometerHistoryPath() {
         if (error) {
             if (self->openingGame) {
                 UIAlertController* offline=[UIAlertController alertControllerWithTitle:@"Sync folder unavailable" message:[error.localizedDescription stringByAppendingString:@"\n\nYou can continue with the saves and states already on this device."] preferredStyle:UIAlertControllerStyleAlert];
-                [offline addAction:[UIAlertAction actionWithTitle:@"Use local data" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { self->launchingOffline=YES; if (completion) completion(YES); }]];
-                [offline addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* action) { [self resumeFromMenu]; if (completion) completion(NO); }]];
+                [offline addAction:[UIAlertAction cara_actionWithTitle:@"Use local data" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { self->launchingOffline=YES; if (completion) completion(YES); }]];
+                [offline addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* action) { [self resumeFromMenu]; if (completion) completion(NO); }]];
                 [self presentViewController:offline animated:YES completion:nil];
             } else { [self shellError:(channel.statesOnly?@"Save states couldn’t sync":@"Saves couldn’t sync") message:error.localizedDescription]; if (completion) completion(NO); }
             return;
         }
         if ([result[@"conflict"] boolValue]) {
             UIAlertController* alert=[UIAlertController alertControllerWithTitle:(channel.statesOnly?@"Choose save states":@"Choose saves") message:@"Both versions are preserved. Choose which complete set to use on this device." preferredStyle:UIAlertControllerStyleAlert];
-            [alert addAction:[UIAlertAction actionWithTitle:@"Keep this device’s version" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { [self syncChannel:channel resolution:@"local" completion:completion]; }]];
+            [alert addAction:[UIAlertAction cara_actionWithTitle:@"Keep this device’s version" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { [self syncChannel:channel resolution:@"local" completion:completion]; }]];
             for (NSDictionary* version in result[@"versions"]) {
                 NSDate* date=[NSDate dateWithTimeIntervalSince1970:[version[@"created"] doubleValue]];
                 NSString* title=[@"Use folder version · " stringByAppendingString:[NSDateFormatter localizedStringFromDate:date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle]];
-                [alert addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { [self syncChannel:channel resolution:version[@"id"] completion:completion]; }]];
+                [alert addAction:[UIAlertAction cara_actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { [self syncChannel:channel resolution:version[@"id"] completion:completion]; }]];
             }
-            [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* action) { [self resumeFromMenu]; if (completion) completion(NO); }]];
+            [alert addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction* action) { [self resumeFromMenu]; if (completion) completion(NO); }]];
             [self presentViewController:alert animated:YES completion:nil]; return;
         }
         [self resumeFromMenu]; if (completion) completion(YES);
@@ -2594,11 +2899,11 @@ static std::filesystem::path PedometerHistoryPath() {
         UIAlertController* alert=[UIAlertController alertControllerWithTitle:@"Open 7z archive?"
             message:@"Games in 7z archives can take longer to start or load a scene. For faster loading, open the extracted cartridge file."
             preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction*) {
+        [alert addAction:[UIAlertAction cara_actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction*) {
             self->confirmingArchive=NO;
             self->pendingLibraryState=nil;
         }]];
-        [alert addAction:[UIAlertAction actionWithTitle:@"Open Game" style:UIAlertActionStyleDefault handler:^(UIAlertAction*) {
+        [alert addAction:[UIAlertAction cara_actionWithTitle:@"Open Game" style:UIAlertActionStyleDefault handler:^(UIAlertAction*) {
             self->confirmingArchive=NO;
             [self openPlayableGameURL:url forOnlineRooms:showOnlineRooms];
         }]];
@@ -2622,18 +2927,19 @@ static std::filesystem::path PedometerHistoryPath() {
                 selection=Frontend::Apple::InspectCia(file.fileSystemRepresentation);
             }];
             dispatch_async(dispatch_get_main_queue(), ^{
-                if (selection.kind==Frontend::Apple::CiaKind::Update) {
+                const BOOL dlc=selection.kind==Frontend::Apple::CiaKind::DLC;
+                if (dlc || selection.kind==Frontend::Apple::CiaKind::Update) {
                     if (self->running || self->saveSync.busy || self->stateSync.busy) {
                         self->openingGame=NO;
                         if (scoped) [url stopAccessingSecurityScopedResource];
-                        [self shellError:@"Game update" message:@"Stop the game and let save sync finish, then open this update again."];
+                        [self shellError:@"Game content" message:@"Stop the game and let save sync finish, then open this package again."];
                         return;
                     }
                     if (self->worker.joinable()) self->worker.join();
-                    self->status.text=@"Installing game update…";
+                    self->status.text=dlc?@"Installing DLC…":@"Installing game update…";
                     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0), ^{
                         FileUtil::SetUserPath(CaraCoreUserPath());
-                        __block NSString* failure=@"Choose an accessible copy of the update in Files.";
+                        __block NSString* failure=@"Choose an accessible copy of the package in Files.";
                         [[[NSFileCoordinator alloc] initWithFilePresenter:nil] coordinateReadingItemAtURL:url options:0 error:nil byAccessor:^(NSURL* file) {
                             const char* error=Frontend::Apple::InstallUpdate(file.fileSystemRepresentation,selection.title);
                             failure=error ? [NSString stringWithUTF8String:error] : nil;
@@ -2641,7 +2947,7 @@ static std::filesystem::path PedometerHistoryPath() {
                         if (scoped) [url stopAccessingSecurityScopedResource];
                         dispatch_async(dispatch_get_main_queue(), ^{
                             self->openingGame=NO;
-                            [self shellError:(failure ? @"Update unavailable" : @"Game update installed") message:(failure ?: @"Open the matching base game to play with the update.")];
+                            [self shellError:(failure ? @"Could not install" : (dlc?@"DLC installed":@"Game update installed")) message:(failure ?: @"Open the matching game to play.")];
                         });
                     });
                     return;
@@ -2868,6 +3174,7 @@ static std::filesystem::path PedometerHistoryPath() {
     framePending[0]=false; framePending[1]=false;
     frameCount = 0; startedAt = CFAbsoluteTimeGetCurrent();
     lastHUDTime = startedAt; lastHUDFrame = 0;
+    figureCommand=0;
     stateCommand=0; gameLoaded=false; sessionFailure=nil; sessionNotice=nil; running=true; stop=false; [self resumeFromMenu]; [self resetSkinInput];
     UIApplication.sharedApplication.idleTimerDisabled = YES;
     [self updateSessionPresentation];
@@ -2894,7 +3201,7 @@ static std::filesystem::path PedometerHistoryPath() {
             LOG_WARNING(Frontend, "Could not initialize every Apple Metal tuning option");
         if (!metalLcdSurface)
             metalLcdSurface = [[CaraNativeMetalLcdView alloc] initWithFrame:self.view.bounds];
-        [self.view insertSubview:metalLcdSurface belowSubview:gpuSurface];
+        [displayContainer insertSubview:metalLcdSurface belowSubview:gpuSurface];
         metalLcdSurface.hidden = gpuSurface.hidden;
         emuWindow->metal_lcd_view = metalLcdSurface;
         emuWindow->metal_lcd_layer = metalLcdSurface.metalLayer;
@@ -2906,7 +3213,7 @@ static std::filesystem::path PedometerHistoryPath() {
                 EmulatorController* controller = weakSelf;
                 if (!controller || controller->sessionGeneration != session || !controller->running)
                     return;
-                [controller.view insertSubview:controller->metalLcdSurface
+                [controller->displayContainer insertSubview:controller->metalLcdSurface
                                   aboveSubview:controller->gpuSurface];
             });
         };
@@ -2932,6 +3239,7 @@ static std::filesystem::path PedometerHistoryPath() {
             const double elapsed = now - controller->lastHUDTime;
             const double fps = (frame - controller->lastHUDFrame) / std::max(elapsed, 0.001);
             controller->lastHUDTime = now; controller->lastHUDFrame = frame;
+            [controller trackCurrentGame];
             if (Cara::AcceptSessionFrame([controller sessionPresentation],session,controller->sessionGeneration))
                 [controller->performanceHUD updateGameFPS:gameFPS speed:fps*100.0/59.833997 guestClock:controller->guestClock.load() adaptive:controller->adaptiveCPU.load()];
             [controller updateSessionPresentation];
@@ -2945,6 +3253,7 @@ static std::filesystem::path PedometerHistoryPath() {
                        << ",\"guest_cpu_percent\":" << controller->guestClock.load()
                        << ",\"maximum_speed_percent\":" << controller->maximumSpeedLimit.load()
                        << ",\"adaptive_guest_cpu\":" << (controller->adaptiveCPU.load()?"true":"false")
+                       << ",\"nfc_reader_available\":" << (NFCTagReaderSession.readingAvailable?"true":"false")
                        << ",\"cpu_backend\":" << std::quoted(CaraSelectedCPUBackend())
                        << ",\"engine_revision\":" << std::quoted(Common::g_scm_rev)
                        << ",\"engine_build_fingerprint\":" << std::quoted(Core::GetSaveStateBuildFingerprint())
@@ -2999,7 +3308,14 @@ static std::filesystem::path PedometerHistoryPath() {
         }
     }
 #endif
-    worker = std::thread([self,rom,user,session,url,requestedState,showOnlineRooms,gpu_timing,async_shaders,first_use_fallback,zip] {
+    const NSInteger powerProfile=std::getenv("CARA_BENCHMARK_FRAMES")?0:
+        [NSUserDefaults.standardUserDefaults integerForKey:@"handheldPower"];
+#ifdef CARA_IOS_GLES
+    const float rate=powerProfile==1?30:60;
+    if (@available(iOS 15.0,*)) presentationLink.preferredFrameRateRange=CAFrameRateRangeMake(rate,rate,rate);
+    else presentationLink.preferredFramesPerSecond=rate;
+#endif
+    worker = std::thread([self,rom,user,session,url,requestedState,showOnlineRooms,gpu_timing,async_shaders,first_use_fallback,zip,powerProfile] {
         Cara::gpu_completion_policy = gpu_timing;
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
         Cara::ConfigureMetalGeneralFragment(async_shaders);
@@ -3007,8 +3323,8 @@ static std::filesystem::path PedometerHistoryPath() {
 #endif
         // Diagnostic only: requested QoS is not evidence of P/E-core placement.
         const char* interactive_qos_env = std::getenv("CARA_WORKER_INTERACTIVE_QOS");
-        const bool worker_interactive_qos = interactive_qos_env &&
-                                            std::strcmp(interactive_qos_env, "1") == 0;
+        const bool worker_interactive_qos = interactive_qos_env ?
+                                            std::strcmp(interactive_qos_env, "1") == 0 : powerProfile==2;
         const auto worker_qos_initial = qos_class_self();
         const int worker_qos_set_result = worker_interactive_qos
             ? pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0) : 0;
@@ -3148,7 +3464,44 @@ static std::filesystem::path PedometerHistoryPath() {
                 return;
             }
             NSURL* suspendCheckpoint = nil;
+            NSURL* resumeDirectory = nil;
+            NSDictionary<NSString*,NSURL*>* historyFiles=nil;
+            const auto captureStatePreview = [&]() -> NSData* {
+#ifdef CARA_IOS_GLES
+#ifdef CARA_PRIVATE_IOS_METAL_LCD
+                if (emuWindow->native_metal_only) return nil;
+#endif
+                if (emuWindow->framebuffer && emuWindow->frames) {
+                    const auto previous=OpenGL::OpenGLState::BindReadFramebuffer(emuWindow->framebuffer);
+                    @try {
+                        // The worker otherwise drains its outer pool only on shutdown.
+                        @autoreleasepool { return Cara::Movie::TopScreenJPEG(emuWindow->presentation_scale); }
+                    }
+                    @catch (NSException*) { LOG_WARNING(Frontend,"Checkpoint saved without a thumbnail"); }
+                    @finally { OpenGL::OpenGLState::BindReadFramebuffer(previous); }
+                }
+#endif
+                return nil;
+            };
             Cara::iOS::InstantResume recovery;
+            Cara::iOS::RewindHistory rewindHistory;
+            std::string rewindFailure;
+            const auto rewindSave = [&](std::ostream& stream) {
+                std::fflush(nullptr);
+                oarchive archive(stream);
+                archive & static_cast<const Core::System&>(system);
+            };
+            const auto configureRewind = [&] {
+                unsigned budget=rewindBudgetMiB.load();
+                if (target_frames || self->multiplayerSession.load() || !system.IsPoweredOn()
+#ifdef CARA_IOS_GLES
+                    || Cara::Movie::Recording()
+#endif
+                    ) budget=0;
+                if (!budget) rewindFailure.clear();
+                rewindHistory.Configure(budget,Cara::save_commit_generation.load());
+                return budget!=0;
+            };
             const auto canRecover = [&] {
                 return self->instantResumeEnabled.load() && !self->multiplayerSession.load() &&
                        system.IsPoweredOn();
@@ -3211,14 +3564,16 @@ static std::filesystem::path PedometerHistoryPath() {
                 BOOL new3DS=Settings::values.is_new_3ds;
                 NSMutableString* identity=[NSMutableString stringWithString:@"homebrew-"]; for(auto byte:system.StateGameHash()) [identity appendFormat:@"%02X",byte];
                 NSString* stateID=system.GetTitleID()?titleID:identity;
+                resumeDirectory=CaraInstantResumeURL(suspendCheckpoint,titleID,new3DS,
+                    std::strcmp(CaraSelectedCPUBackend(),"dyncom")==0 ? 1 : 0);
+                NSURL* states=[NSURL fileURLWithPath:[NSString stringWithUTF8String:FileUtil::GetUserPath(FileUtil::UserPath::StatesDir).c_str()] isDirectory:YES];
+                historyFiles=CaraHistoryFiles(states,stateID,resumeDirectory,suspendCheckpoint);
                 dispatch_async(dispatch_get_main_queue(),^{ if(self->sessionGeneration==session) { NSMutableDictionary* metadata=[@{@"titleID":titleID,@"stateID":stateID,@"gameHash":hash,@"new3DS":@(new3DS)} mutableCopy]; NSDictionary* fileInfo=[url resourceValuesForKeys:@[NSURLContentModificationDateKey,NSURLFileSizeKey] error:nil]; if(fileInfo[NSURLContentModificationDateKey]) metadata[@"romModified"]=fileInfo[NSURLContentModificationDateKey]; if(fileInfo[NSURLFileSizeKey]) metadata[@"romSize"]=fileInfo[NSURLFileSizeKey]; [self->libraryStore setMetadata:metadata forGame:url]; [self->libraryStore recordPlayed:url]; } });
                 if (suspendCheckpoint && !showOnlineRooms && !std::getenv("CARA_PROFILE_LOAD") &&
                     !std::getenv("CARA_PROFILE_SAVE_FRAME") && !std::getenv("CARA_CAPTURE_FRAMES") &&
                     !std::getenv("CARA_STATE_TEST_SAVE_FRAME") && !std::getenv("CARA_STATE_TEST_LOAD_FRAME")) {
                     try {
-                        NSURL* directory=CaraInstantResumeURL(suspendCheckpoint,titleID,new3DS,
-                            std::strcmp(CaraSelectedCPUBackend(),"dyncom")==0 ? 1 : 0);
-                        if (directory.fileSystemRepresentation) recovery.Open(directory.fileSystemRepresentation);
+                        if (resumeDirectory.fileSystemRepresentation) recovery.Open(resumeDirectory.fileSystemRepresentation);
                         if (recovery.Restore(!requestedState.length && canRecover(),
                                 [&](const std::string& path) { system.LoadStateFromPath(path); },
                                 [&](const std::exception& error) {
@@ -3236,7 +3591,11 @@ static std::filesystem::path PedometerHistoryPath() {
                 if(requestedState.length && ![requestedState isEqual:CaraFreshStartSelection]) {
                     try {
                         if (relayClient) relayClient->Disconnect();
-                        if ([requestedState isEqualToString:CaraSuspendSelection]) {
+                        if ([requestedState hasPrefix:@"history:"]) {
+                            NSURL* selected=CaraHistoryResolve(requestedState,historyFiles);
+                            if (!selected) throw std::runtime_error("This checkpoint changed. Choose it again.");
+                            system.LoadStateFromPath(selected.fileSystemRepresentation);
+                        } else if ([requestedState isEqualToString:CaraSuspendSelection]) {
                             if (!suspendCheckpoint)
                                 throw std::runtime_error("Suspended session is unavailable");
                             system.LoadStateFromPath(suspendCheckpoint.path.fileSystemRepresentation);
@@ -3373,6 +3732,13 @@ static std::filesystem::path PedometerHistoryPath() {
             if (result == Core::System::ResultStatus::Success) {
                 const auto benchmark_start = std::chrono::steady_clock::now();
                 const auto host_seconds=[](std::chrono::steady_clock::time_point value) { return std::chrono::duration<double>(value.time_since_epoch()).count(); };
+                const auto playSpeed=[&]()->unsigned {
+                    if (!self->speedLimitEnabled.load()) return 0;
+                    const unsigned normal=self->maximumSpeedLimit.load();
+                    if (!self->fastForwardHeld.load() && !self->fastForwardToggled.load()) return normal;
+                    const unsigned requested=self->fastForwardPercent.load();
+                    return requested ? std::max(normal,requested) : 0;
+                };
                 unsigned paced_speed=self->maximumSpeedLimit.load();
                 bool has_speed_override=false;
                 if (const char* speed_override=std::getenv("CARA_MAX_SPEED_PERCENT")) {
@@ -3386,7 +3752,7 @@ static std::filesystem::path PedometerHistoryPath() {
                 const bool bounded_frame_pacing=!bounded_pacing_env || std::strcmp(bounded_pacing_env,"1")==0;
                 Cara::FramePacer frame_pacer(paced_speed,bounded_frame_pacing);
                 pace_frames=Cara::ShouldPaceFrames(target_frames!=0,benchmark_paced,has_speed_override,
-                    self->speedLimitEnabled.load() && !self->fastForwardToggled.load() && !self->fastForwardHeld.load());
+                    playSpeed()!=0);
                 const auto reset_pacing=[&](std::chrono::steady_clock::time_point at) {
                     const double seconds=host_seconds(at);
                     frame_pacer.Reset(seconds);
@@ -3663,41 +4029,82 @@ static std::filesystem::path PedometerHistoryPath() {
                     } catch (const std::exception& error) {
                         state_test_report(error.what()); result=Core::System::ResultStatus::ErrorUnknown; break;
                     }
+                    if (self->figureCommand.load(std::memory_order_acquire)) {
+                        std::lock_guard lock(self->figureLock);
+                        int request=self->figureCommand.exchange(0);
+                        auto nfc=system.ServiceManager().GetService<Service::NFC::Module::Interface>("nfc:u");
+                        if (nfc && request==1)
+                            nfc->PresentFigure(self->pendingFigure.uid,self->pendingFigure.model);
+                        else if (nfc && request==2)
+                            nfc->RemoveAmiibo();
+                        self->pendingFigure={};
+                    }
+                    if (purgeRewind.exchange(false)) rewindHistory.Clear();
+                    if (paused && rewindHistory.Count()) configureRewind();
                     if (const int command=stateCommand.exchange(0,std::memory_order_acq_rel)) {
                         std::string failure;
                         try {
-                            if (command==101) system.SaveStateToPath(user+"profile-comparison.carastate");
+                            if (command==102) {
+                                if (!configureRewind()) throw std::runtime_error("Rewind unavailable in this session");
+                                if (!rewindHistory.Count() && !rewindFailure.empty())
+                                    throw std::runtime_error(rewindFailure);
+                                AudioCore::SetIOSAudioPaused(true);
+                                restore_play_state([&] {
+                                    rewindHistory.Step(rewindSave,[&](std::istream& stream) {
+                                        iarchive archive(stream);
+                                        archive & system;
+                                    },[&] { if (system.IsPoweredOn()) system.Shutdown(); });
+                                });
+                            } else if (command==101) system.SaveStateToPath(user+"profile-comparison.carastate");
                             else {
                                 NSString* name=expectedSlotName;
                                 NSURL* folder=[NSURL fileURLWithPath:[NSString stringWithUTF8String:FileUtil::GetUserPath(FileUtil::UserPath::StatesDir).c_str()] isDirectory:YES];
-                                NSURL* file=[folder URLByAppendingPathComponent:name];
-                                const bool same=expectedSlotHeader ?
+                                NSURL* file=command==-103 ? CaraHistoryResolve(name,historyFiles) :
+                                    [folder URLByAppendingPathComponent:name];
+                                const bool same=command==-103 ? file!=nil : expectedSlotHeader ?
                                     [expectedSlotHeader isEqual:CaraPreviewHeader(file)] :
                                     ![NSFileManager.defaultManager fileExistsAtPath:file.path];
-                                if (!same) throw std::runtime_error("This slot changed. Reopen the menu and choose it again.");
+                                if (!same) throw std::runtime_error("This checkpoint changed. Reopen the menu and choose it again.");
                                 if (command>0) {
                                     system.SaveState(unsigned(command));
-#ifdef CARA_IOS_GLES
-                                    if (emuWindow->framebuffer && emuWindow->frames) {
-                                        const auto previous=OpenGL::OpenGLState::BindReadFramebuffer(emuWindow->framebuffer);
-                                        @try {
-                                            NSData* jpeg=Cara::Movie::TopScreenJPEG(emuWindow->presentation_scale);
-                                            if (jpeg) CaraWritePreview(file,CaraPreviewURL(file),jpeg);
-                                        } @catch (NSException*) {
-                                            LOG_WARNING(Frontend,"Save completed without a thumbnail");
-                                        } @finally {
-                                            OpenGL::OpenGLState::BindReadFramebuffer(previous);
-                                        }
-                                    }
-#endif
+                                    CaraRotatePreview(file,[file URLByAppendingPathExtension:@"previous"]);
+                                    CaraRotatePreview(file,[file URLByAppendingPathExtension:@"v1-backup"]);
+                                    CaraWritePreview(file,CaraPreviewURL(file),captureStatePreview());
                                     [stateSync captureCommittedSave];
-                                } else restore_play_state([&] { system.LoadState(unsigned(-command)); });
+                                } else {
+                                    // Keep the selected file intact until the loader has validated it,
+                                    // including when the user is undoing their previous load.
+                                    NSURL* undo=historyFiles[@"before-load"];
+                                    if (!undo) throw std::runtime_error("Unable to identify the game for a recovery checkpoint.");
+                                    NSURL* stage=[resumeDirectory URLByAppendingPathComponent:@"before-load.stage"];
+                                    // Only the unpublished staging file is disposable. Never
+                                    // recursively remove a folder at an unexpected path.
+                                    if (::unlink(stage.fileSystemRepresentation)!=0 && errno!=ENOENT)
+                                        throw std::runtime_error("Unable to prepare the undo checkpoint.");
+                                    NSData* jpeg=captureStatePreview();
+                                    system.SaveStateToPath(stage.fileSystemRepresentation);
+                                    try {
+                                        rewindHistory.Clear();
+                                        restore_play_state([&] { system.LoadStateFromPath(file.fileSystemRepresentation); });
+                                    } catch (...) {
+                                        ::unlink(stage.fileSystemRepresentation);
+                                        throw;
+                                    }
+                                    if (std::rename(stage.fileSystemRepresentation,undo.fileSystemRepresentation)!=0)
+                                        throw std::runtime_error("State loaded but the undo checkpoint could not be published.");
+                                    CaraWritePreview(undo,CaraPreviewURL(undo),jpeg);
+                                }
                             }
                         } catch (const std::exception& error) { failure=error.what(); }
                         reset_clock_samples();
                         reset_pacing(std::chrono::steady_clock::now()); paced_frame=emuWindow->frames;
                         const bool powered=system.IsPoweredOn();
                         NSString* message=failure.empty()?[NSString stringWithFormat:@"State %@ in slot %d",command>0?@"saved":@"loaded",std::abs(command)]:[NSString stringWithUTF8String:failure.c_str()];
+                        if (command==102) {
+                            AudioCore::SetIOSAudioPaused(paused || stop || !powered);
+                            if (failure.empty()) message=@"Rewound";
+                        }
+                        if (command==-103 && failure.empty()) message=@"Checkpoint restored";
                         if (command==101 && failure.empty()) message=@"Comparison checkpoint saved";
                         dispatch_async(dispatch_get_main_queue(), ^{
                             if (self->sessionGeneration!=session) return;
@@ -3706,9 +4113,10 @@ static std::filesystem::path PedometerHistoryPath() {
                             dispatch_after(dispatch_time(DISPATCH_TIME_NOW,2*NSEC_PER_SEC),dispatch_get_main_queue(),^{
                                 if (self->sessionGeneration==session && self->sessionNotice==message) { self->sessionNotice=nil; [self updateSessionPresentation]; }
                             });
+                            if (command==102) return; // Gestures run during play, menus already resumed.
                             if (!failure.empty()) {
                                 UIAlertController* alert=[UIAlertController alertControllerWithTitle:command>0?@"Save failed":@"Load failed" message:message preferredStyle:UIAlertControllerStyleAlert];
-                                [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { [self resumeFromMenu]; }]];
+                                [alert addAction:[UIAlertAction cara_actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) { [self resumeFromMenu]; }]];
                                 [self presentViewController:alert animated:YES completion:nil];
                             } else [self resumeFromMenu];
                         });
@@ -3716,11 +4124,13 @@ static std::filesystem::path PedometerHistoryPath() {
                     }
                     if (const auto task = pendingSuspendTask.exchange(UIBackgroundTaskInvalid);
                         task != UIBackgroundTaskInvalid) {
+                        NSData* suspendPreview=nil;
                         bool canSave = paused && !stop && system.IsPoweredOn() && suspendCheckpoint;
                         if (!canSave)
                             LOG_WARNING(Frontend, "Paused emulation session is unavailable for suspend");
                         if (canSave) {
                             try {
+                                suspendPreview=captureStatePreview();
                                 Memory::RasterizerClearAll(true);
                                 if (auto* rasterizer = VideoCore::Rasterizer())
                                     rasterizer->FlushDeferredDraws();
@@ -3742,9 +4152,13 @@ static std::filesystem::path PedometerHistoryPath() {
                         if (canSave) {
                             try {
                                 system.SaveStateToPath(suspendCheckpoint.path.fileSystemRepresentation);
+                                CaraWritePreview(suspendCheckpoint,CaraPreviewURL(suspendCheckpoint),suspendPreview);
                                 LOG_INFO(Frontend, "Suspended session checkpoint committed");
                                 if (canRecover() && advanced) {
-                                    try { recovery.Suspended(suspendCheckpoint.fileSystemRepresentation); }
+                                    try {
+                                        recovery.Suspended(suspendCheckpoint.fileSystemRepresentation);
+                                        CaraPublishResumePreview(resumeDirectory,suspendPreview);
+                                    }
                                     catch (const std::exception& error) {
                                         LOG_WARNING(Frontend,"Could not reuse suspend checkpoint: {}",error.what());
                                     }
@@ -3830,9 +4244,8 @@ static std::filesystem::path PedometerHistoryPath() {
                     if (saveFrame && emuWindow->frames>=saveFrame) { saveFrame=0; std::fflush(nullptr); [saveSync captureCommittedSave]; }
                     const auto work_started=clock_control.Enabled()?std::chrono::steady_clock::now():std::chrono::steady_clock::time_point{};
                     emuWindow->presentation_paced=Cara::ShouldPaceFrames(target_frames!=0,
-                        benchmark_paced,has_speed_override,self->speedLimitEnabled.load() &&
-                        !self->fastForwardToggled.load() && !self->fastForwardHeld.load());
-                    emuWindow->presentation_speed=has_speed_override?paced_speed:self->maximumSpeedLimit.load();
+                        benchmark_paced,has_speed_override,playSpeed()!=0);
+                    emuWindow->presentation_speed=has_speed_override?paced_speed:std::max(1u,playSpeed());
                     Network::DrainRelayPackets(system);
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
                     if (emuWindow->native_metal_only) {
@@ -4201,7 +4614,8 @@ static std::filesystem::path PedometerHistoryPath() {
                             std::ofstream timing_report(user + "frame-timing.json");
                             timing_report << "{\"title_id\":" << system.GetTitleID()
                                           << ",\"rom_filename\":" << std::quoted(std::string(FileUtil::GetFilename(rom)))
-                                          << ",\"cpu_backend\":" << std::quoted(CaraSelectedCPUBackend())
+                                          << ",\"nfc_reader_available\":" << (NFCTagReaderSession.readingAvailable?"true":"false")
+                       << ",\"cpu_backend\":" << std::quoted(CaraSelectedCPUBackend())
                                           << ",\"factor_3d_percent\":" << unsigned(Settings::values.factor_3d.load())
                                           << ",\"presentation_mode\":\"mono_left_top\""
                                           << ",\"used_input_attributes_requested\":" << ((std::getenv("CARA_GPU_USED_INPUTS") && std::string_view(std::getenv("CARA_GPU_USED_INPUTS")) == "1")?"true":"false")
@@ -4246,12 +4660,27 @@ static std::filesystem::path PedometerHistoryPath() {
                         if (!target_frames && !paused && !stop && result==Core::System::ResultStatus::Success) {
                             try {
                                 const auto active=std::chrono::steady_clock::now()-paused_duration;
-                                if (recovery.Due(active,canRecover(),false)) {
+                                const bool resumeDue=recovery.Due(active,canRecover(),false);
+                                if (configureRewind() && rewindHistory.Due(active) && !resumeDue) {
+                                    try {
+                                        rewindHistory.Capture(rewindSave);
+                                        rewindFailure.clear();
+                                    } catch (const std::exception& error) {
+                                        rewindFailure=error.what();
+                                        LOG_WARNING(Frontend,"Rewind capture skipped: {}",error.what());
+                                    }
+                                    reset_pacing(std::chrono::steady_clock::now());
+                                    reset_clock_samples();
+                                }
+                                if (resumeDue) {
 #ifdef CARA_IOS_GLES
                                     if (!Cara::Movie::Recording())
 #endif
                                     {
                                         recovery.SaveNow([&](const std::string& path) { system.SaveStateToPath(path); });
+                                        @autoreleasepool {
+                                            CaraPublishResumePreview(resumeDirectory,captureStatePreview());
+                                        }
                                         reset_pacing(std::chrono::steady_clock::now());
                                         reset_clock_samples();
                                     }
@@ -4264,9 +4693,9 @@ static std::filesystem::path PedometerHistoryPath() {
                         }
                         const auto now=std::chrono::steady_clock::now();
                         const bool should_pace=Cara::ShouldPaceFrames(target_frames!=0,benchmark_paced,has_speed_override,
-                            self->speedLimitEnabled.load() && !self->fastForwardToggled.load() && !self->fastForwardHeld.load());
+                            playSpeed()!=0);
                         const bool pacing_changed=should_pace!=pace_frames; pace_frames=should_pace;
-                        if (!has_speed_override) paced_speed=self->maximumSpeedLimit.load();
+                        if (!has_speed_override && should_pace) paced_speed=std::max(1u,playSpeed());
                         if (!pace_frames || pacing_changed || emuWindow->frames<paced_frame) {
                             // The aggregate frame pacer owns emulated time; display tickets never sleep.
                             frame_pacer.Reset(host_seconds(now));
@@ -4434,6 +4863,7 @@ static std::filesystem::path PedometerHistoryPath() {
                 if (stop && advanced && canRecover() && result==Core::System::ResultStatus::Success) {
                     try {
                         recovery.SaveNow([&](const std::string& path) { system.SaveStateToPath(path); });
+                        CaraPublishResumePreview(resumeDirectory,captureStatePreview());
                     } catch (const std::exception& error) {
                         LOG_WARNING(Frontend,"Could not save Instant Resume checkpoint: {}",error.what());
                         dispatch_async(dispatch_get_main_queue(), ^{
@@ -4529,7 +4959,9 @@ static std::filesystem::path PedometerHistoryPath() {
 - (BOOL)application:(UIApplication*)app didFinishLaunchingWithOptions:(NSDictionary*)options { return YES; }
 - (UISceneConfiguration*)application:(UIApplication*)app configurationForConnectingSceneSession:(UISceneSession*)session options:(UISceneConnectionOptions*)options {
     UISceneConfiguration* config = [[UISceneConfiguration alloc] initWithName:@"Default" sessionRole:session.role];
-    config.delegateClass = SceneDelegate.class;
+    BOOL external=[session.role isEqual:UIWindowSceneSessionRoleExternalDisplay];
+    if (@available(iOS 16.0,*)) external=external || [session.role isEqual:UIWindowSceneSessionRoleExternalDisplayNonInteractive];
+    config.delegateClass = external?CaraDisplayDelegate.class:SceneDelegate.class;
     return config;
 }
 @end

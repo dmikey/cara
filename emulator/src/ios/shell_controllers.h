@@ -56,3 +56,12 @@ typedef NS_ENUM(NSUInteger,CaraStatusLight) {
 @interface CaraSessionIndicator : UIView
 - (void)updateLight:(CaraStatusLight)light accessibilityStatus:(NSString*)status;
 @end
+
+@interface CaraMenuNavigation : NSObject
+- (void)press:(NSString*)button from:(UIViewController*)root;
+- (void)reset;
+@end
+
+@interface UIAlertAction (CaraNavigation)
++ (instancetype)cara_actionWithTitle:(NSString*)title style:(UIAlertActionStyle)style handler:(void(^)(UIAlertAction*))handler;
+@end

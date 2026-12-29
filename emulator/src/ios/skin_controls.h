@@ -10,6 +10,7 @@
 @property(nonatomic,copy) void (^menuPressed)(void);
 @property(nonatomic,readonly) CGRect upperScreen;
 @property(nonatomic,readonly) CGRect lowerScreen;
+@property(nonatomic) CGRect customTouchScreen; // Skin mapping coordinates, zero uses the original target.
 @property(nonatomic,readonly) UIImage* artwork;
 - (void)reset;
 - (CGRect)menuFrame;

@@ -92,7 +92,11 @@ static UIImage* SkinImage(NSData* data, CGSize size) {
     return CGPointMake(point.x/self.bounds.size.width*[size[@"width"] doubleValue],point.y/self.bounds.size.height*[size[@"height"] doubleValue]);
 }
 - (NSDictionary*)hitItem:(CGPoint)p {
+    if (!CGRectIsEmpty(_customTouchScreen) && CGRectContainsPoint(_customTouchScreen,p))
+        return @{@"inputs":@{@"x":@"touchScreenX",@"y":@"touchScreenY"}};
     for (NSDictionary* item in self.representation[@"items"]) {
+        if (!CGRectIsEmpty(_customTouchScreen) && [item[@"inputs"] isKindOfClass:NSDictionary.class] &&
+            [item[@"inputs"][@"x"] isEqual:@"touchScreenX"]) continue;
         CGRect frame=CaraSkinRect(item[@"frame"]); NSDictionary* edge=item[@"extendedEdges"];
         CGRect hit=CGRectMake(frame.origin.x-[edge[@"left"] doubleValue],frame.origin.y-[edge[@"top"] doubleValue],
             frame.size.width+[edge[@"left"] doubleValue]+[edge[@"right"] doubleValue],
@@ -137,7 +141,7 @@ static UIImage* SkinImage(NSData* data, CGSize size) {
             if ([self hitItem:p] != item && !CGRectContainsPoint(r,p)) continue;
             for (NSString* key in inputs) { if ([key isEqual:@"menu"]) menu=YES; else [pressed addObject:key]; }
         } else if ([inputs[@"x"] isEqual:@"touchScreenX"]) {
-            touchPoint=CaraTouchPoint(p,self.lowerScreen);
+            touchPoint=CaraTouchPoint(p,CGRectIsEmpty(_customTouchScreen)?self.lowerScreen:_customTouchScreen);
         } else if ([inputs[@"x"] isEqual:@"circlePadX"]) circle=[self stickPoint:p frame:r];
         else if ([inputs[@"x"] isEqual:@"cStickX"]) cstick=[self stickPoint:p frame:r];
         else {

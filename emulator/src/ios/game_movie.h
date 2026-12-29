@@ -5,7 +5,8 @@ namespace Cara::Movie {
 bool Recording();
 bool Finishing();
 NSString* StartRecording();
-void Finish(void (^completion)(NSString*));
+NSURL* LatestMovie();
+void Finish(void (^completion)(NSString*, NSURL*));
 void ReadLCDs(int width, int height);
 NSData* TopScreenJPEG(unsigned factor);
 }

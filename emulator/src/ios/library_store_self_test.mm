@@ -69,11 +69,32 @@ int main() { @autoreleasepool {
     NSURL* local=[store.defaultFolder URLByAppendingPathComponent:@"Third.3dsx"];
     [store setFavorite:YES game:local]; [store recordPlayed:local];
     Check([[store metadataForGame:local][@"favorite"] boolValue] && [store metadataForGame:local][@"lastPlayed"],@"real per-game favorite and recent metadata");
+    [store trackPlayingGame:local uptime:100];
+    [store trackPlayingGame:local uptime:105];
+    [store trackPlayingGame:local uptime:105];
+    [store trackPlayingGame:nil uptime:112];
+    [store trackPlayingGame:local uptime:172];
+    [store trackPlayingGame:nil uptime:180];
+    Check([[store metadataForGame:local][@"playSeconds"] doubleValue]==20,@"elapsed active time excludes pause and repeated heartbeat");
+    NSDictionary* valid=@{@"compatible":@YES,@"filename":@"1",@"date":[NSDate dateWithTimeIntervalSince1970:3],@"preview":@"paired"};
+    NSDictionary* stale=@{@"compatible":@YES,@"filename":@"2",@"date":[NSDate dateWithTimeIntervalSince1970:1]};
+    NSDictionary* invalid=@{@"compatible":@NO,@"date":NSDate.date,@"filename":@"3"};
+    NSDictionary* history=@{@"compatible":@YES,@"date":NSDate.date,@"filename":@"4",@"history":@YES};
+    Check(CaraNewestCheckpoint(@[invalid,valid,history,stale])==valid && !CaraNewestCheckpoint(@[history,invalid]),@"only the newest compatible checkpoint and its own preview");
+    [store trackPlayingGame:local uptime:190];
+    [store trackPlayingGame:opened uptime:192.5];
+    [store trackPlayingGame:nil uptime:193];
+    Check([[store metadataForGame:local][@"playSeconds"] doubleValue]==22.5 &&
+          [[store metadataForGame:opened][@"playSeconds"] doubleValue]==.5,
+          @"switching titles flushes partial heartbeats to the correct title");
+    NSDictionary* equal=@{@"date":valid[@"date"],@"filename":@"0",@"compatible":@YES};
+    Check(CaraNewestCheckpoint(@[valid,equal])==equal && CaraNewestCheckpoint(@[equal,valid])==equal,@"deterministic slot tie break");
     NSURL* save=[docs URLByAppendingPathComponent:@"cara/sdmc/save.dat"]; Put(save);
     NSURL* state=[docs URLByAppendingPathComponent:@"cara/states/example.carastate"]; Put(state);
     NSData* romBefore=[NSData dataWithContentsOfURL:local];
     [store setDisplayTitle:@"  My Game Collection Title\n" forGame:local];
     store=[[CaraLibraryStore alloc] initWithDocuments:docs defaults:defaults];
+    Check([[store metadataForGame:local][@"playSeconds"] doubleValue]==22.5,@"playtime survives relaunch");
     Check([[store displayTitleOverrideForGame:local] isEqual:@"My Game Collection Title"],@"custom display title is trimmed and retained");
     Check([[store metadataForGame:local][@"favorite"] boolValue] && [store metadataForGame:local][@"lastPlayed"],@"rename preserves metadata");
     Check([[NSData dataWithContentsOfURL:local] isEqual:romBefore] &&
@@ -98,5 +119,5 @@ int main() { @autoreleasepool {
     Check(![store rememberGame:updateCIA error:&error] && [store rememberGame:baseCIA error:&error],
           @"only playable CIAs can be bookmarked as games");
     [NSFileManager.defaultManager removeItemAtURL:root error:nil];
-    puts("PASS: Roms creation, nested/legacy discovery, bookmarks, external file registration, deduplication and non-destructive folder selection (local simulation)");
+    puts("PASS: checkpoint choice, monotonic playtime, title changes, Roms creation, nested/legacy discovery, bookmarks, external file registration, deduplication and non-destructive folder selection (local simulation)");
 } }
