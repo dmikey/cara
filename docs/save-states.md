@@ -8,9 +8,20 @@ A state restores the emulated ARM CPUs, timing events, RAM/VRAM, kernel objects,
 
 ## Portable v2 on Apple silicon
 
+**Availability.** Both devices need a build with v2 support. App Store 0.1.1 predates this feature. The file extension remains `.carastate` for both versions.
+
+1. Make a regular in-game save. Copy the state and back up the game's save data before changing builds.
+2. For a supported v1 state, load it with the original CPU backend in a v2-capable build, then save to a new slot. Skip this step if the state is already v2.
+3. Transfer a copy of the new state. Keep the original on the first device until you have loaded the copy and verified your progress.
+4. Open the same game revision with matching game data and system mode on the other device, disconnect multiplayer and load the state. If it is unavailable, keep the original and check both builds before trying again.
+
+A test program transferred between M1 JIT and physical M4 FastInterp in both directions. Individual commercial games may still have compatibility issues.
+
+### Compatibility and recovery
+
 Use the same game executable, game revision, system mode and matching game data. Disconnect multiplayer first. On Apple arm64, FastInterp and native JIT write CARAST02. The destination chooses its own CPU. The original engine fingerprint is diagnostic. iOS still runs FastInterp. Other targets retain the v1 policy.
 
-To migrate, open a compatible v1 checkpoint on its original CPU backend, check your progress, then save again. Prefer a new slot. Loading alone never rewrites the file. Only the current fingerprint, its exact pre-v2 equivalent for the same toolchain and core, and explicitly tested historical writer/backend pairs in state_format.h are accepted. For unsupported files, keep the original and its matching app build. Never change the header to force a load.
+Loading alone never rewrites the file. Only the current fingerprint, its exact pre-v2 equivalent for the same toolchain and core, and explicitly tested historical writer/backend pairs in state_format.h are accepted. For unsupported files, keep the original and its matching app build. Never change the header to force a load.
 
 Before a v2 replacement Cara rereads the staged file. The original v1 slot is retained as a .v1-backup sibling. Subsequent v2 replacements keep one .previous sibling, after checking the previous file's identity and checksum. A preservation failure stops replacement. To recover, copy the sibling to a fresh slot with the correct game ID and .carastate extension while Cara is closed. These siblings are local files outside the normal slot list. Keep a separate backup of the user directory, including regular game saves. A device loss, app deletion or filesystem failure can take local copies with it.
 

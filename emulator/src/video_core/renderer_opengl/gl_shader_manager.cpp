@@ -2,7 +2,7 @@
 #include "gl_native_quaternion_geometry.h"
 #include "video_core/renderer_opengl/gl_vars.h"
 #include <stdexcept>
-#ifdef CARA_MAC_ATLAS_PIPELINE
+#if defined(__APPLE__) && defined(CARA_IOS_GLES)
 #include <nihstro/shader_bytecode.h>
 #endif
 // Modified for Cara on 2026-11-13; see NOTICE for attribution.
@@ -446,10 +446,10 @@ public:
         if(native_dispatch) {const u32 option=0x4e494431;key_hash^=Common::ComputeHash64(&option,sizeof(option));}
         if(native_suffix_sharing) {const u32 option=ShaderSuffixSharing::SourceOption;key_hash^=Common::ComputeHash64(&option,sizeof(option));}
         std::optional<u16> jump_bools;
-#ifdef CARA_MAC_ATLAS_PIPELINE
+#if defined(__APPLE__) && defined(CARA_IOS_GLES)
         // A chain of uniform jumps can make the driver inline every entry point.
         // Inspect each program once. Keep the conservative input-mask analysis.
-        if (!GLES && !separable && ios_indexed_inputs < 3) {
+        if (!separable && ios_indexed_inputs < 3) {
             auto [entry, inserted] = jump_masks.try_emplace(key.state.program_hash, 0);
             if (inserted) {
                 unsigned count = 0;
@@ -902,7 +902,7 @@ public:
         identity += fetch_reuse && std::strcmp(fetch_reuse, "1") == 0
                         ? "\npacked-fetch-reuse=1" : "\npacked-fetch-reuse=0";
 #else
-        identity += "\nbackend=ios-gles";
+        identity += "\nbackend=ios-gles\njump-uniforms-v1";
 #endif
         const char* prune = std::getenv("CARA_GLES_PRUNE_UNUSED_QUATERNION");
         if (prune && std::strcmp(prune, "1") == 0)
@@ -1544,7 +1544,7 @@ private:
     IOSVertexInputUsage ios_input_usage;
     std::unordered_map<u64,OGLProgram> feedback_programs;
     OGLShader feedback_fragment;
-#ifdef CARA_MAC_ATLAS_PIPELINE
+#if defined(__APPLE__) && defined(CARA_IOS_GLES)
     std::unordered_map<u64, u16> jump_masks;
 #endif
     std::unordered_set<u64> failed_ios_vertex_shaders;
