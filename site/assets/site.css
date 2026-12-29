@@ -119,3 +119,40 @@ footer { padding-top: 26px }
   nav a[href="#features"] { display: none }
   .primary span { display: none }
 }
+
+.silicon {
+  margin: 60px 0 76px;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  align-items: center;
+  gap: 6%;
+  color: var(--sub);
+}
+.silicon h2 { font-size: clamp(2rem, 3.7vw, 3.15rem); margin-top: 15px }
+.silicon figure {
+  margin: 0;
+  padding: clamp(24px, 3vw, 42px);
+  border-radius: 22px;
+  border: 1px solid #fe955041;
+  background: repeating-linear-gradient(115deg, transparent 0 9px, #ff985709 9px 11px),
+              radial-gradient(ellipse at top right, #68341d, transparent 68%), #201914;
+}
+.silicon figcaption { color: #ffd2b1; font-weight: 600 }
+.silicon strong { display: block; font-size: clamp(5rem, 8vw, 7rem); letter-spacing: -.04em; line-height: 1.14; color: var(--orange) }
+.silicon small { font-size: .55em }
+.silicon b, .silicon a { color: var(--ink) }
+.silicon figure p { margin: 16px 0; color: #e1d5cb }
+.silicon a { font-size: .92rem }
+.more > div { padding-top: 20px; border-top: 1px solid var(--line) }
+.more h3:before { content: ""; display: block; width: 32px; height: 3px; margin: -22px 0 20px; background: var(--orange) }
+.more > div:nth-child(3n+1) h3:before { background: #87efad }
+.more > div:nth-child(3n) h3:before { background: #c5a7ff }
+@media (max-width: 960px) {
+  .more { grid-template-columns: repeat(2, 1fr); gap: 32px }
+}
+@media (max-width: 760px) {
+  .silicon { grid-template-columns: 1fr; gap: 24px; margin: 44px 0 }
+}
+@media (max-width: 600px) {
+  .more { grid-template-columns: 1fr }
+}
