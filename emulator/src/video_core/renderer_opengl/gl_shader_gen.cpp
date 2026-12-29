@@ -2125,7 +2125,8 @@ std::string GenerateVertexShader(const Pica::Shader::ShaderSetup& setup, const P
                                  bool separable_shader, const PicaFixedGSConfig* ios_output, u16 ios_input_mask, unsigned ios_indexed_inputs,
                                  bool ios_source_optimizations, bool native_quaternion_geometry,
                                  bool native_isolated_dispatch, bool native_suffix_sharing,
-                                 const PackedVertexLayout* known_packed_layout, bool omit_triangle_quaternion) {
+                                 const PackedVertexLayout* known_packed_layout, bool omit_triangle_quaternion,
+                                 std::optional<u16> jump_bools) {
     std::string out;
     if (native_isolated_dispatch && (!ios_output || separable_shader || ios_indexed_inputs>=3)) return {};
     if (native_quaternion_geometry && (!ios_output || separable_shader || ios_indexed_inputs>=3)) return {};
@@ -2189,7 +2190,7 @@ void main() {
 
     auto program_source_opt = ShaderDecompiler::DecompileProgram(
         setup.program_code, setup.swizzle_data, config.state.main_offset, get_input_reg,
-        get_output_reg, config.state.sanitize_mul, native_isolated_dispatch);
+        get_output_reg, config.state.sanitize_mul, native_isolated_dispatch, jump_bools);
 
     if (!program_source_opt)
         return {};

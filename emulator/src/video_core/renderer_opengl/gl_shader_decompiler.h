@@ -26,6 +26,7 @@ std::optional<ProgramResult> DecompileProgram(const Pica::Shader::ProgramCode& p
                                               const Pica::Shader::SwizzleData& swizzle_data,
                                               u32 main_offset, const RegGetter& inputreg_getter,
                                               const RegGetter& outputreg_getter, u8 sanitize_mul,
-                                              bool isolated_dispatch = false);
+                                              bool isolated_dispatch = false,
+                                              std::optional<u16> jump_bools = std::nullopt);
 
 } // namespace OpenGL::ShaderDecompiler

@@ -55,11 +55,18 @@ struct Subroutine {
     }
 };
 
+// JMPU tests a draw-constant bit, inverted by the low bit of the count.
+static bool TakeJump(const Instruction& instr, u16 values) {
+    return ((values >> instr.flow_control.bool_uniform_id) & 1u) !=
+           (instr.flow_control.num_instructions & 1u);
+}
+
 /// Analyzes shader code and produces a set of subroutines.
 class ControlFlowAnalyzer {
 public:
-    ControlFlowAnalyzer(const Pica::Shader::ProgramCode& program_code, u32 main_offset)
-        : program_code(program_code) {
+    ControlFlowAnalyzer(const Pica::Shader::ProgramCode& program_code, u32 main_offset,
+                        std::optional<u16> jumps)
+        : program_code(program_code), jump_bools(jumps) {
 
         // Recursively finds all subroutines.
         const Subroutine& program_main = AddSubroutine(main_offset, PROGRAM_END);
@@ -73,6 +80,7 @@ public:
 
 private:
     const Pica::Shader::ProgramCode& program_code;
+    const std::optional<u16> jump_bools;
     std::set<Subroutine> subroutines;
     std::map<std::pair<u32, u32>, ExitMethod> exit_method_map;
 
@@ -139,6 +147,16 @@ private:
             }
             case OpCode::Id::JMPC:
             case OpCode::Id::JMPU: {
+                if (jump_bools) {
+                    if (instr.opcode.Value() != OpCode::Id::JMPU)
+                        throw DecompileFail("Dynamic branch requires ordinary dispatch");
+                    if (!TakeJump(instr, *jump_bools))
+                        break;
+                    const u32 dest = instr.flow_control.dest_offset;
+                    if (dest > end || (end != PROGRAM_END && dest < begin))
+                        throw DecompileFail("Jump leaves specialized subroutine");
+                    return exit_method = Scan(dest, end, labels);
+                }
                 labels.insert(instr.flow_control.dest_offset);
                 ExitMethod no_jmp = Scan(offset + 1, end, labels);
                 ExitMethod jmp = Scan(instr.flow_control.dest_offset, end, labels);
@@ -261,11 +279,11 @@ public:
                   const Pica::Shader::ProgramCode& program_code,
                   const Pica::Shader::SwizzleData& swizzle_data, u32 main_offset,
                   const RegGetter& inputreg_getter, const RegGetter& outputreg_getter,
-                  u8 sanitize_mul, bool isolated_dispatch)
+                  u8 sanitize_mul, bool isolated_dispatch, std::optional<u16> jumps)
         : subroutines(subroutines), program_code(program_code), swizzle_data(swizzle_data),
           main_offset(main_offset), inputreg_getter(inputreg_getter),
           outputreg_getter(outputreg_getter), sanitize_mul(sanitize_mul),
-          isolated_dispatch(isolated_dispatch) {
+          isolated_dispatch(isolated_dispatch), jump_bools(jumps) {
 
         Generate();
     }
@@ -781,7 +799,18 @@ private:
      */
     u32 CompileRange(u32 begin, u32 end) {
         u32 program_counter;
+        u32 remaining = PROGRAM_END;
         for (program_counter = begin; program_counter < (begin > end ? PROGRAM_END : end);) {
+            if (jump_bools) {
+                if (!remaining-- || program_counter >= PROGRAM_END)
+                    throw DecompileFail("Cycle in specialized shader");
+                const Instruction instr{program_code[program_counter]};
+                if (instr.opcode.Value() == OpCode::Id::JMPU) {
+                    program_counter = TakeJump(instr, *jump_bools)
+                        ? u32(instr.flow_control.dest_offset) : program_counter + 1;
+                    continue;
+                }
+            }
             program_counter = CompileInstr(program_counter);
         }
         return program_counter;
@@ -941,6 +970,7 @@ private:
     const RegGetter& outputreg_getter;
     const u8 sanitize_mul;
     const bool isolated_dispatch;
+    const std::optional<u16> jump_bools;
 
     ShaderWriter shader;
 };
@@ -962,10 +992,10 @@ std::optional<ProgramResult> DecompileProgram(const Pica::Shader::ProgramCode& p
                                               const Pica::Shader::SwizzleData& swizzle_data,
                                               u32 main_offset, const RegGetter& inputreg_getter,
                                               const RegGetter& outputreg_getter, u8 sanitize_mul,
-                                              bool isolated_dispatch) {
+                                              bool isolated_dispatch, std::optional<u16> jump_bools) {
 
     try {
-        auto subroutines = ControlFlowAnalyzer(program_code, main_offset).MoveSubroutines();
+        auto subroutines = ControlFlowAnalyzer(program_code, main_offset, jump_bools).MoveSubroutines();
         u16 input_mask = 0;
         bool unknown_input = false;
         const RegGetter observe_input = [&](u32 index) {
@@ -974,7 +1004,7 @@ std::optional<ProgramResult> DecompileProgram(const Pica::Shader::ProgramCode& p
             return inputreg_getter(index);
         };
         GLSLGenerator generator(subroutines, program_code, swizzle_data, main_offset,
-                                observe_input, outputreg_getter, sanitize_mul, isolated_dispatch);
+                                observe_input, outputreg_getter, sanitize_mul, isolated_dispatch, jump_bools);
         auto code = generator.MoveShaderCode();
         return {ProgramResult{std::move(code), unknown_input ? u16{0xffff} : input_mask}};
     } catch (const DecompileFail& exception) {

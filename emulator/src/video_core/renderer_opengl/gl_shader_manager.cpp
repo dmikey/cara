@@ -2,6 +2,9 @@
 #include "gl_native_quaternion_geometry.h"
 #include "video_core/renderer_opengl/gl_vars.h"
 #include <stdexcept>
+#ifdef CARA_MAC_ATLAS_PIPELINE
+#include <nihstro/shader_bytecode.h>
+#endif
 // Modified for Cara on 2026-11-13; see NOTICE for attribution.
 // Copyright 2018 Citra Emulator Project
 // Licensed under GPLv2 or any later version
@@ -409,6 +412,13 @@ public:
     bool UseProgrammableVertexShader(const Pica::Regs& regs, Pica::Shader::ShaderSetup& setup,
                                      unsigned ios_indexed_inputs, u16 selected_input_mask,
                                      bool omit_triangle_quaternion) {
+#ifdef CARA_MAC_ATLAS_PIPELINE
+        // Unlit fragments cannot consume normquat. Avoid compiling a second
+        // copy of the entire vertex program just for the triangle reference.
+        if (!GLES && !separable && ios_indexed_inputs < 3 && regs.lighting.disable &&
+            !native_geometry_enabled)
+            omit_triangle_quaternion = true;
+#endif
         unused_quaternion_selected = unused_quaternion_policy.enabled && omit_triangle_quaternion;
         bool result = false;
         const bool native_geometry = NativeQuaternionGeometry::Selected(native_geometry_enabled,ios_indexed_inputs) &&
@@ -435,6 +445,34 @@ public:
         if(native_geometry) {const u32 option=NativeQuaternionGeometry::SourceOption;key_hash^=Common::ComputeHash64(&option,sizeof(option));}
         if(native_dispatch) {const u32 option=0x4e494431;key_hash^=Common::ComputeHash64(&option,sizeof(option));}
         if(native_suffix_sharing) {const u32 option=ShaderSuffixSharing::SourceOption;key_hash^=Common::ComputeHash64(&option,sizeof(option));}
+        std::optional<u16> jump_bools;
+#ifdef CARA_MAC_ATLAS_PIPELINE
+        // A chain of uniform jumps can make the driver inline every entry point.
+        // Inspect each program once. Keep the conservative input-mask analysis.
+        if (!GLES && !separable && ios_indexed_inputs < 3) {
+            auto [entry, inserted] = jump_masks.try_emplace(key.state.program_hash, 0);
+            if (inserted) {
+                unsigned count = 0;
+                u16 mask = 0;
+                for (const auto word : setup.program_code) {
+                    const nihstro::Instruction instr{word};
+                    if (instr.opcode.Value() == nihstro::OpCode::Id::JMPU) {
+                        ++count;
+                        mask |= u16(1u << instr.flow_control.bool_uniform_id);
+                    }
+                }
+                if (count >= 8) entry->second = mask;
+            }
+            if (entry->second) {
+                u16 bits = 0;
+                for (unsigned i = 0; i < 16; ++i)
+                    if (setup.uniforms.b[i]) bits |= u16(1u << i);
+                jump_bools = bits & entry->second;
+                const u32 option = 0x4a550000u | *jump_bools;
+                key_hash ^= Common::ComputeHash64(&option, sizeof(option));
+            }
+        }
+#endif
         if (failed_ios_vertex_shaders.count(key_hash)) {native_geometry_selected=false;native_dispatch_selected=false;return false;}
 #endif
         const auto iter_ref = shaders_ref.find(key_hash);
@@ -442,10 +480,14 @@ public:
             std::string vs_code = GenerateVertexShader(setup, key, separable
 #ifdef CARA_IOS_GLES
                 , &ios_output, ios_input_mask, ios_indexed_inputs, true, native_geometry, native_dispatch,
-                  native_suffix_sharing, nullptr, omit_triangle_quaternion
+                  native_suffix_sharing, nullptr, omit_triangle_quaternion, jump_bools
 #endif
             );
 #ifdef CARA_IOS_GLES
+            if (jump_bools && vs_code.empty())
+                vs_code = GenerateVertexShader(setup, key, separable, &ios_output, ios_input_mask,
+                    ios_indexed_inputs, true, native_geometry, native_dispatch, native_suffix_sharing,
+                    nullptr, omit_triangle_quaternion);
             if (unused_quaternion_policy.enabled && omit_triangle_quaternion) {
                 const auto original = GenerateVertexShader(setup, key, separable, &ios_output,
                     ios_input_mask, ios_indexed_inputs, true, native_geometry, native_dispatch,
@@ -853,7 +895,7 @@ public:
         // Reject a different generator route before compiling any saved source.
         identity += "\ntwo-stage-store-v2";
 #ifdef CARA_MAC_ATLAS_PIPELINE
-        identity += "\nbackend=native-mac-atlas-gl41";
+        identity += "\nbackend=native-mac-atlas-gl41\njump-uniforms-unlit-v1";
 #elif defined(CARA_ANDROID_GLES_ATLAS)
         identity += "\nbackend=android-gles-atlas";
         const char* fetch_reuse = std::getenv("CARA_GPU_PACKED_FETCH_REUSE");
@@ -1502,6 +1544,9 @@ private:
     IOSVertexInputUsage ios_input_usage;
     std::unordered_map<u64,OGLProgram> feedback_programs;
     OGLShader feedback_fragment;
+#ifdef CARA_MAC_ATLAS_PIPELINE
+    std::unordered_map<u64, u16> jump_masks;
+#endif
     std::unordered_set<u64> failed_ios_vertex_shaders;
     std::unordered_set<u64> failed_ios_programs;
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)

@@ -253,6 +253,21 @@ int main(int argc, char** argv) {
             CheckInterpreter(f); const auto generated = Generate(f);
 #ifdef __APPLE__
             if (gpu) CheckGPU(f, generated);
+            u16 bits = 0;
+            for (unsigned i = 0; i < 16; ++i)
+                if (f.setup.uniforms.b[i]) bits |= u16(1u << i);
+            const auto folded = OpenGL::ShaderDecompiler::DecompileProgram(
+                f.setup.program_code, f.setup.swizzle_data, 0,
+                [](u32 reg) { return "input_values[" + std::to_string(reg) + "]"; },
+                [](u32 reg) { return "output" + std::to_string(reg); }, 0, true, bits);
+            if (f.name.starts_with("jmpc-") || f.name == "backward-counted-jump") {
+                Require(!folded, f.name + ": expected dynamic dispatch fallback");
+            } else {
+                Require(folded.has_value(), f.name + ": missing specialized shader");
+                Require(folded->code.find("jmp_to") == std::string::npos,
+                        f.name + ": uniform jump still present");
+                if (gpu) CheckGPU(f, folded->code);
+            }
 #endif
             std::cout << "PASS " << f.name << '\n';
         }
