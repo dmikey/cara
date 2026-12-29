@@ -2,6 +2,35 @@
 #import "ios/library_store.h"
 
 #include <cmath>
+#include <cstring>
+
+// Only read local headers on the serial scan queue. No archive expansion or
+// file downloads. Read the program ID of the first partition, not the media ID.
+static NSString* CaraCartridgeReportID(NSURL* file, unsigned long long size) {
+    if (size<512) return nil;
+    NSString* status=nil;
+    [file getResourceValue:&status forKey:NSURLUbiquitousItemDownloadingStatusKey error:nil];
+    if ([status isEqual:NSURLUbiquitousItemDownloadingStatusNotDownloaded]) return nil;
+    NSFileHandle* handle=[NSFileHandle fileHandleForReadingFromURL:file error:nil];
+    if (!handle) return nil;
+    auto readHeader=[&](uint64_t offset) -> NSData* {
+        if (offset>size-512 || ![handle seekToOffset:offset error:nil]) return nil;
+        NSData* data=[handle readDataUpToLength:512 error:nil];
+        return data.length==512 ? data : nil;
+    };
+    NSData* header=readHeader(0);
+    if (header && !std::memcmp((const char*)header.bytes+256,"NCSD",4)) {
+        uint32_t start;
+        std::memcpy(&start,(const char*)header.bytes+0x120,sizeof(start));
+        header=readHeader(uint64_t(CFSwapInt32LittleToHost(start))*512);
+    }
+    [handle closeAndReturnError:nil];
+    if (!header || std::memcmp((const char*)header.bytes+256,"NCCH",4)) return nil;
+    uint64_t program;
+    std::memcpy(&program,(const char*)header.bytes+0x118,sizeof(program));
+    program=CFSwapInt64LittleToHost(program);
+    return program ? [NSString stringWithFormat:@"%016llX",(unsigned long long)program] : nil;
+}
 
 NSDictionary* CaraNewestCheckpoint(NSArray<NSDictionary*>* records) {
     NSDictionary* best=nil;
@@ -84,7 +113,7 @@ static NSError* LibraryError(NSString* message) {
     [preferences removeObjectForKey:@"romsFolderBookmark"];
 }
 - (BOOL)rememberGame:(NSURL*)url error:(NSError**)error {
-    if (![CaraLibraryStore isGameURL:url] || ([url.pathExtension.lowercaseString isEqual:@"cia"] && (!self.canPlayCia || !self.canPlayCia(url)))) { if (error) *error=LibraryError(@"Choose a playable 3DS base game."); return NO; }
+    if (![CaraLibraryStore isGameURL:url] || ([url.pathExtension.lowercaseString isEqual:@"cia"] && (!self.playableCiaID || !self.playableCiaID(url)))) { if (error) *error=LibraryError(@"Choose a playable 3DS base game."); return NO; }
     NSMutableArray* hidden=[[preferences arrayForKey:@"libraryHiddenPaths"] mutableCopy]; [hidden removeObject:[self keyForGame:url]]; if (hidden) [preferences setObject:hidden forKey:@"libraryHiddenPaths"];
     BOOL scoped=[url startAccessingSecurityScopedResource];
     NSData* bookmark=[url bookmarkDataWithOptions:NSURLBookmarkCreationMinimalBookmark includingResourceValuesForKeys:nil relativeToURL:nil error:error];
@@ -185,7 +214,6 @@ static NSError* LibraryError(NSString* message) {
         NSArray* keys=@[NSURLIsRegularFileKey,NSURLIsDirectoryKey,NSURLIsSymbolicLinkKey,NSURLFileSizeKey,NSURLContentModificationDateKey];
         void (^add)(NSURL*,NSString*)=^(NSURL* file,NSString* source) {
             if (![CaraLibraryStore isGameURL:file]) return;
-            if ([file.pathExtension.lowercaseString isEqual:@"cia"] && (!self.canPlayCia || !self.canPlayCia(file))) return;
             NSDictionary* values=[file resourceValuesForKeys:keys error:nil];
             if (![values[NSURLIsRegularFileKey] boolValue] || [values[NSURLIsSymbolicLinkKey] boolValue]) return;
             NSString* identity=file.URLByResolvingSymlinksInPath.URLByStandardizingPath.path;
@@ -194,6 +222,12 @@ static NSError* LibraryError(NSString* message) {
             game.title=file.lastPathComponent.stringByDeletingPathExtension;
             game.source=source; game.fileSize=[values[NSURLFileSizeKey] unsignedLongLongValue];
             game.modified=values[NSURLContentModificationDateKey]?:NSDate.distantPast;
+            if ([file.pathExtension.lowercaseString isEqual:@"cia"]) {
+                game.reportID=self.playableCiaID ? self.playableCiaID(file) : nil;
+                if (!game.reportID) return;
+            } else if ([@[@"3ds",@"cci",@"cxi"] containsObject:file.pathExtension.lowercaseString]) {
+                game.reportID=CaraCartridgeReportID(file,game.fileSize);
+            }
             games[identity]=game;
         };
         void (^folder)(NSURL*,BOOL,NSString*)=^(NSURL* root,BOOL recursive,NSString* name) {

@@ -1667,8 +1667,10 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     if (libraryStore) return;
     NSURL* documents=[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
     libraryStore=[[CaraLibraryStore alloc] initWithDocuments:documents defaults:NSUserDefaults.standardUserDefaults];
-    libraryStore.canPlayCia=^BOOL(NSURL* file) {
-        return Frontend::Apple::InspectCia(file.fileSystemRepresentation).kind == Frontend::Apple::CiaKind::Game;
+    libraryStore.playableCiaID=^NSString*(NSURL* file) {
+        const auto game = Frontend::Apple::InspectCia(file.fileSystemRepresentation);
+        if (game.kind != Frontend::Apple::CiaKind::Game || !game.title) return nil;
+        return [NSString stringWithFormat:@"%016llX", (unsigned long long)game.title];
     };
 }
 - (void)showLibrary {
@@ -1706,7 +1708,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
         libraryController.chooseFolder=^{ [owner chooseROMsFolder]; };
         libraryController.showSettings=^{ [owner showFullSettings]; };
         libraryController.statesForGame=^NSArray*(NSURL* url) { return [owner libraryStatesForGame:url]; };
-#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+#if defined(CARA_IOS_ONLINE_ROOMS) && !defined(CARA_IOS_DISABLE_PUBLIC_SHARING)
         libraryController.onlineRooms=^(NSURL* url, UINavigationController* navigation) {
             [owner showOnlineRoomsForGame:url navigation:navigation];
         };
@@ -2052,7 +2054,7 @@ static std::filesystem::path PedometerHistoryPath() {
         @"symbol":@"antenna.radiowaves.left.and.right",@"keepOpen":@YES,
         @"action":^{ [owner showNetworkSettings]; }
     }];
-#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+#if defined(CARA_IOS_ONLINE_ROOMS) && !defined(CARA_IOS_DISABLE_PUBLIC_SHARING)
     if (gameLoaded && running && !stop) {
         [network addObject:@{@"title":@"Online Rooms",@"symbol":@"globe",@"keepOpen":@YES,
             @"action":^{ [owner showOnlineRoomsInNavigation:(UINavigationController*)owner.presentedViewController]; }}];
@@ -2322,7 +2324,7 @@ static std::filesystem::path PedometerHistoryPath() {
     UINavigationController* navigation=(UINavigationController*)self.presentedViewController;
     if ([navigation isKindOfClass:UINavigationController.class]) [navigation pushViewController:mappings animated:YES];
 }
-#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+#if defined(CARA_IOS_ONLINE_ROOMS) && !defined(CARA_IOS_DISABLE_PUBLIC_SHARING)
 - (void)showOnlineRoomsForGame:(NSURL*)url navigation:(UINavigationController*)navigation {
     if (!navigation.topViewController.viewIfLoaded.window || openingGame) return;
     if (gameLoaded && running && !stop && [gameURL.URLByStandardizingPath isEqual:url.URLByStandardizingPath]) {
@@ -3744,7 +3746,7 @@ static std::filesystem::path PedometerHistoryPath() {
 #endif
             }
             if (result==Core::System::ResultStatus::Success) Cara::GuestGPUTrace::Arm(user+"guest-gpu-trace.csv");
-#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+#if defined(CARA_IOS_ONLINE_ROOMS) && !defined(CARA_IOS_DISABLE_PUBLIC_SHARING)
             NSDictionary<NSString*, NSString*>* roomIdentity=nil;
             if (!target_frames && result==Core::System::ResultStatus::Success && system.GetTitleID()) {
                 const std::string version=system.GetAppLoader().ReadOnlineGameVersion();
@@ -3762,13 +3764,13 @@ static std::filesystem::path PedometerHistoryPath() {
             const char* open_error = gameLoaded ? nullptr : Frontend::Apple::GameOpenError(result, rom);
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (self->sessionGeneration!=session) return;
-#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+#if defined(CARA_IOS_ONLINE_ROOMS) && !defined(CARA_IOS_DISABLE_PUBLIC_SHARING)
                 self->onlineGameIdentity=roomIdentity;
 #endif
                 if (open_error)
                     self->sessionFailure = [NSString stringWithUTF8String:open_error];
                 [self updateSessionPresentation];
-#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+#if defined(CARA_IOS_ONLINE_ROOMS) && !defined(CARA_IOS_DISABLE_PUBLIC_SHARING)
                 if (showOnlineRooms && !self.presentedViewController)
                     [self showOnlineRoomsInNavigation:nil];
 #endif

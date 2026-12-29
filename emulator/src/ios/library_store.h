@@ -8,6 +8,8 @@ FOUNDATION_EXPORT NSDictionary* CaraNewestCheckpoint(NSArray<NSDictionary*>* rec
 @property(copy,nonatomic) NSURL* url;
 @property(copy,nonatomic) NSString* title;
 @property(copy,nonatomic) NSString* source;
+// A scan hint for test reports only. Never use it for saves or launch validation.
+@property(copy,nonatomic) NSString* reportID;
 @property(strong,nonatomic) NSDate* modified;
 @property(nonatomic) unsigned long long fileSize;
 @end
@@ -17,7 +19,7 @@ FOUNDATION_EXPORT NSDictionary* CaraNewestCheckpoint(NSArray<NSDictionary*>* rec
 @property(copy,readonly,nonatomic) NSString* folderName;
 @property(readonly,nonatomic) BOOL hasCustomFolder;
 @property(copy,readonly,nonatomic) NSString* locationError;
-@property(copy,nonatomic) BOOL (^canPlayCia)(NSURL*);
+@property(copy,nonatomic) NSString* (^playableCiaID)(NSURL*);
 - (instancetype)initWithDocuments:(NSURL*)documents defaults:(NSUserDefaults*)defaults;
 - (BOOL)chooseFolder:(NSURL*)url error:(NSError**)error;
 - (void)useDefaultFolder;

@@ -17,7 +17,14 @@ int main() {
         assert([report[@"environment"] containsString:@"build 9"]);
         assert([report[@"performance"] containsString:@"16.74 ms"]);
         assert([report[@"issue"] length] > 0);
-        assert([CaraCompatibilitySection(key)[@"rows"] count] == 3);
+        // The bundled evidence adds more rows after the original summary.
+        NSArray* rows = CaraCompatibilitySection(key)[@"rows"];
+        assert(rows.count >= 3);
+        assert([rows[0][@"title"] isEqual:report[@"scope"]]);
+        assert([rows[0][@"subtitle"] isEqual:report[@"environment"]]);
+        assert([rows[1][@"subtitle"] isEqual:report[@"performance"]]);
+        assert([rows[2][@"title"] isEqual:@"Known issue"]);
+        assert([rows[2][@"subtitle"] isEqual:report[@"issue"]]);
         assert(!CaraCurrentTitleID(info, [date dateByAddingTimeInterval:1], 42));
         assert(!CaraCurrentTitleID(info, date, 43));
         assert(!CaraCurrentTitleID(@{}, date, 42));

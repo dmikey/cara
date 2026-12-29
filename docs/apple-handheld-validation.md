@@ -54,3 +54,19 @@ clang++ -fobjc-arc -std=c++20 -framework Foundation -Iemulator/src tests/ios_fig
 ```
 
 The test matched Waluigi (0014000002670102) in 930 bundled and 954 downloaded records. It rejected truncated JSON, duplicate identifiers and malformed rows. On hardware, scan twice, try Scan another, then disconnect the network and check the saved art and name again.
+
+## December 29 development checks
+
+Run `bash tests/run_apple_feature_checks.sh` on a Mac with Xcode, Python 3 and Homebrew zstd. Set `ZSTD_PREFIX` to an existing zstd installation to use another location. The suite uses temporary files and synthetic data. It does not launch a game or access a device.
+
+The M4 received regular Cara build 18 in place over build 17. The app launched, and its library folder retained all three games. The signed binary included the private room and nearby host controls and omitted Online Rooms. The game details screen still needs an on-device visual check.
+
+| Area | Evidence and remaining limits |
+| --- | --- |
+| Compatibility | All 138 bundled IDs have summaries. Three have matched M4 gameplay runs. The other 135 cover startup only. The Mac scanner test read the real LBX and WarioWare headers. A fixture covered the CIA lookup. Archives may still require Check File or first launch. |
+| Gameplay | [M4 tests](m4-gameplay-checks.md) cover the LBX shop, WarioWare microgames and Mario World 1-1 in earlier diagnostic runs. They do not establish full-game compatibility. |
+| Timing | LBX averaged 16.72 ms per refresh. The 272.64 ms interval at 2401 in the longer walk followed a synchronous diagnostic save at 2400. The shorter replays still show alternating long and short intervals. The refresh timer includes the previous pacing sleep. Measure LCD presentation separately before attributing those intervals to rendering. |
+| Library and saves | Local checks covered file identification, metadata, playtime, resume, rollback, rewind storage and sync conflicts. Verify iCloud delivery between devices, prolonged rewind and recovery on memory pressure separately. |
+| Controls and graphics | Mac layout, stylus and graphics policy tests passed. Check physical controller navigation, haptics and external display transitions on hardware. Automatic predictive scheduling is qualified for one Dark Moon M4 configuration. Report coverage does not imply automatic tuning. |
+| Recording and accessories | Local MP4 encoding and figure catalog checks passed. Verify sharing on device. NFC figure reading needs a compatible iPhone. Physical writes are unsupported. |
+| Multiplayer and achievements | Local packet and discovery tests passed. Verify a two-device match. Download Play still needs transfer and launch. RetroAchievements supports offline identification only. |

@@ -112,6 +112,65 @@ static NSDictionary* ReadGameArtwork(CaraLibraryGame* game) {
     @finally { if (scoped) [game.url stopAccessingSecurityScopedResource]; }
 }
 
+// The artwork stays decorative. Text sits on a dark wash even with a white
+// custom background, and the entire cover remains visible at any aspect ratio.
+static UITableViewCell* CaraGameHeader(NSDictionary* row) {
+    UITableViewCell* cell=[[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+    cell.selectionStyle=UITableViewCellSelectionStyleNone;
+    cell.backgroundColor=[UIColor colorWithRed:.035 green:.16 blue:.18 alpha:1];
+    UIImageView* backdrop=[[UIImageView alloc] initWithImage:row[@"background"]];
+    backdrop.contentMode=UIViewContentModeScaleAspectFill;
+    backdrop.clipsToBounds=YES;
+    backdrop.alpha=.21;
+    cell.backgroundView=backdrop;
+    UIImageView* cover=[[UIImageView alloc] initWithImage:row[@"cover"] ?: [UIImage systemImageNamed:@"gamecontroller.fill"]];
+    cover.tintColor=UIColor.whiteColor;
+    cover.contentMode=row[@"cover"] ? UIViewContentModeScaleAspectFit : UIViewContentModeCenter;
+    cover.backgroundColor=[UIColor.whiteColor colorWithAlphaComponent:.1];
+    cover.layer.cornerRadius=10;
+    cover.layer.cornerCurve=kCACornerCurveContinuous;
+    cover.clipsToBounds=YES;
+    [cover.widthAnchor constraintEqualToConstant:96].active=YES;
+    [cover.heightAnchor constraintEqualToAnchor:cover.widthAnchor].active=YES;
+    auto label=[](NSString* text, UIFontTextStyle style, CGFloat size, UIFontWeight weight) {
+        UILabel* view=[UILabel new];
+        view.numberOfLines=0;
+        view.text=text;
+        view.textColor=UIColor.whiteColor;
+        view.font=[[UIFontMetrics metricsForTextStyle:style] scaledFontForFont:[UIFont systemFontOfSize:size weight:weight]];
+        view.adjustsFontForContentSizeCategory=YES;
+        return view;
+    };
+    UILabel* platform=label(@"NINTENDO 3DS",UIFontTextStyleCaption2,11,UIFontWeightBold);
+    platform.textColor=[UIColor colorWithRed:.52 green:.95 blue:.91 alpha:1];
+    UILabel* title=label(row[@"title"],UIFontTextStyleTitle2,22,UIFontWeightBold);
+    UILabel* stats=label(row[@"subtitle"],UIFontTextStyleFootnote,13,UIFontWeightMedium);
+    stats.textColor=[UIColor.whiteColor colorWithAlphaComponent:.87];
+    UIStackView* copy=[[UIStackView alloc] initWithArrangedSubviews:@[platform,title,stats]];
+    copy.axis=UILayoutConstraintAxisVertical;
+    copy.spacing=5;
+    UIStackView* body=[[UIStackView alloc] initWithArrangedSubviews:@[cover,copy]];
+    body.translatesAutoresizingMaskIntoConstraints=NO;
+    body.spacing=16;
+    body.alignment=UIStackViewAlignmentCenter;
+    if (UIContentSizeCategoryIsAccessibilityCategory(UITraitCollection.currentTraitCollection.preferredContentSizeCategory)) {
+        body.axis=UILayoutConstraintAxisVertical;
+        body.alignment=UIStackViewAlignmentLeading;
+    }
+    UIView* host=cell.contentView;
+    [host addSubview:body];
+    [NSLayoutConstraint activateConstraints:@[
+        [body.leadingAnchor constraintEqualToAnchor:host.leadingAnchor constant:16],
+        [body.trailingAnchor constraintEqualToAnchor:host.trailingAnchor constant:-16],
+        [body.topAnchor constraintEqualToAnchor:host.topAnchor constant:18],
+        [body.bottomAnchor constraintEqualToAnchor:host.bottomAnchor constant:-18]
+    ]];
+    cell.isAccessibilityElement=YES;
+    cell.accessibilityTraits=UIAccessibilityTraitHeader;
+    cell.accessibilityLabel=[NSString stringWithFormat:@"%@, Nintendo 3DS, %@",title.text,stats.text];
+    return cell;
+}
+
 @interface CaraGameCell : UICollectionViewCell
 @property(strong,nonatomic) UIImageView* artwork;
 @property(strong,nonatomic) UILabel* monogram;
@@ -760,11 +819,11 @@ static NSString* CaraPlayDuration(NSTimeInterval seconds) {
     CaraGameCell* cell=[view dequeueReusableCellWithReuseIdentifier:@"game" forIndexPath:path]; CaraLibraryGame* game=filtered[path.item]; [cell configure:game]; NSString* key=cell.gameKey; cell.titleLabel.hidden=[NSUserDefaults.standardUserDefaults boolForKey:@"libraryHideTitles"];
     NSDictionary* metadata=[self.store metadataForGame:game.url];
     BOOL favorite=[metadata[@"favorite"] boolValue];
-    NSString* scope=CaraCompatibilityReport(CaraCurrentTitleID(metadata,game.modified,game.fileSize))[@"scope"];
+    NSString* scope=CaraPlayerReport(CaraCurrentTitleID(metadata,game.modified,game.fileSize) ?: game.reportID)[@"title"];
     cell.subtitle.text=scope ? (favorite ? [@"★ " stringByAppendingString:scope] : scope)
                              : (favorite ? @"★ Favorite" : @"Nintendo 3DS");
     NSString* duration=CaraPlayDuration([metadata[@"playSeconds"] doubleValue]);
-    if (duration.length || [metadata[@"genre"] length]) {
+    if (!scope && (duration.length || [metadata[@"genre"] length])) {
         NSString* genre=metadata[@"genre"]?:@"";
         cell.subtitle.text=[NSString stringWithFormat:@"%@%@%@%@",favorite?@"★ ":@"",genre,
                             genre.length && duration.length?@" · ":@"",duration];
@@ -810,16 +869,14 @@ static NSString* CaraPlayDuration(NSTimeInterval seconds) {
     CaraSettingsController* details=[CaraSettingsController new]; details.title=@"Game details"; details.usesLibraryAppearance=YES; __weak CaraLibraryController* owner=self;
     NSString* displayTitle=[self displayTitleForGame:game];
     NSMutableArray* rows=[NSMutableArray new]; NSDictionary* info=[self.store metadataForGame:game.url];
-    NSString* gameSummary=[NSString stringWithFormat:@"Nintendo 3DS · %@\n%@",
-        [NSByteCountFormatter stringFromByteCount:game.fileSize countStyle:NSByteCountFormatterCountStyleFile],
-        game.url.lastPathComponent];
+    NSString* gameSummary=[NSByteCountFormatter stringFromByteCount:game.fileSize countStyle:NSByteCountFormatterCountStyleFile];
     NSString* duration=CaraPlayDuration([info[@"playSeconds"] doubleValue]);
     if (duration.length) {
         NSInteger launches=[info[@"launchCount"] integerValue];
         gameSummary=[gameSummary stringByAppendingFormat:@"\n%@ played · %ld %@",duration,long(launches),launches==1?@"launch":@"launches"];
     }
-    [rows addObject:@{@"title":displayTitle,@"subtitle":gameSummary,@"symbol":@"gamecontroller"}];
-    [rows addObject:@{@"title":@"Favorite",@"symbol":@"star",@"value":info[@"favorite"]?:@NO,@"change":^(BOOL value) { CaraMenuSound(@"favorite"); [owner.store setFavorite:value game:game.url]; [owner filterGames]; }}];
+    NSMutableDictionary* header=[@{@"title":displayTitle,@"subtitle":gameSummary,@"gameHeader":@YES} mutableCopy];
+    [rows addObject:header];
     BOOL active=self.canResume && [game.url.URLByStandardizingPath isEqual:self.activeGameURL.URLByStandardizingPath];
     if(active) [rows addObject:@{@"title":@"Resume game",@"sound":@"launch",@"symbol":@"play.fill",@"action":^{ if(owner.resumeGame) owner.resumeGame(); }}];
     NSArray* states=self.statesForGame?self.statesForGame(game.url):@[];
@@ -850,23 +907,28 @@ static NSString* CaraPlayDuration(NSTimeInterval seconds) {
             if (offerFreshStart && owner.startFresh) owner.startFresh(game.url);
             else if (owner.openGame) owner.openGame(game.url);
         }}];
+    NSArray* playRows=[rows copy];
+    [rows removeAllObjects];
+    [rows addObject:@{@"title":@"Favorite",@"symbol":@"star",@"value":info[@"favorite"]?:@NO,@"change":^(BOOL value) { CaraMenuSound(@"favorite"); [owner.store setFavorite:value game:game.url]; [owner filterGames]; }}];
     __weak CaraSettingsController* roomDetails=details;
     if (self.checkGameFile) [rows addObject:@{@"title":@"Check File",@"symbol":@"doc.text.magnifyingglass",@"keepOpen":@YES,
         @"subtitle":@"Check for missing data, encryption issues or an unsupported format.",
         @"action":^{ if (owner.checkGameFile) owner.checkGameFile(game.url, roomDetails); }}];
+#if defined(CARA_IOS_ONLINE_ROOMS) && !defined(CARA_IOS_DISABLE_PUBLIC_SHARING)
     if (self.onlineRooms) [rows addObject:@{@"title":@"Online Rooms",@"symbol":@"globe",@"keepOpen":@YES,
         @"subtitle":active ? @"Create or browse rooms for this game." : @"Open this game to verify its hash and version.",
         @"action":^{ if (owner.onlineRooms) owner.onlineRooms(game.url, roomDetails.navigationController); }}];
+#endif
     [rows addObject:@{@"title":@"Collections",@"symbol":@"folder",
                       @"subtitle":[info[@"collections"] count]?[info[@"collections"] componentsJoinedByString:@", "]:@"Add to a collection",
                       @"action":^{ [owner editCollections:game]; }}];
     [rows addObject:@{@"title":@"Genre",@"symbol":@"tag",@"subtitle":[info[@"genre"] length]?info[@"genre"]:@"No genre",
                       @"action":^{ [owner chooseGenre:game]; }}];
-    NSMutableArray* sections=[NSMutableArray arrayWithObject:@{@"title":@"GAME",@"rows":rows}]; NSMutableArray* stateRows=[NSMutableArray new];
+    NSMutableArray* sections=[NSMutableArray arrayWithObject:@{@"title":@"Library",@"rows":rows}]; NSMutableArray* stateRows=[NSMutableArray new];
     for(NSDictionary* record in states) { if ([record[@"suspended"] boolValue] || [record[@"automatic"] boolValue]) continue; NSMutableDictionary* row=[@{@"title":record[@"title"]?:@"Save state",@"subtitle":record[@"subtitle"]?:@"",@"symbol":@"clock.arrow.circlepath",@"enabled":record[@"compatible"]?:@NO} mutableCopy]; if(record[@"preview"]) row[@"preview"]=record[@"preview"]; if([record[@"compatible"] boolValue] && self.startFromState) { row[@"sound"]=@"launch"; row[@"action"]=^{ if(owner.startFromState) owner.startFromState(game.url,record[@"filename"]); }; } [stateRows addObject:row]; }
     if(!stateRows.count) [stateRows addObject:@{@"title":@"No save states on this device",@"subtitle":@"Create a state from the game menu. In-game saves are separate.",@"symbol":@"tray"}];
     [sections addObject:@{@"title":@"Save states",@"rows":stateRows,@"footer":@"Only compatible save states can be loaded."}];
-    const NSUInteger compatibilityIndex=sections.count;
+
     if(self.gameSettings) [sections addObject:@{@"title":@"Preferences",@"rows":@[@{@"title":@"Game settings",@"symbol":@"slider.horizontal.3",@"keepOpen":@YES,@"action":^{ if(owner.gameSettings) owner.gameSettings(game.url); }}]}];
     [sections addObject:@{@"title":@"Manage game",@"rows":@[
         @{@"title":@"Rename…",@"symbol":@"pencil",@"action":^{ [owner renameGame:game]; }},
@@ -883,21 +945,42 @@ static NSString* CaraPlayDuration(NSTimeInterval seconds) {
     // so UIKit can finish laying out the previous data before the reload.
     details.sectionsProvider=^NSArray* {
         NSDictionary* metadata=[owner.store metadataForGame:game.url];
-        NSString* titleID=CaraCurrentTitleID(metadata,game.modified,game.fileSize);
+        NSString* titleID=CaraCurrentTitleID(metadata,game.modified,game.fileSize) ?: game.reportID;
         NSMutableArray* result=[sections mutableCopy];
-        if (titleID) {
-            NSMutableArray* updated=[rows mutableCopy];
-            updated[0]=@{@"title":displayTitle,@"symbol":@"gamecontroller",
-                         @"subtitle":[gameSummary stringByAppendingFormat:@"\nTitle ID: %@",titleID]};
-            result[0]=@{@"title":@"GAME",@"rows":updated};
+        NSMutableArray* updated=[playRows mutableCopy];
+        NSMutableDictionary* verdict=[CaraPlayerReport(titleID) mutableCopy];
+        if (verdict) {
+            if ([verdict[@"title"] isEqual:@"Gameplay tested"]) verdict[@"tint"]=UIColor.systemGreenColor;
+            verdict[@"keepOpen"]=@YES;
+            verdict[@"action"]=[^{
+                CaraSettingsController* report=[CaraSettingsController new];
+                report.title=@"Test results";
+                report.usesLibraryAppearance=YES;
+                report.sectionsProvider=^NSArray* { return @[CaraCompatibilitySection(titleID)]; };
+                [roomDetails.navigationController pushViewController:report animated:YES];
+            } copy];
+        } else {
+            verdict=[@{@"title":titleID ? @"Not tested yet" : @"Identify this game",
+                       @"subtitle":titleID ? @"You can still play. We haven’t tested this version yet." :
+                           @"Use Check File to look up test results for this copy.",
+                       @"symbol":@"questionmark.circle"} mutableCopy];
+            if (!titleID && owner.checkGameFile) {
+                verdict[@"keepOpen"]=@YES;
+                verdict[@"action"]=[^{ if (owner.checkGameFile) owner.checkGameFile(game.url,roomDetails); } copy];
+            }
         }
-        [result insertObject:CaraCompatibilitySection(titleID) atIndex:compatibilityIndex];
+        verdict[@"gameStatus"]=@YES;
+        [updated insertObject:verdict atIndex:1];
+        [result insertObject:@{@"title":@"Compatibility",@"rows":updated} atIndex:0];
         return result;
     };
     [details loadViewIfNeeded];
-    UIView* banner=[[UIView alloc] initWithFrame:CGRectMake(0,0,600,190)]; banner.backgroundColor=[CaraAccent() colorWithAlphaComponent:.08];
-    UIImageView* image=[[UIImageView alloc] initWithFrame:CGRectMake(0,14,600,164)]; image.autoresizingMask=UIViewAutoresizingFlexibleWidth; image.contentMode=UIViewContentModeScaleAspectFit; image.image=[UIImage systemImageNamed:@"gamecontroller"]; image.tintColor=CaraAccent(); [banner addSubview:image]; details.tableView.tableHeaderView=banner;
-    [self artwork:game completion:^(NSDictionary* metadata) { if(metadata[@"hero"] || metadata[@"image"]) { image.image=metadata[@"hero"]?:metadata[@"image"]; image.contentMode=metadata[@"hero"]?UIViewContentModeScaleAspectFill:UIViewContentModeScaleAspectFit; image.clipsToBounds=YES; } }];
+    [self artwork:game completion:^(NSDictionary* metadata) {
+        if (metadata[@"image"]) header[@"cover"]=metadata[@"image"];
+        if (metadata[@"hero"]) header[@"background"]=metadata[@"hero"];
+        if ([metadata[@"title"] length]) header[@"title"]=metadata[@"title"];
+        [roomDetails refresh];
+    }];
     UINavigationController* nav=[[UINavigationController alloc] initWithRootViewController:details]; nav.modalPresentationStyle=UIModalPresentationPageSheet; nav.preferredContentSize=CGSizeMake(620,850); nav.sheetPresentationController.detents=@[UISheetPresentationControllerDetent.largeDetent]; nav.sheetPresentationController.prefersGrabberVisible=YES; nav.sheetPresentationController.preferredCornerRadius=28;
     [self presentViewController:nav animated:YES completion:nil];
 }
@@ -1216,10 +1299,15 @@ static UIImage* CaraThemePreview(NSInteger style) {
 - (NSString*)tableView:(UITableView*)table titleForFooterInSection:(NSInteger)section { return visibleSections[section][@"footer"]; }
 - (UITableViewCell*)tableView:(UITableView*)table cellForRowAtIndexPath:(NSIndexPath*)path {
     NSDictionary* row=visibleSections[path.section][@"rows"][path.row];
+    if (row[@"gameHeader"]) return CaraGameHeader(row);
     if (row[@"slider"]) { CaraSliderCell* cell=[[CaraSliderCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil]; [cell configure:row enabled:!row[@"enabled"] || [row[@"enabled"] boolValue] tint:(self.categorized || self.usesLibraryAppearance)?CaraAccent():CaraOrange()]; return cell; }
     UITableViewCell* cell=[[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
     cell.textLabel.text=row[@"title"]; cell.textLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody]; cell.textLabel.adjustsFontForContentSizeCategory=YES; cell.textLabel.numberOfLines=0;
     cell.detailTextLabel.text=row[@"subtitle"]; cell.detailTextLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleCaption1]; cell.detailTextLabel.adjustsFontForContentSizeCategory=YES; cell.detailTextLabel.numberOfLines=0;
+    if (row[@"gameStatus"] || [row[@"sound"] isEqual:@"launch"]) {
+        cell.textLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
+        cell.detailTextLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
+    }
     UIImage* preview=row[@"preview"] ?: (row[@"imageName"]?[UIImage imageNamed:row[@"imageName"]]:nil);
     cell.imageView.image=preview?:[UIImage systemImageNamed:row[@"symbol"]?:@"circle"];
     if (preview) {

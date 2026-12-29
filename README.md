@@ -55,7 +55,12 @@ coming to the App Store. Menu paths are for iPhone and iPad unless noted.
 
 ### Set up each game
 
-- **Check how a game ran.** [Game reports](docs/game-evidence.md) and [M4 gameplay checks](docs/m4-gameplay-checks.md) show the device and renderer used, timing, and which screens were checked. A startup measurement leaves gameplay unrated.
+- **See what works before you play.** In the latest iPhone and iPad development
+  builds, open **Game details** and look under the title. **Gameplay tested**
+  tells you how far we played. **Startup tested** means we checked the opening
+  only. Tap the result for screen checks and timings. **Not tested yet** means
+  you can try the game, but we don’t have a report for your version.
+  [How we test games](docs/m4-gameplay-checks.md)
 - **Find your next game.** Browse Played this week, Custom settings and Unfiled. Continue Playing keeps the latest save picture in front of your chosen background.
 
 - **Library.** Search, favorite games and choose cover art. On iPhone and iPad,
@@ -105,8 +110,8 @@ coming to the App Store. Menu paths are for iPhone and iPad unless noted.
   require authentication or writing to the figure are unsupported.
 - **On Android**, supported games open a file picker when they request an amiibo. Choose a compatible `.bin` file from Cara’s amiibo folder.
 - **Play together.** Use password-protected private rooms for supported local
-  wireless games. Sharing-enabled development builds also offer Online Rooms
-  and [nearby pairing](docs/apple-nearby-play.md) with a code on Apple devices.
+  wireless games. On supported Apple development builds, use a code to
+  [pair nearby devices](docs/apple-nearby-play.md).
   A full nearby match on physical devices is still unverified.
   [Download Play](docs/download-play-progress.md) cannot launch a guest game yet.
 

@@ -25,7 +25,7 @@ static NSArray* Scan(CaraLibraryStore* store) {
     Check(result!=nil,@"bounded scan completion"); return result;
 }
 int main() { @autoreleasepool {
-    NSURL* root=[NSURL fileURLWithPath:[@"/private/tmp" stringByAppendingPathComponent:NSUUID.UUID.UUIDString] isDirectory:YES];
+    NSURL* root=[NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString] isDirectory:YES];
     NSURL* docs=[root URLByAppendingPathComponent:@"Documents"], *external=[root URLByAppendingPathComponent:@"External"];
     TestLibraryDefaults* defaults=[TestLibraryDefaults new];
     CaraLibraryStore* store=[[CaraLibraryStore alloc] initWithDocuments:docs defaults:defaults];
@@ -114,10 +114,24 @@ int main() { @autoreleasepool {
     NSURL* baseCIA=[store.defaultFolder URLByAppendingPathComponent:@"Base.CIA"];
     NSURL* updateCIA=[store.defaultFolder URLByAppendingPathComponent:@"Update.cia"];
     Put(baseCIA); Put(updateCIA);
-    store.canPlayCia=^BOOL(NSURL* item) { return [item.lastPathComponent isEqual:baseCIA.lastPathComponent]; };
+    store.playableCiaID=^NSString*(NSURL* item) { return [item.lastPathComponent isEqual:baseCIA.lastPathComponent] ? @"0004000000137E00" : nil; };
     Check(Scan(store).count==7,@"the library includes only CIAs classified as playable");
     Check(![store rememberGame:updateCIA error:&error] && [store rememberGame:baseCIA error:&error],
           @"only playable CIAs can be bookmarked as games");
+    NSURL* cart=[store.defaultFolder URLByAppendingPathComponent:@"Renamed.3ds"];
+    NSMutableData* data=[NSMutableData dataWithLength:1536];
+    [data replaceBytesInRange:NSMakeRange(256,4) withBytes:"NCSD"];
+    [data replaceBytesInRange:NSMakeRange(0x120,1) withBytes:"\x02"];
+    [data replaceBytesInRange:NSMakeRange(1024+256,4) withBytes:"NCCH"];
+    uint64_t program=CFSwapInt64HostToLittle(0x0004000000147100ULL);
+    [data replaceBytesInRange:NSMakeRange(1024+0x118,8) withBytes:&program];
+    Check([data writeToURL:cart atomically:YES],@"write cartridge header");
+    NSArray* ids=[Scan(store) valueForKey:@"reportID"];
+    Check([ids containsObject:@"0004000000147100"] && [ids containsObject:@"0004000000137E00"],
+          @"report lookup before launch for renamed cartridge and base CIA");
+    data.length=1024;
+    Check([data writeToURL:cart atomically:YES] && ![[Scan(store) valueForKey:@"reportID"] containsObject:@"0004000000147100"],
+          @"a truncated replacement cannot inherit a report");
     [NSFileManager.defaultManager removeItemAtURL:root error:nil];
     puts("PASS: checkpoint choice, monotonic playtime, title changes, Roms creation, nested/legacy discovery, bookmarks, external file registration, deduplication and non-destructive folder selection (local simulation)");
 } }

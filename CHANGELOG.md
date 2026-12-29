@@ -4,6 +4,9 @@
 
 ### Apple development builds
 
+- On iPhone and iPad, see how far we got in a game right under its title. Tap for test results. Local cartridges and supported CIA games can match a report before you play.
+- Kept local multiplayer and removed Online Rooms from the iPhone and iPad menus.
+
 - Fixed the missing 3D scene in LBX on iPad while keeping vertex processing on the GPU.
 
 - Compare gameplay with cold and warm shader caches in the library. Reports retain the slowest refresh from the full replay, including the lead-in.

@@ -168,3 +168,24 @@ static inline NSDictionary* CaraCompatibilitySection(NSString* titleID) {
     }
     return @{@"title":@"Compatibility", @"rows":rows, @"footer":report[@"limits"]};
 }
+
+// Keep the verdict separate from the optional measurements. A timed startup
+// alone is never evidence of working gameplay or accurate graphics.
+static inline NSDictionary* CaraPlayerReport(NSString* titleID) {
+    NSDictionary* report=CaraCompatibilityReport(titleID);
+    if (!report) return nil;
+    if ([report[@"scope"] isEqual:@"Gameplay tested"]) {
+        NSString* note=@"We played part of this game. See what we tested.";
+        if ([titleID isEqual:@"0004000000147100"])
+            note=@"We walked around the shop on iPad Pro M4. The characters and map appeared on both test runs.";
+        else if ([titleID isEqual:@"00040000001D1C00"])
+            note=@"We reached the fourth microgame on iPad Pro M4. Both screens matched on two runs.";
+        else if ([titleID isEqual:@"0004000000137E00"])
+            note=@"We played World 1-1 on iPad Pro M4. Both screens matched. Loading can pause briefly.";
+        return @{@"title":@"Gameplay tested", @"subtitle":note, @"symbol":@"checkmark.circle.fill"};
+    }
+    NSString* note=[report[@"environment"] containsString:@"M4"] ?
+        @"We checked startup on iPad Pro M4. We haven’t verified gameplay yet." :
+        @"We checked startup on Mac. Gameplay on iPhone and iPad is still unverified.";
+    return @{@"title":@"Startup tested", @"subtitle":note, @"symbol":@"info.circle.fill"};
+}

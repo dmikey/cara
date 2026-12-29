@@ -212,7 +212,7 @@
 }
 @end
 
-#ifndef CARA_IOS_DISABLE_PUBLIC_SHARING
+#if defined(CARA_IOS_ONLINE_ROOMS) && !defined(CARA_IOS_DISABLE_PUBLIC_SHARING)
 namespace {
 NSString* GameVersionLabel(NSString* version) {
     NSArray<NSString*>* parts = [version componentsSeparatedByString:@":"];
