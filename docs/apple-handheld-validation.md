@@ -63,8 +63,8 @@ The M4 received regular Cara build 18 in place over build 17. The app launched, 
 
 | Area | Evidence and remaining limits |
 | --- | --- |
-| Compatibility | All 138 bundled IDs have summaries. Three have matched M4 gameplay runs. The other 135 cover startup only. The Mac scanner test read the real LBX and WarioWare headers. A fixture covered the CIA lookup. Archives may still require Check File or first launch. |
-| Gameplay | [M4 tests](m4-gameplay-checks.md) cover the LBX shop, WarioWare microgames and Mario World 1-1 in earlier diagnostic runs. They do not establish full-game compatibility. |
+| Compatibility | All 138 bundled IDs have summaries. Six have matched M4 gameplay runs. The remaining 132 have no matched M4 gameplay pair. The Mac scanner test read the real LBX and WarioWare headers. A fixture covered the CIA lookup. Archives may still require Check File or first launch. |
+| Gameplay | [M4 tests](m4-gameplay-checks.md) cover the LBX shop, WarioWare microgames and Mario World 1-1, Mario Kart 7 racing, Kirby Triple Deluxe and Star Fox training. They do not establish full-game compatibility. |
 | Timing | LBX averaged 16.72 ms per refresh. The 272.64 ms interval at 2401 in the longer walk followed a synchronous diagnostic save at 2400. The shorter replays still show alternating long and short intervals. The refresh timer includes the previous pacing sleep. Measure LCD presentation separately before attributing those intervals to rendering. |
 | Library and saves | Local checks covered file identification, metadata, playtime, resume, rollback, rewind storage and sync conflicts. Verify iCloud delivery between devices, prolonged rewind and recovery on memory pressure separately. |
 | Controls and graphics | Mac layout, stylus and graphics policy tests passed. Check physical controller navigation, haptics and external display transitions on hardware. Automatic predictive scheduling is qualified for one Dark Moon M4 configuration. Report coverage does not imply automatic tuning. |

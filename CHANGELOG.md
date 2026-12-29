@@ -4,6 +4,9 @@
 
 ### Apple development builds
 
+- Choose which parts of the in-game display to keep in Settings → Appearance. The status light, clock, battery icon and battery percentage each have their own switch.
+- Added more iPad gameplay results to game details.
+- Added release checks to keep experimental Download Play and public sharing out of the App Store build.
 - See whether a game starts or is playable on the device we tested. The game card keeps the technical measurements out of the way.
 - Save states appear when there are entries to show. Cara still verifies each state before loading.
 - Report a problem from Cara on iPhone, iPad and Mac. During play on iPhone and iPad, preview both screens and the last 30 seconds of performance data. Report a problem is first in the game menu. Cara fills in the game title and resumes play after delivery.

@@ -3,6 +3,7 @@
 // Refer to the license.txt file included.
 
 #include <algorithm>
+#include "core/hle/service/dlp/child_boot.h"
 #include <cinttypes>
 #include <codecvt>
 #include <cstring>
@@ -207,11 +208,13 @@ ResultStatus AppLoader_NCCH::Load(std::shared_ptr<Kernel::Process>& process) {
 
     LOG_INFO(Loader, "Program ID: {}", program_id);
 
-    update_ncch.OpenFile(Service::AM::GetTitleContentPath(Service::FS::MediaType::SDMC,
-                                                          ncch_program_id | UPDATE_MASK));
-    result = update_ncch.Load();
-    if (result == ResultStatus::Success) {
-        overlay_ncch = &update_ncch;
+    // A Download Play child runs its own image for this session. Never
+    // overlay an installed title on the executable verified by the guest.
+    if (!Service::DLP::IsChildTitle(ncch_program_id)) {
+        update_ncch.OpenFile(Service::AM::GetTitleContentPath(Service::FS::MediaType::SDMC,
+                                                              ncch_program_id | UPDATE_MASK));
+        if (update_ncch.Load() == ResultStatus::Success)
+            overlay_ncch = &update_ncch;
     }
 
     auto& system = Core::System::GetInstance();

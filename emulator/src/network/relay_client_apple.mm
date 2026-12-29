@@ -259,6 +259,12 @@ public:
             DisconnectLocked();
         }
     }
+#ifdef CARA_HAS_NEARBY_PLAY
+    bool IsNearby() const override {
+        std::lock_guard lock(state->mutex);
+        return state->nearby != nil && state->wire.status.state == State::Connected;
+    }
+#endif
     Status GetStatus() const override {std::lock_guard lock(state->mutex);return state->wire.status;}
     Mac GetLocalMac() const override {std::lock_guard lock(state->mutex);return state->wire.local;}
     bool SendImpl(const Packet& packet, std::optional<std::uint64_t> expected_generation) {

@@ -62,6 +62,17 @@ public:
 
     ResultStatus ReadUpdateRomFS(std::shared_ptr<FileSys::RomFSReader>& romfs_file) override;
 
+    // The DLP child is in its own cartridge partition, not the main RomFS.
+    std::shared_ptr<FileSys::RomFSReader> OpenDownloadPlayRomFS() {
+        if (GetFileType() != FileType::CCI)
+            return {};
+        FileSys::NCCHContainer child(filepath, 0, 2);
+        std::shared_ptr<FileSys::RomFSReader> reader;
+        if (child.ReadRomFS(reader, false) != ResultStatus::Success)
+            return {};
+        return reader;
+    }
+
     ResultStatus DumpRomFS(const std::string& target_path) override;
 
     ResultStatus DumpUpdateRomFS(const std::string& target_path) override;

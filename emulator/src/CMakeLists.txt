@@ -1,6 +1,7 @@
 # Modified for Cara on 2026-11-12; see NOTICE for attribution.
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     enable_language(OBJCXX)
+    option(CARA_IOS_PRIVATE_DLP "Private Apple Nearby Download Play guest (development only)" OFF)
 endif()
 
 # Enable modules to include each other's files
@@ -181,6 +182,13 @@ if ((CARA_SOFTWARE_PRESENTATION OR CARA_MAC_SDL_DEV_HOST) AND NOT CMAKE_SYSTEM_N
 endif()
 
 if (CARA_SOFTWARE_PRESENTATION AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    add_executable(cara-dlp-child-boot-self-test ../../tests/dlp_child_boot_hle.cpp)
+    target_link_libraries(cara-dlp-child-boot-self-test PRIVATE core common ${PLATFORM_LIBRARIES} Threads::Threads)
+    if (Python3_Interpreter_FOUND)
+        add_test(NAME cara-dlp-child-boot
+            COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/dlp_child_boot_test.py"
+                $<TARGET_FILE:cara-dlp-child-boot-self-test> "${CMAKE_CURRENT_BINARY_DIR}")
+    endif()
     add_executable(cara-arm-tick-self-test arm_tick_self_test.cpp)
     target_include_directories(cara-arm-tick-self-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     add_executable(cara-texture-lookup-self-test texture_lookup_self_test.cpp)
@@ -387,6 +395,14 @@ if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
         target_link_libraries(cara-ios PRIVATE glad "-framework OpenGLES")
     endif()
     target_sources(cara-ios PRIVATE ios/device_sensors.mm ios/ios_microphone.mm)
+    set(CARA_IOS_NETWORK_METADATA "${CARA_IOS_PUBLIC_SHARING}")
+    if(CARA_IOS_PRIVATE_DLP)
+        target_compile_definitions(cara-ios PRIVATE CARA_PRIVATE_DLP=1)
+        target_link_libraries(cara-ios PRIVATE "-framework MultipeerConnectivity")
+        if(NOT CARA_IOS_PUBLIC_SHARING)
+            set(CARA_IOS_NETWORK_METADATA "DLP_ONLY")
+        endif()
+    endif()
     if(CARA_IOS_PUBLIC_SHARING)
         target_sources(cara-ios PRIVATE core/frontend/apple/nearby_streetpass.mm)
         target_link_libraries(cara-ios PRIVATE "-framework MultipeerConnectivity")
@@ -439,7 +455,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CARA_ICON_OUTPUT}" "$<TARGET_BUNDLE_DIR:cara-ios>"
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/../tools/merge_icon_plist.py"
-            "$<TARGET_BUNDLE_DIR:cara-ios>/Info.plist" "${CARA_ICON_INFO}" "${CARA_ICON_PLATFORM}" "${CARA_IOS_PUBLIC_SHARING}"
+            "$<TARGET_BUNDLE_DIR:cara-ios>/Info.plist" "${CARA_ICON_INFO}" "${CARA_ICON_PLATFORM}" "${CARA_IOS_NETWORK_METADATA}"
         VERBATIM)
 endif()
 

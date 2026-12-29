@@ -21,6 +21,9 @@
 #include "core/hle/lock.h"
 #include "core/hle/result.h"
 #include "core/hle/service/dlp/discovery.h"
+#include "core/hle/service/dlp/dlp_clnt.h"
+#include "core/hle/service/dlp/dlp_fkcl.h"
+#include "core/hle/service/dlp/dlp_srvr.h"
 #include "core/hle/service/nwm/nwm_uds.h"
 #include "core/hle/service/nwm/uds_beacon.h"
 #include "core/hle/service/nwm/uds_connection.h"
@@ -731,7 +734,26 @@ std::size_t NWM_UDS::DrainRelayPackets() {
     std::size_t delivered = 0;
     for (auto& envelope : received) {
         if (envelope.peer_left) {RelayPeerLeft(envelope.packet.transmitter); continue;}
-        if (!initialized || !AdmitRelayPacket(envelope.packet)) continue;
+        // Download Play owns the radio before the guest initializes UDS.
+        // Handle these frames on the emulation worker, never in an Apple callback.
+        if (!initialized) {
+            if (relay_session->IsNearby() && DLP::Nearby::IsTransferPacket(envelope.packet)) {
+                if (auto server = system.ServiceManager().GetService<DLP::DLP_SRVR>("dlp:SRVR"))
+                    server->ReceiveChildPacket(envelope.packet);
+                continue;
+            }
+            if (auto body = DLP::Nearby::Body(envelope.packet); body && relay_session->IsNearby()) {
+                auto& services = system.ServiceManager();
+                if (auto browser = services.GetService<DLP::DLP_CLNT>("dlp:CLNT"))
+                    browser->Receive(*body, envelope.packet.transmitter);
+                if (auto client = services.GetService<DLP::DLP_FKCL>("dlp:FKCL"))
+                    client->Receive(*body, envelope.packet.transmitter);
+                if (auto server = services.GetService<DLP::DLP_SRVR>("dlp:SRVR"))
+                    server->Receive(*body, envelope.packet.transmitter);
+            }
+            continue;
+        }
+        if (!AdmitRelayPacket(envelope.packet)) continue;
         Network::WifiPacket packet;
         packet.type = static_cast<Network::WifiPacket::PacketType>(envelope.packet.kind);
         packet.channel = envelope.packet.channel;

@@ -1,6 +1,7 @@
 // Copyright 2026 Cara contributors. Licensed under GPL-2.0-or-later.
 // ROM-free service-HLE witness. No production UI entry point or firmware.
 #import <Foundation/Foundation.h>
+#import <AppKit/AppKit.h>
 #include <chrono>
 #include <filesystem>
 #include <deque>
@@ -241,15 +242,21 @@ struct RelayHLETestDriver {
 };
 }
 int main(int argc,char** argv){@autoreleasepool{try{
- const bool offline=argc==4&&std::string(argv[3])=="--offline";if(argc!=3&&!offline)return 2;
+ const bool offline=argc==4&&std::string(argv[3])=="--offline";const bool nearby=argc==4&&std::string(argv[3])=="--nearby";
+ if(argc!=3&&!offline&&!nearby)return 2;
+ if(nearby)[NSApplication sharedApplication];
+ auto service_transport=[nearby](double duration){
+  if(nearby)CFRunLoopRunInMode(kCFRunLoopDefaultMode,duration,true);
+  else if(duration>=0.001)std::this_thread::sleep_for(std::chrono::duration<double>(duration));
+ };
  bool host=false;std::shared_ptr<Network::RelayClient> relay;
  if(offline){relay=std::make_shared<FixtureRelay>();}
  else {
  std::string line;std::getline(std::cin,line);Check(line.size()<=8192,"Input too large");NSData* input=[NSData dataWithBytes:line.data() length:line.size()];NSDictionary* values=[NSJSONSerialization JSONObjectWithData:input options:0 error:nil];line.clear();
  Check([values isKindOfClass:NSDictionary.class],"Missing private stdin configuration");NSString* room=values[@"room"];NSString* password=values[@"password"];NSString* role=values[@"role"];
  Check([room isKindOfClass:NSString.class]&&[password isKindOfClass:NSString.class]&&[role isKindOfClass:NSString.class],"Invalid stdin configuration");host=[role isEqualToString:@"host"];
- relay=Network::RelayClient::Create();Network::RelayClient::Config config;config.room=room.UTF8String;config.password=password.UTF8String;Check(relay->Connect(std::move(config)),"Relay start failed");
- auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(20);while(relay->GetStatus().state!=Network::RelayClient::State::Connected&&std::chrono::steady_clock::now()<deadline)std::this_thread::sleep_for(std::chrono::milliseconds(5));Check(relay->GetStatus().state==Network::RelayClient::State::Connected,"Relay admission failed");values=nil;password=nil;input=nil;
+ relay=Network::RelayClient::Create();Network::RelayClient::Config config;if(nearby)config.endpoint=host?"cara-nearby://host":"cara-nearby://join";config.room=room.UTF8String;config.password=password.UTF8String;Check(relay->Connect(std::move(config)),"Relay start failed");
+ auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(20);while(relay->GetStatus().state!=Network::RelayClient::State::Connected&&std::chrono::steady_clock::now()<deadline)service_transport(0.005);Check(relay->GetStatus().state==Network::RelayClient::State::Connected,"Relay admission failed");values=nil;password=nil;input=nil;
  }
  Common::DetachedTasks tasks;const auto output=std::filesystem::absolute(argv[2]);std::filesystem::create_directories(output);FileUtil::SetUserPath((output/"userdata").string()+"/");
  Log::SetGlobalFilter(Log::Filter(Log::Level::Warning));Log::AddBackend(std::make_unique<Log::FileBackend>((output/"hle.log").string()));
@@ -258,17 +265,20 @@ int main(int argc,char** argv){@autoreleasepool{try{
  auto uds=system.ServiceManager().GetService<Service::NWM::NWM_UDS>("nwm::UDS");Check(bool(uds),"NWM service missing");using Driver=Service::NWM::RelayHLETestDriver;Driver::Initialize(*uds);Network::DrainRelayPackets(system);
  if(offline){Check(system.RunLoop()==Core::System::ResultStatus::Success,"Offline generated guest startup failed");Driver::Offline(*uds,*std::static_pointer_cast<FixtureRelay>(relay));relay->Disconnect();Network::DrainRelayPackets(system);Driver::RestoreDisconnectedSameGeneration(*uds);std::cout<<"PASS offline same-generation restored association\n";return 0;}
  std::optional<std::chrono::steady_clock::time_point> origin;s64 ticks{};
- auto pump=[&](const std::function<bool()>& condition,unsigned seconds){if(!origin){origin=std::chrono::steady_clock::now();ticks=system.CoreTiming().GetGlobalTicks();}auto until=std::chrono::steady_clock::now()+std::chrono::seconds(seconds);while(std::chrono::steady_clock::now()<until){Network::DrainRelayPackets(system);if(condition())return true;Check(system.RunLoop()==Core::System::ResultStatus::Success,"Generated guest execution failed");const auto elapsed=system.CoreTiming().GetGlobalTicks()-ticks;const s64 ns=(elapsed/BASE_CLOCK_RATE_ARM11)*1000000000LL+(elapsed%BASE_CLOCK_RATE_ARM11)*1000000000LL/BASE_CLOCK_RATE_ARM11;std::this_thread::sleep_until(*origin+std::chrono::nanoseconds(ns));}return false;};
+ auto pump=[&](const std::function<bool()>& condition,unsigned seconds){if(!origin){origin=std::chrono::steady_clock::now();ticks=system.CoreTiming().GetGlobalTicks();}auto until=std::chrono::steady_clock::now()+std::chrono::seconds(seconds);while(std::chrono::steady_clock::now()<until){service_transport(0.00001);Network::DrainRelayPackets(system);if(condition())return true;Check(system.RunLoop()==Core::System::ResultStatus::Success,"Generated guest execution failed");const auto elapsed=system.CoreTiming().GetGlobalTicks()-ticks;const s64 ns=(elapsed/BASE_CLOCK_RATE_ARM11)*1000000000LL+(elapsed%BASE_CLOCK_RATE_ARM11)*1000000000LL/BASE_CLOCK_RATE_ARM11;std::this_thread::sleep_until(*origin+std::chrono::nanoseconds(ns));}return false;};
  if(host){
   Driver::Host(*uds);std::cout<<"READY\n"<<std::flush;Check(pump([&]{return Driver::Count(*uds)==2&&Driver::HasPacket(*uds);},20),"Host did not receive actual UDS handshake/data");Driver::Pull(*uds,Payload(false),2);Driver::Send(*uds,2,Payload(true));Driver::ClearStatusEvent(*uds);
-  Check(pump([&]{return Driver::Count(*uds)==1;},10),"Host did not remove departing client");Check(Driver::Status(*uds)==static_cast<unsigned>(Service::NWM::NetworkStatus::ConnectedAsHost)&&Driver::StatusSignalled(*uds),"Host departure state/event incorrect");Check(!Driver::HasPacket(*uds),"Spoofed source entered host queue");
+  Check(pump([&]{return Driver::Count(*uds)==(nearby?0:1);},10),"Host did not remove departing client");Check(Driver::Status(*uds)==static_cast<unsigned>(nearby?Service::NWM::NetworkStatus::NotConnected:Service::NWM::NetworkStatus::ConnectedAsHost)&&Driver::StatusSignalled(*uds),"Host departure state/event incorrect");Check(!Driver::HasPacket(*uds),"Spoofed source entered host queue");
   std::cout<<"PASS actual host Initialize/BeginHosting/Bind/handshake/Pull/Send/departure; spoof source rejected\n";
  }else{
   std::cout<<"READY\n"<<std::flush;Service::NWM::NetworkInfo info;
   // Select the generated network using a real received beacon and its transmitter MAC.
-  auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(15);bool discovered=false;while(std::chrono::steady_clock::now()<deadline){Network::DrainRelayPackets(system);if(Driver::FindHost(*uds,info)){discovered=true;break;}std::this_thread::sleep_for(std::chrono::milliseconds(5));}Check(discovered,"No actual host beacon received");
-  auto connection=Driver::Connect(*uds,info);Check(pump([&]{return Driver::Status(*uds)==static_cast<unsigned>(Service::NWM::NetworkStatus::ConnectedAsClient);},10),"Client actual UDS connection failed");Check(Driver::Node(*uds)==2,"Unexpected assigned UDS node");Driver::Bind(*uds);Driver::SpoofSource(*uds);Driver::Send(*uds,1,Payload(false));Check(pump([&]{return Driver::HasPacket(*uds);},10),"Client did not receive host UDS payload");Driver::Pull(*uds,Payload(true),1);relay->Disconnect();Network::DrainRelayPackets(system);Check(Driver::Status(*uds)==static_cast<unsigned>(Service::NWM::NetworkStatus::NotConnected),"Client disconnect left stale UDS state");
-  std::cout<<"PASS actual client Initialize/Connect/Bind/Send/Pull via WSS and selected host\n";
+  auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(15);bool discovered=false;while(std::chrono::steady_clock::now()<deadline){Network::DrainRelayPackets(system);if(Driver::FindHost(*uds,info)){discovered=true;break;}service_transport(0.005);}Check(discovered,"No actual host beacon received");
+  auto connection=Driver::Connect(*uds,info);Check(pump([&]{return Driver::Status(*uds)==static_cast<unsigned>(Service::NWM::NetworkStatus::ConnectedAsClient);},10),"Client actual UDS connection failed");Check(Driver::Node(*uds)==2,"Unexpected assigned UDS node");Driver::Bind(*uds);Driver::SpoofSource(*uds);Driver::Send(*uds,1,Payload(false));Check(pump([&]{return Driver::HasPacket(*uds);},10),"Client did not receive host UDS payload");Driver::Pull(*uds,Payload(true),1);relay->Disconnect();
+  // Nearby teardown is asynchronous on the main queue.
+  if(nearby)CFRunLoopRunInMode(kCFRunLoopDefaultMode,0.5,false);
+  Network::DrainRelayPackets(system);Check(Driver::Status(*uds)==static_cast<unsigned>(Service::NWM::NetworkStatus::NotConnected),"Client disconnect left stale UDS state");
+  std::cout<<"PASS actual client Initialize/Connect/Bind/Send/Pull via "<<(nearby?"Nearby":"WSS")<<" and selected host\n";
  }
  relay->Disconnect();Network::DrainRelayPackets(system);Driver::RestoreDisconnectedSameGeneration(*uds);std::cout<<"PASS same-generation restored-association disconnect/event regression\n";
  return 0;

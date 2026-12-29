@@ -21,6 +21,9 @@ with app_info.open('rb') as stream:
 if len(sys.argv) > 4 and sys.argv[4] == "OFF":
     app.pop("NSLocalNetworkUsageDescription", None)
     app.pop("NSBonjourServices", None)
+elif len(sys.argv) > 4 and sys.argv[4] == "DLP_ONLY":
+    app["NSBonjourServices"] = ["_cara-play-v1._tcp"]
+    app["NSLocalNetworkUsageDescription"] = "Cara finds a nearby host when you join Download Play."
 with icon_info.open('rb') as stream:
     icons = plistlib.load(stream)
 expected_alternates = {"AppIconSilver", "AppIconAmber", "AppIconLime", "AppIconOnyx"}

@@ -25,3 +25,5 @@ void InstallInterfaces(Core::System& system) {
 }
 
 } // namespace Service::DLP
+
+#include "core/hle/service/dlp/lifecycle.inc"

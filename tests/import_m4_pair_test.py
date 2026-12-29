@@ -62,6 +62,23 @@ class PairTests(unittest.TestCase):
     def run_pair(self):
         return imp.pair(self.cold,self.warm,TITLE,'gameplay',3,True)
 
+    def test_conflicting_button_scripts(self):
+        for folder in (self.cold, self.warm):
+            path = folder/'plan.json'
+            write(path, dict(imp.read(path), CARA_TEST_BUTTON_SEGMENTS='1:4:button_a'))
+        with self.assertRaisesRegex(ValueError, 'A segments ignored'):
+            self.run_pair()
+        for folder in (self.cold, self.warm):
+            path = folder/'plan.json'
+            write(path, dict(imp.read(path), CARA_TEST_PRESS_A_FRAMES=''))
+        self.run_pair()
+        for folder in (self.cold, self.warm):
+            path = folder/'plan.json'
+            write(path, dict(imp.read(path), CARA_TEST_BUTTON_SEGMENTS='1:4:button_start',
+                             CARA_TEST_HOLD_START_FRAME='1'))
+        with self.assertRaisesRegex(ValueError, 'Start segments ignored'):
+            self.run_pair()
+
     def test_segment(self):
         cold, warm = self.run_pair()
         self.assertEqual([cold['cache'],warm['cache']],['cold','warm'])
@@ -87,6 +104,8 @@ class PairTests(unittest.TestCase):
         write(path,data)
         for row in self.run_pair():
             self.assertFalse(row['matched_workload'])
+            self.assertEqual(row['mismatched_window_ends'], {'pica_draw_requests': [2]})
+            self.assertEqual(row['identical_lcd_frames'], {'top': [3, 4], 'bottom': [3, 4]})
             self.assertEqual(row['gameplay'],'unverified')
             self.assertEqual(row['top'],'unverified')
 

@@ -53,6 +53,8 @@ public:
     virtual bool TrySend(const Packet& packet) = 0;
     // Exact expected generation, including 0. Check and enqueue are one operation.
     virtual bool TrySendForGeneration(const Packet& packet, std::uint64_t expected_generation) = 0;
+    // Only a directly paired Apple peer can opt into local discovery.
+    virtual bool IsNearby() const { return false; }
     // Foreground emulation worker ONLY for UDS delivery; no stored emulator callbacks.
     // Main/UI may query status but must not drain game traffic.
     virtual std::vector<ReceivedPacket> Drain(std::size_t limit = MaxDrainPackets) = 0;

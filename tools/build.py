@@ -73,6 +73,10 @@ def main():
                     '-DCMAKE_OSX_SYSROOT=' + ('iphoneos' if args.platform == 'ios' else 'iphonesimulator'),
                     '-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0',
                     '-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY',
+                    # A developer may previously have configured this directory for QA.
+                    '-DCARA_IOS_PUBLIC_SHARING=OFF', '-DCARA_IOS_PRIVATE_DLP=OFF',
+                    '-DCARA_PRIVATE_IOS_METAL_LCD=OFF', '-DCARA_PRIVATE_METAL_DRAWS=OFF',
+                    '-DCARA_PRIVATE_METAL_TRANSFERS=OFF',
                     '-DCARA_IOS_HARDWARE_RENDERER=' + ('ON' if args.renderer == 'gles3' else 'OFF')]
         targets = ['cara-ios']
     subprocess.run(command, check=True, env=env)

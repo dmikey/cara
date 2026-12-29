@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <fstream>
+#include <future>
 #include <iostream>
 #include <iterator>
 #include <random>
@@ -66,6 +67,37 @@ int main(int argc, char** argv) {
         unsigned archives = 0;
         for (int i = 2; i < argc; ++i) {
             const std::string_view path = argv[i];
+#ifdef __APPLE__
+            if (path == "--dlp-child") {
+                Require(i + 4 < argc, "Missing child fixtures");
+                const std::string child = argv[++i];
+                const std::string copy = argv[++i];
+                const std::string wrapped = argv[++i];
+                const std::string inner = argv[++i];
+                constexpr u64 title = 0x000400010ffac000ULL;
+                const auto opens = [](const std::string& name) {
+                    FileUtil::IOFile file;
+                    return file.OpenRom(name);
+                };
+                Require(!opens(child), "Ordinary launch accepted a child");
+                Require(!FileUtil::ScopedDlpChildLaunch(child, title + 1), "Wrong title accepted");
+                Require(!FileUtil::ScopedDlpChildLaunch(wrapped, title), "Wrapped child accepted");
+                Require(!FileUtil::ScopedDlpChildLaunch(inner, title), "Protected NCCH accepted");
+                {
+                    FileUtil::ScopedDlpChildLaunch launch(child, title);
+                    Require(launch && opens(child) && opens(child), "Scoped child failed to reopen");
+                    Require(!opens(copy), "Scope authorized a different path");
+                    Require(!std::async(std::launch::async, opens, child).get(),
+                            "Scope crossed threads");
+                    Require(!FileUtil::ScopedDlpChildLaunch(copy, title), "Nested launch accepted");
+                    Require(std::rename(copy.c_str(), child.c_str()) == 0 && !opens(child),
+                            "Replaced child inherited the launch scope");
+                }
+                Require(!opens(child), "Child scope outlived launch");
+                std::cout << "Scoped Download Play child checks passed\n";
+                continue;
+            }
+#endif
             if (path == "--invalid-cia") {
                 Require(++i < argc && !FileUtil::GetCiaTitleId(argv[i]), "Malformed CIA classified");
                 continue;

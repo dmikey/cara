@@ -9,6 +9,11 @@
 #include <mutex>
 #include <optional>
 #include <vector>
+#ifdef __APPLE__
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 #include <cryptopp/aes.h>
 #include <cryptopp/modes.h>
 #include "common/file_util.h"
@@ -307,6 +312,25 @@ private:
 };
 } // namespace
 
+template <typename Read>
+static bool CheckPlainChild(u64 size, u64 expected, Read read) {
+    const auto package = ReadPackage(size, read);
+    std::array<u8, 0x200> ncch{};
+    return (expected >> 32) == 0x00040001 && package && package->title == expected &&
+           !package->encrypted && package->main.length >= ncch.size() &&
+           read(package->main.offset, ncch) && ExecutableHeader(ncch, *package) &&
+           (ncch[0x18f] & 4);
+}
+
+bool IsPlainDlpChild(std::span<const u8> data, u64 expected_title) {
+    return CheckPlainChild(data.size(), expected_title, [&](u64 pos, auto& bytes) {
+        if (pos > data.size() || bytes.size() > data.size() - pos)
+            return false;
+        std::copy_n(data.data() + pos, bytes.size(), bytes.begin());
+        return true;
+    });
+}
+
 static std::optional<Package> InspectPackage(const std::string& path) {
     IOFile file(path, "rb");
     if (!file.IsOpen())
@@ -338,7 +362,8 @@ bool RegisterCiaTitleKeyResolver(CiaTitleKeyResolver resolver) {
            expected == resolver;
 }
 
-std::unique_ptr<IOHandler> OpenCiaRom(std::unique_ptr<IOHandler> source) {
+static std::unique_ptr<IOHandler> OpenPackage(std::unique_ptr<IOHandler> source,
+                                               std::optional<u64> child_title) {
     if (!source)
         return {};
     const auto physical = source->GetSize();
@@ -348,11 +373,15 @@ std::unique_ptr<IOHandler> OpenCiaRom(std::unique_ptr<IOHandler> source) {
                source->Read(buffer.data(), 1, buffer.size()) == buffer.size();
     };
     const auto package = ReadPackage(physical, read);
-    if (!package || (package->title >> 32) != 0x00040000 || package->main.length < 0x200)
+    if (!package || package->main.length < 0x200)
+        return {};
+    if (child_title ? package->title != *child_title || package->encrypted
+                    : (package->title >> 32) != 0x00040000)
         return {};
     std::array<u8, 0x200> ncch;
     if (!package->encrypted) {
         if (!read(package->main.offset, ncch) || !ExecutableHeader(ncch, *package) ||
+            (child_title && !(ncch[0x18f] & 4)) || // NCCH must also be plaintext.
             !source->Seek(static_cast<s64>(package->main.offset), SEEK_SET))
             return {};
         return std::make_unique<CiaReader>(std::move(source), package->main);
@@ -376,5 +405,69 @@ std::unique_ptr<IOHandler> OpenCiaRom(std::unique_ptr<IOHandler> source) {
     } catch (const CryptoPP::Exception&) {
         return {};
     }
+}
+
+std::unique_ptr<IOHandler> OpenCiaRom(std::unique_ptr<IOHandler> source) {
+    return OpenPackage(std::move(source), std::nullopt);
+}
+
+#ifdef __APPLE__
+static thread_local const ScopedDlpChildLaunch* child_launch;
+
+static bool PrivateFile(int fd, struct stat& info) {
+    return fd >= 0 && fstat(fd, &info) == 0 && S_ISREG(info.st_mode) &&
+           info.st_uid == geteuid() && !(info.st_mode & 0077) && info.st_nlink == 1;
+}
+#endif
+
+ScopedDlpChildLaunch::ScopedDlpChildLaunch(const std::string& path, u64 expected_title)
+    : filename(path), title(expected_title) {
+#ifdef __APPLE__
+    if (child_launch || (title >> 32) != 0x00040001 || filename.empty() ||
+        filename.front() != '/' || filename.find('\0') != std::string::npos)
+        return;
+    const auto slash = filename.rfind('/');
+    struct stat parent{};
+    if (lstat(filename.substr(0, slash).c_str(), &parent) != 0 || !S_ISDIR(parent.st_mode) ||
+        parent.st_uid != geteuid() || (parent.st_mode & 0077))
+        return;
+    const int fd = open(filename.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
+    if (fd < 0)
+        return;
+    SCOPE_EXIT({ if (pinned < 0) close(fd); });
+    struct stat file{};
+    if (!PrivateFile(fd, file))
+        return;
+    const auto read = [&](u64 pos, auto& bytes) {
+        return pread(fd, bytes.data(), bytes.size(), pos) == static_cast<ssize_t>(bytes.size());
+    };
+    if (!CheckPlainChild(file.st_size, title, read))
+        return;
+    pinned = fd;
+    child_launch = this;
+#endif
+}
+
+ScopedDlpChildLaunch::~ScopedDlpChildLaunch() {
+#ifdef __APPLE__
+    if (pinned >= 0) {
+        child_launch = nullptr;
+        close(pinned);
+    }
+#endif
+}
+
+std::unique_ptr<IOHandler> ScopedDlpChildLaunch::Open(std::unique_ptr<IOHandler> source,
+                                                     const std::string& path, int fd) {
+#ifdef __APPLE__
+    if (child_launch && child_launch->filename == path) {
+        struct stat current{}, original{};
+        if (!PrivateFile(fd, current) || !PrivateFile(child_launch->pinned, original) ||
+            current.st_dev != original.st_dev || current.st_ino != original.st_ino)
+            return {};
+        return OpenPackage(std::move(source), child_launch->title);
+    }
+#endif
+    return OpenCiaRom(std::move(source));
 }
 } // namespace FileUtil

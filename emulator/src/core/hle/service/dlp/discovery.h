@@ -6,6 +6,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <vector>
 
 namespace Service::DLP {
 
@@ -20,6 +21,7 @@ struct Advertisement {
     std::u16string name;
     std::u16string description;
     std::array<std::uint16_t, 48 * 48> tiled_icon;
+    std::uint32_t transfer_size = 0; // Informational only. Never allocate from a peer size.
 };
 
 namespace Detail {
@@ -86,6 +88,7 @@ inline std::optional<Advertisement> DecodeAdvertisement(std::span<const Frame> f
     Advertisement result{};
     result.title_id = (std::uint64_t{high} << 32) | low;
     result.chunk_size = chunk_size;
+    result.transfer_size = Read32(metadata, 8);
     result.name = ReadString(metadata, 0x30, 63);
     result.description = ReadString(metadata, 0xb0, 127);
     ordered[0] = metadata.subspan(0x1b0, 0x138);
@@ -95,6 +98,55 @@ inline std::optional<Advertisement> DecodeAdvertisement(std::span<const Frame> f
         for (size_t i = 0; i < payload.size(); i += 2)
             result.tiled_icon[pixel++] = Read16(payload, i);
     return result;
+}
+
+using AdvertisementPackets = std::array<std::vector<std::uint8_t>, 4>;
+
+// Cara-to-Cara discovery only. No update payload or installation instructions.
+// Use the child application's metadata, never the parent game's program ID.
+inline std::optional<AdvertisementPackets> EncodeAdvertisement(const Advertisement& ad,
+                                                              std::uint32_t seed, bool state) {
+    if ((ad.title_id >> 32) != 0x00040001 || (ad.title_id & 15) || !ad.chunk_size ||
+        ad.name.size() > 63 || ad.description.size() > 127 ||
+        ad.name.find(u'\0') != std::u16string::npos ||
+        ad.description.find(u'\0') != std::u16string::npos)
+        return std::nullopt;
+
+    AdvertisementPackets packets;
+    size_t pixel = 0;
+    for (size_t i = 0; i < packets.size(); ++i) {
+        auto& bytes = packets[i];
+        bytes.resize(i == 0 ? 0x300 : 0x5a8);
+        const auto write16 = [&](size_t at, std::uint16_t value) {
+            bytes[at] = static_cast<std::uint8_t>(value >> 8);
+            bytes[at + 1] = static_cast<std::uint8_t>(value);
+        };
+        const auto write32 = [&](size_t at, std::uint32_t value) {
+            write16(at, static_cast<std::uint16_t>(value >> 16));
+            write16(at + 2, static_cast<std::uint16_t>(value));
+        };
+        bytes[0] = 1;
+        write16(4, static_cast<std::uint16_t>(bytes.size()));
+        bytes[12] = static_cast<std::uint8_t>(i);
+        bytes[13] = static_cast<std::uint8_t>(packets.size());
+        bytes[14] = state;
+        if (i == 0) {
+            write32(0x10, static_cast<std::uint32_t>(ad.title_id >> 32));
+            write32(0x14, static_cast<std::uint32_t>(ad.title_id));
+            write32(0x18, ad.transfer_size);
+            write32(0x1c, ad.chunk_size);
+            for (size_t j = 0; j < ad.name.size(); ++j)
+                write16(0x40 + 2 * j, ad.name[j]);
+            for (size_t j = 0; j < ad.description.size(); ++j)
+                write16(0xc0 + 2 * j, ad.description[j]);
+        }
+        const size_t start = i == 0 ? 0x1c0 : 16;
+        const size_t end = i == 0 ? start + 0x138 : bytes.size();
+        for (size_t at = start; at < end; at += 2)
+            write16(at, ad.tiled_icon[pixel++]);
+        write32(8, Detail::SpectatorChecksum(bytes, seed));
+    }
+    return packets;
 }
 
 } // namespace Service::DLP

@@ -82,6 +82,14 @@ def read_run(folder, title, mode, scene, first):
                                             'CARA_TIMING_WINDOW_FRAMES'))
     require(0 < first <= mid < n and period > 0 and (first-1) % period == 0,
             'select an aligned interval covering both captures')
+    # main.mm gives the legacy A and Start scripts exclusive ownership of
+    # those buttons for the entire replay, even outside their press windows.
+    buttons = {segment.rsplit(':', 1)[-1]
+               for segment in plan.get('CARA_TEST_BUTTON_SEGMENTS', '').split(',')}
+    require('button_a' not in buttons or not plan.get('CARA_TEST_PRESS_A_FRAMES'),
+            'A segments ignored by legacy A script')
+    require('button_start' not in buttons or not int(plan.get('CARA_TEST_HOLD_START_FRAME') or 0),
+            'Start segments ignored by legacy Start script')
     status = read(folder/'benchmark-status.json')
     runtime = read(folder/'runtime-status.json')
     report = read(folder/'frame-timing.json')
@@ -180,6 +188,13 @@ def pair(cold,warm,title,scene,first,confirmed_input):
     runs = [read_run(folder,title,mode,scene,first) for folder,mode in ((cold,'cold'),(warm,'warm'))]
     a,b = runs
     require(a[0] == b[0], 'plans, builds or devices differ')
+    # Keep the full replay as the qualification gate. Record where two
+    # replays diverge even when they converge before the measured scene.
+    differences = {}
+    for left, right in zip(a[1], b[1]):
+        for field, x, y in zip(LEDGER, left, right):
+            if x != y:
+                differences.setdefault(field, []).append(left[0])
     same = a[1] == b[1]
     matches = {name: all(x[name] == y[name] for x, y in zip(a[2], b[2])) and
                any(x[name][1] for x in a[2]) for name in ('top','bottom')}
@@ -188,6 +203,14 @@ def pair(cold,warm,title,scene,first,confirmed_input):
         row['uniform_panels'] = {side: [f for f, image in zip(row['checkpoints'], images)
                                        if not image[side][1]] for side in matches}
         row['matched_workload'] = same
+        if differences:
+            row['mismatched_window_ends'] = differences
+        if not same or not all(matches.values()):
+            row['identical_lcd_frames'] = {
+                panel: [frame for frame, left, right in zip(row['checkpoints'], a[2], b[2])
+                        if left[panel][1] and left[panel] == right[panel]]
+                for panel in matches
+            }
         for panel, ok in matches.items():
             row[panel] = 'matched pair' if same and ok else 'unverified'
         row['gameplay'] = ('pass' if same and all(matches.values()) else 'unverified') if confirmed_input else 'untested'

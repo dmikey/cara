@@ -16,10 +16,14 @@ compile() {
 }
 for name in apple_tuning ios_game_file_health ios_figure_identity mac_layout mac_stylus \
     mac_graphics_preferences mac_resume_checkpoints apple_shader_storage ios_pipeline_cache \
-    report_history dlp_discovery; do
+    report_history dlp_discovery dlp_child; do
     compile "$name" "tests/${name}_test.cpp"
     "$out/$name"
 done
+compile dlp_transfer tests/dlp_transfer_test.cpp -lz
+"$out/dlp_transfer"
+compile dlp_lifecycle tests/dlp_lifecycle_test.cpp -lz
+"$out/dlp_lifecycle"
 compile rewind tests/ios_rewind_test.cpp -I"$zstd/include" -L"$zstd/lib" -lzstd
 "$out/rewind"
 compile nearby emulator/src/network/nearby_play_self_test.cpp

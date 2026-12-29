@@ -56,3 +56,36 @@ python3 tests/m4_packed_gameplay.py "$RUN/packed" "$RUN/decoded"
 ```
 
 The clean M4 build from a normal boot reached the shop with the floor, shelves, characters and map visible. The 16,800-refresh segment recorded 1,322,698 GPU vertex draws and no CPU vertex draws. The 960-refresh walk then matched the reference on both screens with cold and warm Cara caches. Cold mean/p99/worst was 16.716/34.975/36.812 ms (refresh 300), warm 16.722/34.549/40.012 ms (refresh 1). Both runs issued 96,934 GPU draws including 80,329 packed draws and zero CPU vertex draws. The warm checkpoint restored seven programs per initialization. This covers the shop and movement, not a full playthrough.
+
+## Private M4 build 26
+
+The engine reported `1b4cb7f9`. Tests used the same 1× GLES, FastInterp, 100% guest clock and speed cap, sound on and frame skip off. Each run used a new process. Only the private application's title-specific shader file was cleared for cold runs. Leave the system driver cache alone. Use the importer above after watching both screens and confirming that inputs affected play.
+
+Do not combine `CARA_TEST_PRESS_A_FRAMES` with `button_a` segments. The first script owns A throughout the run, so later holds will be ignored. A grid test with this conflict left the kart stationary. The importer now rejects that combination and the analogous Start conflict. For runs that diverge, `mismatched_window_ends` identifies the affected counters and `identical_lcd_frames` records exact, nonuniform screen matches independently. Neither grants a gameplay pass.
+
+### Mario Kart 7 USA
+
+Use six-refresh A segments starting every 75 refreshes from 90 through 2490, then hold A from 2550 to the end at 3720. Leave the legacy A script empty. Inspect refresh 3110 and the final frame. Mario advanced through the course with the lower map tracking him from seventh to eighth. All four LCD comparisons matched. Guest tick counters differed in the windows ending at 120 and 240. The remaining windows matched, including the PICA counts. This normal boot is diagnostic only.
+
+During refreshes 2881–3720 the cold median, p99 and worst were 16.74, 19.92 and 51.76 ms. Warm restored 84 programs and measured 16.75, 19.53 and 20.69 ms. These numbers include capture overhead. A single cold/warm pair cannot establish a change in optimization policy. Use the [separate warmup qualification](apple-predictive-shaders.md) for that.
+
+### Star Fox 64 3D USA revision 3
+
+Run 3600 refreshes. Tap A for six refreshes every 53 beginning at 114, tap Start for six at 205, 415, 1795, 2200 and 2650, and hold right from 2520 to 3588. Inspect 3200 and 3600. Both runs showed the craft at the right edge of the upper screen and the lower screen progressed to the training message. The lower image matched at 3200. Both upper images and the final lower image differed between runs. The guest counters also differed. Do not infer a renderer defect or a tuning win from these runs.
+
+Across refreshes 3001–3600 the cold median, p99 and worst were 16.50, 23.00 and 108.28 ms. Warm restored 52 programs and measured 16.51, 22.52 and 26.14 ms. Training only, campaign untested.
+
+### Fixed-checkpoint gameplay
+
+Each pair below starts from a byte-identical private checkpoint, checked again after both replays. Use `CARA_PROFILE_PER_TITLE=1`, then `CARA_PROFILE_LOAD=1` in fresh processes for 960 refreshes. Leave the per-title shader file empty before the first replay and keep the resulting cache for the second. Both loads reinitialize GLES. Count the restored programs once per pass and charge time for both passes. Both captures of each LCD matched exactly within every pair, as did all eight 120-refresh workload windows. Times include the first refresh and captures. These are scene checks, not full-game ratings.
+
+| USA game | Cold p50 / p99 / worst (ms) | Warm p50 / p99 / worst (ms) | Programs restored per pass |
+| --- | --- | --- | --- |
+| Mario Kart 7 | 16.75 / 20.37 / 116.67 | 16.77 / 20.06 / 47.98 | 41 |
+| Kirby Triple Deluxe | 16.75 / 20.51 / 89.61 | 16.74 / 20.05 / 64.23 | 66 |
+| Star Fox 64 3D rev 3 | 15.59 / 22.80 / 28.93 | 16.32 / 22.65 / 39.16 | 18 |
+
+- Mario Kart 7 used the route above to save at 2880. Hold A from 1 to 960. Check the kart, rank and course map at 230 and 960.
+- Star Fox used the training route above and saved at 3000. Check the ship moving right to left and the trainer speaking on the bottom screen.
+- Kirby used the Star Fox A cadence until 3500, Start at 205, 415, 1500 and 1980, and right at 2600–2770 and 3000–3490. The normal boots collected three stars versus zero. Save at 3000 for the controlled test. Check Kirby floating and turning, with the bottom screen showing seven lives.
+- For Star Fox and Kirby after restore, tap A for six every 53 from 35, hold right at 1–500 then left at 550–900. Check 240 and 960. All segment end points are exclusive.

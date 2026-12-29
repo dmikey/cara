@@ -28,6 +28,10 @@
 #include "core/hle/service/apt/ns_s.h"
 #include "core/hle/service/cfg/cfg.h"
 #include "core/hle/service/fs/archive.h"
+#include "core/hle/service/fs/fs_user.h"
+#include "core/hle/service/dlp/child_boot.h"
+#include "core/hle/service/sm/sm.h"
+#include "core/hle/kernel/process.h"
 #include "core/hle/service/ptm/ptm.h"
 #include "core/hle/service/service.h"
 #include "core/hw/aes/ccm.h"
@@ -35,7 +39,44 @@
 
 SERVICE_CONSTRUCT_IMPL(Service::APT::Module)
 
+bool Service::DLP::ChildBootHandoff::Apply(Core::System& system) {
+    const auto expected = std::exchange(title, 0);
+    const auto info = std::exchange(bytes, {});
+    if (!expected || !system.GetNumCores() || !system.IsPoweredOn() ||
+        system.GetTitleID() != expected)
+        return false;
+    const auto process = system.Kernel().GetCurrentProcess();
+    if (!process || !process->codeset || process->codeset->program_id != expected)
+        return false;
+    const auto fs = system.ServiceManager().GetService<Service::FS::FS_USER>("fs:USER");
+    const auto service = system.ServiceManager().GetService<Service::APT::APT_U>("APT:U");
+    if (!fs || fs->GetProgramID(process->process_id) != expected || !service ||
+        !service->apt || service->apt->wireless_handoff_used)
+        return false;
+    service->apt->wireless_reboot_info = info;
+    service->apt->wireless_child = process;
+    service->apt->wireless_handoff_used = true;
+    return true;
+}
+
 namespace Service::APT {
+
+// https://www.3dbrew.org/wiki/NS_and_APT_Services#WirelessRebootInfo
+// Six address bytes, nine passphrase bytes, and a zero padding byte.
+// Repeated reads are allowed within this child process. Never log this buffer.
+void Module::APTInterface::GetWirelessRebootInfo(Kernel::HLERequestContext& ctx) {
+    IPC::RequestParser rp(ctx, 0x45, 1, 0);
+    const auto count = std::min<std::size_t>(rp.Pop<u32>(), apt->wireless_reboot_info.size());
+    std::vector<u8> output(count);
+    if (auto child = apt->wireless_child.lock();
+        child && child == apt->system.Kernel().GetCurrentProcess()) {
+        std::copy_n(apt->wireless_reboot_info.begin(), count, output.begin());
+    }
+    auto rb = rp.MakeBuilder(1, 2);
+    rb.Push(RESULT_SUCCESS);
+    rb.PushStaticBuffer(std::move(output), 0);
+}
+
 
 template <class Archive>
 void Module::serialize(Archive& ar, const unsigned int) {

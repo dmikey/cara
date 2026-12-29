@@ -108,6 +108,9 @@ extern "C" int __llvm_profile_write_file(void);
 #include "common/logging/backend.h"
 #include "common/logging/filter.h"
 #include "core/core.h"
+#ifdef CARA_PRIVATE_DLP
+#include "core/frontend/apple/download_play.h"
+#endif
 #include "core/loader/loader.h"
 #include "core/arm/fastinterp/fastinterp.h"
 #include "core/savestate.h"
@@ -1139,6 +1142,13 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
 }
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
+#ifdef CARA_PRIVATE_DLP
+    if (!autoStarted && !running && std::getenv("CARA_DLP_ROOM")) {
+        autoStarted = true;
+        [self joinDownloadPlay:[NSString stringWithUTF8String:std::getenv("CARA_DLP_ROOM")]];
+        return;
+    }
+#endif
     NSString* rom=[[NSUserDefaults.standardUserDefaults volatileDomainForName:NSArgumentDomain] objectForKey:@"rom"];
     if (!autoStarted && !running && std::getenv("CARA_OPEN_RECENT")) {
         autoStarted=true; [self openRecentGame]; return;
@@ -1413,7 +1423,9 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     const CGRect badge=deviceStatusHUD.frame;
     const CGRect button=CGRectMake(CGRectGetMinX(badge)-46,CGRectGetMidY(badge)-18,40,36);
     fastForwardButton.frame=button;
-    fastForwardButton.hidden=deviceStatusHUD.hidden ||
+    fastForwardButton.hidden=libraryVisible || menuVisible ||
+        [self sessionPresentation]!=Cara::SessionPresentation::Running ||
+        (deviceStatusHUD.hidden && deviceStatusHUD.preferredWidth>0) ||
         ![NSUserDefaults.standardUserDefaults boolForKey:@"fastForwardButtonEnabled"] ||
         !running || stop || !gameLoaded || !speedLimitEnabled.load() ||
         !CGRectContainsRect(safe,button) || CGRectIntersectsRect(button,top.frame) ||
@@ -1424,7 +1436,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
 }
 - (void)layoutPadDeviceStatusForMetrics:(CGRect)metrics indicator:(CGRect)indicator {
     const CGRect safe=UIEdgeInsetsInsetRect(self.view.bounds,self.view.safeAreaInsets);
-    const CGFloat width=MIN(152,MAX(0,CGRectGetWidth(safe)-16));
+    const CGFloat width=MIN(deviceStatusHUD.preferredWidth,MAX(0,CGRectGetWidth(safe)-16));
     CGRect badge=CGRectMake(CGRectGetMaxX(safe)-8-width,CGRectGetMinY(safe)+6,width,26);
     if (!CGRectIsNull(metrics) && !CGRectIsEmpty(metrics)) {
         // Mirror the outside edge of the complete FPS panel, including its status light.
@@ -1441,7 +1453,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
             badge.origin.y=CGRectGetMaxY(menuFallback.frame)+4;
     }
     deviceStatusHUD.frame=badge;
-    deviceStatusHUD.hidden=libraryVisible || menuVisible ||
+    deviceStatusHUD.hidden=width<=0 || libraryVisible || menuVisible ||
         [self sessionPresentation]!=Cara::SessionPresentation::Running;
     deviceStatusHUD.monitoring=!deviceStatusHUD.hidden;
     [self layoutFastForwardButton];
@@ -1449,6 +1461,8 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
     [self updateDeviceSensors];
+    [deviceStatusHUD reloadPreferences];
+    statusIndicator.hidden=[NSUserDefaults.standardUserDefaults boolForKey:@"hideStatusLight"];
     libraryNavigation.view.frame=self.view.bounds;
 #ifdef CARA_IOS_GLES
     UIView* external=CaraExternalHost;
@@ -1550,12 +1564,13 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     } else if (deviceStatusHUD) {
         CGRect visibleMenu=menuFallback.hidden?phoneMenu:menuFallback.frame;
         const CGFloat right=CGRectIsNull(visibleMenu)?CGRectGetMaxX(canvas)-12:CGRectGetMinX(visibleMenu)-8;
-        CGRect badge=CGRectMake(right-124,MAX(CGRectGetMinY(canvas)+12,CGRectGetMinY(hud.metrics)),124,26);
+        const CGFloat width=MIN(124,deviceStatusHUD.preferredWidth);
+        CGRect badge=CGRectMake(right-width,MAX(CGRectGetMinY(canvas)+12,CGRectGetMinY(hud.metrics)),width,26);
         const BOOL fits=CGRectContainsRect(safe,badge) &&
             !CGRectIntersectsRect(badge,top.frame) && !CGRectIntersectsRect(badge,bottom.frame) &&
             (performanceHUD.hidden || !CGRectIntersectsRect(badge,hud.metrics));
         deviceStatusHUD.frame=badge;
-        deviceStatusHUD.hidden=!fits || [self sessionPresentation]!=Cara::SessionPresentation::Running;
+        deviceStatusHUD.hidden=width<=0 || !fits || [self sessionPresentation]!=Cara::SessionPresentation::Running;
         deviceStatusHUD.monitoring=!deviceStatusHUD.hidden;
         [self layoutFastForwardButton];
     }
@@ -2112,6 +2127,13 @@ static std::filesystem::path PedometerHistoryPath() {
             @"action":^{ [owner showOnlineRoomsInNavigation:(UINavigationController*)owner.presentedViewController]; }}];
     }
 #endif
+#ifdef CARA_PRIVATE_DLP
+    if (!running && !openingGame) {
+        [network insertObject:@{@"title":@"Download Play", @"subtitle":@"Join a nearby host without adding a game.",
+            @"symbol":@"arrow.down.circle", @"keepOpen":@YES,
+            @"action":^{ [owner askDownloadPlayCode]; }} atIndex:0];
+    }
+#endif
     [sections addObject:@{@"title":@"Local multiplayer",@"rows":network}];
     NSMutableArray* activity = [NSMutableArray arrayWithObjects:
         action(@"Export StreetPass messages…", @"square.and.arrow.up", available, ^{ [owner exportStreetPass]; }),
@@ -2467,6 +2489,9 @@ static std::filesystem::path PedometerHistoryPath() {
     sheet.modalInPresentation=YES;
     [self presentViewController:sheet animated:YES completion:nil];
 }
+#endif
+#ifdef CARA_PRIVATE_DLP
+#include "ios/download_play.inc"
 #endif
 - (void)showNetworkSettings {
     CaraNetworkController* controller=[CaraNetworkController new];
@@ -3255,9 +3280,15 @@ static std::filesystem::path PedometerHistoryPath() {
 }
 - (void)startROM:(NSURL*)url showOnlineRooms:(BOOL)showOnlineRooms zip:(CaraZipLease)zip {
     onlineGameIdentity=nil;
+#ifdef CARA_PRIVATE_DLP
+    const bool downloadGuest = [url.scheme isEqual:@"cara-dlp"];
+#endif
     [self hideLibrary];
     NSString* requestedState=pendingLibraryState; pendingLibraryState=nil;
     multiplayerSession=showOnlineRooms || [self relayKeepsRunning];
+#ifdef CARA_PRIVATE_DLP
+    if (downloadGuest) multiplayerSession = true;
+#endif
     const auto gpu_timing = CaraSessionGPUCompletionPolicy(CaraEmulationValue(@"playMode"));
     ++reportSerial;
     reportRequest=0;
@@ -3410,7 +3441,14 @@ static std::filesystem::path PedometerHistoryPath() {
     if (@available(iOS 15.0,*)) presentationLink.preferredFrameRateRange=CAFrameRateRangeMake(rate,rate,rate);
     else presentationLink.preferredFramesPerSecond=rate;
 #endif
-    worker = std::thread([self,rom,user,session,url,requestedState,showOnlineRooms,gpu_timing,async_shaders,first_use_fallback,zip,powerProfile] {
+    worker = std::thread([self,rom,user,session,url,requestedState,showOnlineRooms,gpu_timing,async_shaders,first_use_fallback,zip,powerProfile
+#ifdef CARA_PRIVATE_DLP
+                          ,downloadGuest
+#endif
+                          ] {
+#ifdef CARA_PRIVATE_DLP
+        Frontend::Apple::DownloadPlay guest;
+#endif
         Cara::gpu_completion_policy = gpu_timing;
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
         Cara::ConfigureMetalGeneralFragment(async_shaders);
@@ -3609,6 +3647,29 @@ static std::filesystem::path PedometerHistoryPath() {
             if (zip && ![zip->revision isEqual:CaraCheckedZip::Revision(url)])
                 zip->file.Close();
             const auto loadGame = [&] {
+#ifdef CARA_PRIVATE_DLP
+                if (downloadGuest) {
+                    try {
+                        const char* child = guest.Receive(relayClient, [self downloadObserver:session]);
+                        if (self->stop) return Core::System::ResultStatus::ErrorLoader;
+                        const auto loaded = system.Load(*emuWindow, child);
+                        if (loaded == Core::System::ResultStatus::Success) {
+                            guest.Start(system);
+                            NSLog(@"Download Play guest started");
+                        }
+                        return loaded;
+                    } catch (const std::exception& e) {
+                        if (system.IsPoweredOn()) system.Shutdown();
+                        NSString* message = [NSString stringWithUTF8String:e.what()];
+                        NSLog(@"Download Play stopped. %@", message);
+                        dispatch_async(dispatch_get_main_queue(), ^{
+                            if (self->sessionGeneration == session && !self->stop)
+                                self->sessionFailure = message;
+                        });
+                        return Core::System::ResultStatus::ErrorLoader;
+                    }
+                }
+#endif
                 return system.LoadWithTitleSettings(*emuWindow,rom,[&](u64 title) {
 #if defined(CARA_IOS) && defined(CARA_IOS_GLES)
                     if (!s.use_gles || !s.use_hw_shader || target_frames ||
@@ -3660,7 +3721,11 @@ static std::filesystem::path PedometerHistoryPath() {
                 if (!target_frames && system.GetTitleID())
                     [NSUserDefaults.standardUserDefaults setObject:titleID forKey:@"reportActiveTitle"];
                 NSData* hash=[NSData dataWithBytes:system.StateGameHash().data() length:32];
-                if (!target_frames)
+                if (!target_frames
+#ifdef CARA_PRIVATE_DLP
+                    && !downloadGuest
+#endif
+                    )
                     suspendCheckpoint = CaraSuspendCheckpointURL(CaraSuspendDirectory(), hash,
                                                                   gpu_timing.render, gpu_timing.transfer);
                 BOOL new3DS=Settings::values.is_new_3ds;
@@ -3670,6 +3735,9 @@ static std::filesystem::path PedometerHistoryPath() {
                     std::strcmp(CaraSelectedCPUBackend(),"dyncom")==0 ? 1 : 0);
                 NSURL* states=[NSURL fileURLWithPath:[NSString stringWithUTF8String:FileUtil::GetUserPath(FileUtil::UserPath::StatesDir).c_str()] isDirectory:YES];
                 historyFiles=CaraHistoryFiles(states,stateID,resumeDirectory,suspendCheckpoint);
+#ifdef CARA_PRIVATE_DLP
+                if (!downloadGuest)
+#endif
                 dispatch_async(dispatch_get_main_queue(),^{ if(self->sessionGeneration==session) { NSMutableDictionary* metadata=[@{@"titleID":titleID,@"stateID":stateID,@"gameHash":hash,@"new3DS":@(new3DS)} mutableCopy]; NSDictionary* fileInfo=[url resourceValuesForKeys:@[NSURLContentModificationDateKey,NSURLFileSizeKey] error:nil]; if(fileInfo[NSURLContentModificationDateKey]) metadata[@"romModified"]=fileInfo[NSURLContentModificationDateKey]; if(fileInfo[NSURLFileSizeKey]) metadata[@"romSize"]=fileInfo[NSURLFileSizeKey]; [self->libraryStore setMetadata:metadata forGame:url]; [self->libraryStore recordPlayed:url]; } });
                 if (suspendCheckpoint && !showOnlineRooms && !std::getenv("CARA_PROFILE_LOAD") &&
                     !std::getenv("CARA_PROFILE_SAVE_FRAME") && !std::getenv("CARA_CAPTURE_FRAMES") &&
@@ -3835,7 +3903,10 @@ static std::filesystem::path PedometerHistoryPath() {
 #if defined(CARA_IOS_ONLINE_ROOMS) && !defined(CARA_IOS_DISABLE_PUBLIC_SHARING)
                 self->onlineGameIdentity=roomIdentity;
 #endif
-                if (open_error)
+#ifdef CARA_PRIVATE_DLP
+                if (downloadGuest) self->sessionNotice = nil;
+#endif
+                if (open_error && !self->sessionFailure)
                     self->sessionFailure = [NSString stringWithUTF8String:open_error];
                 [self updateSessionPresentation];
 #if defined(CARA_IOS_ONLINE_ROOMS) && !defined(CARA_IOS_DISABLE_PUBLIC_SHARING)
@@ -5037,8 +5108,13 @@ static std::filesystem::path PedometerHistoryPath() {
                     }
                 }
                 system.Shutdown();
-                [saveSync captureCommittedSave];
-                [stateSync captureCommittedSave];
+#ifdef CARA_PRIVATE_DLP
+                if (!downloadGuest)
+#endif
+                {
+                    [saveSync captureCommittedSave];
+                    [stateSync captureCommittedSave];
+                }
             }
 #ifdef CARA_PGO_GENERATE
             const int pgo_status=__llvm_profile_write_file();

@@ -88,6 +88,7 @@ coming to the App Store. Menu paths are for iPhone and iPad unless noted.
 
 | Where to look | What you can do |
 | --- | --- |
+| **Appearance → In-game status** | Show or hide the status light, clock, battery icon and battery percentage separately on iPhone and iPad. |
 | **General → Fast Forward button** | Show a shortcut beside the clock. Choose 1.25×, 1.5×, 2× or Unlimited under **Fast Forward speed**. Actual speed depends on the game and device. |
 | **General → Two-finger swipe up / down** | Assign each direction to open the menu, toggle Fast Forward or rewind. Fast Forward needs a speed limit enabled. |
 | **General → Button feedback** | Choose light, medium or strong taps on devices with haptics. |
@@ -117,7 +118,7 @@ coming to the App Store. Menu paths are for iPhone and iPad unless noted.
   wireless games. On supported Apple development builds, use a code to
   [pair nearby devices](docs/apple-nearby-play.md).
   A full nearby match on physical devices is still unverified.
-  [Download Play](docs/download-play-progress.md) cannot launch a guest game yet.
+  [Download Play](docs/download-play-progress.md) is a private experiment. Single-copy Mario Kart 7 is not supported.
 
 </details>
 

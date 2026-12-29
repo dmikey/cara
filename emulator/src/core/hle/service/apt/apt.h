@@ -24,6 +24,10 @@ class Mutex;
 class SharedMemory;
 } // namespace Kernel
 
+namespace Service::DLP {
+class ChildBootHandoff;
+}
+
 namespace Service::APT {
 
 class AppletManager;
@@ -78,6 +82,7 @@ public:
     public:
         APTInterface(std::shared_ptr<Module> apt, const char* name, u32 max_session);
         ~APTInterface();
+        friend class Service::DLP::ChildBootHandoff;
 
     protected:
         /**
@@ -603,6 +608,9 @@ public:
          */
         void GetStartupArgument(Kernel::HLERequestContext& ctx);
 
+        /// 0x00450040 returns up to 16 bytes in static buffer zero.
+        void GetWirelessRebootInfo(Kernel::HLERequestContext& ctx);
+
         /**
          * APT::SetScreenCapPostPermission service function
          *  Inputs:
@@ -681,6 +689,12 @@ public:
     };
 
 private:
+    friend class Service::DLP::ChildBootHandoff;
+    // Session-only, intentionally excluded from save states and application resets.
+    std::weak_ptr<Kernel::Process> wireless_child;
+    std::array<u8, 16> wireless_reboot_info{};
+    bool wireless_handoff_used{};
+
     bool LoadSharedFont();
     bool LoadLegacySharedFont();
     bool LoadSharedFontFromFile();

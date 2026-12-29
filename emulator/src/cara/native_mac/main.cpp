@@ -1,5 +1,6 @@
 #include "core/frontend/apple/cia_open.h"
 #include "cara/native_mac/mac_library.h"
+#include "core/frontend/apple/download_play.h"
 #include "cara/native_mac/mac_save_sync.h"
 #include "ios/game_file_check.h"
 #include "core/frontend/apple/game_open_error.h"
@@ -267,10 +268,12 @@ static int RunNativeMain(int argc, char** argv) {
             const char* queue=std::getenv("CARA_GL_COMMAND_QUEUE");
             if(queue&&std::string(queue)=="1")throw std::runtime_error("software fixture requires queue OFF");
         }
-        bool fullscreen = false, relay_requested = false;
+        const bool child_guest = std::string_view(argv[1]) == "--download-play";
+        bool fullscreen = false, relay_requested = false, share_child = false;
         for (int i=2; i<argc; ++i) {
             const std::string option(argv[i]);
             if (option=="--fullscreen") fullscreen=true;
+            else if (option=="--share-download-play") share_child=true;
             else if (option=="--relay-stdin") relay_requested=true;
             else throw std::runtime_error("Unknown native host option");
         }
@@ -297,7 +300,13 @@ static int RunNativeMain(int argc, char** argv) {
         if (!FileUtil::CreateFullPath(directory))
             throw std::runtime_error("Cannot create CARA_USER_DIR");
         FileUtil::SetUserPath(directory);
-        if (const auto cia = Frontend::Apple::OpenCia(argv[1]); cia.message) {
+        if ((child_guest || share_child) && (!relay_requested || (child_guest && share_child) ||
+            !NativeMac::DeveloperCommands::One(std::getenv("CARA_NATIVE_DIAGNOSTICS")) ||
+            relay_config.endpoint != (child_guest ? "cara-nearby://join" : "cara-nearby://host")))
+            throw std::runtime_error("Download Play requires an explicit local diagnostic session");
+        Service::DLP::Nearby::share_child = share_child;
+        SCOPE_EXIT({ Service::DLP::Nearby::share_child = false; });
+        if (!child_guest) if (const auto cia = Frontend::Apple::OpenCia(argv[1]); cia.message) {
             std::cerr << cia.message << std::endl;
             if (std::getenv("CARA_NATIVE_GUI_OPEN")) {
                 SDL_ShowSimpleMessageBox(cia.success ? SDL_MESSAGEBOX_INFORMATION : SDL_MESSAGEBOX_ERROR,
@@ -357,6 +366,13 @@ static int RunNativeMain(int argc, char** argv) {
         if (relay_requested) relay=Network::RelayClient::Create();
         Network::InstallRelaySession(relay);
         SCOPE_EXIT({ if (relay) relay->Disconnect(); Network::InstallRelaySession(nullptr); });
+        Frontend::Apple::DownloadPlay download;
+        const char* image_path = argv[1];
+        if (child_guest) {
+            if (!relay || !relay->Connect(std::move(relay_config)))
+                throw std::runtime_error("Could not start local Download Play");
+            image_path = download.Receive(relay);
+        }
         EmuWindow_SDL2 window(fullscreen);
         if (!diagnostics) {
             window.SetStylus(play_settings.controller_stylus);
@@ -457,7 +473,7 @@ static int RunNativeMain(int argc, char** argv) {
         SCOPE_EXIT({ Core::FrameLimiter::idle_work = nullptr; });
 #endif
         core_load_started=true;
-        const auto loaded = diagnostics ? system.Load(window, argv[1]) :
+        const auto loaded = diagnostics ? system.Load(window, image_path) :
             system.LoadWithTitleSettings(window, argv[1], [&](u64 title) {
                 if (const auto game = Cara::MacUI::ActivateGameSettings(title)) {
                     play_settings = *game;
@@ -490,6 +506,7 @@ static int RunNativeMain(int argc, char** argv) {
             }
             return 3;
         }
+        if (child_guest) download.Start(system);
         if (!diagnostics) {
             const auto title = system.GetTitleID();
             if (std::getenv("CARA_NATIVE_GUI_OPEN"))
@@ -722,7 +739,7 @@ static int RunNativeMain(int argc, char** argv) {
                 }
             }
         });
-        if (relay && !relay->Connect(std::move(relay_config)))
+        if (relay && !child_guest && !relay->Connect(std::move(relay_config)))
             throw std::runtime_error("Relay connection could not start");
         auto relay_state = Network::RelayClient::State::Idle;
         u64 relay_status_frame = ~u64{0};

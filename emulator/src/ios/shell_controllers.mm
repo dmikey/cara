@@ -1248,7 +1248,21 @@ static UIImage* CaraThemePreview(NSInteger style) {
         for(NSInteger i=0;i<3;++i) { NSInteger chosen=i; UIButton* card=[UIButton buttonWithType:UIButtonTypeSystem]; UIButtonConfiguration* config=[UIButtonConfiguration borderedButtonConfiguration]; config.title=@[@"System",@"Light",@"Dark"][i]; config.image=CaraThemePreview(i); config.imagePlacement=NSDirectionalRectEdgeTop; config.imagePadding=12; config.background.strokeColor=theme==i?CaraAccent():UIColor.separatorColor; config.background.strokeWidth=theme==i?2:1; config.baseForegroundColor=UIColor.labelColor; card.configuration=config; card.accessibilityTraits=UIAccessibilityTraitButton|(theme==i?UIAccessibilityTraitSelected:0); [card addAction:[UIAction actionWithHandler:^(UIAction* a) { [NSUserDefaults.standardUserDefaults setInteger:chosen forKey:@"libraryTheme"]; CaraMenuSound(@"select"); owner.navigationController.overrideUserInterfaceStyle=chosen==1?UIUserInterfaceStyleLight:chosen==2?UIUserInterfaceStyleDark:UIUserInterfaceStyleUnspecified; [owner refresh]; }] forControlEvents:UIControlEventTouchUpInside]; [cards addArrangedSubview:card]; }
         self.tableView.tableHeaderView=preview;
         NSMutableArray* accents=[NSMutableArray new]; for(NSInteger i=0;i<5;++i) { NSInteger value=i; [accents addObject:@{@"title":@[@"Teal",@"Blue",@"Rose",@"Purple",@"Graphite"][i],@"tint":@[[UIColor colorWithRed:0 green:.67 blue:.70 alpha:1],UIColor.systemBlueColor,UIColor.systemPinkColor,UIColor.systemPurpleColor,UIColor.systemGrayColor][i],@"symbol":[NSUserDefaults.standardUserDefaults integerForKey:@"libraryAccent"]==i?@"checkmark.circle.fill":@"circle.fill",@"keepOpen":@YES,@"action":^{ CaraMenuSound(@"select"); [NSUserDefaults.standardUserDefaults setInteger:value forKey:@"libraryAccent"]; owner.view.tintColor=CaraAccent(); owner.navigationController.view.tintColor=CaraAccent(); [owner refresh]; }}]; }
-        NSArray<NSDictionary*>* appearanceSections=@[@{@"title":@"Accent color",@"rows":accents},@{@"title":@"Collection",@"rows":@[@{@"title":@"Menu sounds",@"symbol":@"speaker.wave.2",@"value":@([NSUserDefaults.standardUserDefaults boolForKey:@"libraryMenuSounds"]),@"change":^(BOOL on) { [NSUserDefaults.standardUserDefaults setBool:on forKey:@"libraryMenuSounds"]; }},@{@"title":@"Show game titles",@"value":@(![NSUserDefaults.standardUserDefaults boolForKey:@"libraryHideTitles"]),@"change":^(BOOL on) { [NSUserDefaults.standardUserDefaults setBool:!on forKey:@"libraryHideTitles"]; }}],@"footer":@"Make your collection feel like home."}];
+        NSMutableArray* statusRows=[NSMutableArray array];
+        for (NSArray<NSString*>* item in @[
+            @[@"Status light", @"lightbulb", @"hideStatusLight"],
+            @[@"Clock", @"clock", @"hideGameClock"],
+            @[@"Battery icon", @"battery.75percent", @"hideBatteryIcon"],
+            @[@"Battery percentage", @"percent", @"hideBatteryPercent"]]) {
+            NSString* key=item[2];
+            [statusRows addObject:@{@"title":item[0], @"symbol":item[1],
+                @"value":@(![NSUserDefaults.standardUserDefaults boolForKey:key]),
+                @"change":^(BOOL on) {
+                    [NSUserDefaults.standardUserDefaults setBool:!on forKey:key];
+                    [owner.view.window.rootViewController.view setNeedsLayout];
+                }}];
+        }
+        NSArray<NSDictionary*>* appearanceSections=@[@{@"title":@"In-game status", @"rows":statusRows},@{@"title":@"Accent color",@"rows":accents},@{@"title":@"Collection",@"rows":@[@{@"title":@"Menu sounds",@"symbol":@"speaker.wave.2",@"value":@([NSUserDefaults.standardUserDefaults boolForKey:@"libraryMenuSounds"]),@"change":^(BOOL on) { [NSUserDefaults.standardUserDefaults setBool:on forKey:@"libraryMenuSounds"]; }},@{@"title":@"Show game titles",@"value":@(![NSUserDefaults.standardUserDefaults boolForKey:@"libraryHideTitles"]),@"change":^(BOOL on) { [NSUserDefaults.standardUserDefaults setBool:!on forKey:@"libraryHideTitles"]; }}],@"footer":@"Make your collection feel like home."}];
         NSArray<NSDictionary*>* iconRows=[self appIconRows];
         visibleSections=iconRows.count?[@[@{@"title":@"App icon",@"rows":iconRows}]
             arrayByAddingObjectsFromArray:appearanceSections]:appearanceSections;
@@ -1405,6 +1419,7 @@ static UIImage* CaraThemePreview(NSInteger style) {
     NSDateFormatter* clockFormatter;
     NSTimer* minuteTimer;
     BOOL enabledBatteryMonitoring;
+    BOOL showClock, showIcon, showPercent;
 }
 - (instancetype)initWithFrame:(CGRect)frame {
     if ((self=[super initWithFrame:frame])) {
@@ -1427,13 +1442,32 @@ static UIImage* CaraThemePreview(NSInteger style) {
         batteryIcon=[UIImageView new];
         batteryIcon.contentMode=UIViewContentModeScaleAspectFit;
         batteryIcon.tintColor=batteryLabel.textColor;
-        [batteryIcon.widthAnchor constraintEqualToConstant:22].active=YES;
+        NSLayoutConstraint* iconWidth=[batteryIcon.widthAnchor constraintEqualToConstant:22];
+        iconWidth.priority=UILayoutPriorityRequired-1;
+        iconWidth.active=YES;
         bar=[[UIStackView alloc] initWithArrangedSubviews:@[clockLabel,batteryIcon,batteryLabel]];
         bar.spacing=8;
         bar.alignment=UIStackViewAlignmentCenter;
         [self addSubview:bar];
+        [self reloadPreferences];
     }
     return self;
+}
+- (void)reloadPreferences {
+    NSUserDefaults* prefs=NSUserDefaults.standardUserDefaults;
+    BOOL clock=![prefs boolForKey:@"hideGameClock"];
+    BOOL icon=![prefs boolForKey:@"hideBatteryIcon"];
+    BOOL percent=![prefs boolForKey:@"hideBatteryPercent"];
+    if (clock==showClock && icon==showIcon && percent==showPercent) return;
+    self.monitoring=NO;
+    showClock=clock;
+    showIcon=icon;
+    showPercent=percent;
+}
+- (CGFloat)preferredWidth {
+    const NSInteger count=showClock+showIcon+showPercent;
+    if (!count) return 0;
+    return 18+8*(count-1)+(showClock?62:0)+(showIcon?22:0)+(showPercent?36:0);
 }
 - (void)layoutSubviews {
     [super layoutSubviews];
@@ -1443,6 +1477,7 @@ static UIImage* CaraThemePreview(NSInteger style) {
 }
 - (void)updateStatus {
     NSString* time=[clockFormatter stringFromDate:NSDate.date];
+    clockLabel.hidden=!showClock;
     clockLabel.text=time;
     UIDevice* device=UIDevice.currentDevice;
     const float level=device.batteryLevel;
@@ -1452,13 +1487,17 @@ static UIImage* CaraThemePreview(NSInteger style) {
         level<.125 ? @"battery.0percent" : level<.375 ? @"battery.25percent" :
         level<.625 ? @"battery.50percent" : level<.875 ? @"battery.75percent" : @"battery.100percent";
     batteryIcon.image=[UIImage systemImageNamed:symbol];
-    batteryIcon.hidden=battery==nil;
-    batteryLabel.hidden=battery==nil;
+    batteryIcon.hidden=!showIcon || !battery;
+    batteryLabel.hidden=!showPercent || !battery;
+    self.alpha=(showClock || ((showIcon || showPercent) && battery))?1:0;
     batteryLabel.text=battery;
     [self setNeedsLayout];
     NSString* power=device.batteryState==UIDeviceBatteryStateCharging?@", charging":@"";
-    self.accessibilityLabel=battery
-        ? [NSString stringWithFormat:@"%@, battery %@%@",time,battery,power] : time;
+    NSMutableArray* parts=[NSMutableArray array];
+    if (showClock && time) [parts addObject:time];
+    if ((showIcon || showPercent) && battery)
+        [parts addObject:[NSString stringWithFormat:@"Battery %@%@",battery,power]];
+    self.accessibilityLabel=[parts componentsJoinedByString:@", "];
 }
 - (void)resetClock {
     [minuteTimer invalidate];
@@ -1482,11 +1521,17 @@ static UIImage* CaraThemePreview(NSInteger style) {
     NSNotificationCenter* center=NSNotificationCenter.defaultCenter;
     UIDevice* device=UIDevice.currentDevice;
     if (monitoring) {
-        enabledBatteryMonitoring=!device.batteryMonitoringEnabled;
-        device.batteryMonitoringEnabled=YES;
-        for (NSNotificationName event in @[UIDeviceBatteryLevelDidChangeNotification,
-                                          UIDeviceBatteryStateDidChangeNotification])
-            [center addObserver:self selector:@selector(batteryChanged:) name:event object:device];
+        if (showIcon || showPercent) {
+            enabledBatteryMonitoring=!device.batteryMonitoringEnabled;
+            device.batteryMonitoringEnabled=YES;
+            for (NSNotificationName event in @[UIDeviceBatteryLevelDidChangeNotification,
+                                               UIDeviceBatteryStateDidChangeNotification])
+                [center addObserver:self selector:@selector(batteryChanged:) name:event object:device];
+        }
+        if (!showClock) {
+            [self updateStatus];
+            return;
+        }
         for (NSNotificationName event in @[UIApplicationSignificantTimeChangeNotification,
                                           NSCurrentLocaleDidChangeNotification,
                                           NSSystemTimeZoneDidChangeNotification])

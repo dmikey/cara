@@ -709,10 +709,15 @@ bool IOFile::Open(const std::string& filename, const char openmode[]) {
     if (!zip_rom && !seven_zip && !s_io_factory)
         m_file.reset();
     errno = 0;
+    int cia_fd = -1;
     if (s_io_factory) {
         source = s_io_factory->Open(filename, native_mode);
     } else if (auto* handle = OpenNativeFile(filename, native_mode)) {
         source = std::make_unique<NativeIOHandler>(handle);
+#ifdef __APPLE__
+        if (cia_rom)
+            cia_fd = fileno(handle);
+#endif
     }
     const int open_error = source ? 0 : errno;
     // Keep the previous handle alive until we open the successor. It can
@@ -720,7 +725,7 @@ bool IOFile::Open(const std::string& filename, const char openmode[]) {
     if (seven_zip && source)
         source = OpenSevenZipRom(filename, std::move(source));
     if (cia_rom && source)
-        source = OpenCiaRom(std::move(source));
+        source = ScopedDlpChildLaunch::Open(std::move(source), filename, cia_fd);
     if (z3ds_rom && source)
         source = OpenZ3dsRom(std::move(source));
     if (zip_rom && source)

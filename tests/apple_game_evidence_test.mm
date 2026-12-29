@@ -37,7 +37,9 @@ int main() {
                                    @"#3086", @"#272", @"matched pair"]) {
             assert([mario containsString:label]);
         }
-        for (NSString* title in @[@"0004000000147100", @"00040000001D1C00"]) {
+        for (NSString* title in @[@"0004000000147100", @"00040000001D1C00",
+                                 @"0004000000030800", @"0004000000049000",
+                                 @"000400000010BF00"]) {
             NSDictionary* section = CaraCompatibilitySection(title);
             assert([section[@"rows"][0][@"title"] isEqual:@"Gameplay tested"]);
             NSArray* titles = [section[@"rows"] valueForKey:@"title"];

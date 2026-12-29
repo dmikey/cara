@@ -48,6 +48,8 @@
 @end
 
 @interface CaraDeviceStatusView : UIView
+- (void)reloadPreferences;
+@property(nonatomic, readonly) CGFloat preferredWidth;
 @property(nonatomic, getter=isMonitoring) BOOL monitoring;
 @end
 

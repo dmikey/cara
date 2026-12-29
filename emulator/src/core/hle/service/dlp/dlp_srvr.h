@@ -5,6 +5,7 @@
 #pragma once
 
 #include "core/hle/service/service.h"
+#include "core/hle/service/dlp/lifecycle.h"
 
 namespace Service::DLP {
 
@@ -13,8 +14,19 @@ public:
     DLP_SRVR();
     ~DLP_SRVR() = default;
 
+    void Receive(Frame data, const Cara::Relay::Mac& sender) { session.Receive(data, sender); }
+    void ReceiveChildPacket(const Nearby::Packet& packet) {
+        if (session.transfer && session.transfer->Receive(packet))
+            session.transfer->Pump(Nearby::Clock::now());
+    }
+    void ClientDisconnected(std::shared_ptr<Kernel::ServerSession> peer) override {
+        session.Close();
+        Kernel::SessionRequestHandler::ClientDisconnected(std::move(peer));
+    }
+
 private:
-    void Unsupported(Kernel::HLERequestContext& ctx);
+    Lifecycle session;
+    void Dispatch(Kernel::HLERequestContext& ctx);
 
     void IsChild(Kernel::HLERequestContext& ctx);
 

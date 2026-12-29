@@ -11,6 +11,10 @@ SERIALIZE_EXPORT_IMPL(Service::DLP::DLP_CLNT)
 
 namespace Service::DLP {
 
+void DLP_CLNT::Dispatch(Kernel::HLERequestContext& ctx) {
+    session.Handle(ctx, Lifecycle::Role::Browser);
+}
+
 void DLP_CLNT::Unsupported(Kernel::HLERequestContext& ctx) {
     ReplyUnsupported(ctx);
 }
@@ -18,20 +22,20 @@ void DLP_CLNT::Unsupported(Kernel::HLERequestContext& ctx) {
 DLP_CLNT::DLP_CLNT() : ServiceFramework("dlp:CLNT", 1) {
     static const FunctionInfo functions[] = {
         // clang-format off
-        {0x000100C3, &DLP_CLNT::Unsupported, "Initialize"},
-        {0x00020000, &DLP_CLNT::Unsupported, "Finalize"},
+        {0x000100C3, &DLP_CLNT::Dispatch, "Initialize"},
+        {0x00020000, &DLP_CLNT::Dispatch, "Finalize"},
         {0x00030000, &DLP_CLNT::Unsupported, "GetEventDesc"},
-        {0x00040000, &DLP_CLNT::Unsupported, "GetChannel"},
-        {0x00050180, &DLP_CLNT::Unsupported, "StartScan"},
-        {0x00060000, &DLP_CLNT::Unsupported, "StopScan"},
-        {0x00070080, &DLP_CLNT::Unsupported, "GetServerInfo"},
-        {0x00080100, &DLP_CLNT::Unsupported, "GetTitleInfo"},
-        {0x00090040, &DLP_CLNT::Unsupported, "GetTitleInfoInOrder"},
-        {0x000A0080, &DLP_CLNT::Unsupported, "DeleteScanInfo"},
+        {0x00040000, &DLP_CLNT::Dispatch, "GetChannel"},
+        {0x00050180, &DLP_CLNT::Dispatch, "StartScan"},
+        {0x00060000, &DLP_CLNT::Dispatch, "StopScan"},
+        {0x00070080, &DLP_CLNT::Dispatch, "GetServerInfo"},
+        {0x00080100, &DLP_CLNT::Dispatch, "GetTitleInfo"},
+        {0x00090040, &DLP_CLNT::Dispatch, "GetTitleInfoInOrder"},
+        {0x000A0080, &DLP_CLNT::Dispatch, "DeleteScanInfo"},
         {0x000B0100, &DLP_CLNT::Unsupported, "PrepareForSystemDownload"},
         {0x000C0000, &DLP_CLNT::Unsupported, "StartSystemDownload"},
         {0x000D0100, &DLP_CLNT::Unsupported, "StartTitleDownload"},
-        {0x000E0000, &DLP_CLNT::Unsupported, "GetMyStatus"},
+        {0x000E0000, &DLP_CLNT::Dispatch, "GetMyStatus"},
         {0x000F0040, &DLP_CLNT::Unsupported, "GetConnectingNodes"},
         {0x00100040, &DLP_CLNT::Unsupported, "GetNodeInfo"},
         {0x00110000, &DLP_CLNT::Unsupported, "GetWirelessRebootPassphrase"},

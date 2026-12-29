@@ -219,7 +219,7 @@ jobs:
         run: |
           python3 tools/prepare.py
           python3 tools/build.py ios --renderer gles3 --jobs 2
-          python3 tools/audit_no_jit.py ios --renderer gles3
+          python3 tools/audit_no_jit.py ios --renderer gles3 --store
           sdk=$(xcrun vtool -show-build work/build-ios-gles3/bin/cara-ios.app/cara-ios | awk '$1 == "sdk" {print $2}')
           test "${sdk%%.*}" -ge 26
           test "$(plutil -extract UIRequiredDeviceCapabilities.0 raw -o - work/build-ios-gles3/bin/cara-ios.app/Info.plist)" = arm64

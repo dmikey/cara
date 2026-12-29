@@ -1,5 +1,6 @@
 """Construct signed-layout CIA fixtures from local bytes without copying any retail data."""
 import struct
+import sys
 import subprocess
 
 
@@ -64,6 +65,23 @@ def test_cia_reader(test, folder, payload):
     encrypted = put("encrypted", cia_payload([(0, 1, content)]))
     wrong_title = put("wrong-title", cia_payload([(0, 0, content)], BASE_TITLE + 1))
     arguments = [test, oracle, valid, "--update-cia", update]
+    if sys.platform == "darwin":
+        child_id = BASE_TITLE | (1 << 32)
+        child = bytearray(512)
+        child[0x100:0x104] = b"NCCH"
+        struct.pack_into("<I", child, 0x104, 1)
+        struct.pack_into("<Q", child, 0x118, child_id)
+        child[0x18d:0x190] = bytes([2, 0, 4])
+        private = folder.resolve() / "private-child"
+        private.mkdir(mode=0o700)
+        arguments.append("--dlp-child")
+        for name, flag, inner in [("child", 0, 4), ("copy", 0, 4),
+                                  ("wrapped", 1, 4), ("inner", 0, 0)]:
+            child[0x18f] = inner
+            target = private / (name + ".cia")
+            target.write_bytes(cia_payload([(0, flag, child)], child_id))
+            target.chmod(0o600)
+            arguments.append(target)
     for path in invalid:
         arguments.extend(["--invalid-cia", path])
     subprocess.run([*arguments, "--bad", encrypted, wrong_title, *invalid], check=True)
