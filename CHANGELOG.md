@@ -10,6 +10,8 @@
 
 ### Graphics
 
+- Reduced long startup pauses on iPhone and iPad and restored a missing loading icon in Luigi’s Mansion: Dark Moon.
+- Fixed video memory transfers that triggered address errors in Hyrule Warriors Legends and Metal Gear Solid 3D.
 - Fixed a red and blue channel swap in Mac OpenGL captures.
 - Fixed a memory fill that Cara rejected when it ended exactly at the edge of video memory.
 - Reduced repeated vertex work in the Mac OpenGL renderer for scenes that don’t use lighting.
