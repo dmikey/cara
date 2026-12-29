@@ -28,6 +28,11 @@ game behavior.
 - **Save your place.** Resume from per-game save states. On iPhone and iPad,
   choose an iCloud Drive folder to sync your in-game saves and compatible
   save states. Keep regular in-game saves when updating Cara.
+- **Mac development builds.** Save graphics, controls, screen layout and
+  performance preferences in [per-game settings](docs/mac-settings.md#per-game-settings).
+  With [Instant Resume and crash recovery](docs/mac-resume.md) enabled, Cara
+  tries to load the latest compatible checkpoint when you reopen a game,
+  even after a crash. Automatic checkpoints leave your manual saves untouched.
 - **Play straight from supported archives.** The Apple apps open compatible
   single-game ZIP and 7z archives and Azahar’s `.z3ds` and `.zcci` cartridge
   images. See the [compressed cartridge guide](docs/native-mac-dev.md#zip-cartridge-images).
