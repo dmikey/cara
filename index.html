@@ -60,10 +60,32 @@
           </details>
         </div>
         <p class="note">Features vary by platform and build. Some options may arrive in test builds before the App Store.</p>
+        <section class="silicon" aria-labelledby="speed">
+          <div>
+            <p class="label">Apple silicon</p>
+            <h2 id="speed">Tuned for speed.<br>Right down to the chip.</h2>
+            <p>On iPhone and iPad, FastInterp remembers groups of 3DS instructions so it can run them again without decoding them every time. No JIT required. On Mac, you can also switch to JIT.</p>
+            <p>Cara puts the GPU to work on 3D geometry and sends both screens straight to the display without copying each frame back to the CPU. Predictive shader compilation can use spare time between frames to prepare effects you’ve seen before.</p>
+          </div>
+          <figure>
+            <figcaption>M4 iPad · FastInterp</figcaption>
+            <strong>99.5<small>%</small></strong>
+            <b>Emulation speed</b>
+            <p>Fastest of the three builds that completed our Xenoblade Chronicles 3D opening test. Native resolution, sound on, 100% guest clock, no JIT.</p>
+            <a href="https://github.com/dmikey/cara/blob/main/docs/performance.md#historical-m4-ipad-whole-app-comparison">See the historical comparison ↗</a>
+          </figure>
+        </section>
+        <h2>From the first frame to the last save.</h2>
         <div class="more">
-          <div><h3>Pick up where you left off</h3><p>Instant Resume saves your place when you switch games. Use Save Sync with a shared folder to move compatible saves between Mac, iPhone and iPad.</p></div>
-          <div><h3>Make both screens yours</h3><p>Choose a layout for each game, connect a controller or play with touch controls. Find your favorites in a library with custom cover art.</p></div>
-          <div><h3>Record the whole run</h3><p>On iPhone and iPad, choose Menu → Record MP4 to capture both screens and game audio. Touch controls stay out of the video.</p></div>
+          <div><h3>Native ZIP support</h3><p>Open a ZIP containing one .3ds game directly on Mac, iPhone or iPad. Cara checks it and reads it in place. Compatible single-game 7z archives and .z3ds and .zcci images work too.</p></div>
+          <div><h3>Portable save states</h3><p>Save on an Apple silicon Mac and pick up on iPhone or iPad with Save Sync. Use v2 on both devices with matching game data, revision and 3DS mode. <a href="https://github.com/dmikey/cara/blob/main/docs/save-states.md#portable-v2-on-apple-silicon">Move a save</a></p></div>
+          <div><h3>Instant Resume &amp; Save History</h3><p>Switch games without losing your place. Browse snapshots by date and preview image to return to an earlier moment while keeping your manual slots.</p></div>
+          <div><h3>Up to 4× resolution</h3><p>On iPhone and iPad, sharpen 3D scenes, import texture packs or bring back the look of the original LCD. Try side-by-side 3D in games with a second view.</p></div>
+          <div><h3>Two screens, your layout</h3><p>Drag and resize each screen. Save layouts for touch, gamepads and external displays. On Mac, move the picture-in-picture inset or swap screens with a shortcut.</p></div>
+          <div><h3>Record from frame one</h3><p>Capture both screens and game audio in MP4 without the touch controls. On iPhone and iPad, arm recording before launch to catch the opening. On Mac, choose File → Record MP4.</p></div>
+          <div><h3>Right stick as stylus</h3><p>On Apple devices, aim with the stick, click to tap or hold to drag. Remap buttons, import touch skins and hide on-screen controls when a gamepad connects.</p></div>
+          <div><h3>Per-game tuning</h3><p>Give each game its own settings. On iPhone and iPad, choose Battery Saver, Balanced or Maximum Performance and track speed, FPS and guest clock while playing.</p></div>
+          <div><h3>A library you can organize</h3><p>Choose cover art and mark favorites. On iPhone and iPad, group games into collections, track playtime and jump back in from Continue Playing.</p></div>
         </div>
       </section>
 
@@ -126,7 +148,7 @@
       <section class="project" id="project" aria-labelledby="project-heading">
         <h2 id="project-heading">Inside Cara</h2>
         <p>Lighting, fog and transparency can change how a scene feels. We compare both screens on real devices and tune OpenGL and OpenGL ES for Apple, Adreno and Mali GPUs. Cara reuses textures and shaders to reduce work between frames.</p>
-        <p>FastInterp runs games without JIT on iPhone and iPad. Mac and supported Android builds also offer JIT. Both use the same graphics core.</p>
+        <p>Supported Android builds offer JIT and direct launches from Daijishō. <a href="https://github.com/dmikey/cara#launch-cara-from-daijish%C5%8D-on-android">Set up the launcher</a></p>
         <p>Cara builds on Citra and Citra MMJ and adapts Azahar’s FastInterp. The core and app are open source under GPL-2.0-or-later.</p>
         <ul class="project-links">
           <li><a href="https://github.com/dmikey/cara/blob/main/docs/technology.md">How Cara works</a></li>
