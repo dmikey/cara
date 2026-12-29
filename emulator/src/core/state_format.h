@@ -45,6 +45,9 @@ inline bool Compatible(const void* header, std::string_view engine, std::uint32_
     // Only accept legacy images from the same backend. These two exact
     // 64-bit Apple writer revisions passed the counter migration fixture.
     if (writer == engine) return true;
+#ifdef CARA_PRE_V2_FINGERPRINT
+    if (writer == CARA_PRE_V2_FINGERPRINT) return true;
+#endif
     if (!Portable(backend)) return false;
     return (origin == 2 && writer == "9c673c11e98bdc4bfe54370625c43fadb8057d4c15e1553b8c0b911353498105") ||
            (origin == 0 && writer == "0a6e394562fb41b9030d86bdad8d138abc6bc66a7d8857b80cb08c2d592c7fbb");

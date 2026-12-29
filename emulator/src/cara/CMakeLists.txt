@@ -153,3 +153,16 @@ if (CARA_PRIVATE_MAC_METAL_HOST)
             VERBATIM)
     endforeach()
 endif()
+
+# Same core and JIT as the shipping Mac binary, with a headless LCD for CI.
+if(CARA_MAC_CPU_JIT)
+    add_executable(cara-portable-state-test EXCLUDE_FROM_ALL
+        ../save_state_self_test.cpp
+        ../video_core/video_core.cpp
+        ../video_core/renderer_software.cpp)
+    target_compile_definitions(cara-portable-state-test PRIVATE CARA_SOFTWARE_PRESENTATION=1)
+    target_include_directories(cara-portable-state-test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(cara-portable-state-test PRIVATE
+        common core network video_core glad nihstro-headers cryptopp libzstd_static
+        dynarmic SDL2 Threads::Threads ${PLATFORM_LIBRARIES} "-framework OpenGL")
+endif()

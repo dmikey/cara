@@ -8,6 +8,8 @@ on:
       - 'emulator/**'
       - 'tools/build.py'
       - 'tools/build_mac_sdl.py'
+      - 'tests/portable_state_gate.py'
+      - 'tools/make_test_elf.py'
       - 'tools/audit_no_jit.py'
       - 'tools/package_*.py'
       - 'tools/sign_nightly.py'
@@ -135,7 +137,6 @@ jobs:
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   mac:
     needs: source
-    if: ${{ !inputs.testflight }}
     name: Self-contained macOS arm64 / optional CPU JIT included
     runs-on: macos-15
     timeout-minutes: 45
@@ -158,7 +159,12 @@ jobs:
           python3 tools/build_mac_sdl.py --atlas --cpu-jit --build-dir work/build-mac-release --jobs 2
           cmake --build work/build-mac-release --target cara-mac-preferences-self-test -j2
           work/build-mac-release/bin/cara-mac-preferences-self-test
+      - name: Require portable save compatibility before release
+        run: |
+          cmake --build work/build-mac-release --target cara-portable-state-test -j2
+          python3 tests/portable_state_gate.py work/build-mac-release/bin/cara-portable-state-test
       - name: Package native launcher and private dependency closure
+        if: ${{ !inputs.testflight }}
         run: |
           python3 tools/package_mac_app.py --build-dir work/build-mac-release --output work/Cara.app --sdl3-library "$(brew --prefix sdl3)/lib/libSDL3.dylib"
           python3 tools/audit_release_mac.py work/Cara.app --report work/mac-release-audit.json
@@ -167,6 +173,7 @@ jobs:
           cp work/mac-release-audit.json dist/
           cp work/Cara.app/Contents/Resources/build.json dist/mac-build.json
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.testflight }}
         with:
           name: Cara-macOS-arm64-JIT
           path: dist/*
@@ -284,7 +291,7 @@ jobs:
         run: echo "signed=true" >> "$GITHUB_OUTPUT"
   testflight-upload:
     name: Sign and privately upload iOS to TestFlight
-    needs: [source, ios]
+    needs: [source, ios, mac]
     if: github.repository == 'dmikey/cara' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.testflight
     runs-on: macos-15
     timeout-minutes: 30

@@ -121,7 +121,8 @@ int main(int argc, char** argv) {
         Log::AddBackend(std::make_unique<Log::FileBackend>(output + "/test.log"));
         auto& settings = Settings::values;
         settings.is_new_3ds = std::getenv("CARA_TEST_NEW_3DS") != nullptr;
-        settings.use_cpu_jit = false; settings.use_shader_jit = false;
+        settings.use_cpu_jit = std::getenv("CARA_TEST_JIT") != nullptr;
+        settings.use_shader_jit = false;
         settings.use_hw_renderer = false; settings.use_hw_shader = false;
         settings.use_virtual_sd = true; settings.sink_id = "null";
         settings.region_value = Settings::REGION_VALUE_AUTO_SELECT;
@@ -134,6 +135,39 @@ int main(int argc, char** argv) {
         if (status != Core::System::ResultStatus::Success) throw std::runtime_error("Counter ELF load failed: " + std::to_string(unsigned(status)));
         if (const char* clock=std::getenv("CARA_TEST_CPU_PERCENT"))
             system.CoreTiming().UpdateClockSpeed(unsigned(std::clamp(std::strtol(clock,nullptr,10),25L,100L)));
+        if (std::getenv("CARA_TEST_TRANSFER")) {
+            Run(system, 500);
+            const auto input = output + "/input.carastate";
+            const bool importing = std::filesystem::exists(input);
+            if (importing) {
+                system.LoadStateFromPath(input);
+            } else {
+                Pica::g_state.vs.program_code[17] = 0x12abcdea;
+                const u32 marker = 0x7890abcd;
+                std::memcpy(system.Memory().GetPhysicalPointer(Memory::VRAM_PADDR), &marker, 4);
+                system.GetCore(0).SetVFPReg(13, 0x11223344);
+            }
+            const auto before = Inspect(system);
+            auto record = [&](const char* name) {
+                const auto snapshot = Inspect(system);
+                std::ofstream out(output + "/" + name);
+                out.exceptions(std::ios::failbit | std::ios::badbit);
+                out << snapshot.counter << ' ' << snapshot.ticks << ' ' << snapshot.cpsr
+                    << ' ' << snapshot.vertex_word << ' ' << snapshot.vram_word;
+                for (auto reg : snapshot.registers) out << ' ' << reg;
+                for (int i = 0; i < 64; ++i) out << ' ' << system.GetCore(0).GetVFPReg(i);
+                out.close();
+            };
+            record("restored.txt");
+            if (importing) Run(system, 500);
+            record("saved.txt");
+            system.SaveStateToPath(output + "/output.carastate");
+            Run(system, 500);
+            if (Inspect(system).counter <= before.counter)
+                throw std::runtime_error("Counter stalled after transfer");
+            system.Shutdown();
+            return 0;
+        }
         CheckPhysicalPointers(system.Memory());
         Run(system, 500);
         auto table=system.Memory().GetCurrentPageTable();
