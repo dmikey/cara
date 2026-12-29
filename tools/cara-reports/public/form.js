@@ -1,7 +1,15 @@
 'use strict';
 const el = id => document.getElementById(id);
 const fragment = new URLSearchParams(location.hash.slice(1));
-history.replaceState(null, '', '/');
+const local = location.protocol === 'file:' && window.webkit?.messageHandlers?.caraReport;
+if (!local) history.replaceState(null, '', '/');
+el('expand').onclick = () => {
+  el('metrics').hidden = !el('metrics').hidden;
+  el('expand').setAttribute('aria-expanded',String(!el('metrics').hidden));
+};
+el('include').onchange = () => {
+  if (!el('include').checked && !el('metrics').hidden) el('expand').click();
+};
 const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,'0')).join('');
 let draft, screenshot = '', generation = 0;
 const prefix = 'data:image/jpeg;base64,';
@@ -10,6 +18,7 @@ function heading(title, hint) {
   el('hint').textContent = hint;
   el('error').textContent = '';
   el('title').focus();
+  window.scrollTo(0,0);
 }
 function display(report) {
   el('details').hidden = true;
@@ -23,6 +32,7 @@ function display(report) {
   else el('photo').removeAttribute('src');
 }
 async function post(path, data) {
+  if (local) return local.postMessage(data);
   const response = await fetch('/api/' + path, {method:'POST', credentials:'omit', redirect:'error',
     headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
   if (!response.ok) throw Error(String(response.status));
@@ -34,6 +44,7 @@ function clearPhoto() {
   el('thumb').removeAttribute('src');
   el('remove').hidden = el('thumb').hidden = true;
   el('file').value = '';
+  el('pickText').textContent='Add screenshot';
   el('next').disabled = false;
   el('error').textContent = '';
 }
@@ -60,7 +71,8 @@ el('file').onchange = async () => {
       const jpeg = canvas.toDataURL('image/jpeg',.82);
       if (!jpeg.startsWith(prefix) || jpeg.length > 1800000) throw Error();
       screenshot = jpeg.slice(prefix.length);
-      el('thumb').src = jpeg;
+      el('pickText').textContent='Change screenshot';
+    el('thumb').src = jpeg;
       el('remove').hidden = el('thumb').hidden = false;
     } finally { URL.revokeObjectURL(url); }
   } catch {
@@ -71,15 +83,16 @@ el('details').onsubmit = event => {
   event.preventDefault();
   if (el('next').disabled) return;
   draft = {nonce, screenshot, game:el('game').value.trim(), description:el('description').value.trim(),
-    diagnostics:el('diagnostics').value.trim()};
+    diagnostics:el('include').checked ? el('diagnostics').value.trim() : ''};
   if (!draft.game || !draft.description) { el('error').textContent='Enter the game and a description.'; return; }
+  if (el('category').value) draft.description = '[' + el('category').value + '] ' + draft.description;
   display(draft);
   heading('Review your report','Check your details and screenshot before sending.');
 };
 el('edit').onclick = () => {
   el('review').hidden = true;
   el('details').hidden = false;
-  heading('Report a problem','Make your changes, then review the report again.');
+  heading('Did Your Game Break? We Will Fix It!','Make your changes, then review the report again.');
 };
 el('send').onclick = async () => {
   el('send').disabled = el('edit').disabled = true;
@@ -93,7 +106,17 @@ el('send').onclick = async () => {
     el('send').disabled = el('edit').disabled = false;
   }
 };
-if (fragment.has('view')) {
+if (local) {
+  el('game').value = (window.caraDraft.game || '').slice(0,120);
+  el('diagnostics').value = window.caraDraft.details;
+  if (window.caraDraft.photo) {
+    screenshot = window.caraDraft.photo;
+    el('pickText').textContent='Change screenshot';
+    el('thumb').src = prefix + screenshot;
+    el('remove').hidden = el('thumb').hidden = false;
+  }
+  delete window.caraDraft;
+} else if (fragment.has('view')) {
   el('actions').hidden = el('details').hidden = true;
   heading('Opening report…','');
   post('view',{token:fragment.get('view')}).then(report=>{
@@ -101,5 +124,5 @@ if (fragment.has('view')) {
     heading('Game report','Private · ' + report.ticket);
   }).catch(()=>heading('Report unavailable','The private link may have expired.'));
 } else {
-  el('diagnostics').value = (fragment.get('diagnostics') || '').slice(0,700);
+  el('diagnostics').value = (fragment.get('diagnostics') || '').slice(0,8192);
 }

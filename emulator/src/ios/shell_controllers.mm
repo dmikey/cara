@@ -934,7 +934,7 @@ static NSString* CaraPlayDuration(NSTimeInterval seconds) {
           @"action":^{
               NSDictionary* metadata=[owner.store metadataForGame:game.url];
               NSString* key=CaraCurrentTitleID(metadata,game.modified,game.fileSize) ?: game.reportID;
-              CaraShowReport(roomDetails,key,nil);
+              CaraShowReport(roomDetails,key,nil,nil,metadata[@"title"]);
           }}
     ]}];
     if(self.gameSettings) [sections addObject:@{@"title":@"Preferences",@"rows":@[@{@"title":@"Game settings",@"symbol":@"slider.horizontal.3",@"keepOpen":@YES,@"action":^{ if(owner.gameSettings) owner.gameSettings(game.url); }}]}];

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #import <UIKit/UIKit.h>
 #import "ios/game_report.h"
+#include "ios/report_metrics.h"
+#include "core/hle/service/cfg/cfg.h"
 #import <QuartzCore/QuartzCore.h>
 #import <CoreMotion/CoreMotion.h>
 #include "core/frontend/apple/cia_open.h"
@@ -58,6 +60,7 @@ extern "C" int __llvm_profile_write_file(void);
 #import <QuartzCore/CAEAGLLayer.h>
 #include <dlfcn.h>
 #include <glad/glad.h>
+#include "ios/report_gl.h"
 #include "video_core/renderer_opengl/gl_state.h"
 #include "video_core/renderer_opengl/gl_rasterizer.h"
 #include "ios/gpu_vertex_self_test.h"
@@ -385,6 +388,7 @@ class StickFactory final : public Input::Factory<Input::AnalogDevice> {
 class IOSWindow final : public Frontend::EmuWindow {
 public:
     std::function<void(unsigned, unsigned, unsigned, const std::vector<u8>&, unsigned)> present;
+    Cara::Reports::History reportHistory;
     std::function<void(unsigned)> frame_presented;
     unsigned frames = 0;
     // Emulation-thread policy, independent of guest CPU underclocking.
@@ -576,6 +580,7 @@ public:
             if (!gladLoadGLES2Loader([](const char* name) { return dlsym(library, name); })) {
                 graphics_error = "Unable to load iOS GLES3 functions"; return;
             }
+            Cara::Reports::ObserveGLES();
             glGenFramebuffers(1, &framebuffer);
             glGenRenderbuffers(1, &renderbuffer);
             glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
@@ -749,8 +754,11 @@ public:
                     OpenGL::OpenGLState::BindReadFramebuffer(saved);
                 }
                 RecordPresentation();
+                const auto presentStart=Cara::Reports::Clock::now();
                 if (![graphics_context presentRenderbuffer:GL_RENDERBUFFER])
                     graphics_error = "iOS screen presentation failed";
+                Cara::Reports::costs.present_ms+=std::chrono::duration<double,std::milli>(
+                    Cara::Reports::Clock::now()-presentStart).count();
                 OpenGL::OpenGLState::BindRenderbuffer(previous_renderbuffer);
                 OpenGL::OpenGLState::BindDrawFramebuffer(previous_draw);
                 OpenGL::OpenGLState::BindReadFramebuffer(previous_read);
@@ -981,6 +989,9 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     std::atomic<bool> stop;
     std::atomic<bool> running;
     std::atomic<bool> gameLoaded;
+    std::atomic<unsigned> reportRequest;
+    unsigned reportSerial;
+    __weak UIViewController* reportPresenter;
     UIBackgroundTaskIdentifier suspendTask; // Main thread.
     std::atomic<UIBackgroundTaskIdentifier> pendingSuspendTask;
     dispatch_semaphore_t suspendGraphicsReady;
@@ -1202,6 +1213,13 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     NSURL* saveDocuments=[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
     saveSync=[[CaraSaveSync alloc] initWithRoot:[saveDocuments URLByAppendingPathComponent:@"cara" isDirectory:YES]];
     stateSync=[[CaraSaveSync alloc] initWithRoot:[saveDocuments URLByAppendingPathComponent:@"cara" isDirectory:YES] statesOnly:YES];
+    reportRequest=0;
+    NSUserDefaults* reportDefaults=NSUserDefaults.standardUserDefaults;
+    NSString* interrupted=[reportDefaults stringForKey:@"reportActiveTitle"];
+    if (interrupted) {
+        [reportDefaults setObject:interrupted forKey:@"reportInterruptedTitle"];
+        [reportDefaults removeObjectForKey:@"reportActiveTitle"];
+    }
     stop=false; running=false; gameLoaded=false; sessionGeneration=0; framePending[0]=false; framePending[1]=false;
     fastForwardToggled=false; fastForwardHeld=false;
     top=[UIImageView new]; bottom=[UIImageView new];
@@ -2049,11 +2067,20 @@ static std::filesystem::path PedometerHistoryPath() {
                 EmulatorController* c=owner;
                 if (!c || !c->gameURL) return;
                 NSString* key=[c->libraryStore metadataForGame:c->gameURL][@"titleID"];
-                NSString* speed=c->speedLimitEnabled.load() ?
-                    [NSString stringWithFormat:@"%u%%",c->maximumSpeedLimit.load()] : @"Unlimited";
-                NSString* settings=[NSString stringWithFormat:@"Guest clock: %u%% · Speed limit: %@",
-                    c->guestClock.load(),speed];
-                CaraShowReport(c.presentedViewController,key,settings);
+                if (!c->gameLoaded || !c->running || c->stop) {
+                    CaraShowReport(c.presentedViewController,key,nil);
+                    return;
+                }
+                const unsigned ticket=++c->reportSerial;
+                c->reportPresenter=c.presentedViewController;
+                c->reportRequest.store(ticket);
+                // A stalled emulation thread must not prevent opening a report.
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW,2*NSEC_PER_SEC),dispatch_get_main_queue(),^{
+                    if (c->reportSerial!=ticket || !c->reportPresenter) return;
+                    ++c->reportSerial;
+                    c->reportRequest=0;
+                    CaraShowReport(c->reportPresenter,key,@"Session capture timed out");
+                });
             }}];
         if (rewindBudgetMiB.load() && !multiplayerSession.load())
             [game addObject:action(@"Rewind",@"gobackward",gameLoaded,^{ [owner rewindOnce]; [owner resumeFromMenu]; })];
@@ -3219,6 +3246,8 @@ static std::filesystem::path PedometerHistoryPath() {
     NSString* requestedState=pendingLibraryState; pendingLibraryState=nil;
     multiplayerSession=showOnlineRooms || [self relayKeepsRunning];
     const auto gpu_timing = CaraSessionGPUCompletionPolicy(CaraEmulationValue(@"playMode"));
+    ++reportSerial;
+    reportRequest=0;
     const unsigned session=++sessionGeneration;
     archivePanel.hidden=YES;
     framePending[0]=false; framePending[1]=false;
@@ -3277,11 +3306,14 @@ static std::filesystem::path PedometerHistoryPath() {
 #ifdef CARA_IOS_GLES
     [self.view layoutIfNeeded];
     emuWindow->drawable_layer = (CAEAGLLayer*)gpuSurface.layer;
-    emuWindow->frame_presented = [weakSelf,user,session,gpu_timing](unsigned frame) {
+    emuWindow->frame_presented = [weakSelf,user,session,gpu_timing,window=emuWindow.get()](unsigned frame) {
+        auto& history=window->reportHistory;
+        history.frame(frame,Cara::Reports::Clock::now());
         if (frame % 60 != 0) return;
         const auto timing = Common::FrameTiming::counters;
         const auto title=Core::System::GetInstance().GetTitleID();
         const double gameFPS = Core::System::GetInstance().GetAndResetPerfStats().game_fps;
+        history.slots[history.latest%history.slots.size()].game_fps=gameFPS;
         dispatch_async(dispatch_get_main_queue(), ^{
             EmulatorController* controller = weakSelf;
             if (!controller || !controller->running || controller->sessionGeneration!=session) return;
@@ -3516,7 +3548,10 @@ static std::filesystem::path PedometerHistoryPath() {
             NSURL* suspendCheckpoint = nil;
             NSURL* resumeDirectory = nil;
             NSDictionary<NSString*,NSURL*>* historyFiles=nil;
-            const auto captureStatePreview = [&]() -> NSData* {
+            NSString* reportSource=@"Normal boot";
+            NSString* reportTitle=nil;
+            NSString* reportIssue=@"";
+            const auto captureStatePreview = [&](bool both=false) -> NSData* {
 #ifdef CARA_IOS_GLES
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
                 if (emuWindow->native_metal_only) return nil;
@@ -3525,7 +3560,8 @@ static std::filesystem::path PedometerHistoryPath() {
                     const auto previous=OpenGL::OpenGLState::BindReadFramebuffer(emuWindow->framebuffer);
                     @try {
                         // The worker otherwise drains its outer pool only on shutdown.
-                        @autoreleasepool { return Cara::Movie::TopScreenJPEG(emuWindow->presentation_scale); }
+                        @autoreleasepool { return both ? Cara::Movie::ReportJPEG(emuWindow->presentation_scale) :
+                            Cara::Movie::TopScreenJPEG(emuWindow->presentation_scale); }
                     }
                     @catch (NSException*) { LOG_WARNING(Frontend,"Checkpoint saved without a thumbnail"); }
                     @finally { OpenGL::OpenGLState::BindReadFramebuffer(previous); }
@@ -3607,6 +3643,9 @@ static std::filesystem::path PedometerHistoryPath() {
             }
             if(result==Core::System::ResultStatus::Success) {
                 NSString* titleID=[NSString stringWithFormat:@"%016llX",(unsigned long long)system.GetTitleID()];
+                reportTitle=titleID;
+                if (!target_frames && system.GetTitleID())
+                    [NSUserDefaults.standardUserDefaults setObject:titleID forKey:@"reportActiveTitle"];
                 NSData* hash=[NSData dataWithBytes:system.StateGameHash().data() length:32];
                 if (!target_frames)
                     suspendCheckpoint = CaraSuspendCheckpointURL(CaraSuspendDirectory(), hash,
@@ -3629,6 +3668,7 @@ static std::filesystem::path PedometerHistoryPath() {
                                 [&](const std::string& path) { system.LoadStateFromPath(path); },
                                 [&](const std::exception& error) {
                                     if (!system.IsPoweredOn()) throw;
+                                    reportIssue=@"Automatic resume failed";
                                     LOG_WARNING(Frontend,"Skipping unavailable resume state: {}",error.what());
                                 }, [&](const std::filesystem::path& file) {
                                     if (!imported) return true;
@@ -3638,6 +3678,7 @@ static std::filesystem::path PedometerHistoryPath() {
                                     return [url getResourceValue:&date forKey:NSURLContentModificationDateKey error:nil]
                                         && [date compare:imported]==NSOrderedDescending;
                                 })) {
+                            reportSource=@"Automatic resume";
                             LOG_INFO(Frontend,"Restored automatic checkpoint");
                         }
                     } catch (const std::exception& error) {
@@ -3664,7 +3705,9 @@ static std::filesystem::path PedometerHistoryPath() {
                                 throw std::runtime_error("Invalid state location");
                             system.LoadStateFromPath(FileUtil::GetUserPath(FileUtil::UserPath::StatesDir)+requestedState.UTF8String);
                         }
+                        reportSource=@"Loaded checkpoint";
                     } catch(const std::exception& error) {
+                        reportIssue=@"Checkpoint load failed";
                         // Do not replace a good checkpoint after a failed explicit load.
                         recovery.Disable();
                         if (!system.IsPoweredOn()) result=Core::System::ResultStatus::ErrorUnknown;
@@ -3816,6 +3859,9 @@ static std::filesystem::path PedometerHistoryPath() {
                     frame_pacer.Reset(seconds);
                     emuWindow->presentation_guard.Reset();
                 };
+#ifdef CARA_IOS_GLES
+                emuWindow->reportHistory.start(benchmark_start);
+#endif
                 reset_pacing(benchmark_start);
                 unsigned paced_frame = emuWindow->frames;
                 unsigned late_paced_frames = 0;
@@ -4144,6 +4190,7 @@ static std::filesystem::path PedometerHistoryPath() {
                                     try {
                                         rewindHistory.Clear();
                                         restore_play_state([&] { system.LoadStateFromPath(file.fileSystemRepresentation); });
+                                        reportSource=@"Loaded checkpoint";
                                     } catch (...) {
                                         ::unlink(stage.fileSystemRepresentation);
                                         throw;
@@ -4154,6 +4201,9 @@ static std::filesystem::path PedometerHistoryPath() {
                                 }
                             }
                         } catch (const std::exception& error) { failure=error.what(); }
+                        if (!failure.empty()) reportIssue=command==102?@"Rewind failed":
+                            command>0?@"Save failed":@"Load failed";
+                        else if (command==102) reportSource=@"Rewind";
                         reset_clock_samples();
                         reset_pacing(std::chrono::steady_clock::now()); paced_frame=emuWindow->frames;
                         const bool powered=system.IsPoweredOn();
@@ -4229,6 +4279,45 @@ static std::filesystem::path PedometerHistoryPath() {
                         }
                         dispatch_async(dispatch_get_main_queue(), ^{ [self finishSuspendTask:task]; });
                     }
+                    if (const unsigned ticket=reportRequest.exchange(0)) {
+                        @autoreleasepool {
+                            NSData* image=captureStatePreview(true);
+                            NSMutableString* details=[NSMutableString stringWithFormat:@"%@ · %s\n",
+                                reportSource,CaraSelectedCPUBackend()];
+                            if (reportIssue.length) [details appendFormat:@"Last issue: %@\n",reportIssue];
+                            auto cfg=Service::CFG::GetModule(system);
+                            unsigned region=cfg?cfg->GetRegionValue():99;
+                            const auto version=system.GetAppLoader().ReadOnlineGameVersion();
+                            [details appendFormat:@"Console region %@ · %s · %@\n",
+                                region<7?(@[@"Japan",@"USA",@"Europe",@"Australia",@"China",@"Korea",@"Taiwan"])[region]:@"unknown",
+                                version.empty()?"revision unknown":version.c_str(),s.is_new_3ds?@"New 3DS":@"3DS"];
+                            [details appendFormat:@"Guest clock %u%%%@ · Speed limit %@\n",guestClock.load(),
+                                adaptiveCPU.load()?@" adaptive":@" fixed",
+                                speedLimitEnabled.load()?[NSString stringWithFormat:@"%u%%",maximumSpeedLimit.load()]:@"off"];
+#ifdef CARA_IOS_GLES
+                            const auto& opt=Cara::lcd_options;
+                            [details appendFormat:@"%@ %u× · Adaptive frame skip %@ · GPU shaders %@ · Cache %@\nLCD %@ · Smooth %@ · Stereo %@ · Texture packs %@\n",
+#ifdef CARA_PRIVATE_IOS_METAL_LCD
+                                emuWindow->native_metal_only?@"Metal":@"OpenGL ES",
+#else
+                                @"OpenGL ES",
+#endif
+                                unsigned(emuWindow->presentation_scale),emuWindow->adaptiveFrameSkip.load()?@"on":@"off",
+                                s.use_hw_shader?@"on":@"off",s.use_shader_cache?@"on":@"off",opt.lcd?@"on":@"off",
+                                opt.smooth?@"on":@"off",opt.stereo?@"on":@"off",s.custom_textures?@"on":@"off"];
+                            [details appendString:Cara::Reports::Summary(emuWindow->reportHistory)];
+#endif
+                            std::string title;
+                            system.GetAppLoader().ReadTitle(title);
+                            NSString* gameName=[NSString stringWithUTF8String:title.c_str()];
+                            NSString* key=reportTitle;
+                            dispatch_async(dispatch_get_main_queue(), ^{
+                                if (self->sessionGeneration!=session || self->reportSerial!=ticket || !self->reportPresenter) return;
+                                ++self->reportSerial;
+                                CaraShowReport(self->reportPresenter,key,details,image,gameName);
+                            });
+                        }
+                    }
                     if (paused) {
                         if (!was_paused) pause_started = std::chrono::steady_clock::now();
                         was_paused = true; std::this_thread::sleep_for(std::chrono::milliseconds(30)); continue;
@@ -4237,6 +4326,9 @@ static std::filesystem::path PedometerHistoryPath() {
                         const auto resumed = std::chrono::steady_clock::now();
                         paused_duration += resumed - pause_started;
                         last_frame_time += resumed - pause_started;
+#ifdef CARA_IOS_GLES
+                        emuWindow->reportHistory.start(resumed);
+#endif
                         reset_pacing(resumed); paced_frame=emuWindow->frames;
                         was_paused = false; reset_clock_samples();
                     }
@@ -4744,6 +4836,7 @@ static std::filesystem::path PedometerHistoryPath() {
                                     }
                                 }
                             } catch (const std::exception& error) {
+                                reportIssue=@"Recovery checkpoint failed";
                                 LOG_WARNING(Frontend,"Periodic recovery failed: {}",error.what());
                                 reset_pacing(std::chrono::steady_clock::now());
                                 reset_clock_samples();
@@ -4944,6 +5037,12 @@ static std::filesystem::path PedometerHistoryPath() {
             if(relayClient) relayClient->Disconnect();
             emuWindow->ClearDisplay();
             emuWindow->DoneCurrent();
+            if (!target_frames) {
+                NSUserDefaults* defaults=NSUserDefaults.standardUserDefaults;
+                [defaults removeObjectForKey:@"reportActiveTitle"];
+                if ([reportTitle isEqual:[defaults stringForKey:@"reportInterruptedTitle"]])
+                    [defaults removeObjectForKey:@"reportInterruptedTitle"];
+            }
             running = false; gameLoaded=false;
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (self->running || self->sessionGeneration!=session) return;

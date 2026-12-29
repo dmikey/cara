@@ -13,10 +13,10 @@ class TestInbox(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch.object(inbox,'DB',Path(folder)/'test.db'):
             raw = io.BytesIO()
             Image.new('RGB',(80,60),'teal').save(raw,'JPEG')
-            data = dict(game='Test',description='Test',diagnostics='test',nonce='a'*32,
+            data = dict(game='Test',description='Test',diagnostics='x'*8192,nonce='a'*32,
                         reviewed=True,screenshot=base64.b64encode(raw.getvalue()).decode())
             for bad in [dict(reviewed=False),dict(screenshot='AAAA'),dict(game=' '),
-                        dict(diagnostics='a'*701),dict(extra=True)]:
+                        dict(diagnostics='a'*8193),dict(extra=True)]:
                 self.assertEqual(inbox.handle('/api/reports',dict(data,**bad),1)[0],400)
             code, result = inbox.handle('/api/reports',data.copy(),1)
             self.assertEqual(code,201)

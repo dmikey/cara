@@ -341,7 +341,11 @@ if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
     endif()
     file(GLOB CARA_BUNDLED_SKINS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/ios/skins/*.deltaskin")
     option(CARA_IOS_PUBLIC_SHARING "Enable Online Rooms and automatic Nearby StreetPass on iOS" OFF)
-    add_executable(cara-ios MACOSX_BUNDLE ios/main.mm ios/action_layout.mm ios/library_store.mm ios/artwork_store.mm ios/shell_controllers.mm ios/network_controller.mm ios/input_hub.mm ios/state_catalog.mm ios/feature_controllers.mm ios/configuration_store.mm ios/save_sync.mm ios/skin_layout.mm ios/skin_controls.mm ${CARA_BUNDLED_SKINS})
+    add_executable(cara-ios MACOSX_BUNDLE ios/main.mm ios/game_report.mm ios/action_layout.mm ios/library_store.mm ios/artwork_store.mm ios/shell_controllers.mm ios/network_controller.mm ios/input_hub.mm ios/state_catalog.mm ios/feature_controllers.mm ios/configuration_store.mm ios/save_sync.mm ios/skin_layout.mm ios/skin_controls.mm ${CARA_BUNDLED_SKINS})
+    set(report_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/cara-reports/public")
+    set(report_assets "${report_dir}/index.html" "${report_dir}/form.js" "${report_dir}/form.css")
+    target_sources(cara-ios PRIVATE ${report_assets})
+    set_source_files_properties(${report_assets} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/Report")
     cara_bundle_sevenzip_licenses(cara-ios)
     set(cara_retail_crypto_notice "${CMAKE_CURRENT_SOURCE_DIR}/../../LICENSES/Project_CTR-MIT.txt")
     target_sources(cara-ios PRIVATE "${cara_retail_crypto_notice}")
@@ -390,7 +394,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
         target_compile_definitions(cara-ios PRIVATE CARA_IOS_DISABLE_PUBLIC_SHARING=1)
     endif()
     target_link_libraries(cara-ios PRIVATE core common libzstd_static Threads::Threads
-        "-framework Foundation" "-lobjc" "-framework UIKit" "-framework SafariServices" "-framework CoreGraphics" "-framework UniformTypeIdentifiers" "-framework ImageIO" "-framework QuartzCore" "-framework GameController" "-framework AudioToolbox"
+        "-framework Foundation" "-lobjc" "-framework UIKit" "-framework WebKit" "-framework Metal" "-framework CoreGraphics" "-framework UniformTypeIdentifiers" "-framework ImageIO" "-framework QuartzCore" "-framework GameController" "-framework AudioToolbox"
         "-framework CoreNFC" "-framework AVFoundation" "-framework CoreMotion" "-framework CoreMedia" "-framework CoreVideo" z)
     set_target_properties(cara-ios PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/ios/Info.plist"

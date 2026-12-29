@@ -87,14 +87,14 @@ static void ReadPixels(NSMutableData* data,int y,int w,int h) {
     glBindBuffer(GL_PIXEL_PACK_BUFFER, buffer);
 }
 
-// Only explicit manual saves read back the top LCD. The output contains no
-// controls, system status, menus or other content from the device screen.
-NSData* TopScreenJPEG(unsigned factor) {
+// Reports use the stacked LCDs. Save previews retain the original top-only
+// dimensions. Both exclude controls, menus and the system status bar.
+static NSData* ScreenJPEG(unsigned factor, bool both) {
     if (!factor || factor>4) return nil;
-    const int w=400*factor,h=240*factor;
+    const int w=400*factor,h=(both?480:240)*factor;
     NSMutableData* rgba=[NSMutableData dataWithLength:size_t(w)*h*4];
     if (!rgba) return nil;
-    ReadPixels(rgba,h,w,h);
+    ReadPixels(rgba,both?0:h,w,h);
     if (glGetError()!=GL_NO_ERROR) return nil;
     CGDataProviderRef provider=CGDataProviderCreateWithCFData((__bridge CFDataRef)rgba);
     if (!provider) return nil;
@@ -109,11 +109,16 @@ NSData* TopScreenJPEG(unsigned factor) {
     UIGraphicsImageRendererFormat* format=[UIGraphicsImageRendererFormat defaultFormat];
     format.scale=1;
     format.opaque=YES;
-    UIGraphicsImageRenderer* renderer=[[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(300,180) format:format];
+    const CGFloat scale=both?std::min(1.0,1200.0/h):1.0;
+    CGSize size=both?CGSizeMake(w*scale,h*scale):CGSizeMake(300,180);
+    UIGraphicsImageRenderer* renderer=[[UIGraphicsImageRenderer alloc] initWithSize:size format:format];
     return [renderer JPEGDataWithCompressionQuality:0.83 actions:^(UIGraphicsImageRendererContext*) {
-        [image drawInRect:CGRectMake(0,0,300,180)];
+        [image drawInRect:CGRectMake(0,0,size.width,size.height)];
     }];
 }
+
+NSData* TopScreenJPEG(unsigned factor) { return ScreenJPEG(factor,false); }
+NSData* ReportJPEG(unsigned factor) { return ScreenJPEG(factor,true); }
 
 // The caller binds the stacked LCD framebuffer before presentation scaling or skin overlays.
 void ReadLCDs(int w, int h) {

@@ -16,7 +16,7 @@ compile() {
 }
 for name in apple_tuning ios_game_file_health ios_figure_identity mac_layout mac_stylus \
     mac_graphics_preferences mac_resume_checkpoints apple_shader_storage ios_pipeline_cache \
-    dlp_discovery; do
+    report_history dlp_discovery; do
     compile "$name" "tests/${name}_test.cpp"
     "$out/$name"
 done

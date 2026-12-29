@@ -8,5 +8,6 @@ NSString* StartRecording();
 NSURL* LatestMovie();
 void Finish(void (^completion)(NSString*, NSURL*));
 void ReadLCDs(int width, int height);
+NSData* ReportJPEG(unsigned factor);
 NSData* TopScreenJPEG(unsigned factor);
 }

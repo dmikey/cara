@@ -32,7 +32,7 @@ def connect():
 
 
 def validate(data):
-    limits = {'game': 120, 'description': 2000, 'diagnostics': 700, 'screenshot': 1800000}
+    limits = {'game': 120, 'description': 2000, 'diagnostics': 8192, 'screenshot': 1800000}
     if not isinstance(data, dict) or set(data) != set(limits) | {'reviewed','nonce'}:
         raise ValueError
     if data['reviewed'] is not True or not re.fullmatch('[a-f0-9]{32}', str(data['nonce'])):
