@@ -4,6 +4,8 @@
 
 ### Apple development builds
 
+- Fixed the missing 3D scene in LBX on iPad while keeping vertex processing on the GPU.
+
 - Compare gameplay with cold and warm shader caches in the library. Reports retain the slowest refresh from the full replay, including the lead-in.
 - Unsupported amiibo save operations now report an error to the game. Scanning remains read-only.
 

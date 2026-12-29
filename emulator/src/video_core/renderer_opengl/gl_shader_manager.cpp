@@ -480,17 +480,22 @@ public:
 #endif
         const auto iter_ref = shaders_ref.find(key_hash);
         if (iter_ref == shaders_ref.end()) {
+#ifdef CARA_IOS
+            constexpr bool compact_packed_calls = true;
+#else
+            [[maybe_unused]] constexpr bool compact_packed_calls = false;
+#endif
             std::string vs_code = GenerateVertexShader(setup, key, separable
 #ifdef CARA_IOS_GLES
                 , &ios_output, ios_input_mask, ios_indexed_inputs, true, native_geometry, native_dispatch,
-                  native_suffix_sharing, nullptr, omit_triangle_quaternion, jump_bools
+                  native_suffix_sharing, nullptr, omit_triangle_quaternion, jump_bools, compact_packed_calls
 #endif
             );
 #ifdef CARA_IOS_GLES
             if (jump_bools && vs_code.empty())
                 vs_code = GenerateVertexShader(setup, key, separable, &ios_output, ios_input_mask,
                     ios_indexed_inputs, true, native_geometry, native_dispatch, native_suffix_sharing,
-                    nullptr, omit_triangle_quaternion);
+                    nullptr, omit_triangle_quaternion, std::nullopt, compact_packed_calls);
             if (unused_quaternion_policy.enabled && omit_triangle_quaternion) {
                 const auto original = GenerateVertexShader(setup, key, separable, &ios_output,
                     ios_input_mask, ios_indexed_inputs, true, native_geometry, native_dispatch,
@@ -905,7 +910,7 @@ public:
         identity += fetch_reuse && std::strcmp(fetch_reuse, "1") == 0
                         ? "\npacked-fetch-reuse=1" : "\npacked-fetch-reuse=0";
 #else
-        identity += "\nbackend=ios-gles\njump-uniforms-v1";
+        identity += "\nbackend=ios-gles\njump-uniforms-v1\npacked-calls-v2";
 #endif
         const char* prune = std::getenv("CARA_GLES_PRUNE_UNUSED_QUATERNION");
         if (prune && std::strcmp(prune, "1") == 0)

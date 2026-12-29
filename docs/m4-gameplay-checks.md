@@ -42,3 +42,17 @@ Replay 960 refreshes with no button presses and circle movements 170:320:1:0,410
 * Discard the fetch-reuse comparison because both launches returned the same PID. Require separate launches and independent caches when changing the shader decoder.
 
 The evidence isolates packed vertex delivery. It does not establish a compositor bug or justify a title-specific CPU override. Check active layout uniforms, uploaded indices and post-transform positions on the device before choosing a fix.
+
+### Packed GLES correction and regression check
+
+On the M4, the black frame was already missing scene contributions before the HUD. In the diagnostic sequence the same upper-panel sample cleared on draw 0 in both paths. Draw 4 (612 vertices) and draw 19 (705 vertices) changed it only in the decoded control. Layout and sampler queries found the expected units and no GL error. Reading back positions on draw 4 returned the preceding HUD values in the broken run. Stale feedback alone cannot establish why a driver failed to emit vertices.
+
+The same packed input rendered correctly when the triangle reference and current vertex shared a single call site. Both evaluations still run for the second and third vertex. Only the current vertex supplies the final position, and the quaternion sign correction still uses the first vertex. This is consistent with compiler pressure from duplicating a large guest program. The driver's internal limit is unknown. Keep the change local to iOS GLES packed programs reading at least nine input registers, the width reproduced here. Keep separate shader caches across source changes.
+
+The 960-refresh diagnostic replay used 96,934 GPU vertex draws including 80,329 packed draws, with zero CPU vertex draws. Guest counters and both LCDs at 150 and 960 matched the decoded GPU control. Compare the same engine and checkpoint with the shader cache disabled in both runs. Set CARA_GPU_PACKED_INPUTS=0 only for the control. Use the walk above, inspect Van and the lower map, then run the following check.
+
+```sh
+python3 tests/m4_packed_gameplay.py "$RUN/packed" "$RUN/decoded"
+```
+
+The clean M4 build from a normal boot reached the shop with the floor, shelves, characters and map visible. The 16,800-refresh segment recorded 1,322,698 GPU vertex draws and no CPU vertex draws. The 960-refresh walk then matched the reference on both screens with cold and warm Cara caches. Cold mean/p99/worst was 16.716/34.975/36.812 ms (refresh 300), warm 16.722/34.549/40.012 ms (refresh 1). Both runs issued 96,934 GPU draws including 80,329 packed draws and zero CPU vertex draws. The warm checkpoint restored seven programs per initialization. This covers the shop and movement, not a full playthrough.

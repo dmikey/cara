@@ -2126,7 +2126,7 @@ std::string GenerateVertexShader(const Pica::Shader::ShaderSetup& setup, const P
                                  bool ios_source_optimizations, bool native_quaternion_geometry,
                                  bool native_isolated_dispatch, bool native_suffix_sharing,
                                  const PackedVertexLayout* known_packed_layout, bool omit_triangle_quaternion,
-                                 std::optional<u16> jump_bools) {
+                                 std::optional<u16> jump_bools, bool compact_packed_calls) {
     std::string out;
     if (native_isolated_dispatch && (!ios_output || separable_shader || ios_indexed_inputs>=3)) return {};
     if (native_quaternion_geometry && (!ios_output || separable_shader || ios_indexed_inputs>=3)) return {};
@@ -2351,6 +2351,17 @@ layout (std140) uniform vs_config {
             out += "if(pair_id.x!=pair_id.y) { cara_run_vertex(int(pair_id.y)); first_quat=" + quaternion + "; }\n";
             out += "cara_run_vertex(int(pair_id.x)); normquat=" + quaternion + ";\n";
             out += "if(pair_id.x!=pair_id.y && dot(first_quat,normquat)<0.0) normquat=-normquat;\n";
+        } else if (compact_packed_calls && ios_indexed_inputs == 2 &&
+                   !native_quaternion_geometry && quaternion_program.empty() &&
+                   std::count(used_regs.begin(), used_regs.end(), true) >= 9) {
+            // Wide packed shaders can lose geometry on Apple GLES when the full
+            // decoder and guest program are inlined twice. Evaluate the triangle
+            // reference first, then the current vertex at the same call site.
+            out += "for (int k = gl_VertexID % 3 == 0 ? 1 : 0; k <= 1; ++k) {\n"
+                   "    cara_run_vertex(k == 0 ? gl_VertexID - gl_VertexID % 3 : gl_VertexID);\n"
+                   "    if (k == 0) { first_quat = " + quaternion + "; }\n}\n";
+            out += varying("normquat") + " = " + quaternion + ";\n";
+            out += "if (gl_VertexID % 3 != 0 && dot(first_quat, normquat) < 0.0) normquat = -normquat;\n";
         } else {
             if (ios_indexed_inputs < 3 && !native_quaternion_geometry) {
                 const char* reference = quaternion_program.empty() ? "cara_run_vertex" : "cara_run_quaternion";
