@@ -31,6 +31,13 @@ def tablet_portrait(width, height):
     top = dict(x=234,y=150,width=1200,height=720)
     bottom = dict(x=434,y=930,width=800,height=600)
     box(0,0,width,height,'#000000',radius=0)
+    box(20,18,width-40,height-36,'#0a100c','#29392e',76)
+    disc(width/2,104,21,'#070b08','#314235')
+    disc(width/2,104,8,'#273b31','#526857')
+    for speaker_x in (125,width-175):
+        for row in range(2):
+            for column in range(4):
+                disc(speaker_x+column*16,270+row*18,3,'#020503','#203028')
     for f in [top,bottom]:
         box(f['x']-12,f['y']-12,f['width']+24,f['height']+24,'#000000','#26362a',20)
     shoulder_y=1570
@@ -41,7 +48,12 @@ def tablet_portrait(width, height):
     cx,cy=(310,1795)
     sx,sy=(1360,1795)
     for x,y,r,axes in [(cx,cy,130,('circlePadX','circlePadY')),(sx,sy,88,('cStickX','cStickY'))]:
-        disc(x,y,r+9,'#050905','#35482f'); disc(x,y,r,'#101b12','#667b52'); disc(x,y,r*.72,'#0c140e','#2b402b')
+        disc(x,y,r+9,'#050905','#35482f'); disc(x,y,r,'#101b12','#667b52')
+        if r < 100:
+            disc(x,y,r*.72,'#202722','#647363')
+            text('C-STICK',x,y+r+37,22)
+        else:
+            disc(x,y,r*.72,'#0c140e','#2b402b')
         item(dict(x=axes[0],y=axes[1]),x-r,y-r,2*r,2*r,14,thumbstick=dict(name='thumbstick.png',width=1.2*r,height=1.2*r))
     dx,dy=(165,1950)
     box(dx,dy,290,290,'#050905','#273a28',32)
@@ -113,7 +125,11 @@ def phone(landscape):
 
     def stick(x, y, radius, prefix):
         disc(x, y, radius, '#0e1811', '#667b52')
-        disc(x, y, radius * .74, '#0c140e', '#2b402b')
+        if prefix == 'cStick':
+            disc(x, y, radius * .74, '#252d27', '#617261')
+            label('C', x, y + radius + 10, 9)
+        else:
+            disc(x, y, radius * .74, '#0c140e', '#2b402b')
         items.append(dict(inputs=dict(x=prefix+'X', y=prefix+'Y'),
                           frame=rect(x-radius, y-radius, 2*radius, 2*radius),
                           thumbstick=dict(name='thumbstick.png', width=radius*3.6,
@@ -135,7 +151,11 @@ def phone(landscape):
             label(title, bx, by+5, 16)
             items.append(dict(inputs=[title.lower()], frame=rect(bx-23, by-23, 46, 46)))
 
-    box(1, 1, width-2, height-2, '#000000', '#17231b', 14)
+    box(1, 1, width-2, height-2, '#0a100c', '#29392e', 14)
+    if not landscape:
+        disc(width/2, 51, 6, '#070b08', '#314235')
+        for sx in (21, width-38):
+            for i in range(3): disc(sx+i*8, 51, 2, '#020503', '#203028')
     if landscape:
         top, bottom = (225, 19, 300, 180), (275, 205, 200, 150)
         status, stats = (14, 10, 19, 30), (41, 10, 164, 30)
@@ -194,6 +214,16 @@ def main():
         c.setFillColor(HexColor(fill)); c.setStrokeColor(HexColor(stroke)); c.setLineWidth(line)
         c.circle(x, H-y, r, stroke=1, fill=1)
     box(0, 0, W, H, '#000000')
+    # A single matte body gives the wide layout the flat handheld feel of a
+    # 2DS while keeping every existing control and touch target in place.
+    box(72, 42, W-144, H-84, '#0a100c', '#29392e', 88, 5)
+    box(108, 64, W-216, 5, '#35483a', radius=2)
+    disc(W/2, 83, 24, '#070b08', '#314235', 3)
+    disc(W/2, 83, 9, '#273b31', '#526857', 2)
+    for speaker_x in (510, 1880):
+        for row in range(2):
+            for column in range(4):
+                disc(speaker_x + column*20, 175 + row*22, 4, '#020503', '#203028', 1)
     for f in [TOP, BOTTOM]:
         box(f['x']-18, f['y']-18, f['width']+36, f['height']+36, '#000000', '#26362a', 24, 3)
         box(**dict(x=f['x'], y=f['y'], w=f['width'], h=f['height']), fill='#000000')
@@ -207,7 +237,12 @@ def main():
         item([key],dict(x=x,y=y,width=240,height=96),18)
     for x,y,r,label,axis in [(310,750,146,'CIRCLE PAD',('circlePadX','circlePadY')),(2110,750,96,'C-STICK',('cStickX','cStickY'))]:
         disc(x,y,r+10,'#050905','#35482f'); disc(x,y,r,'#101b12','#667b52')
-        disc(x,y,r*.72,'#0c140e','#2b402b')
+        if label == 'C-STICK':
+            disc(x,y,r*.72,'#202722','#647363')
+            disc(x,y,r*.44,'#303a32','#4c5d4e',2)
+            text('C-STICK',x,y+r+38,23,'#81937e','Helvetica-Bold',True)
+        else:
+            disc(x,y,r*.72,'#0c140e','#2b402b')
         item(dict(x=axis[0],y=axis[1]),dict(x=x-r,y=y-r,width=r*2,height=r*2),14,thumbstick=dict(name='thumbstick.png',width=r*1.2,height=r*1.2))
     # The exact three-by-three D-pad region matches Delta's directional mapping.
     box(165,1095,290,290,'#050905','#273a28',38)
