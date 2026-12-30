@@ -718,7 +718,10 @@ public:
                         source.height * presentation_scale, right - left, top - bottom);
                 }
                 unsigned source_scale = presentation_scale;
-                if (upscale > presentation_scale && needs_staging) {
+                // The movie has its own layout. Even an integral on-device fit can
+                // require the lossless intermediate for the 1080p composition.
+                const bool recording = Cara::Movie::Recording();
+                if (upscale > presentation_scale && (needs_staging || recording)) {
                     if (!lossless_framebuffer) {
                         glGenFramebuffers(1, &lossless_framebuffer);
                         glGenRenderbuffers(1, &lossless_renderbuffer);
@@ -754,10 +757,9 @@ public:
                         left, bottom, right, top, GL_COLOR_BUFFER_BIT, filter);
                 }
                 if (scissor) glEnable(GL_SCISSOR_TEST);
-                if (Cara::Movie::Recording()) {
-                    const auto saved = OpenGL::OpenGLState::BindReadFramebuffer(framebuffer);
-                    Cara::Movie::ReadLCDs(400 * presentation_scale, 480 * presentation_scale);
-                    OpenGL::OpenGLState::BindReadFramebuffer(saved);
+                if (recording) {
+                    // The read binding still holds the scaled, overlay-free LCD pair.
+                    Cara::Movie::ReadLCDs(400 * source_scale, 480 * source_scale);
                 } else Cara::Movie::DrainReadback();
                 RecordPresentation();
                 const auto presentStart=Cara::Reports::Clock::now();

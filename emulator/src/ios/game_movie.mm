@@ -83,6 +83,7 @@ UIImage* Artwork(CGSize size, void (^paint)(CGContextRef)) {
 }
 
 CIImage* Position(CIImage* image, CGRect crop, CGFloat x, CGFloat y, CGFloat scale) {
+    if (scale>1 && crop.size.height==240) image=[image imageBySamplingNearest];
     return [[image imageByCroppingToRect:crop] imageByApplyingTransform:
         CGAffineTransformMake(scale,0,0,scale,x-crop.origin.x*scale,y-crop.origin.y*scale)];
 }
@@ -460,7 +461,7 @@ static bool CopyLCDs(int w,int h,unsigned long token,Clock::time_point now) {
     ++pool.waiting; pool.write=(pool.write+1)%pool.capacity;
     return true;
 }
-// The caller binds the stacked LCD framebuffer before presentation scaling or skin overlays.
+// The caller binds the stacked LCD framebuffer after LCD scaling and before skin overlays.
 void ReadLCDs(int w, int h) {
     using namespace Cara::Recording;
     MovieScope sample{capture};
@@ -482,7 +483,7 @@ void ReadLCDs(int w, int h) {
     }
     lastToken=token;
     @autoreleasepool {
-        if (widescreen && w<=800 && CopyLCDs(w,h,token,now)) {
+        if (widescreen && w<=1600 && CopyLCDs(w,h,token,now)) {
             // Submit frame one even if no second presentation follows.
             if (first) Retire(true);
             return;

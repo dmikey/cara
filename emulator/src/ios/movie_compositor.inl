@@ -47,12 +47,13 @@ kernel void movie(texture2d<half> lcd [[texture(0)]],
                   texture2d<half,access::read> bar [[texture(4)]],
                   constant uint2& layout [[buffer(0)]], uint2 p [[thread_position_in_grid]]) {
     constexpr sampler bilinear(coord::normalized, address::clamp_to_edge, filter::linear);
+    constexpr sampler point(coord::normalized, address::clamp_to_edge, filter::nearest);
     float2 halfPixel=0.5f/float2(lcd.get_width(),lcd.get_height());
     half3 color=half3(0.035h,0.047h,0.065h);
     if (p.x>=60 && p.x<1860) {
         float2 uv=(float2(p)+float2(-59.5f,0.5f))/float2(1800,2160);
         uv.y=min(uv.y,0.5f-halfPixel.y);
-        color=lcd.sample(bilinear,uv).rgb;
+        color=lcd.get_width()==400 ? lcd.sample(point,uv).rgb : lcd.sample(bilinear,uv).rgb;
     }
     uint2 b=p-uint2(layout.x-32,716);
     if (b.x<464 && b.y<364) {
@@ -62,7 +63,8 @@ kernel void movie(texture2d<half> lcd [[texture(0)]],
         if (t.x<400 && t.y<300) {
             float2 uv=(float2(t)+0.5f)/float2(500,600)+float2(0.1f,0.5f);
             uv=clamp(uv,float2(0.1f,0.5f)+halfPixel,float2(0.9f,1.0f)-halfPixel);
-            color=mix(color,lcd.sample(bilinear,uv).rgb,mask.read(t).a);
+            half3 inset=lcd.get_width()==400 ? lcd.sample(point,uv).rgb : lcd.sample(bilinear,uv).rgb;
+            color=mix(color,inset,mask.read(t).a);
         }
     }
     uint2 s=p-uint2(88,26);
