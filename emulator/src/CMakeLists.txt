@@ -460,6 +460,37 @@ if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
         VERBATIM)
 endif()
 
+# Gradle also selects EXCLUDE_FROM_ALL executables, so Android must opt in.
+option(CARA_ANDROID_STATE_TEST "Build the standalone Android counter test" OFF)
+if((ANDROID AND CARA_ANDROID_STATE_TEST) OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(counter_sources save_state_self_test.cpp video_core/video_core.cpp
+        video_core/renderer_software.cpp)
+    if(ANDROID)
+        add_executable(cara-mobile-state-test EXCLUDE_FROM_ALL ${counter_sources})
+        target_link_libraries(cara-mobile-state-test PRIVATE android EGL log)
+    else()
+        set(counter_elf "${CMAKE_CURRENT_BINARY_DIR}/counter.elf")
+        add_custom_command(OUTPUT "${counter_elf}"
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/../tools/make_test_elf.py" "${counter_elf}"
+            DEPENDS "${CMAKE_SOURCE_DIR}/../tools/make_test_elf.py" VERBATIM)
+        set_source_files_properties("${counter_elf}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+        add_executable(cara-mobile-state-test MACOSX_BUNDLE EXCLUDE_FROM_ALL
+            ${counter_sources} ios/mobile_state_test.mm "${counter_elf}")
+        target_compile_definitions(cara-mobile-state-test PRIVATE CARA_MOBILE_TEST_IOS=1)
+        target_compile_options(cara-mobile-state-test PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
+        target_link_libraries(cara-mobile-state-test PRIVATE "-framework Foundation"
+            "-framework UIKit" "-framework OpenGLES" "-framework QuartzCore"
+            "-framework AVFoundation" "-framework AudioToolbox" z)
+        set_target_properties(cara-mobile-state-test PROPERTIES
+            MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/ios/mobile_state_test.plist"
+            XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED NO XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2")
+    endif()
+    target_compile_definitions(cara-mobile-state-test PRIVATE CARA_SOFTWARE_PRESENTATION=1)
+    target_include_directories(cara-mobile-state-test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(cara-mobile-state-test PRIVATE common core network video_core glad
+        nihstro-headers cryptopp libzstd_static Threads::Threads ${PLATFORM_LIBRARIES})
+endif()
+
 if (APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     enable_language(OBJCXX)
     add_executable(cara-save-sync-self-test ios/save_sync_self_test.mm ios/save_sync.mm)

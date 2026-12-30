@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 #include <array>
+#include <bit>
 #include <cstdint>
 #include <cstring>
 #include <string_view>
@@ -27,8 +28,20 @@ inline constexpr bool AppleArm64 = true;
 #else
 inline constexpr bool AppleArm64 = false;
 #endif
-inline bool Portable(std::uint32_t backend) {
-    return AppleArm64 && (backend == 0 || backend == 2);
+#if defined(__ANDROID__) && defined(__aarch64__)
+inline constexpr bool AndroidArm64 = true;
+#else
+inline constexpr bool AndroidArm64 = false;
+#endif
+// Boost binary archives use native arithmetic and collection sizes.
+inline constexpr bool PortableABI =
+    (AppleArm64 || AndroidArm64) && std::endian::native == std::endian::little &&
+    sizeof(void*) == 8 && sizeof(std::size_t) == 8 && sizeof(long) == 8 &&
+    sizeof(int) == 4 && sizeof(short) == 2 && sizeof(bool) == 1 &&
+    sizeof(float) == 4 && sizeof(double) == 8 && sizeof(wchar_t) == 4;
+
+inline constexpr bool Portable(std::uint32_t backend) {
+    return PortableABI && (backend == 0 || backend == 2);
 }
 inline bool Compatible(const void* header, std::string_view engine, std::uint32_t backend) {
     const auto* bytes = static_cast<const std::uint8_t*>(header);
@@ -49,6 +62,16 @@ inline bool Compatible(const void* header, std::string_view engine, std::uint32_
     if (writer == CARA_PRE_V2_FINGERPRINT) return true;
 #endif
     if (!Portable(backend)) return false;
+    // The previous Android wrapper wrote v1. Require the exact Android build,
+    // matching backend (checked above), and the portable ABI before upgrading.
+    if (AndroidArm64) {
+#ifdef CARA_PRE_ANDROID_V2_FINGERPRINT
+        return writer == CARA_PRE_ANDROID_V2_FINGERPRINT;
+#else
+        return false;
+#endif
+    }
+    if (!AppleArm64) return false;
     return (origin == 2 && writer == "9c673c11e98bdc4bfe54370625c43fadb8057d4c15e1553b8c0b911353498105") ||
            (origin == 0 && writer == "0a6e394562fb41b9030d86bdad8d138abc6bc66a7d8857b80cb08c2d592c7fbb");
 }

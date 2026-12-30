@@ -26,6 +26,13 @@
 #include "core/frontend/emu_window.h"
 #include "core/settings.h"
 
+#if defined(__ANDROID__)
+// This standalone test has no JVM and selects the null audio sink. Use
+// cubeb's own no-context callbacks instead of the app's JNI bridge.
+#include <jni.h>
+#include "../externals/cubeb/src/cubeb-jni-instances.h"
+#endif
+
 class Window final : public Frontend::EmuWindow {
 public:
     Window() { UpdateFramebufferLayout(400, 480); }
@@ -111,12 +118,20 @@ static void U64(std::vector<u8>& bytes, unsigned offset, u64 value) {
 static u64 Read64(const std::vector<u8>& bytes, unsigned offset) {
     u64 value = 0; for (unsigned i=0;i<8;++i) value |= u64(bytes[offset+i]) << (8*i); return value;
 }
+#if defined(CARA_MOBILE_TEST_IOS)
+int CaraMobileStateTest(int argc, char** argv) {
+#else
 int main(int argc, char** argv) {
+#endif
     if (argc != 3) { std::cerr << "Usage: cara-save-state-self-test COUNTER_ELF OUTPUT_DIRECTORY\n"; return 2; }
     try {
         Common::DetachedTasks tasks;
         const auto output = std::filesystem::absolute(argv[2]).string();
-        FileUtil::CreateFullPath(output + "/"); FileUtil::SetUserPath(output + "/userdata/");
+        if (!FileUtil::CreateFullPath(output + "/userdata/"))
+            throw std::runtime_error("Unable to create isolated test directory");
+        FileUtil::SetUserPath(output + "/userdata/");
+        if (FileUtil::GetUserPath(FileUtil::UserPath::UserDir) != output + "/userdata/")
+            throw std::runtime_error("Test user directory mismatch");
         Log::SetGlobalFilter(Log::Filter(Log::Level::Warning));
         Log::AddBackend(std::make_unique<Log::FileBackend>(output + "/test.log"));
         auto& settings = Settings::values;
