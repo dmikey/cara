@@ -349,7 +349,7 @@ static bool NativeCopyRuntimeQueriesEnabled() {
 
 static void BlitTextures(GLuint src_tex, const Common::Rectangle<u32>& src_rect, GLuint dst_tex,
                          const Common::Rectangle<u32>& dst_rect, SurfaceType type,
-                         bool checked_copy = false) {
+                         bool checked_copy = false, bool guest_texel_expansion = false) {
     bool producer_recording = false;
     if (const auto* bridge=DriverTransactions::Pending()) {
         // Only already-unchecked color blits can use ordinary producer GL
@@ -361,7 +361,8 @@ static void BlitTextures(GLuint src_tex, const Common::Rectangle<u32>& src_rect,
         }
         if (!producer_recording) {
             bridge->sync_void(DriverTransactions::Kind::Blit,[&] {
-                BlitTextures(src_tex,src_rect,dst_tex,dst_rect,type,checked_copy);
+                BlitTextures(src_tex,src_rect,dst_tex,dst_rect,type,checked_copy,
+                             guest_texel_expansion);
             });return;
         }
     }
@@ -435,12 +436,24 @@ static void BlitTextures(GLuint src_tex, const Common::Rectangle<u32>& src_rect,
     // doing linear intepolation componentwise would cause incorrect value. However, for a
     // well-programmed game this code path should be rarely executed for shadow map with
     // inconsistent scale.
-    // GLES validation blits must preserve bytes at equal size. Keep linear down/upscaling.
+    // Preserve exact bytes for equal-size GLES copies. This private comparison only
+    // expands original guest texels into a higher-resolution cache surface; copies,
+    // guest readback, custom texture packs, cubemaps, and mips retain their filters.
     const bool same_size = src_rect.GetWidth() == dst_rect.GetWidth() &&
                            src_rect.GetHeight() == dst_rect.GetHeight();
+    static const bool ios_nearest_guest_upload = [] {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        const char* value = std::getenv("CARA_IOS_NEAREST_GUEST_UPLOAD");
+        return value && std::strcmp(value, "1") == 0;
+#else
+        return false;
+#endif
+    }();
+    const bool nearest_guest_upload = GLES && ios_nearest_guest_upload && guest_texel_expansion;
+    const GLenum filter = buffers == GL_COLOR_BUFFER_BIT && !(GLES && same_size) &&
+                                  !nearest_guest_upload ? GL_LINEAR : GL_NEAREST;
     glBlitFramebuffer(src_rect.left, src_rect.bottom, src_rect.right, src_rect.top, dst_rect.left,
-                      dst_rect.bottom, dst_rect.right, dst_rect.top, buffers,
-                      buffers == GL_COLOR_BUFFER_BIT && !(GLES && same_size) ? GL_LINEAR : GL_NEAREST);
+                      dst_rect.bottom, dst_rect.right, dst_rect.top, buffers, filter);
     if (checked_queries && glGetError() != GL_NO_ERROR)
         throw std::runtime_error("Native framebuffer texture copy failed");
     if (producer_recording)
@@ -1051,7 +1064,8 @@ void CachedSurface::UploadGLTexture(const Common::Rectangle<u32>& rect,
         const auto source_rect = custom_tex_info
             ? custom_rect
             : Common::Rectangle<u32>{0, rect.GetHeight(), rect.GetWidth(), 0};
-        BlitTextures(unscaled_tex.handle, source_rect, texture.handle, scaled_rect, type);
+        BlitTextures(unscaled_tex.handle, source_rect, texture.handle, scaled_rect, type,
+                     false, !custom_tex_info);
     }
 
     if (custom_tex_info)
