@@ -83,6 +83,7 @@ private:
             alertControllerWithTitle:@"Enter text"
             message:message.length ? message : nil
             preferredStyle:UIAlertControllerStyleAlert];
+        __weak UIAlertController* weakAlert=alert;
         [alert addTextFieldWithConfigurationHandler:^(UITextField* field) {
             field.placeholder = hint;
             field.text = initial;
@@ -91,7 +92,7 @@ private:
             CaraKeyboardLengthDelegate* limit=[CaraKeyboardLengthDelegate new];
             limit.maximumLength=request.max_text_length;
             field.delegate=limit;
-            objc_setAssociatedObject(alert, &kCaraKeyboardDelegateKey, limit,
+            objc_setAssociatedObject(weakAlert, &kCaraKeyboardDelegateKey, limit,
                                      OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         }];
 
@@ -105,7 +106,7 @@ private:
                     auto keyboard = weak.lock();
                     if (!keyboard) return;
                     NSString* submitted = button == static_cast<unsigned>(request.button_config)
-                        ? alert.textFields.firstObject.text ?: @"" : @"";
+                        ? weakAlert.textFields.firstObject.text ?: @"" : @"";
                     const auto result = keyboard->Finalize(submitted.UTF8String ?: "", button);
                     if (result == Frontend::ValidationError::None) return;
                     NSString* explanation = ValidationMessage(result, request.max_text_length);
