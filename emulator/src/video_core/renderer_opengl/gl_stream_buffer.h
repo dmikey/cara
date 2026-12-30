@@ -44,6 +44,10 @@ public:
 
 private:
     OGLBuffer gl_buffer;
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    OGLBuffer next_uniform_buffer;
+    bool rotate_uniforms = false;
+#endif
     GLenum gl_target;
     GLenum gl_target_invalidate_hack;
 

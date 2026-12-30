@@ -52,6 +52,10 @@ OGLStreamBuffer::OGLStreamBuffer(GLenum target, GLsizeiptr size) : gl_target(Str
 #endif
     // prefer `glBufferData` than `glBufferStorage` on mobile device
     glBufferData(gl_target, buffer_size, nullptr, GL_STREAM_DRAW);
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    const char* rotate = std::getenv("CARA_IOS_ROTATE_UNIFORMS");
+    rotate_uniforms = target == GL_UNIFORM_BUFFER && (!rotate || std::strcmp(rotate, "0") != 0);
+#endif
 }
 
 OGLStreamBuffer::~OGLStreamBuffer() {
@@ -136,6 +140,31 @@ std::tuple<u8*, GLintptr, bool> OGLStreamBuffer::Map(GLsizeiptr size, GLintptr a
         return std::make_tuple(queued_staging.data(), buffer_pos, invalidate);
     }
 
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    // A wrap already forces the caller to bind and repopulate every live block.
+    // Give the previous store one complete ring of work to retire. Keep the
+    // invalidating map even on a recycled name so GL still owns synchronization.
+    if (invalidate && rotate_uniforms) {
+        if (!next_uniform_buffer.handle) {
+            next_uniform_buffer.Create();
+            if (next_uniform_buffer.handle) {
+                OpenGLState::BindUniformBuffer(next_uniform_buffer.handle);
+                glBufferData(gl_target, buffer_size, nullptr, GL_STREAM_DRAW);
+                GLint allocated = 0;
+                glGetBufferParameteriv(gl_target, GL_BUFFER_SIZE, &allocated);
+                if (allocated != buffer_size) {
+                    OpenGLState::BindUniformBuffer(gl_buffer.handle);
+                    next_uniform_buffer.Release();
+                }
+            }
+            rotate_uniforms = next_uniform_buffer.handle != 0;
+        }
+        if (rotate_uniforms) {
+            std::swap(gl_buffer, next_uniform_buffer);
+            OpenGLState::BindUniformBuffer(gl_buffer.handle);
+        }
+    }
+#endif
     GLbitfield flags = GL_MAP_WRITE_BIT | (explicit_flush ? GL_MAP_FLUSH_EXPLICIT_BIT : 0) |
                        (invalidate ? GL_MAP_INVALIDATE_BUFFER_BIT : GL_MAP_UNSYNCHRONIZED_BIT);
     u8* mapped_ptr = static_cast<u8*>(glMapBufferRange(gl_target, buffer_pos, size, flags));
