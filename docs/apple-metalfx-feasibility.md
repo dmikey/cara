@@ -30,3 +30,16 @@ A safe private path should:
 5. Compare native 4× rendering, lower-resolution MetalFX spatial scaling and interpolation separately on physical hardware. Include cold setup, GPU completion, whole-refresh p50/p99/worst, input latency, thermals, memory, both LCD images and gameplay transitions. Reject a mode that adds a hitch or damages text/effects.
 
 The first practical experiment is MetalFX **spatial scaling** on a private Metal-only LCD intermediate, applied to each panel before composing the sharp UI. It needs one additional GPU image and command; measure whether it actually saves GPU work relative to Cara's native 2×–4× path. Frame interpolation follows only after Cara can provide correct final-image motion and depth. Neither mode is ready for the public settings menu from the evidence above.
+
+## Isolated M1 spatial comparison
+
+The [private spatial probe](../tools/apple_metalfx_spatial_probe.mm) feeds a synthetic 240×400 rotated upper-LCD texture to MetalFX spatial scaling and to the exact `ExpandPicaLCD` nearest-expansion kernel used by Cara's native Metal LCD path. It does not include scanout decoding, final composition, drawable presentation or guest execution. Both paths use precreated outputs and alternate order across 40 measured command buffers each, after eight warmups. The GPU command-buffer duration is used when available. Rebuild and run with the same `clang++` command above, substituting the probe filename and output.
+
+| M1 macOS 27.3 | MetalFX p50 / p99 (ms) | Current nearest p50 / p99 (ms) | Different output pixels |
+| --- | ---: | ---: | ---: |
+| 2×, first run | 0.325 / 0.431 | 0.117 / 0.584 | 253,127 / 384,000 |
+| 2×, repeat | 0.329 / 1.250 | 0.116 / 0.118 | 253,127 / 384,000 |
+| 4×, first run | 1.105 / 1.783 | 0.447 / 1.218 | 893,211 / 1,536,000 |
+| 4×, repeat | 0.874 / 1.134 | 0.348 / 0.447 | 893,211 / 1,536,000 |
+
+Different pixels are expected because the two methods filter differently. They are not evidence that either is visually preferable in a game. The isolated stage is slower at the median with MetalFX here; the p99s vary. There is no proof of full-frame savings, and MetalFX spatial scaling must not silently replace Cara's exact native/lossless mode. An opt-in game test would need to compare lower-resolution PICA rendering plus MetalFX against native 2×/4× rendering, inspect both LCDs, and count the added composition and presentation work.
