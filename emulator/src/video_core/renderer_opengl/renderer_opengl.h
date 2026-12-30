@@ -144,6 +144,9 @@ private:
     // Shader uniform location indices
     GLuint uniform_modelview_matrix;
     GLuint uniform_resolution;
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    GLint uniform_aa_bounds = -1;
+#endif
 };
 
 } // namespace OpenGL

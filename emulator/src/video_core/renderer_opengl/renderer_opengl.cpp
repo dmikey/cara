@@ -538,13 +538,44 @@ void main() {
 }
 )";
 
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+static bool UseIOSUpperEdgeAA() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("CARA_IOS_UPPER_EDGE_AA");
+        return value && std::strcmp(value, "1") == 0;
+    }();
+    return enabled;
+}
+#endif
+
 static const char fragment_shader[] = R"(
 in vec2 frag_tex_coord;
 out vec4 color;
 uniform sampler2D color_texture;
+#ifdef CARA_IOS_UPPER_EDGE_AA
+uniform vec4 aa_bounds;
+#endif
 void main() {
     color = texture(color_texture, frag_tex_coord);
-#ifdef CARA_SMOOTH
+#ifdef CARA_IOS_UPPER_EDGE_AA
+    // The lower LCD receives an empty rectangle and stays pixel-identical.
+    if (aa_bounds.z > aa_bounds.x && aa_bounds.w > aa_bounds.y) {
+        vec2 half_texel = vec2(0.5) / vec2(textureSize(color_texture, 0));
+        vec2 lo = aa_bounds.xy + half_texel, hi = aa_bounds.zw - half_texel;
+        vec4 nw = texture(color_texture, clamp(frag_tex_coord + vec2(-half_texel.x, half_texel.y), lo, hi));
+        vec4 ne = texture(color_texture, clamp(frag_tex_coord + half_texel, lo, hi));
+        vec4 sw = texture(color_texture, clamp(frag_tex_coord - half_texel, lo, hi));
+        vec4 se = texture(color_texture, clamp(frag_tex_coord + vec2(half_texel.x, -half_texel.y), lo, hi));
+        vec3 weights = vec3(0.2126, 0.7152, 0.0722);
+        float center = dot(color.rgb, weights);
+        vec4 nearby = vec4(dot(nw.rgb, weights), dot(ne.rgb, weights),
+                           dot(sw.rgb, weights), dot(se.rgb, weights));
+        float low = min(center, min(min(nearby.x, nearby.y), min(nearby.z, nearby.w)));
+        float high = max(center, max(max(nearby.x, nearby.y), max(nearby.z, nearby.w)));
+        float blend = 0.35 * smoothstep(0.06, 0.20, high - low);
+        color.rgb = mix(color.rgb, (nw.rgb + ne.rgb + sw.rgb + se.rgb) * 0.25, blend);
+    }
+#elif defined(CARA_SMOOTH)
     vec2 d = vec2(0.5) / vec2(textureSize(color_texture, 0));
     vec2 lo = d, hi = vec2(1.0) - d;
     color = 0.5 * color + 0.125 * (
@@ -1354,7 +1385,14 @@ void RendererOpenGL::InitOpenGLObjects() {
         frag_source += fragment_shader_precision_OES;
     }
     if (Cara::lcd_options.lcd) frag_source += "\n#define CARA_LCD\n";
-    if (Cara::lcd_options.smooth) frag_source += "\n#define CARA_SMOOTH\n";
+    if (Cara::lcd_options.smooth) {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        frag_source += UseIOSUpperEdgeAA() ? "\n#define CARA_IOS_UPPER_EDGE_AA\n" :
+                                          "\n#define CARA_SMOOTH\n";
+#else
+        frag_source += "\n#define CARA_SMOOTH\n";
+#endif
+    }
     if (!Settings::values.pp_shader_name.empty()) {
         std::string pp_shader = FileUtil::GetUserPath(FileUtil::UserPath::ShaderDir) +
                                 Settings::values.pp_shader_name + ".glsl";
@@ -1398,6 +1436,9 @@ void RendererOpenGL::InitOpenGLObjects() {
 
     uniform_modelview_matrix = glGetUniformLocation(shader.handle, "modelview_matrix");
     uniform_resolution = glGetUniformLocation(shader.handle, "resolution");
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    uniform_aa_bounds = glGetUniformLocation(shader.handle, "aa_bounds");
+#endif
     GLuint color_texture = glGetUniformLocation(shader.handle, "color_texture");
     GLuint attrib_position = glGetAttribLocation(shader.handle, "vert_position");
     GLuint attrib_tex_coord = glGetAttribLocation(shader.handle, "vert_tex_coord");
@@ -1670,6 +1711,14 @@ void RendererOpenGL::DrawLCDTextures(const Layout::FramebufferLayout& layout, bo
         if (!layout.top_screen_enabled) return;
         const ScreenInfo& screen_info = screen_infos[0];
         OpenGLState::BindTexture2D(0, screen_info.display_texture);
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        if (uniform_aa_bounds >= 0)
+            glUniform4f(uniform_aa_bounds,
+                        std::min(top_texcoords.left, top_texcoords.right),
+                        std::min(top_texcoords.top, top_texcoords.bottom),
+                        std::max(top_texcoords.left, top_texcoords.right),
+                        std::max(top_texcoords.top, top_texcoords.bottom));
+#endif
         float res_width = top_screen.GetHeight();
         float res_height = top_screen.GetWidth();
         float src_width = screen_info.texture.width * Settings::values.resolution_factor;
@@ -1678,6 +1727,14 @@ void RendererOpenGL::DrawLCDTextures(const Layout::FramebufferLayout& layout, bo
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
         if (stereo_frame) {
             OpenGLState::BindTexture2D(0, screen_infos[1].display_texture);
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+            if (uniform_aa_bounds >= 0) {
+                const auto& right = screen_infos[1].display_texcoords;
+                glUniform4f(uniform_aa_bounds,
+                            std::min(right.left, right.right), std::min(right.top, right.bottom),
+                            std::max(right.left, right.right), std::max(right.top, right.bottom));
+            }
+#endif
             glDrawArrays(GL_TRIANGLE_STRIP, 8, 4);
         }
     };
@@ -1693,6 +1750,9 @@ void RendererOpenGL::DrawLCDTextures(const Layout::FramebufferLayout& layout, bo
     if (layout.bottom_screen_enabled) {
         const ScreenInfo& screen_info = screen_infos[2];
         OpenGLState::BindTexture2D(0, screen_info.display_texture);
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        if (uniform_aa_bounds >= 0) glUniform4f(uniform_aa_bounds, 0, 0, 0, 0);
+#endif
         float res_width = bottom_screen.GetHeight();
         float res_height = bottom_screen.GetWidth();
         float src_width = screen_info.texture.width * Settings::values.resolution_factor;
