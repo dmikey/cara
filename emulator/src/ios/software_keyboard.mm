@@ -86,6 +86,7 @@ private:
             alertControllerWithTitle:@"Enter text"
             message:message.length ? message : nil
             preferredStyle:UIAlertControllerStyleAlert];
+        alert.restorationIdentifier=@"CaraGuestKeyboard";
         __weak UIAlertController* weakAlert=alert;
         [alert addTextFieldWithConfigurationHandler:^(UITextField* field) {
             field.placeholder = hint;

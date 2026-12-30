@@ -1713,10 +1713,12 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
 - (void)presentGuestKeyboard:(UIAlertController*)keyboard {
     // The ordinary modal path pauses the guest. SWKBD must keep its applet
     // polling until the player chooses an answer, so bypass that pause here.
+    if (stop || !running) return;
     UIViewController* current=self.presentedViewController;
     if ([current isKindOfClass:UIAlertController.class]) {
         [current dismissViewControllerAnimated:NO completion:^{
-            [super presentViewController:keyboard animated:YES completion:nil];
+            if (!stop && running)
+                [super presentViewController:keyboard animated:YES completion:nil];
         }];
     } else if (current) {
         [current presentViewController:keyboard animated:YES completion:nil];
@@ -2850,7 +2852,7 @@ static std::filesystem::path PedometerHistoryPath() {
     nav.presentationController.delegate=picker;
     [self presentViewController:nav animated:YES completion:nil];
 }
-- (void)stopGame { [self finishMovie]; if(relayClient) relayClient->Disconnect(); stop=true; fastForwardToggled=false; fastForwardHeld=false; sessionNotice=nil; AudioCore::SetIOSAudioPaused(true); [self resetSkinInput]; [self updateSessionPresentation]; }
+- (void)stopGame { [self finishMovie]; if(relayClient) relayClient->Disconnect(); stop=true; if ([self.presentedViewController.restorationIdentifier isEqualToString:@"CaraGuestKeyboard"]) [self dismissViewControllerAnimated:NO completion:nil]; fastForwardToggled=false; fastForwardHeld=false; sessionNotice=nil; AudioCore::SetIOSAudioPaused(true); [self resetSkinInput]; [self updateSessionPresentation]; }
 - (void)sceneWillResignActive {
     [self finishMovie];
     fastForwardToggled=false; fastForwardHeld=false;
