@@ -60,12 +60,13 @@ public:
 
     void Execute(const Frontend::KeyboardConfig& request) override {
         SoftwareKeyboard::Execute(request);
+        const Frontend::KeyboardConfig requestCopy=request;
         const std::string error = std::move(pending_error);
         pending_error.clear();
         const std::weak_ptr<NativeKeyboard> weak = shared_from_this();
         dispatch_async(dispatch_get_main_queue(), ^{
             if (auto keyboard = weak.lock())
-                keyboard->Present(request, ToNSString(error), @"");
+                keyboard->Present(requestCopy, ToNSString(error), @"");
         });
     }
 
@@ -77,6 +78,8 @@ public:
 private:
     void Present(const Frontend::KeyboardConfig& request, NSString* error,
                  NSString* initial) {
+        const Frontend::KeyboardConfig requestCopy=request;
+        const NSUInteger maximumLength=request.max_text_length;
         NSString* hint = ToNSString(request.hint_text);
         NSString* message = error.length ? error : hint;
         UIAlertController* alert = [UIAlertController
@@ -90,7 +93,7 @@ private:
             field.autocorrectionType = UITextAutocorrectionTypeNo;
             field.clearButtonMode = UITextFieldViewModeWhileEditing;
             CaraKeyboardLengthDelegate* limit=[CaraKeyboardLengthDelegate new];
-            limit.maximumLength=request.max_text_length;
+            limit.maximumLength=maximumLength;
             field.delegate=limit;
             objc_setAssociatedObject(weakAlert, &kCaraKeyboardDelegateKey, limit,
                                      OBJC_ASSOCIATION_RETAIN_NONATOMIC);
@@ -105,16 +108,16 @@ private:
                 handler:^(__unused UIAlertAction* action) {
                     auto keyboard = weak.lock();
                     if (!keyboard) return;
-                    NSString* submitted = button == static_cast<unsigned>(request.button_config)
+                    NSString* submitted = button == static_cast<unsigned>(requestCopy.button_config)
                         ? weakAlert.textFields.firstObject.text ?: @"" : @"";
                     const auto result = keyboard->Finalize(submitted.UTF8String ?: "", button);
                     if (result == Frontend::ValidationError::None) return;
-                    NSString* explanation = ValidationMessage(result, request.max_text_length);
+                    NSString* explanation = ValidationMessage(result, requestCopy.max_text_length);
                     // UIAlertController closes its action before the new prompt appears.
                     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250 * NSEC_PER_MSEC),
                                    dispatch_get_main_queue(), ^{
                         if (auto retry = weak.lock())
-                            retry->Present(request, explanation, submitted);
+                            retry->Present(requestCopy, explanation, submitted);
                     });
                 }]];
         };
