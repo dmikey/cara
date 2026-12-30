@@ -124,3 +124,26 @@ python3 tools/verify_compatibility_suite.py /Volumes/Fast/private-qa/release-sce
 The output contains scalar timing and pass/fail details, not screenshots or
 game data. It is a release check over scenes that have actually been played;
 it does not turn a short replay into a claim about the whole game.
+
+## M4 replay example, December 30
+
+The DQ8 first-battle framebuffer-cache fix was replayed on a physical M4 iPad
+with FastInterp at 100% guest CPU and frame skip off. The clean default run
+completed 720 refreshes with result code 0 and averaged 59.6636 presented FPS.
+At refresh 220, the raw top LCD showed the slime battle and the lower LCD showed
+the party HP and order panel. The stacked 400×480 RGBA8 capture matched the
+retained diagnostic reference byte for byte (SHA-256
+`9cb14210aab03d6246b097e02ff56356e1dc04976f232cd0354b756ad94fdf49`).
+The earlier no-wait diagnostic completed 720 refreshes at 59.0596 FPS, but its
+worst 60-refresh-window interval reached 152.54 ms. This is crash and pixel
+evidence, not a claim that frame tails are solved.
+
+A separate Mario Kart 7 menu replay completed 600 refreshes with result code 0
+and averaged 57.4035 FPS. Both LCDs were visually checked at refresh 500. It
+did not reach a race and must not be recorded as racing compatibility.
+
+These were engineering replays; the retained DQ8 launch plan was reconstructed
+after the run, and no predeclared human visual-review receipt exists. The
+release scene suite therefore remains unapproved for these runs. Keep their
+private captures and logs off GitHub; repeat with a predeclared plan and
+reviewer before calling the release gate passed.
