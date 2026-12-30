@@ -24,6 +24,11 @@ draws in this replay produced a nonnegative interval.
 | Last attached stage compile start to first draw start, median | 5.28 ms |
 | First draw call span, median / max | 30.45 / 83.90 ms |
 
+The same cold burst compiled 25 distinct vertex stages and 44 distinct
+fragment stages, and linked 54 programs in total. The number of fragment
+variants is a stronger candidate for a separate, exact-output shader-family
+reduction than another vertex-only ROM scan.
+
 The stage-start interval includes that stage's synchronous compile and the
 program link. It is **not** proof that a complete pair and matching render state
 were known throughout the interval. In particular, a worker started only when
