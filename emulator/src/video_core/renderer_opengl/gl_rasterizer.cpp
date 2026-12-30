@@ -4181,7 +4181,7 @@ void RasterizerOpenGL::SamplerInfo::SyncWithConfig(const TextureConfig& config) 
     auto selected_min = config.min_filter.Value();
     bool use_linear_filter =
         Settings::values.use_linear_filter && selected_mag == TextureFilter::Nearest;
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
     const auto filter = Settings::values.force_texture_filter;
     if ((filter == 1 || filter == 2) &&
         config.type != TextureConfig::Shadow2D && config.type != TextureConfig::ShadowCube) {

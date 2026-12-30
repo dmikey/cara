@@ -2236,6 +2236,14 @@ static std::filesystem::path PedometerHistoryPath() {
                 [owner updateSyncFeedback];
             }}];
     }
+    const NSInteger textureFilter=std::clamp<NSInteger>([displayDefaults integerForKey:@"gameTextureFilter"],0,2);
+    for (NSInteger filter : {0,1,2}) {
+        NSString* label=filter==0?@"Game texture filtering":filter==1?@"Sharp game textures":@"Smooth game textures";
+        [display addObject:@{@"title":label,@"symbol":@"square.on.square",
+            @"subtitle":filter==0?@"Use each game's original filtering.":@"Reopen the game to apply.",
+            @"selected":@(filter==textureFilter),@"keepOpen":@YES,
+            @"action":^{ [displayDefaults setInteger:filter forKey:@"gameTextureFilter"]; [owner updateSyncFeedback]; }}];
+    }
 #ifdef CARA_IOS
     const BOOL automatic=[displayDefaults objectForKey:@"predictiveGLES"]==nil;
     [display addObject:@{@"title":@"Automatic game tuning", @"symbol":@"wand.and.stars",
@@ -2699,6 +2707,13 @@ static std::filesystem::path PedometerHistoryPath() {
         [display addObject:@{@"title":[NSString stringWithFormat:@"%u× Native Resolution",factor],
             @"symbol":@"square.resize",@"selected":@(factor==resolution),@"keepOpen":@YES,
             @"action":^{ save(@"internalResolution",@(factor)); [weakSettings refresh]; }}];
+    }
+    const NSInteger textureFilter=std::clamp<NSInteger>([value(@"gameTextureFilter") integerValue],0,2);
+    for (NSInteger filter : {0,1,2}) {
+        NSString* label=filter==0?@"Game texture filtering":filter==1?@"Sharp game textures":@"Smooth game textures";
+        [display addObject:@{@"title":label,@"symbol":@"square.on.square",
+            @"selected":@(filter==textureFilter),@"keepOpen":@YES,
+            @"action":^{ save(@"gameTextureFilter",@(filter)); [weakSettings refresh]; }}];
     }
     [display addObject:@{@"title":@"Original LCD (approx.)",@"symbol":@"display",@"value":@([value(@"lcd_color") boolValue]),
         @"change":^(BOOL enabled) { save(@"lcd_color",@(enabled)); }}];
@@ -3569,6 +3584,8 @@ static std::filesystem::path PedometerHistoryPath() {
                                 !std::getenv("CARA_BENCHMARK_FRAMES");
             s.preload_textures = false;
             s.resolution_factor = emuWindow->presentation_scale;
+            s.force_texture_filter = static_cast<u8>(std::clamp<NSInteger>(
+                [CaraEmulationValue(@"gameTextureFilter") integerValue],0,2));
             s.use_frame_limit = false; // Frontend counts every presented vblank.
             s.frame_limit = u16(self->maximumSpeedLimit.load());
             const char* target_env = std::getenv("CARA_BENCHMARK_FRAMES");

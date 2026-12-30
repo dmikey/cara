@@ -1054,6 +1054,9 @@ void CachedSurface::UploadGLTexture(const Common::Rectangle<u32>& rect,
         BlitTextures(unscaled_tex.handle, source_rect, texture.handle, scaled_rect, type);
     }
 
+    if (custom_tex_info)
+        custom_mipmaps_dirty = true;
+
     InvalidateAllWatcher();
 }
 
@@ -3200,16 +3203,22 @@ Surface RasterizerCacheOpenGL::GetTextureSurface(const Pica::Texture::TextureInf
             LOG_CRITICAL(Render_OpenGL, "Unsupported mipmap level {}", max_level);
             return nullptr;
         }
-        const FormatTuple& format_tuple = GetFormatTuple(params.pixel_format);
+        // At 1×, the replacement is uploaded directly as RGBA8. At higher
+        // internal resolutions it is blitted into the original surface
+        // format. Every mip level must match that actual level-zero format.
+        const FormatTuple& format_tuple = GetFormatTuple(
+            surface->custom_tex_info && surface->res_scale == 1
+                ? PixelFormat::RGBA8 : params.pixel_format);
 
-        // Allocate more mipmap level if necessary
-        if (surface->max_level < max_level) {
+        // Allocate more mipmap levels if necessary.
+        const bool new_mipmap_levels = surface->max_level < max_level;
+        if (new_mipmap_levels) {
             GLuint old_tex = OpenGLState::BindTexture2D(0, surface->texture.handle);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, max_level);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
             u32 width;
             u32 height;
-            if (surface->custom_tex_info) {
+            if (surface->custom_tex_info && surface->res_scale == 1) {
                 width = surface->custom_tex_info->width;
                 height = surface->custom_tex_info->height;
             } else {
@@ -3217,17 +3226,37 @@ Surface RasterizerCacheOpenGL::GetTextureSurface(const Pica::Texture::TextureInf
                 height = surface->GetScaledHeight();
             }
             for (u32 level = surface->max_level + 1; level <= max_level; ++level) {
-                glTexImage2D(GL_TEXTURE_2D, level, format_tuple.internal_format, width >> level,
-                             height >> level, 0, format_tuple.format, format_tuple.type, nullptr);
+                glTexImage2D(GL_TEXTURE_2D, level, format_tuple.internal_format,
+                             std::max(1u, width >> level), std::max(1u, height >> level), 0,
+                             format_tuple.format, format_tuple.type, nullptr);
             }
             surface->max_level = max_level;
-            if (surface->custom_tex_info) {
-                // TODO: proper mipmap support for custom textures
-                glGenerateMipmap(GL_TEXTURE_2D);
-                OpenGLState::BindTexture2D(0, old_tex);
-                return surface;
-            }
             OpenGLState::BindTexture2D(0, old_tex);
+        }
+
+        if (surface->custom_tex_info) {
+            // Guest mip levels do not describe the replacement image. Rebuild
+            // only after a replacement upload or new level allocation; avoid
+            // scanning guest mip surfaces on every subsequent draw.
+            if (surface->custom_mipmaps_dirty || new_mipmap_levels) {
+                surface->custom_mipmaps_dirty = true;
+                GLuint old_tex = OpenGLState::BindTexture2D(0, surface->texture.handle);
+                const GLenum prior_error = glGetError();
+                if (prior_error != GL_NO_ERROR) {
+                    LOG_ERROR(Render_OpenGL, "GL error before replacement mipmaps: {:#x}",
+                              prior_error);
+                }
+                glGenerateMipmap(GL_TEXTURE_2D);
+                const GLenum mip_error = glGetError();
+                OpenGLState::BindTexture2D(0, old_tex);
+                if (mip_error == GL_NO_ERROR) {
+                    surface->custom_mipmaps_dirty = false;
+                } else {
+                    LOG_ERROR(Render_OpenGL, "Replacement texture mipmap generation failed: {:#x}",
+                              mip_error);
+                }
+            }
+            return surface;
         }
 
         // Blit mipmaps that have been invalidated

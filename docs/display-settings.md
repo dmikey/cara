@@ -7,7 +7,7 @@ display scaling control.
 
 | Control | iPad and iPhone | Android | macOS |
 | --- | --- | --- | --- |
-| Internal resolution | 2× Native Resolution, off by default | Native resolution selects 1× through 4×, with 1× by default | The public desktop preferences currently use 1× internal resolution |
+| Internal resolution | 1× through 4×, with 1× by default | 1× through 4×, with 1× by default | 1× through 4×, with 1× by default |
 | Display scaling | Native (Fit), Lossless 2×, Lossless 4× | Same choices in the library and during play | Same choices in desktop preferences |
 | Lossless output sizing | Keeps the skin’s LCD rectangles | Keeps the selected screen layout and touch rectangles | Centers the LCDs at whole multiples that fit the desktop window |
 
@@ -15,6 +15,34 @@ At 2× internal resolution, the upper LCD renders at 800×480. The lower
 LCD renders at 640×480. The option increases the work done on each guest
 frame. Lossless presentation scales the completed screens and does not
 increase the guest render resolution.
+
+On iPhone and iPad, **Game texture filtering** keeps each game's original
+sampler. **Sharp game textures** and **Smooth game textures** override ordinary
+color-texture minification and magnification; shadow samplers remain untouched.
+The choice can be set for one game or globally and takes effect when reopening
+the game. It does not add detail to low-resolution artwork. For actual texture
+detail, use a compatible replacement pack. At 4× width and height, an RGBA8
+replacement occupies 16 times the base-level bytes of its 1× counterpart;
+its complete mip chain adds roughly one third again. Internal resolution and
+pack resolution are independent, and 4× rendering can be slower even when
+the replacement pack is disabled.
+
+When a replacement texture is used with guest mipmapping, Cara derives mip
+levels from the replacement image. It regenerates them after a replacement
+upload or level-count increase. Guest mip surfaces cannot supply the pixels
+for a replacement and are not scanned for that texture. At internal scales
+above 1×, the mip dimensions and format follow the scaled target that actually
+receives the replacement blit.
+
+The isolated M4 iPad QA build completed 960 Luigi refreshes at each of 1× and
+4×, using FastInterp and a fixed 100% guest CPU clock. Both captured screens at
+refresh 600 showed the same file-select content and reported no GL error.
+The 4× run used 828 MiB of physical footprint versus 752 MiB at 1×. Whole-run
+p50/p99 refresh times were 27.08/31.12 ms at 4× and 16.70/29.35 ms at 1×.
+These are **not matched speed measurements**: the 1× run was first and paid a
+1.09 s cold shader hitch, while the later 4× run reused warmed shaders. The
+test did not load an in-game replacement texture pack; replacement mipmap
+behavior was checked separately with a small desktop GL image-change test.
 
 On GLES, when both destination LCD rectangles already use whole multiples
 of the current render size, Android samples them directly. Otherwise it

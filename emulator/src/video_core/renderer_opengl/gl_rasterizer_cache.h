@@ -139,6 +139,9 @@ struct CachedSurface : SurfaceParams, std::enable_shared_from_this<CachedSurface
     std::array<std::shared_ptr<SurfaceWatcher>, 7> level_watchers;
 
     const Core::CustomTexInfo* custom_tex_info = nullptr;
+    // A replacement upload changes level zero. Regenerate its derived levels
+    // before the next mipmapped draw instead of consulting guest mip surfaces.
+    bool custom_mipmaps_dirty = false;
     u32 last_used_frame = 0;
 
     static constexpr unsigned int GetGLBytesPerPixel(PixelFormat format) {
