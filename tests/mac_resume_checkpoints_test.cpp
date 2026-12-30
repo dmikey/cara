@@ -9,9 +9,8 @@ using Resume = Cara::Mac::ResumeCheckpoints;
 using namespace std::chrono_literals;
 namespace fs = std::filesystem;
 
-static void Check(bool ok) {
-    if (!ok) throw std::runtime_error("resume invariant failed");
-}
+#define Check(ok) do { if (!(ok)) throw std::runtime_error( \
+    "resume invariant failed at line " + std::to_string(__LINE__)); } while (false)
 
 static std::string Read(const fs::path& path) {
     std::string result;
@@ -80,6 +79,7 @@ int main() {
         Check(!a.Due(now + 10s));
         Check(Read(dir / "latest") == "older");
         a.Publish(save("bad"));
+        a.SessionCompleted();
     }
     {
         Resume a(dir);
@@ -91,12 +91,87 @@ int main() {
         Check(errors == 1);
         a.Publish(save("healthy"));
         Check(Read(dir / "latest") == "healthy" && Read(dir / "previous") == "older");
+        a.SessionCompleted();
     }
     {
         Resume a(dir);
         Check(a.Restore([](const auto& p) { Check(Read(p) == "healthy"); }, fail));
+        a.SessionCompleted();
+    }
+    // Two separate process deaths shortly after auto-restore must not loop
+    // forever. Both interrupted generations remain available for manual use.
+    const auto loop = root / "resume" / "repeated-crash";
+    {
+        Resume a(loop);
+        a.Publish(save("fallback"));
+        a.Publish(save("unstable"));
+    }
+    const std::pair<const char*, int> crash_cases[] = {{"unstable", 31}, {"fallback", 32}};
+    for (const auto& test : crash_cases) {
+        const char* expected = test.first;
+        const int exit_code = test.second;
+        const auto child = ::fork();
+        Check(child >= 0);
+        if (!child) {
+            Resume a(loop);
+            a.Restore([&](const auto& p) {
+                ::_exit(Read(p) == expected ? exit_code : 40);
+            }, fail);
+            ::_exit(41);
+        }
+        int result = 0;
+        Check(::waitpid(child, &result, 0) == child && WIFEXITED(result) &&
+              WEXITSTATUS(result) == exit_code);
+    }
+    {
+        Resume a(loop);
+        Check(!a.Restore([](const auto&) { Check(false); }, fail));
+        Check(a.AutoRestoreBlocked());
+        Check(Read(loop / "latest.recovery-1") == "unstable");
+        Check(Read(loop / "previous.recovery-1") == "fallback");
+        const auto now = Resume::Clock::now();
+        a.Start(now);
+        Check(!a.Due(now + 59s));
+        Check(a.AutoRestoreBlocked());
+        Check(a.Due(now + 60s));
+        Check(!a.AutoRestoreBlocked());
+        a.Publish(save("fresh"));
+        a.SessionCompleted();
+    }
+    {
+        Resume a(loop);
+        Check(a.Restore([](const auto& p) { Check(Read(p) == "fresh"); }, fail));
+        a.SessionCompleted();
+        Check(Read(loop / "latest.recovery-1") == "unstable");
+    }
+    // A torn marker must fail closed, and new interrupted generations rotate
+    // into a bounded history without deleting the previous recovery copy.
+    {
+        std::ofstream(loop / "resume-attempt") << "incomplete";
+        Resume a(loop);
+        Check(!a.Restore([](const auto&) { Check(false); }, fail));
+        Check(a.AutoRestoreBlocked());
+        a.Publish(save("replacement"));
+        a.SessionCompleted();
+    }
+    {
+        const auto child = ::fork();
+        Check(child >= 0);
+        if (!child) {
+            Resume a(loop);
+            a.Restore([&](const auto& p) {
+                ::_exit(Read(p) == "replacement" ? 33 : 40);
+            }, fail);
+            ::_exit(41);
+        }
+        int result = 0;
+        Check(::waitpid(child, &result, 0) == child && WIFEXITED(result) &&
+              WEXITSTATUS(result) == 33);
+        Resume a(loop);
+        Check(Read(loop / "latest.recovery-1") == "replacement");
+        Check(Read(loop / "latest.recovery-2") == "unstable");
     }
     Check(Read(manual) == "manual");
     fs::remove_all(root);
-    std::cout << "PASS resume, crash guard, previous generation, disk failure, manual slots, lock and timing\n";
+    std::cout << "PASS resume, repeated-crash guard, recovery archives, disk failure, manual slots, lock and timing\n";
 }

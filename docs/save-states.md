@@ -2,6 +2,14 @@
 
 While a game is running, open **Menu → Save state** or **Menu → Load state** and choose one of ten slots. Saving replaces that slot. Loading discards progress since the checkpoint. In-game saves remain separate and should still be used.
 
+## Recovery after an unexpected exit
+
+Cara keeps two automatic resume generations per game. If the app closes unexpectedly, opening that game can resume from the latest valid checkpoint. A checkpoint is quarantined while it loads, so a crash during loading will not retry the same file on the next launch.
+
+If two automatic-resume attempts end unexpectedly before either session has played for a minute, Cara pauses automatic resume for that game. It starts the game normally and keeps the interrupted checkpoints for manual recovery. On iPhone and iPad, open **Game details → Save states** to choose one. After a clean exit or a minute of healthy play, automatic resume becomes available again. This protection does not remove in-game saves or manual state slots.
+
+Interrupted checkpoint files are retained in the game's private Resume folder as `latest.recovery-1`, `latest.recovery-2`, `previous.recovery-1` and `previous.recovery-2`. They are not automatic resume candidates. Keep a copy before manual repair or changing builds.
+
 States are compressed `.carastate` files in Cara's user-data `states` directory. Slots are separated by game title; homebrew without a title ID uses its executable hash. State files contain game memory and must not be committed to this repository.
 
 A state restores the emulated ARM CPUs, timing events, RAM/VRAM, kernel objects, service state, PICA registers and shader programs, and HLE DSP state. Decoded interpreter blocks and host GPU caches are rebuilt. Operations run on the emulation thread between guest slices. They do not allocate executable memory or enable JIT.

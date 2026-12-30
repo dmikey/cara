@@ -11,7 +11,9 @@ inline NSDictionary<NSString*, NSURL*>* CaraHistoryFiles(NSURL* states, NSString
     NSMutableDictionary* paths=[NSMutableDictionary new];
     if (!identity.length || ![identity.lastPathComponent isEqual:identity]) return paths;
     if (resume) {
-        for (NSString* name in @[@"latest",@"previous",@"before-load"])
+        for (NSString* name in @[@"latest",@"previous",@"before-load",
+                                @"latest.recovery-1",@"latest.recovery-2",
+                                @"previous.recovery-1",@"previous.recovery-2"])
             paths[name]=[resume URLByAppendingPathComponent:name];
     }
     if (suspend) paths[@"suspend"]=suspend;
@@ -29,6 +31,7 @@ inline NSString* CaraHistoryTitle(NSString* key) {
     if ([key isEqual:@"previous"]) return @"Previous Instant Resume";
     if ([key isEqual:@"before-load"]) return @"Undo last load";
     if ([key isEqual:@"suspend"]) return @"Suspended game";
+    if ([key containsString:@".recovery-"]) return @"Interrupted resume · manual recovery";
     return [NSString stringWithFormat:@"Slot %ld · %@",(long)key.integerValue,
         [key hasSuffix:@"v1-backup"]?@"Legacy backup":@"Previous version"];
 }

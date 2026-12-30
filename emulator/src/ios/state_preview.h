@@ -15,7 +15,9 @@ inline NSData* CaraPreviewHeader(NSURL* state) {
 inline NSURL* CaraPreviewURL(NSURL* state) {
     NSURL* base=[NSFileManager.defaultManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject;
     NSURL* folder=[base URLByAppendingPathComponent:@"Cara/StatePreviews" isDirectory:YES];
-    if ([@[@"latest",@"previous",@"before-load"] containsObject:state.lastPathComponent])
+    if ([@[@"latest",@"previous",@"before-load"] containsObject:state.lastPathComponent] ||
+        [state.lastPathComponent hasPrefix:@"latest.recovery-"] ||
+        [state.lastPathComponent hasPrefix:@"previous.recovery-"])
         folder=[folder URLByAppendingPathComponent:state.URLByDeletingLastPathComponent.lastPathComponent isDirectory:YES];
     return [folder URLByAppendingPathComponent:state.lastPathComponent];
 }

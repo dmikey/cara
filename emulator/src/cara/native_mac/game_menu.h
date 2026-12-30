@@ -13,5 +13,6 @@ bool FreshStartRequested();
 bool RequestState(StateAction action, unsigned slot);
 StateRequest TakeStateRequest();
 void StateFailure(const std::string& message);
+void ResumePaused();
 std::string TakeRequestedROM();
 }

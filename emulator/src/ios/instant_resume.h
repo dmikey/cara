@@ -21,6 +21,7 @@ public:
     bool Restore(bool automatic, Load load, OnFailure failure, Eligible eligible = nullptr) {
         return automatic && store && store->Restore(load, failure, eligible);
     }
+    bool AutoRestoreBlocked() const { return store && store->AutoRestoreBlocked(); }
     void Start(Time now) {
         if (store) store->Start(now);
     }
@@ -40,6 +41,7 @@ public:
             std::filesystem::create_hard_link(committed, stage);
         });
     }
+    void SessionCompleted() { if (store) store->SessionCompleted(); }
 private:
     std::optional<Store> store;
 };

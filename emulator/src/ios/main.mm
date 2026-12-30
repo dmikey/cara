@@ -3842,6 +3842,13 @@ static std::filesystem::path PedometerHistoryPath() {
                             reportSource=@"Automatic resume";
                             LOG_INFO(Frontend,"Restored automatic checkpoint");
                         }
+                        if (recovery.AutoRestoreBlocked()) {
+                            reportIssue=@"Automatic resume paused after repeated exits";
+                            dispatch_async(dispatch_get_main_queue(), ^{
+                                if (self->sessionGeneration==session)
+                                    [self shellError:@"Resume paused" message:@"Cara stopped automatic resume after this game closed unexpectedly twice. Your checkpoints are safe in Game details → Save states. Start fresh or choose one there when you’re ready."];
+                            });
+                        }
                     } catch (const std::exception& error) {
                         recovery.Disable();
                         if (!system.IsPoweredOn()) result=Core::System::ResultStatus::ErrorUnknown;
@@ -5209,6 +5216,13 @@ static std::filesystem::path PedometerHistoryPath() {
                     }
                 }
                 system.Shutdown();
+                if (result==Core::System::ResultStatus::Success ||
+                    result==Core::System::ResultStatus::ShutdownRequested) {
+                    try { recovery.SessionCompleted(); }
+                    catch (const std::exception& error) {
+                        LOG_WARNING(Frontend,"Could not clear completed resume session: {}",error.what());
+                    }
+                }
 #ifdef CARA_PRIVATE_DLP
                 if (!downloadGuest)
 #endif

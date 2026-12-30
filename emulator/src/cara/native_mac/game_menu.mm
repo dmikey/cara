@@ -133,6 +133,12 @@ void StateFailure(const std::string& message) {
     alert.informativeText = [NSString stringWithUTF8String:message.c_str()];
     [alert runModal];
 }
+void ResumePaused() {
+    NSAlert* alert = [[[NSAlert alloc] init] autorelease];
+    alert.messageText = @"Automatic resume paused";
+    alert.informativeText = @"Cara detected repeated exits after restoring this game. It kept the interrupted checkpoints. Your in-game saves and manual save states are untouched.";
+    [alert runModal];
+}
 void Install() {
     NSMenu* main_menu = NSApp.mainMenu;
     if (!main_menu)

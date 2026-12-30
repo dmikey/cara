@@ -648,6 +648,10 @@ static int RunNativeMain(int argc, char** argv) {
                             LOG_WARNING(Frontend, "Skipping unusable checkpoint: {}", error.what());
                         });
                     if (restored) LOG_INFO(Frontend, "Resumed from saved checkpoint");
+                    if (resume->AutoRestoreBlocked()) {
+                        LOG_WARNING(Frontend, "Automatic resume paused after repeated exits; checkpoints kept for manual recovery");
+                        Cara::NativeGameMenu::ResumePaused();
+                    }
                 }
                 resume->Start(Resume::Clock::now());
             } catch (const std::exception& error) {
@@ -785,6 +789,7 @@ static int RunNativeMain(int argc, char** argv) {
                 if (closing) Cara::NativeGameMenu::StateFailure(error.what());
             }
         };
+        bool orderly_shutdown = false;
         while (window.IsOpen() && !stop_requested) {
             matched_input.Apply(VideoCore::GetCurrentFrame());
             if (relay) {
@@ -804,8 +809,10 @@ static int RunNativeMain(int argc, char** argv) {
             // Export only after RunLoop and nested GPU/kernel hooks have returned.
             if (gpu_trace_requested)
                 flush_gpu_trace(false);
-            if (result == Core::System::ResultStatus::ShutdownRequested)
+            if (result == Core::System::ResultStatus::ShutdownRequested) {
+                orderly_shutdown = true;
                 break;
+            }
             if (result != Core::System::ResultStatus::Success) {
                 std::cerr << "Run failure: " << static_cast<unsigned>(result) << std::endl;
                 flush_copy_trace(true);
@@ -832,7 +839,7 @@ static int RunNativeMain(int argc, char** argv) {
                     play_settings = *saved;
                     if (!play_settings.instant_resume && resume) {
                         try {
-                            resume->Confirm();
+                            resume->SessionCompleted();
                         } catch (const std::exception& error) {
                             LOG_WARNING(Frontend, "Could not keep resume state: {}", error.what());
                         }
@@ -947,6 +954,12 @@ static int RunNativeMain(int argc, char** argv) {
         // valid checkpoint. Never serialize after a guest shutdown or fault.
         if (advanced && !window.IsOpen() && !stop_requested)
             checkpoint(true);
+        if (resume && (orderly_shutdown || (!window.IsOpen() && !stop_requested))) {
+            try { resume->SessionCompleted(); }
+            catch (const std::exception& error) {
+                LOG_WARNING(Frontend, "Could not clear completed resume session: {}", error.what());
+            }
+        }
         matched_input.Finish();
         replay_ledger.Write(directory);
         // Explicit test boundary, after the measured run and before GL teardown.
