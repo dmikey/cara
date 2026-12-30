@@ -35,6 +35,13 @@
 #endif
 #endif
 #include "video_core/renderer_opengl/ios_pipeline_cache.h"
+#if defined(CARA_IOS)
+#include "video_core/renderer_opengl/ios_first_draw_cache.h"
+#include <thread>
+extern "C" void* CaraCreateSharedGLESContext();
+extern "C" void CaraReleaseSharedGLESContext(void*);
+extern "C" bool CaraWithSharedGLESContext(void*, void*, void (*)(void*));
+#endif
 #endif
 #include <cstring>
 #include <unordered_map>
@@ -86,6 +93,31 @@ static void SetShaderImageBinding(GLuint shader, const char* name, GLuint bindin
         glUniform1i(uniform_tex, static_cast<GLint>(binding));
     }
 }
+
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+// The worker owns a separate context. Never touch OpenGLState's producer cache.
+static void SetFirstDrawPrimerBindings(GLuint program) {
+    glUseProgram(program);
+    SetShaderUniformBlockBindings(program);
+    SetShaderSamplerBinding(program, "tex0", TextureUnits::PicaTexture(0));
+    SetShaderSamplerBinding(program, "tex1", TextureUnits::PicaTexture(1));
+    SetShaderSamplerBinding(program, "tex2", TextureUnits::PicaTexture(2));
+    SetShaderSamplerBinding(program, "tex_cube", TextureUnits::TextureCube);
+    SetShaderSamplerBinding(program, "cara_vertex_inputs", TextureUnits::TextureUnit{7});
+    SetShaderSamplerBinding(program, "cara_vertex_indices", TextureUnits::TextureUnit{8});
+    SetShaderSamplerBinding(program, "cara_vertex_outputs", TextureUnits::TextureUnit{9});
+    SetShaderSamplerBinding(program, "texture_buffer_lut_lf", TextureUnits::TextureBufferLUT_LF);
+    SetShaderSamplerBinding(program, "texture_buffer_lut_rg", TextureUnits::TextureBufferLUT_RG);
+    SetShaderSamplerBinding(program, "texture_buffer_lut_rgba", TextureUnits::TextureBufferLUT_RGBA);
+    SetShaderImageBinding(program, "shadow_buffer", ImageUnits::ShadowBuffer);
+    SetShaderImageBinding(program, "shadow_texture_px", ImageUnits::ShadowTexturePX);
+    SetShaderImageBinding(program, "shadow_texture_nx", ImageUnits::ShadowTextureNX);
+    SetShaderImageBinding(program, "shadow_texture_py", ImageUnits::ShadowTexturePY);
+    SetShaderImageBinding(program, "shadow_texture_ny", ImageUnits::ShadowTextureNY);
+    SetShaderImageBinding(program, "shadow_texture_pz", ImageUnits::ShadowTexturePZ);
+    SetShaderImageBinding(program, "shadow_texture_nz", ImageUnits::ShadowTextureNZ);
+}
+#endif
 
 static void SetShaderSamplerBindings(GLuint shader) {
     GLuint old_program = OpenGLState::BindShaderProgram(shader);
@@ -346,9 +378,18 @@ public:
 #endif
         const auto trivial = GenerateTrivialVertexShader(separable);
         trivial_vertex_shader.Create(trivial, GL_VERTEX_SHADER, 0, CanDeferIOSStage(trivial));
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        StartIOSFirstDrawPrimer();
+#endif
     }
 
     ~Impl() {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        StopIOSFirstDrawPrimer();
+#endif
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        SaveIOSFirstDrawHints();
+#endif
 #ifdef CARA_MAC_ATLAS_PIPELINE
         if (vertex_provenance) {
             for(std::size_t i=0;i<vertex_provenance->size;++i) {
@@ -972,6 +1013,11 @@ public:
 #endif
         const auto index = predicted_entries[prediction_cursor++];
         const auto key = ios_entry_keys[index];
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        // This pair is already queued on the shared context. The real draw
+        // still takes the ordinary path if the primer has not published it.
+        if (first_draw_primer_index.count(key)) return;
+#endif
         auto& program = program_cache[key];
         if (!program.handle && !failed_ios_programs.count(key)) {
             const auto& entry = ios_entries[index];
@@ -1074,6 +1120,9 @@ public:
                 }
                 ios_bytes += IOSArchiveEntryBytes(entry);
             }
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+            LoadIOSFirstDrawHints();
+#endif
             LOG_INFO(Render_OpenGL, "GL prediction: queued {} source pairs from {} archive entries",
                      predicted_entries.size(), ios_entries.size());
             return;
@@ -1110,6 +1159,9 @@ public:
             }
             BindIOSProgram(p);
         }
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        LoadIOSFirstDrawHints();
+#endif
         if (shader_census)
             ShaderCensus::Record("cache_restore entries={} binary_hits={} source_links={} bytes={}",
                                  ios_entries.size(), binary_hits, source_links, bytes.size());
@@ -1118,6 +1170,208 @@ public:
                  std::chrono::duration_cast<std::chrono::microseconds>(
                      std::chrono::steady_clock::now() - start).count(), ios_formats.size());
     }
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    void RunIOSFirstDrawPrimer() {
+        // Give initial presentation a head start; cancellation remains bounded.
+        for (unsigned i = 0; i < 75 && !first_draw_primer_stop.load(); ++i)
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        if (first_draw_primer_stop.load()) return;
+        GLuint fbo = 0, attachments[2]{}, ubo = 0;
+        glGenFramebuffers(1, &fbo);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        glGenRenderbuffers(2, attachments);
+        glBindRenderbuffer(GL_RENDERBUFFER, attachments[0]);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, 1, 1);
+        glBindRenderbuffer(GL_RENDERBUFFER, attachments[1]);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, 1, 1);
+        glViewport(0, 0, 1, 1);
+        glGenBuffers(1, &ubo);
+        glBindBuffer(GL_UNIFORM_BUFFER, ubo);
+        static const std::array<std::uint8_t, 16384> zero{};
+        glBufferData(GL_UNIFORM_BUFFER, zero.size(), zero.data(), GL_STATIC_DRAW);
+        for (GLuint binding = 0; binding < 3; ++binding)
+            glBindBufferBase(GL_UNIFORM_BUFFER, binding, ubo);
+        std::unordered_map<std::string, OGLShader> vertices, fragments;
+        const auto stage = [](auto& table, const std::string& source, GLenum type) {
+            auto [it, inserted] = table.try_emplace(source);
+            if (inserted) it->second.Create(source.c_str(), type);
+            return it->second.handle;
+        };
+        unsigned ready = 0;
+        for (std::size_t n = 0; n < first_draw_primer_items.size() && !first_draw_primer_stop.load(); ++n) {
+            auto& item = first_draw_primer_items[n];
+            const auto vs = stage(vertices, item.vertex, GL_VERTEX_SHADER);
+            const auto fs = stage(fragments, item.fragment, GL_FRAGMENT_SHADER);
+            if (vs && fs) {
+                OGLProgram program;
+                program.Create(false, {vs, fs});
+                if (program.handle) {
+                    const auto& h = item.hint;
+                    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                              GL_RENDERBUFFER, h.color ? attachments[0] : 0);
+                    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
+                                              GL_RENDERBUFFER, h.depth_stencil ? attachments[1] : 0);
+                    const GLenum draw = h.color ? GL_COLOR_ATTACHMENT0 : GL_NONE;
+                    glDrawBuffers(1, &draw);
+                    glReadBuffer(draw);
+                    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE) {
+                        h.blend ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
+                        glBlendFuncSeparate(h.src_rgb, h.dst_rgb, h.src_alpha, h.dst_alpha);
+                        glBlendEquationSeparate(h.equation_rgb, h.equation_alpha);
+                        h.depth_test ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
+                        h.stencil_test ? glEnable(GL_STENCIL_TEST) : glDisable(GL_STENCIL_TEST);
+                        glColorMask(h.color_mask & 8, h.color_mask & 4,
+                                    h.color_mask & 2, h.color_mask & 1);
+                        SetFirstDrawPrimerBindings(program.handle);
+                        glDrawArrays(GL_TRIANGLES, 0, 3);
+                        glUseProgram(0);
+                        if (glGetError() == GL_NO_ERROR) {
+                            item.program = std::exchange(program.handle, 0);
+                            ++ready;
+                        }
+                    }
+                }
+            }
+            // A shared program is never visible to the draw path until the
+            // entire batch is complete, even if a later draw overtakes us.
+            if ((n + 1) % 8 == 0 || n + 1 == first_draw_primer_items.size()) {
+                glFinish();
+                first_draw_primer_published.store(n + 1, std::memory_order_release);
+            }
+        }
+        glDeleteBuffers(1, &ubo);
+        glDeleteRenderbuffers(2, attachments);
+        glDeleteFramebuffers(1, &fbo);
+        LOG_INFO(Render_OpenGL, "iOS first-draw primer: {} ready of {}", ready,
+                 first_draw_primer_items.size());
+    }
+    void StartIOSFirstDrawPrimer() {
+        if (!first_draw_enabled || first_draw_hints.empty() || !ShaderProgramManager::PredictiveWarmupEnabled()) return;
+        std::unordered_map<u64, IOSFirstDrawCache::Hint> hints;
+        for (const auto& h : first_draw_hints) hints.emplace(h.key, h);
+        for (std::size_t i = 0; i < ios_entries.size(); ++i) {
+            if (auto hint = hints.find(ios_entry_keys[i]); hint != hints.end()) {
+                const auto& source = ios_entries[i];
+                first_draw_primer_index.emplace(hint->first, first_draw_primer_items.size());
+                first_draw_primer_items.push_back({hint->first, source.vertex,
+                                                   source.fragment, hint->second});
+            }
+        }
+        if (first_draw_primer_items.empty()) return;
+        first_draw_primer_context = CaraCreateSharedGLESContext();
+        if (!first_draw_primer_context) { first_draw_primer_index.clear(); return; }
+        try {
+            first_draw_primer_thread = std::thread([this] {
+                if (!CaraWithSharedGLESContext(first_draw_primer_context, this, [](void* owner) {
+                    static_cast<Impl*>(owner)->RunIOSFirstDrawPrimer();
+                })) LOG_WARNING(Render_OpenGL, "iOS first-draw primer context unavailable");
+            });
+        } catch (...) {
+            CaraReleaseSharedGLESContext(first_draw_primer_context);
+            first_draw_primer_context = nullptr;
+            first_draw_primer_index.clear();
+        }
+    }
+    void StopIOSFirstDrawPrimer() {
+        first_draw_primer_stop.store(true);
+        if (first_draw_primer_thread.joinable()) first_draw_primer_thread.join();
+        if (first_draw_primer_context) CaraReleaseSharedGLESContext(first_draw_primer_context);
+        for (auto& item : first_draw_primer_items)
+            if (item.program) glDeleteProgram(item.program);
+        LOG_INFO(Render_OpenGL, "iOS first-draw primer: {} adopted, {} published",
+                 first_draw_primer_adopted, first_draw_primer_published.load());
+        first_draw_primer_items.clear();
+    }
+    GLuint TakeIOSFirstDrawProgram(u64 key, const std::string& vs, const std::string& fs) {
+        const auto found = first_draw_primer_index.find(key);
+        if (found == first_draw_primer_index.end() ||
+            found->second >= first_draw_primer_published.load(std::memory_order_acquire)) return 0;
+        auto& item = first_draw_primer_items[found->second];
+        if (item.vertex != vs || item.fragment != fs) return 0;
+        if (item.program && ++first_draw_primer_adopted % 8 == 0)
+            LOG_INFO(Render_OpenGL, "iOS first-draw primer: {} programs adopted",
+                     first_draw_primer_adopted);
+        return std::exchange(item.program, 0);
+    }
+    void LoadIOSFirstDrawHints() {
+        if (!first_draw_enabled || ios_archive_kind != IOSPipelineCache::ArchiveKind::LinkedPrograms) return;
+        std::ifstream file(ios_cache_path + ".firstdraw1", std::ios::binary | std::ios::ate);
+        if (!file) return;
+        auto size = file.tellg();
+        if (size < 0 || size > static_cast<std::streamoff>(28 + IOSFirstDrawCache::MaxHints * 38)) return;
+        std::vector<std::uint8_t> bytes(static_cast<std::size_t>(size));
+        file.seekg(0);
+        if (file.read(reinterpret_cast<char*>(bytes.data()), bytes.size()) &&
+            IOSFirstDrawCache::Decode(bytes, ios_identity, ios_entry_keys, first_draw_hints))
+            LOG_INFO(Render_OpenGL, "iOS first-draw hints: {} validated", first_draw_hints.size());
+    }
+    void SaveIOSFirstDrawHints() {
+        if (!first_draw_enabled || !first_draw_dirty || ios_cache_path.empty()) return;
+        const auto bytes = IOSFirstDrawCache::Encode(ios_identity, first_draw_hints);
+        if (bytes.empty() || !FileUtil::CreateFullPath(FileUtil::GetUserPath(FileUtil::UserPath::CacheDir))) return;
+        const auto path = ios_cache_path + ".firstdraw1";
+        const auto temporary = path + ".tmp";
+        std::ofstream file(temporary, std::ios::binary | std::ios::trunc);
+        if (!file) return;
+        file.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+        file.close();
+        if (file && FileUtil::Rename(temporary, path)) first_draw_dirty = false;
+    }
+    void ObserveIOSFirstDraw(GLuint program) {
+        if (!first_draw_enabled || !program || !first_draw_seen.insert(program).second ||
+            first_draw_hints.size() >= IOSFirstDrawCache::MaxHints) return;
+        const auto key = first_draw_program_keys.find(program);
+        if (key == first_draw_program_keys.end() ||
+            std::find(ios_entry_keys.begin(), ios_entry_keys.end(), key->second) == ios_entry_keys.end() ||
+            std::any_of(first_draw_hints.begin(), first_draw_hints.end(),
+                        [&](const auto& h) { return h.key == key->second; })) return;
+        GLint fbo = 0;
+        glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fbo);
+        if (!fbo) return;
+        IOSFirstDrawCache::Hint h;
+        h.key = key->second;
+        const auto attached = [](GLenum attachment, GLenum size, GLint expected) {
+            GLint type = 0, bits = 0;
+            glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, attachment,
+                                                   GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE, &type);
+            if (type == GL_NONE) return 0;
+            glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, attachment, size, &bits);
+            return bits == expected ? 1 : -1;
+        };
+        const int color = attached(GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER_ATTACHMENT_RED_SIZE, 8);
+        const int green = attached(GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER_ATTACHMENT_GREEN_SIZE, 8);
+        const int blue = attached(GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER_ATTACHMENT_BLUE_SIZE, 8);
+        const int alpha = attached(GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE, 8);
+        const int depth = attached(GL_DEPTH_ATTACHMENT, GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE, 24);
+        const int stencil = attached(GL_STENCIL_ATTACHMENT, GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE, 8);
+        if (color < 0 || green != color || blue != color || alpha != color ||
+            depth < 0 || stencil != depth) return;
+        h.color = color == 1;
+        h.depth_stencil = depth == 1;
+        GLint value = 0;
+        glGetIntegerv(GL_BLEND, &value); h.blend = value != 0;
+        glGetIntegerv(GL_DEPTH_TEST, &value); h.depth_test = value != 0;
+        glGetIntegerv(GL_STENCIL_TEST, &value); h.stencil_test = value != 0;
+        GLboolean mask[4]{};
+        glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+        h.color_mask = (mask[0] ? 8 : 0) | (mask[1] ? 4 : 0) |
+                       (mask[2] ? 2 : 0) | (mask[3] ? 1 : 0);
+        glGetIntegerv(GL_BLEND_SRC_RGB, &value); h.src_rgb = value;
+        glGetIntegerv(GL_BLEND_DST_RGB, &value); h.dst_rgb = value;
+        glGetIntegerv(GL_BLEND_SRC_ALPHA, &value); h.src_alpha = value;
+        glGetIntegerv(GL_BLEND_DST_ALPHA, &value); h.dst_alpha = value;
+        glGetIntegerv(GL_BLEND_EQUATION_RGB, &value); h.equation_rgb = value;
+        glGetIntegerv(GL_BLEND_EQUATION_ALPHA, &value); h.equation_alpha = value;
+        for (GLuint i = 0; i < 16; ++i) {
+            glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &value);
+            if (value) return;
+        }
+        if (!IOSFirstDrawCache::Valid(h)) return;
+        first_draw_hints.push_back(h);
+        first_draw_dirty = true;
+        first_draw_last_observed = std::chrono::steady_clock::now();
+    }
+#endif
     void SaveIOSPipelines() {
         const auto now = std::chrono::steady_clock::now();
         if (!ios_dirty || !ios_checkpoint_retry.CanAttempt(now)) return;
@@ -1151,6 +1405,10 @@ public:
                  ios_entries.size(), bytes.size());
     }
     void MaybeCheckpointIOSPipelines() {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        if (first_draw_dirty && std::chrono::steady_clock::now() - first_draw_last_observed >
+                                    std::chrono::seconds(2)) SaveIOSFirstDrawHints();
+#endif
         if (ios_dirty && std::chrono::steady_clock::now() - ios_last_miss > std::chrono::seconds(2))
             SaveIOSPipelines();
     }
@@ -1392,7 +1650,11 @@ public:
         }
 #endif
         if (!p.handle && !failed_ios_programs.count(key)) {
-            const auto vs = current_shaders.vs->GetHandle(), fs = current_shaders.fs->GetHandle();
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+            if (first_draw_enabled) p.handle = TakeIOSFirstDrawProgram(key, vs_source, fs_source);
+#endif
+            const auto vs = p.handle ? 0 : current_shaders.vs->GetHandle();
+            const auto fs = p.handle ? 0 : current_shaders.fs->GetHandle();
             if (vs && fs) p.Create(false, {vs, fs});
             BindIOSProgram(p);
             if (!p.handle) failed_ios_programs.insert(key);
@@ -1403,6 +1665,9 @@ public:
             throw std::runtime_error("Native shader route cached program failed; no CPU fallback");
         // Checkpoint only after a quiet interval, keeping disk writes out of compile bursts.
         MaybeCheckpointIOSPipelines();
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        if (first_draw_enabled && p.handle) first_draw_program_keys[p.handle] = key;
+#endif
         state.draw.shader_program = p.handle;
         state.draw.program_pipeline = 0;
     }
@@ -1626,6 +1891,27 @@ private:
     std::unordered_map<u64, OGLShaderStage*> shaders_ref;
     const bool shader_census = ShaderCensus::Enabled();
 #ifdef CARA_IOS_GLES
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    struct FirstDrawPrimerItem {
+        u64 key = 0;
+        std::string vertex, fragment;
+        IOSFirstDrawCache::Hint hint;
+        GLuint program = 0; // published by worker, transferred only after glFinish.
+    };
+    const bool first_draw_enabled = [] { const char* v = std::getenv("CARA_IOS_FIRST_DRAW_PRIME"); return v && std::strcmp(v, "1") == 0; }();
+    bool first_draw_dirty = false;
+    std::chrono::steady_clock::time_point first_draw_last_observed{};
+    std::vector<FirstDrawPrimerItem> first_draw_primer_items;
+    std::unordered_map<u64, std::size_t> first_draw_primer_index;
+    std::thread first_draw_primer_thread;
+    std::atomic<std::size_t> first_draw_primer_published{0};
+    std::atomic<bool> first_draw_primer_stop{false};
+    void* first_draw_primer_context = nullptr;
+    unsigned first_draw_primer_adopted = 0;
+    std::vector<IOSFirstDrawCache::Hint> first_draw_hints;
+    std::unordered_set<GLuint> first_draw_seen;
+    std::unordered_map<GLuint, u64> first_draw_program_keys;
+#endif
     IOSPipelineCache::StagePairMemo<IOSStagePair> ios_stage_pairs;
     std::vector<IOSPipelineCache::Entry> ios_entries;
     std::vector<u64> ios_entry_keys;
@@ -1754,6 +2040,12 @@ bool ShaderProgramManager::PredictiveWarmupEnabled() {
 
 void ShaderProgramManager::WarmNextProgram(std::chrono::steady_clock::time_point deadline) {
     impl->WarmNextProgram(deadline);
+}
+#endif
+
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+void ShaderProgramManager::ObserveIOSFirstDraw(GLuint program) {
+    impl->ObserveIOSFirstDraw(program);
 }
 #endif
 

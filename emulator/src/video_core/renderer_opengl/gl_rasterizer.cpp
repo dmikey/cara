@@ -2169,6 +2169,9 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
                             GL_TRIANGLE_STRIP : GL_TRIANGLE_FAN) : GL_TRIANGLES;
                     const auto count = native_elements ? element_indices.size() : triangles.size();
                     {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+                        shader_program_manager->ObserveIOSFirstDraw(state.draw.shader_program);
+#endif
                         ShaderCensus::FirstDraw first(shader_census, shader_census_drawn_programs,
                                                       state.draw.shader_program);
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
@@ -2202,6 +2205,9 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
                                             triangles.size());
             if (!SuppressEffectFamilyHostDraw(triangles.size())) {
                 if(NativeNearestBorrowEnabled() && !BeforeNativeNearestBorrowDraw())return false;
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+                shader_program_manager->ObserveIOSFirstDraw(state.draw.shader_program);
+#endif
                 ShaderCensus::FirstDraw first(shader_census, shader_census_drawn_programs,
                                               state.draw.shader_program);
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
@@ -2321,6 +2327,9 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
         DrawCostProfile::Scope draw_cost(DrawCostProfile::Path::DesktopRange,
                                         regs.pipeline.num_vertices);
         if (!SuppressEffectFamilyHostDraw(regs.pipeline.num_vertices)) {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+            shader_program_manager->ObserveIOSFirstDraw(state.draw.shader_program);
+#endif
             ShaderCensus::FirstDraw first(shader_census, shader_census_drawn_programs,
                                           state.draw.shader_program);
             glDrawRangeElementsBaseVertex(
@@ -2332,6 +2341,9 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
         DrawCostProfile::Scope draw_cost(DrawCostProfile::Path::AcceleratedArrays,
                                         regs.pipeline.num_vertices);
         if (!SuppressEffectFamilyHostDraw(regs.pipeline.num_vertices)) {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+            shader_program_manager->ObserveIOSFirstDraw(state.draw.shader_program);
+#endif
             ShaderCensus::FirstDraw first(shader_census, shader_census_drawn_programs,
                                           state.draw.shader_program);
             glDrawArrays(primitive_mode, 0, regs.pipeline.num_vertices);
@@ -3384,6 +3396,9 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
             vertex_buffer.Unmap(vertex_size);
             DrawCostProfile::Scope draw_cost(DrawCostProfile::Path::SoftwareArrays, vertices);
             if (!SuppressEffectFamilyHostDraw(vertices)) {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+                shader_program_manager->ObserveIOSFirstDraw(state.draw.shader_program);
+#endif
                 ShaderCensus::FirstDraw first(shader_census, shader_census_drawn_programs,
                                               state.draw.shader_program);
                 glDrawArrays(GL_TRIANGLES, static_cast<GLint>(offset / sizeof(HardwareVertex)),

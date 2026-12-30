@@ -154,6 +154,9 @@ public:
     static bool VertexProvenanceEnabled() { return VertexProvenance::Enabled(); }
     void ObserveBoundVertexProgram(GLuint expected_program, unsigned input_mode);
 
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    void ObserveIOSFirstDraw(GLuint program);
+#endif
     void ApplyTo(OpenGLState& state, bool allow_software_vertices = false);
     GLuint GetSeparableVertexProgram();
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)

@@ -1,5 +1,28 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #import <UIKit/UIKit.h>
+#ifdef CARA_IOS_GLES
+#import <OpenGLES/EAGL.h>
+// A dedicated shared context keeps optional shader priming off the emulation
+// thread. Its objects never touch a live guest framebuffer.
+extern "C" void* CaraCreateSharedGLESContext() {
+    EAGLContext* current = [EAGLContext currentContext];
+    if (!current || current.API != kEAGLRenderingAPIOpenGLES3) return nullptr;
+    EAGLContext* shared = [[EAGLContext alloc] initWithAPI:current.API sharegroup:current.sharegroup];
+    return shared ? (__bridge_retained void*)shared : nullptr;
+}
+extern "C" void CaraReleaseSharedGLESContext(void* context) {
+    if (context) CFRelease(context);
+}
+extern "C" bool CaraWithSharedGLESContext(void* context, void* owner, void (*work)(void*)) {
+    @autoreleasepool {
+        EAGLContext* shared = (__bridge EAGLContext*)context;
+        if (!shared || ![EAGLContext setCurrentContext:shared]) return false;
+        @try { work(owner); }
+        @finally { [EAGLContext setCurrentContext:nil]; }
+        return true;
+    }
+}
+#endif
 #import "ios/game_report.h"
 #include "ios/report_metrics.h"
 #include "core/hle/service/cfg/cfg.h"
