@@ -2,46 +2,36 @@
 
 <img src="docs/artwork/cara-citrus-readme.png" alt="Cara app icon" width="104" align="right">
 
-**Fast, accurate, portable Nintendo 3DS emulation.**
+**Play your Nintendo 3DS games on iPhone, iPad, Mac, Android and Linux.**
 
-Cara is an open-source emulator core and app built on Citra MMJ’s mobile
-foundation. We tune Cara for Apple hardware first and develop it for macOS,
-iPhone, iPad, Android, and Linux. FastInterp lets iPhone and iPad run games
-without JIT, while Cara’s graphics work focuses on smooth play and accurate
-game behavior.
+Cara is a free, open-source emulator. Bring your own games, arrange both screens
+the way you like and pick up where you left off. No ads, subscriptions or account required.
 
-[Download Cara 0.1.1 for iPhone and iPad on the App Store](https://apps.apple.com/us/app/cara-emulator/id6838367217) ·
+[Download on the App Store](https://apps.apple.com/app/cara-emulator/id6838367217) ·
 [Other downloads](https://dmikey.github.io/cara/#get-cara) ·
 [GitHub releases](https://github.com/dmikey/cara/releases) ·
 [Changelog](CHANGELOG.md) ·
 [Documentation](#documentation) ·
 [Report an issue](https://github.com/dmikey/cara/issues)
 
-## Features
+## What’s new in Cara 0.1.2 for iPhone and iPad
 
-- **Save and resume.** Rewind a mistake or pick up where you left off.
-- **Report a problem.** In Game details on iPhone or iPad, choose **Report a problem**.
-  During play, use **Menu → Report a problem** to include both screens and the last
-  30 seconds of performance data. Cara fills in the game title. Review what you want to share,
-  then tap **Send report** to return to your game. **Back to game** closes the form without sending.
-  You can also use the [private report form](https://carareports.therad.ninja/).
-- **Per-game settings.** Customize controls, graphics and screen layouts.
-- **Speed and battery.** Fast-forward through familiar scenes or turn on Battery Saver.
-- **Game library.** Browse favorites, track playtime and choose cover art.
-- **MP4 recording.** Capture both screens and game audio without touch controls.
-- **amiibo.** Scan figures on compatible iPhones or load tag files on Android.
-- **Local multiplayer.** Play supported wireless games with friends.
+- **Pick up where you left off.** See your last save in Continue Playing, resume a game or rewind a tricky jump.
+- **Make both screens fit.** Drag and resize each screen. Keep separate layouts for touch, a controller and an external display.
+- **Record in 1080p.** Keep playing in portrait while Cara records a widescreen video with both screens and game audio.
+- **Find your next game.** Browse by playtime or collection and check how a game ran on a tested device.
+- **Play at your pace.** Fast-forward through familiar scenes, choose a performance profile or let Cara tune supported games.
+- **Scan an amiibo.** On a compatible iPhone, see the figure’s name and series or use it in games that support read-only scanning.
+- **Get help in a game.** Open **Menu → Report a problem**, review what you’re sharing and return to play.
 
-Features vary by device and build. Some are still in development.
+This update also restores missing 3D scenes in *LBX*, shortens startup pauses in
+*Luigi’s Mansion: Dark Moon* and fixes graphics errors in *Hyrule Warriors Legends*
+and *Metal Gear Solid 3D*. [See all changes](CHANGELOG.md)
 
 <details>
 <summary><strong>Explore features and settings by platform</strong></summary>
 
-**Using the iPhone or iPad App Store release?** In 0.1.1, choose **Menu → Record MP4**
-to capture both screens and game audio without the touch controls. Choose **Stop Recording** to save your clip in **Files → Cara → Recordings**.
-
-The guide below covers the latest development builds. Some options are still
-coming to the App Store. Menu paths are for iPhone and iPad unless noted.
+Menu paths below are for iPhone and iPad unless noted.
 
 ### Pick up where you left off
 
@@ -60,17 +50,17 @@ coming to the App Store. Menu paths are for iPhone and iPad unless noted.
 
 ### Set up each game
 
-- **See what works before you play.** In Game details, **Playable** means we
+- **See what works before you play.** Cara includes offline test results for 138 game editions. In Game details, **Playable** means we
   tested early gameplay. **Starts** means we checked the opening only. The
   label names the device we tested. **Not tested yet** means we don’t have
   results for your version.
   [How we test games](docs/m4-gameplay-checks.md)
-- **Find your next game.** Browse Played this week, Custom settings and Unfiled. Continue Playing keeps the latest save picture in front of your chosen background.
-
-- **Library.** Search, favorite games and choose cover art. On iPhone and iPad,
-  browse **Continue Playing**, track playtime and organize games by genre or
-  collection. Open **Game details** to change the banner or use **Check File**
-  to diagnose launch problems. Compatibility notes identify the device and scene tested.
+- **Organize your library.** Track playtime, mark favorites, and choose covers and
+  backgrounds. Browse by genre, create a collection or try **Most played**,
+  **Played this week**, **Never played** and **Ready to resume**.
+- **Check a game file.** Open **Game details → Check File** to spot incomplete,
+  encrypted or unsupported files. Use **Add Games** to install compatible
+  game updates and downloadable content (DLC).
 - **Per-game settings.** Open **Game settings** during play or **This Game**
   in [Mac settings](docs/mac-settings.md#per-game-settings) to customize one
   title without changing your defaults.
@@ -100,13 +90,14 @@ coming to the App Store. Menu paths are for iPhone and iPad unless noted.
 | **Display → Automatic game tuning** | Let Cara decide when to prepare familiar effects between frames, or turn it off to set [Predictive Shader Compilation](docs/apple-predictive-shaders.md) yourself. |
 | **Display → Native (Fit) or Lossless** | Fit each screen to its layout or scale the final image at 2× or 4×. This setting is independent of 3D resolution. |
 | **Library & storage → Import texture pack** | Load an extracted PNG texture pack for a game. On Mac, open the game’s texture folder. |
+| **Library & storage → Clear Shader Cache** | Remove cached shaders without affecting games, artwork or saves. |
 | **Controls → Performance bar** | Show game FPS, emulation speed and guest CPU clock. |
 | **Advanced → Audio stretching** | Smooth out audio when emulation speed varies. |
 
 ### amiibo and multiplayer
 
-- **Scan an amiibo on iPhone.** In an NFC-enabled build on a compatible iPhone,
-  choose **Settings → General → Scan amiibo** with no game open to see a
+- **Scan an amiibo on a compatible iPhone.**
+  Choose **Settings → General → Scan amiibo** with no game open to see a
   figure’s name and series. Cara recognizes bundled models offline and looks
   up new models and artwork by public model number through [AmiiboAPI](https://amiiboapi.org/).
   The unique tag serial stays on your device.
@@ -115,11 +106,18 @@ coming to the App Store. Menu paths are for iPhone and iPad unless noted.
   [read-only identification](docs/apple-handheld-validation.md). Games that
   require authentication or writing to the figure are unsupported.
 - **On Android**, supported games open a file picker when they request an amiibo. Choose a compatible `.bin` file from Cara’s amiibo folder.
-- **Play together.** Use password-protected private rooms for supported local
-  wireless games. On supported Apple development builds, use a code to
-  [pair nearby devices](docs/apple-nearby-play.md).
-  A full nearby match on physical devices is still unverified.
-  [Download Play](docs/download-play-progress.md) is a private experiment. Single-copy Mario Kart 7 is not supported.
+- **Local multiplayer.** Create a private room and share the password with
+  friends. Each player needs a compatible copy of the game.
+
+### Record a clip or report a problem
+
+- **Record a clip.** Choose **Menu → Record MP4**, then **Stop Recording**.
+  Share the video or find it in **Files → Cara → Recordings**. Touch controls
+  stay out of the video. iPhone defaults to 30 fps to leave more room for the game.
+- **Report a problem.** Cara fills in the game title. You can include both
+  screens and up to 30 seconds of performance data. Review everything before
+  tapping **Send report**, or choose **Back to game** without sending.
+  You can also use the [private report form](https://carareports.therad.ninja/).
 
 </details>
 
@@ -129,12 +127,10 @@ coming to the App Store. Menu paths are for iPhone and iPad unless noted.
 | --- | --- |
 | **iPhone and iPad** | Touch-first app with FastInterp and OpenGL ES. iPhone support starts with iPhone 13 and iPhone SE (3rd generation). |
 | **Mac** | Native app for Apple Silicon, starting with the M1. Uses OpenGL with FastInterp and optional Dynarmic JIT in JIT-enabled builds. |
-| **Android** | Experimental ARM64 builds with OpenGL ES and Dynarmic JIT. Our handheld tuning includes the Unisoc T820-based RG Slide. |
-| **Linux** | x86-64 developer build with FastInterp and desktop OpenGL. |
+| **Android** | ARM64 builds with OpenGL ES and Dynarmic JIT. Our handheld tuning includes the Unisoc T820-based RG Slide. |
+| **Linux** | x86-64 build with FastInterp and desktop OpenGL. |
 
 Game compatibility, performance, and available features vary by platform.
-Native Metal is in development for Apple devices through separate experimental
-builds. Reusing Cara’s core in Delta is a development goal.
 
 ## Portable save states v2
 
@@ -188,7 +184,7 @@ opens from its library before trying Daijishō again.
 
 [Architecture](docs/technology.md) ·
 [FastInterp](docs/fastinterp.md) ·
-[Metal development](docs/native-metal-build.md) ·
+[Metal renderer notes](docs/native-metal-build.md) ·
 [Android tuning](docs/rg-slide-rendering.md) ·
 [Performance and testing](docs/validation.md)
 
