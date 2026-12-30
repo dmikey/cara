@@ -95,6 +95,8 @@ h1 span { color: var(--orange) }
 .pad i:nth-child(3) { top: 33%; right: 0 }
 .pad i:last-child { bottom: 0; left: 33% }
 .home-indicator { position: absolute; width: 28%; left: 36%; bottom: 1.8%; height: .8%; border-radius: 10px; background: #fffe }
+#features { padding: 32px 0 52px }
+#features > .label { margin-bottom: 12px }
 .trio, .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: start }
 details { --accent: #87efad; background: linear-gradient(145deg, #202023, #18181a); border-radius: 21px; border: 1px solid var(--line); color: var(--sub) }
 details:nth-child(2) { --accent: var(--orange) }
@@ -161,7 +163,7 @@ footer { padding-top: 26px }
   .primary span { display: none }
 }
 
-.silicon {
+.recording {
   margin: 60px 0 76px;
   display: grid;
   grid-template-columns: 1.35fr 1fr;
@@ -169,8 +171,8 @@ footer { padding-top: 26px }
   gap: 6%;
   color: var(--sub);
 }
-.silicon h2 { font-size: clamp(2rem, 3.7vw, 3.15rem); margin-top: 15px }
-.silicon figure {
+.recording h2 { font-size: clamp(2rem, 3.7vw, 3.15rem); margin-top: 15px }
+.recording figure {
   margin: 0;
   padding: clamp(24px, 3vw, 42px);
   border-radius: 22px;
@@ -178,12 +180,12 @@ footer { padding-top: 26px }
   background: repeating-linear-gradient(115deg, transparent 0 9px, #ff985709 9px 11px),
               radial-gradient(ellipse at top right, #68341d, transparent 68%), #201914;
 }
-.silicon figcaption { color: #ffd2b1; font-weight: 600 }
-.silicon strong { display: block; font-size: clamp(5rem, 8vw, 7rem); letter-spacing: -.04em; line-height: 1.14; color: var(--orange) }
-.silicon small { font-size: .55em }
-.silicon b, .silicon a { color: var(--ink) }
-.silicon figure p { margin: 16px 0; color: #e1d5cb }
-.silicon a { font-size: .92rem }
+.recording figcaption { color: #ffd2b1; font-weight: 600 }
+.recording strong { display: block; font-size: clamp(5rem, 8vw, 7rem); letter-spacing: -.04em; line-height: 1.14; color: var(--orange) }
+.recording small { font-size: .7em; vertical-align: .12em }
+.recording b, .recording a { color: var(--ink) }
+.recording figure p { margin: 16px 0; color: #e1d5cb }
+.recording a { font-size: .92rem }
 .more > div { padding-top: 20px; border-top: 1px solid var(--line) }
 .more h3:before { content: ""; display: block; width: 32px; height: 3px; margin: -22px 0 20px; background: var(--orange) }
 .more > div:nth-child(3n+1) h3:before { background: #87efad }
@@ -192,7 +194,7 @@ footer { padding-top: 26px }
   .more { grid-template-columns: repeat(2, 1fr); gap: 32px }
 }
 @media (max-width: 760px) {
-  .silicon { grid-template-columns: 1fr; gap: 24px; margin: 44px 0 }
+  .recording { grid-template-columns: 1fr; gap: 24px; margin: 44px 0 }
 }
 @media (max-width: 600px) {
   .more { grid-template-columns: 1fr }

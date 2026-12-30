@@ -6,7 +6,7 @@
   <meta name="description" content="Cara is a free, open-source Nintendo 3DS emulator for iPhone, iPad, Mac, Android and Linux. No ads. No tracking. No paid features.">
   <link rel="icon" type="image/png" href="assets/cara-citrus.png">
   <title>Cara | Nintendo 3DS emulator</title>
-  <link rel="stylesheet" href="assets/site.css?v=devices">
+  <link rel="stylesheet" href="assets/site.css?v=012">
   <script src="assets/release-downloads.js?v=2" defer></script>
 </head>
 <body>
@@ -26,10 +26,10 @@
         <div class="intro">
           <p class="label">Open-source 3DS emulator</p>
           <h1 id="intro">Play at<br><span>your pace.</span></h1>
-          <p class="lead">Rewind a missed jump. Fast forward through an intro. Play your Nintendo 3DS games on your phone, handheld or desktop.</p>
+          <p class="lead">Play your Nintendo 3DS games on iPhone, iPad, Mac, Android and Linux. Bring your own games and play offline without an account.</p>
           <div class="actions">
             <a class="primary" href="#get-cara">Download Cara <span aria-hidden="true">↓</span></a>
-            <a href="#features">Explore features</a>
+            <a href="#features">What’s new in 0.1.2</a>
           </div>
           <p class="note">No ads. <a href="privacy.html">No tracking.</a> No paid features.</p>
         </div>
@@ -47,59 +47,63 @@
       </section>
 
       <section id="features" aria-label="Gameplay features">
+        <p class="label">iPhone &amp; iPad · 0.1.2</p>
+        <h2>What’s new in Cara</h2>
         <div class="trio">
           <details>
             <summary>
               <svg viewBox="0 0 44 32" aria-hidden="true"><path d="M21 2v28L1 16zm21 0v28L22 16z"/></svg>
-              <strong>Rewind</strong>Step back to a recent moment and give it another go.
+              <strong>Rewind</strong>Missed a jump? Step back to a recent moment and try again.
             </summary>
-            <p>On iPhone and iPad, choose Settings → General → Rewind memory, then Menu → Rewind in a single-player game. Saving a rewind point can briefly pause play.</p>
+            <p>Choose Settings → General → Rewind memory, then Menu → Rewind in a single-player game. Saving a rewind point can briefly pause play.</p>
           </details>
           <details>
             <summary>
               <svg viewBox="0 0 44 32" aria-hidden="true"><path d="M2 2v28l20-14zm21 0v28l20-14z"/></svg>
-              <strong>Fast Forward</strong>Speed through familiar scenes at up to 2× or go uncapped.
+              <strong>Fast Forward</strong>Speed through a familiar cutscene. Tap again for normal speed.
             </summary>
-            <p>On iPhone and iPad, enable the Fast Forward button in Settings → General. Tap it beside the clock to switch speeds. Keep the normal speed limit enabled. Actual speed depends on your game and device.</p>
+            <p>In Settings → General, turn on the Fast Forward button. Choose 1.25×, 1.5×, 2× or Unlimited. Tap beside the clock to switch speeds.</p>
           </details>
           <details>
             <summary>
               <svg viewBox="0 0 44 32" aria-hidden="true"><path d="M4 12a26 26 0 0 1 36 0M10 18a18 18 0 0 1 24 0M16 24a9 9 0 0 1 12 0M22 29v.1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
-              <strong>amiibo</strong>Scan a figure on a compatible iPhone or choose a tag file on Android.
+              <strong>Scan amiibo</strong>See a figure’s name and series on a compatible iPhone.
             </summary>
-            <p>In an NFC-enabled iPhone build, activate the game’s reader and choose Menu → Scan amiibo. Identification is read-only. Games that require authentication or writing are unsupported. Android prompts for a compatible .bin file.</p>
+            <p>Choose Settings → General → Scan amiibo, or scan from the game menu when prompted. Cara reads figures only. Games that need to write to a figure or authenticate it are unsupported.</p>
           </details>
         </div>
-        <p class="note">Features vary by platform and build. Some options may arrive in test builds before the App Store.</p>
-        <section class="silicon" aria-labelledby="speed">
+        <section class="recording" aria-labelledby="recording">
           <div>
-            <p class="label">Apple silicon</p>
-            <h2 id="speed">Tuned for speed.<br>Right down to the chip.</h2>
-            <p>On iPhone and iPad, FastInterp remembers groups of 3DS instructions so it can run them again without decoding them every time. No JIT required. On Mac, you can also switch to JIT.</p>
-            <p>Cara puts the GPU to work on 3D geometry and sends both screens straight to the display without copying each frame back to the CPU. Predictive shader compilation can use spare time between frames to prepare effects you’ve seen before.</p>
+            <p class="label">1080p recording</p>
+            <h2 id="recording">Play in portrait.<br>Share in widescreen.</h2>
+            <p>Capture both screens and game audio in one MP4. Put the touch screen in either bottom corner of the video without moving it under your thumbs.</p>
+            <p>Keep the controls out of the shot, add an optional FPS bar or record from the very first frame.</p>
           </div>
           <figure>
-            <figcaption>M4 iPad · FastInterp</figcaption>
-            <strong>99.5<small>%</small></strong>
-            <b>Emulation speed</b>
-            <p>Fastest of the three builds that completed our Xenoblade Chronicles 3D opening test. Native resolution, sound on, 100% guest clock, no JIT.</p>
-            <a href="https://github.com/dmikey/cara/blob/main/docs/performance.md#historical-m4-ipad-whole-app-comparison">See the historical comparison ↗</a>
+            <figcaption>iPhone &amp; iPad</figcaption>
+            <strong>16<small>∶</small>9</strong>
+            <b>Picture-in-picture video</b>
+            <p>Choose Menu → Record MP4. Tap Stop Recording to share your clip or find it in Files → Cara → Recordings.</p>
+            <a href="#get-cara">Get Cara ↓</a>
           </figure>
         </section>
-        <h2>From the first frame to the last save.</h2>
+        <h2>Make it yours</h2>
         <div class="more">
-          <div><h3>Native ZIP support</h3><p>Open a ZIP containing one .3ds game directly on Mac, iPhone or iPad. Cara checks it and reads it in place. Compatible single-game 7z archives and .z3ds and .zcci images work too.</p></div>
-          <div><h3>Portable save states</h3><p>Save on an Apple silicon Mac and pick up on iPhone or iPad with Save Sync. Use v2 on both devices with matching game data, revision and 3DS mode. <a href="https://github.com/dmikey/cara/blob/main/docs/save-states.md#portable-v2-on-apple-silicon">Move a save</a></p></div>
-          <div><h3>Instant Resume &amp; Save History</h3><p>Switch games without losing your place. Browse snapshots by date and preview image to return to an earlier moment while keeping your manual slots.</p></div>
-          <div><h3>Up to 4× resolution</h3><p>On iPhone and iPad, sharpen 3D scenes, import texture packs or bring back the look of the original LCD. Try side-by-side 3D in games with a second view.</p></div>
-          <div><h3>Two screens, your layout</h3><p>Drag and resize each screen. Save layouts for touch, gamepads and external displays. On Mac, move the picture-in-picture inset or swap screens with a shortcut.</p></div>
-          <div><h3>Record from frame one</h3><p>Capture both screens and game audio in MP4 without the touch controls. On iPhone and iPad, arm recording before launch to catch the opening. On Mac, choose File → Record MP4.</p></div>
-          <div><h3>Right stick as stylus</h3><p>On Apple devices, aim with the stick, click to tap or hold to drag. Remap buttons, import touch skins and hide on-screen controls when a gamepad connects.</p></div>
-          <div><h3>Per-game tuning</h3><p>Give each game its own settings. On iPhone and iPad, choose Battery Saver, Balanced or Maximum Performance and track speed, FPS and guest clock while playing.</p></div>
-          <div><h3>A library you can organize</h3><p>Choose cover art and mark favorites. On iPhone and iPad, group games into collections, track playtime and jump back in from Continue Playing.</p></div>
-          <div id="compatibility"><h3>Compatibility Database</h3><p>Open Game Details → Compatibility on Mac, iPhone or iPad to see offline test notes for your edition. Check the device and scene tested. A startup check alone leaves gameplay unrated. <a href="https://github.com/dmikey/cara/blob/main/docs/game-evidence.md">How reports work</a></p></div>
-          <div><h3>Local multiplayer</h3><p>Create a private room for supported local wireless games. Set a password and give it to the players you want to join. Each player needs a compatible copy of the game.</p></div>
+          <div><h3>Continue Playing</h3><p>Recognize your last save by its picture. Track playtime, pick cover art and backgrounds, or browse smart collections like Most played and Never played.</p></div>
+          <div><h3>Save your place</h3><p>Instant Resume remembers where you stopped. After an unexpected exit, Cara can recover a recent checkpoint. Save History lets you roll back by date and picture.</p></div>
+          <div><h3>Move between devices</h3><p>Use Save Sync to share compatible saves between iPhone, iPad and Apple silicon Mac through iCloud Drive. <a href="https://github.com/dmikey/cara/blob/main/docs/save-states.md#portable-v2-on-apple-silicon">Check save compatibility</a></p></div>
+          <div><h3>Two screens, your layout</h3><p>Drag and resize both screens. Keep separate layouts for touch, gamepads and external displays. Show just the clock, battery or status indicators you want.</p></div>
+          <div><h3>Turn a stick into a stylus</h3><p>Hide touch controls when a gamepad connects. Aim with the right stick, click to tap or hold to drag. Use the gamepad to navigate menus, too.</p></div>
+          <div><h3>Sharper 3D</h3><p>Choose up to 4× resolution, soften edges or try colors inspired by the original LCD. Import texture packs or use side-by-side 3D with compatible games and displays.</p></div>
+          <div id="compatibility"><h3>Check before you play</h3><p>Find offline test results for 138 game editions in Game details. <strong>Starts</strong> covers the opening. <strong>Playable</strong> means we reached gameplay. Use Check File to spot damaged or unsupported files.</p></div>
+          <div><h3>Settings for each game</h3><p>Keep separate controls and graphics for each title. Choose Balanced, Battery Saver or Maximum Performance. Automatic tuning can prepare familiar effects between frames for supported games.</p></div>
+          <div><h3>Report a problem</h3><p>Open the game menu to share a problem. Review both screens and up to 30 seconds of performance data before sending, then get right back to playing. <a href="https://carareports.therad.ninja/">Open the report form</a></p></div>
+          <div><h3>Add games from Files</h3><p>Open a compatible single-game ZIP or 7z archive directly. Use Add Games to install updates and downloadable content for games you own.</p></div>
+          <div><h3>Play together</h3><p>Start a private room for a supported local multiplayer game. Share the password with friends who have a compatible copy.</p></div>
+          <div><h3>Make shortcuts yours</h3><p>Swipe up or down with two fingers to rewind, fast-forward or open the menu. Choose how strongly each button tap feels on devices with haptics.</p></div>
         </div>
+        <p class="note">Also in 0.1.2 · Restored 3D scenes in <em>LBX</em> and shorter startup pauses in <em>Luigi’s Mansion: Dark Moon</em>.</p>
+        <p class="note"><a href="https://github.com/dmikey/cara#platforms">Compare platforms</a> · <a href="https://github.com/dmikey/cara/blob/main/CHANGELOG.md">Full changelog</a></p>
       </section>
 
       <section class="downloads" id="get-cara" aria-labelledby="downloads-heading">
@@ -113,9 +117,9 @@
           <li>
             <span class="build-platform">iPhone and iPad</span>
             <div class="build-availability">
-              <span class="build-note"><strong>New in 0.1.1</strong> — Capture both screens and game audio without the touch controls. Choose <strong>Menu → Record MP4</strong> and find your clips in Files under Cara → Recordings.</span>
+              <span class="build-note"><strong>Cara 0.1.2</strong> brings Instant Resume, Rewind and 1080p recording to iPhone and iPad.</span>
               <span class="build-note">Supported iPhones start with iPhone 13 and iPhone SE (3rd generation).</span>
-              <a href="https://apps.apple.com/us/app/cara-emulator/id6838367217">Download on the App Store</a>
+              <a href="https://apps.apple.com/app/cara-emulator/id6838367217">Download on the App Store</a>
               <a href="https://testflight.apple.com/join/jWg9ShfU">TestFlight beta</a>
             </div>
           </li>
@@ -160,6 +164,7 @@
 
       <section class="project" id="project" aria-labelledby="project-heading">
         <h2 id="project-heading">Inside Cara</h2>
+        <p>FastInterp lets you play on iPhone and iPad without JIT. On Apple silicon Macs, choose FastInterp or JIT. <a href="https://github.com/dmikey/cara/blob/main/docs/performance.md#historical-m4-ipad-whole-app-comparison">See the M4 iPad performance comparison</a></p>
         <p>Lighting, fog and transparency can change how a scene feels. We compare both screens on real devices and tune OpenGL and OpenGL ES for Apple, Adreno and Mali GPUs. Cara reuses textures and shaders to reduce work between frames.</p>
         <p>Supported Android builds offer JIT and direct launches from Daijishō. <a href="https://github.com/dmikey/cara#launch-cara-from-daijish%C5%8D-on-android">Set up the launcher</a></p>
         <p>Cara builds on Citra and Citra MMJ and adapts Azahar’s FastInterp. The core and app are open source under GPL-2.0-or-later.</p>
