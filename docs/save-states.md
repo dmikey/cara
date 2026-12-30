@@ -52,7 +52,7 @@ done
 
 ### Physical mobile counter test
 
-In Old 3DS mode the iPhone 17e → RG Slide → iPhone 17e counter advanced from 31 to 62 to 93. Both transfers preserved the input bytes and restored all 85 recorded values before execution resumed.
+In Old 3DS mode the iPhone 17e → RG Slide → iPhone 17e counter advanced from 31 to 62 to 93. In New 3DS mode the reverse trip, RG Slide → iPhone 17e → RG Slide, advanced from 31 to 61 to 91. All four transfers preserved the input bytes and restored all 85 recorded values before execution resumed.
 
 On the Slide, a previous Android JIT writer built from revision `351389a3` produced a v1 counter state. The new JIT reader restored all 85 values, advanced the counter, saved v2 and kept a byte-identical `.v1-backup`. FastInterp rejected that JIT v1 file. The Android JIT regression suite also passed 12 repeated loads, numbered slots, corrupt-file rejection and rollback after late deserialization failure.
 
@@ -86,3 +86,31 @@ root retain the existing wrapper's behavior; old state archives are not searched
 or rewritten to guess a replacement root. `SetUserPath` behavior is unchanged.
 
 Serialization is restored from Citra MMJ revision `11b01c0a28e4441dc8902ea2ea88d9bcaf1efbc4`, immediately before MMJ removed it in `e85a43cf92e446b4ac4af99a22b53655ea12b92e`, and adapted for Cara's four-core scheduler, FastInterp, native file I/O and GLES renderer. Original Citra copyright and GPL notices are retained.
+
+## Moving in-game saves with Google Drive
+
+Save inside the game and close it. In Cara, open **Google Drive saves** in
+Settings → Library & storage on iPhone or iPad, or in the Android library menu. Create
+**Cara Saves.zip** once and choose Google Drive in the system file picker.
+On iOS, enable Drive in Files first and disconnect Cara’s folder sync.
+
+After playing, sync that same ZIP. Wait until Drive finishes uploading.
+On the other device, sync before opening the game. Check which copy you
+want to keep if both changed. Avoid playing on both devices at once.
+A file unique to one side is copied to the other. Deleting it on one side
+doesn't remove it from both. Start the game normally to see the imported save.
+
+This is manual file sync. Cara verifies local document writes. Only the
+Drive app can confirm delivery to another device. The ZIP is unencrypted.
+Keep it private. It includes game saves and extra data, excluding ROMs,
+emulator save states and settings. It preserves paths, so the two games
+must use matching save locations. Keep backups before switching devices.
+
+### Testing
+
+On Apple silicon, run `bash tests/run_mobile_save_exchange.sh` with
+`JSON_JAR` set to the local org.json jar and `JAVA_HOME` set to a JDK 17
+folder. This exercises both document readers and writers with disposable
+saves. Android header policy is simulated on the host. Before release,
+check a real Drive upload and download both ways, reload inside the game,
+and test older states with backups on actual devices.

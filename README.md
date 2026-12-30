@@ -11,6 +11,7 @@ the way you like and pick up where you left off. No ads, subscriptions or accoun
 [Other downloads](https://dmikey.github.io/cara/#get-cara) ·
 [GitHub releases](https://github.com/dmikey/cara/releases) ·
 [Changelog](CHANGELOG.md) ·
+[Google Drive saves](#google-drive-saves) ·
 [Documentation](#documentation) ·
 [Report an issue](https://github.com/dmikey/cara/issues)
 
@@ -132,19 +133,50 @@ Menu paths below are for iPhone and iPad unless noted.
 
 Game compatibility, performance, and available features vary by platform.
 
+## Google Drive saves
+
+Move your **in-game progress** between iPhone, iPad and Android. Sync is manual.
+Use a Cara build with **Google Drive saves** on both devices. Games and
+[save states](#portable-save-states-v2) stay separate.
+
+1. **Install Google Drive** from the [App Store](https://apps.apple.com/app/google-drive/id507874739)
+   or [Google Play](https://play.google.com/store/apps/details?id=com.google.android.apps.docs).
+   Open Drive and sign in with the same account on both devices.
+2. **On iPhone or iPad**, open **Files → Browse → … → Edit**, turn on
+   **Google Drive** and tap **Done**. [Apple’s Files guide](https://support.apple.com/en-us/102238)
+   shows where to find it. If Cara already uses an iCloud folder, disconnect
+   folder sync in Cara before switching.
+3. **Start on the device with your latest progress.** Save from the game’s own
+   menu, then close the game. Open **Google Drive saves** using the table below.
+   Create **Cara Saves.zip** in Google Drive **once** and wait for it to upload.
+4. **On the other device**, open the same ZIP in Cara. Review the changes,
+   sync, then start the game normally and load your in-game save.
+
+| Device | Where to go in Cara | First device only | Use the same ZIP again |
+| --- | --- | --- | --- |
+| iPhone or iPad | Settings → Library & storage → Google Drive saves | Create save file | Sync existing save file |
+| Android | Library → ⋮ → Google Drive saves | Create new save ZIP | Open existing save ZIP, then Sync now when available |
+
+**When switching devices**, save and close the game, sync on the device you
+just used, wait for Drive to finish, then sync on the next device before playing.
+If progress differs, choose the device copy or the ZIP copy you want to keep.
+That choice applies to **all conflicting files**. Cancel if you’re unsure.
+Keep the ZIP private. [Save and recovery details](docs/save-states.md#moving-in-game-saves-with-google-drive)
+
 ## Portable save states v2
 
-Save on an Apple silicon Mac with JIT and pick up on an iPhone or iPad with
-FastInterp, or go the other way. Both devices need a build with v2 support,
+A save state captures the exact moment you paused. Compatible builds on
+Apple silicon Macs, iPhone, iPad and 64-bit ARM Android devices can share
+these snapshots. Copy the `.carastate` file separately and keep the original
+until you’ve checked your progress. Both devices need v2 support,
 the same game revision, matching game data and the same 3DS system mode.
-The file extension stays `.carastate`.
 
 To upgrade a supported older state, load it with the original CPU backend,
 check your progress and save to a new slot. Cara checks replacement files
 before committing them and keeps a local recovery copy. Keep your regular
 in-game saves too.
 
-[Upgrade or recover a save state](docs/save-states.md#portable-v2-on-apple-silicon)
+[Upgrade or recover a save state](docs/save-states.md#portable-v2-on-apple-silicon-and-android-arm64)
 
 ## Launch Cara from Daijishō on Android
 
