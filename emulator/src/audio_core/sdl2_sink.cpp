@@ -2,6 +2,7 @@
 // Licensed under GPLv2 or any later version
 // Refer to the license.txt file included.
 
+#include <algorithm>
 #include <string>
 #include <vector>
 #include <SDL.h>
@@ -81,17 +82,28 @@ unsigned int SDL2Sink::GetNativeSampleRate() const {
 }
 
 void SDL2Sink::SetCallback(std::function<void(s16*, std::size_t)> cb) {
-    impl->cb = cb;
+    // SDL invokes Callback on its audio thread. Replace the function only
+    // while that thread is stopped, including when a game is closing.
+    if (impl->audio_device_id) SDL_LockAudioDevice(impl->audio_device_id);
+    impl->cb = std::move(cb);
+    if (impl->audio_device_id) SDL_UnlockAudioDevice(impl->audio_device_id);
 }
 
 void SDL2Sink::Impl::Callback(void* impl_, u8* buffer, int buffer_size_in_bytes) {
     Impl* impl = reinterpret_cast<Impl*>(impl_);
-    if (!impl || !impl->cb)
+    if (!impl || !impl->cb) {
+        std::fill_n(buffer, buffer_size_in_bytes, 0);
         return;
+    }
 
     const size_t num_frames = buffer_size_in_bytes / (2 * sizeof(s16));
 
-    impl->cb(reinterpret_cast<s16*>(buffer), num_frames);
+    try {
+        impl->cb(reinterpret_cast<s16*>(buffer), num_frames);
+    } catch (...) {
+        // Never unwind through SDL's C audio callback or play stale samples.
+        std::fill_n(buffer, buffer_size_in_bytes, 0);
+    }
 #ifdef CARA_MAC_AUDIO_TAP
     if (const auto tap = Cara::Recording::audio_tap.load())
         tap(buffer, buffer_size_in_bytes, impl->sample_rate);
