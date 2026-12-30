@@ -59,7 +59,7 @@ bool Begin(int w, int h, Clock::time_point start) {
 }
 
 using Composer = bool (^)(NSData*, int, int, CVPixelBufferRef);
-void Picture(NSData* data, int w, int h, Clock::time_point now, Composer compose = nullptr) {
+void Picture(NSData* data, int w, int h, Clock::time_point now, Composer compose = nullptr, CVPixelBufferRef repeated = nullptr) {
     if (failure || (!writer && !Begin(compose ? 1920 : w, compose ? 1080 : h, now))) return;
     if (!video.readyForMoreMediaData && !hasFrame) {
         // The first LCD image defines the beginning of the movie. Wait on the
@@ -75,17 +75,20 @@ void Picture(NSData* data, int w, int h, Clock::time_point now, Composer compose
     }
     if (!video.readyForMoreMediaData) return;
     CVPixelBufferRef buffer = nullptr;
-    if (!pixels.pixelBufferPool || CVPixelBufferPoolCreatePixelBuffer(nullptr,pixels.pixelBufferPool,&buffer)) {
+    if (repeated) {
+        buffer = CVPixelBufferRetain(repeated);
+    } else if (!pixels.pixelBufferPool || CVPixelBufferPoolCreatePixelBuffer(nullptr,pixels.pixelBufferPool,&buffer)) {
         if (!hasFrame) failure = @"Could not allocate the first movie frame.";
         return;
     }
-    if (compose) {
+    // A retained immutable output only needs a new presentation time.
+    if (!repeated && compose) {
         if (!compose(data, w, h, buffer)) {
             failure = @"Could not compose the game screens.";
             CVPixelBufferRelease(buffer);
             return;
         }
-    } else {
+    } else if (!repeated) {
         if (CVPixelBufferLockBaseAddress(buffer,0)) {
             if (!hasFrame) failure = @"Could not access the first movie frame.";
             CVPixelBufferRelease(buffer);

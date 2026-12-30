@@ -3,25 +3,83 @@
 #import <OpenGLES/ES3/glext.h>
 #import <UIKit/UIKit.h>
 #import <CoreImage/CoreImage.h>
+#import <Metal/Metal.h>
+#include <memory>
 #include "game_movie.h"
 #include "cara/apple_movie.inl"
 
 namespace Cara::Movie {
 namespace {
 std::atomic<bool> finishing{};
+using Time = std::chrono::steady_clock;
+static const bool profileMovie = std::getenv("CARA_PROFILE_MOVIE") != nullptr;
+struct MovieTime {
+    std::atomic<uint64_t> count{}, total{}, peak{};
+    void add(Time::time_point start) {
+        auto ns = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(Time::now()-start).count());
+        ++count;
+        total += ns;
+        // Single producer per stage.
+        if (ns > peak.load()) peak.store(ns);
+    }
+    NSArray* report() {
+        return @[@(count.exchange(0)), @(total.exchange(0)), @(peak.exchange(0))];
+    }
+};
+MovieTime capture, retire, backlog, setup, compose, render, writerTail, finalize, compareLCD, reusedFrame;
+static const bool reuseLCD = std::getenv("CARA_MOVIE_EXACT_REUSE") != nullptr;
+CVPixelBufferRef previousOutput{};
+NSMutableData* previousLCD;
+NSString* previousBar;
+struct MovieScope {
+    MovieTime& time;
+    Time::time_point begin = profileMovie ? Time::now() : Time::time_point{};
+    ~MovieScope() { if (profileMovie) time.add(begin); }
+};
 // The session owns its composition until FinishMovie has drained the serial writer.
 bool widescreen, insetLeft, includeStats, limitCapture;
 CIContext* context;
-CIImage *mask, *border, *bar;
+UIImage *mask, *border, *bar;
 NSString *stats, *drawnStats;
 
-CIImage* Artwork(CGSize size, void (^paint)(CGContextRef)) {
+// Serial writer only. The source fence has signalled. Never retain a GL
+// slot past this job, and never modify an output after handing it to AVFoundation.
+bool SameLCD(CVPixelBufferRef src, int w, int h) {
+    MovieScope check{compareLCD};
+    if (w!=400 || h!=480 || CVPixelBufferIsPlanar(src) ||
+        CVPixelBufferGetPixelFormatType(src)!=kCVPixelFormatType_32BGRA ||
+        CVPixelBufferGetWidth(src)!=size_t(w) || CVPixelBufferGetHeight(src)!=size_t(h) ||
+        CVPixelBufferLockBaseAddress(src,kCVPixelBufferLock_ReadOnly)) {
+        previousLCD=nil;
+        return false;
+    }
+    const auto* bytes=static_cast<const uint8_t*>(CVPixelBufferGetBaseAddress(src));
+    const size_t pitch=CVPixelBufferGetBytesPerRow(src);
+    const size_t row=w*4;
+    bool equal=false;
+    if (bytes && pitch>=row) {
+        equal=previousOutput && previousLCD.length==row*h &&
+            (!includeStats || stats==previousBar || [stats isEqualToString:previousBar]);
+        if (!previousLCD) previousLCD=[NSMutableData dataWithLength:row*h];
+        auto* copy=static_cast<uint8_t*>(previousLCD.mutableBytes);
+        for (int y=0;copy && y<h;++y) {
+            if (equal && !std::memcmp(copy+y*row,bytes+y*pitch,row)) continue;
+            equal=false;
+            std::memcpy(copy+y*row,bytes+y*pitch,row);
+        }
+        previousBar=stats;
+    } else previousLCD=nil;
+    CVPixelBufferUnlockBaseAddress(src,kCVPixelBufferLock_ReadOnly);
+    return equal;
+}
+
+UIImage* Artwork(CGSize size, void (^paint)(CGContextRef)) {
     UIGraphicsImageRendererFormat* format=[UIGraphicsImageRendererFormat defaultFormat];
     format.scale=1;
     format.preferredRange=UIGraphicsImageRendererFormatRangeStandard;
     UIGraphicsImageRenderer* renderer=[[UIGraphicsImageRenderer alloc] initWithSize:size format:format];
     UIImage* image=[renderer imageWithActions:^(UIGraphicsImageRendererContext* c){ paint(c.CGContext); }];
-    return [CIImage imageWithCGImage:image.CGImage];
+    return image;
 }
 
 CIImage* Position(CIImage* image, CGRect crop, CGFloat x, CGFloat y, CGFloat scale) {
@@ -29,11 +87,16 @@ CIImage* Position(CIImage* image, CGRect crop, CGFloat x, CGFloat y, CGFloat sca
         CGAffineTransformMake(scale,0,0,scale,x-crop.origin.x*scale,y-crop.origin.y*scale)];
 }
 
+MovieTime gpuWait, gpuPass;
+static const bool useGPU=std::getenv("CARA_MOVIE_GPU") != nullptr;
+#include "movie_compositor.inl"
+std::shared_ptr<MovieCompositor> compositor;
+
 bool Compose(NSData* data, int w, int h, CVPixelBufferRef buffer, CVPixelBufferRef shared) {
     if (w<=0 || w%400 || h!=w/400*480 || (!shared && data.length!=size_t(w)*h*4)) return false;
+    MovieScope compositionTime{compose};
     const int factor=w/400;
-    if (!context) {
-        context=[CIContext contextWithOptions:@{kCIContextCacheIntermediates:@NO}];
+    if (!mask || !border) {
         mask=Artwork(CGSizeMake(400,300),^(CGContextRef) {
             [UIColor.whiteColor setFill];
             [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0,0,400,300) cornerRadius:16] fill];
@@ -44,23 +107,7 @@ bool Compose(NSData* data, int w, int h, CVPixelBufferRef buffer, CVPixelBufferR
             [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(29,29,406,306) cornerRadius:19] fill];
         });
     }
-    if (!context || !mask || !border) return false;
-    CIImage* raw=shared ? [CIImage imageWithCVPixelBuffer:shared options:@{kCIImageColorSpace:NSNull.null}] : [CIImage imageWithBitmapData:data bytesPerRow:w*4 size:CGSizeMake(w,h)
-                                      format:kCIFormatRGBA8 colorSpace:nil];
-    CIImage* lcd=[(shared ? raw : [raw imageByApplyingOrientation:kCGImagePropertyOrientationDownMirrored]) imageBySettingAlphaOneInExtent:raw.extent];
-    // Preserve 5:3 and 4:3. Crop out the lower LCD's two 40-pixel gutters.
-    CIImage* main=Position(lcd,CGRectMake(0,h/2,w,h/2),60,0,1800.0/w);
-    CIImage* touch=Position(lcd,CGRectMake(40*factor,0,320*factor,h/2),0,0,1.25/factor);
-    CIImage* rounded=[touch imageByApplyingFilter:@"CIBlendWithAlphaMask"
-        withInputParameters:@{kCIInputMaskImageKey:mask,kCIInputBackgroundImageKey:
-            [CIImage imageWithColor:[CIColor colorWithRed:0 green:0 blue:0 alpha:0]]}];
-    CGFloat x=insetLeft?32:1488;
-    CIImage* result=[main imageByCompositingOverImage:[CIImage imageWithColor:
-        [CIColor colorWithRed:.035 green:.047 blue:.065]]];
-    result=[[border imageByApplyingTransform:CGAffineTransformMakeTranslation(x-32,0)]
-        imageByCompositingOverImage:result];
-    result=[[rounded imageByApplyingTransform:CGAffineTransformMakeTranslation(x,32)]
-        imageByCompositingOverImage:result];
+    if (!mask || !border) return false;
     if (includeStats && stats) {
         if (![drawnStats isEqual:stats]) {
             drawnStats=stats;
@@ -73,10 +120,35 @@ bool Compose(NSData* data, int w, int h, CVPixelBufferRef buffer, CVPixelBufferR
                 [stats drawAtPoint:CGPointMake(20,11) withAttributes:style];
             });
         }
-        result=[[bar imageByApplyingTransform:CGAffineTransformMakeTranslation(88,998)]
+    }
+    if (shared && compositor && compositor->ready.load(std::memory_order_acquire)) {
+        MovieScope pass{gpuPass};
+        if (compositor->Draw(shared,buffer,includeStats && stats ? bar : nil)) return true;
+    }
+    if (!context) context=[CIContext contextWithOptions:@{kCIContextCacheIntermediates:@NO}];
+    if (!context) return false;
+    CIImage* raw=shared ? [CIImage imageWithCVPixelBuffer:shared options:@{kCIImageColorSpace:NSNull.null}] : [CIImage imageWithBitmapData:data bytesPerRow:w*4 size:CGSizeMake(w,h)
+                                      format:kCIFormatRGBA8 colorSpace:nil];
+    CIImage* lcd=[(shared ? raw : [raw imageByApplyingOrientation:kCGImagePropertyOrientationDownMirrored]) imageBySettingAlphaOneInExtent:raw.extent];
+    // Preserve 5:3 and 4:3. Crop out the lower LCD's two 40-pixel gutters.
+    CIImage* main=Position(lcd,CGRectMake(0,h/2,w,h/2),60,0,1800.0/w);
+    CIImage* touch=Position(lcd,CGRectMake(40*factor,0,320*factor,h/2),0,0,1.25/factor);
+    CIImage* rounded=[touch imageByApplyingFilter:@"CIBlendWithAlphaMask"
+        withInputParameters:@{kCIInputMaskImageKey:[CIImage imageWithCGImage:mask.CGImage],kCIInputBackgroundImageKey:
+            [CIImage imageWithColor:[CIColor colorWithRed:0 green:0 blue:0 alpha:0]]}];
+    CGFloat x=insetLeft?32:1488;
+    CIImage* result=[main imageByCompositingOverImage:[CIImage imageWithColor:
+        [CIColor colorWithRed:.035 green:.047 blue:.065]]];
+    result=[[[CIImage imageWithCGImage:border.CGImage] imageByApplyingTransform:CGAffineTransformMakeTranslation(x-32,0)]
+        imageByCompositingOverImage:result];
+    result=[[rounded imageByApplyingTransform:CGAffineTransformMakeTranslation(x,32)]
+        imageByCompositingOverImage:result];
+    if (includeStats && stats) {
+        result=[[[CIImage imageWithCGImage:bar.CGImage] imageByApplyingTransform:CGAffineTransformMakeTranslation(88,998)]
             imageByCompositingOverImage:result];
     }
     if (!result) return false;
+    MovieScope renderTime{render};
     [context render:result toCVPixelBuffer:buffer bounds:CGRectMake(0,0,1920,1080) colorSpace:nil];
     return true;
 }
@@ -114,6 +186,21 @@ NSString* StartRecording() {
     limitCapture=widescreen && [prefs boolForKey:@"movieLimit30"];
     insetLeft=[prefs boolForKey:@"movieInsetLeft"];
     includeStats=widescreen && [prefs boolForKey:@"movieShowFPS"];
+    if (useGPU && widescreen) {
+        // The writer can encode frame one with Core Image while Metal builds.
+        // Keep an in-flight build alive if the user stops immediately.
+        auto job=std::make_shared<MovieCompositor>();
+        compositor=job;
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0), ^{
+            @autoreleasepool {
+                const auto start=Time::now();
+                bool ok=job->Prepare();
+                job->buildNs.store(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    Time::now()-start).count());
+                job->ready.store(ok,std::memory_order_release);
+            }
+        });
+    }
     Cara::Recording::Start([folder URLByAppendingPathComponent:name]);
     return nil;
 }
@@ -141,7 +228,22 @@ void Finish(void (^completion)(NSString*, NSURL*)) {
     task = [app beginBackgroundTaskWithName:@"Save gameplay" expirationHandler:endTask];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         @autoreleasepool {
+            const auto finishStart=Time::now();
             NSString* error = Cara::Recording::FinishMovie();
+            if (previousOutput) { CVPixelBufferRelease(previousOutput); previousOutput=nullptr; }
+            const uint64_t buildNs=compositor ? compositor->buildNs.load() : 0;
+            compositor.reset();
+            previousBar=nil;
+            previousLCD=nil;
+            if (profileMovie) {
+                finalize.add(finishStart);
+                NSDictionary* times=@{@"prepare":@[@1,@(buildNs),@(buildNs)], @"gpu":gpuPass.report(), @"gpuWait":gpuWait.report(), @"compare":compareLCD.report(), @"repeat":reusedFrame.report(), @"capture":capture.report(), @"retire":retire.report(),
+                    @"backlog":backlog.report(), @"setup":setup.report(), @"compose":compose.report(), @"render":render.report(),
+                    @"writer":writerTail.report(), @"finalize":finalize.report()};
+                NSURL* docs=[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
+                [[NSJSONSerialization dataWithJSONObject:times options:0 error:nil]
+                    writeToURL:[docs URLByAppendingPathComponent:@"cara/movie-profile.json"] atomically:YES];
+            }
             dispatch_async(dispatch_get_main_queue(), ^{
                 context=nil; mask=nil; border=nil; bar=nil; stats=nil; drawnStats=nil;
                 finishing.store(false);
@@ -237,6 +339,7 @@ thread_local Pool pool;
 void Retire(bool drain) {
     while (pool.waiting) {
         auto& slot=pool.slots[pool.read];
+        MovieScope poll{retire};
         const auto status=glClientWaitSync(slot.fence,drain?GL_SYNC_FLUSH_COMMANDS_BIT:0,drain?1000000000ULL:0);
         if (!drain && status==GL_TIMEOUT_EXPIRED) break;
         glDeleteSync(slot.fence);
@@ -246,13 +349,30 @@ void Retire(bool drain) {
         const int w=pool.w,h=pool.h;
         CVPixelBufferRef src=CVPixelBufferRetain(slot.pixels);
         dispatch_semaphore_t gate=slot.freeSlot;
+        const auto enqueued=profileMovie ? Time::now() : Time::time_point{};
         dispatch_async(queue, ^{
             @autoreleasepool {
                 if (session.load()==token) {
                     if (status==GL_WAIT_FAILED || status==GL_TIMEOUT_EXPIRED) failure=@"Screen capture timed out.";
-                    else Picture(nil,w,h,stamp,^bool(NSData*,int,int,CVPixelBufferRef out) {
-                        return Compose(nil,w,h,out,src);
-                    });
+                    else {
+                        if (profileMovie) backlog.add(enqueued);
+                        const bool repeat=reuseLCD && SameLCD(src,w,h);
+                        const auto begin=profileMovie ? Time::now() : Time::time_point{};
+                        if (!repeat && previousOutput) {
+                            CVPixelBufferRelease(previousOutput);
+                            previousOutput=nullptr;
+                        }
+                        __block auto tail=begin;
+                        Picture(nil,w,h,stamp,^bool(NSData*,int,int,CVPixelBufferRef out) {
+                            if (profileMovie) setup.add(begin);
+                            const bool ok=Compose(nil,w,h,out,src);
+                            if (ok && reuseLCD && previousLCD) previousOutput=CVPixelBufferRetain(out);
+                            if (profileMovie) tail=Time::now();
+                            return ok;
+                        },repeat ? previousOutput : nullptr);
+                        if (profileMovie && repeat) reusedFrame.add(begin);
+                        if (profileMovie && tail!=begin) writerTail.add(tail);
+                    }
                 }
                 CVPixelBufferRelease(src);
                 dispatch_semaphore_signal(gate);
@@ -280,6 +400,11 @@ static bool Allocate(int w,int h) {
     if (!gl || CVOpenGLESTextureCacheCreate(nullptr,nullptr,gl,nullptr,&pool.cache)) return false;
     NSDictionary* attrs=@{(id)kCVPixelBufferIOSurfacePropertiesKey:@{},
                           (id)kCVPixelBufferOpenGLESCompatibilityKey:@YES};
+    if (useGPU) {
+        NSMutableDictionary* metalAttrs=[attrs mutableCopy];
+        metalAttrs[(id)kCVPixelBufferMetalCompatibilityKey]=@YES;
+        attrs=metalAttrs;
+    }
     pool.w=w; pool.h=h;
     pool.capacity=w==400 ? 5 : 3;
     for (unsigned i=0;i<pool.capacity;++i) {
@@ -338,6 +463,7 @@ static bool CopyLCDs(int w,int h,unsigned long token,Clock::time_point now) {
 // The caller binds the stacked LCD framebuffer before presentation scaling or skin overlays.
 void ReadLCDs(int w, int h) {
     using namespace Cara::Recording;
+    MovieScope sample{capture};
     const auto token = session.load();
     if (!token || finishing.load()) return;
     // Only the GLES presentation thread advances this clock. Always take frame one.

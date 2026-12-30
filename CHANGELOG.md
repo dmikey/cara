@@ -2,7 +2,7 @@
 
 ## Latest changes
 
-### Apple development builds
+### Apple devices
 
 - Record both screens in a 1080p widescreen MP4 on iPhone and iPad. Choose which side shows the smaller screen and whether to include the FPS bar. Your play layout stays the same. On iPhone, recordings default to 30 fps to leave more time for gameplay. You can turn off the limit in General.
 

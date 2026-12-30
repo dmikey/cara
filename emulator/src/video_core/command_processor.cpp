@@ -35,7 +35,7 @@
 #include "core/memory.h"
 #include "core/settings.h"
 #include "core/tracer/recorder.h"
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
 #include "cara/pica_repeat_instances.h"
 #endif
 #include "video_core/command_processor.h"
@@ -546,7 +546,7 @@ static void ExecuteSoftwareDraw(bool is_indexed, [[maybe_unused]] bool accelerat
         VideoCore::Rasterizer()->DrawTriangles();
 }
 
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
 static void SetRepeatList(PAddr base, size_t size, const u32* head) {
     using namespace Cara::RepeatInstances;
     if (!Enabled()) return;
@@ -566,8 +566,15 @@ static const u32* FindRepeatedTrigger(u32 trigger) {
     if (!list_range.Valid() || !list.current_ptr || !list.head_ptr ||
         g_debug_context || Cara::GuestGPUTrace::Enabled()) return nullptr;
     const auto topology = g_state.primitive_assembler.GetTopology();
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    // Expanded strips and fans can repeat only after an explicit restart.
+    bool independent = topology == PipelineRegs::TriangleTopology::List ||
+                       topology == PipelineRegs::TriangleTopology::Shader;
+    if (regs.pipeline.num_vertices < 3) return nullptr;
+#else
     if (topology != PipelineRegs::TriangleTopology::List && topology != PipelineRegs::TriangleTopology::Shader)
         return nullptr;
+#endif
     if (topology == PipelineRegs::TriangleTopology::Shader && regs.pipeline.variable_primitive)
         return nullptr;
     const auto* cursor = list.current_ptr;
@@ -579,8 +586,24 @@ static const u32* FindRepeatedTrigger(u32 trigger) {
         const CommandHeader header{*cursor++};
         const unsigned id = header.cmd_id;
         const unsigned extra = header.extra_data_length;
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        // Grouping increments the register only for subsequent words.
+        if ((header.group_commands && extra) || extra > end - cursor) {
+            ++proof[9];
+            return nullptr;
+        }
+#else
         if (header.group_commands || extra > end - cursor) return nullptr;
+#endif
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        if (id == trigger && !extra) return independent ? cursor : nullptr;
+        if (id == PICA_REG_INDEX(pipeline.restart_primitive) && !extra) {
+            independent = true;
+            continue;
+        }
+#else
         if (id == trigger && !extra) return cursor;
+#endif
         if (id == PICA_REG_INDEX(vs.uniform_setup.set_value[0])) {
             // Only whole float32 vectors. The real writer consumes W,Z,Y,X.
             if (header.parameter_mask != 15 || (extra + 1) % 4 ||
@@ -588,7 +611,12 @@ static const u32* FindRepeatedTrigger(u32 trigger) {
             for (unsigned i = 0; i <= extra; ++i) {
                 const float live = g_state.vs.uniforms.f[uniform_index + i / 4][3 - i % 4].ToFloat32();
                 const u32 word = i == 0 ? first : cursor[i - 1];
-                if (std::memcmp(&live, &word, sizeof(word))) return nullptr;
+                if (std::memcmp(&live, &word, sizeof(word))) {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+                    ++proof[10];
+#endif
+                    return nullptr;
+                }
             }
             uniform_index += (extra + 1) / 4;
             cursor += extra;
@@ -619,7 +647,12 @@ static const u32* FindRepeatedTrigger(u32 trigger) {
         case PICA_REG_INDEX(pipeline.triangle_topology): {
             for (unsigned byte = 0; byte < 4; ++byte)
                 if ((header.parameter_mask & (1u << byte)) &&
-                    ((first ^ regs.reg_array[id]) & (0xffu << (8 * byte)))) return nullptr;
+                    ((first ^ regs.reg_array[id]) & (0xffu << (8 * byte)))) {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+                    ++proof[11];
+#endif
+                    return nullptr;
+                }
             break;
         }
         default: return nullptr;
@@ -632,6 +665,10 @@ static const u32* FindRepeatedTrigger(u32 trigger) {
     using namespace Cara::RepeatInstances;
     const auto* next = FindRepeatedTrigger(trigger);
     if (!next) return VideoCore::Rasterizer()->AccelerateDrawBatch(indexed);
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    ++proof[0];
+    if (g_state.regs.framebuffer.IsShadowRendering()) ++proof[8];
+#endif
     Pair pair{};
     pair.commands = list_range;
     pair.allowed = true;
@@ -818,7 +855,7 @@ static void WritePicaReg(u32 id, u32 value, u32 mask, VideoCore::RasterizerInter
         u32* head_ptr = (u32*)VideoCore::Memory()->GetPhysicalPointer(redirected_base);
         g_state.cmd_list.head_ptr = g_state.cmd_list.current_ptr = head_ptr;
         g_state.cmd_list.length = regs.pipeline.command_buffer.GetSize(index) / sizeof(u32);
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
         SetRepeatList(redirected_base, g_state.cmd_list.length * sizeof(u32), head_ptr);
 #endif
         if (Cara::GuestGPUTrace::IsOwner() && Cara::GuestGPUTrace::command_origins_enabled)
@@ -916,7 +953,7 @@ static void WritePicaReg(u32 id, u32 value, u32 mask, VideoCore::RasterizerInter
             break;
         }
 #endif
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
         if (Cara::RepeatInstances::Enabled() && scalar_packet && !command_hooks) {
             if (Cara::RepeatInstances::skip == g_state.cmd_list.current_ptr) {
                 Cara::RepeatInstances::skip = nullptr;
@@ -1198,7 +1235,7 @@ void ProcessCommandList(PAddr list, u32 size) {
     g_state.cmd_list.addr = list;
     g_state.cmd_list.head_ptr = g_state.cmd_list.current_ptr = buffer;
     g_state.cmd_list.length = size / sizeof(u32);
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
     SetRepeatList(list, size, buffer);
     SCOPE_EXIT({ Cara::RepeatInstances::skip = nullptr; Cara::RepeatInstances::list_range = {}; });
 #endif

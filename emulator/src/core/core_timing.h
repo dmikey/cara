@@ -192,6 +192,14 @@ public:
 
         s64 GetDowncount() const;
 
+        // FastInterp checks this after every decoded block. Read the live
+        // budget even on a warm chain, since a guest access can shorten it.
+        bool BudgetExhausted(u64 ticks) const {
+            if (downcount <= 0) return true;
+            if (cpu_clock_scale == 1.0) return ticks >= static_cast<u64>(downcount);
+            return ticks >= static_cast<u64>(GetDowncount());
+        }
+
         void ForceExceptionCheck(s64 cycles);
 
         void MoveEvents();

@@ -28,6 +28,10 @@ struct Pair {
         return true;
     }
 };
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+inline thread_local std::uint64_t second_vertices{};
+inline thread_local std::array<std::uint64_t, 13> proof{};
+#endif
 inline thread_local Pair* pending = nullptr;
 inline thread_local const std::uint32_t* skip = nullptr;
 inline thread_local Range list_range;

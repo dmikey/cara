@@ -11,7 +11,7 @@ static void Require(bool condition, const char* message) {
 
 int main() {
     try {
-        for (unsigned percent : {25u, 50u, 70u, 75u, 100u}) {
+        for (unsigned percent : {25u, 50u, 70u, 75u, 100u, 133u, 400u}) {
             Core::Timing timing;
             timing.UpdateClockSpeed(percent);
             for (unsigned core = 0; core < 4; ++core) {
@@ -19,8 +19,16 @@ int main() {
                 timer->Advance(10000);
                 const auto budget = timer->GetDowncount();
                 Require(std::abs(budget - 100 * s64(percent)) <= 1, "Wrong CPU budget");
-                for (unsigned cycle = 0; cycle < percent * 100; ++cycle) timer->AddTicks(1);
+                for (unsigned cycle = 0; cycle < percent * 100; ++cycle) {
+                    const auto remaining = timer->GetDowncount();
+                    if (remaining > 0)
+                        Require(!timer->BudgetExhausted(u64(remaining - 1)), "Early block exit");
+                    Require(timer->BudgetExhausted(remaining > 0 ? u64(remaining) : 0), "Late block exit");
+                    timer->AddTicks(1);
+                }
                 Require(std::abs(timer->GetTicks() - 10000) <= 1, "Fractional clock drift");
+                timer->AddTicks(100);
+                Require(timer->BudgetExhausted(0), "Negative budget allowed chaining");
             }
         }
         for (unsigned percent : {25u, 50u, 75u, 100u}) {

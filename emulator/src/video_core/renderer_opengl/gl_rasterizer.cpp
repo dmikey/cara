@@ -69,6 +69,8 @@
 
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
 #include "video_core/renderer_opengl/gl_draw_batch_trace.h"
+#endif
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
 #include "cara/pica_repeat_instances.h"
 #endif
 
@@ -894,8 +896,12 @@ bool RasterizerOpenGL::AccelerateDrawBatch(bool is_indexed) {
     const auto& regs = Pica::g_state.regs;
     // Draw() already treats this unsupported pass as handled. Avoid building
     // vertex shaders for a pass that will return without submitting geometry.
-    if (regs.framebuffer.IsShadowRendering() && !AllowShadow)
+    if (regs.framebuffer.IsShadowRendering() && !AllowShadow) {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        if (Cara::RepeatInstances::pending) ++Cara::RepeatInstances::proof[12];
+#endif
         return true;
+    }
 #if defined(__ANDROID__) && defined(CARA_GL_CONTEXT_DISPATCH)
     using CommandQueue::Backlog::Source;
     CommandQueue::Backlog::Scope source_scope(regs.lighting.disable ? Source::UnlitPica : Source::LitPica,
@@ -1089,7 +1095,7 @@ bool RasterizerOpenGL::PrepareIOSPackedVertices(const IOSVertexInputLayout& layo
         }
     }
     ranges.SortAndMerge();
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
     if (auto* pair = Cara::RepeatInstances::pending) {
         const u64 ix = base + pipeline.index_array.offset;
         pair->Read({ix, ix + u64(pipeline.num_vertices) * (pipeline.index_array.format ? 2 : 1)});
@@ -1714,6 +1720,29 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
             // Only swap unused entries within this exact format/height class.
             // Complete entries move together: textures, shadows and ownership.
             // No GL resource is changed; each entry remains single-use this frame.
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+            // Unlit, directly indexed draws store the checked indices in an EBO,
+            // not the sampler used by the expanded path. Match both shadows and
+            // move the whole unused entry, including its EBO, before binding.
+            static const bool reuse_direct_order = [] {
+                const char* value = std::getenv("CARA_DIRECT_ORDER_REUSE");
+                return value && std::strcmp(value, "1") == 0;
+            }();
+            if (reuse_direct_order && order_reuse_enabled && upload_reuse_enabled &&
+                raw_inputs && ios_direct_vertex_reuse && !ios_lit_pair_vertex_reuse &&
+                !ios_feedback_vertex_reuse && !resize_storage) {
+                Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::VertexReuseCheck);
+                const auto match = IOSVertexUploadOrderReuse::Find(
+                    pool, ordinal, 4, input_data, input_bytes, element_indices.data(), element_bytes,
+                    [rows](const IOSVertexUpload& entry) {
+                        return entry.rows == rows && entry.texture.handle && entry.elements.handle;
+                    });
+                order_reuse_checked = true;
+                order_reuse_input = match.input_equal;
+                order_reuse_index = match.index_equal;
+                if (match.selected != ordinal) std::swap(pool[ordinal], pool[match.selected]);
+            }
+#endif
             if (order_reuse_enabled && upload_reuse_enabled && raw_inputs &&
                 !ios_direct_vertex_reuse && !ios_lit_pair_vertex_reuse &&
                 !ios_feedback_vertex_reuse && !resize_storage) {
@@ -2015,8 +2044,14 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
                                input_indices.size()*sizeof(u16), element_indices.data(), element_bytes);
     };
 #endif
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
     auto* instance_pair = Cara::RepeatInstances::pending;
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    if (instance_pair) {
+        ++Cara::RepeatInstances::proof[6];
+        if (instance_pair->allowed) ++Cara::RepeatInstances::proof[7];
+    }
+#endif
     const bool instance = instance_pair && instance_pair->allowed && !ios_feedback_vertex_reuse &&
                           !state.draw.program_pipeline && !native_borrow_lease && !runtime_tev_words;
 #endif
@@ -2041,7 +2076,7 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
                         trace_batch(mode, count);
 #endif
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
                         if (instance) {
                             glDrawElementsInstanced(mode, static_cast<GLsizei>(count), GL_UNSIGNED_SHORT, nullptr, 2);
                             instance_pair->issued = true;
@@ -2074,7 +2109,7 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
 #if defined(__ANDROID__) && defined(CARA_ANDROID_GLES_ATLAS)
                 trace_batch(GL_TRIANGLES, triangles.size());
 #endif
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
                 if (instance) {
                     glDrawArraysInstanced(GL_TRIANGLES, 0, static_cast<GLsizei>(triangles.size()), 2);
                     instance_pair->issued = true;
@@ -2117,6 +2152,10 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
             }
         }
     }
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    if (instance_pair && instance_pair->issued)
+        Cara::RepeatInstances::second_vertices += triangles.size();
+#endif
     ++Common::FrameTiming::counters.gpu_vertex_draws;
     Common::FrameTiming::counters.gpu_vertices += triangles.size();
     Common::FrameTiming::counters.gpu_input_records += ios_vertex_input_records;
@@ -2770,7 +2809,7 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
     }
 #endif
     // Sync and bind the texture surfaces
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
     auto* pair = Cara::RepeatInstances::pending;
     auto disjoint_output = [&](Cara::RepeatInstances::Range range) {
         const auto clear = [&](const Surface& out) {
@@ -2779,10 +2818,21 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
         return range.Valid() && clear(color_surface) && clear(depth_surface);
     };
     if (pair) {
-        pair->allowed = pair->allowed && is_mali_gpu && accelerate && !shadow_rendering &&
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        ++Cara::RepeatInstances::proof[1];
+        if (pair->count) ++Cara::RepeatInstances::proof[2];
+#endif
+        pair->allowed = pair->allowed &&
+#ifdef CARA_ANDROID_GLES_ATLAS
+            is_mali_gpu &&
+#endif
+            accelerate && !shadow_rendering &&
             !native_plan && ios_indexed_vertex_inputs == 2 && pair->count != 0 &&
             (!color_surface || pair->Independent({color_surface->addr,color_surface->end})) &&
             (!depth_surface || pair->Independent({depth_surface->addr,depth_surface->end}));
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        if (pair->allowed) ++Cara::RepeatInstances::proof[3];
+#endif
     }
 #endif
     const auto pica_textures = regs.texturing.GetTextures();
@@ -2791,7 +2841,7 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                                      Common::FrameTiming::RenderBookkeepingProfileEnabled());
     for (unsigned texture_index = 0; texture_index < pica_textures.size(); ++texture_index) {
         const auto& texture = pica_textures[texture_index];
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
         if (pair && pair->allowed && texture.enabled && texture_index == 0 &&
             texture.config.type != Pica::TexturingRegs::TextureConfig::Texture2D)
             pair->allowed = false;
@@ -2891,7 +2941,7 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
             }
 #endif
             surface = res_cache.GetTextureSurface(texture);
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
             if (pair && pair->allowed) {
                 const auto independent = [&](const Surface& source) {
                     return source && disjoint_output({source->addr, source->end}) &&
@@ -2899,6 +2949,9 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                            (!depth_surface || depth_surface->texture.handle != source->texture.handle);
                 };
                 pair->allowed = independent(surface);
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+                if (!pair->allowed) ++Cara::RepeatInstances::proof[4];
+#endif
                 const auto levels = texture.config.lod.max_level.Value();
                 if (pair->allowed && levels) {
                     // Inspect the sources selected by the ordinary mip resolver.
@@ -2912,6 +2965,9 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
                         const auto& watcher = surface->level_watchers[level];
                         pair->allowed = watcher && watcher->IsValid() && independent(watcher->Get());
                     }
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+                    if (!pair->allowed) ++Cara::RepeatInstances::proof[5];
+#endif
                 }
             }
 #endif

@@ -63,6 +63,8 @@ extern "C" int __llvm_profile_write_file(void);
 #include "ios/report_gl.h"
 #include "video_core/renderer_opengl/gl_state.h"
 #include "video_core/renderer_opengl/gl_rasterizer.h"
+#include "video_core/renderer_opengl/gl_index_payload_reuse.h"
+#include "cara/pica_repeat_instances.h"
 #include "ios/gpu_vertex_self_test.h"
 #include "ios/gpu_state_self_test.h"
 #include "ios/gpu_depth_self_test.h"
@@ -3414,6 +3416,9 @@ static std::filesystem::path PedometerHistoryPath() {
                        << ",\"host_physical_memory_bytes\":" << NSProcessInfo.processInfo.physicalMemory
                        << ",\"vertex_upload_bank_budget_bytes\":" << timing.vertex_upload_bank_budget_bytes
                        << ",\"thermal_state\":" << long(NSProcessInfo.processInfo.thermalState)
+                       << ",\"low_power_mode\":" << int(NSProcessInfo.processInfo.lowPowerModeEnabled)
+                       << ",\"battery_level\":" << UIDevice.currentDevice.batteryLevel
+                       << ",\"battery_state\":" << long(UIDevice.currentDevice.batteryState)
                        << ",\"gpu_vertex_draws\":" << timing.gpu_vertex_draws
                        << ",\"cpu_vertex_draws\":" << timing.cpu_vertex_draws;
                 task_vm_info_data_t memory{}; mach_msg_type_number_t count=TASK_VM_INFO_COUNT;
@@ -3445,6 +3450,9 @@ static std::filesystem::path PedometerHistoryPath() {
         false;
 #endif
 #ifdef CARA_IOS_GLES
+    // Private per-process replay only. Respect normal HUD battery preferences.
+    if (std::getenv("CARA_BENCHMARK_FRAMES") && std::getenv("CARA_PROFILE_MOVIE"))
+        UIDevice.currentDevice.batteryMonitoringEnabled=YES;
     const BOOL recordFromFirstFrame=recordNextGame || std::getenv("CARA_RECORD_NEXT_GAME")!=nullptr;
     recordNextGame=NO;
     if (recordFromFirstFrame) {
@@ -3492,6 +3500,10 @@ static std::filesystem::path PedometerHistoryPath() {
         @autoreleasepool {
             Common::DetachedTasks tasks;
             FileUtil::SetUserPath(user);
+            // Diagnostic only, before the benchmark clock starts.
+            if (std::getenv("CARA_BENCHMARK_FRAMES") && std::getenv("CARA_TEST_THERMAL_START")) {
+                std::ofstream(user + "thermal-start.txt") << long(NSProcessInfo.processInfo.thermalState);
+            }
             // Clear reports before any self-test can fail, so stale results are
             // never mistaken for evidence from this launch.
             for (const char* name : {"benchmark-status.json","frame-timing.json","refresh-timing.csv","metal-refresh-cost.csv",
@@ -3542,6 +3554,10 @@ static std::filesystem::path PedometerHistoryPath() {
             const bool benchmark_paced=std::getenv("CARA_PACED_BENCHMARK")!=nullptr;
             bool pace_frames = !target_frames || benchmark_paced;
             Common::FrameTiming::counters = {};
+#ifdef CARA_IOS_GLES
+            Cara::RepeatInstances::second_vertices = 0;
+            Cara::RepeatInstances::proof = {};
+#endif
             const bool capture_refresh_timing = target_frames && std::getenv("CARA_REFRESH_TIMING");
             Common::FrameTiming::counters.enabled = capture_refresh_timing ||
                 std::getenv("CARA_FRAME_TIMING");
@@ -5060,6 +5076,27 @@ static std::filesystem::path PedometerHistoryPath() {
 #ifdef CARA_IOS_GLES
                            << ",\"gles_lossless_presentations\":" << emuWindow->gles_lossless_presentations
                            << ",\"eagl_multithreaded\":" << (emuWindow->graphics_context.isMultiThreaded ? "true" : "false")
+#ifdef CARA_IOS_GLES
+                           << ",\"pair_scan\":" << Cara::RepeatInstances::proof[0]
+                           << ",\"pair_shadow\":" << Cara::RepeatInstances::proof[8]
+                           << ",\"pair_group\":" << Cara::RepeatInstances::proof[9]
+                           << ",\"pair_uniform_change\":" << Cara::RepeatInstances::proof[10]
+                           << ",\"pair_state_change\":" << Cara::RepeatInstances::proof[11]
+                           << ",\"pair_shadow_skip\":" << Cara::RepeatInstances::proof[12]
+                           << ",\"pair_draw\":" << Cara::RepeatInstances::proof[1]
+                           << ",\"pair_range\":" << Cara::RepeatInstances::proof[2]
+                           << ",\"pair_target\":" << Cara::RepeatInstances::proof[3]
+                           << ",\"pair_reject_tex\":" << Cara::RepeatInstances::proof[4]
+                           << ",\"pair_reject_mip\":" << Cara::RepeatInstances::proof[5]
+                           << ",\"pair_submit\":" << Cara::RepeatInstances::proof[6]
+                           << ",\"pair_safe\":" << Cara::RepeatInstances::proof[7]
+                           << ",\"pair_candidates\":" << Common::FrameTiming::counters.repeat_candidates
+                           << ",\"pair_issued\":" << Common::FrameTiming::counters.repeat_issued
+                           << ",\"pair_vertices\":" << Cara::RepeatInstances::second_vertices
+                           << ",\"index_hits\":" << OpenGL::IndexPayloadReuse::stats.token_hits
+                           << ",\"index_bytes_avoided\":" << OpenGL::IndexPayloadReuse::stats.full_index_bytes_avoided
+                           << ",\"snapshot_bytes\":" << Common::FrameTiming::counters.packed_vertices_leased_bytes
+#endif
                            << ",\"gpu_vertex_draws\":" << Common::FrameTiming::counters.gpu_vertex_draws
                            << ",\"gpu_vertices\":" << Common::FrameTiming::counters.gpu_vertices
                            << ",\"cpu_vertex_draws\":" << Common::FrameTiming::counters.cpu_vertex_draws

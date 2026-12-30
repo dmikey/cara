@@ -1571,8 +1571,7 @@ chain:
     // budgets must not become huge unsigned values. SVC already flushes and
     // exits via done. This check does not flush pending ticks per block, so
     // MMIO inside a block still sees the existing batched timer visibility.
-    if (chain_budget_ &&
-        (halted_ || executed >= static_cast<u64>(std::max<s64>(timer->GetDowncount(), 0)))) {
+    if (chain_budget_ && (halted_ || timer->BudgetExhausted(executed))) {
         goto done;
     }
 
