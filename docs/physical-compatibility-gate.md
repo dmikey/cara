@@ -93,3 +93,34 @@ findings. GitHub runners do not contain the user's game library or a physical
 device, so CI runs the verifier's unit tests; a release must separately attach
 fresh physical replay receipts. Automatic device collection and screenshot
 review remain release-process work.
+
+## Run the release scene list
+
+Keep a private suite manifest on the test drive. Name the gameplay scenes that
+must complete for this release, then point each one at its own fresh replay,
+expectation, and approved visual review. A missing or failed scene makes the
+whole suite fail. The optional baseline field compares a scene to a previous
+verified run with the same device, settings, inputs, and cache state.
+
+```json
+{
+  "required_scenes": ["dq8-first-battle", "luigi-gadd-lab"],
+  "runs": [
+    {
+      "scene": "dq8-first-battle",
+      "folder": "/Volumes/Fast/private-qa/dq8/run-1",
+      "expect": "/Volumes/Fast/private-qa/dq8/expect.json",
+      "review": "/Volumes/Fast/private-qa/dq8/review.json"
+    }
+  ]
+}
+```
+
+```sh
+python3 tools/verify_compatibility_suite.py /Volumes/Fast/private-qa/release-scenes.json \
+  --output /Volumes/Fast/private-qa/release-results.json
+```
+
+The output contains scalar timing and pass/fail details, not screenshots or
+game data. It is a release check over scenes that have actually been played;
+it does not turn a short replay into a claim about the whole game.

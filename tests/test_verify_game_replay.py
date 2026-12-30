@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 from tools.verify_game_replay import ReplayFailure, compare_baseline, review_template, verify
+from tools.verify_compatibility_suite import verify_suite
 
 
 class ReplayGateTests(unittest.TestCase):
@@ -172,6 +173,27 @@ class ReplayGateTests(unittest.TestCase):
     def test_malformed_status_fails_cleanly(self):
         self.write('benchmark-status.json', [])
         self.fails('ARTIFACT')
+
+    def suite(self, required=None):
+        self.write('expect.json', self.expect)
+        self.write('review.json', self.review)
+        return verify_suite(dict(required_scenes=required or [self.expect['scene']],
+                                 runs=[dict(scene=self.expect['scene'],
+                                            folder=str(self.folder),
+                                            expect=str(self.folder/'expect.json'),
+                                            review=str(self.folder/'review.json'))]))
+
+    def test_release_suite_requires_all_named_gameplay_scenes(self):
+        result = self.suite(['battle-first-turn', 'second-title-gameplay'])
+        self.assertEqual(result['verdict'], 'FAIL')
+        self.assertEqual(result['scenes'][0]['verdict'], 'PASS')
+        self.assertEqual(result['scenes'][1]['category'], 'MISSING')
+
+    def test_release_suite_rejects_a_gpu_fault(self):
+        (self.folder/'console.log').write_text('GPU Address Fault\n')
+        result = self.suite()
+        self.assertEqual(result['verdict'], 'FAIL')
+        self.assertEqual(result['scenes'][0]['category'], 'GPU_FAULT')
 
 
 if __name__ == '__main__':
