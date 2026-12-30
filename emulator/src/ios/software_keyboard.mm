@@ -100,46 +100,55 @@ private:
                                      OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         }];
 
-        const std::weak_ptr<NativeKeyboard> weak = shared_from_this();
-        auto add = [&](unsigned button, NSString* fallback, UIAlertActionStyle style) {
-            NSString* label = button < request.button_text.size()
-                ? ToNSString(request.button_text[button]) : @"";
-            if (!label.length) label = fallback;
-            [alert addAction:[UIAlertAction actionWithTitle:label style:style
-                handler:^(__unused UIAlertAction* action) {
-                    auto keyboard = weak.lock();
-                    if (!keyboard) return;
-                    NSString* submitted = button == static_cast<unsigned>(requestCopy.button_config)
-                        ? weakAlert.textFields.firstObject.text ?: @"" : @"";
-                    const auto result = keyboard->Finalize(submitted.UTF8String ?: "", button);
-                    if (result == Frontend::ValidationError::None) return;
-                    NSString* explanation = ValidationMessage(result, requestCopy.max_text_length);
-                    // UIAlertController closes its action before the new prompt appears.
-                    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250 * NSEC_PER_MSEC),
-                                   dispatch_get_main_queue(), ^{
-                        if (auto retry = weak.lock())
-                            retry->Present(requestCopy, explanation, submitted);
-                    });
-                }]];
-        };
+        const auto keyboard=shared_from_this();
         switch (request.button_config) {
         case Frontend::ButtonConfig::Triple:
-            add(0, @"Cancel", UIAlertActionStyleCancel);
-            add(1, @"I Forgot", UIAlertActionStyleDefault);
-            add(2, @"OK", UIAlertActionStyleDefault);
+            [alert addAction:MakeAction(keyboard, requestCopy, alert, 0,
+                @"Cancel", UIAlertActionStyleCancel)];
+            [alert addAction:MakeAction(keyboard, requestCopy, alert, 1,
+                @"I Forgot", UIAlertActionStyleDefault)];
+            [alert addAction:MakeAction(keyboard, requestCopy, alert, 2,
+                @"OK", UIAlertActionStyleDefault)];
             break;
         case Frontend::ButtonConfig::Dual:
-            add(0, @"Cancel", UIAlertActionStyleCancel);
-            add(1, @"OK", UIAlertActionStyleDefault);
+            [alert addAction:MakeAction(keyboard, requestCopy, alert, 0,
+                @"Cancel", UIAlertActionStyleCancel)];
+            [alert addAction:MakeAction(keyboard, requestCopy, alert, 1,
+                @"OK", UIAlertActionStyleDefault)];
             break;
         case Frontend::ButtonConfig::Single:
-            add(0, @"OK", UIAlertActionStyleDefault);
+            [alert addAction:MakeAction(keyboard, requestCopy, alert, 0,
+                @"OK", UIAlertActionStyleDefault)];
             break;
         case Frontend::ButtonConfig::None:
-            add(0, @"Done", UIAlertActionStyleDefault);
+            [alert addAction:MakeAction(keyboard, requestCopy, alert, 0,
+                @"Done", UIAlertActionStyleDefault)];
             break;
         }
         presenter(alert);
+    }
+
+    static UIAlertAction* MakeAction(std::shared_ptr<NativeKeyboard> keyboard,
+                                    Frontend::KeyboardConfig request,
+                                    UIAlertController* alert, unsigned button,
+                                    NSString* fallback, UIAlertActionStyle style) {
+        NSString* label=button<request.button_text.size()
+            ? ToNSString(request.button_text[button]) : @"";
+        if (!label.length) label=fallback;
+        __weak UIAlertController* weakAlert=alert;
+        return [UIAlertAction actionWithTitle:label style:style
+            handler:^(__unused UIAlertAction* action) {
+                NSString* submitted=button==static_cast<unsigned>(request.button_config)
+                    ? weakAlert.textFields.firstObject.text ?: @"" : @"";
+                const auto result=keyboard->Finalize(submitted.UTF8String ?: "", button);
+                if (result==Frontend::ValidationError::None) return;
+                NSString* explanation=ValidationMessage(result, request.max_text_length);
+                // UIAlertController closes its action before the new prompt appears.
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250*NSEC_PER_MSEC),
+                               dispatch_get_main_queue(), ^{
+                    keyboard->Present(request, explanation, submitted);
+                });
+            }];
     }
 
     std::function<void(UIAlertController*)> presenter;
