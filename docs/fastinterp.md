@@ -204,3 +204,52 @@ lower median time). This is not game throughput, iOS or physical-device proof,
 and no confidence interval was calculated. The opcode and runtime flag remain
 only in the private prototype; this experiment does not change the default
 engine. Revisit only with a stronger measured workload or dispatch-level reason.
+
+### iOS GLES arithmetic pairing
+
+The iOS GLES frontend defaults to pairing eligible adjacent ARM ADD or MOV instructions. Set
+`CARA_FASTINTERP_ALU_PAIRS=0` before launch for the unpaired control. Other frontends keep
+their existing defaults. The paired handlers retain both operand records, register order and
+guest ticks. The host ALU pair comparison against DynCom passed 3,101 cases.
+
+On an unplugged iPhone 17e, replay Dark Moon USA from boot for 3,000 refreshes with FastInterp,
+1× GLES, 100% guest CPU and speed cap, audio on, adaptive presentation and guest clock off.
+Press A at refresh 60 and every 150 refreshes through 2760. Use a single warmed shader archive
+and wait for 12 consecutive normal thermal readings before each run.
+
+In a private binary with the separate indexed-word prototype disabled, pairing followed by
+the unpaired control measured 17.303 vs 17.472 ms mean, 20.682 vs 21.309 ms p99 and
+45.972 vs 39.735 ms worst. An earlier unpaired run averaged 17.343 ms. Process CPU fell
+from 16.114 to 15.865 ms against the adjacent control, though presentation after refresh
+480 rose from 0.355 to 0.486 ms. In a separate unpaired-then-paired category comparison,
+guest execution including memory in the last 600 fell from 9.849 to 9.708 ms per refresh.
+Both LCDs matched at 2706 and 3000. All 25 workload windows matched and no presentations
+were skipped. This is a small scene-specific gain. The indexed-word experiment regressed
+and was removed before the regular build.
+
+A subsequent decoder change keeps each fetched ARM instruction in a transient 32-word
+array indexed by the decoded slot. Tick calculation and the ALU pair checks use the
+original word without rereading guest code. A synthetic PcSetup keeps zero ticks and
+the real word follows it. This leaves execution-time data loads, stores and callbacks
+alone. The change passed the paired and unpaired native suites including a PC-prefix
+test. It was not part of the phone timings above. The earlier 17e decode sample
+estimated only about 0.03 ms per refresh for all decoding, so this change alone
+cannot account for the remaining gap.
+
+### Four-lane arithmetic follow-up on M1
+
+A local decode-only check used 121 page-contained ARM blocks from the top 128 resident
+entries of the 17e replay, preserving page offsets and checking decoded end PCs. With
+pairing enabled, mode 3 of `CARA_FASTINTERP_VFP_SIMD` yielded 16,238,026 four-lane
+broadcast groups and 17,090,311 gather groups by block-entry weighting, leaving
+40,927,337 scalar slots from 174,240,685 multiply and multiply-add slots. These
+counts represent candidate coverage, not measured time shares.
+
+The M1 microbenchmark kept only those math handlers in order, retaining their original
+operand layouts and group slots, initialized synthetic register values, appended the
+block terminator and executed each stripped block as often as its recorded entry count.
+After compilation, 16 runs in repeated ABBA BAAB order gave a 325.35 ms scalar median
+and a 232.25 ms mode-3 median. All runs matched on the aggregate final register hash
+and 174,240,685 ticks. The independent native SIMD oracle passed 73,728 cases.
+No memory or graphics work was included. This does not predict the phone speedup.
+Keep mode 3 opt-in pending matched phone replays including both LCDs and frame tails.

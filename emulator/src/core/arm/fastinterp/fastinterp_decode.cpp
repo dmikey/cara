@@ -1314,6 +1314,9 @@ void ARM_FastInterp::DecodeBlockInto(BasicBlock* block, u32 pc, CurrentDecodeABI
     block->secondary_slot = INVALID_BLOCK_SLOT;
     fusion_stats_.blocks_decoded++;
 
+    // Keep the fetched ARM word with its decoded slot until tick calculation
+    // and pairing are complete. A synthetic PcSetup has no source word.
+    std::array<u32, MAX_BLOCK_SIZE> arm_words{};
     u32 current_pc = pc;
     bool end_block = false;
 
@@ -1383,6 +1386,8 @@ void ARM_FastInterp::DecodeBlockInto(BasicBlock* block, u32 pc, CurrentDecodeABI
             DecodeARM(arm_inst, current_pc, inst);
             if (!resolve_pc_sources(inst, current_pc + 8))
                 break; // no room for the PcSetup prefix: end block here
+            // resolve_pc_sources advances inst_count if it inserts a prefix.
+            arm_words[block->inst_count] = arm_inst;
 
 #if !FASTINTERP_DISABLE_FUSION
             if (TryFuseArm(inst, current_pc)) {
@@ -1446,7 +1451,6 @@ void ARM_FastInterp::DecodeBlockInto(BasicBlock* block, u32 pc, CurrentDecodeABI
     // an approximate model desyncs it. Fused/unrolled opcodes represent several guest
     // instructions and can't be described by one raw word, so ComputeTicks handles those.
     bool is_thumb = state_.thumb_mode;
-    u32 tick_addr = pc;
     for (u16 i = 0; i < block->inst_count; i++) {
         DecodedInst& inst = block->instructions[i];
         if (inst.GetOpcode() == Opcode::PcSetup) {
@@ -1457,9 +1461,8 @@ void ARM_FastInterp::DecodeBlockInto(BasicBlock* block, u32 pc, CurrentDecodeABI
         } else if (is_thumb) {
             inst.ticks = 1; // canonical: every Thumb instruction is 1 tick
         } else {
-            inst.ticks = static_cast<u8>(Core::TicksForInstruction(false, ReadMemory32(tick_addr)));
+            inst.ticks = static_cast<u8>(Core::TicksForInstruction(false, arm_words[i]));
         }
-        tick_addr += inst.inst_size;
     }
 
     fusion_stats_.dead_flags_eliminated += EliminateDeadFlags(block, precise_block_end_);
@@ -1609,26 +1612,23 @@ void ARM_FastInterp::DecodeBlockInto(BasicBlock* block, u32 pc, CurrentDecodeABI
                 inst.dp.shift_type != ShiftType::LSL || inst.dp.shift_imm >= 32) return -1;
             return add ? 1 : 3;
         };
-        u32 pair_pc = pc;
         for (unsigned slot = 0; slot < block->inst_count;) {
             auto& first = block->instructions[slot];
             const unsigned size = first.inst_size;
             if (slot + 1 < block->inst_count && size == 4) {
                 const auto& second = block->instructions[slot + 1];
-                const int a = kind(first, ReadMemory32(pair_pc));
-                const int b = kind(second, ReadMemory32(pair_pc + 4));
+                const int a = kind(first, arm_words[slot]);
+                const int b = kind(second, arm_words[slot + 1]);
                 if (a >= 0 && b >= 0 && a / 2 == b / 2) {
                     first.SetOpcode(static_cast<Opcode>(unsigned(Opcode::AddPairImmImm) +
                         (a / 2) * 4 + (a % 2) * 2 + b % 2));
                     first.inst_size += second.inst_size;
                     first.ticks += second.ticks;
-                    pair_pc += first.inst_size;
                     slot += 2;
                     continue;
                 }
             }
             // Prior VFP group passes also retain consumed source slots.
-            pair_pc += size;
             slot += (first.GetOpcode() == Opcode::Vmul4S || first.GetOpcode() == Opcode::Vmul4Gather ||
                      first.GetOpcode() == Opcode::Vmla4S || first.GetOpcode() == Opcode::Vmla4Gather) ? 4 :
                     first.GetOpcode() == Opcode::VcmpVmrsS ? 2 : 1;

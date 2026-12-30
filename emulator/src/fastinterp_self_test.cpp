@@ -792,6 +792,27 @@ int main() {
                 std::cerr << "Thumb ALU pair admitted\n"; return 1;
             }
         ++cases;
+        // A PC prefix consumes a slot but no source word. Verify alignment for
+        // tick calculation and the following pair's original-word guards.
+        code.fill(0xEAFFFFFE);
+        code[0] = 0xE79F0103; // LDR r0, [pc, r3, LSL #2]
+        code[1] = 0xE2811001; // ADD r1, r1, #1
+        code[2] = 0xE2822001; // ADD r2, r2, #1
+        fast->SetCPSR(0x10);
+        fast->SetPC(0x1000);
+        *block = {};
+        block->start_pc = 0x1000;
+        DecodeRecordSelfTestAccess::Decode(*fast, *block, 0x1000);
+        const auto& slots = block->instructions;
+        const auto ticks = [&](unsigned i) { return Core::TicksForInstruction(false, code[i]); };
+        if (block->inst_count != 5 || slots[0].GetOpcode() != Opcode::PcSetup ||
+            slots[0].ticks != 0 || slots[1].ticks != ticks(0) ||
+            paired(slots[2].GetOpcode()) != enabled ||
+            slots[2].ticks != ticks(1) + (enabled ? ticks(2) : 0) ||
+            slots[3].ticks != ticks(2) || slots[4].ticks != ticks(3)) {
+            std::cerr << "ARM PC prefix shifted tick or pair source words\n";
+            return 1;
+        }
         // Public cached execution through block boundaries and scheduler slices.
         for (unsigned prefix : {0u, 27u, 28u, 29u, 30u, 31u}) {
             code.fill(0xE1A05005);

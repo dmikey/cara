@@ -1182,6 +1182,7 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     if (!std::getenv("CARA_GPU_DEPTH_REINTERPRET")) setenv("CARA_GPU_DEPTH_REINTERPRET","1",0);
     if (!std::getenv("CARA_VS_UNIFORM_REUSE")) setenv("CARA_VS_UNIFORM_REUSE","1",0);
     if (!std::getenv("CARA_FASTINTERP_ALU_OPERANDS")) setenv("CARA_FASTINTERP_ALU_OPERANDS","1",0);
+    if (!std::getenv("CARA_FASTINTERP_ALU_PAIRS")) setenv("CARA_FASTINTERP_ALU_PAIRS","1",0);
     if (!std::getenv("CARA_FASTINTERP_TICK_BUCKETS")) setenv("CARA_FASTINTERP_TICK_BUCKETS","1",0);
     if (!std::getenv("CARA_FASTINTERP_CHAIN_BUDGET")) setenv("CARA_FASTINTERP_CHAIN_BUDGET","1",0);
     if (!std::getenv("CARA_FASTINTERP_CACHE_WAYS")) setenv("CARA_FASTINTERP_CACHE_WAYS","8",0);
