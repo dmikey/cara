@@ -469,7 +469,7 @@ private:
         return !previous.owner_before(surface) && !surface.owner_before(previous);
     }
     void DiscardExpiredFramebufferAttachments(); // framebuffer must already be bound
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || defined(CARA_IOS_GLES)
     GLuint BindCachedDrawFramebuffer(const Surface& color, const Surface& depth, bool stencil);
     void ClearDrawFramebufferCache();
     struct DrawFramebufferEntry {

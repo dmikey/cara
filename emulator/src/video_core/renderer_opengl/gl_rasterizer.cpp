@@ -659,14 +659,14 @@ RasterizerOpenGL::RasterizerOpenGL()
 }
 
 RasterizerOpenGL::~RasterizerOpenGL() {
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || defined(CARA_IOS_GLES)
     ClearDrawFramebufferCache();
 #endif
 }
 
 void RasterizerOpenGL::SyncEntireState() {
     FlushSoftwareBatch(SoftwareBatching::Reason::ExplicitVisibility);
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || defined(CARA_IOS_GLES)
     ClearDrawFramebufferCache();
 #endif
 #ifdef CARA_IOS_GLES
@@ -2723,7 +2723,7 @@ bool RasterizerOpenGL::BeforeNativeNearestBorrowDraw() {
 
 #endif
 
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || defined(CARA_IOS_GLES)
 void RasterizerOpenGL::ClearDrawFramebufferCache() {
     for (auto& entry : draw_framebuffers) {
         if (entry.framebuffer.handle) {
@@ -3117,10 +3117,17 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
     // The paired route owns only complete color/depth draws. Clear and copy
     // paths retain the regular FBO and its separate attachment bookkeeping.
     GLuint paired_framebuffer = 0;
-#ifdef CARA_ANDROID_GLES_ATLAS
+#if defined(CARA_ANDROID_GLES_ATLAS) || defined(CARA_IOS_GLES)
     static const bool reuse_draw_fbos = [] {
+#ifdef CARA_IOS_GLES
+        const char* value = std::getenv("CARA_IOS_DRAW_FRAMEBUFFER_CACHE");
+        // Keep attachment pairs stable across draws on Apple GLES. Rebinding the
+        // same surfaces through the scratch FBO can invalidate queued GPU work.
+        return !value || std::strcmp(value, "0") != 0;
+#else
         const char* value = std::getenv("CARA_GLES_DRAW_FRAMEBUFFER_CACHE");
         return value && std::strcmp(value, "1") == 0;
+#endif
     }();
     if (reuse_draw_fbos && accelerate && color_surface && depth_surface && !shadow_rendering &&
         !observe_copy_attachments && !NativeNearestBorrowEnabled() && !SoftwareBatching::Active() &&
