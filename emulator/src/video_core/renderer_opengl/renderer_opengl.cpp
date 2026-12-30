@@ -1385,14 +1385,16 @@ void RendererOpenGL::InitOpenGLObjects() {
         frag_source += fragment_shader_precision_OES;
     }
     if (Cara::lcd_options.lcd) frag_source += "\n#define CARA_LCD\n";
-    if (Cara::lcd_options.smooth) {
 #if defined(CARA_IOS) && defined(CARA_IOS_GLES)
-        frag_source += UseIOSUpperEdgeAA() ? "\n#define CARA_IOS_UPPER_EDGE_AA\n" :
-                                          "\n#define CARA_SMOOTH\n";
-#else
+    // Private A/B can keep the public Smooth setting off in both runs. Without
+    // the environment flag, the existing Smooth shader is unchanged.
+    if (UseIOSUpperEdgeAA())
+        frag_source += "\n#define CARA_IOS_UPPER_EDGE_AA\n";
+    else if (Cara::lcd_options.smooth)
         frag_source += "\n#define CARA_SMOOTH\n";
+#else
+    if (Cara::lcd_options.smooth) frag_source += "\n#define CARA_SMOOTH\n";
 #endif
-    }
     if (!Settings::values.pp_shader_name.empty()) {
         std::string pp_shader = FileUtil::GetUserPath(FileUtil::UserPath::ShaderDir) +
                                 Settings::values.pp_shader_name + ".glsl";
