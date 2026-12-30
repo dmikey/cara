@@ -133,6 +133,60 @@ extern "C" int __llvm_profile_write_file(void);
 #include "video_core/video_core.h"
 
 static std::atomic<u64> displayLinkSequence{0};
+
+#ifdef CARA_IOS_GLES
+static NSInteger CaraGLESAnisotropyLimit() {
+    static std::atomic<NSInteger> cached{0};
+    const NSInteger known=cached.load(std::memory_order_relaxed);
+    if (known) return known;
+    const NSInteger result=[]() -> NSInteger {
+        EAGLContext* previous=EAGLContext.currentContext;
+        EAGLContext* probe=[[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES3];
+        if (!probe || ![EAGLContext setCurrentContext:probe]) {
+            if (![EAGLContext setCurrentContext:previous])
+                [EAGLContext setCurrentContext:nil];
+            return 0;
+        }
+        void* library=dlopen("/System/Library/Frameworks/OpenGLES.framework/OpenGLES",RTLD_LAZY|RTLD_LOCAL);
+        using GetInteger=void (*)(GLenum,GLint*);
+        using GetStringIndex=const GLubyte* (*)(GLenum,GLuint);
+        using GetFloat=void (*)(GLenum,GLfloat*);
+        auto get_integer=library?reinterpret_cast<GetInteger>(dlsym(library,"glGetIntegerv")):nullptr;
+        auto get_string_index=library?reinterpret_cast<GetStringIndex>(dlsym(library,"glGetStringi")):nullptr;
+        auto get_float=library?reinterpret_cast<GetFloat>(dlsym(library,"glGetFloatv")):nullptr;
+        NSInteger limit=1;
+        if (get_integer && get_string_index && get_float) {
+            GLint count=0;
+            get_integer(GL_NUM_EXTENSIONS,&count);
+            for (GLint i=0;i<count;++i) {
+                const char* name=reinterpret_cast<const char*>(get_string_index(GL_EXTENSIONS,i));
+                if (name && std::strcmp(name,"GL_EXT_texture_filter_anisotropic")==0) {
+                    GLfloat supported=1.0f;
+                    get_float(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT,&supported);
+                    if (std::isfinite(supported))
+                        limit=NSInteger(std::clamp<float>(supported,1.0f,8.0f));
+                    break;
+                }
+            }
+        }
+        if (library) dlclose(library);
+        if (![EAGLContext setCurrentContext:previous]) {
+            NSLog(@"Cara could not restore the GLES context after checking texture filtering");
+            [EAGLContext setCurrentContext:nil];
+            return 0;
+        }
+        return get_integer && get_string_index && get_float ? limit : 0;
+    }();
+    if (result) cached.store(result,std::memory_order_relaxed);
+    return result?result:1;
+}
+static NSInteger CaraGLESAnisotropyPreset(NSInteger requested,NSInteger limit) {
+    NSInteger selected=1;
+    for (NSInteger factor : {2,4,8})
+        if (factor<=requested && factor<=limit) selected=factor;
+    return selected;
+}
+#endif
 // A ZIP index can take seconds to build. Hold it only for a single launch
 // and drop it before boot if Files hands us a different revision.
 struct CaraCheckedZip {
@@ -2244,6 +2298,20 @@ static std::filesystem::path PedometerHistoryPath() {
             @"selected":@(filter==textureFilter),@"keepOpen":@YES,
             @"action":^{ [displayDefaults setInteger:filter forKey:@"gameTextureFilter"]; [owner updateSyncFeedback]; }}];
     }
+    const NSInteger anisotropyLimit=CaraGLESAnisotropyLimit();
+    if (anisotropyLimit>=2) {
+        const NSInteger anisotropy=CaraGLESAnisotropyPreset(
+            [displayDefaults integerForKey:@"gameTextureAnisotropy"],anisotropyLimit);
+        for (NSInteger factor : {1,2,4,8}) {
+            if (factor>anisotropyLimit) continue;
+            NSString* label=factor==1?@"Angled textures: Off":
+                [NSString stringWithFormat:@"Angled textures: %ld×",(long)factor];
+            [display addObject:@{@"title":label,@"symbol":@"square.stack.3d.up",
+                @"subtitle":factor==1?@"Use normal game filtering.":@"Reopen the game to apply.",
+                @"selected":@(factor==anisotropy),@"keepOpen":@YES,
+                @"action":^{ [displayDefaults setInteger:factor forKey:@"gameTextureAnisotropy"]; [owner updateSyncFeedback]; }}];
+        }
+    }
 #ifdef CARA_IOS
     const BOOL automatic=[displayDefaults objectForKey:@"predictiveGLES"]==nil;
     [display addObject:@{@"title":@"Automatic game tuning", @"symbol":@"wand.and.stars",
@@ -2714,6 +2782,19 @@ static std::filesystem::path PedometerHistoryPath() {
         [display addObject:@{@"title":label,@"symbol":@"square.on.square",
             @"selected":@(filter==textureFilter),@"keepOpen":@YES,
             @"action":^{ save(@"gameTextureFilter",@(filter)); [weakSettings refresh]; }}];
+    }
+    const NSInteger anisotropyLimit=CaraGLESAnisotropyLimit();
+    if (anisotropyLimit>=2) {
+        const NSInteger anisotropy=CaraGLESAnisotropyPreset(
+            [value(@"gameTextureAnisotropy") integerValue],anisotropyLimit);
+        for (NSInteger factor : {1,2,4,8}) {
+            if (factor>anisotropyLimit) continue;
+            NSString* label=factor==1?@"Angled textures: Off":
+                [NSString stringWithFormat:@"Angled textures: %ld×",(long)factor];
+            [display addObject:@{@"title":label,@"symbol":@"square.stack.3d.up",
+                @"selected":@(factor==anisotropy),@"keepOpen":@YES,
+                @"action":^{ save(@"gameTextureAnisotropy",@(factor)); [weakSettings refresh]; }}];
+        }
     }
     [display addObject:@{@"title":@"Original LCD (approx.)",@"symbol":@"display",@"value":@([value(@"lcd_color") boolValue]),
         @"change":^(BOOL enabled) { save(@"lcd_color",@(enabled)); }}];
@@ -3586,6 +3667,9 @@ static std::filesystem::path PedometerHistoryPath() {
             s.resolution_factor = emuWindow->presentation_scale;
             s.force_texture_filter = static_cast<u8>(std::clamp<NSInteger>(
                 [CaraEmulationValue(@"gameTextureFilter") integerValue],0,2));
+            const NSInteger anisotropyPreference=[CaraEmulationValue(@"gameTextureAnisotropy") integerValue];
+            s.texture_anisotropy = static_cast<u8>(anisotropyPreference>1
+                ? CaraGLESAnisotropyPreset(anisotropyPreference,CaraGLESAnisotropyLimit()) : 1);
             s.use_frame_limit = false; // Frontend counts every presented vblank.
             s.frame_limit = u16(self->maximumSpeedLimit.load());
             const char* target_env = std::getenv("CARA_BENCHMARK_FRAMES");

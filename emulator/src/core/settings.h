@@ -241,6 +241,7 @@ struct Values {
     std::string remote_shader_host;
     u8 hw_gs_mode;
     u8 force_texture_filter;
+    u8 texture_anisotropy = 1;
     float joystick_range;
     float joystick_deadzone;
 

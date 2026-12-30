@@ -101,6 +101,7 @@ private:
         using TextureConfig = Pica::TexturingRegs::TextureConfig;
 
         OGLSampler sampler;
+        float max_anisotropy = 1.0f;
 #if defined(CARA_IOS) && defined(CARA_IOS_GLES)
         struct SamplerCache;
         std::unique_ptr<SamplerCache> cache;
@@ -115,7 +116,8 @@ private:
         bool NativeNearestCompatible() const {
             return mag_filter==TextureConfig::Nearest && min_filter==TextureConfig::Nearest &&
                 mip_filter==TextureConfig::Nearest && wrap_s==TextureConfig::ClampToEdge &&
-                wrap_t==TextureConfig::ClampToEdge && lod_min==0 && lod_max==0 && lod_bias==0;
+                wrap_t==TextureConfig::ClampToEdge && lod_min==0 && lod_max==0 && lod_bias==0 &&
+                anisotropy==1.0f;
         }
     private:
         TextureConfig::TextureFilter mag_filter;
@@ -127,6 +129,7 @@ private:
         u32 lod_min;
         u32 lod_max;
         s32 lod_bias;
+        float anisotropy = 1.0f;
     };
 
     /// Structure that the hardware rendered vertices are composed of

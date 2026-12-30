@@ -20,12 +20,25 @@ On iPhone and iPad, **Game texture filtering** keeps each game's original
 sampler. **Sharp game textures** and **Smooth game textures** override ordinary
 color-texture minification and magnification; shadow samplers remain untouched.
 The choice can be set for one game or globally and takes effect when reopening
-the game. It does not add detail to low-resolution artwork. For actual texture
+the game. On devices that support anisotropic filtering, **Angled textures**
+can independently be set to Off, 2×, 4×, or 8×, up to the device's limit.
+It applies only to ordinary 2D game textures and leaves shadows and cube maps
+alone. Off is the default and adds no extra sampler calls. Higher values can
+increase texture-sampling work and memory traffic. These settings do
+not add detail to low-resolution artwork. For actual texture
 detail, use a compatible replacement pack. At 4× width and height, an RGBA8
 replacement occupies 16 times the base-level bytes of its 1× counterpart;
 its complete mip chain adds roughly one third again. Internal resolution and
 pack resolution are independent, and 4× rendering can be slower even when
 the replacement pack is disabled.
+
+On an M4 iPad the GLES driver reported the anisotropic extension and a 16×
+maximum, so Cara selected the requested 8× preset. Matched 960-refresh Luigi
+file-select replays at 1× internal resolution had identical guest draw counts,
+pixel-identical captures of both screens at refresh 600, and no GL errors.
+Off/8× p50 was 16.718/16.718 ms; p99 was 27.435/27.815 ms. The file-select
+scene does not show oblique surfaces, so this test confirms safe operation,
+not a visible image-quality improvement in gameplay.
 
 When a replacement texture is used with guest mipmapping, Cara derives mip
 levels from the replacement image. It regenerates them after a replacement

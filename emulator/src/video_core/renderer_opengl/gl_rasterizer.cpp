@@ -369,11 +369,13 @@ struct RasterizerOpenGL::SamplerInfo::SamplerCache {
         u32 border = 0;
         u32 lod_min = 0;
         u32 lod_max = 0;
+        float anisotropy = 1.0f;
 
         bool operator==(const Key& other) const {
             return mag == other.mag && min == other.min && wrap_s == other.wrap_s &&
                    wrap_t == other.wrap_t && border == other.border &&
-                   lod_min == other.lod_min && lod_max == other.lod_max;
+                   lod_min == other.lod_min && lod_max == other.lod_max &&
+                   anisotropy == other.anisotropy;
         }
     };
     struct Entry {
@@ -417,6 +419,8 @@ struct RasterizerOpenGL::SamplerInfo::SamplerCache {
         glSamplerParameteri(name, GL_TEXTURE_WRAP_T, next.wrap_t);
         glSamplerParameterf(name, GL_TEXTURE_MIN_LOD, static_cast<float>(next.lod_min));
         glSamplerParameterf(name, GL_TEXTURE_MAX_LOD, static_cast<float>(next.lod_max));
+        if (next.anisotropy != (fresh ? 1.0f : current.anisotropy))
+            glSamplerParameterf(name, GL_TEXTURE_MAX_ANISOTROPY_EXT, next.anisotropy);
         if (next.border != (fresh ? 0u : current.border)) {
             const auto color = PicaToGL::ColorRGBA8(next.border);
             glSamplerParameterfv(name, GL_TEXTURE_BORDER_COLOR, color.data());
@@ -468,8 +472,23 @@ RasterizerOpenGL::RasterizerOpenGL()
 #if defined(CARA_IOS) && defined(CARA_IOS_GLES)
     const char* reuse = std::getenv("CARA_IOS_SAMPLER_REUSE");
     const bool cache_samplers = GLES && (!reuse || std::strcmp(reuse, "0") != 0);
+    float requested_anisotropy = 1.0f;
+    GLfloat supported_anisotropy = 1.0f;
+    if (Settings::values.texture_anisotropy > 1 && GLAD_GL_EXT_texture_filter_anisotropic) {
+        glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &supported_anisotropy);
+        requested_anisotropy = std::min<float>(Settings::values.texture_anisotropy,
+                                              std::max(1.0f, supported_anisotropy));
+    }
+    if (Settings::values.texture_anisotropy > 1) {
+        LOG_INFO(Render_OpenGL, "GLES anisotropy extension={} device_max={} selected={}",
+                 GLAD_GL_EXT_texture_filter_anisotropic, supported_anisotropy,
+                 requested_anisotropy);
+    }
 #endif
     for (std::size_t i = 0; i < texture_samplers.size(); ++i) {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        texture_samplers[i].max_anisotropy = requested_anisotropy;
+#endif
         texture_samplers[i].Create();
 #if defined(CARA_IOS) && defined(CARA_IOS_GLES)
         if (cache_samplers)
@@ -2675,6 +2694,12 @@ bool RasterizerOpenGL::CaptureNativeNearestBorrow(bool indexed) {
 }
 
 bool RasterizerOpenGL::NativeNearestBorrowDrawStateSafe() const {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    // Anisotropic sampling is not the exact nearest sample required by this
+    // feedback shortcut. Reject it before acquiring a borrow lease.
+    if (texture_samplers[0].max_anisotropy > 1.0f)
+        return false;
+#endif
     const auto& r=Pica::g_state.regs;const auto t=r.texturing.GetTextures();
     using C=Pica::TexturingRegs::TextureConfig;
     if(!native_borrow_prepared || !GLAD_GL_NV_texture_barrier || !glTextureBarrierNV ||
@@ -4166,6 +4191,7 @@ void RasterizerOpenGL::SamplerInfo::Create() {
     border_color = 0;
     lod_min = lod_max = 0;
     lod_bias = 0;
+    anisotropy = 1.0f;
 
     // default is 1000 and -1000
     // Other attributes have correct defaults
@@ -4191,6 +4217,8 @@ void RasterizerOpenGL::SamplerInfo::SyncWithConfig(const TextureConfig& config) 
 #endif
 
 #if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    const float selected_anisotropy = config.type == TextureConfig::Texture2D
+                                          ? max_anisotropy : 1.0f;
     if (cache) {
         // Keep the last effective filters when the linear override suppresses updates.
         // Only 2D units have a cache. The dedicated cube unit keeps its own min filter.
@@ -4220,10 +4248,18 @@ void RasterizerOpenGL::SamplerInfo::SyncWithConfig(const TextureConfig& config) 
             next.border = border_color = config.border_color.raw;
         next.lod_min = lod_min = config.lod.min_level;
         next.lod_max = lod_max = config.lod.max_level;
+        next.anisotropy = anisotropy = selected_anisotropy;
         // GLES does not set LOD bias on samplers. Nearest-borrow still checks its guest value.
         lod_bias = config.lod.bias;
         cache->Select(sampler, next);
         return;
+    }
+#endif
+
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    if (anisotropy != selected_anisotropy) {
+        anisotropy = selected_anisotropy;
+        glSamplerParameterf(s, GL_TEXTURE_MAX_ANISOTROPY_EXT, anisotropy);
     }
 #endif
 
