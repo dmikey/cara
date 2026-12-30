@@ -124,6 +124,7 @@ extern "C" int __llvm_profile_write_file(void);
 #include "cara/lcd_options.h"
 #include "ios/game_tuning.h"
 #include <sys/utsname.h>
+#include <sys/sysctl.h>
 #include "core/hle/kernel/kernel.h"
 #include "core/hle/kernel/process.h"
 #include "core/memory.h"
@@ -3724,12 +3725,19 @@ static std::filesystem::path PedometerHistoryPath() {
                         [NSUserDefaults.standardUserDefaults objectForKey:@"predictiveGLES"]) return;
                     struct utsname device{};
                     if (uname(&device) != 0) return;
+                    char os_build[64]{};
+                    size_t os_build_length=sizeof(os_build);
+                    if (sysctlbyname("kern.osversion",os_build,&os_build_length,nullptr,0)!=0)
+                        os_build[0]=0;
+                    os_build[sizeof(os_build)-1]=0;
                     const auto& options=Cara::lcd_options;
-                    if (Cara::Tuning::Predict(title,device.machine,
+                    const auto tuning=Cara::Tuning::Evaluate(title,device.machine,os_build,
                         std::strcmp(CaraSelectedCPUBackend(),"fastinterp")==0,
                         s.resolution_factor,self->speedLimitEnabled.load(),self->maximumSpeedLimit.load(),
                         !self->adaptiveCPU.load(),self->fixedGuestClock.load(),emuWindow->adaptiveFrameSkip,
-                        options.lcd || options.smooth || options.stereo || s.custom_textures)) {
+                        options.lcd || options.smooth || options.stereo || s.custom_textures);
+                    LOG_INFO(Frontend,"Automatic tuning: {}",Cara::Tuning::Reason(tuning));
+                    if (tuning==Cara::Tuning::Decision::Predict) {
                         OpenGL::ShaderProgramManager::SetPredictiveWarmup(true);
                         s.use_shader_cache=true;
                         LOG_INFO(Frontend,"Automatic tuning: paced GLES shader preparation");

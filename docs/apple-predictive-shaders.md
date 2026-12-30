@@ -31,7 +31,11 @@ clang++ -std=c++20 tests/apple_shader_storage_test.cpp -o /tmp/cara-storage-test
 
 ## Qualifying an automatic profile
 
-Automatic changes shader scheduling only. It cannot change game logic, lower the guest clock, skip frames, select a high resolution or bypass the normal shader cache identity checks. A manual choice wins. The first measured profile covers Dark Moon USA on iPad16,3 with FastInterp, GLES hardware vertices, 1×, a fixed 100% clock, a 100% cap, frame skip off and no optional display effects or texture replacements. Unmatched hardware and games use the usual cache policy. Profiles ship with the app. No background upload or remote tuning service is involved.
+Automatic changes shader scheduling only. It cannot change game logic, lower the guest clock, skip frames, select a high resolution or bypass the normal shader cache identity checks. A manual choice wins. The first measured profile covers Dark Moon USA on iPad16,3 with iOS build 24C69, FastInterp, GLES hardware vertices, 1×, a fixed 100% clock, a 100% cap, frame skip off and no optional display effects or texture replacements. Unmatched hardware, OS builds and games use the usual cache policy. Profiles ship with the app. No background upload or remote tuning service is involved.
+
+At game start, the emulator log now states whether the exact measured profile was selected or which setting prevented it. The qualification tool rejects a different renderer or OS build, any coalesced host presentations, stereoscopic output, a different ROM filename or New 3DS mode, and any mismatch in the guest ledger or either LCD capture. These are gates for **adding a profile**, not claims that every game has been optimized. A source or driver change still requires a new matched replay before its performance benefit can be claimed.
+
+Dynamic resolution is not enabled by Automatic: the 4× M4 fence probe below did not provide a usable GPU-pressure signal. Shader linking while the app is paused or in the library is also not enabled; the current predictor uses spare time between paced refreshes on the active GL context. Both need separate device measurements before becoming automatic.
 
 The private replay captures stay local. Each run folder contains PLAN.json, RESULT.json, details.json and data/emulator.log. Use the same device, build, game revision, input schedule, save and shader archive. Alternate the order of the two modes. Run from the checkout with paths to four different captures.
 
