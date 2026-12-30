@@ -46,6 +46,12 @@ def read_json(path):
         raise ReplayFailure('ARTIFACT', f'{path.name}: {error}') from error
 
 
+def read_object(path):
+    value = read_json(path)
+    require(isinstance(value, dict), 'ARTIFACT', f'{path.name}: expected a JSON object')
+    return value
+
+
 def read_bytes(path):
     try:
         return path.read_bytes()
@@ -79,7 +85,7 @@ def panel_metrics(data):
 
 
 def review_template(folder, expectation):
-    capture = read_json(folder/'benchmark-frame.json')
+    capture = read_object(folder/'benchmark-frame.json')
     pixels = read_bytes(folder/'benchmark-frame.rgba')
     require(len(pixels) == 400*480*4, 'PANEL', 'truncated stacked LCD capture')
     bottom = panel_metrics(pixels[:400*240*4])
@@ -98,9 +104,9 @@ def verify(folder, expectation, review):
         plan = json.loads(plan_bytes)
     except (UnicodeError, json.JSONDecodeError) as error:
         raise ReplayFailure('ARTIFACT', f'plan.json: {error}') from error
-    status = read_json(folder/'benchmark-status.json')
-    timing = read_json(folder/'frame-timing.json')
-    capture = read_json(folder/'benchmark-frame.json')
+    status = read_object(folder/'benchmark-status.json')
+    timing = read_object(folder/'frame-timing.json')
+    capture = read_object(folder/'benchmark-frame.json')
     pixels = read_bytes(folder/'benchmark-frame.rgba')
     log = read_bytes(folder/'emulator.log').decode('utf-8', errors='replace')
     # CoreDevice console output catches Metal driver faults that never reach
@@ -169,6 +175,7 @@ def verify(folder, expectation, review):
     require(isinstance(windows, list) and windows, 'ARTIFACT', 'no timing windows')
     end = 0
     for window in windows:
+        require(isinstance(window, dict), 'ARTIFACT', 'timing window is not an object')
         count = window.get('frames')
         require(type(count) is int and count > 0 and
                 window.get('end_frame') == end + count, 'ARTIFACT',
@@ -241,6 +248,7 @@ def verify(folder, expectation, review):
 
 def compare_baseline(current, baseline, maximum_regression_percent,
                      require_pixel_parity=False):
+    require(isinstance(baseline, dict), 'BASELINE', 'previous replay is not a JSON object')
     require(type(maximum_regression_percent) in (int, float) and
             math.isfinite(maximum_regression_percent) and
             0 <= maximum_regression_percent <= 100,
@@ -251,10 +259,17 @@ def compare_baseline(current, baseline, maximum_regression_percent,
             'gpu_backend', 'guest_cpu_percent', 'frames', 'plan_sha256')
     require(all(baseline.get(key) == current.get(key) for key in keys),
             'BASELINE', 'prior replay has a different scene, device, or workload plan')
+    require(isinstance(baseline.get('engine_build_fingerprint'), str) and
+            re.fullmatch(r'[a-f0-9]{64}', baseline['engine_build_fingerprint']),
+            'BASELINE', 'prior replay has no valid engine build fingerprint')
     if require_pixel_parity:
+        require(isinstance(baseline.get('panels'), dict), 'BASELINE',
+                'previous replay has no reviewed LCD panels')
         for panel in ('top', 'bottom'):
+            require(isinstance(baseline['panels'].get(panel), dict), 'BASELINE',
+                    f'previous replay has no reviewed {panel} LCD')
             require(current['panels'][panel]['sha256'] ==
-                    baseline.get('panels', {}).get(panel, {}).get('sha256'),
+                    baseline['panels'][panel].get('sha256'),
                     'PANEL', f'{panel} LCD differs from the verified reference pixels')
     limit = 1 + maximum_regression_percent / 100
     for key in ('slowest_window_p99_ms', 'worst_ms'):
@@ -281,9 +296,18 @@ def main():
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.prepare_review:
-        require(not args.prepare_review.exists(), 'REVIEW', 'review file already exists')
-        template = review_template(args.folder, read_json(args.expect))
-        args.prepare_review.write_text(json.dumps(template, sort_keys=True, indent=2) + '\n')
+        try:
+            require(not args.prepare_review.exists(), 'REVIEW', 'review file already exists')
+            template = review_template(args.folder, read_object(args.expect))
+            args.prepare_review.write_text(json.dumps(template, sort_keys=True, indent=2) + '\n')
+        except ReplayFailure as error:
+            print(json.dumps({'verdict': 'FAIL', 'category': error.category,
+                              'detail': str(error)}, sort_keys=True, indent=2))
+            return 1
+        except OSError as error:
+            print(json.dumps({'verdict': 'FAIL', 'category': 'ARTIFACT',
+                              'detail': str(error)}, sort_keys=True, indent=2))
+            return 1
         print(args.prepare_review)
         return 0
     if not args.review:
@@ -291,7 +315,7 @@ def main():
     if args.require_pixel_parity and not args.baseline:
         parser.error('--require-pixel-parity needs --baseline')
     try:
-        result = verify(args.folder, read_json(args.expect), read_json(args.review))
+        result = verify(args.folder, read_object(args.expect), read_object(args.review))
         if args.baseline:
             result = compare_baseline(result, read_json(args.baseline),
                                       args.max_regression_percent,

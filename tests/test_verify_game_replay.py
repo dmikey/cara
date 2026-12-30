@@ -94,6 +94,14 @@ class ReplayGateTests(unittest.TestCase):
             compare_baseline(current, baseline, 10)
         self.assertEqual(error.exception.category, 'BASELINE')
 
+    def test_malformed_baseline_fails_cleanly(self):
+        current = verify(self.folder, self.expect, self.review)
+        baseline = dict(current)
+        del baseline['engine_build_fingerprint']
+        with self.assertRaises(ReplayFailure) as error:
+            compare_baseline(current, baseline, 10)
+        self.assertEqual(error.exception.category, 'BASELINE')
+
     def test_optional_exact_pixel_parity_catches_color_change(self):
         baseline = verify(self.folder, self.expect, self.review)
         current = json.loads(json.dumps(baseline))
@@ -155,6 +163,14 @@ class ReplayGateTests(unittest.TestCase):
 
     def test_empty_console_never_passes(self):
         (self.folder/'console.log').write_text('')
+        self.fails('ARTIFACT')
+
+    def test_malformed_timing_window_fails_cleanly(self):
+        self.mutate('frame-timing.json', windows=[None])
+        self.fails('ARTIFACT')
+
+    def test_malformed_status_fails_cleanly(self):
+        self.write('benchmark-status.json', [])
         self.fails('ARTIFACT')
 
 
