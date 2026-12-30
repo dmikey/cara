@@ -46,6 +46,7 @@ extern "C" int __llvm_profile_write_file(void);
 #include "network/relay_client.h"
 #import "ios/state_catalog.h"
 #import "ios/state_history.h"
+#import "ios/software_keyboard.h"
 #import "ios/instant_resume_url.h"
 #include "ios/instant_resume.h"
 #include "ios/rewind_history.h"
@@ -913,6 +914,7 @@ static Cara::PlayPolicy CaraSavedPlayPolicy() {
 - (NSUInteger)maximumSpeedPercent;
 - (void)setMaximumSpeedPercent:(NSUInteger)percent;
 - (void)showMaximumSpeed;
+- (void)presentGuestKeyboard:(UIAlertController*)keyboard;
 @end
 static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController) {
     return [(physicalController?@"physicalControllerSkin":@"controllerSkin") stringByAppendingString:orientation];
@@ -1707,6 +1709,20 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     [self applyInterfacePausePolicy];
     [self resetSkinInput];
     [super presentViewController:controller animated:animated completion:completion];
+}
+- (void)presentGuestKeyboard:(UIAlertController*)keyboard {
+    // The ordinary modal path pauses the guest. SWKBD must keep its applet
+    // polling until the player chooses an answer, so bypass that pause here.
+    UIViewController* current=self.presentedViewController;
+    if ([current isKindOfClass:UIAlertController.class]) {
+        [current dismissViewControllerAnimated:NO completion:^{
+            [super presentViewController:keyboard animated:YES completion:nil];
+        }];
+    } else if (current) {
+        [current presentViewController:keyboard animated:YES completion:nil];
+    } else {
+        [super presentViewController:keyboard animated:YES completion:nil];
+    }
 }
 - (void)ensureLibrary {
     if (libraryStore) return;
@@ -3481,7 +3497,7 @@ static std::filesystem::path PedometerHistoryPath() {
     if (@available(iOS 15.0,*)) presentationLink.preferredFrameRateRange=CAFrameRateRangeMake(rate,rate,rate);
     else presentationLink.preferredFramesPerSecond=rate;
 #endif
-    worker = std::thread([self,rom,user,session,url,requestedState,showOnlineRooms,gpu_timing,async_shaders,first_use_fallback,zip,powerProfile
+    worker = std::thread([self,weakSelf,rom,user,session,url,requestedState,showOnlineRooms,gpu_timing,async_shaders,first_use_fallback,zip,powerProfile
 #ifdef CARA_PRIVATE_DLP
                           ,downloadGuest
 #endif
@@ -3583,6 +3599,13 @@ static std::filesystem::path PedometerHistoryPath() {
             }
             Settings::Apply(); Frontend::RegisterDefaultApplets();
             auto& system = Core::System::GetInstance();
+            system.RegisterSoftwareKeyboard(Cara::iOS::CreateSoftwareKeyboard(
+                [weakSelf, session](UIAlertController* alert) {
+                    EmulatorController* controller=weakSelf;
+                    if (!controller || controller->sessionGeneration!=session ||
+                        controller->stop || !controller->running) return;
+                    [controller presentGuestKeyboard:alert];
+                }));
             system.RegisterImageInterface(std::make_shared<Cara::iOS::TextureImages>());
             FileUtil::CreateFullPath(FileUtil::GetUserPath(FileUtil::UserPath::LogDir));
             emuWindow->MakeCurrent();

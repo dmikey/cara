@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -133,7 +134,9 @@ protected:
     KeyboardConfig config;
     KeyboardData data;
 
-    bool data_ready = false;
+    // Native frontends may finalize on the UI thread while the applet polls
+    // from the emulation thread. Publish the completed text before the flag.
+    std::atomic<bool> data_ready{false};
 };
 
 class DefaultKeyboard final : public SoftwareKeyboard {
