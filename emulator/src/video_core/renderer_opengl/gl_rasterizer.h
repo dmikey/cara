@@ -101,6 +101,10 @@ private:
         using TextureConfig = Pica::TexturingRegs::TextureConfig;
 
         OGLSampler sampler;
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        struct SamplerCache;
+        std::unique_ptr<SamplerCache> cache;
+#endif
 
         /// Creates the sampler object, initializing its state so that it's in sync with the
         /// SamplerInfo struct.

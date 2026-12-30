@@ -355,6 +355,77 @@ private:
 };
 #endif
 
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+// Each texture unit keeps its own sampler names. Only the selected object is exposed to
+// OpenGLState and nearest-borrow checks. No GL names outlive the owning rasterizer.
+struct RasterizerOpenGL::SamplerInfo::SamplerCache {
+    struct Key {
+        // Create() sets both LOD bounds to zero but leaves the GL filter defaults intact.
+        // In particular the initial GL min filter differs from the logical PICA filters.
+        GLint mag = GL_LINEAR;
+        GLint min = GL_NEAREST_MIPMAP_LINEAR;
+        GLint wrap_s = GL_REPEAT;
+        GLint wrap_t = GL_REPEAT;
+        u32 border = 0;
+        u32 lod_min = 0;
+        u32 lod_max = 0;
+
+        bool operator==(const Key& other) const {
+            return mag == other.mag && min == other.min && wrap_s == other.wrap_s &&
+                   wrap_t == other.wrap_t && border == other.border &&
+                   lod_min == other.lod_min && lod_max == other.lod_max;
+        }
+    };
+    struct Entry {
+        Key key;
+        OGLSampler sampler;
+    };
+    Key current;
+    std::array<Entry, 16> idle;
+    std::size_t count = 0;
+
+    void Select(OGLSampler& active, const Key& next) {
+        if (current == next)
+            return;
+
+        for (std::size_t i = 0; i < count; ++i) {
+            auto& entry = idle[i];
+            if (entry.key == next) {
+                std::swap(active, entry.sampler);
+                entry.key = current;
+                current = next;
+                return;
+            }
+        }
+
+        // At capacity use ordinary mutable state on a miss. Never evict a live name.
+        bool fresh = false;
+        if (count < idle.size()) {
+            auto& entry = idle[count];
+            entry.sampler.Create();
+            if (entry.sampler.handle) {
+                std::swap(active, entry.sampler);
+                entry.key = current;
+                ++count;
+                fresh = true;
+            }
+        }
+        const GLuint name = active.handle;
+        glSamplerParameteri(name, GL_TEXTURE_MAG_FILTER, next.mag);
+        glSamplerParameteri(name, GL_TEXTURE_MIN_FILTER, next.min);
+        glSamplerParameteri(name, GL_TEXTURE_WRAP_S, next.wrap_s);
+        glSamplerParameteri(name, GL_TEXTURE_WRAP_T, next.wrap_t);
+        glSamplerParameterf(name, GL_TEXTURE_MIN_LOD, static_cast<float>(next.lod_min));
+        glSamplerParameterf(name, GL_TEXTURE_MAX_LOD, static_cast<float>(next.lod_max));
+        if (next.border != (fresh ? 0u : current.border)) {
+            const auto color = PicaToGL::ColorRGBA8(next.border);
+            glSamplerParameterfv(name, GL_TEXTURE_BORDER_COLOR, color.data());
+        }
+        current = next;
+    }
+};
+#endif
+
 RasterizerOpenGL::RasterizerOpenGL()
     : shader_census(ShaderCensus::Enabled()), is_mali_gpu(IsVendorMali()), shader_dirty(true),
       vertex_buffer(GL_ARRAY_BUFFER, VERTEX_BUFFER_SIZE),
@@ -394,8 +465,16 @@ RasterizerOpenGL::RasterizerOpenGL()
     state.clip_distance[0] = true;
 
     // Create sampler objects
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    const char* reuse = std::getenv("CARA_IOS_SAMPLER_REUSE");
+    const bool cache_samplers = GLES && (!reuse || std::strcmp(reuse, "0") != 0);
+#endif
     for (std::size_t i = 0; i < texture_samplers.size(); ++i) {
         texture_samplers[i].Create();
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        if (cache_samplers)
+            texture_samplers[i].cache = std::make_unique<SamplerInfo::SamplerCache>();
+#endif
         state.texture_units[i].sampler = texture_samplers[i].sampler.handle;
     }
 
@@ -2922,6 +3001,9 @@ bool RasterizerOpenGL::Draw(bool accelerate, bool is_indexed) {
             }
 
             texture_samplers[texture_index].SyncWithConfig(texture.config);
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+            state.texture_units[texture_index].sampler = texture_samplers[texture_index].sampler.handle;
+#endif
             Surface surface;
 #ifdef CARA_IOS_GLES
             if(texture_index==0 && native_plan) {
@@ -4098,6 +4180,43 @@ void RasterizerOpenGL::SamplerInfo::SyncWithConfig(const TextureConfig& config) 
         config.type != TextureConfig::Shadow2D && config.type != TextureConfig::ShadowCube) {
         selected_mag = selected_min = filter == 1 ? TextureFilter::Nearest : TextureFilter::Linear;
         use_linear_filter = false;
+    }
+#endif
+
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    if (cache) {
+        // Keep the last effective filters when the linear override suppresses updates.
+        // Only 2D units have a cache. The dedicated cube unit keeps its own min filter.
+        auto next = cache->current;
+        if (!use_linear_filter) {
+            if (mag_filter != selected_mag) {
+                mag_filter = selected_mag;
+                next.mag = PicaToGL::TextureMagFilterMode(mag_filter);
+            }
+            if (min_filter != selected_min || mip_filter != config.mip_filter) {
+                min_filter = selected_min;
+                mip_filter = config.mip_filter;
+                next.min = config.type == TextureConfig::TextureCube
+                               ? PicaToGL::TextureMagFilterMode(min_filter)
+                               : PicaToGL::TextureMinFilterMode(min_filter, mip_filter);
+            }
+        }
+        if (wrap_s != config.wrap_s) {
+            wrap_s = config.wrap_s;
+            next.wrap_s = PicaToGL::WrapMode(wrap_s);
+        }
+        if (wrap_t != config.wrap_t) {
+            wrap_t = config.wrap_t;
+            next.wrap_t = PicaToGL::WrapMode(wrap_t);
+        }
+        if (wrap_s == TextureConfig::ClampToBorder || wrap_t == TextureConfig::ClampToBorder)
+            next.border = border_color = config.border_color.raw;
+        next.lod_min = lod_min = config.lod.min_level;
+        next.lod_max = lod_max = config.lod.max_level;
+        // GLES does not set LOD bias on samplers. Nearest-borrow still checks its guest value.
+        lod_bias = config.lod.bias;
+        cache->Select(sampler, next);
+        return;
     }
 #endif
 

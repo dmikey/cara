@@ -6,6 +6,9 @@
 // Licensed under GPLv2 or any later version
 // Refer to the license.txt file included.
 
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES) && defined(__aarch64__)
+#include <arm_neon.h>
+#endif
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -704,6 +707,67 @@ void RasterizerCacheOpenGL::CopySurface(const Surface& src_surface, const Surfac
     UNREACHABLE();
 }
 
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES) && defined(__aarch64__)
+// ETC1 stores two base colors and two modifier tables per 4x4 block.
+// Read each block once and expand all sixteen selectors in parallel.
+// Only called for complete blocks inside an aligned PICA texture.
+static void DecodeETCRect(const u8* texture_src_data, u8* output, unsigned width, unsigned height,
+                          unsigned stride, const Common::Rectangle<u32>& rect, bool alpha) {
+    // Four rows in increasing source Y. Each selector bit is indexed by 4*x+y.
+    constexpr u8 mods[8][2] = {{2, 8},   {5, 17},  {9, 29},   {13, 42},
+                               {18, 60}, {24, 80}, {33, 106}, {47, 183}};
+    const uint8x16_t indices = {0, 4, 8, 12, 1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15};
+    const uint8x16_t halves = {0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1};
+    const uint8x16_t rows = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1};
+    const auto zero = vdupq_n_u8(0);
+    const auto one = vdupq_n_u8(1);
+    const auto bit = [&](const u8* p) {
+        auto v = vbslq_u8(vcgeq_u8(indices, vdupq_n_u8(8)), vdupq_n_u8(p[1]), vdupq_n_u8(p[0]));
+        return vtstq_u8(v, vshlq_u8(one, vreinterpretq_s8_u8(vandq_u8(indices, vdupq_n_u8(7)))));
+    };
+    for (unsigned sy = height - rect.top; sy < height - rect.bottom; sy += 4) {
+        for (unsigned x = rect.left; x < rect.right; x += 4) {
+            const unsigned sub = (x % 8) / 4 + (sy % 8) / 4 * 2;
+            const u8* p =
+                texture_src_data + (sy / 8) * stride + ((x / 8) * 4 + sub) * (alpha ? 16 : 8);
+            uint8x16x4_t rgba;
+            rgba.val[3] = vdupq_n_u8(255);
+            if (alpha) {
+                const auto a = vcombine_u8(vld1_u8(p), vdup_n_u8(0));
+                const auto n = vqtbl1q_u8(a, vshrq_n_u8(indices, 1));
+                const auto v =
+                    vbslq_u8(vtstq_u8(indices, one), vshrq_n_u8(n, 4), vandq_u8(n, vdupq_n_u8(15)));
+                rgba.val[3] = vorrq_u8(v, vshlq_n_u8(v, 4));
+                p += 8;
+            }
+            const auto second = vtstq_u8((p[4] & 1) ? rows : halves, one);
+            const auto select = [&](u8 a, u8 b) {
+                return vbslq_u8(second, vdupq_n_u8(b), vdupq_n_u8(a));
+            };
+            const auto* m = mods[p[4] >> 5];
+            const auto* n = mods[(p[4] >> 2) & 7];
+            const auto mag = vbslq_u8(bit(p), select(m[1], n[1]), select(m[0], n[0]));
+            const auto neg = bit(p + 2);
+            const auto plus = vbslq_u8(neg, zero, mag), minus = vandq_u8(neg, mag);
+            const auto channel = [&](u8 c) {
+                auto expand = [](u8 v) -> u8 { return (v << 3) | (v >> 2); };
+                const u8 base = c >> 3;
+                auto rgb = (p[4] & 2) ? select(expand(base), expand(base + int((c & 7) ^ 4) - 4))
+                                      : select((c >> 4) * 17, (c & 15) * 17);
+                return vqsubq_u8(vqaddq_u8(rgb, plus), minus);
+            };
+            rgba.val[0] = channel(p[7]);
+            rgba.val[1] = channel(p[6]);
+            rgba.val[2] = channel(p[5]);
+            alignas(16) u8 tile[64];
+            vst4q_u8(tile, rgba);
+            for (unsigned i = 0; i < 4; i++)
+                std::memcpy(output + ((height - 1 - sy - i) * width + x) * 4, tile + 16 * i, 16);
+        }
+    }
+}
+#endif
+
 void CachedSurface::LoadGLBuffer(PAddr load_start, PAddr load_end) {
     Common::FrameTiming::TextureAcquisitionScope timing(
         Common::FrameTiming::TextureAcquisitionPhase::Load);
@@ -773,6 +837,17 @@ void CachedSurface::LoadGLBuffer(PAddr load_start, PAddr load_end) {
             const SurfaceInterval load_interval(load_start, load_end);
             const auto rect = GetSubRect(FromInterval(load_interval));
             ASSERT(FromInterval(load_interval).GetInterval() == load_interval);
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES) && defined(__aarch64__)
+            const bool alpha = pixel_format == PixelFormat::ETC1A4;
+            if ((alpha || pixel_format == PixelFormat::ETC1) && width % 8 == 0 &&
+                height % 8 == 0 && rect.left <= rect.right && rect.right <= width &&
+                rect.bottom <= rect.top && rect.top <= height &&
+                ((rect.left | rect.right | rect.bottom | rect.top) & 3) == 0) {
+                DecodeETCRect(texture_src_data, gl_buffer.data(), width, height, tex_info.stride,
+                              rect, alpha);
+                return;
+            }
+#endif
 
             for (unsigned y = rect.bottom; y < rect.top; ++y) {
                 for (unsigned x = rect.left; x < rect.right; ++x) {
