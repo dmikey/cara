@@ -6,7 +6,7 @@
   <meta name="description" content="Cara is a free, open-source Nintendo 3DS emulator for iPhone, iPad, Mac, Android and Linux. No ads. No tracking. No paid features.">
   <link rel="icon" type="image/png" href="assets/cara-citrus.png">
   <title>Cara | Nintendo 3DS emulator</title>
-  <link rel="stylesheet" href="assets/site.css?v=012-video">
+  <link rel="stylesheet" href="assets/site.css?v=fastinterp2">
   <script src="assets/video.js" defer></script>
   <script src="assets/release-downloads.js?v=2" defer></script>
 </head>
@@ -60,6 +60,17 @@
             referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </template>
       </dialog>
+
+      <section class="core-launch" aria-labelledby="fastinterp2">
+        <div>
+          <p class="label">Cara exclusive</p>
+          <h2 id="fastinterp2">FastInterp<span>2</span> is here.</h2>
+        </div>
+        <div>
+          <h3>Our new core for Apple silicon.</h3>
+          <p>FastInterp2 groups common 3DS instructions together so your device does less work each frame. That leaves more room for smooth gameplay without JIT.</p>
+        </div>
+      </section>
 
       <section id="features" aria-label="Gameplay features">
         <p class="label">iPhone &amp; iPad · 0.1.2</p>
@@ -179,7 +190,7 @@
 
       <section class="project" id="project" aria-labelledby="project-heading">
         <h2 id="project-heading">Inside Cara</h2>
-        <p>FastInterp lets you play on iPhone and iPad without JIT. On Apple silicon Macs, choose FastInterp or JIT. <a href="https://github.com/dmikey/cara/blob/main/docs/performance.md#historical-m4-ipad-whole-app-comparison">See the M4 iPad performance comparison</a></p>
+        <p>Play on iPhone and iPad without JIT. On Apple silicon Macs, JIT is optional. <a href="https://github.com/dmikey/cara/blob/main/docs/performance.md#historical-m4-ipad-whole-app-comparison">See the M4 iPad performance comparison</a></p>
         <p>Lighting, fog and transparency can change how a scene feels. We compare both screens on real devices and tune OpenGL and OpenGL ES for Apple, Adreno and Mali GPUs. Cara reuses textures and shaders to reduce work between frames.</p>
         <p>Supported Android builds offer JIT and direct launches from Daijishō. <a href="https://github.com/dmikey/cara#launch-cara-from-daijish%C5%8D-on-android">Set up the launcher</a></p>
         <p>Cara builds on Citra and Citra MMJ and adapts Azahar’s FastInterp. The core and app are open source under GPL-2.0-or-later.</p>
