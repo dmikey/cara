@@ -22,7 +22,8 @@ inline bool IsArchive(std::string_view name) {
         name.substr(0, 16).find_first_not_of("0123456789ABCDEFabcdef") != std::string_view::npos)
         return false;
     const auto suffix = name.substr(16);
-    return suffix == ".cache.cara-pso1" || suffix == ".cache.native-lut.cara-pso1";
+    return suffix == ".cache.cara-pso1" || suffix == ".cache.native-lut.cara-pso1" ||
+           suffix == ".cache.mac192.cara-pso1" || suffix == ".cache.native-lut.mac192.cara-pso1";
 }
 
 // Only idle frontends may request removal. Never recurse into the general

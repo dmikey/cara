@@ -27,6 +27,19 @@ int main() {
     assert(!Decode(malicious, identity, decoded));
     auto too_many = std::vector<Entry>(MaxEntries + 1, expected[0]);
     assert(Encode(identity, too_many).empty());
+    std::vector<Entry> mac_decoded;
+    static_assert(ExtendedMacLimits.bytes == MaxBytes && ExtendedMacLimits.entries == 192);
+    assert(Decode(bytes, identity, mac_decoded, ExtendedMacLimits));
+    std::vector<Entry> mac_entries(ExtendedMacLimits.entries, expected[1]);
+    const auto mac_bytes = Encode(identity, mac_entries, ExtendedMacLimits);
+    assert(!mac_bytes.empty() && !Decode(mac_bytes, identity, mac_decoded));
+    assert(Decode(mac_bytes, identity, mac_decoded, ExtendedMacLimits));
+    assert(mac_decoded.size() == mac_entries.size());
+    mac_entries.push_back(expected[1]);
+    assert(Encode(identity, mac_entries, ExtendedMacLimits).empty());
+    assert(!Decode(Encode(identity, mac_entries, ExtendedMaliLimits), identity, mac_decoded,
+                   ExtendedMacLimits));
+    assert(mac_decoded.size() == ExtendedMacLimits.entries);
     const auto extended = Encode(identity, too_many, ExtendedMaliLimits);
     assert(!extended.empty());
     std::vector<Entry> extended_decoded;

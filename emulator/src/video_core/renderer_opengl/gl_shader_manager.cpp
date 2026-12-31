@@ -1070,15 +1070,30 @@ public:
         ios_cache_path = GetCacheFile() + suffix + ".cara-pso1";
         LOG_INFO(Render_OpenGL, "Cara iOS local pipeline cache enabled; {} binary formats",
                  ios_formats.size());
-        std::ifstream file(ios_cache_path, std::ios::binary | std::ios::ate);
-        if (!file) return;
-        const auto size = file.tellg();
-        if (size < 0 || size > static_cast<std::streamoff>(ios_cache_limits.bytes)) return;
-        std::vector<std::uint8_t> bytes(static_cast<std::size_t>(size));
-        file.seekg(0);
-        if (!file.read(reinterpret_cast<char*>(bytes.data()), bytes.size()) ||
-            !IOSPipelineCache::Decode(bytes, ios_identity, ios_entries, ios_cache_limits,
-                                      ios_archive_kind)) return;
+        std::vector<std::uint8_t> bytes;
+        const auto load = [&](const std::string& path, IOSPipelineCache::Limits limits) {
+            std::ifstream file(path, std::ios::binary | std::ios::ate);
+            if (!file) return false;
+            const auto size = file.tellg();
+            if (size < 0 || size > static_cast<std::streamoff>(limits.bytes)) return false;
+            bytes.resize(static_cast<std::size_t>(size));
+            file.seekg(0);
+            return file.read(reinterpret_cast<char*>(bytes.data()), bytes.size()) &&
+                   IOSPipelineCache::Decode(bytes, ios_identity, ios_entries, limits, ios_archive_kind);
+        };
+#if defined(CARA_MAC_ATLAS_PIPELINE) && defined(__aarch64__)
+        // Seed from the normal archive if the larger file is missing or invalid.
+        // Isolate writes so the override immediately restores the smaller cache.
+        const char* extended = std::getenv("CARA_MAC_EXTENDED_PROGRAM_CACHE");
+        if (!vertex_archive && (!extended || std::strcmp(extended, "0") != 0)) {
+            const auto seed = ios_cache_path;
+            ios_cache_limits = IOSPipelineCache::ExtendedMacLimits;
+            ios_cache_path = GetCacheFile() + suffix + ".mac192.cara-pso1";
+            if (!load(ios_cache_path, ios_cache_limits) && !load(seed, IOSPipelineCache::DefaultLimits))
+                return;
+        } else
+#endif
+        if (!load(ios_cache_path, ios_cache_limits)) return;
         if (vertex_archive) {
             for (const auto& entry : ios_entries)
                 ios_bytes += IOSArchiveEntryBytes(entry);

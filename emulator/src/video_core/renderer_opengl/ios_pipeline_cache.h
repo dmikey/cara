@@ -20,6 +20,7 @@ struct Limits {
     std::size_t entries;
 };
 constexpr Limits DefaultLimits{MaxBytes, MaxEntries};
+constexpr Limits ExtendedMacLimits{MaxBytes, 192};
 constexpr Limits ExtendedMaliLimits{64 * 1024 * 1024, 256};
 struct Entry {
     std::string vertex, fragment;
