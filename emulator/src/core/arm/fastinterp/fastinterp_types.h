@@ -552,7 +552,13 @@ struct DecodedInst {
     u32 rd : 4;
     u32 ticks : 8;
 #else
+#if defined(__APPLE__) && defined(__aarch64__)
+    // Let ARM64 advance to the next record and load its dispatch index
+    // with one pre-indexed halfword load. Keep the operand offsets fixed.
+    u16 dispatch_index;
+#else
     Opcode opcode;
+#endif
     u8 cond;
     u8 rd;
 #endif
@@ -677,8 +683,11 @@ struct DecodedInst {
     // Tick cost for this instruction (matches Dynarmic's variable tick model)
     u8 ticks;
 
-    // Uses former tail padding; semantic opcode/condition stay intact.
+#if defined(__APPLE__) && defined(__aarch64__)
+    Opcode opcode;
+#else
     u16 dispatch_index;
+#endif
 #endif
 };
 
@@ -686,7 +695,12 @@ static_assert(sizeof(DecodedInst) == (CARA_FASTINTERP_COMPACT_DECODED ? 16 : 20)
 static_assert(alignof(DecodedInst) == alignof(u32));
 static_assert(offsetof(DecodedInst, dp) == 4);
 #if !CARA_FASTINTERP_COMPACT_DECODED
-static_assert(offsetof(DecodedInst, dispatch_index) == 18);
+static_assert(offsetof(DecodedInst, ticks) == 17);
+#if defined(__APPLE__) && defined(__aarch64__)
+static_assert(offsetof(DecodedInst, dispatch_index) == 0 && offsetof(DecodedInst, opcode) == 18);
+#else
+static_assert(offsetof(DecodedInst, opcode) == 0 && offsetof(DecodedInst, dispatch_index) == 18);
+#endif
 #endif
 static_assert(2u * static_cast<unsigned>(Opcode::OpcodeCount) <= 1024u);
 
