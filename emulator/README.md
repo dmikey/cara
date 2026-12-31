@@ -1,8 +1,9 @@
 # Cara engine
 
 This directory contains Cara's Nintendo 3DS emulation engine and bundled
-dependencies. It derives from Citra MMJ, incorporates Azahar's FastInterp CPU
-interpreter, and includes Cara's iOS, no-JIT, graphics, audio and save-state work.
+dependencies. The engine derives from Citra MMJ. CaraInterp, its no-JIT CPU
+interpreter, builds on Azahar’s FastInterp. Cara also adds iOS support and
+changes to graphics, audio and save states.
 
 Build and development instructions are in the [project README](../README.md).
 

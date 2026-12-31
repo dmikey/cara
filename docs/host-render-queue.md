@@ -93,7 +93,7 @@ resolved from captured state; worker code cannot fall back by consulting a later
 ## Coherence proxy is the prerequisite
 
 `MemorySystem::RasterizerMarkRegionCached` changes page attributes and direct
-pointers across guest page tables. FastInterp uses these direct pointers for RAM
+pointers across guest page tables. CaraInterp uses these direct pointers for RAM
 access. A render worker must never mutate these tables concurrently. The frontend
 must mark a pending GPU destination before it resumes guest execution, with a
 separate pending/resident ownership protocol so backend eviction cannot expose a

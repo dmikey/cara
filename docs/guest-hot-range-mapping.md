@@ -1,6 +1,6 @@
 # Offline guest hot-range mapping
 
-`tools/map_guest_hot_ranges.py` reads an existing FastInterp resident-block
+`tools/map_guest_hot_ranges.py` reads an existing CaraInterp resident-block
 census, groups block starts into explicitly supplied half-open virtual address
 ranges, and optionally verifies captured source bytes against a privately decoded
 image. It uses Python's standard library, executes no guest code, and emits no
@@ -25,7 +25,7 @@ verification. Byte matches establish image correspondence only for captured
 blocks, not symbols, function boundaries, instruction-set mode outside those
 blocks, or the semantic identity of a function.
 
-The census is **not a time profiler**. FastInterp emits only its hottest 128
+The census is **not a time profiler**. CaraInterp emits only its hottest 128
 resident decoded blocks per core, excludes evicted entry counts, and counts block entries rather than individual instruction dispatches. A range's count is the sum of its included block counters, not function
 calls or individual instructions. Overlapping ranges are independent; never add
 them as exclusive categories. No automatic per-frame normalization is provided.

@@ -29,7 +29,7 @@ def main():
             raise RuntimeError('Build configuration mismatch: ' + setting)
     symbols = subprocess.check_output(['nm', '-C', str(binary)], text=True)
     if any(name in symbols for name in ('ARM_Dynarmic', 'JitX64Engine')):
-        raise RuntimeError('Unexpected JIT backend in Linux FastInterp build')
+        raise RuntimeError('Unexpected JIT backend in Linux CaraInterp build')
     linkage = subprocess.check_output(['ldd', str(binary)], text=True)
     if 'not found' in linkage:
         raise RuntimeError('Unresolved runtime dependency: ' + linkage)
@@ -72,7 +72,7 @@ def main():
         'A/B/X/Y: A/S/Z/X; L/R: Q/W; Start/Select: Enter/Backspace.\n'
         'Circle Pad: arrows; D-pad: T/G/F/H; C-stick: I/K/J/L.\n'
         'Click the lower screen for touch input. Focus loss releases held keys.\n'
-        'Uses FastInterp without JIT, native-resolution OpenGL, 100% speed and SDL audio.\n'
+        'Uses CaraInterp without JIT, native-resolution OpenGL, 100% speed and SDL audio.\n'
         'This first Linux frontend is command-line based, without the Apple library UI.\n'
         'FFmpeg/AAC decoding is not included in this build.\n'
         'Saves use the normal Linux Cara user directory; CARA_USER_DIR overrides it.\n\n'

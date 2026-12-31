@@ -198,7 +198,7 @@ int main(int argc, char** argv) {
         for (int i = 1; i < argc; ++i) {
             const std::string arg = argv[i];
             if (arg == "--help" || arg == "-h") {
-                std::cout << "Cara Desktop OpenGL / FastInterp\n"
+                std::cout << "Cara Desktop OpenGL / CaraInterp\n"
                              "Usage: cara [--fullscreen] [--play-mode performance|accuracy] [--frames N] GAME\n"
                              "       cara --self-test\n       cara --version\n";
                 return 0;
@@ -231,7 +231,7 @@ int main(int argc, char** argv) {
         const int backend_result = setenv("CARA_CPU_BACKEND", "fastinterp", 1);
 #endif
         if (backend_result != 0) {
-            throw std::runtime_error("Unable to select FastInterp");
+            throw std::runtime_error("Unable to select CaraInterp");
         }
         if (const char* path = std::getenv("CARA_USER_DIR")) {
             std::string user = path;

@@ -1,10 +1,10 @@
 # Renderer performance notes for a future Vulkan backend
 
-The goal is to leave more CPU time for FastInterp while preserving guest timing, audio, and all PICA rendering and transfers. These notes distinguish changes already observed in Cara from designs a Vulkan backend would need to validate. The current measurements come from private Metal and public desktop OpenGL on an Apple M1.
+The goal is to leave more CPU time for CaraInterp while preserving guest timing, audio, and all PICA rendering and transfers. These notes distinguish changes already observed in Cara from designs a Vulkan backend would need to validate. The current measurements come from private Metal and public desktop OpenGL on an Apple M1.
 
 ## What the Metal measurements tell us
 
-The Xenoblade Chronicles 3D replay starts from a normal boot, presses A at refreshes 660 and 1120 and completes 2,400 guest refreshes. The opening window is 1200–2200. FastInterp runs at 100% guest CPU with SDL audio and no CPU vertex fallback. Each Metal comparison uses the same binary and isolated game data.
+The Xenoblade Chronicles 3D replay starts from a normal boot, presses A at refreshes 660 and 1120 and completes 2,400 guest refreshes. The opening window is 1200–2200. CaraInterp runs at 100% guest CPU with SDL audio and no CPU vertex fallback. Each Metal comparison uses the same binary and isolated game data.
 
 | Opening window | Tuned desktop OpenGL | Metal off 1 | Metal in-place export | Metal off 2 |
 | --- | ---: | ---: | ---: | ---: |
@@ -13,7 +13,7 @@ The Xenoblade Chronicles 3D replay starts from a normal boot, presses A at refre
 | Queued RGBA8 exports | — | 6,750 | 6,750 | 6,750 |
 | Temporary copy payload avoided | — | 0 | 1.80 GB | 0 |
 
-The older FastInterp profile attributed 2.99 seconds of host elapsed time to synchronous CPU exports in this window, including waiting. The later private build queued those exports on Metal with zero observed CPU export fallbacks. Different source revisions and options prevent attributing their whole-run timing difference to that change alone.
+The older CaraInterp profile attributed 2.99 seconds of host elapsed time to synchronous CPU exports in this window, including waiting. The later private build queued those exports on Metal with zero observed CPU export fallbacks. Different source revisions and options prevent attributing their whole-run timing difference to that change alone.
 
 In the later comparison, writing the RGBA8 export straight into the consumer buffer removed 6,750 scratch copies. The in-place arm still took 6.7–7.9% longer per refresh than both controls, with a worse p99. The result supports keeping the optional path off. Logical copy bytes measure work bypassed. They do not measure physical memory traffic. Adding writes to the same destination buffer can change the driver's scheduling and resource dependencies. A trace would be needed to establish the cause here.
 
@@ -38,7 +38,7 @@ For Vulkan and Metal, investigate an exact state identity at draw preparation, b
 
 ### Poll submission retirement at the consumer
 
-An isolated Metal replay moved nonblocking retirement polls out of cached input acquisition and into the already existing draw record check. On the M1 with FastInterp and 100% guest CPU, owner-thread CPU per refresh was 6.673 and 6.701 ms in the two controls and 6.573 ms in the candidate. The 0.100–0.129 ms reduction exceeded the 0.028 ms control difference. Wall time remained inside the control range. Both LCDs at 12 checkpoints, SD files, and draw, grouped submission, transfer, color export and presentation counts matched. The option remains default-off.
+An isolated Metal replay moved nonblocking retirement polls out of cached input acquisition and into the already existing draw record check. On the M1 with CaraInterp and 100% guest CPU, owner-thread CPU per refresh was 6.673 and 6.701 ms in the two controls and 6.573 ms in the candidate. The 0.100–0.129 ms reduction exceeded the 0.028 ms control difference. Wall time remained inside the control range. Both LCDs at 12 checkpoints, SD files, and draw, grouped submission, transfer, color export and presentation counts matched. The option remains default-off.
 
 A cached input lookup still needs an exact backing identity and a live lease. Keep CPU-visible reads, attachment imports, submission admission, error retirement and publication validations on their existing dependency paths. The timed replay preserved those checks and changed only where duplicate nonblocking polls run. In Vulkan, explicit submission completion can similarly be checked at the renderer's real consumers and admission points, provided resource reuse, queue-family ownership and externally observable completion remain correct.
 
@@ -52,7 +52,7 @@ A separate Xenoblade replay skipped 499,694 of 637,312 Metal raster state setter
 
 ### Luigi display transfer fragmentation
 
-On the M1, a private Luigi's Mansion: Dark Moon replay at 100% FastInterp
+On the M1, a private Luigi's Mansion: Dark Moon replay at 100% CaraInterp
 matched both LCDs at 15 checkpoints, selected work, and guest SD files.
 Over refreshes 2401–2800, 795 linear-to-tiled transfers spent 704 ms of
 host time inside the retile path. Resolving the source interval accounted
@@ -126,7 +126,7 @@ production Metal fixture matched 871,936 bytes against the original
 two-pass GPU path and an independent CPU oracle with both flip states,
 nonzero source offsets, and destination guards.
 
-Four same-binary FastInterp replays kept guest CPU at 100%, SDL sound
+Four same-binary CaraInterp replays kept guest CPU at 100%, SDL sound
 on, and CPU vertex fallback off. Both LCDs at all 15 checkpoints,
 selected work, and guest files matched. Both enabled runs eliminated
 the 661,440 staging blits and 169,328,640 staging bytes across the same
@@ -181,7 +181,7 @@ for layouts or ownership that the decoder cannot prove.
 ### Direct LCD decode from two current buffers
 
 The padded-row candidate completed four same-binary M1 Luigi replays in
-ON/OFF/OFF/ON order. Each ran 3,000 refreshes with FastInterp at 100%
+ON/OFF/OFF/ON order. Each ran 3,000 refreshes with CaraInterp at 100%
 guest CPU, SDL audio, and no CPU vertex fallback. Both LCDs matched at
 all 15 checkpoints, along with guest SD files and selected draw,
 transfer, and presentation counts. Every owned process exited cleanly.
@@ -211,7 +211,7 @@ option off by default. These are Metal host measurements on the M1.
 
 ### Remaining M1 Luigi CPU cost with direct LCD reads
 
-The 3,000-refresh replay enabled direct LCD reads and used FastInterp at
+The 3,000-refresh replay enabled direct LCD reads and used CaraInterp at
 100% guest CPU with SDL audio. Both LCDs matched at 15 checkpoints.
 Guest SD files and selected draw and transfer work matched. The process
 exited cleanly. In refreshes 2401–2800, direct reads still avoided all
@@ -274,7 +274,7 @@ Carry these invariants into the backend interfaces:
 
 ## Validation on iPhone 13
 
-Compare private Metal and tuned GLES builds with FastInterp, 100% guest CPU, frame skip and adaptive clock off, native resolution, and sound on. Test Xenoblade opening and Luigi Gate with a fixed input script. Verify both LCDs, save data, deterministic work counts, audio continuity and guest completion ordering. Run Mario Kart as a separate check that draw-heavy scenes still benefit.
+Compare private Metal and tuned GLES builds with CaraInterp, 100% guest CPU, frame skip and adaptive clock off, native resolution, and sound on. Test Xenoblade opening and Luigi Gate with a fixed input script. Verify both LCDs, save data, deterministic work counts, audio continuity and guest completion ordering. Run Mario Kart as a separate check that draw-heavy scenes still benefit.
 
 Report emulation-thread CPU time per guest second, whole-process CPU time, host refresh median and p99, missed display deadlines, allocation and residency, and GPU timing where available. Count first-play shader waits separately from warmed gameplay. A lower owner-thread CPU number with worse pacing or higher CPU elsewhere is insufficient. Use matched runs with the same instrumentation, report the control spread, and log thermal and power conditions for longer phone tests. At a paced 60 Hz the wall-time mean can hide CPU headroom. Measure thread CPU and missed deadlines directly.
 

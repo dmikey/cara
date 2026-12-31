@@ -2,7 +2,7 @@
 
 This is a source and retained-log analysis of the M4 Luigi cold replay. No new
 device run or renderer behavior change was made. The replay used GLES,
-FastInterp, a fixed 100% guest CPU clock, 1× resolution, and frame skip off.
+CaraInterp, a fixed 100% guest CPU clock, 1× resolution, and frame skip off.
 The Cara shader archive was cold; Apple's private driver cache was not reset.
 Raw logs and game data stay on the Fast drive. The reproducible aggregate
 analyzer is [`tools/analyze_ios_first_draw_lead.py`](../tools/analyze_ios_first_draw_lead.py).

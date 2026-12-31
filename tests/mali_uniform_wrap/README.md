@@ -37,7 +37,7 @@ guest CPU. A passing result cannot establish a speedup. Leave the Slide's
 validated persistent default in place. For gameplay comparisons hold JIT,
 same scene, both displays, audio, 1× resolution, 100% guest CPU and no frame
 skip constant. Verify matching screen outputs and compare wall time and tails
-before separately repeating a winning GPU variant with FastInterp.
+before separately repeating a winning GPU variant with CaraInterp.
 
 ## Physical RG Slide Gadd replay
 
@@ -66,4 +66,4 @@ The median difference was smaller than run-to-run variation and reversed
 direction across pairs. Neither mode reached 16.7 ms. These results support
 keeping defaults unchanged. This QA build logged an input overlay loading
 error at startup but completed all six replays. It did not exercise the
-current checkout, FastInterp or two-name rotation during gameplay.
+current checkout, CaraInterp or two-name rotation during gameplay.

@@ -10,7 +10,7 @@ retail-hardware accuracy test was performed.
 
 [3dsrecomp local-state lowering](https://github.com/fearkov/3dsrecomp/blob/6746f50bdce75c058005b2fb5d0404413f4bef9d/src/codegen/locals.rs#L477-L537)
 keeps state local and synchronizes dirty/live values at explicit boundaries.
-This suggests reviewing redundant FastInterp state traffic and precompiled
+This suggests reviewing redundant CaraInterp state traffic and precompiled
 superinstructions, not loading game-specific native code into Cara.
 
 [Memory-span hoisting](https://github.com/fearkov/3dsrecomp/blob/6746f50bdce75c058005b2fb5d0404413f4bef9d/src/codegen/hoist.rs#L1-L7)
@@ -54,7 +54,7 @@ ordinary indexed lit-vertex scheme.
 ## Guest-code analysis for Stories
 
 An isolated ARM disassembler was used on the instruction bytes already present
-in Cara's private Slot 2 FastInterp resident-block census. No guest instructions
+in Cara's private Slot 2 CaraInterp resident-block census. No guest instructions
 were executed by that analysis. The highest-count entries include a 32-byte
 multi-register copy loop, floating-point dot-product/comparison work, bit/count-
 leading-zero helpers and short returns. This provides concrete candidates for

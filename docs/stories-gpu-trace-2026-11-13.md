@@ -2,7 +2,7 @@
 
 Two complete 16-VBlank iPad captures compare the lighter opening 3D sequence
 (stage 2, local frames 1560–1575) with the heavier dialogue sequence (stage 3,
-3960–3975). Both use FastInterp, 100% guest CPU, 100% speed cap, active sound,
+3960–3975). Both use CaraInterp, 100% guest CPU, 100% speed cap, active sound,
 GLES, GPU byte remapping and selective cleanup. Experimental P3D/PPF delays and
 texture prefilter are disabled. No guest timing behavior was changed by the probe.
 

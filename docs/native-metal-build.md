@@ -20,8 +20,8 @@ python3 tools/build_native_metal.py mac --cpu-jit
 python3 tools/build_native_metal.py ios
 ```
 
-The Mac command includes the optional ARM CPU JIT, with FastInterp still
-available. Omit the flag for a FastInterp-only build. Both commands compile
+The Mac command includes the optional ARM CPU JIT, with CaraInterp still
+available. Omit the flag for a CaraInterp-only build. Both commands compile
 the native Metal renderer and the same PICA shader resources. The Mac output
 is a locally ad-hoc-signed SDL developer runner with dynamic SDL dependencies
 and the iOS output is an app without provisioning for installation. The audit
@@ -40,13 +40,13 @@ CARA_USER_DIR="$PWD/work/metal-profile" CARA_CPU_BACKEND=jit \
 ```
 
 Use `CARA_CPU_BACKEND=fastinterp` for the interpreter. The iOS build includes
-FastInterp and retains its GLES option. The existing release and signing
+CaraInterp and retains its GLES option. The existing release and signing
 workflows continue to package their current configurations.
 
 ## Optional Apple Silicon diagnostics
 
 The build helper can audit ThinLTO with `--lto` and instrument only the
-FastInterp dispatcher with `--fastinterp-pgo-generate`. Both options default
+CaraInterp dispatcher with `--fastinterp-pgo-generate`. Both options default
 to off. Use `--fastinterp-pgo-kind ir` to select LLVM IR instrumentation or
 omit it for frontend instrumentation. Keep training output within an isolated
 directory using `LLVM_PROFILE_FILE`. Feed the merged profile back into the same
@@ -109,7 +109,7 @@ texture generator and takes its lookup tables from the native LUT atlas.
 
 ## iPad Metal timing
 
-Run a paced FastInterp benchmark with `CARA_FRAME_TIMING=1` and
+Run a paced CaraInterp benchmark with `CARA_FRAME_TIMING=1` and
 `CARA_HOST_CPU_TIMING=1` to compare elapsed refresh time with emulation-thread
 CPU time. The iPad app writes `Documents/cara/frame-timing.json` with
 per-window p50, p95, p99, and maximum elapsed time. Add
@@ -125,7 +125,7 @@ separately from startup and shader compilation.
 
 ### M4 iPad lab replay
 
-The same FastInterp build at 100% guest clock reached the Gadd conversation
+The same CaraInterp build at 100% guest clock reached the Gadd conversation
 from a normal boot with both renderers. Over refreshes 3121–3600, GLES averaged
 16.71 ms per refresh and Metal averaged 24.00 ms. Both executed the same
 guest tick count and 336,000 PICA draw requests across the four windows.
@@ -175,10 +175,10 @@ cadence of approximately 59.84 Hz.
 
 | M4 iPad, raw cartridge, portrait | Lab speed | Lab p99 | Slowest 120 refreshes | Mean in that window |
 | --- | ---: | ---: | --- | ---: |
-| FastInterp GLES | 100.01% | 20.42 ms | 3164–3283 | 16.75 ms |
-| FastInterp Metal, recovered policy | 89.36% | 22.08 ms | 3328–3447 | 19.24 ms |
-| FastInterp Metal, 16 submission slots | 83.73% | 23.72 ms | 3412–3531 | 20.35 ms |
-| FastInterp Metal, 32 slots and queued pending depth export | 100.00% | 17.17 ms | 3294–3413 | 16.72 ms |
+| CaraInterp GLES | 100.01% | 20.42 ms | 3164–3283 | 16.75 ms |
+| CaraInterp Metal, recovered policy | 89.36% | 22.08 ms | 3328–3447 | 19.24 ms |
+| CaraInterp Metal, 16 submission slots | 83.73% | 23.72 ms | 3412–3531 | 20.35 ms |
+| CaraInterp Metal, 32 slots and queued pending depth export | 100.00% | 17.17 ms | 3294–3413 | 16.72 ms |
 
 These runs booted from the same ordinary in-game save and enabled
 `CARA_FASTINTERP_ALU_PAIRS=1` for both renderers. The three Metal captures
@@ -202,7 +202,7 @@ zero submission-pressure waits and two queued depth exports per refresh.
 The command timeline confirmed a 32-slot queue. Use the untraced replays
 for the frame-time comparison.
 
-Two normal boots with shipping FastInterp settings used the automatic
+Two normal boots with shipping CaraInterp settings used the automatic
 policy without queue or CPU overrides. The GLES control used the same
 signed binary, raw cartridge, in-game save, inputs and clock. Both Metal
 captures matched byte for byte. All three runs matched guest ticks and
@@ -210,9 +210,9 @@ captures matched byte for byte. All three runs matched guest ticks and
 
 | Renderer | Lab speed | Lab p99 | Slowest 120 refreshes | Mean in that window | p99 in that window |
 | --- | ---: | ---: | --- | ---: | ---: |
-| FastInterp Metal, first boot | 100.00% | 17.15 ms | 3231–3350 | 16.72 ms | 17.06 ms |
-| FastInterp Metal, repeat | 100.00% | 17.27 ms | 3211–3330 | 16.72 ms | 17.05 ms |
-| FastInterp GLES | 100.01% | 20.61 ms | 3436–3555 | 16.75 ms | 20.31 ms |
+| CaraInterp Metal, first boot | 100.00% | 17.15 ms | 3231–3350 | 16.72 ms | 17.06 ms |
+| CaraInterp Metal, repeat | 100.00% | 17.27 ms | 3211–3330 | 16.72 ms | 17.05 ms |
+| CaraInterp GLES | 100.01% | 20.61 ms | 3436–3555 | 16.75 ms | 20.31 ms |
 
 #### Adaptive Metal submissions
 
@@ -231,7 +231,7 @@ platform's starting value. `CARA_METAL_QUEUE_POLICY_REPORT=1` records
 samples and decisions in `metal-queue-policy.csv`.
 `CARA_MAC_METAL_FULLSCREEN=1` uses a native macOS full-screen Space in the
 Metal test host. Launch it through `open` when checking Apple Game Mode.
-The Mac host uses the measured precompiled FastInterp options and core
+The Mac host uses the measured precompiled CaraInterp options and core
 refresh pacing. Set `CARA_METAL_HOST_DISPLAY_SYNC=1` to add display sync
 for a controlled comparison.
 Use the Metal Performance HUD to verify the actual system state separately
@@ -270,7 +270,7 @@ an in-session restore, Cara persists newly learned recipes. A game or state
 without matching learned recipes can still compile pipelines on first use.
 
 An M4 iPad replay used a copy of Dark Moon's slot 4 in the Front Yard. Both
-passes ran FastInterp Metal at 100% guest CPU with the same touch and movement
+passes ran CaraInterp Metal at 100% guest CPU with the same touch and movement
 inputs over 900 refreshes. The first pass had learned the initial view and
 encountered new recipes after answering Gadd's call. The second pass warmed
 all 70 learned recipes in 36 ms before starting the replay.
@@ -291,7 +291,7 @@ remained byte-identical and matched the new app's engine fingerprint.
 
 A separate signed test app replayed 900 Front Yard refreshes from a copy of
 Dark Moon slot 4 at 100% emulation speed and 100% guest CPU. Rendering ran
-on native Metal with FastInterp and both modeled GPU completion options active.
+on native Metal with CaraInterp and both modeled GPU completion options active.
 Rendering-only changes changed the engine fingerprint, so the isolated copy
 used the test build's fingerprint and retained the original archive checksum.
 The original device slot remained byte-identical. All completed runs had
@@ -356,7 +356,7 @@ are distributed.
 
 ### Default compiler cold and warm retest
 
-With the refined Performance Mode timing on, FastInterp at 100% guest CPU,
+With the refined Performance Mode timing on, CaraInterp at 100% guest CPU,
 and a 100% speed limit, an M4 iPad ran the same 900-refresh slot 4 replay
 twice. The first pass used an empty Cara cache and new Metal entry names.
 The second used the first pass's locally learned archive. Retained PICA
@@ -411,7 +411,7 @@ can still require a synchronous compile. No game-derived shader artifacts
 are added to the distributable.
 
 The physical M4 iPad comparison replayed a copy of Dark Moon slot 4 for
-900 refreshes per run with FastInterp Metal, Performance Mode guest timing,
+900 refreshes per run with CaraInterp Metal, Performance Mode guest timing,
 and 100% speed. Both cold runs started with empty Cara caches and unique
 Metal entry names. The async run used the general path on 2,862 draws.
 Intermediate captures at refreshes 2–4, containing 272, 32, and 272
@@ -483,7 +483,7 @@ immutable Metal objects. It returns a reflected pipeline and publishes
 stage functions only when they match the translated runtime inputs.
 
 Three 900-refresh physical M4 iPad runs used the same build and slot 4
-input replay at 100% FastInterp Metal with Performance Mode timing.
+input replay at 100% CaraInterp Metal with Performance Mode timing.
 The exact path and both candidate passes matched byte for byte at
 refreshes 17–22 and at refresh 900.
 
@@ -517,7 +517,7 @@ read. With Async Shaders enabled, the native Metal generator omits these
 unused writes. Draws reuse the earlier translated sources and compiled
 functions. Shaders that read the buffer retain the original stage updates.
 
-On a physical M4 iPad, three 900-refresh slot 4 replays used FastInterp,
+On a physical M4 iPad, three 900-refresh slot 4 replays used CaraInterp,
 100% guest CPU, a 100% speed limit and Performance Mode. The experimental
 CPU vertex fallback was off. The cold control disabled the new shader
 reuse. Cold runs used separate empty Cara caches and fresh Metal entry
@@ -542,10 +542,10 @@ and the final capture differed. The cause of the later divergence is open.
 ### macOS cold-run window responsiveness
 
 A single native Metal test binary at `3948557` ran Dark Moon for 3,600
-refreshes each with FastInterp and four-core Dynarmic JIT. Both runs used
+refreshes each with CaraInterp and four-core Dynarmic JIT. Both runs used
 100% guest CPU, Performance Mode timing, Async Shaders, and separate cold
 runtime shaders. The longest intervals were 15.51 s at refresh 310 with
-FastInterp and 16.83 s at refresh 294 with JIT. Runtime pipeline creation
+CaraInterp and 16.83 s at refresh 294 with JIT. Runtime pipeline creation
 was logged during both gaps, and both runs completed. Checkpoints by
 refresh showed different game progression, so this pair measures launch
 behavior and gives no renderer pixel-parity claim.
@@ -564,7 +564,7 @@ on the emulation owner, with SDL and AppKit polling on the main thread.
 
 | Backend | Longest cold refresh | Window events delivered during it | Event delay p99 / max |
 | --- | ---: | ---: | ---: |
-| FastInterp | 15.71 s at 310 | 287 | 1 / 160 ms |
+| CaraInterp | 15.71 s at 310 | 287 | 1 / 160 ms |
 | Dynarmic JIT | 16.80 s at 294 | 309 | 1 / 2 ms |
 
 Window responsiveness and game-frame latency are separate here. Cold
@@ -574,7 +574,7 @@ cover manual closing or fullscreen transitions during a compile.
 
 ## Cold shader work and command-list lead time
 
-On an M3 Pro, FastInterp Metal booted Dark Moon through Gadd's lab and the
+On an M3 Pro, CaraInterp Metal booted Dark Moon through Gadd's lab and the
 mansion entrance with the learned cache disabled. The guest CPU stayed at
 100%. Replaying with both GPU completion options enabled, the 100% and 200%
 host speed limits averaged 55.6 and 84.7 emulated refreshes per second.
@@ -612,7 +612,7 @@ flushes the index range and the attribute spans referenced by the draw.
 The shader worker builds the exact pipeline. The learned-cache replay
 needed zero runtime vertex library or pipeline builds.
 
-| FastInterp Metal | First refresh | Refresh 18 | Full p99 | Slowest after first |
+| CaraInterp Metal | First refresh | Refresh 18 | Full p99 | Slowest after first |
 | --- | ---: | ---: | ---: | ---: |
 | Exact vertex path, cold control | 10,212.13 ms | 610.94 ms | 21.59 ms | 610.94 ms at 18 |
 | Async Shaders default, fresh shader namespace | 6,805.80 ms | 46.33 ms | 23.26 ms | 271.02 ms at 2 |
@@ -634,7 +634,7 @@ individual refreshes with `CARA_GLES_PARITY_START` and
 guest display in bottom-left RGBA8. Metal captures use top-left BGRA8 at
 the device presentation resolution.
 
-| FastInterp GLES, same replay | First refresh | Refresh 18 | Full p99 | Slowest after first |
+| CaraInterp GLES, same replay | First refresh | Refresh 18 | Full p99 | Slowest after first |
 | --- | ---: | ---: | ---: | ---: |
 | First process, fresh Cara user directory | 5,864.91 ms | 234.65 ms | 25.43 ms | 346.09 ms at 2 |
 | Repeat process | 59.72 ms | 21.29 ms | 25.79 ms | 28.66 ms at 64 |
@@ -702,7 +702,7 @@ still apply. Allowing new StageIn descriptors also avoided a 98.77 ms cold
 link at refresh 99 seen when only resident descriptors were accepted.
 
 The following M4 iPad slot 4 replays used identical gate traversal inputs,
-FastInterp, native Metal, Performance Mode and a 100% speed limit for 900
+CaraInterp, native Metal, Performance Mode and a 100% speed limit for 900
 refreshes. Each cold run used a fresh pipeline archive and compiler namespace.
 P99 covers all 900 refresh intervals.
 
@@ -719,7 +719,7 @@ fragment library took 52.19 ms. BGRA captures at refreshes 2, 3 and 900
 matched byte-for-byte across all four runs. Set `CARA_METAL_TRACE_COLD_PSO=1`
 to log runtime pair discovery and synchronous descriptor link times.
 
-A separate Mac FastInterp comparison booted the Dark Moon ZIP normally
+A separate Mac CaraInterp comparison booted the Dark Moon ZIP normally
 for 660 refreshes. All 11 captures matched. Before and after the combined
 changes, p99 measured 114.97 and 109.54 ms, with the worst interval at
 refresh 310 falling from 12.77 to 10.45 s. These are single runs with
@@ -738,7 +738,7 @@ A Link Between Worlds, Ocarina of Time 3D, Dark Moon, Mario Kart 7,
 Monster Hunter 4 Ultimate, Paper Mario: Sticker Star, Persona Q2,
 Sonic Boom: Fire & Ice and Xenoblade Chronicles 3D.
 
-Each boot used a separate test save directory, FastInterp and native Metal.
+Each boot used a separate test save directory, CaraInterp and native Metal.
 Fifteen titles completed the first 900-refresh input replay. Three stopped
 and passed the same replay after renderer fixes on the same device:
 
@@ -754,7 +754,7 @@ input routes and longer captures.
 ### Kirby shader translation on the M4 iPad
 
 Planet Robobot was launched from its ZIP at 100% with Performance Mode and
-FastInterp. With different fresh compiler namespaces and empty per-run archives,
+CaraInterp. With different fresh compiler namespaces and empty per-run archives,
 the same binary replayed the same 900 refreshes with linked vertex reuse off
 and on. The optimization reuses a validated vertex program when only the
 fragment main body changes. It still validates the fragment inputs.
@@ -778,7 +778,7 @@ interval to 4007 ms in the same opening.
 
 ### Runtime TEV comparison
 
-The M4 iPad replayed 900 refreshes from the Kirby ZIP on FastInterp at the
+The M4 iPad replayed 900 refreshes from the Kirby ZIP on CaraInterp at the
 100% speed limit in Performance Mode. Matching cold runs captured both
 screens at refreshes 331–335. Each image matched byte-for-byte.
 
@@ -814,7 +814,7 @@ admission as the default with Async Shaders.
 An M3 Pro Mac probe tested whether an unrelated busy specialization worker
 could redirect cold draws to already resident StageIn pipelines. Both
 900-refresh Kirby boots used the same ZIP, fresh guest storage and fresh
-compiler namespaces at 100% with FastInterp, Performance Mode and Async
+compiler namespaces at 100% with CaraInterp, Performance Mode and Async
 Shaders. Only one of 28 eligible busy-worker draws found a matching resident
 StageIn pipeline. Its ordinary packed link took 0.093 ms. The largest missed
 draw without a resident fallback used 4,395 vertices, lighting and three
@@ -824,7 +824,7 @@ textures. Vertex MSL digest `0bf34ed76ae5` and fragment digest
 respectively, and final pixels matched. Resident-only reuse offers little
 coverage of this cold burst, so the probe remains outside the default path.
 
-Boot each local cartridge with a fresh user directory and FastInterp. Drive
+Boot each local cartridge with a fresh user directory and CaraInterp. Drive
 menus and gameplay with the same inputs when comparing performance. Capture
 both screens after reaching a controllable scene and verify that directional
 or touch input moves the player or advances the game. Use the 100% speed
@@ -848,7 +848,7 @@ window. Each comparison on the same device uses the same input script.
 | M3 Pro Mac, queued imports and fragmented exports | 26.02 | 48.89 ms | 4135–4254 | 39.35 ms |
 | M4 iPad, first queued depth-to-texture build | 11.04 | 107.06 ms | 4391–4510 | 90.75 ms |
 | M4 iPad, queued imports and fragmented exports | 30.24 | 39.87 ms | 4357–4476 | 33.45 ms |
-| M4 iPad, FastInterp GLES control | 46.96 | 26.76 ms | 4424–4543 | 21.37 ms |
+| M4 iPad, CaraInterp GLES control | 46.96 | 26.76 ms | 4424–4543 | 21.37 ms |
 
 The Mac recorded 19,451 synchronous depth exports over refreshes 2001–3000
 before queueing all the eligible fragments and zero afterward. Over the same
@@ -876,7 +876,7 @@ and independently failing shader-side checks.
 ## Upstream boundaries
 
 - **Azahar** is the upstream boundary for 3DS execution. Propose PICA,
-  renderer, FastInterp, and Dynarmic changes against its core interfaces. Cara
+  renderer, CaraInterp, and Dynarmic changes against its core interfaces. Cara
   shares Metal shaders, pipeline and submission code between Mac and iPad.
   An Azahar adapter would map its renderer ownership, PICA state, guest-memory
   coherency, and presentation contracts onto that shared code.
@@ -897,7 +897,7 @@ The fallback starts off because CPU vertices can increase missed deadlines
 over a full session.
 
 Two 900-refresh normal boots per configuration on an M4 iPad used the same
-Kirby ZIP, FastInterp, 100% pacing, fresh guest storage and fresh shader
+Kirby ZIP, CaraInterp, 100% pacing, fresh guest storage and fresh shader
 identities. Both backends saw 93 draws at refresh 332 and 115 at refresh 523.
 
 | Renderer | Worst refresh (332) | Refresh 523 | p99 |
@@ -927,7 +927,7 @@ policy. Explicit environment values still take precedence. The public
 iPad launcher continues to use GLES.
 
 One M4 replay per setting used the same private arm64 package (1123.902,
-source b09240c9b430), fresh guest profiles, FastInterp at 100% guest CPU,
+source b09240c9b430), fresh guest profiles, CaraInterp at 100% guest CPU,
 1× resolution, sound, the original GPU vertex path, and 3,000 refreshes
 from a normal Dark Moon boot. Metal ran without an EAGL context. The
 grouped run used the shared defaults. The second run overrode only

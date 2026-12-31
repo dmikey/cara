@@ -1,4 +1,4 @@
-# Apple FastInterp: M4 four-lane VFP check (2026-12-30)
+# Apple CaraInterp: M4 four-lane VFP check (2026-12-30)
 
 ## Scope
 
@@ -9,7 +9,7 @@ The pinned upstream Azahar FastInterp is already bundled in Cara at revision `6b
 ## Matched M4 check
 
 - Physical M4 iPad, private `org.cara.m4games.d1229` QA app, `Luigi.3ds`, fixed local save and fixed A presses at refreshes 60, 210, 360, 510, 660, 810.
-- Both runs: FastInterp + native GLES3, 1×, 100% guest CPU, 100% cap, adaptive CPU/presentation and frame skip off, audio processing/output on, paced 960 refreshes.
+- Both runs: CaraInterp + native GLES3, 1×, 100% guest CPU, 100% cap, adaptive CPU/presentation and frame skip off, audio processing/output on, paced 960 refreshes.
 - Mode 0 ran first, mode 3 second. Neither used recording. The same save file hash was retained. Each finished with code 0 and identical 494,531 GPU vertex draws / 289,404,174 vertices / zero CPU vertex draws.
 - Final stacked 400×480 RGBA capture matched byte for byte (SHA-256 `708506aa06ea807f917cf2302d7860df90911f416d9b722595e977a623ff2787`), with no GL error. The top shows Luigi dialogue. The lower panel is the same mostly uniform dark scene in both runs; this endpoint does **not** validate active lower-screen gameplay.
 

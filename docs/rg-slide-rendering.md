@@ -8,7 +8,7 @@ device and driver.
 ## Rendering and play settings
 
 The Android ARM64 developer APK runs the shared GLES atlas renderer with
-Dynarmic CPU JIT by default. FastInterp remains selectable. A native GLES 3.2
+Dynarmic CPU JIT by default. CaraInterp remains selectable. A native GLES 3.2
 build is available for comparisons. The atlas and guest execution remain
 separate choices, so renderer comparisons should use the same CPU backend.
 
@@ -40,7 +40,7 @@ GLES atlas and Dynarmic JIT in Accuracy Mode at 1× with threaded presentation
 and the original guest CPU clock. Logs confirmed that P3D pacing, the PPF
 dependency policy, and the soft knee were disabled. Apple and Android share
 the GLES renderer and guest timing core. Android ARM64 and macOS developer
-builds can use Dynarmic. iOS runs FastInterp. Android and iPad drive shared
+builds can use Dynarmic. iOS runs CaraInterp. Android and iPad drive shared
 display coalescing from their native display callbacks.
 
 Each result uses consecutive 120-refresh samples. The p99 is the nearest

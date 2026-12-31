@@ -26,7 +26,7 @@ On macOS, `cara --activity "/path/to/profile" nearby 60` starts the Apple nearby
 
 ## Verification
 
-- An ARM guest on Mac FastInterp/Metal opened `ptm:u` through `srv:`, read 337 total steps and read 237 for the requested hour. It opened `cecd:u` and read an inbox index containing one received message. All IPC calls succeeded. The native wallet advanced from 42 to 43 after 100 eligible steps on the current day.
+- An ARM guest on Mac CaraInterp/Metal opened `ptm:u` through `srv:`, read 337 total steps and read 237 for the requested hour. It opened `cecd:u` and read an inbox index containing one received message. All IPC calls succeeded. The native wallet advanced from 42 to 43 after 100 eligible steps on the current day.
 - Two independent Mac processes with separate NAND profiles exchanged one message over actual encrypted MultipeerConnectivity using an isolated Bonjour service name. The receiving profile’s index, body, authentication tag and unread flags were checked separately with the desktop exchange fixture.
 - Linux CI exercises two synthetic profiles, tampering, duplicate delivery, consumption and simulated steps. The pedometer regression covers partial hundreds, spending, rollover, daily and wallet limits.
 - These checks use synthetic mailbox data. Retail StreetPass content, two physical devices, motion permission transitions, and sensor accuracy need device validation.

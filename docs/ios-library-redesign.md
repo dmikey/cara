@@ -56,4 +56,4 @@ safe area, and the bottom screen keeps its native touch mapping. The layout
 fixture checks non-overlapping controls with at least 44-point targets in
 both orientations at the 17e's 390 × 844-point size. iPad uses its own
 representations from the same skin archive. The app uses the shared iOS
-FastInterp core and graphics backends on both devices.
+CaraInterp core and graphics backends on both devices.

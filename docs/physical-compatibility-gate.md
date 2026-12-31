@@ -128,7 +128,7 @@ it does not turn a short replay into a claim about the whole game.
 ## M4 replay example, December 30
 
 The DQ8 first-battle framebuffer-cache fix was replayed on a physical M4 iPad
-with FastInterp at 100% guest CPU and frame skip off. The clean default run
+with CaraInterp at 100% guest CPU and frame skip off. The clean default run
 completed 720 refreshes with result code 0 and averaged 59.6636 presented FPS.
 At refresh 220, the raw top LCD showed the slime battle and the lower LCD showed
 the party HP and order panel. The stacked 400×480 RGBA8 capture matched the

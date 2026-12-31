@@ -88,7 +88,7 @@ Evidence is under
 benchmark and runtime reports. The exact app/dSYM UUID is
 `E3CED360-2660-3274-9729-C09B93BF742C`; source/build fingerprint is
 `52ffaea00ec2ef9c4907020b3178d50360f7fd6dde9777c02280474eb224e242`.
-The recorded runtime used fastinterp at 100% guest CPU with adaptive guest CPU
+The recorded runtime used CaraInterp at 100% guest CPU with adaptive guest CPU
 disabled. The sampler does not change guest clocks or hardware timing policy.
 
 The capture began at frame 300 and stopped at frame 1200: 1,353 valid records in
@@ -113,7 +113,7 @@ Unrecognized shared-cache PCs remained unresolved; they were not assigned to the
 nearest image header, since shared-cache executable mappings can be relocated.
 App LR values supplied parent-call clues for some non-app PCs; LR alone is not
 an inclusive stack or proof of the sampled callee's identity. The first dSYM
-matched the app UUID but lacked fastinterp/rasterizer source-line tables, so
+matched the app UUID but lacked source-line tables for CaraInterp and the rasterizer, so
 function/offset attribution did not reliably identify computed-goto handlers.
 
 ## Interpretation and release boundary

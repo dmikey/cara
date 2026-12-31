@@ -1,19 +1,22 @@
-# FastInterp backend
+# CaraInterp
 
-FastInterp is bundled from Azahar 2127.0-rc2 at the revision in
-fastinterp-upstream.json. No upstream download is needed to build Cara.
-Copyright and GPL-2.0-or-later notices are retained.
+CaraInterp is Cara’s CPU interpreter for running 3DS games without JIT.
+It builds on Azahar’s FastInterp from 2127.0-rc2. The [upstream record](fastinterp-upstream.json)
+identifies the bundled revision. The source includes the original copyright
+and GPL-2.0-or-later notices.
 
-FastInterp is the default no-JIT CPU backend. Set CARA_CPU_BACKEND=dyncom
-when launching to use the previous backend for compatibility or comparison. Both are compiled into the same signed
-binary, with CPU and vertex-shader JIT disabled. FastInterp decodes instructions
-into data records and dispatches to precompiled C++/ARM64 handlers; the block
-cache does not contain newly generated native executable code.
+Build flags, saved settings and benchmark output retain the internal name
+`fastinterp`. Existing scripts can keep using `CARA_CPU_BACKEND=fastinterp`.
+Set `CARA_CPU_BACKEND=dyncom` to compare against the older interpreter.
+
+CaraInterp decodes game instructions into data records. The signed app
+contains precompiled handlers that execute those records. The block cache
+stores data and never needs permission to execute generated code.
 
 The port adapts the older polymorphic thread context and raw page-table APIs,
 provides GPU-coherent atomic exclusive-store fallbacks, guards unaligned
 cross-page RAM accesses, and repairs single-step Thumb decoding/chaining.
-FastInterp uses upstream's per-instruction cycle model and incremental scheduler
+CaraInterp uses upstream's per-instruction cycle model and incremental scheduler
 tick flushes. DynCom's historical instruction-count budgets differ, so identical
 refresh numbers alone do not prove identical guest work between the backends.
 Device results must include game progression and rendering checks.
@@ -212,7 +215,7 @@ The iOS GLES frontend defaults to pairing eligible adjacent ARM ADD or MOV instr
 their existing defaults. The paired handlers retain both operand records, register order and
 guest ticks. The host ALU pair comparison against DynCom passed 3,101 cases.
 
-On an unplugged iPhone 17e, replay Dark Moon USA from boot for 3,000 refreshes with FastInterp,
+On an unplugged iPhone 17e, replay Dark Moon USA from boot for 3,000 refreshes with CaraInterp,
 1× GLES, 100% guest CPU and speed cap, audio on, adaptive presentation and guest clock off.
 Press A at refresh 60 and every 150 refreshes through 2760. Use a single warmed shader archive
 and wait for 12 consecutive normal thermal readings before each run.

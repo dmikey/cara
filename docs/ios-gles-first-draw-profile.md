@@ -1,6 +1,6 @@
 # M4 Luigi first-draw profile
 
-Source baseline `d9ff5f05`, 1200-refresh replay on the M4 iPad. FastInterp, 100% guest CPU clock, GLES, 1×, audio on, pacing on, adaptive frame skip off. The Cara shader cache was cold; the system driver's private cache was not controlled. Raw traces and game data remain private on the Fast drive.
+Source baseline `d9ff5f05`, 1200-refresh replay on the M4 iPad. CaraInterp, 100% guest CPU clock, GLES, 1×, audio on, pacing on, adaptive frame skip off. The Cara shader cache was cold; the system driver's private cache was not controlled. Raw traces and game data remain private on the Fast drive.
 
 | Cold observation | Value |
 | --- | ---: |
@@ -21,7 +21,7 @@ The opt-in candidate learns the first supported draw state for a source pair wit
 
 One 1200-refresh learning run in the separate QA app wrote 47 supported hints. Its next launch loaded 47 and logged all 47 primed by 1.28 seconds. The learned run and this warm run had matching refresh-540 and final images. They were warm and do not establish the cold benefit.
 
-For the stronger comparison, two **new private bundle identities** received identical copies of the local Luigi save, source archive, and 47-hint sidecar. Each ran the same 1200-refresh, 1× FastInterp/GLES replay with guest CPU 100%, audio and pacing on, frame skip off. The primer ran **first**, then the disabled control. Both recorded identical guest-tick and PICA-draw ledgers at every 120-refresh checkpoint. The driver-private cache and thermal state were not independently reset or controlled. Each cell is one run, so the result needs repetition on other titles and devices before default enablement.
+For the stronger comparison, two **new private bundle identities** received identical copies of the local Luigi save, source archive, and 47-hint sidecar. Each ran the same 1200-refresh, 1× CaraInterp/GLES replay with guest CPU 100%, audio and pacing on, frame skip off. The primer ran **first**, then the disabled control. Both recorded identical guest-tick and PICA-draw ledgers at every 120-refresh checkpoint. The driver-private cache and thermal state were not independently reset or controlled. Each cell is one run, so the result needs repetition on other titles and devices before default enablement.
 
 | Metric | Primer first | Control second |
 | --- | ---: | ---: |

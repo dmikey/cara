@@ -1,14 +1,14 @@
 # Luigi on iPhone 17e
 
 The private build tests an inline check of the live timer budget at each
-FastInterp block boundary at 100% guest clock. It retains the scaled path
+CaraInterp block boundary at 100% guest clock. It retains the scaled path
 for other clock rates and still checks for halts. The four-core clock
 test covers positive, exhausted, negative and fractional budgets.
 
 ## Same 3,000-refresh warm replay
 
 Use the [recording replay](ios-movie-performance.md) at 1× GLES,
-FastInterp, CLK 100%, 100% speed cap, audio on and adaptive frame skip off.
+CaraInterp, CLK 100%, 100% speed cap, audio on and adaptive frame skip off.
 Set CARA_PROFILE_NO_ADAPTIVE_PRESENTATION=1. Use the same shader cache and
 remove CARA_HOST_CPU_TIMING, CARA_CPU_CATEGORY_TIMING and CARA_AUDIO_DIAGNOSTICS
 for the first three runs. Keep the per-refresh CSV. Run control, candidate,
@@ -73,9 +73,9 @@ are emulated refreshes per wall second, distinct from the 30 fps movie.
 
 | Run | Refreshes/s | First 600 | Last 600 | p50 ms | p99 ms | Worst ms | Slowest 120 mean ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| FastInterp only, off | 43.94 | 52.37 | 42.64 | 23.23 | 30.77 | 62.00 | 27.59 |
+| CaraInterp only, off | 43.94 | 52.37 | 42.64 | 23.23 | 30.77 | 62.00 | 27.59 |
 | Index reuse + pair scan, off | 44.93 | 53.70 | 43.62 | 22.58 | 29.80 | 54.95 | 26.29 |
-| FastInterp only, recording, hot start | 39.27 | 50.30 | 37.90 | 26.03 | 35.31 | 76.98 | 31.64 |
+| CaraInterp only, recording, hot start | 39.27 | 50.30 | 37.90 | 26.03 | 35.31 | 76.98 | 31.64 |
 | Index reuse + pair scan, recording, cool start | 47.47 | 59.33 | 36.70 | 18.87 | 34.49 | 71.21 | 31.54 |
 
 Both unrecorded B tests sampled serious thermal pressure throughout.
@@ -177,7 +177,7 @@ and sustained performance remain unverified for this candidate.
 
 The preceding pending verification is superseded here. Same executable
 (7c98a664d69361392504b9043911f7966e4eea0bdbfc54cfd1f6074d26f4bba1),
-warm cache, 1x FastInterp GLES, fixed 100% guest CPU and cap, adaptive
+warm cache, 1x CaraInterp GLES, fixed 100% guest CPU and cap, adaptive
 presentation off, 3000 presentations. Inline budget check on, experimental
 draw pairing and index identity off. Recorded 1080p PiP with FPS and audio.
 The first four runs used 65 s idle intervals after validation. Lab is
@@ -219,7 +219,7 @@ causal attribution. Profile GPU composition alongside game draws next.
 
 Build G (8abb37e11291cb86c1f652222cc2f381bcb8407730a36e958fbdef5f03c9b054)
 passed the no-JIT audit. Keep the same warm game, 3000 refreshes,
-1x FastInterp GLES, 100% guest CLK and cap, no frame skipping and no
+1x CaraInterp GLES, 100% guest CLK and cap, no frame skipping and no
 index, pair or repeat experiments. Enable CARA_PROFILE_MOVIE=1,
 CARA_HOST_CPU_TIMING=1 and CARA_TEST_THERMAL_START=1. For the two
 recordings set CARA_RECORD_NEXT_GAME=1, movieStacked NO, movieShowFPS
@@ -269,7 +269,7 @@ cold startup, other devices and unplugged energy costs are measured.
 ## 17e unplugged draw and recording comparison, private H
 
 Luigi USA, normal boot to Gadd, 3,000 refreshes, learned caches, 1× GLES,
-FastInterp, fixed guest 100%, cap 100%, adaptive clock and frame skip off.
+CaraInterp, fixed guest 100%, cap 100%, adaptive clock and frame skip off.
 Same binary for four wireless runs. Use air17.py in the private phone-movie
 directory with the run labels below. Enable CARA_HOST_CPU_TIMING=1 and
 CARA_PROFILE_MOVIE=1 throughout. DirectOrder adds CARA_GPU_VERTEX_REUSE=1

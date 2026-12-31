@@ -1,6 +1,6 @@
 # Android mainline and Apple GLES tuning audit
 
-Reviewed main e25df5729bf86e5c3bc71f4dfd11993dece7cbc2, 2026-11-25. Source inspection and retained physical evidence; no new GPU or FastInterp performance experiment in this audit.
+Reviewed main e25df5729bf86e5c3bc71f4dfd11993dece7cbc2, 2026-11-25. Source inspection and retained physical evidence; no new GPU or CaraInterp performance experiment in this audit.
 
 ## Already shared or enabled
 
@@ -24,7 +24,7 @@ Apple gates some vertex/index retention and its 80 MiB bank on >=6 GiB physical 
 
 Native LUT buffers, whole-image replacement, native vertex/geometry delivery, redundant binding retention and full-fill coalescing have platform-specific retained results. The Adreno and Mali driver traces show that moving time from upload to presentation or submission waits is not a whole-workload win. Rejected experiments remain off.
 
-## Confirmed separate FastInterp opportunity
+## Confirmed separate CaraInterp opportunity
 
 iOS explicitly enables these environment controls in main.mm; Android JNI/EGL does not set them, and the corresponding core defaults are off:
 
@@ -35,13 +35,13 @@ iOS explicitly enables these environment controls in main.mm; Android JNI/EGL do
 - CARA_FASTINTERP_RAM_BURST
 - CARA_FASTINTERP_AL_DISPATCH
 
-Implementations are portable core code in fastinterp.cpp, fastinterp_decode.cpp and arm_tick_counts.cpp. Their presence and Apple enablement do not prove a gain on Cortex-A76/A55 or establish cross-title correctness on the Android build. A separate fixed-CLK, full-work FastInterp comparison should isolate CPU/guest-memory time, ticks, faults, input/audio and both screens; keep GPU settings constant. These flags do not accelerate Dynarmic/JIT and are not enabled as part of the regular Cara install.
+Implementations are portable core code in fastinterp.cpp, fastinterp_decode.cpp and arm_tick_counts.cpp. Their presence and Apple enablement do not prove a gain on Cortex-A76/A55 or establish cross-title correctness on the Android build. A separate fixed-CLK, full-work CaraInterp comparison should isolate CPU/guest-memory time, ticks, faults, input/audio and both screens; keep GPU settings constant. These flags do not accelerate Dynarmic/JIT and are not enabled as part of the regular Cara install.
 
 ## Mainline integration boundaries
 
 The regular app must be org.cara.emu with Cara label and painted mainline icons/variants. A preview package or test flags are not the shipping configuration. Keep the ordinary library, controller, audio, save-state and dual-display code from the same main revision; preserve unrelated org.citra.emu user data. Archive owned test data before removing the disposable preview app.
 
-No additional renderer default or FastInterp flag was changed by this audit. Shader stutters are reduced, not eliminated: the G Cloud's lit links remain a major cost. The result is not a claim of Android/iOS performance parity.
+No additional renderer default or CaraInterp flag was changed by this audit. Shader stutters are reduced, not eliminated: the G Cloud's lit links remain a major cost. The result is not a claim of Android/iOS performance parity.
 
 ## Release build versus runtime worker policy
 

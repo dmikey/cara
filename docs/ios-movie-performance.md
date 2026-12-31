@@ -46,7 +46,7 @@ Stacked mode also uses CPU readback. No surface pool is needed with recording of
 ## Reproduction
 
 Use a private development profile with a warm Dark Moon USA cache. Run
-FastInterp, GLES at 1×, fixed guest CPU and speed cap at 100%, audio on and
+CaraInterp, GLES at 1×, fixed guest CPU and speed cap at 100%, audio on and
 adaptive presentation off. Start from normal boot, use scripted A presses
 at refresh 60 then every 150 refreshes through 2760. Use 1440 refreshes
 with a capture at 740 or 3000 with a capture at 2706. Save the final LCD

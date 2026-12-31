@@ -6,7 +6,7 @@ snapshot includes the private iPad Metal policy recovery at `cf7e9e6`,
 the Android GLES and discovery work at `7818aff`, and the iOS-reference
 display changes at `27e41ad`.
 
-> Work on Cara's shared Apple Metal renderer and FastInterp, with iPhone
+> Work on Cara's shared Apple Metal renderer and CaraInterp, with iPhone
 > 17e as the first physical phone target and iPad/iPhone as the reference
 > frontend. Fetch GitHub `main`, confirm the revision and clean working
 > tree, and work on a `dmikey/` branch. Read
@@ -16,10 +16,10 @@ display changes at `27e41ad`.
 > `docs/display-settings.md`, and the compressed ROM section of the README.
 >
 > Start with the documented build scripts. The public iOS path is GLES
-> with FastInterp and no JIT. Use the private native Metal developer build
+> with CaraInterp and no JIT. Use the private native Metal developer build
 > for physical comparisons. On Apple Silicon, build the Mac Metal runner
 > with `python3 tools/build_native_metal.py mac --cpu-jit` so the same
-> runner can switch between FastInterp and JIT using `CARA_CPU_BACKEND`.
+> runner can switch between CaraInterp and JIT using `CARA_CPU_BACKEND`.
 > Build the iOS developer app with `python3 tools/build_native_metal.py ios`
 > and the shipping GLES control with `python3 tools/build.py ios`. Use
 > `CARA_PRIVATE_IOS_METAL_ONLY=1` in the private iOS launch environment
@@ -30,8 +30,8 @@ display changes at `27e41ad`.
 > Downloads. Run two gates. Boot normally through the first Gadd lab
 > conversation for sustained speed, then replay the mansion entrance
 > from a copy of slot 4 for cold and warm shader behavior. Use matched
-> inputs and isolated copies of guest storage. Run FastInterp Metal
-> against FastInterp GLES on the same device. On the Mac, add JIT Metal
+> inputs and isolated copies of guest storage. Run CaraInterp Metal
+> against CaraInterp GLES on the same device. On the Mac, add JIT Metal
 > to isolate CPU cost and JIT OpenGL as the practical baseline.
 > Start at 1× internal resolution, 100% guest CPU, 100% speed cap, sound
 > on, and adaptive presentation disabled for the controlled tests.
@@ -83,7 +83,7 @@ display changes at `27e41ad`.
 >   startup trace recorded a 13.164 s refresh at 531, with overlapping
 >   vertex, fragment, and PSO build spans. The driver cache was
 >   uncontrolled in that run.
-> - **FastInterp and guest timing.** Profile guest ARM/Thumb separately
+> - **CaraInterp and guest timing.** Profile guest ARM/Thumb separately
 >   from the PICA command dispatcher, memory and attribute prep, shader
 >   translation, uploads, and GPU waits. Keep the experimental fused
 >   load/compare/branch path off unless a fresh controlled A/B earns
@@ -121,7 +121,7 @@ display changes at `27e41ad`.
 >
 > Treat old Apple snapshots and experimental Metal retile branches as
 > research references. Compare their changes with current main before
-> porting a measured improvement. The renderer, FastInterp, and
+> porting a measured improvement. The renderer, CaraInterp, and
 > frontend can have independent compatibility requirements.
 
 ## Source records

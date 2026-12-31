@@ -421,7 +421,7 @@ CaraPreferencesActions* BuildPreferences(){
  [emulation addSubview:Label(@"CPU engine",NSMakeRect(15,281,125,22))];
  a->engine=[[[NSPopUpButton alloc]initWithFrame:NSMakeRect(141,277,340,30) pullsDown:NO]autorelease];
  [a->engine setAccessibilityLabel:@"CPU engine"];
- for(auto entry:{std::pair{"FastInterp","fastinterp"},std::pair{"JIT (Dynarmic, experimental)","jit"},std::pair{"Interpreter (compatibility)","dyncom"}}){[a->engine addItemWithTitle:Text(entry.first)];a->engine.lastItem.representedObject=Text(entry.second);if(entry.second==std::string("jit"))a->engine.lastItem.enabled=Cara::MacPreferences::JitAvailable();}
+ for(auto entry:{std::pair{"CaraInterp","fastinterp"},std::pair{"JIT (Dynarmic, experimental)","jit"},std::pair{"Interpreter (compatibility)","dyncom"}}){[a->engine addItemWithTitle:Text(entry.first)];a->engine.lastItem.representedObject=Text(entry.second);if(entry.second==std::string("jit"))a->engine.lastItem.enabled=Cara::MacPreferences::JitAvailable();}
  a->engine.menu.autoenablesItems=NO;NSInteger selected=0;for(NSInteger i=0;i<a->engine.numberOfItems;++i)if(String([a->engine itemAtIndex:i].representedObject)==a->model->backend)selected=i;
  [a->engine selectItemAtIndex:selected];[emulation addSubview:a->engine];
  [emulation addSubview:Label(@"CPU engine changes apply to the next game.",NSMakeRect(15,253,522,20))];

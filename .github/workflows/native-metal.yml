@@ -65,11 +65,11 @@ jobs:
             artifact: mac
             flags: --cpu-jit
           - target: mac
-            name: macOS / FastInterp only
+            name: macOS / CaraInterp only
             artifact: mac-fastinterp
             flags: ''
           - target: ios
-            name: iOS / FastInterp only
+            name: iOS / CaraInterp only
             artifact: ios
             flags: ''
     steps:

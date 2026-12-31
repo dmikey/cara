@@ -20,7 +20,7 @@ This cannot predict unseen effects on the first launch. A separate change simpli
 
 ### M4 measurements
 
-Private build based on build 9 with the updated renderer, FastInterp at 100% guest clock, native resolution, 100% speed limit and no frame skipping. The same 960-refresh replay through file selection and Gadd used a learned, mixed 84-program archive. Both LCD captures at refreshes 600 and 960 and guest workloads matched across seven runs. The filtered predictor prepared 47 relevant programs and skipped 37 alternatives. Neither filtered run overran its scheduled wake during a predictive link.
+Private build based on build 9 with the updated renderer, CaraInterp at 100% guest clock, native resolution, 100% speed limit and no frame skipping. The same 960-refresh replay through file selection and Gadd used a learned, mixed 84-program archive. Both LCD captures at refreshes 600 and 960 and guest workloads matched across seven runs. The filtered predictor prepared 47 relevant programs and skipped 37 alternatives. Neither filtered run overran its scheduled wake during a predictive link.
 
 | Run | First PICA activity after log start | Process CPU per refresh | p99 refresh | Worst refresh |
 | --- | ---: | ---: | ---: | ---: |

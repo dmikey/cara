@@ -27,12 +27,12 @@ MMJ’s Android-generated shader program binaries and bundled system-data assets
 are excluded from Cara. The iOS frontend currently disables persistent shader
 caching; shader generation and in-memory reuse remain part of the renderer.
 
-## FastInterp and Cara’s execution path
+## How CaraInterp executes 3DS code
 
-Cara adapts **Azahar FastInterp** for CPU execution without JIT. Guest instructions
+CaraInterp builds on **Azahar FastInterp** to run games without JIT. Guest instructions
 are decoded into data records and dispatched to precompiled handlers in the signed
 app. Cara integrates that interpreter with its memory, scheduling, and save-state
-systems. See [FastInterp](fastinterp.md) for backend details and provenance.
+systems. See [CaraInterp](fastinterp.md) for backend details and provenance.
 
 Cara’s custom GLES3 rendering path moves vertex processing and packed vertex
 input decoding onto the GPU. Prepared data reuse reduces repeated CPU expansion
@@ -42,11 +42,11 @@ whole-app outcomes from the purpose of individual optimizations.
 
 ## Current execution and frame-production work
 
-Cara extends FastInterp with static arithmetic specialization, bucketed instruction
+CaraInterp uses static arithmetic specialization, bucketed instruction
 timing lookup, an eight-way decoded-block cache on iOS, decode-record reuse fixes,
-and cache-independent chained-block execution budgets. Static paired-instruction
-and load/compare prototypes remain experimental; they are not reported as enabled
-performance gains.
+and cache-independent chained-block execution budgets. On Apple devices, the interpreter
+can run selected arithmetic pairs together. Experimental load/compare paths
+require separate checks for correctness and performance.
 
 The [guest frame-production investigation](gpu-frame-production.md) records the
 Stories underclock and internal-frame-limit findings, separates host presentation

@@ -4,14 +4,14 @@ Open Cara to choose a game. Choosing a game resumes its last automatic checkpoin
 
 **Cara > Settings** (Command-comma) offers:
 
-- **FastInterp**, the default on builds without Dynarmic.
+- **CaraInterp**, the default on builds without Dynarmic.
 - **JIT (Dynarmic, experimental)**, the Apple Silicon developer build default.
 - The compatibility interpreter.
 - Keyboard and controller bindings for the game buttons, Circle Pad and C-stick. Select an action and choose **Change binding**. For a controller stick, move right and then down. Escape cancels capture. Save keeps the settings; Cancel leaves the file unchanged.
 
 Saving control mappings queues a reload at the game’s next normal input update, so the current game uses the new controls. CPU engine changes apply when the next game is opened; saving Settings does not replace a running CPU. Accuracy fixes the guest CPU and speed limit at 100%. Performance allows an adaptive or fixed guest clock, a speed limit, and adaptive frame skip. Mac gameplay uses the same bounded refresh pacing as iOS. Guest GPU completion timing applies when you reopen the game, while clock and speed changes apply after you save Settings. CPU JIT is independent of shader JIT, which remains disabled in this Mac product.
 
-Global settings live in `config/sdl2-config.ini` inside the app's game data directory. Editing CPU and input choices preserves the other sections. A packaged local app uses `~/Library/Application Support/Cara` unless packaged with an explicit data directory. In-game saves are separate from automatic checkpoints and manual save states. Compatible Apple v2 states can move between FastInterp and JIT. See [save state compatibility](save-states.md).
+Global settings live in `config/sdl2-config.ini` inside the app's game data directory. Editing CPU and input choices preserves the other sections. A packaged local app uses `~/Library/Application Support/Cara` unless packaged with an explicit data directory. In-game saves are separate from automatic checkpoints and manual save states. Compatible Apple v2 states can move between CaraInterp and JIT. See [save state compatibility](save-states.md).
 
 ## Per-game settings
 

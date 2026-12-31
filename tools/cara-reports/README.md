@@ -47,7 +47,7 @@ a real notification to hello@therad.ninja.
 
 ## M4 check
 
-WarioWare Gold USA, 2,100 paced refreshes, iPad16,3, GLES 1×, FastInterp,
+WarioWare Gold USA, 2,100 paced refreshes, iPad16,3, GLES 1×, CaraInterp,
 fixed 100% guest CPU, adaptive presentation off. Use the development build
 with the game in Documents/Roms, launch with `-rom` and its file name, and set
 `CARA_BENCHMARK_FRAMES=2100 CARA_PACED_BENCHMARK=1 CARA_PROFILE_GUEST_CPU_PERCENT=100 CARA_PROFILE_NO_ADAPTIVE_PRESENTATION=1 CARA_BENCHMARK_CAPTURE=1`.

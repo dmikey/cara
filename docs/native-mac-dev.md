@@ -24,7 +24,7 @@ binary/build graph for excluded CPU and host shader JIT facilities. SDL2/SDL3 an
 libpng are intentional external developer libraries, so the iOS system-only
 linkage audit does not apply to this host.
 
-Use `--no-cpu-jit` for a FastInterp-only build or `--no-atlas` to build the baseline desktop OpenGL path. See [Mac settings](mac-settings.md) for switching CPU engines in a JIT-enabled build.
+Use `--no-cpu-jit` for a CaraInterp-only build or `--no-atlas` to build the baseline desktop OpenGL path. See [Mac settings](mac-settings.md) for switching CPU engines in a JIT-enabled build.
 
 ## Explicit diagnostic launch
 

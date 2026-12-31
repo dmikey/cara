@@ -1,6 +1,6 @@
 # M4 shader, vertex and scheduler experiments
 
-December 29, 2026. Physical iPad Pro 11-inch (iPad16,3). A development build from the working tree based on 4230be66 used native GLES3 at 1×, FastInterp, 100% fixed guest clock, 100% speed cap, audio and no adaptive presentation. Debugger checks and sharing were configured in this private build. The public build disables them. Do not use these numbers as a release benchmark.
+December 29, 2026. Physical iPad Pro 11-inch (iPad16,3). A development build from the working tree based on 4230be66 used native GLES3 at 1×, CaraInterp, 100% fixed guest clock, 100% speed cap, audio and no adaptive presentation. Debugger checks and sharing were configured in this private build. The public build disables them. Do not use these numbers as a release benchmark.
 
 Each cell is emulation-thread CPU milliseconds per refresh, followed by elapsed p99 in milliseconds. Separate runs use separate processes. Each switch was tested alone. Comparisons are exploratory and subject to device load and temperature.
 

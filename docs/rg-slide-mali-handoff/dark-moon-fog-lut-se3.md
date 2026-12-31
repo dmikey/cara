@@ -10,7 +10,7 @@ in batches. Apple GLES still uses the normal partial atlas update.
 ## Method
 
 The diagnostic used a private bundle on a physical iPhone SE (3rd generation),
-reported Apple A15 GPU and OpenGL ES 3.0 Metal 104.1. It used FastInterp,
+reported Apple A15 GPU and OpenGL ES 3.0 Metal 104.1. It used CaraInterp,
 1× rendering, Performance Mode, a fixed 100% guest clock, audio, and full
 GPU vertex work. The deterministic benchmark disables adaptive presentation
 and leaves all emulated rendering work enabled. The app booted the USA

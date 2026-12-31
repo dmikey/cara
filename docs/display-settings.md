@@ -48,7 +48,7 @@ above 1×, the mip dimensions and format follow the scaled target that actually
 receives the replacement blit.
 
 The isolated M4 iPad QA build completed 960 Luigi refreshes at each of 1× and
-4×, using FastInterp and a fixed 100% guest CPU clock. Both captured screens at
+4×, using CaraInterp and a fixed 100% guest CPU clock. Both captured screens at
 refresh 600 showed the same file-select content and reported no GL error.
 The 4× run used 828 MiB of physical footprint versus 752 MiB at 1×. Whole-run
 p50/p99 refresh times were 27.08/31.12 ms at 4× and 16.70/29.35 ms at 1×.

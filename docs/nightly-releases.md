@@ -7,7 +7,7 @@ packages from main**, and leave the existing release tag blank.
 
 Each public nightly includes a Developer ID-signed and notarized Apple Silicon
 Mac ZIP, Android APK and AAB signed with the Cara upload key, and unsigned
-Linux and Windows packages. The Mac app supports JIT and FastInterp.
+Linux and Windows packages. The Mac app supports JIT and CaraInterp.
 The unsigned iOS GLES3 IPA stays in Actions artifacts. TestFlight signing
 runs separately and is never required to publish a nightly.
 
@@ -34,8 +34,8 @@ publishes a numbered prerelease after verification. The candidate contains:
 - An ARM64 Android APK and a Play Console AAB signed with the configured
   upload key. Users with a Play installation should update through the Play
   testing track because Play may sign installs with a different key.
-- A Linux x86-64 SDL/OpenGL archive for Ubuntu 24.04 with FastInterp.
-- An unsigned Windows x86-64 SDL/OpenGL ZIP with FastInterp.
+- A Linux x86-64 SDL/OpenGL archive for Ubuntu 24.04 with CaraInterp.
+- An unsigned Windows x86-64 SDL/OpenGL ZIP with CaraInterp.
 - Build receipts and `SHA256SUMS.txt`.
 
 Choose **Build all candidate packages as Actions artifacts** to verify the

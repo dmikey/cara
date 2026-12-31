@@ -2,7 +2,7 @@
 
 ## Latest M1 development result: Luigi GPU residency, 2026-11-16
 
-On an Apple M1 Mac using native OpenGL and FastInterp, the existing GPU RGBA8
+On an Apple M1 Mac using native OpenGL and CaraInterp, the existing GPU RGBA8
 alias remapper removed a recurring tiled-to-linear readback/upload fallback in
 one Luigi’s Mansion: Dark Moon checkpoint. Both arms used 100% guest CPU,
 100% speed cap, sound, normal graphics checks, no CPU/shader JIT, unchanged

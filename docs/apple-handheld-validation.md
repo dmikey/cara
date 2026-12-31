@@ -5,7 +5,7 @@ These changes are development features. No store submission is implied.
 ## Hardware checks
 
 On the M4 iPad Pro, the development library build completed 960 paced Dark Moon
-refreshes in 16.0693 seconds. FastInterp, OpenGL ES, 1×, fixed 100% guest CPU,
+refreshes in 16.0693 seconds. CaraInterp, OpenGL ES, 1×, fixed 100% guest CPU,
 adaptive presentation disabled. The two stacked RGBA screens matched the earlier
 control byte for byte at refreshes 600 and 960. This measures a warm replay,
 not rewind overhead, cold startup or a performance profile comparison.

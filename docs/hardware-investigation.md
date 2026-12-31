@@ -24,11 +24,11 @@ an experiment changes the diagnosis; a higher speed counter alone is insufficien
 
 ## Targets and clocks
 
-- Target measured here: physical M4 iPad 11, GLES3, FastInterp and sound enabled.
+- Target measured here: physical M4 iPad 11, GLES3, CaraInterp and sound enabled.
   The runtime reports 7,817,756,672 bytes of physical memory; this is the OS
   reported value, not a SKU-capacity assertion. Sustained GPU frequency is not
   recorded.
-- The guest CPU and the host CPU are different execution architectures. FastInterp
+- The guest CPU and the host CPU are different execution architectures. CaraInterp
   executes precompiled handlers and caches decoded instruction data. It does not
   generate executable ARM64 code from a game.
 - PICA vertex programs translated into GPU shaders are a separate path from host
@@ -186,7 +186,7 @@ matched frames: one window ended at 70% guest clock and vertex workload differed
 
 The opening scene was initially described as frozen: the image stopped while the
 HUD, guest PCs and draw submissions continued. It reproduced with 64 MiB banks,
-a full guest clock, and both FastInterp and DynCom. **The user then confirmed that
+a full guest clock, and both CaraInterp and DynCom. **The user then confirmed that
 pressing A advances the scene in both engines. This was an input/dialogue wait,
 not a reproduced emulator hang.** Do not use it as evidence that either CPU backend,
 cache capacity, or underclocking caused a freeze. Verify prompts and game input
@@ -197,7 +197,7 @@ refresh: 18.74 ms preparation, 59.55 ms upload, 0.705 ms CPU vertex shading,
 approximately 890 GPU draws and 2.213 million expanded vertices per refresh.
 These numbers show that the stationary scene can still submit substantial GPU
 work, but they are not the requested moving-gameplay baseline. A fixed-clock
-FastInterp comparison in an advancing 3D scene is required next.
+CaraInterp comparison in an advancing 3D scene is required next.
 
 The upstream [Stories equipment-upgrade report](https://github.com/azahar-emu/azahar/issues/195)
 was closed as stale without a confirmed fix. Its trigger differs from this opening
@@ -234,7 +234,7 @@ an input-layout experiment, then turn it off for performance comparisons. A
 unique-input upload would also need an index stream, row padding and a validated
 GPU lookup; the byte difference is an opportunity estimate, not a measured speedup.
 
-At the user's confirmed advancing 3D scene with FastInterp, 64 MiB banks and a
+At the user's confirmed advancing 3D scene with CaraInterp, 64 MiB banks and a
 100% guest clock, eight windows averaged 72.94 ms per refresh: 41.06 ms upload,
 12.75 ms vertex preparation, 6.39 ms draw submission and 0.213 ms CPU vertex
 interpretation. About 24,895 of 33,704 GPU draws per 60-refresh window used the
@@ -245,7 +245,7 @@ not a matched performance comparison against the earlier adaptive-clock runs.
 
 A direct device screenshot identified the requested Cheval dialogue scene. Five
 consecutive 60-refresh windows had 25,400 GPU draws each, a 100% guest clock,
-FastInterp selected, 64 MiB banks and no thermal warning. With the reuse probe on:
+CaraInterp selected, 64 MiB banks and no thermal warning. With the reuse probe on:
 
 - Mean refresh: 59.24 ms; preparation: 12.05 ms; total upload: 29.57 ms.
 - Orphan-storage upload: 26.67 ms; pooled subimage update: 2.87 ms; fresh empty
@@ -653,7 +653,7 @@ requirements, not transferable performance multipliers:
 - [Dolphin's idle-skipping history](https://dolphin-emu.org/blog/2019/05/07/dolphin-progress-report-february-march-april-2019/)
   motivates detecting guest polling loops, and also records false-positive bugs
   in older detection. Cara already idles a core when its kernel has no runnable
-  thread. Repeated PCs in FastInterp alone do not establish an idle loop. First
+  thread. Repeated PCs in CaraInterp alone do not establish an idle loop. First
   measure block/tick concentration and classify loads, stores, flags, MMIO side
   effects, interrupt masking, other cores and the earliest wake event. Any skip
   must preserve those effects and scheduler deadlines; do not add blanket busy-
@@ -739,7 +739,7 @@ with the authoritative source, and ordinary CPU/GPU writes invalidate aliases.
 It neither substitutes stale pixels nor skips guest-visible memory writes.
 
 Matched M4 iPad replay, 1,200 refreshes with the first 300 excluded, audible output,
-FastInterp and 100% guest clock throughout:
+CaraInterp and 100% guest clock throughout:
 
 | Dark Moon opening | Mean refresh time | Emulation-thread CPU | Downloads per 60 refreshes |
 |---|---:|---:|---:|
@@ -774,7 +774,7 @@ scene-level win in the first sweep. They remain diagnostic options rather than
 assumed improvements.
 
 
-The optional FastInterp SIMD handlers combine independent scalar VMUL/VMLA work
+The optional CaraInterp SIMD handlers combine independent scalar VMUL/VMLA work
 inside precompiled ARM64 code. They do not emit executable instructions at runtime.
 Fusion runs after decoding and retains every original slot, block boundary and
 chain limit. An earlier prototype shortened decoded blocks and changed scheduler
@@ -1049,7 +1049,7 @@ artifact-free audio in scenes that cannot maintain real time.
 
 ## Stories grass: operand specialization and CPU call stacks (2026-11-12)
 
-The iPad replay uses 100% guest clock, sound, FastInterp and native GLES3 with
+The iPad replay uses 100% guest clock, sound, CaraInterp and native GLES3 with
 no JIT. Host pacing is uncapped only for throughput comparisons. A recreated
 checkpoint retains the original grass route's final RGBA hash. The comparison
 tool now rejects paused runs, mismatched checkpoint titles/fingerprints,

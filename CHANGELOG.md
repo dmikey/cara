@@ -2,6 +2,8 @@
 
 ## Latest changes
 
+- Cara’s no-JIT CPU interpreter is now called CaraInterp. Existing settings still work.
+
 ### Apple devices
 
 - Record both screens in a 1080p widescreen MP4 on iPhone and iPad. Choose which side shows the smaller screen and whether to include the FPS bar. Your play layout stays the same. On iPhone, recordings default to 30 fps to leave more time for gameplay. You can turn off the limit in General.
@@ -63,7 +65,7 @@
 
 ### Save states
 
-- Move a compatible `.carastate` checkpoint between an Apple silicon Mac running JIT and an iPhone or iPad running FastInterp. Both devices need a v2-capable build, the same game revision, matching game data and the same 3DS system mode.
+- Move a compatible `.carastate` checkpoint between an Apple silicon Mac running JIT and an iPhone or iPad running CaraInterp. Both devices need a v2-capable build, the same game revision, matching game data and the same 3DS system mode.
 - Upgrade a supported v1 checkpoint by loading it with its original CPU backend and saving again. Use a new slot to keep both versions available.
 - Cara now checks a new state before replacing a slot. It keeps the original v1 file during an upgrade and one previous copy on later v2 replacements. [Migration and recovery instructions](https://github.com/dmikey/cara/blob/main/docs/save-states.md).
 

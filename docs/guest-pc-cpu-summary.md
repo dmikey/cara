@@ -6,7 +6,7 @@ python3 tools/summarize_guest_pc_cpu.py /private/tmp/fastinterp-blocks.json \
 python3 -m unittest discover -s tests -p test_summarize_guest_pc_cpu.py
 ```
 
-The input is FastInterp's `cores[].guest_pc_cpu` report with kind
+The input is CaraInterp's `cores[].guest_pc_cpu` report with kind
 `thread_cpu_by_block_start_disjoint_ranges`. That kind string is retained for
 compatibility; `mode` selects `disjoint` or `episode`. Reports without `mode`
 retain the original disjoint interpretation. The offline tool executes no guest

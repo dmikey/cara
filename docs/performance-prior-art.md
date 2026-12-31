@@ -2,7 +2,7 @@
 
 Primary-source review: 2026-11-13. These implementations motivate experiments;
 they do not establish performance gains for Cara. Preserve 100% guest CPU clock,
-audio, FastInterp without JIT, and the selected GLES renderer during comparisons.
+audio, CaraInterp without JIT, and the selected GLES renderer during comparisons.
 
 ## Measured opportunity
 

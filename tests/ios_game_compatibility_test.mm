@@ -5,6 +5,13 @@
 
 int main() {
     @autoreleasepool {
+        for (NSString* legacy in @[@"FastInterp", @"fastinterp", @"CaraInterp", @"JIT"]) {
+            NSDictionary* row = @{@"cpu":legacy, @"clock":@100, @"renderer":@"GLES",
+                                  @"hardware":@"iPad", @"revision":@"test"};
+            NSString* expected = [legacy isEqual:@"JIT"] ? @"JIT" : @"CaraInterp";
+            assert([CaraEvidenceEnvironment(row) containsString:expected]);
+            assert([row[@"cpu"] isEqual:legacy]);
+        }
         NSDate* date = [NSDate dateWithTimeIntervalSince1970:1234];
         NSString* darkMoon = @"0004000000055F00";
         NSMutableDictionary* info = [@{@"titleID":darkMoon.lowercaseString,

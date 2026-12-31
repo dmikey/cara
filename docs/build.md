@@ -32,7 +32,7 @@ runtime packages. On Ubuntu 24.04:
 sudo apt install libsdl2-2.0-0 libpng16-16t64 libgl1 libgl1-mesa-dri
 ```
 
-This initial Linux developer frontend uses FastInterp without JIT, SDL audio,
+This initial Linux developer frontend uses CaraInterp without JIT, SDL audio,
 native resolution and a 100% speed cap. FFmpeg/AAC decoding and the native Apple
 library UI are not included. The archive includes controls, licenses, its exact
 source revision, dependency linkage and a checksum. `CARA_USER_DIR` selects a

@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   linux:
-    name: Linux x86_64 / OpenGL / FastInterp
+    name: Linux x86_64 / OpenGL / CaraInterp
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:

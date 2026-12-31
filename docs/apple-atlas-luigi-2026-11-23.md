@@ -9,7 +9,7 @@ leave both defaults in place.
 ## M1 startup and title screen
 
 Three fresh private runs used the Mac RC core at `9a99f46`, desktop
-OpenGL 4.1, FastInterp, SDL audio and all four guest timers at 100%. They
+OpenGL 4.1, CaraInterp, SDL audio and all four guest timers at 100%. They
 used the same script and measured 600 refresh intervals from 120 to 720
 with the application shader cache disabled. Both optimizations changed
 together. The last capture showed the title screen.
@@ -37,7 +37,7 @@ detail to identify the specific call or its cause.
 ## SE 3 dialogue checkpoint
 
 The private iOS diagnostic replayed 720 refreshes of the E. Gadd dialogue
-on OpenGL ES 3 with FastInterp, fixed 100% guest CPU, native rendering
+on OpenGL ES 3 with CaraInterp, fixed 100% guest CPU, native rendering
 resolution and audio enabled. The pairs below completed without a
 foreground pause. They matched the terminal compositor bytes, guest
 ticks, 350,770 draw requests and 347,815 GPU vertex draws.

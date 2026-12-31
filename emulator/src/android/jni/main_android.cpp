@@ -409,7 +409,7 @@ void BootGame(const std::string& path) {
              packed_fetch_reuse);
 #endif
     LOG_INFO(Frontend, "Android CPU engine: {}",
-             Settings::values.use_cpu_jit ? "Dynarmic" : "FastInterp");
+             Settings::values.use_cpu_jit ? "Dynarmic" : "CaraInterp");
     const Config::ConfigInfo<bool> shader_census{{"Debug", "trace_gl_shader_census"}, false};
     setenv("CARA_GL_SHADER_CENSUS", Config::Get(shader_census) ? "1" : "0", 1);
     const Config::ConfigInfo<bool> trace_timing{{"Debug", "trace_renderer_timing"}, false};

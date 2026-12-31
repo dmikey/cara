@@ -1,6 +1,6 @@
 # M4 gameplay checks
 
-Use the private app with disposable save data. These measurements used the 11-inch M4 iPad Pro (iPad16,3), Cara development build 14, FastInterp, native GLES3 at 1×, sound enabled, fixed guest CPU 100%, speed limit 100% and no adaptive presentation. They apply to the exact USA title IDs below. They are separate from the M1 library sweep.
+Use the private app with disposable save data. These measurements used the 11-inch M4 iPad Pro (iPad16,3), Cara development build 14, CaraInterp, native GLES3 at 1×, sound enabled, fixed guest CPU 100%, speed limit 100% and no adaptive presentation. They apply to the exact USA title IDs below. They are separate from the M1 library sweep.
 
 ## How to read the results
 
@@ -59,7 +59,7 @@ The clean M4 build from a normal boot reached the shop with the floor, shelves, 
 
 ## Private M4 build 26
 
-The engine reported `1b4cb7f9`. Tests used the same 1× GLES, FastInterp, 100% guest clock and speed cap, sound on and frame skip off. Each run used a new process. Only the private application's title-specific shader file was cleared for cold runs. Leave the system driver cache alone. Use the importer above after watching both screens and confirming that inputs affected play.
+The engine reported `1b4cb7f9`. Tests used the same 1× GLES, CaraInterp, 100% guest clock and speed cap, sound on and frame skip off. Each run used a new process. Only the private application's title-specific shader file was cleared for cold runs. Leave the system driver cache alone. Use the importer above after watching both screens and confirming that inputs affected play.
 
 Do not combine `CARA_TEST_PRESS_A_FRAMES` with `button_a` segments. The first script owns A throughout the run, so later holds will be ignored. A grid test with this conflict left the kart stationary. The importer now rejects that combination and the analogous Start conflict. For runs that diverge, `mismatched_window_ends` identifies the affected counters and `identical_lcd_frames` records exact, nonuniform screen matches independently. Neither grants a gameplay pass.
 

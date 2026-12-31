@@ -495,8 +495,8 @@ jobs:
           - macOS: Developer ID-signed and notarized arm64 app with optional CPU JIT.
           - iPhone and iPad: unsigned arm64 GLES3 IPA for personal sideloading. Re-sign before installing. TestFlight remains a separate Apple distribution channel.
           - Android: ARM64 APK for direct installation and AAB for Play Console, both signed with the configured upload key. An APK signed by the upload key can differ from the key Play uses for installs.
-          - Linux: x86-64 SDL/OpenGL FastInterp build for Ubuntu 24.04.
-          - Windows: unsigned x86-64 SDL/OpenGL FastInterp ZIP.
+          - Linux: x86-64 SDL/OpenGL CaraInterp build for Ubuntu 24.04.
+          - Windows: unsigned x86-64 SDL/OpenGL CaraInterp ZIP.
 
           Verify downloads using SHA256SUMS.txt.
           EOF
@@ -566,7 +566,7 @@ jobs:
             "The macOS app is Developer ID-signed and notarized, with optional ARM64 CPU JIT." \
             "iPhone and iPad builds are distributed separately through Apple." \
             "Android APK and AAB use the configured upload key. Play installs update through Play." \
-            "Linux and Windows packages use the SDL/OpenGL host and FastInterp; desktop packages are unsigned." \
+            "Linux and Windows packages use the SDL/OpenGL host and CaraInterp. Desktop packages are unsigned." \
             "Verify downloaded files using SHA256SUMS.txt." >> notes.md
           gh release create "$tag" dist/* SHA256SUMS.txt --draft --prerelease --latest=false \
             --target "$EXPECTED_SHA" --title "Cara Nightly $stamp · ${EXPECTED_SHA:0:12}" --notes-file notes.md

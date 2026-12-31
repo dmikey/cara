@@ -16,7 +16,7 @@ Private evidence is under `/Volumes/Fast/CaraBuild/profiles/`:
 
 The capture scripts and final-window draw/vertex totals match. Each row below
 covers 60 emulated refreshes; times are milliseconds per refresh. Both report
-100% guest CPU with adaptive CPU disabled, FastInterp, native GLES and sound.
+100% guest CPU with adaptive CPU disabled, CaraInterp, native GLES and sound.
 
 | Capture window | Nov 12 wall / thread CPU | Nov 13 wall / thread CPU | GPU draws / vertices per 60 refreshes, both runs |
 | --- | ---: | ---: | ---: |

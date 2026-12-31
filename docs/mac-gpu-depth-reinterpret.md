@@ -70,7 +70,7 @@ same checkpoint, warmed up for 300 refreshes, then measured 900 refreshes
 the measured interval. Cold shader/surface reconstruction was excluded equally;
 the converter program was constructed before measurement.
 
-Every run retained Legacy 3DS mode, FastInterp, CPU and shader JIT disabled,
+Every run retained Legacy 3DS mode, CaraInterp, CPU and shader JIT disabled,
 100% guest clock, 100% cap and SDL sound. All four timers reported scale 1,
 effective clock 100%, downcount hack shift 0 and divisor 1. The core cache was
 32,768 entries / eight ways; normal AL/RAM/tick/chain specializations remained

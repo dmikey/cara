@@ -99,7 +99,7 @@ same-timing SVC optimization gain.
 A fresh replay recreated the Secret Path camera/position from Slot 2, then saved
 a compatible checkpoint for build `e81c6b491628b9ce8ee58a050b8d5fec577a88ce10099d0e6d8aa0c77e85997f`.
 All runs used that same checkpoint, fixed 100% guest CPU, sound, existing timing
-and FastInterp without JIT. Baseline/diagnostic/baseline wall means were
+and CaraInterp without JIT. Baseline/diagnostic/baseline wall means were
 20.762 / 21.205 / 20.776 ms per refresh. Final pixels and GPU draw/vertex totals
 matched exactly across the three runs.
 

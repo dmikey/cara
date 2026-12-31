@@ -16,7 +16,7 @@ correctness pair also observed four bounded fallback uploads becoming zero;
 that count is from a separate window and is not a per-refresh timing result.
 
 Normal graphics checks stayed enabled; the unchecked-copy recorder stayed off.
-FastInterp, 100% guest CPU, cap100, sound, effects and guest timing were unchanged.
+CaraInterp, 100% guest CPU, cap100, sound, effects and guest timing were unchanged.
 Both enabled arms reached approximately the existing 60 Hz cap. Captured output,
 selected architectural state and files matched. A populated-cache runtime
 save/load plus fresh-process replay passed separately, and six Zelda opener
@@ -36,7 +36,7 @@ The older physical-device sections below retain their original dates and scope.
 
 ## Luigi diagnostic, 2026-11-13
 
-A physical M4 iPad replay of the advanced laboratory dialogue used FastInterp,
+A physical M4 iPad replay of the advanced laboratory dialogue used CaraInterp,
 GLES3, native resolution, 100% guest CPU, 100% speed cap and sound. Bounded host
 pacing was enabled; GPU completion timing and persistent shader caching were
 disabled. The run covered 1,200 refreshes with the first 300 excluded. Exclusive

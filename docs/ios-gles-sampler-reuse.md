@@ -8,7 +8,7 @@ The ARM64 iOS GLES decoder expands aligned ETC1 and ETC1A4 rectangles in 4×4 bl
 
 ## Dark Moon replay
 
-Use a local US copy with the same initial save. Start from boot, press A at refresh 60 and every 150 refreshes through 2760. Keep FastInterp, 1×, fixed guest CPU and cap at 100%, audio on, frame skip off. Record 3,000 refreshes with 120-refresh windows. Check guest ticks, core ticks, PC, draw requests, command lists and upper screen swaps across all 25 windows. Compare the 400×240 upper and 320×240 lower crops independently at 2706 and 3000. The lab conversation has a flat lower screen, so also sample the file menu at 1080 in a separate run.
+Use a local US copy with the same initial save. Start from boot, press A at refresh 60 and every 150 refreshes through 2760. Keep CaraInterp, 1×, fixed guest CPU and cap at 100%, audio on, frame skip off. Record 3,000 refreshes with 120-refresh windows. Check guest ticks, core ticks, PC, draw requests, command lists and upper screen swaps across all 25 windows. Compare the 400×240 upper and 320×240 lower crops independently at 2706 and 3000. The lab conversation has a flat lower screen, so also sample the file menu at 1080 in a separate run.
 
 For device QA use CARA_BENCHMARK_FRAMES=3000, CARA_PACED_BENCHMARK=1, CARA_PROFILE_NO_ADAPTIVE_PRESENTATION=1, CARA_ADAPTIVE_GUEST_CPU=0, CARA_MAX_SPEED_PERCENT=100, CARA_CPU_BACKEND=fastinterp, CARA_HOST_CPU_TIMING=1, CARA_REFRESH_TIMING=1, CARA_TIMING_WINDOW_FRAMES=120, CARA_GLES_PARITY_START=2706 and CARA_GLES_PARITY_COUNT=1. Use the same local pipeline archive for both arms. Separate launch and shader learning from warm timing. p99 is the 2,970th sorted elapsed interval. CPU figures use process CPU after refresh 480.
 
@@ -73,7 +73,7 @@ Upstream comparisons
 
 ### What still costs CPU
 
-Keep the diagnostic run separate from timing. With rotation and the FastInterp cache profiler enabled, the last 600 refreshes averaged 9.93 ms of guest execution including memory, 6.08 ms of graphics commands, 0.54 ms of system calls, 0.20 ms of other work and 0.03 ms of DSP on the emulation thread. The instrumentation adds work. These CPU categories do not add to elapsed time.
+Keep the diagnostic run separate from timing. With rotation and the CaraInterp cache profiler enabled, the last 600 refreshes averaged 9.93 ms of guest execution including memory, 6.08 ms of graphics commands, 0.54 ms of system calls, 0.20 ms of other work and 0.03 ms of DSP on the emulation thread. The instrumentation adds work. These CPU categories do not add to elapsed time.
 
 Of 121,820 allocation-miss decodes, 1,936 were timed. Subtracting the mean of 32 calibration samples gives an estimated 90.6 ms across the replay, about 0.030 ms per refresh. The real opportunity is repeated execution. The cache counted 52,579,119 self links, 606,934,423 primary links and 180,354,938 fallback dispatches. The two most frequent resident blocks were an indexed word load, compare against zero and conditional branch, then an increment, register comparison and conditional branch. The two matching indexed-load blocks together accounted for 13.57 million executions in the resident sample. These are frequencies, not CPU shares.
 

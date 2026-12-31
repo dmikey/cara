@@ -30,7 +30,7 @@ python3 tests/run_metal_async_depth_validation_test.py --build-dir work/build-na
 
 The fixture checks pending admission, exact D24S8 round trips, and failure
 propagation across queue and guest-read boundaries. CI links it against the
-FastInterp-only Metal build. The performance experiment was run separately
+CaraInterp-only Metal build. The performance experiment was run separately
 on an M3 Pro. Two normal boots to Gadd's lab averaged 99.97% and 100.26% with
 32 slots and queued depth. Their worst rolling 120-refresh means were both
 16.77 ms, with refresh p99 of 17.67 and 17.82 ms. Those runs also used local

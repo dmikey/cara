@@ -57,7 +57,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - name: Build ARM64 GLES debug APK with Dynarmic and FastInterp
+      - name: Build ARM64 GLES debug APK with Dynarmic and CaraInterp
         working-directory: emulator/src/android
         env:
           CARA_ANDROID_PREVIEW: ${{ inputs.preview && 'true' || 'false' }}

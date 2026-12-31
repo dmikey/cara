@@ -155,4 +155,4 @@ measured 18.222758 ms against 18.143401/18.357533 order controls, while combinin
 it with unconditional interpreter entries measured 18.025449 against 17.939157
 for unconditional entries alone. No additional worker benefit is established;
 it remains disabled. Unconditional dispatch was independently repeated, as
-recorded in [FastInterp](fastinterp.md).
+recorded in [CaraInterp](fastinterp.md).

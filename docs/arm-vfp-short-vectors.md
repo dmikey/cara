@@ -23,7 +23,7 @@ confirmed actual vector-bank arithmetic, including VMUL into S8/S12/S16/S20
 from S24 and bank-zero sources, followed by VMLA from S28. This was an executed
 CPU feature, not an inference from a title-specific setting.
 
-FastInterp previously stored FPSCR but its arithmetic handlers updated only a
+CaraInterp previously stored FPSCR but its arithmetic handlers updated only a
 single register. Native software output collapsed into a narrow strip or black
 framebuffers. Both CPU-vertex and GPU-vertex iOS GLES tests ended black after
 2,400 refreshes, with the same 71,283 draw requests. Native and simulator RTC

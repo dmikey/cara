@@ -9,7 +9,7 @@ interrupts, memory effects and game progression across titles.
 
 ## Measurement: Stories grass replay
 
-Measured 2026-11-13 on a physical M4 iPad using FastInterp and native GLES3. Runs
+Measured 2026-11-13 on a physical M4 iPad using CaraInterp and native GLES3. Runs
 start from the same private comparison checkpoint, lock touch input and replay
 stick movements over 1,200 emulated refreshes. The first 300 refreshes are warmup;
 the remaining 900 are measured. Audio output was enabled and verified nonzero.
@@ -194,7 +194,7 @@ Metal commands remain eligible to execute immediately. For an A/B comparison,
 preserving completion and transfer simulation.
 
 The iPad comparison replays normal boots with matching guest input, at 100%
-emulation speed and 100% guest CPU, on native Metal with FastInterp. Compare
+emulation speed and 100% guest CPU, on native Metal with CaraInterp. Compare
 stable in-scene refresh windows and verify final captures separately. The
 `metal-refresh-cost.csv` report includes PICA list and draw requests, applied
 top-buffer swaps, shader work, and pressure waits for each emulated refresh.

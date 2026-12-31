@@ -54,8 +54,12 @@ static inline NSDictionary* CaraEvidenceIndex() {
 }
 
 static inline NSString* CaraEvidenceEnvironment(NSDictionary* row) {
+    // Historical evidence keeps its original engine ID for comparisons.
+    NSString* cpu = row[@"cpu"];
+    if ([cpu isEqual:@"FastInterp"] || [cpu isEqual:@"fastinterp"])
+        cpu = @"CaraInterp";
     return [NSString stringWithFormat:@"%@ · %@ · %@ · %@%% guest clock · build %@",
-            row[@"hardware"], row[@"cpu"], row[@"renderer"], row[@"clock"], row[@"revision"]];
+            row[@"hardware"], cpu, row[@"renderer"], row[@"clock"], row[@"revision"]];
 }
 
 static inline NSDictionary* CaraCompatibilityReport(NSString* titleID) {
@@ -71,7 +75,7 @@ static inline NSDictionary* CaraCompatibilityReport(NSString* titleID) {
             @"0004000000055F00": @{
                 @"scope": @"Startup tested",
                 @"environment": @"iPad Pro (M4) · Private build based on build 9 (70208385)\n"
-                    @"FastInterp · OpenGL ES · 1× · 100% guest clock",
+                    @"CaraInterp · OpenGL ES · 1× · 100% guest clock",
                 @"performance": @"With a warm shader cache and an existing save, 960 refreshes "
                     @"averaged 16.74 ms. The slowest refresh took 45.72 ms.",
                 @"issue": @"The original test build paused for about 25 seconds at startup and missed "
