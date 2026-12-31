@@ -1573,9 +1573,21 @@ u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
             pc,state_.regs[2],state_.regs[4],state_.regs[5],state_.regs[8]);
     };
 
-    if (guest_pc_cpu_.ObservesBlocks()) guest_pc_cpu_.Block(block->start_pc, block->end_pc, profile_thread_id_);
-    if (Cara::GuestGPUTrace::CallbacksEnabled())
-        Cara::GuestGPUTrace::CallbackBlock(system_.CoreTiming(), block->start_pc, state_.regs[14], state_.regs[0], state_.regs[1], state_.regs[2], state_.regs[3], [this] { return ProfileThreadId(); }, capture_record_snapshot);
+    // Observer configuration is fixed for this dispatch. Sampling and trace
+    // activity can change, so test them on every observed block.
+    const bool observe_edges = decode_cost_.Enabled() || guest_pc_cpu_.Enabled() ||
+                               Cara::GuestGPUTrace::callback_markers.Count() != 0;
+    const auto observe_block = [&] {
+        if (guest_pc_cpu_.ObservesBlocks())
+            guest_pc_cpu_.Block(block->start_pc, block->end_pc, profile_thread_id_);
+        if (Cara::GuestGPUTrace::CallbacksEnabled())
+            Cara::GuestGPUTrace::CallbackBlock(
+                system_.CoreTiming(), block->start_pc, state_.regs[14], state_.regs[0],
+                state_.regs[1], state_.regs[2], state_.regs[3],
+                [this] { return ProfileThreadId(); }, capture_record_snapshot);
+    };
+    if (observe_edges)
+        observe_block();
 
     // Entry guard: poisoned blocks (inst_count = 0 from InvalidateRange/Clear)
     // must not execute their stale instructions.
@@ -1636,10 +1648,10 @@ chain:
             inst = block->instructions.data();
             end = inst + block->inst_count;
             if (inst < end) {
-                decode_cost_.ChainSelf();
-                if (guest_pc_cpu_.ObservesBlocks()) guest_pc_cpu_.Block(block->start_pc, block->end_pc, profile_thread_id_);
-    if (Cara::GuestGPUTrace::CallbacksEnabled())
-        Cara::GuestGPUTrace::CallbackBlock(system_.CoreTiming(), block->start_pc, state_.regs[14], state_.regs[0], state_.regs[1], state_.regs[2], state_.regs[3], [this] { return ProfileThreadId(); }, capture_record_snapshot);
+                if (observe_edges) {
+                    decode_cost_.ChainSelf();
+                    observe_block();
+                }
                 goto* CARA_TARGET(inst->dispatch_index);
             }
         }
@@ -1653,10 +1665,10 @@ chain:
             inst = block->instructions.data();
             end = inst + block->inst_count;
             if (inst < end) {
-                decode_cost_.ChainPrimary();
-                if (guest_pc_cpu_.ObservesBlocks()) guest_pc_cpu_.Block(block->start_pc, block->end_pc, profile_thread_id_);
-    if (Cara::GuestGPUTrace::CallbacksEnabled())
-        Cara::GuestGPUTrace::CallbackBlock(system_.CoreTiming(), block->start_pc, state_.regs[14], state_.regs[0], state_.regs[1], state_.regs[2], state_.regs[3], [this] { return ProfileThreadId(); }, capture_record_snapshot);
+                if (observe_edges) {
+                    decode_cost_.ChainPrimary();
+                    observe_block();
+                }
                 goto* CARA_TARGET(inst->dispatch_index);
             }
         }
@@ -1684,10 +1696,10 @@ chain:
             inst = block->instructions.data();
             end = inst + block->inst_count;
             if (inst < end) {
-                decode_cost_.ChainFallback();
-                if (guest_pc_cpu_.ObservesBlocks()) guest_pc_cpu_.Block(block->start_pc, block->end_pc, profile_thread_id_);
-    if (Cara::GuestGPUTrace::CallbacksEnabled())
-        Cara::GuestGPUTrace::CallbackBlock(system_.CoreTiming(), block->start_pc, state_.regs[14], state_.regs[0], state_.regs[1], state_.regs[2], state_.regs[3], [this] { return ProfileThreadId(); }, capture_record_snapshot);
+                if (observe_edges) {
+                    decode_cost_.ChainFallback();
+                    observe_block();
+                }
                 goto* CARA_TARGET(inst->dispatch_index);
             }
         }
