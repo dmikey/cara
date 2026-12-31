@@ -4718,7 +4718,7 @@ static std::filesystem::path PedometerHistoryPath() {
                         write_profile_memory(@"frame_300_or_next_runloop_boundary");
                     }
                     if (clock_control.Enabled()) clock_work_seconds+=std::chrono::duration<double>(std::chrono::steady_clock::now()-work_started).count();
-                    if (audio_diagnostics && emuWindow->frames >= audio_report_frame+60) {
+                    if (audio_diagnostics && !target_frames && emuWindow->frames >= audio_report_frame+60) {
                         const auto audio=system.DSP().GetOutputCounters();
                         AudioCore::WriteIOSAudioDiagnostics(user+"audio-status.json",audio.requested,audio.supplied,audio.underruns); audio_report_frame=emuWindow->frames;
                     }
@@ -5190,6 +5190,13 @@ static std::filesystem::path PedometerHistoryPath() {
                     const double wall_elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - benchmark_start).count();
                     const double pause_elapsed = std::chrono::duration<double>(paused_duration).count();
                     const double elapsed = std::max(0.001, wall_elapsed - pause_elapsed);
+                    // Querying the audio route and writing JSON can block for milliseconds.
+                    // Keep playback and counters active, then report outside the timed interval.
+                    if (audio_diagnostics && system.IsPoweredOn()) {
+                        const auto audio = system.DSP().GetOutputCounters();
+                        AudioCore::WriteIOSAudioDiagnostics(user + "audio-status.json", audio.requested,
+                                                            audio.supplied, audio.underruns);
+                    }
                     if (capture_refresh_timing) {
                         std::ofstream timing(user + "refresh-timing.csv");
                         timing << "refresh,elapsed_ns\n";

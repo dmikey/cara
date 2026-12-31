@@ -32,13 +32,17 @@ class DirectRomFSReader : public RomFSReader {
 public:
     DirectRomFSReader(FileUtil::IOFile&& file, std::size_t file_offset, std::size_t data_size)
         : is_encrypted(false), file(std::move(file)), file_offset(file_offset),
-          data_size(data_size) {}
+          data_size(data_size) {
+        this->file.EnableRomReadAhead();
+    }
 
     DirectRomFSReader(FileUtil::IOFile&& file, std::size_t file_offset, std::size_t data_size,
                       const std::array<u8, 16>& key, const std::array<u8, 16>& ctr,
                       std::size_t crypto_offset)
         : is_encrypted(true), file(std::move(file)), key(key), ctr(ctr), file_offset(file_offset),
-          crypto_offset(crypto_offset), data_size(data_size) {}
+          crypto_offset(crypto_offset), data_size(data_size) {
+        this->file.EnableRomReadAhead();
+    }
 
     ~DirectRomFSReader() override = default;
 
@@ -69,6 +73,8 @@ private:
         ar& file_offset;
         ar& crypto_offset;
         ar& data_size;
+        if constexpr (Archive::is_loading::value)
+            file.EnableRomReadAhead();
     }
     friend class boost::serialization::access;
 };

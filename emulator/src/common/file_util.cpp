@@ -19,6 +19,13 @@
 #include "common/string_util.h"
 #include "common/logging/log.h"
 
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#if TARGET_OS_OSX
+#include "common/rom_read_ahead.h"
+#endif
+#endif
+
 #include <cctype>
 #include <cerrno>
 #include <cstdlib>
@@ -624,9 +631,20 @@ std::string_view GetFilename(std::string_view path) {
 namespace {
 class NativeIOHandler final : public IOHandler {
 public:
+#if defined(__APPLE__) && TARGET_OS_OSX
+    std::unique_ptr<RomReadAhead> ahead;
+    void EnableReadAhead() {
+        if (!ahead)
+            ahead = RomReadAhead::Start(fileno(file), GetUserPath(UserPath::CacheDir));
+    }
+#endif
     explicit NativeIOHandler(std::FILE* handle) : file(handle) {}
     ~NativeIOHandler() override { std::fclose(file); }
     std::size_t Read(void* p, std::size_t size, std::size_t count) override {
+#if defined(__APPLE__) && TARGET_OS_OSX
+        if (ahead)
+            return ahead->Read(file, p, size, count);
+#endif
         return std::fread(p, size, count, file);
     }
     std::size_t Write(const void* p, std::size_t size, std::size_t count) override {
@@ -644,7 +662,13 @@ public:
                _chsize_s(_fileno(file), static_cast<s64>(size)) == 0;
     }
 #else
-    bool Seek(s64 offset, int whence) override { return fseeko(file, offset, whence) == 0; }
+    bool Seek(s64 offset, int whence) override {
+#if defined(__APPLE__) && TARGET_OS_OSX
+        if (ahead)
+            return ahead->Seek(file, offset, whence);
+#endif
+        return fseeko(file, offset, whence) == 0;
+    }
     u64 Tell() override { const auto offset = ftello(file); return offset < 0 ? 0 : offset; }
     u64 GetSize() override {
         struct stat info{};
@@ -659,6 +683,16 @@ public:
 private:
     std::FILE* file;
 };
+}
+
+void IOFile::EnableRomReadAhead() {
+#if defined(__APPLE__) && TARGET_OS_OSX
+    const auto* flag = std::getenv("CARA_ROM_READ_AHEAD");
+    if (state_mode == "rb" && (!flag || std::strcmp(flag, "0") != 0)) {
+        if (auto* native = dynamic_cast<NativeIOHandler*>(m_file.get()))
+            native->EnableReadAhead();
+    }
+#endif
 }
 
 IOFile::IOFile(const std::string& filename, const char openmode[]) {
