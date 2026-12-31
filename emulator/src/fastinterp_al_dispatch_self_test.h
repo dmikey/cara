@@ -22,6 +22,7 @@ static int VerifyFastInterpAlDispatch(Core::System& system) {
     };
     std::array<std::unique_ptr<Fixture>,2> fixtures{
         std::make_unique<Fixture>(system,false),std::make_unique<Fixture>(system,true)};
+    std::cout << "Relative dispatch active: " << DecodeRecordSelfTestAccess::RelativeActive() << '\n';
     const std::array<u32,20> instructions{
         0x01a00001, // MOV r0,r1
         0x02810003, // ADD r0,r1,#3
@@ -71,7 +72,7 @@ static int VerifyFastInterpAlDispatch(Core::System& system) {
                     const auto& inst=block.instructions[i];
                     const u16 expected=static_cast<u16>(inst.GetOpcode())+
                         ((mode&&inst.cond==14)?static_cast<u16>(Opcode::OpcodeCount):0);
-                    if(inst.dispatch_index!=expected) {std::cerr<<"AL dispatch index mismatch\n";return 1;}
+                    if(inst.dispatch_index!=DecodeRecordSelfTestAccess::Encoded(expected)) {std::cerr<<"AL dispatch index mismatch\n";return 1;}
                 }
                 results[mode].ticks=DecodeRecordSelfTestAccess::ExecuteOnce(cpu,block);
             }
@@ -111,8 +112,8 @@ static int VerifyFastInterpAlDispatch(Core::System& system) {
         auto& inst=block.instructions[0];inst.SetOpcode(opcode);inst.cond=14;
         inst.fused.branch_cond=1;inst.fused.branch_target=0x1000;
         DecodeRecordSelfTestAccess::Reoptimize(*fixtures[mode]->cpu,block);
-        if(inst.GetOpcode()==opcode || inst.dispatch_index!=static_cast<u16>(inst.GetOpcode())+
-            (mode?static_cast<u16>(Opcode::OpcodeCount):0)) {
+        if(inst.GetOpcode()==opcode || inst.dispatch_index!=DecodeRecordSelfTestAccess::Encoded(
+            static_cast<u16>(inst.GetOpcode())+(mode?static_cast<u16>(Opcode::OpcodeCount):0))) {
             std::cerr<<"AL hot rewrite index mismatch\n";return 1;
         }
         ++cases;

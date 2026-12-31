@@ -44,7 +44,7 @@ static int VerifyFastInterpLdrPairs(Core::System& system) {
             if(i+1>=scalar.inst_count || scalar.instructions[i].inst_size!=4 || scalar.instructions[i+1].inst_size!=4 || conditions!=0xee){
                 std::cerr<<"LDR pairing changed retained decode boundary\n";return 1;}
             scalar.instructions[i].SetOpcode(Opcode::LdrImm);
-            scalar.instructions[i].dispatch_index=unsigned(Opcode::LdrImm)+(al?unsigned(Opcode::OpcodeCount):0);
+            scalar.instructions[i].dispatch_index=DecodeRecordSelfTestAccess::Encoded(unsigned(Opcode::LdrImm)+(al?unsigned(Opcode::OpcodeCount):0));
         }
         timing.GetTimer(0)->Advance(budget);const auto expected=snapshot(DecodeRecordSelfTestAccess::ExecuteWithoutStep(*cpu,scalar));
         init(address,flags);timing.GetTimer(0)->Advance(budget);
@@ -60,7 +60,7 @@ static int VerifyFastInterpLdrPairs(Core::System& system) {
         code.fill(0xf0000000u);code[0]=a;code[1]=b;cpu->ClearInstructionCache();init(base,0);
         BasicBlock paired{};paired.start_pc=0x1000;DecodeRecordSelfTestAccess::Decode(*cpu,paired,0x1000);BasicBlock scalar=paired;
         for(unsigned i=0;i<scalar.inst_count;++i)if(scalar.instructions[i].GetOpcode()==Opcode::LdrPairImm){
-            scalar.instructions[i].SetOpcode(Opcode::LdrImm);scalar.instructions[i].dispatch_index=unsigned(Opcode::LdrImm)+unsigned(Opcode::OpcodeCount);}
+            scalar.instructions[i].SetOpcode(Opcode::LdrImm);scalar.instructions[i].dispatch_index=DecodeRecordSelfTestAccess::Encoded(unsigned(Opcode::LdrImm)+unsigned(Opcode::OpcodeCount));}
         timing.GetTimer(0)->Advance(1000000);const auto expected=snapshot(DecodeRecordSelfTestAccess::ExecuteWithoutStep(*cpu,scalar));
         init(base,0);timing.GetTimer(0)->Advance(1000000);const auto actual=snapshot(DecodeRecordSelfTestAccess::ExecuteWithoutStep(*cpu,paired));
         return actual==expected;
@@ -110,7 +110,7 @@ static int VerifyFastInterpLdrPairs(Core::System& system) {
         code.fill(0xf0000000u);code[0]=word(0,14,0,14);code[1]=word(1,14,16,14);cpu->ClearInstructionCache();init(0x6000,0);
         BasicBlock paired{};paired.start_pc=0x1000;DecodeRecordSelfTestAccess::Decode(*cpu,paired,0x1000);BasicBlock scalar=paired;
         for(unsigned i=0;i<scalar.inst_count;++i)if(scalar.instructions[i].GetOpcode()==Opcode::LdrPairImm){
-            scalar.instructions[i].SetOpcode(Opcode::LdrImm);scalar.instructions[i].dispatch_index=unsigned(Opcode::LdrImm)+unsigned(Opcode::OpcodeCount);}
+            scalar.instructions[i].SetOpcode(Opcode::LdrImm);scalar.instructions[i].dispatch_index=DecodeRecordSelfTestAccess::Encoded(unsigned(Opcode::LdrImm)+unsigned(Opcode::OpcodeCount));}
         Result reference{};std::vector<u32> expected_pcs;
         for(unsigned pass=0;pass<2;++pass){init(0x6000,0);device->reads.clear();device->pcs.clear();device->ordered=true;device->throw_second=throws;
             bool caught=false;u64 ticks=0;timing.GetTimer(0)->Advance(1000000);

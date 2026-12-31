@@ -13,6 +13,14 @@
 #include "core/arm/fastinterp/fastinterp_types.h"
 #include "core/arm/fastinterp/guest_pc_cpu_profile.h"
 
+#if defined(__APPLE__) && defined(__aarch64__) && !CARA_FASTINTERP_COMPACT_DECODED && \
+    defined(CARA_FASTINTERP_RELATIVE_DISPATCH) && CARA_FASTINTERP_RELATIVE_DISPATCH
+#include "core/arm/fastinterp/fastinterp_dispatch.h"
+#define CARA_USE_RELATIVE_DISPATCH 1
+#else
+#define CARA_USE_RELATIVE_DISPATCH 0
+#endif
+
 namespace Memory {
 class MemorySystem;
 }
@@ -31,7 +39,8 @@ namespace Core::FastInterp {
 // A stale decode TU with another opcode count/layout cannot satisfy this call.
 // Compact dispatch is a bitfield in the first word, so offsetof is not legal.
 // Its zero offset is part of that explicitly selected layout; dp remains at4.
-template <std::size_t OpcodeCount, std::size_t RecordBytes, std::size_t DispatchOffset>
+template <std::size_t OpcodeCount, std::size_t RecordBytes, std::size_t DispatchOffset,
+          bool Relative = CARA_USE_RELATIVE_DISPATCH>
 struct DecodeABITag {};
 #if CARA_FASTINTERP_COMPACT_DECODED
 using CurrentDecodeABI = DecodeABITag<static_cast<std::size_t>(Opcode::OpcodeCount),
@@ -83,6 +92,27 @@ private:
     friend struct DecodeRecordSelfTestAccess;
     /// Execute a single basic block, returns number of instructions executed
     u64 ExecuteBlock(BasicBlock* block);
+#if CARA_USE_RELATIVE_DISPATCH
+    template <bool Relative>
+    u64 ExecuteBlockImpl(BasicBlock* block);
+    using DispatchMap = HandlerOffsets<2 * static_cast<std::size_t>(Opcode::OpcodeCount)>;
+    inline static DispatchMap dispatch_map_{};
+#endif
+
+    static u16 EncodeDispatch(u16 index) {
+#if CARA_USE_RELATIVE_DISPATCH
+        if (dispatch_map_.base)
+            return dispatch_map_.words[index];
+#endif
+        return index;
+    }
+
+    void FinalizeDispatch(DecodedInst& inst) const {
+        PrepareDispatch(inst);
+#if CARA_USE_RELATIVE_DISPATCH
+        inst.dispatch_index = EncodeDispatch(inst.dispatch_index);
+#endif
+    }
 
     /// Decode a basic block into a pre-allocated block
     void DecodeBlockInto(BasicBlock* block, u32 pc, CurrentDecodeABI = {});

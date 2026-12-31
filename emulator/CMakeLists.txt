@@ -109,6 +109,7 @@ if (CARA_MAC_ATLAS_PIPELINE)
 endif()
 
 # Private storage-density prototype; src configures a shared layout header.
+option(CARA_FASTINTERP_RELATIVE_DISPATCH "Experiment with Apple ARM64 handler offsets" OFF)
 option(CARA_FASTINTERP_COMPACT_DECODED "Prototype 16-byte interpreter decoded records" OFF)
 
 option(CARA_MAC_CPU_JIT "Build the optional prepared Dynarmic CPU backend for native arm64 Mac" OFF)

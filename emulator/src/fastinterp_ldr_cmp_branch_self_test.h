@@ -86,8 +86,8 @@ static int VerifyFastInterpLdrCmpBranch(Core::System& system) {
                         candidate.instructions[1].inst_size != 8)
                         return 1;
                     scalar.instructions[0].SetOpcode(Opcode::LdrImm);
-                    scalar.instructions[0].dispatch_index = unsigned(Opcode::LdrImm) +
-                        (al ? unsigned(Opcode::OpcodeCount) : 0);
+                    scalar.instructions[0].dispatch_index = DecodeRecordSelfTestAccess::Encoded(unsigned(Opcode::LdrImm) +
+                        (al ? unsigned(Opcode::OpcodeCount) : 0));
                 }
                 const auto execute = [&](BasicBlock& block) {
                     cpu->SetCPSR(0x10);

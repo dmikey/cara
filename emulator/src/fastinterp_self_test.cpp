@@ -24,6 +24,14 @@
 
 namespace Core::FastInterp {
 struct DecodeRecordSelfTestAccess {
+    static u16 Encoded(u16 index) { return ARM_FastInterp::EncodeDispatch(index); }
+    static bool RelativeActive() {
+#if CARA_USE_RELATIVE_DISPATCH
+        return ARM_FastInterp::dispatch_map_.base != 0;
+#else
+        return false;
+#endif
+    }
     static DecodedInst Single(ARM_FastInterp& cpu, unsigned mode, u32 raw) {
         DecodedInst result{};
         if(mode==0) cpu.DecodeARM(raw,0x1000,result);

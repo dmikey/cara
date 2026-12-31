@@ -75,7 +75,7 @@ static int VerifyFastInterpVldrPairs(Core::System& system) {
                 std::cerr<<"VLDR pair altered original decode boundary\n";return 1;
             }
             baseline.instructions[i].SetOpcode(Opcode::VldrS);
-            baseline.instructions[i].dispatch_index=unsigned(Opcode::VldrS)+(al?unsigned(Opcode::OpcodeCount):0);
+            baseline.instructions[i].dispatch_index=DecodeRecordSelfTestAccess::Encoded(unsigned(Opcode::VldrS)+(al?unsigned(Opcode::OpcodeCount):0));
         }
         const auto expected=snapshot(DecodeRecordSelfTestAccess::ExecuteOnce(*cpu,baseline));
         initialize(address,flags);
@@ -208,7 +208,7 @@ static int VerifyFastInterpVldrPairs(Core::System& system) {
         BasicBlock scalar=paired;
         for(unsigned i=0;i<scalar.inst_count;++i)if(scalar.instructions[i].GetOpcode()==Opcode::VldrPairS) {
             scalar.instructions[i].SetOpcode(Opcode::VldrS);
-            scalar.instructions[i].dispatch_index=unsigned(Opcode::VldrS)+unsigned(Opcode::OpcodeCount);
+            scalar.instructions[i].dispatch_index=DecodeRecordSelfTestAccess::Encoded(unsigned(Opcode::VldrS)+unsigned(Opcode::OpcodeCount));
         }
         constexpr unsigned iterations=1000000;
         for(unsigned pass=0;pass<6;++pass) {

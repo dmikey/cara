@@ -1769,7 +1769,7 @@ void ARM_FastInterp::DecodeBlockInto(BasicBlock* block, u32 pc, CurrentDecodeABI
     std::memset(&term, 0, sizeof(term));
     term.SetOpcode(Opcode::EndBlock);
     term.cond = 0xE;
-    for (u16 i = 0; i <= block->inst_count; ++i) PrepareDispatch(block->instructions[i]);
+    for (u16 i = 0; i <= block->inst_count; ++i) FinalizeDispatch(block->instructions[i]);
 }
 
 // ============================================================================
@@ -1803,7 +1803,7 @@ void ARM_FastInterp::ReoptimizeHotBlock(BasicBlock* block) {
     if (inst.GetOpcode() == Opcode::ThumbFusedSubsBcc && inst.fused.branch_cond == 1 && // BNE
         inst.fused.branch_target == block->start_pc) {
         inst.SetOpcode(Opcode::ThumbUnrolledSubsLoop);
-        PrepareDispatch(inst);
+        FinalizeDispatch(inst);
         fusion_stats_.hot_blocks_reoptimized++;
         return;
     }
@@ -1812,7 +1812,7 @@ void ARM_FastInterp::ReoptimizeHotBlock(BasicBlock* block) {
     if (inst.GetOpcode() == Opcode::ThumbFusedCmpRegBcc && inst.fused.branch_cond == 1 && // BNE
         inst.fused.branch_target == block->start_pc) {
         inst.SetOpcode(Opcode::ThumbUnrolledCmpLoop);
-        PrepareDispatch(inst);
+        FinalizeDispatch(inst);
         fusion_stats_.hot_blocks_reoptimized++;
         return;
     }
@@ -1821,7 +1821,7 @@ void ARM_FastInterp::ReoptimizeHotBlock(BasicBlock* block) {
     if (inst.GetOpcode() == Opcode::FusedSubsBcc && inst.fused.branch_cond == 1 && // BNE
         inst.fused.branch_target == block->start_pc) {
         inst.SetOpcode(Opcode::ArmUnrolledSubsLoop);
-        PrepareDispatch(inst);
+        FinalizeDispatch(inst);
         fusion_stats_.hot_blocks_reoptimized++;
         return;
     }

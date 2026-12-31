@@ -180,6 +180,9 @@ ARM_FastInterp::ARM_FastInterp(Core::System& system, Memory::MemorySystem& memor
                                std::shared_ptr<Core::Timing::Timer> timer)
     : ARM_Interface(id, timer), system_(system), guest_pc_cpu_(GuestPCCPU::FromEnvironment()), memory_(memory),
       svc_context_(std::make_unique<Kernel::SVCContext>(system)) {
+#if CARA_USE_RELATIVE_DISPATCH
+    ExecuteBlockImpl<true>(nullptr);
+#endif
     if (guest_pc_cpu_.Enabled()) guest_pc_cpu_.Calibrate();
     LOG_INFO(Core_ARM11, "FastInterp ARM interpreter created for core {}", id);
     state_.regs.fill(0);
@@ -550,7 +553,7 @@ void ARM_FastInterp::Step() {
     term.cond = 0xE;
     block->inst_count = slot + 1;
     block->end_pc = pc + size;
-    for (u16 i = 0; i <= block->inst_count; ++i) PrepareDispatch(block->instructions[i]);
+    for (u16 i = 0; i <= block->inst_count; ++i) FinalizeDispatch(block->instructions[i]);
     stepping_ = true;
 
     u64 executed = ExecuteBlock(block);
@@ -572,7 +575,16 @@ void ARM_FastInterp::Step() {
 // more than the call itself (measured more than once) - so keep slow paths in
 // noinline helpers and benchmark any structural change here.
 
+#if CARA_USE_RELATIVE_DISPATCH
 u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
+    return dispatch_map_.base ? ExecuteBlockImpl<true>(block) : ExecuteBlockImpl<false>(block);
+}
+
+template <bool Relative>
+u64 ARM_FastInterp::ExecuteBlockImpl(BasicBlock* block) {
+#else
+u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
+#endif
 // Must match Opcode order (the static_assert below checks the count)
 #define HANDLER(name) &&handle_##name
     static const void* dispatch_table[] = {
@@ -1263,6 +1275,32 @@ u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
                       2 * static_cast<size_t>(Opcode::OpcodeCount),
                   "Dispatch table size mismatch");
 
+#if CARA_USE_RELATIVE_DISPATCH
+    // Only the constructor passes nullptr. Publish once, before any CPU can
+    // decode a block. Addresses must come from the same specialization as br.
+    if constexpr (Relative) {
+        if (!block) {
+            static const bool initialized = [] {
+                std::array<std::uintptr_t, std::size(dispatch_table)> addresses;
+                for (std::size_t i = 0; i < addresses.size(); ++i)
+                    addresses[i] = reinterpret_cast<std::uintptr_t>(dispatch_table[i]);
+                dispatch_map_ = DispatchMap::Build(addresses);
+                return true;
+            }();
+            (void)initialized;
+            return 0;
+        }
+    }
+    const auto target = [base = dispatch_map_.base](u16 index) -> const void* {
+        if constexpr (Relative)
+            return reinterpret_cast<const void*>(base + 4u * index);
+        return dispatch_table[index];
+    };
+#define CARA_TARGET(i) target(i)
+#else
+#define CARA_TARGET(i) dispatch_table[i]
+#endif
+
     const DecodedInst* inst = block->instructions.data();
     const DecodedInst* end = inst + block->inst_count;
     u64 executed = 0;
@@ -1315,7 +1353,7 @@ u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
     do {                                                                                           \
         KEEP_PAGE_TABLE_REGISTER();                                                               \
         ++inst;                                                                                    \
-        goto* dispatch_table[inst->dispatch_index];                                                 \
+        goto* CARA_TARGET(inst->dispatch_index);                                                 \
     } while (0)
 
 #define CHECK_COND_GATE()                                                                          \
@@ -1535,7 +1573,7 @@ u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
     // must not execute their stale instructions.
     if (inst >= end)
         goto done;
-    goto* dispatch_table[inst->dispatch_index];
+    goto* CARA_TARGET(inst->dispatch_index);
 
     // ========================================================================
     // Instruction Handlers
@@ -1590,7 +1628,7 @@ chain:
                 if (guest_pc_cpu_.ObservesBlocks()) guest_pc_cpu_.Block(block->start_pc, block->end_pc, profile_thread_id_);
     if (Cara::GuestGPUTrace::CallbacksEnabled())
         Cara::GuestGPUTrace::CallbackBlock(system_.CoreTiming(), block->start_pc, state_.regs[14], state_.regs[0], state_.regs[1], state_.regs[2], state_.regs[3], [this] { return ProfileThreadId(); }, capture_record_snapshot);
-                goto* dispatch_table[inst->dispatch_index];
+                goto* CARA_TARGET(inst->dispatch_index);
             }
         }
 
@@ -1607,7 +1645,7 @@ chain:
                 if (guest_pc_cpu_.ObservesBlocks()) guest_pc_cpu_.Block(block->start_pc, block->end_pc, profile_thread_id_);
     if (Cara::GuestGPUTrace::CallbacksEnabled())
         Cara::GuestGPUTrace::CallbackBlock(system_.CoreTiming(), block->start_pc, state_.regs[14], state_.regs[0], state_.regs[1], state_.regs[2], state_.regs[3], [this] { return ProfileThreadId(); }, capture_record_snapshot);
-                goto* dispatch_table[inst->dispatch_index];
+                goto* CARA_TARGET(inst->dispatch_index);
             }
         }
 
@@ -1638,7 +1676,7 @@ chain:
                 if (guest_pc_cpu_.ObservesBlocks()) guest_pc_cpu_.Block(block->start_pc, block->end_pc, profile_thread_id_);
     if (Cara::GuestGPUTrace::CallbacksEnabled())
         Cara::GuestGPUTrace::CallbackBlock(system_.CoreTiming(), block->start_pc, state_.regs[14], state_.regs[0], state_.regs[1], state_.regs[2], state_.regs[3], [this] { return ProfileThreadId(); }, capture_record_snapshot);
-                goto* dispatch_table[inst->dispatch_index];
+                goto* CARA_TARGET(inst->dispatch_index);
             }
         }
     }
@@ -1663,6 +1701,7 @@ done:
 #undef BOUNDARY_PC
 #undef SYNC_PC
 #undef DISPATCH
+#undef CARA_TARGET
 #undef KEEP_PAGE_TABLE_REGISTER
 #undef CHECK_COND
 #undef CHECK_COND_GATE

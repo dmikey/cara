@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Original Cara storage-format witness. No ROM/OpenGL or timing-policy dependency.
 #include <array>
+#include "core/arm/fastinterp/fastinterp_dispatch.h"
 #include <cstring>
 #include <cstdlib>
 #include <iostream>
@@ -10,6 +11,12 @@ using namespace Core::FastInterp;
 static unsigned checks;
 static void Check(bool value) { ++checks; if (!value) { std::cerr << "record check " << checks << " failed\n"; std::exit(1); } }
 int main() {
+ using Map = HandlerOffsets<3>;
+ constexpr auto limit = Map::Build({0x40000, 4, 4});
+ static_assert(limit.base == 4 && limit.words[0] == 65535 && limit.words[1] == 0);
+ static_assert(!Map::Build({4, 8, 0x40004}).base);
+ static_assert(!Map::Build({4, 6, 8}).base);
+ static_assert(!Map::Build({4, 0, 8}).base);
  static_assert(std::is_trivially_copyable_v<DecodedInst>);
  static_assert(std::is_standard_layout_v<DecodedInst>);
  static_assert(MAX_BLOCK_SIZE == 32);

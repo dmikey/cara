@@ -62,7 +62,7 @@ static int VerifyFastInterpImmediateBLRun(Core::System& system) {
             const unsigned expected=unsigned(Opcode::Bl)+(mode?unsigned(Opcode::OpcodeCount):0);
             if(block.inst_count!=1||block.end_pc!=entry+4||first.GetOpcode()!=Opcode::Bl||
                first.branch.target!=target||first.branch.lr!=return_pc||first.branch.rm!=0xff||first.ticks!=bl_ticks||
-               first.dispatch_index!=expected) {
+               first.dispatch_index!=DecodeRecordSelfTestAccess::Encoded(expected)) {
                 std::cerr<<"Immediate BL decoded ABI: source OpcodeCount="<<unsigned(Opcode::OpcodeCount)
                          <<" expected dispatch="<<expected<<" actual="<<first.dispatch_index
                          <<" target="<<std::hex<<first.branch.target<<" LR="<<first.branch.lr<<std::dec<<'\n';
