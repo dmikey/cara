@@ -1376,13 +1376,29 @@ u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
         DISPATCH();                                                                                \
     } while (0)
 
-    // Both helpers capture the advancing record pointer. Outlining either
+    // These helpers capture the advancing record pointer. Outlining one
     // forces a store on every dispatch in the Apple ARM64 template build.
 #if CARA_USE_RELATIVE_DISPATCH
 #define CARA_OPERAND_INLINE __attribute__((always_inline))
 #else
 #define CARA_OPERAND_INLINE
 #endif
+    // Immediate offsets already include the direction bit. Register offsets
+    // wrap modulo 2^32, including subtraction of 0x80000000.
+    auto LoadStoreOffset = [this, &inst](bool scaled) CARA_OPERAND_INLINE -> u32 {
+        const auto& ls = inst->ls;
+        if (ls.rm == 0xFF)
+            return static_cast<u32>(ls.offset);
+        u32 offset = state_.regs[ls.rm];
+        if (scaled) {
+            if (ls.shift_type == ShiftType::LSL && ls.shift_imm < 32)
+                offset <<= ls.shift_imm;
+            else
+                offset = ShiftNoCarry(offset, ls.shift_type, ls.shift_imm);
+        }
+        return (ls.flags & 1) ? offset : 0u - offset;
+    };
+
     // Helper to compute shifted operand 2 (with carry computation for flag-setting ops)
     auto GetOp2 = [this, &inst](bool& carry) CARA_OPERAND_INLINE -> u32 {
         if (inst->dp.rm == 0xFF) {

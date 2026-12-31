@@ -87,6 +87,68 @@ static int VerifyFastInterpAlDispatch(Core::System& system) {
         }
         ++cases;
     }
+    // A32 memory transfers with Rn=r1, Rm=r0 and Rt=r2. Precompute the
+    // expected offsets independently of the shifter, including -INT32_MIN.
+    struct Transfer { u32 opcode, r2, word; };
+    constexpr Transfer transfers[] = {
+        {0xe6112000, 0x7654fedc, 0x7654fedc}, // LDR
+        {0xe6012000, 0x12345678, 0x12345678}, // STR
+        {0xe6512000, 0x000000dc, 0x7654fedc}, // LDRB
+        {0xe6412000, 0x12345678, 0x7654fe78}, // STRB
+        {0xe01120b0, 0x0000fedc, 0x7654fedc}, // LDRH
+        {0xe00120b0, 0x12345678, 0x76545678}, // STRH
+        {0xe01120d0, 0xffffffdc, 0x7654fedc}, // LDRSB
+        {0xe01120f0, 0xfffffedc, 0x7654fedc}, // LDRSH
+        {0xe00120d0, 0x7654fedc, 0x7654fedc}, // LDRD
+        {0xe00120f0, 0x12345678, 0x12345678}, // STRD
+    };
+    struct Offset { u32 bits, source, shifted; };
+    constexpr Offset offsets[] = {
+        {0, 4, 4}, {0, 0x80000000, 0x80000000}, // LSL #0
+        {0x100, 3, 12}, {0x100, 0x20000000, 0x80000000}, // LSL #2
+        {0x120, 0x80000000, 0x20000000}, // LSR #2
+        {0x140, 0x80000000, 0xe0000000}, // ASR #2
+        {0x060, 8, 0x80000004}, // RRX, C=1
+    };
+    unsigned memory_cases = 0;
+    for (auto& fixture : fixtures) {
+        auto& cpu = *fixture->cpu;
+        auto timer = fixture->timing.GetTimer(0);
+        for (const auto& op : transfers) for (const auto& off : offsets) {
+            if (off.bits && !(op.opcode & 0x04000000)) continue; // unscaled transfers
+            for (bool add : {false, true}) for (u32 mode : {0u, 0x01000000u, 0x01200000u}) {
+                const u32 raw = op.opcode | off.bits | mode | (u32(add) << 23);
+                const u32 delta = add ? off.shifted : 0u - off.shifted;
+                const u32 base = mode ? 0x1800u - delta : 0x1800u;
+                const u32 writeback = mode == 0x01000000 ? base : base + delta;
+                fixture->words[0] = raw;
+                fixture->words[512] = 0x7654fedc;
+                fixture->words[513] = 0x87654321;
+                auto expected = fixture->words;
+                expected[512] = op.word;
+                if (op.opcode == 0xe00120f0) expected[513] = 0xabcdef01;
+                cpu.SetCPSR(0xb0000010);
+                cpu.SetPC(0x1000);
+                cpu.SetReg(0, off.source);
+                cpu.SetReg(1, base);
+                cpu.SetReg(2, 0x12345678);
+                cpu.SetReg(3, 0xabcdef01);
+                const auto before = timer->GetDowncount();
+                cpu.Step();
+                if (fixture->words != expected || cpu.GetReg(0) != off.source ||
+                    cpu.GetReg(1) != writeback || cpu.GetReg(2) != op.r2 ||
+                    cpu.GetReg(3) != (op.opcode == 0xe00120d0 ? 0x87654321u : 0xabcdef01u) ||
+                    cpu.GetPC() != 0x1004 || cpu.GetCPSR() != 0xb0000010 ||
+                    before - timer->GetDowncount() != static_cast<s64>(Core::TicksForInstruction(false, raw))) {
+                    std::cerr << "Register transfer mismatch raw=" << std::hex << raw
+                              << " base=" << base << " rm=" << off.source << std::dec << '\n';
+                    return 1;
+                }
+                ++memory_cases;
+            }
+        }
+    }
+    std::cout << memory_cases << " register-offset memory/writeback/flags/PC/tick cases passed\n";
     // A conditional instruction must still materialize pending lazy flags;
     // an AL entry must bypass the gate without discarding that pending state.
     for(unsigned cond=0;cond<15;++cond) for(u32 a:{0u,1u,0x80000000u,0xffffffffu}) {

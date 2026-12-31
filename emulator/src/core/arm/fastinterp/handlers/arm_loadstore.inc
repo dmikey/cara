@@ -13,14 +13,7 @@ handle_Ldr: {
     // PC): word literals fold to LdrLit at decode, and the Thumb byte/half
     // literal alignment is baked into the decoded offset.
     u32 addr = state_.regs[inst->ls.rn];
-    s32 offset = inst->ls.offset;
-    if (inst->ls.rm != 0xFF) {
-        offset = static_cast<s32>(ShiftNoCarry(state_.regs[inst->ls.rm], inst->ls.shift_type,
-                                                inst->ls.shift_imm));
-        if (!(inst->ls.flags & 0x01)) {
-            offset = -offset; // U==0 => subtract register offset
-        }
-    }
+    const u32 offset = LoadStoreOffset(true);
 
     u32 effective_addr;
     switch (inst->ls.mode) {
@@ -55,14 +48,7 @@ handle_Ldr: {
 handle_LdrB: {
     CHECK_COND(LdrB);
     u32 addr = state_.regs[inst->ls.rn];
-    s32 offset = inst->ls.offset;
-    if (inst->ls.rm != 0xFF) {
-        offset = static_cast<s32>(ShiftNoCarry(state_.regs[inst->ls.rm], inst->ls.shift_type,
-                                                inst->ls.shift_imm));
-        if (!(inst->ls.flags & 0x01)) {
-            offset = -offset; // U==0 => subtract register offset
-        }
-    }
+    const u32 offset = LoadStoreOffset(true);
 
     u32 effective_addr;
     switch (inst->ls.mode) {
@@ -86,13 +72,7 @@ handle_LdrB: {
 handle_LdrH: {
     CHECK_COND(LdrH);
     u32 addr = state_.regs[inst->ls.rn];
-    s32 offset = inst->ls.offset;
-    if (inst->ls.rm != 0xFF) {
-        offset = static_cast<s32>(state_.regs[inst->ls.rm]);
-        if (!(inst->ls.flags & 0x01)) {
-            offset = -offset; // U==0 => subtract register offset
-        }
-    }
+    const u32 offset = LoadStoreOffset(false);
 
     u32 effective_addr;
     switch (inst->ls.mode) {
@@ -116,13 +96,7 @@ handle_LdrH: {
 handle_LdrSB: {
     CHECK_COND(LdrSB);
     u32 addr = state_.regs[inst->ls.rn];
-    s32 offset = inst->ls.offset;
-    if (inst->ls.rm != 0xFF) {
-        offset = static_cast<s32>(state_.regs[inst->ls.rm]);
-        if (!(inst->ls.flags & 0x01)) {
-            offset = -offset; // U==0 => subtract register offset
-        }
-    }
+    const u32 offset = LoadStoreOffset(false);
 
     u32 effective_addr;
     switch (inst->ls.mode) {
@@ -146,13 +120,7 @@ handle_LdrSB: {
 handle_LdrSH: {
     CHECK_COND(LdrSH);
     u32 addr = state_.regs[inst->ls.rn];
-    s32 offset = inst->ls.offset;
-    if (inst->ls.rm != 0xFF) {
-        offset = static_cast<s32>(state_.regs[inst->ls.rm]);
-        if (!(inst->ls.flags & 0x01)) {
-            offset = -offset; // U==0 => subtract register offset
-        }
-    }
+    const u32 offset = LoadStoreOffset(false);
 
     u32 effective_addr;
     switch (inst->ls.mode) {
@@ -176,14 +144,7 @@ handle_LdrSH: {
 handle_Str: {
     CHECK_COND(Str);
     u32 addr = state_.regs[inst->ls.rn];
-    s32 offset = inst->ls.offset;
-    if (inst->ls.rm != 0xFF) {
-        offset = static_cast<s32>(ShiftNoCarry(state_.regs[inst->ls.rm], inst->ls.shift_type,
-                                                inst->ls.shift_imm));
-        if (!(inst->ls.flags & 0x01)) {
-            offset = -offset; // U==0 => subtract register offset
-        }
-    }
+    const u32 offset = LoadStoreOffset(true);
 
     u32 effective_addr;
     switch (inst->ls.mode) {
@@ -207,14 +168,7 @@ handle_Str: {
 handle_StrB: {
     CHECK_COND(StrB);
     u32 addr = state_.regs[inst->ls.rn];
-    s32 offset = inst->ls.offset;
-    if (inst->ls.rm != 0xFF) {
-        offset = static_cast<s32>(ShiftNoCarry(state_.regs[inst->ls.rm], inst->ls.shift_type,
-                                                inst->ls.shift_imm));
-        if (!(inst->ls.flags & 0x01)) {
-            offset = -offset; // U==0 => subtract register offset
-        }
-    }
+    const u32 offset = LoadStoreOffset(true);
 
     u32 effective_addr;
     switch (inst->ls.mode) {
@@ -238,13 +192,7 @@ handle_StrB: {
 handle_StrH: {
     CHECK_COND(StrH);
     u32 addr = state_.regs[inst->ls.rn];
-    s32 offset = inst->ls.offset;
-    if (inst->ls.rm != 0xFF) {
-        offset = static_cast<s32>(state_.regs[inst->ls.rm]);
-        if (!(inst->ls.flags & 0x01)) {
-            offset = -offset; // U==0 => subtract register offset
-        }
-    }
+    const u32 offset = LoadStoreOffset(false);
 
     u32 effective_addr;
     switch (inst->ls.mode) {
@@ -479,13 +427,7 @@ handle_Ldrd: {
     // rn==15 (LDRD literal) arrives behind a PcSetup prefix with the
     // alignment baked into the decoded offset
     u32 addr = state_.regs[inst->ls.rn];
-    s32 offset = inst->ls.offset;
-    if (inst->ls.rm != 0xFF) {
-        offset = static_cast<s32>(state_.regs[inst->ls.rm]);
-        if (!(inst->ls.flags & 0x01)) {
-            offset = -offset; // U==0 => subtract register offset
-        }
-    }
+    const u32 offset = LoadStoreOffset(false);
     u32 effective_addr;
     switch (inst->ls.mode) {
     case AddrMode::Offset:
@@ -517,13 +459,7 @@ handle_Ldrd: {
 handle_Strd: {
     CHECK_COND(Strd);
     u32 addr = state_.regs[inst->ls.rn];
-    s32 offset = inst->ls.offset;
-    if (inst->ls.rm != 0xFF) {
-        offset = static_cast<s32>(state_.regs[inst->ls.rm]);
-        if (!(inst->ls.flags & 0x01)) {
-            offset = -offset; // U==0 => subtract register offset
-        }
-    }
+    const u32 offset = LoadStoreOffset(false);
     u32 effective_addr;
     switch (inst->ls.mode) {
     case AddrMode::Offset:
