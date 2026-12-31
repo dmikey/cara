@@ -1426,18 +1426,27 @@ u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
             return inst->dp.imm;
         }
         u32 rm_val = state_.regs[inst->dp.rm];
-        // Fast path: no shift (LSL #0)
-        if (inst->dp.rs == 0xFF && inst->dp.shift_imm == 0 &&
-            inst->dp.shift_type == ShiftType::LSL) {
-            return rm_val;
-        }
         if (inst->dp.rs != 0xFF) {
             u8 shift_amt = state_.regs[inst->dp.rs] & 0xFF;
             if (shift_amt == 0)
                 return rm_val;
             return ShiftNoCarry(rm_val, inst->dp.shift_type, shift_amt);
         } else {
-            return ShiftNoCarry(rm_val, inst->dp.shift_type, inst->dp.shift_imm);
+            // A32 immediate shifts encode five bits. Keep ordinary shifts in
+            // the handler. Zero LSR/ASR mean 32 and zero ROR reads carry (RRX).
+            const u8 amount = inst->dp.shift_imm;
+            const auto type = inst->dp.shift_type;
+            if (amount < 32) {
+                if (type == ShiftType::LSL)
+                    return rm_val << amount;
+                if (amount != 0) {
+                    if (type == ShiftType::LSR)
+                        return rm_val >> amount;
+                    if (type == ShiftType::ASR)
+                        return static_cast<u32>(static_cast<s32>(rm_val) >> amount);
+                }
+            }
+            return ShiftNoCarry(rm_val, type, amount);
         }
     };
 #undef CARA_OPERAND_INLINE

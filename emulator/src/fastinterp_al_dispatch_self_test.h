@@ -23,6 +23,63 @@ static int VerifyFastInterpAlDispatch(Core::System& system) {
     std::array<std::unique_ptr<Fixture>,2> fixtures{
         std::make_unique<Fixture>(system,false),std::make_unique<Fixture>(system,true)};
     std::cout << "Relative dispatch active: " << DecodeRecordSelfTestAccess::RelativeActive() << '\n';
+    // ORR r2,r3,r0,shift with r3=0 isolates operand 2. The oracle shifts
+    // one bit at a time, including the special immediate zero encodings.
+    unsigned shift_cases = 0;
+    for (auto& fixture : fixtures) {
+        auto& cpu = *fixture->cpu;
+        fixture->words[1] = 0xeafffffe; // B . at 0x1004
+        for (bool by_register : {false, true}) {
+            for (unsigned kind = 0; kind < 4; ++kind) {
+                for (unsigned amount = 0; amount < (by_register ? 256u : 32u); ++amount) {
+                    const u32 raw = 0xe1832000u | (kind << 5) |
+                                    (by_register ? 0x110u : amount << 7);
+                    fixture->words[0] = raw;
+                    cpu.SetCPSR(0x10);
+                    cpu.SetPC(0x1000);
+                    BasicBlock block{};
+                    block.start_pc = 0x1000;
+                    DecodeRecordSelfTestAccess::Decode(cpu, block, 0x1000);
+                    const u64 expected_ticks = Core::TicksForInstruction(false, raw) +
+                        Core::TicksForInstruction(false, fixture->words[1]);
+                    for (u32 value : {0u, 1u, 0x80000000u, 0xffffffffu, 0x9567ace1u}) {
+                        for (u32 flags : {0x90000010u, 0xb0000010u}) {
+                            u32 expected = value;
+                            unsigned count = amount;
+                            if (!by_register && !amount) {
+                                if (kind == 1 || kind == 2) count = 32;
+                                if (kind == 3) expected = (value >> 1) | ((flags & 0x20000000u) << 2);
+                            }
+                            for (unsigned i = 0; i < count; ++i) {
+                                switch (kind) {
+                                case 0: expected <<= 1; break;
+                                case 1: expected >>= 1; break;
+                                case 2: expected = (expected >> 1) | (expected & 0x80000000u); break;
+                                case 3: expected = (expected >> 1) | (expected << 31); break;
+                                }
+                            }
+                            cpu.SetCPSR(flags);
+                            cpu.SetPC(0x1000);
+                            cpu.SetReg(0, value);
+                            cpu.SetReg(1, 0x12340000u | amount);
+                            cpu.SetReg(2, ~expected);
+                            cpu.SetReg(3, 0);
+                            const auto ticks = DecodeRecordSelfTestAccess::ExecuteOnce(cpu, block);
+                            if (cpu.GetReg(2) != expected || cpu.GetCPSR() != flags ||
+                                cpu.GetPC() != 0x1004 || ticks != expected_ticks) {
+                                std::cerr << "Shift mismatch kind=" << kind << " amount=" << amount
+                                          << " register=" << by_register << " ticks=" << ticks
+                                          << " expected ticks=" << expected_ticks << '\n';
+                                return 1;
+                            }
+                            ++shift_cases;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    std::cout << shift_cases << " shifted ORR value/flags/PC/ticks cases passed\n";
     const std::array<u32,20> instructions{
         0x01a00001, // MOV r0,r1
         0x02810003, // ADD r0,r1,#3
