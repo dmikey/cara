@@ -6,7 +6,8 @@
   <meta name="description" content="Cara is a free, open-source Nintendo 3DS emulator for iPhone, iPad, Mac, Android and Linux. No ads. No tracking. No paid features.">
   <link rel="icon" type="image/png" href="assets/cara-citrus.png">
   <title>Cara | Nintendo 3DS emulator</title>
-  <link rel="stylesheet" href="assets/site.css?v=012">
+  <link rel="stylesheet" href="assets/site.css?v=012-video">
+  <script src="assets/video.js" defer></script>
   <script src="assets/release-downloads.js?v=2" defer></script>
 </head>
 <body>
@@ -33,7 +34,8 @@
           </div>
           <p class="note">No ads. <a href="privacy.html">No tracking.</a> No paid features.</p>
         </div>
-        <div class="art" role="img" aria-label="Illustration of Cara on an Apple device in landscape with a mountain sunset and the trail map in picture-in-picture">
+        <a class="art" href="https://www.youtube.com/watch?v=JdxGTR8DcWc" aria-label="Watch Cara on YouTube">
+          <span class="watch"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1v14l12-7z"/></svg>Watch Cara</span>
           <div class="air" aria-hidden="true">
             <div class="display">
               <div class="scene"></div>
@@ -43,8 +45,21 @@
               <span class="home-indicator"></span>
             </div>
           </div>
-        </div>
+        </a>
       </section>
+
+      <dialog id="video" aria-label="Watch Cara">
+        <form method="dialog">
+          <a href="https://www.youtube.com/watch?v=JdxGTR8DcWc">Watch on YouTube ↗</a>
+          <button autofocus>Close <span aria-hidden="true">×</span></button>
+        </form>
+        <template>
+          <iframe width="560" height="315" title="Cara 3DS emulator video"
+            src="https://www.youtube-nocookie.com/embed/JdxGTR8DcWc?si=ZfEpFqk4AOs6KsfU&amp;autoplay=1&amp;playsinline=1"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </template>
+      </dialog>
 
       <section id="features" aria-label="Gameplay features">
         <p class="label">iPhone &amp; iPad · 0.1.2</p>
