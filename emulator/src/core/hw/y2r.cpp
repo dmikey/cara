@@ -13,6 +13,7 @@
 #include "core/core.h"
 #include "core/hle/service/y2r_u.h"
 #include "core/hw/y2r.h"
+#include "core/hw/y2r_neon.h"
 #include "core/memory.h"
 
 namespace HW::Y2R {
@@ -27,6 +28,12 @@ using ImageTile = std::array<u32, TILE_SIZE>;
 static void ConvertYUVToRGB(InputFormat input_format, const u8* input_Y, const u8* input_U,
                             const u8* input_V, ImageTile output[], unsigned int width,
                             unsigned int height, const CoefficientSet& coefficients) {
+#if defined(__aarch64__) && defined(__ARM_NEON)
+    if (input_format == InputFormat::YUV420_Indiv8 &&
+        TryConvert420Strip(input_Y, input_U, input_V, output, width, height, coefficients)) {
+        return;
+    }
+#endif
 
     for (unsigned int y = 0; y < height; ++y) {
         for (unsigned int x = 0; x < width; ++x) {
