@@ -15,6 +15,16 @@ the way you like and pick up where you left off. No ads, subscriptions or accoun
 [Documentation](#documentation) ·
 [Report an issue](https://github.com/dmikey/cara/issues)
 
+## FastInterp2 for Apple silicon
+
+**More time for every frame.** FastInterp2 is Cara’s second-generation 3DS
+CPU core for Apple silicon. It’s built for smooth play on iPhone and iPad
+without JIT or special setup.
+
+The original FastInterp decoded game instructions once and reused them.
+FastInterp2 can also run common pairs of instructions in one pass. Your game
+keeps its original timing, and your device has more time to draw both screens.
+
 ## What’s new in Cara 0.1.2 for iPhone and iPad
 
 - **Pick up where you left off.** See your last save in Continue Playing, resume a game or rewind a tricky jump.
@@ -126,8 +136,8 @@ Menu paths below are for iPhone and iPad unless noted.
 
 | Platform | What to expect |
 | --- | --- |
-| **iPhone and iPad** | Touch-first app with FastInterp and OpenGL ES. iPhone support starts with iPhone 13 and iPhone SE (3rd generation). |
-| **Mac** | Native app for Apple Silicon, starting with the M1. Uses OpenGL with FastInterp and optional Dynarmic JIT in JIT-enabled builds. |
+| **iPhone and iPad** | Touch controls and OpenGL ES. No JIT required. iPhone support starts with iPhone 13 and iPhone SE (3rd generation). |
+| **Mac** | Native app for Apple silicon, starting with the M1. Uses OpenGL with FastInterp and optional Dynarmic JIT in JIT-enabled builds. |
 | **Android** | ARM64 builds with OpenGL ES and Dynarmic JIT. Our handheld tuning includes the Unisoc T820-based RG Slide. |
 | **Linux** | x86-64 build with FastInterp and desktop OpenGL. |
 
@@ -215,7 +225,7 @@ opens from its library before trying Daijishō again.
 [Build status](https://github.com/dmikey/cara/actions/workflows/build.yml)
 
 [Architecture](docs/technology.md) ·
-[FastInterp](docs/fastinterp.md) ·
+[How FastInterp works](docs/fastinterp.md) ·
 [Metal renderer notes](docs/native-metal-build.md) ·
 [Android tuning](docs/rg-slide-rendering.md) ·
 [Performance and testing](docs/validation.md)
