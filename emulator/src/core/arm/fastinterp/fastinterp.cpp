@@ -1376,8 +1376,15 @@ u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
         DISPATCH();                                                                                \
     } while (0)
 
+    // Both helpers capture the advancing record pointer. Outlining either
+    // forces a store on every dispatch in the Apple ARM64 template build.
+#if CARA_USE_RELATIVE_DISPATCH
+#define CARA_OPERAND_INLINE __attribute__((always_inline))
+#else
+#define CARA_OPERAND_INLINE
+#endif
     // Helper to compute shifted operand 2 (with carry computation for flag-setting ops)
-    auto GetOp2 = [this, &inst](bool& carry) -> u32 {
+    auto GetOp2 = [this, &inst](bool& carry) CARA_OPERAND_INLINE -> u32 {
         if (inst->dp.rm == 0xFF) {
             // Immediate: flags bit 0 = carry-out is imm bit 31,
             // bit 1 = complemented (ORN stores the inverted immediate)
@@ -1398,7 +1405,7 @@ u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
     };
 
     // Fast helper for non-flag-setting operations (skips carry computation)
-    auto GetOp2Fast = [this, &inst]() -> u32 {
+    auto GetOp2Fast = [this, &inst]() CARA_OPERAND_INLINE -> u32 {
         if (inst->dp.rm == 0xFF) {
             return inst->dp.imm;
         }
@@ -1417,6 +1424,7 @@ u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
             return ShiftNoCarry(rm_val, inst->dp.shift_type, inst->dp.shift_imm);
         }
     };
+#undef CARA_OPERAND_INLINE
 
     // ========================================================================
     // Memory Access Macros
