@@ -60,6 +60,7 @@ struct Dispatch {
     PFNGLDISABLEVERTEXATTRIBARRAYPROC entry_glDisableVertexAttribArray;
     PFNGLDRAWARRAYSPROC entry_glDrawArrays;
     PFNGLDRAWARRAYSINSTANCEDPROC entry_glDrawArraysInstanced;
+    PFNGLDRAWBUFFERSPROC entry_glDrawBuffers;
     PFNGLDRAWELEMENTSPROC entry_glDrawElements;
     PFNGLDRAWELEMENTSINSTANCEDPROC entry_glDrawElementsInstanced;
     PFNGLDRAWRANGEELEMENTSBASEVERTEXPROC entry_glDrawRangeElementsBaseVertex;
@@ -88,8 +89,10 @@ struct Dispatch {
     PFNGLGETATTACHEDSHADERSPROC entry_glGetAttachedShaders;
     PFNGLGETATTRIBLOCATIONPROC entry_glGetAttribLocation;
     PFNGLGETBOOLEANVPROC entry_glGetBooleanv;
+    PFNGLGETBUFFERPARAMETERIVPROC entry_glGetBufferParameteriv;
     PFNGLGETBUFFERSUBDATAPROC entry_glGetBufferSubData;
     PFNGLGETERRORPROC entry_glGetError;
+    PFNGLGETFLOATVPROC entry_glGetFloatv;
     PFNGLGETFRAMEBUFFERATTACHMENTPARAMETERIVPROC entry_glGetFramebufferAttachmentParameteriv;
     PFNGLGETINTEGER64I_VPROC entry_glGetInteger64i_v;
     PFNGLGETINTEGERI_VPROC entry_glGetIntegeri_v;
@@ -279,6 +282,8 @@ inline thread_local const Dispatch* overrides = nullptr;
 #define glDrawArrays static_cast<PFNGLDRAWARRAYSPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glDrawArrays : glad_glDrawArrays)
 #undef glDrawArraysInstanced
 #define glDrawArraysInstanced static_cast<PFNGLDRAWARRAYSINSTANCEDPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glDrawArraysInstanced : glad_glDrawArraysInstanced)
+#undef glDrawBuffers
+#define glDrawBuffers static_cast<PFNGLDRAWBUFFERSPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glDrawBuffers : glad_glDrawBuffers)
 #undef glDrawElements
 #define glDrawElements static_cast<PFNGLDRAWELEMENTSPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glDrawElements : glad_glDrawElements)
 #undef glDrawElementsInstanced
@@ -335,10 +340,14 @@ inline thread_local const Dispatch* overrides = nullptr;
 #define glGetAttribLocation static_cast<PFNGLGETATTRIBLOCATIONPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetAttribLocation : glad_glGetAttribLocation)
 #undef glGetBooleanv
 #define glGetBooleanv static_cast<PFNGLGETBOOLEANVPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetBooleanv : glad_glGetBooleanv)
+#undef glGetBufferParameteriv
+#define glGetBufferParameteriv static_cast<PFNGLGETBUFFERPARAMETERIVPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetBufferParameteriv : glad_glGetBufferParameteriv)
 #undef glGetBufferSubData
 #define glGetBufferSubData static_cast<PFNGLGETBUFFERSUBDATAPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetBufferSubData : glad_glGetBufferSubData)
 #undef glGetError
 #define glGetError static_cast<PFNGLGETERRORPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetError : glad_glGetError)
+#undef glGetFloatv
+#define glGetFloatv static_cast<PFNGLGETFLOATVPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetFloatv : glad_glGetFloatv)
 #undef glGetFramebufferAttachmentParameteriv
 #define glGetFramebufferAttachmentParameteriv static_cast<PFNGLGETFRAMEBUFFERATTACHMENTPARAMETERIVPROC>(CaraGL::overrides ? CaraGL::overrides->entry_glGetFramebufferAttachmentParameteriv : glad_glGetFramebufferAttachmentParameteriv)
 #undef glGetInteger64i_v

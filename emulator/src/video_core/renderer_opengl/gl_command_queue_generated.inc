@@ -57,6 +57,7 @@ static PFNGLDISABLEPROC raw_glDisable=nullptr;
 static PFNGLDISABLEVERTEXATTRIBARRAYPROC raw_glDisableVertexAttribArray=nullptr;
 static PFNGLDRAWARRAYSPROC raw_glDrawArrays=nullptr;
 static PFNGLDRAWARRAYSINSTANCEDPROC raw_glDrawArraysInstanced=nullptr;
+static PFNGLDRAWBUFFERSPROC raw_glDrawBuffers=nullptr;
 static PFNGLDRAWELEMENTSPROC raw_glDrawElements=nullptr;
 static PFNGLDRAWELEMENTSINSTANCEDPROC raw_glDrawElementsInstanced=nullptr;
 static PFNGLDRAWRANGEELEMENTSBASEVERTEXPROC raw_glDrawRangeElementsBaseVertex=nullptr;
@@ -85,8 +86,10 @@ static PFNGLGETACTIVEUNIFORMBLOCKIVPROC raw_glGetActiveUniformBlockiv=nullptr;
 static PFNGLGETATTACHEDSHADERSPROC raw_glGetAttachedShaders=nullptr;
 static PFNGLGETATTRIBLOCATIONPROC raw_glGetAttribLocation=nullptr;
 static PFNGLGETBOOLEANVPROC raw_glGetBooleanv=nullptr;
+static PFNGLGETBUFFERPARAMETERIVPROC raw_glGetBufferParameteriv=nullptr;
 static PFNGLGETBUFFERSUBDATAPROC raw_glGetBufferSubData=nullptr;
 static PFNGLGETERRORPROC raw_glGetError=nullptr;
+static PFNGLGETFLOATVPROC raw_glGetFloatv=nullptr;
 static PFNGLGETFRAMEBUFFERATTACHMENTPARAMETERIVPROC raw_glGetFramebufferAttachmentParameteriv=nullptr;
 static PFNGLGETINTEGER64I_VPROC raw_glGetInteger64i_v=nullptr;
 static PFNGLGETINTEGERI_VPROC raw_glGetIntegeri_v=nullptr;
@@ -525,6 +528,11 @@ static void APIENTRY Wrap_glDrawArraysInstanced(GLenum mode, GLint first, GLsize
     if(ClientArrays()){++stats.client_array_rpcs;SyncApi(RpcApi::api_glDrawArraysInstanced, [=]{fn(mode, first, count, instancecount);},true);return;}
     RecordApi(RpcApi::api_glDrawArraysInstanced, [=]{fn(mode, first, count, instancecount);});
 }
+static void APIENTRY Wrap_glDrawBuffers(GLsizei n, const GLenum *bufs) {
+    if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glDrawBuffers(n, bufs);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
+    Producer();
+    auto fn=raw_glDrawBuffers;return SyncApi(RpcApi::api_glDrawBuffers, [=]{return fn(n, bufs);},true);
+}
 static void APIENTRY Wrap_glDrawElements(GLenum mode, GLsizei count, GLenum type, const void *indices) {
     if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glDrawElements(mode, count, type, indices);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
     Producer();
@@ -681,6 +689,11 @@ static void APIENTRY Wrap_glGetBooleanv(GLenum pname, GLboolean *data) {
     Producer();
     auto fn=raw_glGetBooleanv;return SyncApi(RpcApi::api_glGetBooleanv, [=]{return fn(pname, data);},true);
 }
+static void APIENTRY Wrap_glGetBufferParameteriv(GLenum target, GLenum pname, GLint *params) {
+    if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glGetBufferParameteriv(target, pname, params);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
+    Producer();
+    auto fn=raw_glGetBufferParameteriv;return SyncApi(RpcApi::api_glGetBufferParameteriv, [=]{return fn(target, pname, params);},true);
+}
 static void APIENTRY Wrap_glGetBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, void *data) {
     if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glGetBufferSubData(target, offset, size, data);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
     Producer();
@@ -690,6 +703,11 @@ static GLenum APIENTRY Wrap_glGetError(void) {
     if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glGetError();}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
     Producer();
     auto fn=raw_glGetError;return SyncApi(RpcApi::api_glGetError, [=]{return fn();},false);
+}
+static void APIENTRY Wrap_glGetFloatv(GLenum pname, GLfloat *data) {
+    if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glGetFloatv(pname, data);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
+    Producer();
+    auto fn=raw_glGetFloatv;return SyncApi(RpcApi::api_glGetFloatv, [=]{return fn(pname, data);},true);
 }
 static void APIENTRY Wrap_glGetFramebufferAttachmentParameteriv(GLenum target, GLenum attachment, GLenum pname, GLint *params) {
     if(Owner().IsWorkerThread()){if(DriverTransactions::Executing()){++stats.transaction_inline_calls;return raw_glGetFramebufferAttachmentParameteriv(target, attachment, pname, params);}++stats.worker_rejected_calls;throw std::logic_error("GL recorder requires producer outside transaction");}
@@ -1187,6 +1205,7 @@ static void CaptureAndInstall(){
     raw_glDisableVertexAttribArray=glad_glDisableVertexAttribArray;producer_dispatch.entry_glDisableVertexAttribArray=raw_glDisableVertexAttribArray?&Wrap_glDisableVertexAttribArray:nullptr;
     raw_glDrawArrays=glad_glDrawArrays;producer_dispatch.entry_glDrawArrays=raw_glDrawArrays?&Wrap_glDrawArrays:nullptr;
     raw_glDrawArraysInstanced=glad_glDrawArraysInstanced;producer_dispatch.entry_glDrawArraysInstanced=raw_glDrawArraysInstanced?&Wrap_glDrawArraysInstanced:nullptr;
+    raw_glDrawBuffers=glad_glDrawBuffers;producer_dispatch.entry_glDrawBuffers=raw_glDrawBuffers?&Wrap_glDrawBuffers:nullptr;
     raw_glDrawElements=glad_glDrawElements;producer_dispatch.entry_glDrawElements=raw_glDrawElements?&Wrap_glDrawElements:nullptr;
     raw_glDrawElementsInstanced=glad_glDrawElementsInstanced;producer_dispatch.entry_glDrawElementsInstanced=raw_glDrawElementsInstanced?&Wrap_glDrawElementsInstanced:nullptr;
     raw_glDrawRangeElementsBaseVertex=glad_glDrawRangeElementsBaseVertex;producer_dispatch.entry_glDrawRangeElementsBaseVertex=raw_glDrawRangeElementsBaseVertex?&Wrap_glDrawRangeElementsBaseVertex:nullptr;
@@ -1215,8 +1234,10 @@ static void CaptureAndInstall(){
     raw_glGetAttachedShaders=glad_glGetAttachedShaders;producer_dispatch.entry_glGetAttachedShaders=raw_glGetAttachedShaders?&Wrap_glGetAttachedShaders:nullptr;
     raw_glGetAttribLocation=glad_glGetAttribLocation;producer_dispatch.entry_glGetAttribLocation=raw_glGetAttribLocation?&Wrap_glGetAttribLocation:nullptr;
     raw_glGetBooleanv=glad_glGetBooleanv;producer_dispatch.entry_glGetBooleanv=raw_glGetBooleanv?&Wrap_glGetBooleanv:nullptr;
+    raw_glGetBufferParameteriv=glad_glGetBufferParameteriv;producer_dispatch.entry_glGetBufferParameteriv=raw_glGetBufferParameteriv?&Wrap_glGetBufferParameteriv:nullptr;
     raw_glGetBufferSubData=glad_glGetBufferSubData;producer_dispatch.entry_glGetBufferSubData=raw_glGetBufferSubData?&Wrap_glGetBufferSubData:nullptr;
     raw_glGetError=glad_glGetError;producer_dispatch.entry_glGetError=raw_glGetError?&Wrap_glGetError:nullptr;
+    raw_glGetFloatv=glad_glGetFloatv;producer_dispatch.entry_glGetFloatv=raw_glGetFloatv?&Wrap_glGetFloatv:nullptr;
     raw_glGetFramebufferAttachmentParameteriv=glad_glGetFramebufferAttachmentParameteriv;producer_dispatch.entry_glGetFramebufferAttachmentParameteriv=raw_glGetFramebufferAttachmentParameteriv?&Wrap_glGetFramebufferAttachmentParameteriv:nullptr;
     raw_glGetInteger64i_v=glad_glGetInteger64i_v;producer_dispatch.entry_glGetInteger64i_v=raw_glGetInteger64i_v?&Wrap_glGetInteger64i_v:nullptr;
     raw_glGetIntegeri_v=glad_glGetIntegeri_v;producer_dispatch.entry_glGetIntegeri_v=raw_glGetIntegeri_v?&Wrap_glGetIntegeri_v:nullptr;
@@ -1347,6 +1368,7 @@ static void CaptureAndInstall(){
     raw_glDisableVertexAttribArray=glad_glDisableVertexAttribArray;if(raw_glDisableVertexAttribArray)glad_glDisableVertexAttribArray=&Wrap_glDisableVertexAttribArray;
     raw_glDrawArrays=glad_glDrawArrays;if(raw_glDrawArrays)glad_glDrawArrays=&Wrap_glDrawArrays;
     raw_glDrawArraysInstanced=glad_glDrawArraysInstanced;if(raw_glDrawArraysInstanced)glad_glDrawArraysInstanced=&Wrap_glDrawArraysInstanced;
+    raw_glDrawBuffers=glad_glDrawBuffers;if(raw_glDrawBuffers)glad_glDrawBuffers=&Wrap_glDrawBuffers;
     raw_glDrawElements=glad_glDrawElements;if(raw_glDrawElements)glad_glDrawElements=&Wrap_glDrawElements;
     raw_glDrawElementsInstanced=glad_glDrawElementsInstanced;if(raw_glDrawElementsInstanced)glad_glDrawElementsInstanced=&Wrap_glDrawElementsInstanced;
     raw_glDrawRangeElementsBaseVertex=glad_glDrawRangeElementsBaseVertex;if(raw_glDrawRangeElementsBaseVertex)glad_glDrawRangeElementsBaseVertex=&Wrap_glDrawRangeElementsBaseVertex;
@@ -1375,8 +1397,10 @@ static void CaptureAndInstall(){
     raw_glGetAttachedShaders=glad_glGetAttachedShaders;if(raw_glGetAttachedShaders)glad_glGetAttachedShaders=&Wrap_glGetAttachedShaders;
     raw_glGetAttribLocation=glad_glGetAttribLocation;if(raw_glGetAttribLocation)glad_glGetAttribLocation=&Wrap_glGetAttribLocation;
     raw_glGetBooleanv=glad_glGetBooleanv;if(raw_glGetBooleanv)glad_glGetBooleanv=&Wrap_glGetBooleanv;
+    raw_glGetBufferParameteriv=glad_glGetBufferParameteriv;if(raw_glGetBufferParameteriv)glad_glGetBufferParameteriv=&Wrap_glGetBufferParameteriv;
     raw_glGetBufferSubData=glad_glGetBufferSubData;if(raw_glGetBufferSubData)glad_glGetBufferSubData=&Wrap_glGetBufferSubData;
     raw_glGetError=glad_glGetError;if(raw_glGetError)glad_glGetError=&Wrap_glGetError;
+    raw_glGetFloatv=glad_glGetFloatv;if(raw_glGetFloatv)glad_glGetFloatv=&Wrap_glGetFloatv;
     raw_glGetFramebufferAttachmentParameteriv=glad_glGetFramebufferAttachmentParameteriv;if(raw_glGetFramebufferAttachmentParameteriv)glad_glGetFramebufferAttachmentParameteriv=&Wrap_glGetFramebufferAttachmentParameteriv;
     raw_glGetInteger64i_v=glad_glGetInteger64i_v;if(raw_glGetInteger64i_v)glad_glGetInteger64i_v=&Wrap_glGetInteger64i_v;
     raw_glGetIntegeri_v=glad_glGetIntegeri_v;if(raw_glGetIntegeri_v)glad_glGetIntegeri_v=&Wrap_glGetIntegeri_v;
@@ -1511,6 +1535,7 @@ static void RestoreEntrypoints(){
     if(raw_glDisableVertexAttribArray)glad_glDisableVertexAttribArray=raw_glDisableVertexAttribArray;
     if(raw_glDrawArrays)glad_glDrawArrays=raw_glDrawArrays;
     if(raw_glDrawArraysInstanced)glad_glDrawArraysInstanced=raw_glDrawArraysInstanced;
+    if(raw_glDrawBuffers)glad_glDrawBuffers=raw_glDrawBuffers;
     if(raw_glDrawElements)glad_glDrawElements=raw_glDrawElements;
     if(raw_glDrawElementsInstanced)glad_glDrawElementsInstanced=raw_glDrawElementsInstanced;
     if(raw_glDrawRangeElementsBaseVertex)glad_glDrawRangeElementsBaseVertex=raw_glDrawRangeElementsBaseVertex;
@@ -1539,8 +1564,10 @@ static void RestoreEntrypoints(){
     if(raw_glGetAttachedShaders)glad_glGetAttachedShaders=raw_glGetAttachedShaders;
     if(raw_glGetAttribLocation)glad_glGetAttribLocation=raw_glGetAttribLocation;
     if(raw_glGetBooleanv)glad_glGetBooleanv=raw_glGetBooleanv;
+    if(raw_glGetBufferParameteriv)glad_glGetBufferParameteriv=raw_glGetBufferParameteriv;
     if(raw_glGetBufferSubData)glad_glGetBufferSubData=raw_glGetBufferSubData;
     if(raw_glGetError)glad_glGetError=raw_glGetError;
+    if(raw_glGetFloatv)glad_glGetFloatv=raw_glGetFloatv;
     if(raw_glGetFramebufferAttachmentParameteriv)glad_glGetFramebufferAttachmentParameteriv=raw_glGetFramebufferAttachmentParameteriv;
     if(raw_glGetInteger64i_v)glad_glGetInteger64i_v=raw_glGetInteger64i_v;
     if(raw_glGetIntegeri_v)glad_glGetIntegeri_v=raw_glGetIntegeri_v;
