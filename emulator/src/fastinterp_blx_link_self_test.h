@@ -102,6 +102,31 @@ static int VerifyFastInterpBlxLink(Core::System& system) {
                             }
                             ++cases;
                         }
+    // Step suppresses chaining. Exercise a live self-edge separately, with
+    // the exhausted test timer disabled as a reason to stop after one branch.
+    using namespace Core::FastInterp;
+    DecodeRecordSelfTestAccess::ConfigureBLRunChain(*fast, false);
+    for (bool thumb : {false, true}) {
+        for (bool link : {false, true}) {
+            code[0] = thumb ? (link ? 0x4780u : 0x4700u) : (link ? 0xe12fff30u : 0xe12fff10u);
+            fast->SetCPSR(thumb ? 0x30 : 0x10);
+            fast->SetPC(0x1000 | unsigned(thumb));
+            fast->SetReg(0, thumb ? 0x1000 : 0x1001);
+            fast->SetReg(14, 0x1800);
+            BasicBlock block{};
+            block.start_pc = 0x1000;
+            DecodeRecordSelfTestAccess::Decode(*fast, block, 0x1000);
+            const auto expected_ticks = block.instructions[0].ticks;
+            const auto ticks = DecodeRecordSelfTestAccess::ExecuteWithoutStep(*fast, block);
+            if (!expected_ticks || ticks != expected_ticks || fast->GetPC() != 0x1000 ||
+                fast->GetCPSR() != (thumb ? 0x10u : 0x30u) ||
+                fast->GetReg(14) != (link ? (thumb ? 0x1003u : 0x1004u) : 0x1800u)) {
+                std::cerr << "Same-address mode switch repeated the original block, Thumb="
+                          << thumb << " link=" << link << " ticks=" << ticks << '\n';
+                return 1;
+            }
+        }
+    }
     std::cout << cases << " ARM/Thumb BLX register link-alias cases: independent register/"
                  "predicate/NZCV/mode/return-PC oracle, DynCom and unchanged 2-tick accounting; "
                  "AL dispatch off/on passed\n";

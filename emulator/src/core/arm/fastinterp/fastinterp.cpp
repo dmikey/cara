@@ -1627,6 +1627,10 @@ chain:
 
         // Self-loop fast path: branch back to the same block (tight loops)
         if (next_pc == block->start_pc) {
+            // BX/BLX can switch instruction sets at the same address. Let Run
+            // re-decode the block in that mode before executing another opcode.
+            if (block->IsThumb() != state_.thumb_mode)
+                goto done;
             chain_count++;
             block->exec_count++;
             inst = block->instructions.data();
