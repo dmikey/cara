@@ -4,7 +4,9 @@
 #include <cassert>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <thread>
+#include <vector>
 #ifdef NDEBUG
 #error This test requires assertions enabled
 #endif
@@ -31,7 +33,40 @@ static int Fill(void*, char* data, int length) {
     return length;
 }
 
+static void CheckWarmRanges() {
+    constexpr auto p = RomReadAhead::Page;
+    using Ranges = std::vector<std::pair<off_t, off_t>>;
+    const auto check = [](const auto& hints, off_t size, const Ranges& expected) {
+        Ranges ranges;
+        const bool ready = RomReadAhead::WarmRanges(hints, size, [&](off_t start, off_t length) {
+            ranges.emplace_back(start, length);
+            return true;
+        });
+        assert(ready == !expected.empty() && ranges == expected);
+    };
+    check(std::array{-p, p + 1, 5 * p}, 5 * p, {});
+    check(std::array{3 * p, 3 * p, p, 2 * p}, 5 * p, {{3 * p, 2 * p}, {p, 2 * p}});
+    check(std::array{p, 2 * p, 7 * p}, 7 * p + 1, {{p, 2 * p}, {3 * p, p}, {7 * p, 1}});
+    constexpr off_t max = std::numeric_limits<off_t>::max();
+    check(std::array{max - max % p}, max, {{max - max % p, max % p}});
+    std::array<off_t, RomReadAhead::Limit> hints{};
+    Ranges sequential;
+    for (size_t i = 0; i < hints.size(); ++i)
+        hints[i] = i * p;
+    for (off_t i = 0; i < 16; i += 2)
+        sequential.emplace_back(i * p, 2 * p);
+    sequential.emplace_back(16 * p, p);
+    check(hints, 32 * p, sequential);
+    check(std::array<off_t, RomReadAhead::Limit + 1>{}, 32 * p, {});
+    int calls = 0;
+    assert(!RomReadAhead::WarmRanges(hints, 32 * p, [&](off_t, off_t) {
+        return ++calls != 2;
+    }));
+    assert(calls == 2);
+}
+
 int main() {
+    CheckWarmRanges();
     char name[] = "rom-ahead-XXXXXX";
     assert(mkdtemp(name));
     const fs::path root(name);

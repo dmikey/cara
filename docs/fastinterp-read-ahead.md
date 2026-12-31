@@ -4,6 +4,8 @@
 
 On macOS, the direct RomFS reader tracks small successful absolute reads of read-only native files. When the combined seek and read take at least 4 ms, a serial utility queue records the aligned file offset. On reopen, the worker uses positioned reads to warm at most 16 ranges of up to 128 KiB each. A launch followed by a save restore can open the same file several times, so successful warmups of the same file are suppressed for 30 seconds. A newly learned page invalidates that suppression.
 
+Overlapping hints warm each 64 KiB page once, in first-use order. A test with 16 consecutive hints now issues nine reads covering 17 pages, saving 960 KiB of requested reads. A single hint is unchanged. The test measures requested bytes, independent of filesystem caching and physical device traffic.
+
 The worker discards the bytes. Gameplay still uses the original synchronous reads, errors, data transformations and emulated delays. Compressed readers, writable files and custom file providers do not participate. The worker owns a duplicate descriptor and never moves the game's file cursor. The cache contains offsets only, keyed by device, inode, size and modification time. A missing cache or a failed worker read leaves the ordinary path available.
 
 Use `CARA_ROM_READ_AHEAD=0` for a storage control without read-ahead. To test the helper from a macOS SDL build, build and run `cara-rom-read-ahead-self-test` in a writable working directory. The test includes a simulated slow seek, duplicate offsets, a final partial page, malformed metadata, a symlink, file resizing and closing the original descriptor before the queue drains.

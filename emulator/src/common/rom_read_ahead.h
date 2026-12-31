@@ -9,6 +9,7 @@
 #include <dispatch/dispatch.h>
 #include <fcntl.h>
 #include <memory>
+#include <span>
 #include <string>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -82,6 +83,35 @@ public:
         dispatch_async_f(Queue(), job.release(), Run);
     }
 
+    // Each v1 hint covers two pages because a small read can straddle a boundary.
+    // Retain first-use order and never warm an unhinted gap or read a page twice.
+    static bool WarmRanges(std::span<const off_t> hints, off_t size, auto&& warm) {
+        if (hints.size() > Limit)
+            return false;
+        std::array<off_t, 2 * Limit> pages{};
+        auto end = pages.begin();
+        const auto append = [&](off_t offset) {
+            if (std::find(pages.begin(), end, offset) == end)
+                *end++ = offset;
+        };
+        for (const auto page : hints) {
+            if (page < 0 || page >= size || page % Page)
+                continue;
+            append(page);
+            if (size - page > Page)
+                append(page + Page);
+        }
+        for (auto it = pages.begin(); it != end;) {
+            const auto start = *it++;
+            const bool pair = it != end && *it - start == Page;
+            if (pair)
+                ++it;
+            if (!warm(start, std::min(size - start, pair ? 2 * Page : Page)))
+                return false;
+        }
+        return end != pages.begin();
+    }
+
     static dispatch_queue_t Queue() {
         static auto queue = dispatch_queue_create("org.cara.rom-pages",
             dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0));
@@ -123,17 +153,10 @@ private:
             const auto end = pages.begin() + s.st_size / sizeof(off_t);
             if (warm) {
                 std::array<char, Page * 2> scratch;
-                bool ready = false;
-                for (auto it = pages.begin(); it != end; ++it) {
-                    if (*it < 0 || *it >= job->size || *it % Page)
-                        continue;
-                    const auto length = std::min<off_t>(scratch.size(), job->size - *it);
-                    if (pread(job->fd, scratch.data(), length, *it) != length) {
-                        ready = false;
-                        break;
-                    }
-                    ready = true;
-                }
+                const bool ready = WarmRanges({pages.begin(), end}, job->size,
+                    [&](off_t start, off_t length) {
+                        return pread(job->fd, scratch.data(), length, start) == length;
+                    });
                 if (ready) {
                     recent = job->path;
                     completed = Clock::now();
