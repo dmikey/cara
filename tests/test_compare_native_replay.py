@@ -1,0 +1,87 @@
+import csv
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from tools.compare_native_replay import compare, FIELDS
+
+
+class NativeReplayTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.a, self.b = [Path(tmp.name) / tag for tag in ("before", "after")]
+        self.layout = dict(drawable_width=2, drawable_height=2, top_screen_height=1,
+                           bottom_screen_height=1, top_screen_width=2, bottom_screen_width=1)
+        self.settings = dict(presentation=self.layout, use_cpu_jit=False, use_frame_limit=True,
+                             guest_cpu_percent=100, maximum_speed_percent=100, frame_limit=100,
+                             diagnostic_clock=dict(timers=[dict(core=i, effective_percent=100)
+                                                           for i in range(4)]))
+        for folder in (self.a, self.b):
+            (folder / "config").mkdir(parents=True)
+            (folder / "config/sdl2-config.ini").write_text("adaptive_frame_skip=false\n")
+            (folder / "native-settings.json").write_text(json.dumps(self.settings))
+            (folder / "native-benchmark-after-profile.json").write_text(
+                '{"guest_cpu_effective_percent":100}')
+            (folder / "native-shutdown-status.json").write_text(
+                '{"core_closed":true,"powered_on":false,"shutdown_failed":false}')
+            (folder / "native-frame-3.rgba").write_bytes(bytes(range(16)))
+            (folder / "inputs.txt").write_text("1 down A\n")
+            self.rows = [[i, 16000000, i*1000000, i*2000000, i*10, i, i] + [0]*10
+                         for i in range(5)]
+            self.write(folder)
+
+    def write(self, folder):
+        with (folder / "native-replay-ledger.csv").open("w", newline="") as stream:
+            csv.writer(stream).writerows([FIELDS] + self.rows)
+
+    def check(self):
+        return compare(self.a, self.b, 3, [3], warmup=1)
+
+    def test_host_time_can_change(self):
+        self.rows[2][1] = 21000000
+        self.rows[-1][1] = 90000000
+        self.write(self.b)
+        result = self.check()
+        self.assertEqual(result["candidate"]["peak_ms"], 21)
+        self.assertEqual(result["candidate"]["over_20_ms"], 1)
+        self.assertEqual(result["reference"]["process_ms"], 2)
+
+    def test_all_guest_columns_and_last_boundary(self):
+        for j in range(4, len(FIELDS)):
+            self.rows[-1][j] += 1
+            self.write(self.b)
+            with self.subTest(field=FIELDS[j]), self.assertRaises(ValueError):
+                self.check()
+            self.rows[-1][j] -= 1
+        self.rows.pop()
+        self.write(self.b)
+        with self.assertRaisesRegex(ValueError, "missing"):
+            self.check()
+
+    def test_lcds_and_truncation(self):
+        for pos in (0, 15, None):
+            image = bytearray(range(16))
+            if pos is None:
+                image.pop()
+            else:
+                image[pos] ^= 1
+            (self.b / "native-frame-3.rgba").write_bytes(image)
+            with self.assertRaises(ValueError):
+                self.check()
+
+    def test_equal_invalid_clocks(self):
+        self.settings["diagnostic_clock"]["timers"][3]["effective_percent"] = 99
+        for folder in (self.a, self.b):
+            (folder / "native-settings.json").write_text(json.dumps(self.settings))
+        with self.assertRaisesRegex(ValueError, "timer"):
+            self.check()
+
+    def test_input_and_skip(self):
+        (self.b / "inputs.txt").write_text("2 down A\n")
+        with self.assertRaisesRegex(ValueError, "script"):
+            self.check()
+        (self.b / "config/sdl2-config.ini").write_text("adaptive_frame_skip=true\n")
+        with self.assertRaisesRegex(ValueError, "frame skip"):
+            self.check()
