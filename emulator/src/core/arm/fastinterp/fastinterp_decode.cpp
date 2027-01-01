@@ -1308,6 +1308,10 @@ bool ARM_FastInterp::TryFuseThumb(DecodedInst& inst, u32 pc) {
 }
 
 void ARM_FastInterp::DecodeBlockInto(BasicBlock* block, u32 pc, CurrentDecodeABI) {
+    // A mode change can reuse the same cache slot for different instructions.
+    // Start the new decode with no executions or previous hot-loop rewrites.
+    block->exec_count = 0;
+    block->flags = 0;
     block->SetThumb(state_.thumb_mode);
     block->inst_count = 0; // Reset before decoding (critical for re-decode on mode change)
     block->chain_target = nullptr;

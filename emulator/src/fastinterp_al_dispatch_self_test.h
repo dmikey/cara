@@ -202,6 +202,40 @@ static int VerifyFastInterpAlDispatch(Core::System& system) {
         }
         std::cout << "ASR_BUDGET " << digest << '\n';
         cpu.ClearInstructionCache();
+        // Run through both mode changes in the same cache slot. The low
+        // halfword of ADD is Thumb MOVS r3,#64, and the high half branches.
+        words.fill(0xeafffffeu);
+        words[0] = add;
+        words[1] = load;
+        words[512] = 0x79;
+        using Access = DecodeRecordSelfTestAccess;
+        Access::ConfigureBLRunChain(cpu, true);
+        cpu.SetCPSR(0x10);
+        auto* changed = Access::Allocate(cpu, 0x1000);
+        const auto expected_dispatch = changed->instructions[0].dispatch_index;
+        for (bool thumb : {true, false, true, false}) {
+            changed->exec_count = HOT_BLOCK_THRESHOLD + 20;
+            changed->SetHot();
+            changed->SetReoptimized();
+            changed->chain_target = changed;
+            changed->secondary_slot = 0;
+            cpu.SetCPSR(thumb ? 0x30u : 0x10u);
+            cpu.SetReg(0, 0xffffffc0u);
+            cpu.SetReg(1, 0x11);
+            cpu.SetReg(3, 0x17f0);
+            cpu.SetPC(0x1000 | unsigned(thumb));
+            fixture->timing.GetTimer(0)->Advance(1);
+            cpu.Run();
+            if (changed->IsThumb() != thumb || changed->IsHot() || changed->IsReoptimized() ||
+                changed->exec_count != 1 || changed->chain_target ||
+                changed->secondary_slot != INVALID_BLOCK_SLOT ||
+                (thumb ? cpu.GetReg(3) != 64 :
+                         (cpu.GetReg(2) != 0x79 || changed->instructions[0].dispatch_index != expected_dispatch)))
+                return failed_asr(__LINE__);
+        }
+        const auto* budget = std::getenv("CARA_FASTINTERP_CHAIN_BUDGET");
+        Access::ConfigureBLRunChain(cpu, budget && std::strcmp(budget, "1") == 0);
+
         words.fill(0);
     }
     std::cout << asr_cases << " ASR byte cases plus decline, Step, MMIO, and alias checks passed\n";
