@@ -673,7 +673,7 @@ public:
 #ifdef CARA_IOS_GLES
         if (graphics_context && framebuffer) {
             EAGLContext* previous = EAGLContext.currentContext;
-            [EAGLContext setCurrentContext:graphics_context];
+            if (![EAGLContext setCurrentContext:graphics_context]) return;
 #ifdef CARA_PRIVATE_MOTION
             [motion closeProducer];
 #endif
@@ -835,6 +835,8 @@ public:
                 if (motion && eligible && [motion submit:framebuffer epoch:layoutEpoch scale:presentation_scale upscale:upscale top:destinations[0] bottom:destinations[1]]) {
                     Cara::Movie::DrainReadback();
                 } else {
+                    if (motion && graphics_context && EAGLContext.currentContext==graphics_context)
+                        [motion closeProducerIfFailed];
 #endif
                 Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::Present);
                 const auto previous_read = OpenGL::OpenGLState::BindReadFramebuffer(framebuffer);

@@ -11,6 +11,8 @@
 - (void)resetHistory;
 - (uint64_t)historyEpoch;
 - (BOOL)submit:(unsigned)framebuffer epoch:(uint64_t)epoch scale:(unsigned)scale upscale:(unsigned)upscale top:(CGRect)top bottom:(CGRect)bottom;
+// Call on the producer after submit returns, never from a failure callback.
+- (void)closeProducerIfFailed;
 - (void)closeProducer;
 - (void)fallback;
 @end

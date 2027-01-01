@@ -49,3 +49,20 @@ Run CARA_MOTION_AUDIT=1 separately from timing tests. This private GLES audit sa
 2. Verify GL to Metal orientation and channel order with asymmetric markers. Test camera cuts, thin geometry, fast pans, moving text, transparency and independent lower-screen updates.
 3. Measure drawable presentedTime intervals and input-to-photon latency on physical A-series and M-series hardware. Close-time counters can miss in-flight callbacks. Use a trace for exact attribution. Capture sustained power, temperature and frame pacing.
 4. Exercise resize, pause, resume, save restoration, backgrounding, low power, thermal pressure and drawable failure. Require immediate usable GLES fallback and no stale history. Keep this private until those checks pass.
+
+### Permanent fallback and resource lifetime
+
+On permanent fallback, UIKit hides the overlay and drops the displayed frame.
+The next ordinary GLES presentation closes the producer pool with the original
+context current. Session teardown also closes it if no further frames arrive.
+The encoding queue releases its compute resources separately. Pending Metal
+commands keep their source frames through completion. Warming up, pausing
+and resetting history do not permanently close the pool.
+
+At 3× the six BGRA atlases alone contain 39.55 MiB of pixel data. This is a
+storage calculation. Driver caches and pending work affect actual memory use.
+The host pool test covers 127 partial-allocation and outstanding-lease patterns
+with duplicate cleanup under address and undefined-behavior sanitizers.
+The iOS ARM64 target linked and synthetic scaling and cadence tests passed.
+Physical memory recovery, fallback during recording and interruption while
+GPU work is pending still need on-device validation.

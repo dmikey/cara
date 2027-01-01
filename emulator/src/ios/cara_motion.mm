@@ -6,6 +6,7 @@
 #import <OpenGLES/EAGL.h>
 #import <QuartzCore/CAMetalLayer.h>
 #include "cara_motion_clock.h"
+#include "cara_motion_pool.h"
 #include "cara_motion_compute.h"
 #include "cara/display_scaling.h"
 #include "cara/lcd_options.h"
@@ -157,6 +158,7 @@ using Frame=std::shared_ptr<Surface>;
     [self resetHistory];
     dispatch_async(dispatch_get_main_queue(), ^{
         self.hidden=YES; self->_link.paused=YES;
+        self->_current.reset(); self->_clock={}; self->_lastReal=0;
         NSLog(@"Cara Motion fallback to GLES");
     });
 }
@@ -222,18 +224,28 @@ using Frame=std::shared_ptr<Surface>;
     ++_submitted;
     return YES;
 }
+- (void)closeProducerIfFailed {
+    // Warming up, pausing and changing layouts can also decline a frame.
+    if (_failed && !_closed) [self closeProducer];
+}
 - (void)closeProducer {
     std::lock_guard guard(_lock);
     if (_closed.exchange(true)) return;
     _ready=false;
     [self resetHistory];
+    // Never wait for a drawable or a command buffer here. The serial
+    // queue owns pipeline creation and encoding, even during failed setup.
+    if (_encode) dispatch_async(_encode, ^{
+        self->_compute={};
+        self->_pipeline=nil;
+    });
+    Cara::Motion::ReleaseProducerFrames(_pool, _waiting, [](Surface& slot) {
+        if (slot.fence) { glDeleteSync(slot.fence); slot.fence=nullptr; }
+        if (slot.fbo) { glDeleteFramebuffers(1,&slot.fbo); slot.fbo=0; }
+        if (slot.gl) { CFRelease(slot.gl); slot.gl=nullptr; }
+    });
+    _reader=nil;
     if (!_gc && !_mc) return;
-    _waiting.clear();
-    for(auto& slot:_pool) if(slot) {
-        if(slot->fence)glDeleteSync(slot->fence);
-        if(slot->fbo)glDeleteFramebuffers(1,&slot->fbo);
-        slot.reset();
-    }
     if(_gc) { CFRelease(_gc); _gc=nullptr; }
     if(_mc) { CFRelease(_mc); _mc=nullptr; }
     std::lock_guard displayGuard(_displayLock);
