@@ -984,3 +984,18 @@ Process CPU moved from 21.395 to 21.415 ms overall and from 25.517 to
 On SE3 the shortcut activated, but the phone reached fair thermal state
 by refresh 1,920 and the early cutoff stopped the trial. We have no
 accepted SE3 speed comparison for this shortcut.
+
+### Live timer deadlines at block transitions
+
+The CARA_FASTINTERP_POISON_TEST fixture now also exercises a memory-mapped
+read that shortens a running block's timer budget to zero. The load must
+return its value and the branch must update the PC, but the already linked
+successor must remain unexecuted. All ten combinations of 25%, 75%, 100%,
+133% and 400% clocks with secondary linking off and on passed on M1.
+
+A private signed budget comparison removed a branch at the unit clock.
+It passed the deadline tests and matched all 3,002 Luigi guest rows and
+five dual-screen checkpoints at 100%. During refreshes 2,401–2,800
+instructions fell from 183.578 to 182.786 million per refresh, but cycles
+rose from 67.109 to 67.341 million. Process CPU over 301–3,000 rose from
+19.582 to 19.642 ms per refresh. The original budget check stays in use.

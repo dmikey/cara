@@ -195,9 +195,14 @@ int main() {
         using Access = DecodeRecordSelfTestAccess;
         struct Device final : Memory::MMIORegion {
             ARM_FastInterp& cpu;
+            Core::Timing::Timer* shorten = nullptr;
             explicit Device(ARM_FastInterp& c) : cpu(c) {}
             bool IsValidAddress(VAddr a) override { return a >= 0x6000 && a < 0x7000; }
-            u32 Read32(VAddr) override { cpu.InvalidateCacheRange(0x1000, 4); return 42; }
+            u32 Read32(VAddr) override {
+                if (shorten) shorten->ForceExceptionCheck(0);
+                else cpu.InvalidateCacheRange(0x1000, 4);
+                return 42;
+            }
             u8 Read8(VAddr) override { return 0; }
             u16 Read16(VAddr) override { return 0; }
             u64 Read64(VAddr) override { return 0; }
@@ -208,7 +213,8 @@ int main() {
             void Write64(VAddr,u64) override {}
             bool WriteBlock(VAddr,const void*,std::size_t) override { return false; }
         };
-        memory.MapIoRegion(*table, 0x6000, 4096, std::make_shared<Device>(*fast));
+        auto device = std::make_shared<Device>(*fast);
+        memory.MapIoRegion(*table, 0x6000, 4096, device);
         unsigned errors = 0;
         Access::ConfigureBLRunChain(*fast, false);
         for (bool secondary : {false, true}) {
@@ -253,6 +259,32 @@ int main() {
                 ++errors;
             }
         }
+        for (auto percent : {25u, 75u, 100u, 133u, 400u}) {
+            timing.UpdateClockSpeed(percent);
+            for (bool secondary : {false,true}) {
+                Access::ConfigureBLRunChain(*fast, true);
+                Access::ConfigureSecondary(*fast, secondary);
+                auto timer = timing.GetTimer(0);
+                timer->Advance(10000);
+                fast->SetCPSR(0x10);
+                fast->SetPC(0x1000);
+                fast->SetReg(0,0);
+                fast->SetReg(1,0x6000);
+                code[0] = 0xe5910000; // LDR r0,[r1]
+                code[1] = 0xea00003d; // B 0x1100
+                code[64] = 0xe2800001; // Must not be reached
+                code[65] = 0xea00003d;
+                auto* a = Access::Allocate(*fast,0x1000);
+                auto* b = Access::Allocate(*fast,0x1100);
+                a->chain_target = b;
+                device->shorten = timer.get();
+                if (timer->GetDowncount() <= 0) return 74;
+                const auto used = Access::ExecuteWithoutStep(*fast,*a);
+                if (timer->GetDowncount() || !used || fast->GetPC()!=0x1100 ||
+                    fast->GetReg(0)!=42 || b->exec_count) return 75;
+            }
+        }
+        std::cout << "10 live MMIO budget cuts passed\n";
         std::cout << "Poisoned primary, replacement and MMIO self errors " << errors << '\n';
         return errors ? 73 : 0;
     }
