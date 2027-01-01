@@ -254,7 +254,8 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual(self.check()['draw_rows_compared'], 4)
         plan = json.loads(p.read_text())
         del plan['CARA_GPU_RETAIN_INPUT_BINDINGS']
-        for key in ('CARA_PACKED_STAGING_REUSE', 'CARA_EAGL_THREADED', 'CARA_GL_IMPLICIT_FLUSH', 'CARA_GLES_DEFER_UNUSED_LUTS'):
+        for key in ('CARA_FASTINTERP_SIMD_TAGS', 'CARA_PACKED_STAGING_REUSE',
+                     'CARA_EAGL_THREADED', 'CARA_GL_IMPLICIT_FLUSH', 'CARA_GLES_DEFER_UNUSED_LUTS'):
             write(p, {**plan, key: 'yes'})
             with self.assertRaisesRegex(ValueError, 'pipeline switch'):
                 self.check()

@@ -922,3 +922,18 @@ caches. Peak memory fell by 60.38 and 66.75 MiB in opposite replay orders.
 Both pairs matched 3,002 guest records and five dual-screen checkpoints.
 Cycles at 2,401–2,800 moved in opposite directions. The experiment has
 no established speed benefit and the Mac default remains unchanged.
+
+### SE3 eight-way cache tag search
+
+The A15 test binary contains NEON vector compares, mask combination,
+horizontal sum and reverse-bit leading-zero count for the optional tag
+search. The same binary ran the automatic 32K Luigi profile with the
+switch absent and then enabled. The comparison requires full per-refresh
+bookkeeping when CARA_FASTINTERP_SIMD_TAGS changes. All 3,000 rows,
+25 guest windows, upload accounting and LCD bytes at 960 and 3,000 matched.
+
+Owner CPU rose from 13.312 to 13.547 ms per refresh and from 19.426 to
+19.904 ms at 2,401–2,800. Submission rate fell from 55.38 to 54.86 Hz.
+Wall p99 moved from 23.84 to 23.73 ms while audio underrun callbacks
+rose from 312 to 358. Both runs started nominal and ended fair. This
+single pair offers no reason to enable the option by default.
