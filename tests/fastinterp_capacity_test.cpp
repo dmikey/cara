@@ -14,6 +14,8 @@ using namespace Core::FastInterp;
 static void Check(bool ok){if(!ok)throw std::runtime_error("cache capacity oracle mismatch");}
 namespace Core::FastInterp {
 struct SecondaryLinkCacheTestAccess {
+    static bool Deferred(const BlockCache& c) { return c.defer_first_touch_; }
+    static BasicBlock* Storage(BlockCache& c) { return c.blocks_.get(); }
     static unsigned Slot(const BlockCache& c,const BasicBlock* b){return b-c.blocks_.get();}
     static void Mapping(const BlockCache& c,const std::vector<u32>& tags,const std::vector<u8>& lru) {
         Check(std::equal(tags.begin(),tags.end(),c.tags_.begin()));
@@ -55,6 +57,59 @@ int main() {
         OpenGL::ScopedPreparedIndices indices;
         indices.Request();
         session.Request(&OpenGL::ScopedPreparedIndices::Requested);
+        using Access = SecondaryLinkCacheTestAccess;
+        const auto poisoned = [](const BasicBlock& b) {
+            return !b.inst_count && !b.chain_target && b.secondary_slot == INVALID_BLOCK_SLOT;
+        };
+        for (unsigned id = 0; id < 4; ++id) {
+            for (unsigned ways : {4u, 8u}) {
+                auto c = std::make_unique<BlockCache>(BlockCache::CapacityFromEnvironment(), id);
+                auto* storage = Access::Storage(*c);
+                Check(c->Capacity() == MAX_CACHE_SIZE && Access::Deferred(*c) == (id != 0));
+                c->SetEightWay(ways == 8);
+                c->SetChainRecency(id == 2);
+                c->SetSimdTags(id == 3);
+                c->Clear();
+                c->InvalidateRange(0, 0xffffffffu);
+                Check(!c->Lookup(0x1000) && !c->LookupSecondary(INVALID_TAG, 0));
+                bool hit = false;
+                auto* sentinel = c->LookupOrAllocate(INVALID_TAG, hit);
+                Check(hit && sentinel && poisoned(*sentinel));
+                Check(!sentinel->IsThumb() && !sentinel->exec_count);
+                Check(sentinel->start_pc == INVALID_TAG && sentinel->end_pc == INVALID_TAG);
+                sentinel->SetThumb(true);
+                sentinel->end_pc = 0x120c;
+                Check(sentinel->IsThumb());
+                Oracle model(MAX_CACHE_SIZE, ways);
+                auto base = model.Set(INVALID_TAG) * ways;
+                for (unsigned i = 0; i < ways; ++i) Check(poisoned(storage[base + i]));
+                // A fabricated mark in an unreachable header distinguishes a deferred
+                // clear from an eager one without reading any uninitialized field.
+                auto& mark = storage[base == 0 ? MAX_CACHE_SIZE - 1 : 0];
+                mark.inst_count = 7;
+                c->Clear();
+                Check(mark.inst_count == (id ? 7 : 0));
+                Check(sentinel->IsThumb() && sentinel->end_pc == 0x120c);
+                Check(Access::Deferred(*c) == (id != 0));
+                auto* b = c->LookupOrAllocate(0x1000, hit);
+                Check(!hit && !Access::Deferred(*c) && poisoned(*b));
+                Check(b == storage + model.Set(0x1000) * ways && c->Lookup(0x1000) == b);
+                Check(b->start_pc == 0x1000 && b->end_pc == 0x1000 && !b->flags && !b->exec_count);
+                for (unsigned pass = 0; pass < 2; ++pass) {
+                    b->inst_count = 1;
+                    b->chain_target = b;
+                    b->secondary_slot = 0;
+                    mark.inst_count = 7;
+                    c->Clear();
+                    Check(storage == Access::Storage(*c) && !Access::Deferred(*c));
+                    Check(!c->Lookup(0x1000));
+                    for (unsigned i = 0; i < MAX_CACHE_SIZE; ++i) Check(poisoned(storage[i]));
+                }
+            }
+        }
+        setenv("CARA_FASTINTERP_CACHE_ENTRIES", "32768", 1);
+        Check(!Access::Deferred(*std::make_unique<BlockCache>(BlockCache::CapacityFromEnvironment(), 1)));
+        unsetenv("CARA_FASTINTERP_CACHE_ENTRIES");
         auto initial = std::make_unique<BlockCache>();
         Check(initial->Capacity() == MAX_CACHE_SIZE);
         std::thread other([] { Check(BlockCache::CapacityFromEnvironment() == DEFAULT_CACHE_SIZE); });

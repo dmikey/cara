@@ -784,3 +784,44 @@ with a 239 ms outlier. The executor body grew 24.7%. Separately, omitting
 redundant Thumb arithmetic flags immediately before fused comparisons
 increased Luigi emulation-thread CPU by 4.1%. Both experiments preserved
 3,002 guest rows and five dual-screen checkpoints each. Neither shipped.
+
+### SE3 automatic 32K cache footprint
+
+The measured SE3 Luigi profile keeps all 32,768 slots per core. Core 0
+prepares its block headers immediately. On cores 1–3, invalid tags keep
+unused storage unreachable. The first allocation initializes its header
+and makes future clears invalidate every header on that core. Block
+addresses stay stable. Explicit capacity overrides retain eager preparation.
+
+In one paired 3,000-refresh SE3 diagnostic, automatic selection ran first.
+An explicit 32K override in the same binary provided the eager control.
+All four cores reported 32K on both launches. Both began nominal and
+ended fair. Each refresh submitted once at fixed 100% guest clock and
+speed settings. All 3,000 guest and graphics rows, 25 timing windows and
+complete stacked images at 960 and 3000 matched.
+
+| Metric | Eager | Deferred secondary cores |
+|---|---:|---:|
+| End physical footprint MiB | 668.52 | 605.58 |
+| Emulation-thread CPU ms | 15.039 | 14.934 |
+| Process CPU ms | 16.209 | 16.095 |
+| Submitted refreshes/s | 51.65 | 51.89 |
+| Wall p99 ms | 26.123 | 25.928 |
+| Peak ms | 73.343 | 75.420 |
+| Audio underrun callbacks | 587/3718 | 571/3699 |
+
+The measured saving was 62.94 MiB. CPU was also within 0.01 ms of the
+prior automatic 32K run. Treat this as a memory improvement. First use
+of other cores can consume the deferred pages later. A game that uses
+all cores may see little saving.
+
+Sanitizer tests covered 3.6 million cache operations, chain recency and
+repeated clears. The final patch also initializes metadata at construction
+for the reserved invalid PC under both mappings. That addition passed the
+400,000-operation capacity suite and linked in the ARM64 iOS app after the
+device comparison. No valid PC uses the reserved value.
+
+On M1 a separate private shortcut for four adjacent ARM shift and arithmetic
+patterns preserved 3,002 guest rows and five dual-screen captures in Luigi.
+Over refreshes 301–3000 emulation-thread CPU rose from 18.433 to 18.614 ms
+and wall p99 rose from 30.620 to 31.768 ms. It remains disabled.

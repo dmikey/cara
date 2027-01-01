@@ -179,7 +179,7 @@ std::array<u64, 2> ARM_FastInterp::LdrPairRuntimeCounts() {
 ARM_FastInterp::ARM_FastInterp(Core::System& system, Memory::MemorySystem& memory, u32 id,
                                std::shared_ptr<Core::Timing::Timer> timer)
     : ARM_Interface(id, timer), system_(system), guest_pc_cpu_(GuestPCCPU::FromEnvironment()), memory_(memory),
-      svc_context_(std::make_unique<Kernel::SVCContext>(system)) {
+      cache_(BlockCache::CapacityFromEnvironment(), id), svc_context_(std::make_unique<Kernel::SVCContext>(system)) {
 #if CARA_USE_RELATIVE_DISPATCH
     ExecuteBlockImpl<true>(nullptr);
 #endif

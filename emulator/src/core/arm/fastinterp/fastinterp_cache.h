@@ -10,6 +10,7 @@
 #include <limits>
 #include <memory>
 #include <ostream>
+#include <type_traits>
 #include <cstring>
 #if defined(__aarch64__) && defined(__ARM_NEON)
 #include <arm_neon.h>
@@ -60,10 +61,27 @@ public:
         if (!value && ScopedLargeCache::Requested()) return MAX_CACHE_SIZE;
         return value && std::strcmp(value, "32768") == 0 ? MAX_CACHE_SIZE : DEFAULT_CACHE_SIZE;
     }
-    explicit BlockCache(unsigned entries = CapacityFromEnvironment())
+    explicit BlockCache(unsigned entries = CapacityFromEnvironment(), unsigned core_id = 0)
         : capacity_(entries == MAX_CACHE_SIZE ? MAX_CACHE_SIZE : DEFAULT_CACHE_SIZE),
           four_way_mask_(capacity_ / 4 - 1), eight_way_mask_(capacity_ / 8 - 1),
           blocks_(new BasicBlock[capacity_]) {
+        // Only the automatic large-cache session can defer secondary cores.
+        // Keep explicit overrides and core 0 fully prepared.
+        defer_first_touch_ = core_id >= 1 && core_id <= 3 && capacity_ == MAX_CACHE_SIZE &&
+                             !std::getenv("CARA_FASTINTERP_CACHE_ENTRIES") &&
+                             ScopedLargeCache::Requested();
+        static_assert(std::is_trivially_default_constructible_v<BasicBlock>);
+        // A sentinel probe can observe empty headers before a real miss.
+        // Initialize metadata only at construction. Clear preserves it for
+        // in-flight blocks invalidated during execution.
+        const auto initialize = [&](unsigned slot) {
+            auto& b = blocks_[slot];
+            b.start_pc = b.end_pc = INVALID_TAG;
+            b.flags = 0;
+            b.exec_count = 0;
+        };
+        for (unsigned i = 0; i < 4; ++i) initialize(GetSetIndex<4>(INVALID_TAG) * 4 + i);
+        for (unsigned i = 0; i < 8; ++i) initialize(GetSetIndex<8>(INVALID_TAG) * 8 + i);
         const char* value = std::getenv("CARA_FASTINTERP_CHAIN_RECENCY");
         chain_recency_ = value && std::strcmp(value, "1") == 0;
         value = std::getenv("CARA_FASTINTERP_SIMD_TAGS");
@@ -121,11 +139,19 @@ public:
         std::fill_n(tags_.begin(), capacity_, INVALID_TAG);
         std::fill_n(observed_executions_.begin(), capacity_, 0);
         std::fill_n(observed_modes_.begin(), capacity_, 0);
-        for (unsigned i = 0; i < capacity_; ++i) {
+        const auto poison = [&](unsigned i) {
             auto& block = blocks_[i];
             block.inst_count = 0;
             block.chain_target = nullptr; // Prevent dangling pointers
             block.secondary_slot = INVALID_BLOCK_SLOT;
+        };
+        if (defer_first_touch_) {
+            // No real allocation can have exported a chain. The sentinel PC
+            // can match an empty tag, so poison its sets under both mappings.
+            for (unsigned i = 0; i < 4; ++i) poison(GetSetIndex<4>(INVALID_TAG) * 4 + i);
+            for (unsigned i = 0; i < 8; ++i) poison(GetSetIndex<8>(INVALID_TAG) * 8 + i);
+        } else {
+            for (unsigned i = 0; i < capacity_; ++i) poison(i);
         }
         std::memset(lru_state_.data(), 0, lru_state_.size());
     }
@@ -284,6 +310,9 @@ private:
 
         if (profiling_) profile_.lookup_or_allocate_tag_comparisons += Ways;
         was_hit = false;
+        // A miss initializes the chosen header below. From this point every
+        // Clear must poison the full array, including retained chain targets.
+        defer_first_touch_ = false;
         u32 victim_way = GetLRUVictim<Ways>(set_idx);
         BasicBlock& block = blocks_[base + victim_way];
         // Diagnostics touch only an existing allocation slow path, never hits
@@ -398,6 +427,7 @@ private:
     bool simd_tags_{false};
     bool eight_way_{false};
     bool profiling_{false};
+    bool defer_first_touch_{false};
     Profile profile_{};
     std::array<SetProfile, MAX_CACHE_SETS> set_profile_{};
     std::array<ReplacementSample, 128> replacement_samples_{};
