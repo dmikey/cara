@@ -21,7 +21,45 @@ struct Entry {
     unsigned texture = 3, indices = 4, elements = 5;
 };
 
+static void CheckWorkerLifetime() {
+    struct Renderer {
+        IOSVertexMemoryPressure pressure;
+        const bool automatic = ScopedPreparedIndices::Requested();
+    };
+    CHECK(!Renderer{}.automatic);
+    {
+        ScopedPreparedIndices session;
+        CHECK(!Renderer{}.automatic);
+        const auto load = [&] {
+            session.Request();
+            return Renderer{};
+        };
+        const auto initial = load();
+        CHECK(initial.automatic);
+        for (int i = 0; i < 4; ++i)
+            CHECK(Renderer{}.automatic); // reset, load, rollback, rewind
+        std::thread unrelated([] { CHECK(!Renderer{}.automatic); });
+        unrelated.join();
+        {
+            ScopedPreparedIndices nested;
+            CHECK(!Renderer{}.automatic);
+        }
+        CHECK(Renderer{}.automatic);
+        IOSVertexMemoryPressure::Notify();
+        CHECK(!Renderer{}.automatic);
+    }
+    CHECK(!Renderer{}.automatic);
+    {
+        ScopedPreparedIndices next;
+        CHECK(!Renderer{}.automatic);
+        next.Request();
+        CHECK(Renderer{}.automatic);
+    }
+    CHECK(!Renderer{}.automatic);
+}
+
 int main() {
+    CheckWorkerLifetime();
     IOSVertexMemoryPressure policy, second;
     IOSVertexIndexCache cache(1024 * 1024, 64, true);
     std::array<IOSVertexUploadBank::Bank<Entry>, 3> banks;

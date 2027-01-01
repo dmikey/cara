@@ -14,6 +14,10 @@ public:
         warnings.fetch_add(1, std::memory_order_relaxed);
     }
 
+    static std::uint64_t Generation() {
+        return warnings.load(std::memory_order_relaxed);
+    }
+
     bool AllowsReuse() const { return !trimmed; }
 
     template <class Cache, class Banks>
@@ -38,6 +42,32 @@ private:
     inline static std::atomic<std::uint64_t> warnings{};
     const std::uint64_t initial = warnings.load(std::memory_order_relaxed);
     bool trimmed = false;
+};
+
+// One iOS game worker may construct multiple GLES rasterizers on the same
+// thread during reset, restore, failed-restore rollback and rewind. Carry
+// only the automatic policy, never cached data or a pointer to a renderer.
+class ScopedPreparedIndices {
+public:
+    ScopedPreparedIndices() : previous(active) { active = this; }
+    ~ScopedPreparedIndices() { active = previous; }
+    ScopedPreparedIndices(const ScopedPreparedIndices&) = delete;
+    ScopedPreparedIndices& operator=(const ScopedPreparedIndices&) = delete;
+
+    void Request() { requested = true; }
+
+    // Consult only during construction. A warning disables the automatic
+    // choice even for a replacement renderer in the same game session.
+    static bool Requested() {
+        return active && active->requested &&
+               active->generation == IOSVertexMemoryPressure::Generation();
+    }
+
+private:
+    inline static thread_local ScopedPreparedIndices* active = nullptr;
+    ScopedPreparedIndices* const previous;
+    const std::uint64_t generation = IOSVertexMemoryPressure::Generation();
+    bool requested = false;
 };
 
 } // namespace OpenGL

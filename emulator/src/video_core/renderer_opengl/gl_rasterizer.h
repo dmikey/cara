@@ -76,7 +76,6 @@ public:
 
 #if defined(CARA_IOS) && defined(CARA_IOS_GLES)
     void TrimVertexCachesIfNeeded();
-    void EnableProfiledIndexCache() { ios_profiled_index_cache = true; }
 #endif
     void AddTriangle(const Pica::Shader::OutputVertex& v0, const Pica::Shader::OutputVertex& v1,
                      const Pica::Shader::OutputVertex& v2) override;
@@ -343,7 +342,7 @@ private:
 #ifdef CARA_IOS_GLES
 #ifdef CARA_IOS
     IOSVertexMemoryPressure ios_vertex_pressure;
-    bool ios_profiled_index_cache = false;
+    const bool ios_profiled_index_cache = ScopedPreparedIndices::Requested();
 #endif
     bool PrepareIOSVertices(bool is_indexed);
     bool CaptureNativeNearestBorrow(bool indexed);
