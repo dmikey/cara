@@ -17,10 +17,12 @@ DIAGNOSTICS = {"CARA_REFRESH_ONLY", "CARA_REFRESH_TIMING", "CARA_FRAME_TIMING",
                "CARA_HOST_CPU_TIMING", "CARA_TIMING_WINDOW_FRAMES", "CARA_MORTON_RUN",
                "CARA_REFRESH_RUN"}
 PHASE_CPU = "CARA_PHASE_CPU_TIMING"
-PROBES = {PHASE_CPU, "CARA_CPU_CATEGORY_TIMING", "CARA_HITCH_BREAKDOWN", "CARA_RENDER_BOOKKEEPING_PROFILE"}
+PACE = "CARA_TEST_PACE_TRACE"
+PROBES = {PACE, PHASE_CPU, "CARA_CPU_CATEGORY_TIMING", "CARA_HITCH_BREAKDOWN", "CARA_RENDER_BOOKKEEPING_PROFILE"}
 IDENTITY = "CARA_VERTEX_INDEX_IDENTITY_REUSE"
 PRIMER = "CARA_IOS_FIRST_DRAW_PRIME"
-DRAW_SWITCHES = {"CARA_PICA_VS_UNIFORM_EXTRAS", "CARA_PICA_VS_UNIFORM_VECTORS",
+DRAW_SWITCHES = {"CARA_TEST_MACH_WAIT", "CARA_TEST_LDR_ALU72",
+                 "CARA_PICA_VS_UNIFORM_EXTRAS", "CARA_PICA_VS_UNIFORM_VECTORS",
                  "CARA_FASTINTERP_SIMD_TAGS", "CARA_PACKED_STAGING_REUSE",
                  "CARA_GPU_RETAIN_INPUT_BINDINGS", "CARA_GLES_DEFER_UNUSED_LUTS",
                  "CARA_EAGL_THREADED", "CARA_GL_IMPLICIT_FLUSH"}
@@ -54,6 +56,41 @@ def summarize(times, width):
                 slowest_window=[start, start+width-1],
                 slowest_mean_ms=peak/width,
                 slowest_excess_ms_per_refresh=max(0, peak/width-BUDGET))
+
+
+def pace_stats(data, times):
+    # The interval stamp precedes the wait. Each CSV row already includes
+    # the preceding wait and the current renderbuffer submission.
+    waits, presents = [], []
+    with (data/'pace-attribution.csv').open(newline='') as p, (data/'hitch-breakdown.csv').open(newline='') as h:
+        reader = csv.reader(p)
+        require(next(reader, None) == ['refresh', 'present_calls', 'present_ns', 'sleep_calls',
+                                       'requested_ns', 'slept_ns', 'overshoot_ns'], 'invalid pace header')
+        hitches = csv.DictReader(h)
+        fields = hitches.fieldnames or []
+        require(len(set(fields)) == len(fields) and
+                {'refresh', 'host_submissions', 'host_coalesced', 'elapsed_ns', 'present_ns'} <= set(fields),
+                'invalid pace hitch header')
+        for i, ms in enumerate(times, 1):
+            row, hitch = next(reader, None), next(hitches, None)
+            require(row and len(row) == 7 and hitch and None not in hitch and None not in hitch.values(), f'missing pace data at {i}')
+            frame, calls, present, sleeps, requested, slept, late = map(int, row)
+            require(frame == i == int(hitch['refresh']) and int(hitch['elapsed_ns'])/1e6 == ms
+                    and calls == 1 == int(hitch['host_submissions']) and not int(hitch['host_coalesced']),
+                    f'pace alignment at {i}')
+            require(0 <= present <= int(hitch['present_ns']) and present + slept <= int(hitch['elapsed_ns'])
+                    and sleeps in (0, 1) and min(requested, slept, late) >= 0
+                    and (sleeps or not slept) and (requested or not late)
+                    and (not requested or (sleeps and abs(requested + late - slept) <= 1)),
+                    f'invalid pace duration at {i}')
+            if requested:
+                waits.append(late/1e6)
+            presents.append(present/1e6)
+        require(next(reader, None) is None and next(hitches, None) is None, 'extra pace data')
+    return dict(positive_waits=len(waits), over_1_ms=sum(x > 1 for x in waits),
+                mean_overshoot_ms=sum(waits)/len(waits) if waits else None,
+                p99_overshoot_ms=sorted(waits)[math.ceil(.99*len(waits))-1] if waits else None,
+                mean_present_call_ms=sum(presents)/len(presents))
 
 
 def check_categories(data, timing, times, report):
@@ -195,6 +232,13 @@ def _load_run(root, width):
         if k in s or plan.get(IDENTITY) == '1':
             require(type(s.get(k)) is int and s[k] >= 0, 'missing or invalid index counters')
             report[k] = s[k]
+    traced = plan.get(PACE) == '1'
+    require(traced or plan.get('CARA_TEST_MACH_WAIT') != '1', 'Mach wait requires pace trace')
+    require(traced == (data/'pace-attribution.csv').is_file(), 'missing or unexpected pace trace')
+    if traced:
+        require(not light and plan.get('CARA_HITCH_BREAKDOWN') == '1'
+                and plan.get('CARA_HOST_CPU_TIMING') == '1', 'pace trace requires host and hitch timing')
+        report['pacing'] = pace_stats(data, times)
     categories = plan.get('CARA_CPU_CATEGORY_TIMING') == '1'
     require(not (light and categories), 'CPU categories require full timing')
     require(not (light and plan.get(PHASE_CPU) == '1'), 'phase CPU requires full timing')
@@ -369,6 +413,8 @@ def compare(reference, candidate, width=120, verify_uploads=False,
     require(counts[0] == counts[1], 'thermal sample coverage mismatch')
     if require_thermal_history:
         require(all(counts), 'missing thermal history')
+    if any(report['tuning']['CARA_TEST_MACH_WAIT'] == '1' for report in (before, after)):
+        require('pacing' in before and 'pacing' in after, 'missing paired pace trace')
     if before['tuning'][PRIMER] != after['tuning'][PRIMER]:
         require(all(report['tuning'][k] == '1' for report in (before, after)
                     for k in ('CARA_IOS_PIPELINE_CACHE', 'CARA_IOS_PREDICTIVE_GLES')),

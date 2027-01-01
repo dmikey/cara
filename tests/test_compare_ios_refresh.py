@@ -269,6 +269,42 @@ class RefreshTest(unittest.TestCase):
         return csv, header, rows
 
 
+    def test_pacing(self):
+        self.draw_fixture(cpu=True)
+        for root in (self.a, self.b):
+            plan = root/'PLAN.json'
+            write(plan, dict(json.loads(plan.read_text()), CARA_TEST_PACE_TRACE='1',
+                             CARA_TEST_MACH_WAIT='1' if root == self.b else '0'))
+            path = root/'data/pace-attribution.csv'
+            header = 'refresh,present_calls,present_ns,sleep_calls,requested_ns,slept_ns,overshoot_ns'
+            rows = ['1,1,10,0,0,0,0', '2,1,10,1,1000000,2500000,1500000',
+                    '3,1,20,1,0,100,0', '4,1,30,1,100,110,10']
+            path.write_text('\n'.join([header, *rows]))
+        result = self.check()['candidate']['pacing']
+        self.assertEqual(result['positive_waits'], 2)
+        self.assertEqual(result['over_1_ms'], 1)
+        self.assertEqual(result['p99_overshoot_ms'], 1.5)
+        for bad in ['4,1,30,1,100,50,0', '4,1,30,0,0,200,0', '4,1,3000000,0,0,0,0',
+                    '4,2,30,1,100,110,10', '3,1,30,1,100,110,10', '']:
+            path.write_text('\n'.join([header, *rows[:-1], bad]))
+            with self.assertRaisesRegex(ValueError, 'pace'):
+                self.check()
+
+    def test_pace_configuration(self):
+        self.draw_fixture(cpu=True)
+        plan = self.b/'PLAN.json'
+        opts = json.loads(plan.read_text())
+        write(plan, dict(opts, CARA_TEST_MACH_WAIT='1'))
+        with self.assertRaisesRegex(ValueError, 'Mach wait requires'):
+            self.check()
+        write(plan, dict(opts, CARA_TEST_PACE_TRACE='1'))
+        with self.assertRaisesRegex(ValueError, 'missing or unexpected'):
+            self.check()
+        write(plan, opts)
+        (self.b/'data/pace-attribution.csv').touch()
+        with self.assertRaisesRegex(ValueError, 'missing or unexpected'):
+            self.check()
+
     def test_draw_switches(self):
         p = self.b/'PLAN.json'
         write(p, dict(json.loads(p.read_text()), CARA_GPU_RETAIN_INPUT_BINDINGS='1'))
