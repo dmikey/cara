@@ -566,3 +566,28 @@ The native Mac OpenGL frontend now enables the existing validated secondary succ
 These are same-binary trials on one M1, after 300 warmup refreshes. Kirby ran through 1650 and Link and Luigi through 3000. Guest rows and both LCDs matched at every sampled checkpoint with 100% guest clock and no skipping. Link wall p99 increased by 0.082 ms. Kirby process CPU p99 increased from 13.128 to 13.246 ms. The short default-policy replay separately checked that all four cores honored both automatic selection and explicit disable.
 
 On SE3 the same Luigi option reached 58.45 refreshes/s between two controls at 58.51 and 58.42. Its wall p99 was 21.51 ms versus 19.79 and 20.48 ms. Mean emulation-thread CPU over 1015–1134 fell to 16.979 ms versus 17.043 and 17.087 ms. The 1,800 guest and graphics count rows and both checkpoints matched. All three runs reached fair at refresh 1740. The small scene-specific saving did not justify enabling this option on SE3.
+
+### SE3 background first-draw preparation
+
+The private diagnostic learned 65 GPU program pairs and 65 first-draw configurations. The next two fresh launches received byte-identical copies of just the shader archive and its draw hints. Both enabled predictive GLES linking. The worker ran first and prepared all 65 programs on a shared context by 1.20 s. The control linked 65 during pacing slack by 1.51 s. All 15 guest windows and both complete stacked images matched, with no skipped submissions. This was one pair on a warm driver.
+
+| Per-refresh measurement | Paced linking | Shared-context preparation |
+|---|---:|---:|
+| Emulation-thread CPU ms | 11.065 | 11.046 |
+| Process CPU ms | 12.201 | 12.218 |
+| Wall p99 ms | 21.029 | 20.758 |
+| Refresh 531 ms | 43.131 | 45.764 |
+| Refresh 538 ms | 18.686 | 20.643 |
+| Submitted refreshes/s | 58.649 | 58.664 |
+
+The worker reduced draw submission at 531 from 7.032 to 4.396 ms, but the renderer still issued 35 shader compile calls there. Across the route, 72 compile or link calls remained on the emulation thread compared with 137 in the control. These counts exclude background work. Process CPU did not improve. The comparison tool checks pre-launch copies in check/cache when the first-draw setting differs.
+
+In a separate M1 Luigi trial with secondary linking enabled on both sides, jumping directly to the block terminator after a failed fused ARM comparison preserved all 3,002 guest rows and ten LCD images. It increased process CPU from 19.570 to 19.899 ms and wall p99 from 30.793 to 33.500 ms over refreshes 301–3000. The shortcut stays private.
+
+A private follow-up deferred fragment compilation only when the live vertex and fragment sources exactly matched a completed worker program. The emulation thread made 22 compile or link calls instead of 72. However, refresh 531 took 48.874 ms, process CPU averaged 12.288 ms and the run ended at fair thermal state. All 15 guest windows and both captures matched the seeded control. Neither background variant qualified for a default change.
+
+### SE3 NEON vertex comparison
+
+For alternate upload candidates, a private NEON path checked the first and last 16 bytes together and compared only the uncovered interior. Short buffers retained the scalar check. Tests included 619,472 differential comparisons, 262,148 protected-page cases and 32,343 upload-search cases. A15 assembly contained vector XOR, OR and unsigned horizontal maximum instructions.
+
+The replay matched 22 fields on every refresh, 15 windows, both stacked captures and all 13 available search checkpoints. Mean reuse checks moved from 0.401 to 0.397 ms over the route and from 0.592 to 0.584 ms over 1015–1134. Overall p99 fell from 20.475 to 19.804 ms while the worst interval rose from 60.009 to 80.106 ms. The control reached fair and the candidate stayed nominal. The small local difference and inconsistent tails do not support a default change.

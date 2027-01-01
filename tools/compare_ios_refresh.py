@@ -17,7 +17,8 @@ DIAGNOSTICS = {"CARA_REFRESH_ONLY", "CARA_REFRESH_TIMING", "CARA_FRAME_TIMING",
                "CARA_REFRESH_RUN"}
 PROBES = {"CARA_CPU_CATEGORY_TIMING", "CARA_HITCH_BREAKDOWN", "CARA_RENDER_BOOKKEEPING_PROFILE"}
 IDENTITY = "CARA_VERTEX_INDEX_IDENTITY_REUSE"
-SWITCHES = {IDENTITY, "CARA_FASTINTERP_SECONDARY_LINK", "CARA_IOS_PIPELINE_CACHE",
+PRIMER = "CARA_IOS_FIRST_DRAW_PRIME"
+SWITCHES = {PRIMER, IDENTITY, "CARA_FASTINTERP_SECONDARY_LINK", "CARA_IOS_PIPELINE_CACHE",
             "CARA_IOS_PREDICTIVE_GLES"}
 TUNING = SWITCHES | {"CARA_FASTINTERP_CACHE_ENTRIES", "CARA_VERTEX_UPLOAD_ORDER_REUSE",
                      "CARA_VERTEX_UPLOAD_REUSE", "CARA_VERTEX_INDEX_CACHE"}
@@ -195,10 +196,32 @@ def capture(root, frame, final):
     return meta, raw
 
 
+def primer_inputs(root):
+    # Read the pre-launch round trip, never the post-run cache. Do not include
+    # game identifiers, shader sources or driver metadata in the output.
+    folder = root/'check'/'cache'
+    require(folder.is_dir() and not folder.is_symlink() and not folder.parent.is_symlink(),
+            "missing primer input directory")
+    files = list(folder.glob('*.cara-pso1'))
+    require(len(files) == 1, "expected one verified primer archive")
+    archive = files[0]
+    hints = archive.with_name(archive.name+'.firstdraw1')
+    require(set(folder.iterdir()) == {archive, hints}, "unexpected primer seed files")
+    for file, limit in [(archive, 32*1024*1024), (hints, 28+128*38)]:
+        require(file.is_file() and not file.is_symlink() and 0 < file.stat().st_size <= limit,
+                "invalid primer seed")
+    return archive.name, archive.read_bytes(), hints.read_bytes()
+
+
 def compare(reference, candidate, width=120):
     plan, key, ledger, before, baseline = _load_run(reference, width)
     other, other_key, other_ledger, after, trial = _load_run(candidate, width)
     require(plan==other and key==other_key, "plan, title, display or draw mismatch")
+    if before['tuning'][PRIMER] != after['tuning'][PRIMER]:
+        require(all(report['tuning'][k] == '1' for report in (before, after)
+                    for k in ('CARA_IOS_PIPELINE_CACHE', 'CARA_IOS_PREDICTIVE_GLES')),
+                'primer comparison requires predictive shader caching')
+        require(primer_inputs(reference) == primer_inputs(candidate), 'primer inputs differ')
     n = before['refreshes']
     start = int(plan['CARA_GLES_PARITY_START'])
     count = int(plan['CARA_GLES_PARITY_COUNT'])

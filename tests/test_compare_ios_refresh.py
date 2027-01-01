@@ -132,6 +132,26 @@ class RefreshTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.check()
 
+    def test_primer_seed(self):
+        for i, root in enumerate((self.a, self.b)):
+            path = root/'PLAN.json'
+            write(path, dict(json.loads(path.read_text()), CARA_IOS_PIPELINE_CACHE='1',
+                             CARA_IOS_PREDICTIVE_GLES='1', CARA_IOS_FIRST_DRAW_PRIME=str(i)))
+            folder = root/'check'/'cache'
+            folder.mkdir(parents=True)
+            (folder/'test.cara-pso1').write_bytes(b'archive')
+            (folder/'test.cara-pso1.firstdraw1').write_bytes(b'hints')
+        self.assertEqual(self.check()['captures_compared'], 2)
+        for file in folder.iterdir():
+            original = file.read_bytes()
+            file.write_bytes(original + b'x')
+            with self.assertRaisesRegex(ValueError, 'primer inputs differ'):
+                self.check()
+            file.write_bytes(original)
+        (folder/'test.cara-pso1.firstdraw1').unlink()
+        with self.assertRaisesRegex(ValueError, 'primer seed'):
+            self.check()
+
     def test_secondary_override(self):
         plan = self.b/'PLAN.json'
         key = 'CARA_FASTINTERP_SECONDARY_LINK'
