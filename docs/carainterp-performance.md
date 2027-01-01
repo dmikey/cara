@@ -330,3 +330,28 @@ A private RGBA8 conversion uses NEON to reorder 8×8 tiled pixels and reverse co
 | 1200×720 | 725.94 → 89.60 | 756.32 → 100.10 |
 
 These are M1 CPU medians over 20 interleaved batches per implementation, each averaging 32 repeated conversions of the same buffers after warmup. The test compared full buffers after both paths ran. It excludes GL driver uploads and GPU work. Game frequency, A15 throughput and battery impact require separate measurements.
+
+A separate A15 instrumentation run using a fresh Luigi route found 340 complete RGBA8 tiles (87,040 bytes) across four ranges on only two of 960 refreshes. Refresh 531 accounted for 336 tiles and refresh 626 for four. There were no RGBA8 writebacks. All eight guest-work windows matched the reference. Temperature stayed nominal while charging. This low coverage limits the opportunity on this route, so the NEON experiment remains private.
+
+### Private vertex processing tests
+
+A value-only bounds reduction passed 24,579 comparisons against the original iterator-based implementation plus an empty-input rejection. A15 emitted unsigned vector min and max. A separate indexed triangle-list path widens complete triples on cache misses, retaining the full source range for cache validation. It passed 19,932 sanitizer cases against the original primitive assembler, including 4,896 indexed lists. A15 emitted vector widening for both byte and halfword indices. Both changes compiled together for A15. Their effect when index caching is active requires game testing.
+
+### SE3 ordered upload reuse and prepared index cache
+
+One 960-refresh Luigi pair ran control first with separate fresh save directories and 64 MiB upload banks. The phone was charging and remained nominal in both runs. The candidate enabled ordered upload reuse and prepared index caching together. Both completed all 960 refreshes. All eight guest-work windows and both LCD hashes at 600 and 960 matched. The lower LCD at 600 was uniform. Both were populated at 960.
+
+| Metric | Control | Both enabled |
+|---|---:|---:|
+| Refreshes per second | 51.03 | 57.21 |
+| Mean wall ms | 19.593 | 17.478 |
+| Emulation thread ms | 13.309 | 11.130 |
+| Wall p99 ms | 26.075 | 25.472 |
+| Worst ms at refresh 531 | 59.488 | 57.354 |
+| Refreshes over 25 ms | 20 | 10 |
+| Uploaded MB, decimal | 3,549.36 | 140.61 |
+| Upload ms per refresh | 1.145 | 0.093 |
+| End footprint MiB | 530.66 | 555.36 |
+| Audio underrun callbacks | 209 / 1,206 | 66 / 1,077 |
+
+The cache hit 424,800 of 426,415 lookups. Avoiding repeated work can leave very little for a faster cache-miss handler on this route. The comparison cannot separate the two changes or rule out warmup effects. Repeat with reversed order, other scenes and longer thermal observation before enabling on smaller devices. No battery result is available.
