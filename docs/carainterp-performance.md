@@ -355,3 +355,27 @@ One 960-refresh Luigi pair ran control first with separate fresh save directorie
 | Audio underrun callbacks | 209 / 1,206 | 66 / 1,077 |
 
 The cache hit 424,800 of 426,415 lookups. Avoiding repeated work can leave very little for a faster cache-miss handler on this route. The comparison cannot separate the two changes or rule out warmup effects. Repeat with reversed order, other scenes and longer thermal observation before enabling on smaller devices. No battery result is available.
+
+### SE3 reverse order and isolated caches
+
+Repeating with both caches first and the control second produced 57.46 versus 50.93 refreshes/s. At refresh 531 the candidate took 60.60 ms versus 56.44 ms, so the opening hitch remains. Two additional runs enabled one cache at a time. The table averages the two orders where available.
+
+| Configuration | Runs | Refreshes/s | Emulation thread ms | End MiB |
+|---|---:|---:|---:|---:|
+| Neither | 2 | 50.98 | 13.294 | 530.76 |
+| Prepared indices | 1 | 55.76 | 11.527 | 532.25 |
+| Ordered upload reuse | 1 | 51.97 | 12.917 | 553.49 |
+| Both | 2 | 57.33 | 11.065 | 554.87 |
+
+All six 960-refresh runs matched all eight guest-work windows and both LCD captures. The phone stayed nominal while charging. Speaker volume was zero, so callback counts cannot establish audible quality. Prepared indices alone accounted for most of the observed benefit on this route. The end footprint difference of 1.49 MiB is scene-specific. Long runs, other games and pressure testing remain open before changing phone defaults.
+
+### Combined vertex bounds and triangle-list replay
+
+With caching enabled, a private M1 pair per game compared the same replay harness and shared objects with only the rasterizer rebuilt. Kirby ran control first and Link ran candidate first. Both matched the reference ledger and original dual-screen checkpoints at 100% guest timing with zero skipped draws.
+
+| Game | Process CPU ms | Emulation thread ms | Wall p99 ms |
+|---|---:|---:|---:|
+| Kirby | 6.697 → 6.522 | 6.271 → 6.105 | 18.501 → 18.422 |
+| Link | 6.495 → 6.341 | 6.079 → 5.932 | 18.001 → 18.307 |
+
+Link p99 rose while average CPU fell. These samples do not establish sustained gains or isolate either change. Both experiments remain private.
