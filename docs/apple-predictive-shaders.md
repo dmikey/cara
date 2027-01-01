@@ -2,6 +2,8 @@
 
 Use **Settings → Shaders → Predictive Shader Compilation** in the Mac OpenGL build or **Settings → Display → Predictive Shader Compilation** on iPhone and iPad. Reopen the game after saving. Automatic game tuning is the default for new settings. On Mac, choose Automatic, On or Off in the shader menu. Existing explicit On and Off settings are preserved. Automatic only enables prediction on tested hardware and game settings. No Mac profile qualifies yet. On iPhone and iPad, turn off Automatic game tuning to reveal the manual switch. Keep the speed limit enabled so the frame pacer can offer spare time.
 
+On iPhone SE (third generation), Automatic game tuning also enables prepared vertex indices for the tested Luigi title (0004000000055F00) on OS build 24B156. Use CaraInterp, GLES hardware shaders, 1× resolution, fixed 100% clock and speed, no skipping, and no LCD effects, stereo or custom textures. Accuracy mode supplies the clock, speed and skip settings. Reopen the game after changes. This profile leaves shader prediction and upload reuse unchanged. A memory warning disables vertex reuse until renderer recreation. See the [SE3 measurements](carainterp-performance.md#longer-se3-prepared-index-check-and-memory-pressure).
+
 The first play records shader pairs as Cara encounters them. Later sessions can prepare matching pairs from the local archive before the next draw. New effects can still pause the game on first use. A matching archive does not guarantee the driver has finished compiling its internal pipelines.
 
 ## Cache controls

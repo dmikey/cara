@@ -398,3 +398,11 @@ A fresh 1,800-refresh Luigi comparison ran prepared indices first, then the cont
 The phone was charging. The control reached fair thermal state at the final two samples. The candidate stayed nominal. During refreshes 601–1200, both nominal, mean wall time fell from 23.474 to 19.708 ms. This is one short comparison on one title. Full speed, other games and battery savings remain unproven. The SE3 default is unchanged.
 
 Separately, 746cde57 releases CPU vertex snapshots and prepared indices on iOS memory warnings at an active or paused renderer boundary. It preserves GL storage and outstanding immutable leases and disables reuse until the renderer is recreated. A cross-thread test sent 10,000 warnings. Sanitizers and 32,343 upload-order checks passed. Device memory relief has not been measured.
+
+### SE3 automatic tuning and thermal limits
+
+Automatic game tuning now selects prepared indices for the measured Luigi title and SE3 OS build at 1× with fixed 100% timing and no skipping. The selection belongs to the new renderer instance. Explicit index settings and manual tuning take precedence. The automatic decision passed host eligibility checks and an iOS link. The phone measurements enabled the same cache by diagnostic override. The automatic menu path still needs physical confirmation.
+
+In a separate 1,800-refresh test with both caches, the SE3 reached 57.12 refreshes/s, 11.694 ms emulation-thread CPU, 20.912 ms wall p99 and 585.61 MiB terminal footprint. All 15 windows and both LCD checkpoints matched. Underruns remained at 122 of 2,018 callbacks. Thermal state went from nominal to fair.
+
+The longer combined trial stopped at serious thermal state at refresh 2880. The first 24 windows and both LCDs at 2399 matched the historical control. In the heavy section at 2401–2760, mean wall time was 22.328 ms versus 30.677 ms historically, with 21.154 ms on the emulation thread and 3.481 ms in draw submission. Different driver warmth, thermal state and instrumentation limit the comparison. No final audio result or 3000 capture was available. Upload reuse stays experimental on SE3.

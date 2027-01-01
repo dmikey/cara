@@ -10,6 +10,7 @@ struct WarmupProfile {
 };
 enum class Decision {
     Predict,
+    PreparedIndices,
     UnsupportedCPU,
     Resolution,
     SpeedLimit,
@@ -34,6 +35,10 @@ constexpr Decision Evaluate(std::uint64_t title, std::string_view hardware, std:
     if (!fixed || clock != 100) return Decision::GuestClock;
     if (skipping) return Decision::FrameSkip;
     if (effects) return Decision::DisplayEffects;
+    // SE3 Luigi replays qualified the prepared index cache independently.
+    // Leave upload shadows and driver warmup on their existing policies.
+    if (title == 0x0004000000055F00ULL && hardware == "iPhone14,6")
+        return os_build == "24B156" ? Decision::PreparedIndices : Decision::OSBuild;
     bool matched_title_and_device = false;
     for (auto profile : profiles) {
         if (title != profile.title || hardware != profile.hardware) continue;
@@ -45,6 +50,7 @@ constexpr Decision Evaluate(std::uint64_t title, std::string_view hardware, std:
 
 constexpr std::string_view Reason(Decision decision) {
     switch (decision) {
+    case Decision::PreparedIndices: return "measured vertex index caching";
     case Decision::Predict: return "measured shader preparation";
     case Decision::UnsupportedCPU: return "CPU backend differs from measured profile";
     case Decision::Resolution: return "resolution differs from measured profile";

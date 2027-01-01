@@ -2428,7 +2428,7 @@ static std::filesystem::path PedometerHistoryPath() {
 #ifdef CARA_IOS
     const BOOL automatic=[displayDefaults objectForKey:@"predictiveGLES"]==nil;
     [display addObject:@{@"title":@"Automatic game tuning", @"symbol":@"wand.and.stars",
-        @"subtitle":@"Use tested shader settings for this game and device. Other games keep their usual settings.",
+        @"subtitle":@"Use tested graphics settings for this game and device. Reopen the game after changes.",
         @"value":@(automatic),@"change":^(BOOL enabled) {
             if (enabled) [displayDefaults removeObjectForKey:@"predictiveGLES"];
             else [displayDefaults setBool:NO forKey:@"predictiveGLES"];
@@ -3975,7 +3975,8 @@ static std::filesystem::path PedometerHistoryPath() {
                     }
                 }
 #endif
-                return system.LoadWithTitleSettings(*emuWindow,rom,[&](u64 title) {
+                bool prepareIndices = false;
+                const auto loadResult = system.LoadWithTitleSettings(*emuWindow,rom,[&](u64 title) {
 #if defined(CARA_IOS) && defined(CARA_IOS_GLES)
                     if (!s.use_gles || !s.use_hw_shader || target_frames ||
                         std::getenv("CARA_IOS_PREDICTIVE_GLES") || std::getenv("CARA_IOS_PIPELINE_CACHE") ||
@@ -3994,6 +3995,11 @@ static std::filesystem::path PedometerHistoryPath() {
                         !self->adaptiveCPU.load(),self->fixedGuestClock.load(),emuWindow->adaptiveFrameSkip,
                         options.lcd || options.smooth || options.stereo || s.custom_textures);
                     LOG_INFO(Frontend,"Automatic tuning: {}",Cara::Tuning::Reason(tuning));
+                    if (tuning==Cara::Tuning::Decision::PreparedIndices) {
+                        const char* packed = std::getenv("CARA_GPU_PACKED_INPUTS");
+                        prepareIndices = packed && std::strcmp(packed, "1")==0 &&
+                                         !std::getenv("CARA_VERTEX_INDEX_CACHE");
+                    }
                     if (tuning==Cara::Tuning::Decision::Predict) {
                         OpenGL::ShaderProgramManager::SetPredictiveWarmup(true);
                         s.use_shader_cache=true;
@@ -4001,6 +4007,17 @@ static std::filesystem::path PedometerHistoryPath() {
                     }
 #endif
                 });
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+                // The load callback precedes renderer construction. Apply once to
+                // this instance only, before the first run loop, without setenv.
+                if (prepareIndices && loadResult==Core::System::ResultStatus::Success) {
+                    if (auto* gl=dynamic_cast<OpenGL::RasterizerOpenGL*>(VideoCore::Rasterizer()))
+                        gl->EnableProfiledIndexCache();
+                }
+#else
+                (void)prepareIndices;
+#endif
+                return loadResult;
             };
             auto result=[&] {
                 if (![url.pathExtension.lowercaseString isEqual:@"7z"])

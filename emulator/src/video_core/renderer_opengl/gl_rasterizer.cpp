@@ -1496,7 +1496,7 @@ bool RasterizerOpenGL::PrepareIOSVertices(bool is_indexed) {
     }();
     bool cache_enabled = cache_requested;
 #ifdef CARA_IOS
-    cache_enabled &= ios_vertex_pressure.AllowsReuse();
+    cache_enabled = (cache_enabled || ios_profiled_index_cache) && ios_vertex_pressure.AllowsReuse();
 #endif
     static const bool pair_probe_enabled = [] {
         const char* value = std::getenv("CARA_GPU_LIT_PAIR_PROBE");

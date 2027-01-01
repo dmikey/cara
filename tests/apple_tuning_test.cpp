@@ -25,4 +25,13 @@ static_assert(Evaluate(title+1, hardware, os_build, true, 1, true, 100, true, 10
 static_assert(Evaluate(title, hardware, "older", true, 1, true, 100, true, 100, false, false)==Decision::OSBuild);
 static_assert(Evaluate(title, hardware, os_build, true, 2, true, 100, true, 100, false, false)==Decision::Resolution);
 static_assert(Reason(Decision::NoMeasuredProfile)=="no measured profile for this title and device");
+constexpr auto se3 = "iPhone14,6";
+constexpr auto build = "24B156";
+static_assert(Evaluate(title, se3, build, true, 1, true, 100, true, 100, false, false)==Decision::PreparedIndices);
+static_assert(!Predict(title, se3, build, true, 1, true, 100, true, 100, false, false));
+static_assert(Evaluate(title, se3, "other", true, 1, true, 100, true, 100, false, false)==Decision::OSBuild);
+static_assert(Evaluate(title+1, se3, build, true, 1, true, 100, true, 100, false, false)==Decision::NoMeasuredProfile);
+static_assert(Evaluate(title, se3, build, true, 3, true, 100, true, 100, false, false)==Decision::Resolution);
+static_assert(Evaluate(title, se3, build, true, 1, true, 100, true, 100, true, false)==Decision::FrameSkip);
+static_assert(Evaluate(title, se3, build, true, 1, true, 100, true, 100, false, true)==Decision::DisplayEffects);
 int main() {}
