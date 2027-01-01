@@ -25,37 +25,38 @@ static void CheckWorkerLifetime() {
     struct Renderer {
         IOSVertexMemoryPressure pressure;
         const bool automatic = ScopedPreparedIndices::Requested();
+        const bool uploads = ScopedPreparedIndices::OrderedUploadsRequested();
     };
-    CHECK(!Renderer{}.automatic);
+    CHECK(!Renderer{}.automatic && !Renderer{}.uploads);
     {
         ScopedPreparedIndices session;
-        CHECK(!Renderer{}.automatic);
+        CHECK(!Renderer{}.automatic && !Renderer{}.uploads);
         const auto load = [&] {
-            session.Request();
+            session.Request(true);
             return Renderer{};
         };
         const auto initial = load();
-        CHECK(initial.automatic);
+        CHECK(initial.automatic && initial.uploads);
         for (int i = 0; i < 4; ++i)
-            CHECK(Renderer{}.automatic); // reset, load, rollback, rewind
-        std::thread unrelated([] { CHECK(!Renderer{}.automatic); });
+            CHECK(Renderer{}.automatic && Renderer{}.uploads); // reset, load, rollback, rewind
+        std::thread unrelated([] { CHECK(!Renderer{}.automatic && !Renderer{}.uploads); });
         unrelated.join();
         {
             ScopedPreparedIndices nested;
-            CHECK(!Renderer{}.automatic);
+            CHECK(!Renderer{}.automatic && !Renderer{}.uploads);
         }
-        CHECK(Renderer{}.automatic);
+        CHECK(Renderer{}.automatic && Renderer{}.uploads);
         IOSVertexMemoryPressure::Notify();
-        CHECK(!Renderer{}.automatic);
+        CHECK(!Renderer{}.automatic && !Renderer{}.uploads);
     }
-    CHECK(!Renderer{}.automatic);
+    CHECK(!Renderer{}.automatic && !Renderer{}.uploads);
     {
         ScopedPreparedIndices next;
-        CHECK(!Renderer{}.automatic);
+        CHECK(!Renderer{}.automatic && !Renderer{}.uploads);
         next.Request();
-        CHECK(Renderer{}.automatic);
+        CHECK(Renderer{}.automatic && !Renderer{}.uploads);
     }
-    CHECK(!Renderer{}.automatic);
+    CHECK(!Renderer{}.automatic && !Renderer{}.uploads);
 }
 
 int main() {

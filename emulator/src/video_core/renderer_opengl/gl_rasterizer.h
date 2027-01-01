@@ -343,6 +343,7 @@ private:
 #ifdef CARA_IOS
     IOSVertexMemoryPressure ios_vertex_pressure;
     const bool ios_profiled_index_cache = ScopedPreparedIndices::Requested();
+    const bool ios_profiled_uploads = ScopedPreparedIndices::OrderedUploadsRequested();
 #endif
     bool PrepareIOSVertices(bool is_indexed);
     bool CaptureNativeNearestBorrow(bool indexed);

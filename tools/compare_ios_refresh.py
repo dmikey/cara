@@ -230,7 +230,12 @@ DRAW_COSTS = ('owner_cpu', 'process_cpu', 'draw_submit', 'stream_map', 'stream_u
               'uniform_upload', 'draw_lut_upload', 'present')
 
 
-def draw_rows(root, times, ledger, report):
+UPLOAD_FIELDS = ('vertex_upload_bytes', 'vertex_upload_reused_bytes',
+                 'vertex_gl_subimage_calls', 'vertex_upload_reused_textures')
+
+
+def draw_rows(root, times, ledger, report, verify_uploads=False):
+    uploads = dict.fromkeys(UPLOAD_FIELDS, 0)
     costs = dict.fromkeys(DRAW_COSTS, 0)
     windows = iter(ledger)
     window = next(windows)
@@ -260,16 +265,29 @@ def draw_rows(root, times, ledger, report):
                     ns = int(row[key + '_ns'])
                     require(ns >= 0, f"negative {key} sample at {i}")
                     costs[key] += ns
+            if verify_uploads:
+                # The one-call-per-texture invariant is specific to this
+                # pooled subimage path. Reject fallback and orphan uploads.
+                require(row['vertex_upload_fallbacks'] == '0' and
+                        row['vertex_gl_image_calls'] == row['vertex_storage_allocations'],
+                        f"unsupported upload path at {i}")
+                counters = tuple(int(row[k]) for k in UPLOAD_FIELDS)
+                require(min(counters) >= 0, f"negative upload counter at {i}")
+                for k, v in zip(UPLOAD_FIELDS, counters):
+                    uploads[k] += v
+                values += (sum(counters[:2]), sum(counters[2:]), int(row['vertex_storage_allocations']))
             yield values
         require(window is None, "incomplete draw windows")
         require(next(reader, None) is None, "extra draw interval")
+    if verify_uploads:
+        report['uploads'] = uploads
     if report['host_cpu_timing']:
         require(costs['owner_cpu'] and costs['process_cpu'], 'missing host CPU samples')
         report['cpu_ms_per_refresh'] = {k: costs[k] / len(times) / 1e6 for k in DRAW_COSTS[:2]}
         report['elapsed_ms_per_refresh'] = {k: costs[k] / len(times) / 1e6 for k in DRAW_COSTS[2:]}
 
 
-def compare(reference, candidate, width=120):
+def compare(reference, candidate, width=120, verify_uploads=False):
     plan, key, ledger, before, baseline = _load_run(reference, width)
     other, other_key, other_ledger, after, trial = _load_run(candidate, width)
     require(plan==other and key==other_key, "plan, title, display or draw mismatch")
@@ -279,14 +297,14 @@ def compare(reference, candidate, width=120):
                 'primer comparison requires predictive shader caching')
         require(primer_inputs(reference) == primer_inputs(candidate), 'primer inputs differ')
     compared = 0
-    if any(before['tuning'][k] != after['tuning'][k] for k in DRAW_SWITCHES):
+    if verify_uploads or any(before['tuning'][k] != after['tuning'][k] for k in DRAW_SWITCHES):
         require(ledger and other_ledger and all(report['probes'][k] == '1'
                 for report in (before, after)
                 for k in ('CARA_HITCH_BREAKDOWN', 'CARA_RENDER_BOOKKEEPING_PROFILE')),
                 'draw comparison requires full per-refresh bookkeeping')
         require(before['host_cpu_timing'] == after['host_cpu_timing'], 'host CPU probe mismatch')
-        pairs = zip_longest(draw_rows(reference, baseline, ledger, before),
-                            draw_rows(candidate, trial, other_ledger, after))
+        pairs = zip_longest(draw_rows(reference, baseline, ledger, before, verify_uploads),
+                            draw_rows(candidate, trial, other_ledger, after, verify_uploads))
         for compared, (a, b) in enumerate(pairs, 1):
             require(a == b, f"draw ledger mismatch at {compared}")
     n = before['refreshes']
@@ -318,6 +336,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('reference', type=Path)
     parser.add_argument('candidate', type=Path)
+    parser.add_argument('--verify-uploads', action='store_true',
+                        help='check per-refresh pooled upload bytes and texture counts including reuse')
     parser.add_argument('--width', type=int, default=120)
     try:
         print(json.dumps(compare(**vars(parser.parse_args())), indent=2))

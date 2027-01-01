@@ -4016,9 +4016,11 @@ static std::filesystem::path PedometerHistoryPath() {
                         const char* packed = std::getenv("CARA_GPU_PACKED_INPUTS");
                         if (packed && std::strcmp(packed, "1")==0 &&
                             !std::getenv("CARA_VERTEX_INDEX_CACHE")) {
-                            preparedIndices.Request();
-                            if (!std::getenv("CARA_VERTEX_UPLOAD_REUSE") &&
-                                !std::getenv("CARA_VERTEX_UPLOAD_ORDER_REUSE"))
+                            const bool automaticUploads = !std::getenv("CARA_VERTEX_UPLOAD_REUSE") &&
+                                !std::getenv("CARA_VERTEX_UPLOAD_ORDER_REUSE");
+                            preparedIndices.Request(automaticUploads &&
+                                !std::getenv("CARA_FASTINTERP_CACHE_ENTRIES"));
+                            if (automaticUploads)
                                 decodedCache.Request(&OpenGL::ScopedPreparedIndices::Requested);
                         }
                     }

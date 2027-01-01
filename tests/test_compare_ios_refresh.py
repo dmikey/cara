@@ -276,3 +276,23 @@ class RefreshTest(unittest.TestCase):
         csv.write_text(csv.read_text().replace(',3000000,', ',-1,'))
         with self.assertRaisesRegex(ValueError, 'negative process_cpu'):
             self.check()
+
+    def test_pooled_uploads(self):
+        from tools.compare_ios_refresh import UPLOAD_FIELDS
+        _, header, rows = self.draw_fixture()
+        header += ',vertex_gl_image_calls,vertex_storage_allocations,vertex_upload_fallbacks,' + ','.join(UPLOAD_FIELDS)
+        rows[-1] = rows[-1][:-1] + '4'
+        for root, suffix in [(self.a, ',0,128,0,2,0'), (self.b, ',0,32,96,1,1')]:
+            path = root/'data/hitch-breakdown.csv'
+            path.write_text('\n'.join([header] + [r + ',0,0' + suffix for r in rows]))
+        report = compare(self.a, self.b, 2, verify_uploads=True)
+        self.assertEqual(report['draw_rows_compared'], 4)
+        self.assertEqual(report['candidate']['uploads']['vertex_upload_reused_bytes'], 384)
+        original = path.read_text()
+        for bad, error in [(',0,32,95,1,1', 'draw ledger mismatch'),
+                           (',0,32,96,1,0', 'draw ledger mismatch'),
+                           (',1,32,96,1,1', 'unsupported upload'),
+                           (',0,-1,129,1,1', 'negative upload')]:
+            path.write_text(original.replace(',0,32,96,1,1', bad, 1))
+            with self.assertRaisesRegex(ValueError, error):
+                compare(self.a, self.b, 2, verify_uploads=True)

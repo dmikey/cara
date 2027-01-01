@@ -54,7 +54,14 @@ public:
     ScopedPreparedIndices(const ScopedPreparedIndices&) = delete;
     ScopedPreparedIndices& operator=(const ScopedPreparedIndices&) = delete;
 
-    void Request() { requested = true; }
+    void Request(bool include_uploads = false) {
+        requested = true;
+        ordered_uploads = include_uploads;
+    }
+
+    static bool OrderedUploadsRequested() {
+        return Requested() && active->ordered_uploads;
+    }
 
     // Consult only during construction. A warning disables the automatic
     // choice even for a replacement renderer in the same game session.
@@ -68,6 +75,7 @@ private:
     ScopedPreparedIndices* const previous;
     const std::uint64_t generation = IOSVertexMemoryPressure::Generation();
     bool requested = false;
+    bool ordered_uploads = false;
 };
 
 } // namespace OpenGL

@@ -1263,7 +1263,11 @@ bool RasterizerOpenGL::PrepareIOSPackedVertices(const IOSVertexInputLayout& layo
         using namespace PackedPoolObserver;
         auto& t=packed_pool_observation;
         const auto enabled=[](const char* key) {const auto* v=std::getenv(key); return v && std::strcmp(v,"1")==0;};
-        if (!enabled("CARA_VERTEX_UPLOAD_REUSE") || !enabled("CARA_VERTEX_UPLOAD_ORDER_REUSE")) t.state=State::PolicyOff;
+        bool ordered = enabled("CARA_VERTEX_UPLOAD_REUSE") && enabled("CARA_VERTEX_UPLOAD_ORDER_REUSE");
+#ifdef CARA_IOS
+        ordered = (ordered || ios_profiled_uploads) && ios_vertex_pressure.AllowsReuse();
+#endif
+        if (!ordered) t.state=State::PolicyOff;
         else if (!ios_cached_index_data) t.state=State::ColdIndex;
         else {
             const auto frame=VideoCore::GetCurrentFrame();
@@ -1794,7 +1798,7 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
         return value && std::strcmp(value, "1") == 0;
     }();
     const bool input_self_equal = self_equal_enabled && bool(ios_packed_snapshot_lease);
-    static const bool order_reuse_enabled = [] {
+    static const bool order_reuse_requested = [] {
         const char* value = std::getenv("CARA_VERTEX_UPLOAD_ORDER_REUSE");
         return value && std::strcmp(value, "1") == 0;
     }();
@@ -1803,8 +1807,10 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
         return value && std::strcmp(value, "1") == 0;
     }();
     bool upload_reuse_enabled = upload_reuse_requested;
+    bool order_reuse_enabled = order_reuse_requested;
 #ifdef CARA_IOS
-    upload_reuse_enabled &= ios_vertex_pressure.AllowsReuse();
+    upload_reuse_enabled = (upload_reuse_enabled || ios_profiled_uploads) && ios_vertex_pressure.AllowsReuse();
+    order_reuse_enabled |= ios_profiled_uploads;
 #endif
     const unsigned index_rows = static_cast<unsigned>(input_indices.size() /
         (IOS_VERTEX_INPUT_WIDTH * (ios_lit_pair_vertex_reuse ? 2 : 1)));

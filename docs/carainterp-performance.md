@@ -825,3 +825,47 @@ On M1 a separate private shortcut for four adjacent ARM shift and arithmetic
 patterns preserved 3,002 guest rows and five dual-screen captures in Luigi.
 Over refreshes 301–3000 emulation-thread CPU rose from 18.433 to 18.614 ms
 and wall p99 rose from 30.620 to 31.768 ms. It remains disabled.
+
+### Automatic vertex upload reuse on the SE3
+
+For the measured 1× Luigi profile on iPhone14,6 and OS build 24B156,
+automatic tuning now reuses identical vertex and index uploads alongside
+prepared indices and the 32K decoded cache. The renderer can search unused
+entries in the same upload bank for a byte match. Draw order stays unchanged.
+The choice is scoped to the game worker and survives renderer reconstruction.
+A memory warning disables the automatic policy for the session and drops
+the CPU copies on the next vertex preparation. Explicit cache and upload
+overrides keep their prior behavior.
+
+Two independent pairs used fixed 100% clocks and speed settings, native
+GLES, active audio and 3,000 submitted refreshes. The first used explicit
+32K capacity with the control first. The second exercised automatic tuning
+first, with deferred secondary core storage on both runs. A private control
+switch suppressed only the automatic upload request. The devices started
+nominal and ended fair. There were no skipped or coalesced submissions.
+Both comparisons matched all 3,000 guest and graphics rows, 25 timing
+windows and complete stacked RGBA captures at 960 and 3000.
+
+| Measurement | Explicit control | Explicit reuse | Automatic control | Automatic reuse |
+|---|---:|---:|---:|---:|
+| Emulation-thread CPU ms | 15.039 | 13.179 | 15.012 | 13.312 |
+| Process CPU ms | 16.209 | 14.371 | 16.171 | 14.502 |
+| Submitted refreshes/s | 51.65 | 55.76 | 51.69 | 55.38 |
+| Wall p99 ms | 26.123 | 23.363 | 25.845 | 23.841 |
+| Peak ms | 73.343 | 79.993 | 73.940 | 77.658 |
+| Audio underrun callbacks | 587/3718 | 286/3444 | 588/3714 | 312/3467 |
+| End physical footprint MiB | 668.52 | 714.96 | 605.97 | 652.99 |
+
+Emulation-thread CPU fell 12.4% and 11.3%. The automatic run used 47 MiB
+more memory and its peak rose 3.72 ms. Sustained native speed remains open.
+Upload accounting was identical in both pairs. Vertex upload bytes fell
+from 24,143,975,936 to 335,203,072 and subimage calls from 3,043,788 to
+153,435. These are renderer counters, not physical memory bus measurements.
+The comparison tool's --verify-uploads option checks byte and texture totals
+including reuse on every pooled upload interval. Sanitizer checks covered
+32,343 upload matching cases, cache lifetimes and memory pressure. The
+normal ARM64 app linked without the test controls.
+
+A separate static code layout experiment on M1 matched all 3,002 Luigi
+guest rows and five pairs of screen images. Process CPU rose from 19.633
+to 19.680 ms, with 3.18% more cycles at 2401–2800. It stayed private.
