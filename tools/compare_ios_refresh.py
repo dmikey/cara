@@ -15,8 +15,10 @@ BUDGET = 1000 / RATE
 DIAGNOSTICS = {"CARA_REFRESH_ONLY", "CARA_REFRESH_TIMING", "CARA_FRAME_TIMING",
                "CARA_HOST_CPU_TIMING", "CARA_TIMING_WINDOW_FRAMES", "CARA_MORTON_RUN",
                "CARA_REFRESH_RUN"}
-TUNING = {"CARA_FASTINTERP_CACHE_ENTRIES", "CARA_VERTEX_UPLOAD_ORDER_REUSE", "CARA_VERTEX_UPLOAD_REUSE",
-          "CARA_VERTEX_INDEX_CACHE"}
+PROBES = {"CARA_HITCH_BREAKDOWN", "CARA_RENDER_BOOKKEEPING_PROFILE"}
+PIPELINE = {"CARA_IOS_PIPELINE_CACHE", "CARA_IOS_PREDICTIVE_GLES"}
+TUNING = PIPELINE | {"CARA_FASTINTERP_CACHE_ENTRIES", "CARA_VERTEX_UPLOAD_ORDER_REUSE",
+                     "CARA_VERTEX_UPLOAD_REUSE", "CARA_VERTEX_INDEX_CACHE"}
 
 
 def require(ok, message):
@@ -45,7 +47,7 @@ def summarize(times, width):
                 slowest_excess_ms_per_refresh=max(0, peak/width-BUDGET))
 
 
-def load_run(root, width):
+def _load_run(root, width):
     plan = read(root/'PLAN.json')
     data = root/'data'
     s = read(data/'benchmark-status.json')
@@ -89,6 +91,9 @@ def load_run(root, width):
                   refresh_only=light, thermal_end=s.get('thermal_end'),
                   submitted_hz=n/s['elapsed_seconds'],
                   tuning={k:plan.get(k) for k in sorted(TUNING)})
+    report['probes'] = {k: plan.get(k) for k in sorted(PROBES)}
+    require(all(plan.get(k, '0') in ('0', '1') for k in PROBES | PIPELINE),
+            'invalid probe or pipeline switch')
     ledger = []
     if light:
         require(not (data/'frame-timing.json').exists(), "unexpected full timing report")
@@ -108,8 +113,12 @@ def load_run(root, width):
     identity = tuple(s[k] for k in ('title_id','internal_resolution_scale','presentation_mode',
                                      'host_presentation_clock','factor_3d_percent','new_3ds',
                                      'gpu_vertex_draws','gpu_vertices','cpu_vertex_draws'))
-    return ({k:v for k,v in plan.items() if k not in DIAGNOSTICS | TUNING},
-            identity, ledger, report)
+    return ({k:v for k,v in plan.items() if k not in DIAGNOSTICS | PROBES | TUNING},
+            identity, ledger, report, times)
+
+
+def load_run(root, width):
+    return _load_run(root, width)[:4]
 
 
 def capture(root, frame, final):
@@ -124,8 +133,8 @@ def capture(root, frame, final):
 
 
 def compare(reference, candidate, width=120):
-    plan, key, ledger, before = load_run(reference, width)
-    other, other_key, other_ledger, after = load_run(candidate, width)
+    plan, key, ledger, before, baseline = _load_run(reference, width)
+    other, other_key, other_ledger, after, trial = _load_run(candidate, width)
     require(plan==other and key==other_key, "plan, title, display or draw mismatch")
     n = before['refreshes']
     start = int(plan['CARA_GLES_PARITY_START'])
@@ -136,6 +145,18 @@ def compare(reference, candidate, width=120):
                 f"dual-screen mismatch at {frame}")
     if ledger and other_ledger:
         require(ledger==other_ledger, "guest ledger mismatch")
+    # Independently selected maxima may describe entirely different scenes.
+    # Compare both runs at each selected interval and at each peak refresh.
+    for report, times in ((before, baseline), (after, trial)):
+        report['at_reference_peak_ms'] = times[before['peak_refresh']-1]
+        report['at_candidate_peak_ms'] = times[after['peak_refresh']-1]
+        for label, source in (('reference', before), ('candidate', after)):
+            start, end = source['slowest_window']
+            window = times[start-1:end]
+            report['at_' + label + '_window'] = dict(
+                first=start, last=end, mean_ms=sum(window)/width,
+                p99_ms=sorted(window)[math.ceil(width*.99)-1],
+                above_native_budget=sum(t > BUDGET for t in window))
     return dict(guest_windows_compared=min(len(ledger),len(other_ledger)),
                 captures_compared=count+1, reference=before, candidate=after)
 

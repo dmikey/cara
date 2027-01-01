@@ -68,6 +68,27 @@ class RefreshTest(unittest.TestCase):
         (self.b/'data/frame-timing.json').unlink()
         self.assertEqual(self.check()['guest_windows_compared'],0)
 
+    def test_matching_intervals(self):
+        p = self.b/'PLAN.json'
+        plan = dict(json.loads(p.read_text()), CARA_IOS_PIPELINE_CACHE='1',
+                    CARA_IOS_PREDICTIVE_GLES='1', CARA_RENDER_BOOKKEEPING_PROFILE='1')
+        write(p, plan)
+        (self.b/'data/refresh-timing.csv').write_text(
+            'refresh,elapsed_ns\n1,40000000\n2,17000000\n3,8000000\n4,5000000\n')
+        result = self.check()
+        a, b = result['reference'], result['candidate']
+        self.assertEqual(b['at_reference_peak_ms'], 8)
+        self.assertEqual(b['at_candidate_peak_ms'], 40)
+        self.assertEqual(b['at_reference_window'], dict(first=2, last=3, mean_ms=12.5,
+                                                         p99_ms=17, above_native_budget=1))
+        self.assertEqual(b['at_candidate_window']['first'], 1)
+        self.assertEqual(a['at_reference_window']['mean_ms'], 25)
+        self.assertEqual(b['tuning']['CARA_IOS_PIPELINE_CACHE'], '1')
+        self.assertEqual(b['probes']['CARA_RENDER_BOOKKEEPING_PROFILE'], '1')
+        write(p, dict(plan, CARA_IOS_PIPELINE_CACHE='yes'))
+        with self.assertRaisesRegex(ValueError, 'pipeline switch'):
+            self.check()
+
     def test_capacity_override(self):
         p = self.b/'PLAN.json'
         plan = json.loads(p.read_text())

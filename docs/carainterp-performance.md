@@ -487,3 +487,46 @@ With ordered vertex reuse enabled, preparing only core 0 reduced end footprint f
 ### A32 NOP on M1
 
 A private decode pass mapped only unconditional 0xe320f000 to the existing NOP handler after tick and flag analysis. It retained the original single-step decoder. The test suite covered 4,120 differential cases. The hot block containing this instruction accounted for 10,712,474 weighted entries. All 3,002 guest rows and five dual-screen pairs matched in a candidate-first Luigi replay. Over refreshes 301–3000, emulation-thread CPU barely changed at 18.650 versus 18.643 ms and wall p99 increased from 31.668 to 32.246 ms. Retired instructions fell from 184.966 to 184.456 million per refresh over 2401–2800. The isolated shortcut remains experimental.
+
+### SE3 hitch diagnosis with full counters
+
+A private 1,800-refresh Luigi replay on A15 sampled wall, emulation-thread and process CPU time per refresh, along with nested renderer timings. The 32K configuration used prepared indices and ordered upload reuse at 100% guest clock and speed. All 15 guest-work windows and complete stacked images at 960 and 1800 matched the prior full-counter run, with no skipped or coalesced submissions. All 30 thermal samples were nominal. The added counters can affect timing. The scopes overlap, so their times must not be added.
+
+| Measurement | Refresh 531 | Refresh 538 | Mean over 1015–1134 |
+|---|---:|---:|---:|
+| Wall ms | 78.863 | 39.440 | 18.218 |
+| Emulation-thread CPU ms | 53.457 | 28.490 | 16.860 |
+| Process CPU ms | 59.932 | 30.285 | 18.504 |
+| Shader compile/link calls | 61 | 32 | 0 |
+| Shader compilation ms | 29.514 | 17.136 | 0 |
+| Draw ms | 57.608 | 28.749 | 6.301 |
+| Draw submission ms | 9.899 | 6.113 | 3.007 |
+| Presentation ms | 1.414 | 0.259 | 0.247 |
+
+All 120 refreshes in the sustained interval exceeded the 16.713 ms native budget. GPU draws averaged 813 per refresh. The 1.505 ms mean excess persisted without any shader compilation. The guest execution timer includes graphics work. Neither it nor the emulation-thread timer isolates interpreter time.
+
+The iOS comparison tool now checks both replays at each run's peak and slowest rolling interval. It reports the probe and pipeline settings separately. Verify archive presence and contents independently because identical settings can describe both a first launch and a warm launch.
+
+### Warm shader archive on the same SE3 diagnostic
+
+The first run saved 65 source pairs and no driver binaries. The next run started with only that verified archive in a fresh directory. Both used paced predictive GLES preparation. The warm run linked 42 programs speculatively and reported no late speculative links. All 15 guest-work windows and both stacked RGBA checkpoints matched. Both runs began nominal and ended at fair thermal state.
+
+| Measurement | Learning | Warm |
+|---|---:|---:|
+| Compile/link calls through refresh 530 | 9 | 94 |
+| Compile/link calls at 531–538 | 95 | 10 |
+| Compile/link calls over 1–1800 | 137 | 137 |
+| Refresh 531 ms | 63.526 | 42.739 |
+| Refresh 538 ms | 36.228 | 22.052 |
+| Mean ms over 1015–1134 | 18.268 | 18.309 |
+| Overall p99 ms | 19.991 | 20.357 |
+| Submitted refreshes/s | 58.542 | 58.555 |
+| Audio underrun callbacks | 65 / 1,969 | 66 / 1,969 |
+
+The work moved earlier. The observed peak improved, but p99 and the later sustained interval did not. These trials used experimental vertex reuse and 32K capacity. Do not extrapolate to the default profile or infer battery savings.
+
+A second private build tried up to two programs per pacing interval, checking the same deadline and 2 ms reserve before each attempt. It used the same archive. All 65 programs linked ahead of demand, with no recorded late speculative links. Refresh 1267 fell from 27.404 to 16.996 ms. Refresh 531 rose from 42.739 to 48.971 ms despite zero compile calls in both runs. Overall p99 rose from 20.357 to 22.760 ms and audio underruns rose from 66 to 73. Both captures and all 15 guest windows matched. The second attempt stays disabled.
+
+### M1 terminal compare, NOP and equal branch
+
+A static AArch64 handler for the exact terminal A32 compare against zero, unconditional NOP and BEQ sequence ran 12,553,996 times in a separate count replay. One block accounted for 10,712,474 of those executions. All 3,002 guest ledger rows and both screens at five checkpoints matched in the performance pair and the count replay. Over refreshes 2401–2800 the handler retired 184.404 million instructions per refresh versus 185.153 million in the control, but took 72.475 million cycles versus 69.981 million. Emulation-thread CPU over 301–3000 rose from 19.198 to 20.947 ms. Reversing the order reproduced the slowdown. Emulation-thread CPU went from 18.986 to 19.322 ms and wall p99 went from 34.842 to 35.310 ms. Heavy-scene instructions fell 0.48% while cycles rose 4.21%. Both orders matched all guest rows and captures. The handler remains out of main.
