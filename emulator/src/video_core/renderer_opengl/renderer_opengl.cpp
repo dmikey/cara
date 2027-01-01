@@ -836,6 +836,9 @@ void RendererOpenGL::SwapBuffers() {
     } else {
         OpenGLState::BindDrawFramebuffer(render_window.GetDefaultFramebuffer());
         DrawScreens(layout, render_window.GetIntegerOutputScale() != 0);
+#ifdef CARA_PRIVATE_MOTION
+        Cara::stereo_atlas = stereo_frame;
+#endif
         render_window.SwapBuffers();
     }
     prev_state.Apply();

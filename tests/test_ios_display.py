@@ -87,6 +87,34 @@ int main() {
                       [@[@1,@2,@4,@8] subarrayWithRange:NSMakeRange(0,top+1)]);
             }
             check(rows.count - 1, @"losslessScreenScale", 1, @[@0,@2,@4]);
+            if (cap == 8) {
+                auto choose = [&](NSUInteger row, NSUInteger index) {
+                    void (^select)(NSUInteger) = rows[row][@"choose"];
+                    select(index);
+                };
+                NSArray* toggles = @[@"lcd_color", @"smooth_edges", @"stereo_sbs", @"caraMotionEnabled"];
+                for (unsigned mask = 0; mask < 16; ++mask) {
+                    NSMutableDictionary* expected = [NSMutableDictionary dictionary];
+                    for (unsigned bit = 0; bit < 4; ++bit)
+                        expected[toggles[bit]] = @((mask >> bit) & 1);
+                    [settings addEntriesFromDictionary:expected];
+                    for (unsigned r = 0; r < 4; ++r)
+                        for (unsigned f = 0; f < 3; ++f)
+                            for (unsigned a = 0; a < 4; ++a)
+                                for (unsigned scale = 0; scale < 3; ++scale) {
+                                    choose(0, r);
+                                    choose(1, f);
+                                    choose(2, a);
+                                    choose(3, scale);
+                                    assert(CaraResolution(settings, nil) == r + 1);
+                                    assert([settings[@"gameTextureFilter"] isEqual:@(f)]);
+                                    assert([settings[@"gameTextureAnisotropy"] isEqual:@(1u << a)]);
+                                    assert([settings[@"losslessScreenScale"] isEqual:@(scale * 2)]);
+                                    for (NSString* key in toggles)
+                                        assert([settings[key] isEqual:expected[key]]);
+                                }
+                }
+            }
         }
     }
 }

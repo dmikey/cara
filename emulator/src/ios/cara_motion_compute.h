@@ -25,11 +25,13 @@ struct Compute {
         middle = texture(400*scale,240*scale,MTLPixelFormatBGRA8Unorm);
         return warp && forward && reverse && middle;
     }
-    bool encode(id<MTLCommandBuffer> cmd, id<MTLTexture> a, id<MTLTexture> b) {
+    bool encode(id<MTLCommandBuffer> cmd, id<MTLTexture> a, id<MTLTexture> b, bool stereo=false) {
         if (!cmd || !middle || a.width!=middle.width || (a.height!=middle.height && a.height!=2*middle.height) ||
             a.width!=b.width || a.height!=b.height) return false;
         auto e = [cmd computeCommandEncoder];
         if (!e) return false;
+        const uint32_t eyeWidth=stereo ? 200u : 400u;
+        [e setBytes:&eyeWidth length:sizeof(eyeWidth) atIndex:0];
         [e setComputePipelineState:search];
         for (int i=0;i<2;i++) {
             [e setTexture:i?b:a atIndex:0];
@@ -53,7 +55,7 @@ namespace Cara::Motion {
 // UV origin is lower-left. Only the upper LCD can use the generated image.
 inline void drawPanel(id<MTLRenderCommandEncoder> encoder, id<MTLTexture> atlas,
                       id<MTLTexture> middle, unsigned screen, MTLViewport bounds,
-                      unsigned upscale=1, bool needsStaging=true) {
+                      unsigned upscale=1, bool needsStaging=true, bool stereo=false) {
     if (!atlas || screen>1 || bounds.width<1 || bounds.height<1) return;
     const bool mid=screen==0 && middle!=nil;
     const unsigned scale=unsigned(atlas.width/400);
@@ -66,7 +68,7 @@ inline void drawPanel(id<MTLRenderCommandEncoder> encoder, id<MTLTexture> atlas,
                         dh%(h*stage)==0 && dw/(w*stage)==dh/(h*stage);
     const uint32_t panel[][4]={
         {screen?40u*scale:0u,screen||mid?0u:240u*scale,w*stage,h*stage},
-        {scale,stage,unsigned(upscale>1 && !integral),0},
+        {scale,stage,unsigned(upscale>1 && !integral),unsigned(!screen && stereo)},
         {uint32_t(int32_t(bounds.originX)),uint32_t(int32_t(bounds.originY)),dw,dh}};
     [encoder setViewport:bounds];
     [encoder setFragmentTexture:mid?middle:atlas atIndex:0];

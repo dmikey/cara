@@ -68,7 +68,7 @@ int main(int argc,char** argv) {
         Cara::Motion::Compute flow;
         require(flow.init(gpu,lib,&err,s),"compute pipelines");
         auto render=[&](unsigned lcd,id<MTLTexture> middle,unsigned dw,unsigned dh,
-                        unsigned upscale,bool staging) {
+                        unsigned upscale,bool staging,bool stereo=false) {
             const unsigned stride=dw+8;
             auto t=texture(stride,dh+6,nullptr);
             auto pass=[MTLRenderPassDescriptor renderPassDescriptor];
@@ -79,7 +79,7 @@ int main(int argc,char** argv) {
             auto e=[cmd renderCommandEncoderWithDescriptor:pass];
             [e setRenderPipelineState:pipeline];
             Cara::Motion::drawPanel(e,atlas,middle,lcd,MTLViewport{3,2,double(dw),double(dh),0,1},
-                                    upscale,staging);
+                                    upscale,staging,stereo);
             [e endEncoding];
             complete(cmd);
             Pixels out(stride*(dh+6));
@@ -124,6 +124,78 @@ int main(int argc,char** argv) {
                 ++checked;
             }
         }
+        // Keep one eye unchanged while replacing every sample in the other.
+        // Compare both direction fields and the full midpoint, including seam
+        // pixels, so a hidden cross-eye match cannot pass via warp fallback.
+        auto readField=[&](id<MTLTexture> field) {
+            constexpr unsigned stride=512;
+            auto tmp=[gpu newBufferWithLength:stride*30 options:MTLResourceStorageModeShared];
+            auto cmd=[queue commandBuffer];
+            auto blit=[cmd blitCommandEncoder];
+            [blit copyFromTexture:field sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0,0,0)
+                       sourceSize:MTLSizeMake(50,30,1) toBuffer:tmp destinationOffset:0
+              destinationBytesPerRow:stride destinationBytesPerImage:stride*30];
+            [blit endEncoding];
+            complete(cmd);
+            const auto* bytes=static_cast<const uint64_t*>(tmp.contents);
+            std::vector<uint64_t> values;
+            for (unsigned y=0;y<30;++y)
+                values.insert(values.end(),bytes+y*stride/8,bytes+y*stride/8+50);
+            return values;
+        };
+        auto stereo=[&](id<MTLTexture> from,id<MTLTexture> to) {
+            auto cmd=[queue commandBuffer];
+            require(flow.encode(cmd,from,to,true),"stereo encode");
+            complete(cmd);
+        };
+        stereo(prev,atlas);
+        auto reference=render(0,flow.middle,w,h,1,false,true);
+        auto forward=readField(flow.forward), reverse=readField(flow.reverse);
+        for (unsigned keep:{0u,1u}) @autoreleasepool {
+            Pixels left=a,right=b;
+            for (unsigned y=0;y<h;++y) for (unsigned x=0;x<w;++x) {
+                if (x/(w/2)==keep) continue;
+                left[(y+h)*w+x]=pattern(x+21,y+512);
+                right[(y+h)*w+x]=pattern(x+21-5*s,y+512);
+            }
+            stereo(texture(w,2*h,&left),texture(w,2*h,&right));
+            auto changed=render(0,flow.middle,w,h,1,false,true);
+            auto f=readField(flow.forward), r=readField(flow.reverse);
+            for (unsigned y=0;y<30;++y) for (unsigned x=25*keep;x<25*(keep+1);++x) {
+                const unsigned i=y*50+x;
+                require(f[i]==forward[i] && r[i]==reverse[i],"stereo flow isolation");
+            }
+            unsigned moved=0, interior=0;
+            for (unsigned y=0;y<h;++y) for (unsigned x=w/2*keep;x<w/2*(keep+1);++x) {
+                const unsigned i=(h+1-y)*(w+8)+x+3;
+                require(reference[i]==changed[i],"stereo midpoint isolation");
+                if (x%(w/2)>=16*s && x%(w/2)<w/2-16*s && y>=16*s && y<h-16*s) {
+                    moved+=changed[i]==mid[y*w+x];
+                    ++interior;
+                }
+            }
+            require(moved>interior*.95,"stereo pan accuracy");
+        }
+        // Solid opposing eyes must never create a third color, even at an
+        // exact center tie in an odd-width viewport or a 3x-to-4x stage.
+        auto saved=atlas;
+        Pixels bars=b;
+        for (unsigned y=h;y<2*h;++y) for (unsigned x=0;x<w;++x)
+            bars[y*w+x]=x<w/2 ? 0xff0000ffu : 0xffff0000u;
+        atlas=texture(w,2*h,&bars);
+        stereo(atlas,atlas);
+        for (unsigned dw:{317u,799u,800u,801u,1601u})
+            for (unsigned upscale:{1u,2u,4u}) for (bool generated:{false,true}) @autoreleasepool {
+                auto out=render(0,generated?flow.middle:nil,dw,173,upscale,true,true);
+                for (unsigned y=0;y<173;++y) for (unsigned x=0;x<dw;++x)
+                    require(out[(y+2)*(dw+8)+x+3]==(2*x+1<dw?0xff0000ffu:0xffff0000u),
+                            "stereo seam");
+            }
+        require(render(1,nil,317,191,4,true,false)==render(1,flow.middle,317,191,4,true,true),
+                "bottom never split");
+        atlas=saved;
+        std::printf("%ux stereo eye isolation, pan and seam checks passed\n",s);
+
         std::vector<double> ms;
         for (unsigned i=0;i<9;++i) @autoreleasepool {
             auto cmd=[queue commandBuffer];

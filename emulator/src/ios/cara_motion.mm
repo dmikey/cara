@@ -8,6 +8,7 @@
 #include "cara_motion_clock.h"
 #include "cara_motion_compute.h"
 #include "cara/display_scaling.h"
+#include "cara/lcd_options.h"
 #include <array>
 #include <atomic>
 #include <deque>
@@ -24,6 +25,7 @@ struct Surface {
     GLsync fence = nullptr;
     CGRect rects[2]{};
     unsigned upscale = 1;
+    bool stereo = false;
     double time = 0;
     uint64_t epoch = 0;
     ~Surface() {
@@ -213,6 +215,7 @@ using Frame=std::shared_ptr<Surface>;
         next->fence=nullptr;
         return NO;
     }
+    next->stereo=Cara::stereo_atlas;
     next->upscale=upscale; next->rects[0]=top; next->rects[1]=bottom;
     next->time=CACurrentMediaTime(); next->epoch=epoch;
     _waiting.push_back(next);
@@ -267,7 +270,8 @@ using Frame=std::shared_ptr<Surface>;
         if(next->fence) return;
         _waiting.pop_front();
         if(next->epoch!=epoch) return;
-        generate=_clock.interpolate(next->time-_lastReal,prior && prior->upscale==next->upscale &&
+        generate=_clock.interpolate(next->time-_lastReal,prior && prior->stereo==next->stereo &&
+            prior->upscale==next->upscale &&
             CGRectEqualToRect(prior->rects[0],next->rects[0]) &&
             CGRectEqualToRect(prior->rects[1],next->rects[1]),!_waiting.empty());
         _current=next;
@@ -281,7 +285,7 @@ using Frame=std::shared_ptr<Surface>;
         auto drawable=[self->_surface nextDrawable];
         auto cb=[self->_queue commandBuffer];
         if (!drawable || !cb) {self->_busy=false;[self fallback];return;}
-        if (generate && !self->_compute.encode(cb,prior->texture(),current->texture())) {
+        if (generate && !self->_compute.encode(cb,prior->texture(),current->texture(),current->stereo)) {
             self->_busy=false; [self fallback]; return;
         }
         auto pass=[MTLRenderPassDescriptor renderPassDescriptor];
@@ -314,7 +318,7 @@ using Frame=std::shared_ptr<Surface>;
             const bool mid=generate && i==0;
             drewMidpoint |= mid;
             Cara::Motion::drawPanel(encoder,current->texture(),mid?self->_compute.middle:nil,
-                                    i,panels[i],current->upscale,needsStaging);
+                                    i,panels[i],current->upscale,needsStaging,current->stereo);
         }
         [encoder endEncoding];
         if (epoch!=self->_epoch || !self->_playing || self->_failed || self->_closed) {self->_busy=false;return;}
