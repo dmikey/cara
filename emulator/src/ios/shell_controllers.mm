@@ -1289,7 +1289,7 @@ static UIImage* CaraThemePreview(NSInteger style) {
         }];
         return;
     }
-    visibleSections=[self.sections filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSDictionary* section,NSDictionary* b) { NSString* title=section[@"title"]; if([self->selectedCategory isEqual:@"General"]) return [title isEqual:@"Current game"] || [title isEqual:@"General"] || [title isEqual:@"Recording"]; if([self->selectedCategory isEqual:@"Advanced"]) return [@[@"Play mode",@"Emulation",@"Rendering",@"Shader options",@"Audio"] containsObject:title]; if([self->selectedCategory isEqual:@"Controls"]) {
+    visibleSections=[self.sections filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSDictionary* section,NSDictionary* b) { NSString* title=section[@"title"]; if([self->selectedCategory isEqual:@"General"]) return [title isEqual:@"Current game"] || [title isEqual:@"General"] || [title isEqual:@"Recording"]; if([self->selectedCategory isEqual:@"Advanced"]) return [@[@"Cara Motion",@"Play mode",@"Emulation",@"Rendering",@"Shader options",@"Audio"] containsObject:title]; if([self->selectedCategory isEqual:@"Controls"]) {
         return [title hasSuffix:@"skin"] || [title isEqual:@"Controllers"];
     } if([self->selectedCategory isEqual:@"Library & storage"]) return [title isEqual:@"Game library"] || [title isEqual:@"3DS activity"] || [title isEqual:@"iCloud & Files"]; return [title isEqual:self->selectedCategory]; }]];
     if(!visibleSections.count) visibleSections=@[@{@"title":selectedCategory,@"rows":@[@{@"title":@"Ready to play",@"subtitle":@"Use Emulation to choose a play mode, or Library & storage to add your games.",@"symbol":@"checkmark.circle"}]}];
@@ -1401,7 +1401,18 @@ static UIImage* CaraThemePreview(NSInteger style) {
     values[1].textColor=speed<95?CaraOrange():[UIColor colorWithRed:.75 green:.83 blue:.63 alpha:1];
     self.accessibilityLabel=[NSString stringWithFormat:@"%@ game frames per second, %.0f percent speed, guest CPU %u percent%@",values[0].text,speed,clock,adaptive?@", adaptive":@""];
 }
+#ifdef CARA_PRIVATE_MOTION
+- (void)setMotionCaption:(NSString*)caption {
+    labels[0].adjustsFontSizeToFitWidth=YES;
+    labels[0].minimumScaleFactor=.65;
+    labels[0].text=caption ?: @"FPS";
+    if (caption) self.accessibilityLabel=[self.accessibilityLabel stringByAppendingFormat:@", %@",caption];
+}
+#endif
 - (void)showInactiveGuestClock:(unsigned)clock adaptive:(BOOL)adaptive {
+#ifdef CARA_PRIVATE_MOTION
+    labels[0].text=@"FPS";
+#endif
     values[0].text=@"—"; values[1].text=@"—";
     values[2].text=adaptive?@"AUTO":[NSString stringWithFormat:@"%u%%",clock];
     labels[2].text=@"GUEST CPU";

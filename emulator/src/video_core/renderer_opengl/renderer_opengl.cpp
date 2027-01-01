@@ -1,3 +1,6 @@
+#ifdef CARA_PRIVATE_MOTION
+#include "ios/cara_motion_evidence.h"
+#endif
 #include "video_core/renderer_opengl/gl_backlog_profile.h"
 // Modified for Cara on 2026-11-12; see NOTICE for attribution.
 // Copyright 2014 Citra Emulator Project
@@ -755,6 +758,12 @@ void RendererOpenGL::SwapBuffers() {
     const PAddr right = fb.active_fb == 0 ? fb.address_right1 : fb.address_right2;
     const PAddr left = fb.active_fb == 0 ? fb.address_left1 : fb.address_left2;
     const u64 bytes = u64(fb.stride) * fb.height;
+#ifdef CARA_PRIVATE_MOTION
+    if (Cara::Motion::measureDraws()) {
+        const auto& bottom=GPU::g_regs.framebuffer_config[1];
+        Cara::Motion::audit().finish(left,bottom.active_fb==0?bottom.address_left1:bottom.address_left2);
+    }
+#endif
     stereo_frame = Cara::lcd_options.stereo && fb.address_right1 && fb.address_right2 &&
         right != left && bytes && u64(right) + bytes <= (1ULL << 32) &&
         VideoCore::Memory()->IsValidPhysicalAddress(right) &&

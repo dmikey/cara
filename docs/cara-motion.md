@@ -1,0 +1,41 @@
+# Cara Motion • private evaluation
+
+Keep the guest at full speed with frame skipping off. Test one generated upper-screen midpoint between adjacent originals. The lower screen uses the newest real image every time. Both screens remain authoritative on original frames. The extra display slot can delay the upper original by about 8.33 ms at 120 Hz, plus queue and synchronization costs. The two panels can represent different instants during that slot. A 30 fps title repeating guest frames still has only 30 distinct source images per second.
+
+## Integration
+
+Apply Cara-Motion.patch from the repository root after git apply --check. Configure the existing iOS GLES build with -DCARA_PRIVATE_MOTION=ON. Verify the bundle contains cara_motion.txt and CADisableMinimumFrameDurationOnPhone is true. On a supported iPad, enable Settings → Advanced → Cara Motion → Smooth motion and reopen the game. The session uses native output, 1× rendering, a fixed 100% guest clock, 100% speed and no adaptive frame skipping. Existing preferences remain available when Motion is turned off and the game reopened. The regular build excludes the feature. The private test bundle can opt in by setting CaraMotionTestDefault to true in its Info.plist. A saved switch value overrides that default. CARA_MOTION=1 or 0 overrides both for diagnostics.
+
+The performance bar still shows game FPS. The smaller caption reports the recent delivered presentation rate only when generated images were presented. WAIT means insufficient samples, NATIVE means no midpoint in that interval and GLES indicates fallback. A game may present duplicate frames. Low Power Mode, serious thermal pressure, recording, fast-forward or incompatible renderer settings may disable the path. Restart the game after fallback.
+
+The producer blits to a six-slot Core Video pool. A separate display link polls GL fences without waiting. A serial queue acquires Metal drawables. Bidirectional tile search, local color checks and forward/backward consistency reject uncertain motion and newly revealed pixels. The latest real pixel is the fallback. Matching glyphs are protected heuristically. A backlog favors real frames. History is invalidated across discontinuities. No guest code reads the display clock.
+
+## Reproduce from the patched root
+
+Use a current Apple SDK with MetalFX interpolation headers. Run the GPU test on a Mac with Metal available. Pass the absolute path to the extracted fixtures directory. The probe writes generated.bgra there. MetalFX requires runtime support. Missing MetalFX output means untested.
+
+```sh
+xcrun clang++ -std=c++20 -Iemulator/src tests/cara_motion_test.cpp -o /tmp/cara-clock
+/tmp/cara-clock
+xcrun clang++ -std=c++20 -O2 -fobjc-arc -mmacosx-version-min=15.0 -framework Foundation -framework Metal -framework MetalFX tools/cara_motion_probe.mm -o /tmp/cara-probe
+/tmp/cara-probe emulator/src/ios/cara_motion.metal /absolute/path/to/fixtures
+```
+
+## What is verified
+
+The Apple M1 run in final.log measures native-resolution synthetic inputs. The full airship midpoint scores 1.424 mean absolute RGB levels versus 7.077 holding the newer input. The stationary HUD scored zero. The moving object's revealed edge scored 1.282. Other scene scores use the probe's regions. The compositor checks the expected panel mapping including the generated image and asymmetric lower panel. Its zero mismatches measure placement and fidelity to the supplied textures. They do not establish perfect interpolation. Compute timings exclude display and GLES capture.
+
+The 10-second clock test scheduled 600 originals and 598 midpoints at 120 Hz. At 60 and 90 Hz it scheduled only originals. This is a simulation. Edited iOS units compiled and linked unsigned ARM64 using existing dependency objects. An isolated CMake configure checked the resource rule and plist. A clean signed device build and actual game traces remain outstanding.
+
+## Geometry and MetalFX
+
+The Mac probe projects known 3D geometry with model, view and perspective matrices. It supplies depth and previous-minus-current pixel displacements to MetalFX for camera and object tests. Probe timing includes a copy. The last sample in each sequence is diagnostic. Compare only within each scene. The custom path uses different fixtures and has no depth input.
+
+Run CARA_MOTION_AUDIT=1 separately from timing tests. This private GLES audit samples vertex and index bytes, draw state, shader and uniform changes. It counts repeated or ambiguous candidates and direct framebuffer matches. It cannot recover arbitrary guest shader semantics. Inspect capture paths through render-to-texture, copies, rotation and viewport changes before trusting depth. Check transformed positions across matched draws, reject topology changes and validate depth convention and vector signs against known motion. Separate UI only after verifying pass ordering, alpha and depth behavior. Preserve the original when uncertain. No guessed camera matrices or depth reach the iOS presenter.
+
+## Before enabling for users
+
+1. Compare the same deterministic replay with motion off and on. Require 100% guest speed, zero skipped guest frames, identical original LCD pixels and matching guest state. Check audio drift and touch latency separately.
+2. Verify GL to Metal orientation and channel order with asymmetric markers. Test camera cuts, thin geometry, fast pans, moving text, transparency and independent lower-screen updates.
+3. Measure drawable presentedTime intervals and input-to-photon latency on physical A-series and M-series hardware. Close-time counters can miss in-flight callbacks. Use a trace for exact attribution. Capture sustained power, temperature and frame pacing.
+4. Exercise resize, pause, resume, save restoration, backgrounding, low power, thermal pressure and drawable failure. Require immediate usable GLES fallback and no stale history. Keep this private until those checks pass.

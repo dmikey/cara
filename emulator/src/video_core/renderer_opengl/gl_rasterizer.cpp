@@ -1,3 +1,6 @@
+#ifdef CARA_PRIVATE_MOTION
+#include "ios/cara_motion_evidence.h"
+#endif
 #include "video_core/renderer_opengl/gl_backlog_profile.h"
 #include "cara/quad_uv_plan.h"
 #include "cara/guest_gpu_trace.h"
@@ -1700,6 +1703,23 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
     const GLenum index_format = ios_lit_pair_vertex_reuse ? GL_RG_INTEGER : GL_RED_INTEGER;
     const auto& triangles=IOSTriangles();
     GLuint feedback_program=0;
+#ifdef CARA_PRIVATE_MOTION
+    if (Cara::Motion::measureDraws()) {
+        const auto& regs=Pica::g_state.regs;
+        const auto& fb=regs.framebuffer.framebuffer;
+        const u32 color=fb.GetColorBufferPhysicalAddress();
+        const bool depth=state.depth.test_enabled && fb.GetDepthBufferPhysicalAddress()!=0;
+        const u32 identity[]={color,state.draw.shader_program,u32(regs.pipeline.num_vertices),
+                              u32(ios_indexed_vertex_inputs),u32(is_indexed),u32(depth),u32(state.blend.enabled)};
+        using Cara::Motion::fingerprint;
+        auto key=fingerprint(identity,sizeof(identity));
+        key=fingerprint(input_data,input_bytes,key);
+        key=fingerprint(input_indices.data(),input_indices.size()*sizeof(u16),key);
+        key=fingerprint(&ios_packed_layout,sizeof(ios_packed_layout),key);
+        Cara::Motion::audit().record(color,depth,state.blend.enabled,key,previous_vs_uniforms_valid,
+            previous_vs_uniforms_valid?fingerprint(&previous_vs_uniforms,sizeof(previous_vs_uniforms)):0);
+    }
+#endif
     if (ios_feedback_vertex_reuse) {
         feedback_program=shader_program_manager->GetIOSVertexFeedbackProgram(Pica::g_state.regs,Pica::g_state.vs,ios_vertex_input_mask);
         if (!feedback_program) {

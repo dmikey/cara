@@ -81,6 +81,9 @@ extern "C" int __llvm_profile_write_file(void);
 #ifdef CARA_IOS_GLES
 #import <OpenGLES/EAGL.h>
 #include "game_movie.h"
+#ifdef CARA_PRIVATE_MOTION
+#import "cara_motion.h"
+#endif
 #import <QuartzCore/CAEAGLLayer.h>
 #include <dlfcn.h>
 #include <glad/glad.h>
@@ -504,6 +507,9 @@ public:
     GLuint drawable_framebuffer = 0;
     GLuint drawable_renderbuffer = 0;
     GLint drawable_width = 0, drawable_height = 0;
+#ifdef CARA_PRIVATE_MOTION
+    CaraMotionView* __strong motion = nil;
+#endif
     GLuint lossless_framebuffer = 0;
     GLuint lossless_renderbuffer = 0;
     unsigned lossless_storage_scale = 0;
@@ -626,6 +632,9 @@ public:
         if (graphics_context && framebuffer) {
             EAGLContext* previous = EAGLContext.currentContext;
             [EAGLContext setCurrentContext:graphics_context];
+#ifdef CARA_PRIVATE_MOTION
+            [motion closeProducer];
+#endif
             glDeleteFramebuffers(1, &lossless_framebuffer);
             glDeleteRenderbuffers(1, &lossless_renderbuffer);
             glDeleteFramebuffers(1, &drawable_framebuffer);
@@ -725,6 +734,9 @@ public:
     // Owner-thread only. Call after diagnostic readback, while the context is current.
     void ClearDisplay() {
 #ifdef CARA_IOS_GLES
+#ifdef CARA_PRIVATE_MOTION
+        if (graphics_context && EAGLContext.currentContext==graphics_context) [motion closeProducer];
+#endif
         if (!framebuffer || [EAGLContext currentContext] != graphics_context) return;
         const auto previous_draw=OpenGL::OpenGLState::BindDrawFramebuffer(framebuffer);
         const auto previous_renderbuffer=OpenGL::OpenGLState::BindRenderbuffer(renderbuffer);
@@ -767,6 +779,15 @@ public:
                 desired_width=display_width; desired_height=display_height; upscale=output_scale;
             }
             {
+#ifdef CARA_PRIVATE_MOTION
+                const bool eligible = presentation_scale==1 && upscale==1 &&
+                    presentation_paced && presentation_speed==100 && !adaptiveFrameSkip.load() &&
+                    !Cara::Movie::Recording();
+                if (motion && !eligible) [motion fallback];
+                if (motion && eligible && [motion submit:framebuffer top:destinations[0] bottom:destinations[1]]) {
+                    Cara::Movie::DrainReadback();
+                } else {
+#endif
                 Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::Present);
                 const auto previous_read = OpenGL::OpenGLState::BindReadFramebuffer(framebuffer);
                 const auto previous_draw = OpenGL::OpenGLState::BindDrawFramebuffer(drawable_framebuffer);
@@ -849,6 +870,9 @@ public:
                 OpenGL::OpenGLState::BindRenderbuffer(previous_renderbuffer);
                 OpenGL::OpenGLState::BindDrawFramebuffer(previous_draw);
                 OpenGL::OpenGLState::BindReadFramebuffer(previous_read);
+#ifdef CARA_PRIVATE_MOTION
+                }
+#endif
             }
             } else { ++presentation_coalesced; }
             if (Common::FrameTiming::counters.enabled && std::getenv("CARA_GPU_WAIT_TIMING")) {
@@ -946,6 +970,16 @@ static bool CaraMetalRendererRequested() {
 #endif
 
 static NSDictionary* CaraGameOverrides;
+#ifdef CARA_PRIVATE_MOTION
+// Latch preferences once per game. The ordinary settings remain intact.
+static bool CaraMotionSession=false;
+static bool CaraMotionRequested() {
+    if (const char* flag=std::getenv("CARA_MOTION")) return std::strcmp(flag,"1")==0;
+    NSNumber* value=[NSUserDefaults.standardUserDefaults objectForKey:@"caraMotionEnabled"];
+    return value ? value.boolValue :
+        [[NSBundle.mainBundle objectForInfoDictionaryKey:@"CaraMotionTestDefault"] boolValue];
+}
+#endif
 static id CaraEmulationValue(NSString* key) { return CaraGameOverrides[key]?:[NSUserDefaults.standardUserDefaults objectForKey:key]; }
 static Cara::GPUCompletionPolicy CaraSessionGPUCompletionPolicy(id playMode) {
     return Cara::GetGPUCompletionPolicy(CaraCanTuneEmulation() && ![playMode isEqual:@"accuracy"]);
@@ -956,6 +990,9 @@ static NSURL* CaraSuspendDirectory() {
     return [support URLByAppendingPathComponent:@"Cara/Suspended" isDirectory:YES];
 }
 static bool CaraAdaptiveFrameSkipAvailable() {
+#ifdef CARA_PRIVATE_MOTION
+    if (CaraMotionSession) return false;
+#endif
 #ifndef CARA_IOS_GLES
     return false;
 #else
@@ -970,6 +1007,9 @@ static bool CaraAdaptiveFrameSkipEnabled() {
     return CaraAdaptiveFrameSkipAvailable() && (!stored || stored.boolValue);
 }
 static Cara::PlayPolicy CaraSavedPlayPolicy() {
+#ifdef CARA_PRIVATE_MOTION
+    if (CaraMotionSession) return Cara::MakePlayPolicy(Cara::PlayMode::Accuracy,100);
+#endif
     const NSInteger saved=[CaraEmulationValue(@"maximumSpeedPercent") integerValue];
     const unsigned maximum=saved>=50 && saved<=200?unsigned(saved):100;
     const char* override=std::getenv("CARA_ADAPTIVE_GUEST_CPU");
@@ -1006,6 +1046,9 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
 #ifdef CARA_IOS_GLES
     UIView* displayContainer;
     CaraGPUView* gpuSurface;
+#ifdef CARA_PRIVATE_MOTION
+    CaraMotionView* motionSurface;
+#endif
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
     CaraNativeMetalLcdView* metalLcdSurface;
 #endif
@@ -1564,6 +1607,9 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     }
     displayContainer.frame=host.bounds;
     gpuSurface.frame=displayContainer.bounds;
+#ifdef CARA_PRIVATE_MOTION
+    motionSurface.frame=displayContainer.bounds;
+#endif
     gpuSurface.contentScaleFactor=host.window.windowScene.screen.scale?:UIScreen.mainScreen.scale;
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
     metalLcdSurface.frame=displayContainer.bounds;
@@ -1676,7 +1722,11 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     status.adjustsFontSizeToFitWidth=YES; status.minimumScaleFactor=0.7;
 #ifdef CARA_IOS_GLES
     [self layoutMovieButton];
-    const auto upscale = Cara::LCDUpscaleFactor(
+    const auto upscale =
+#ifdef CARA_PRIVATE_MOTION
+        CaraMotionSession ? 1 :
+#endif
+        Cara::LCDUpscaleFactor(
         [CaraEmulationValue(@"losslessScreenScale") integerValue]);
     if (external) {
         CGRect area=external.safeAreaLayoutGuide.layoutFrame;
@@ -1760,6 +1810,10 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
     }
 #ifdef CARA_IOS_GLES
     gpuSurface.hidden=Cara::ClearSessionPresentation(state);
+#ifdef CARA_PRIVATE_MOTION
+    [motionSurface setPlaying:state==Cara::SessionPresentation::Running];
+    if (gpuSurface.hidden) motionSurface.hidden=YES;
+#endif
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
     metalLcdSurface.hidden = gpuSurface.hidden;
 #endif
@@ -2459,6 +2513,17 @@ static std::filesystem::path PedometerHistoryPath() {
     [sections addObject:@{@"title":@"Audio",@"rows":@[
         @{@"title":@"Audio stretching",@"subtitle":@"Adjust audio when emulation speed varies.",@"symbol":@"waveform",@"value":@(stretchAudio.load()),@"change":^(BOOL on) { EmulatorController* c=owner; if (!c) return; c->stretchAudio=on; c->stretchAudioDirty=true; [NSUserDefaults.standardUserDefaults setBool:on forKey:@"audioStretching"]; }},
     ]}];
+#ifdef CARA_PRIVATE_MOTION
+    if (self.view.window.screen.maximumFramesPerSecond>=120) {
+        [sections addObject:@{@"title":@"Cara Motion",@"rows":@[
+            @{@"title":@"Smooth motion",@"symbol":@"waveform.path.ecg",
+              @"subtitle":@"Add frames between top screen updates on ProMotion displays.",
+              @"value":@(CaraMotionRequested()),@"change":^(BOOL on) {
+                  [NSUserDefaults.standardUserDefaults setBool:on forKey:@"caraMotionEnabled"];
+              }}],
+            @"footer":@"Reopen the game after changing this setting. Motion uses native resolution, 100% speed and guest clock, and no frame skipping. Turn it off to restore your usual settings. Low Power Mode disables Motion."}];
+    }
+#endif
     [sections addObject:@{@"title":@"Play mode",@"rows":@[@{@"title":@"Accuracy mode",@"subtitle":@"Locks game speed and guest clock at 100%.",@"symbol":@"scope",@"value":@([[NSUserDefaults.standardUserDefaults stringForKey:@"playMode"] isEqual:@"accuracy"]),@"change":^(BOOL on) { [owner setPlayMode:on?@"accuracy":@"performance"]; [owner updateSyncFeedback]; }}]}];
     const BOOL accuracy=[[NSUserDefaults.standardUserDefaults stringForKey:@"playMode"] isEqual:@"accuracy"];
     const BOOL tuning=CaraCanTuneEmulation() && !accuracy;
@@ -2692,7 +2757,10 @@ static std::filesystem::path PedometerHistoryPath() {
     adaptiveCPU=policy.adaptive; fixedGuestClock=policy.guest_clock; maximumSpeedLimit=policy.maximum_speed; speedLimitEnabled=policy.limit_speed; adaptiveCPUDirty=true;
     if (!policy.limit_speed) fastForwardToggled=false;
     if (emuWindow) emuWindow->adaptiveFrameSkip=CaraAdaptiveFrameSkipEnabled();
-    [NSUserDefaults.standardUserDefaults setBool:policy.adaptive forKey:@"adaptiveGuestCPU"];
+#ifdef CARA_PRIVATE_MOTION
+    if (!CaraMotionSession)
+#endif
+        [NSUserDefaults.standardUserDefaults setBool:policy.adaptive forKey:@"adaptiveGuestCPU"];
     [self updateSessionPresentation];
 }
 - (NSArray*)libraryStatesForGame:(NSURL*)url {
@@ -3282,6 +3350,15 @@ static std::filesystem::path PedometerHistoryPath() {
     [nearbyPass stop]; openingGame=YES; launchingOffline=NO; sessionFailure=nil; sessionNotice=nil; stop=true; [self resumeFromMenu];
     if (worker.joinable()) worker.join();
     if (gameScoped) [gameURL stopAccessingSecurityScopedResource];
+#ifdef CARA_PRIVATE_MOTION
+    CaraMotionSession=CaraMotionRequested() && self.view.window.screen.maximumFramesPerSecond>=120 &&
+        !std::getenv("CARA_BENCHMARK_FRAMES") && !std::getenv("CARA_CAPTURE_FRAMES") &&
+        !NSProcessInfo.processInfo.lowPowerModeEnabled &&
+        NSProcessInfo.processInfo.thermalState<NSProcessInfoThermalStateSerious;
+#ifdef CARA_PRIVATE_IOS_METAL_LCD
+    if (CaraMetalRendererRequested()) CaraMotionSession=false;
+#endif
+#endif
     CaraGameOverrides=[libraryStore metadataForGame:url][@"overrides"];
     [self applySavedPlayPolicy]; stretchAudio=[CaraEmulationValue(@"audioStretching") boolValue];
     gameURL=url; [self reloadActionLayout]; gameScoped=[url startAccessingSecurityScopedResource];
@@ -3474,13 +3551,20 @@ static std::filesystem::path PedometerHistoryPath() {
     std::string rom = url.path.UTF8String;
     std::string user = CaraCoreUserPath();
     __weak EmulatorController* weakSelf = self;
+#ifdef CARA_PRIVATE_MOTION
+    [motionSurface invalidate]; motionSurface=nil;
+#endif
     emuWindow.reset();
     unsigned presentationScale = 1;
 #ifdef CARA_IOS_GLES
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
     if (!CaraMetalRendererRequested())
 #endif
-        presentationScale = CaraResolution(CaraGameOverrides,NSUserDefaults.standardUserDefaults);
+        presentationScale =
+#ifdef CARA_PRIVATE_MOTION
+            CaraMotionSession ? 1 :
+#endif
+            CaraResolution(CaraGameOverrides,NSUserDefaults.standardUserDefaults);
 #endif
     emuWindow = std::make_unique<IOSWindow>(presentationScale);
     Cara::lcd_options = {bool([CaraEmulationValue(@"lcd_color") boolValue]),
@@ -3520,6 +3604,24 @@ static std::filesystem::path PedometerHistoryPath() {
 #ifdef CARA_IOS_GLES
     [self.view layoutIfNeeded];
     emuWindow->drawable_layer = (CAEAGLLayer*)gpuSurface.layer;
+#ifdef CARA_PRIVATE_MOTION
+    if (CaraMotionSession &&
+        presentationScale==1 && !emuWindow->adaptiveFrameSkip.load() &&
+        !adaptiveCPU.load() && fixedGuestClock.load()==100 &&
+        gpuSurface.window.screen.maximumFramesPerSecond>=120 &&
+        !NSProcessInfo.processInfo.lowPowerModeEnabled
+#ifdef CARA_PRIVATE_IOS_METAL_LCD
+        && !emuWindow->native_metal_only
+#endif
+        ) {
+        motionSurface=[[CaraMotionView alloc] initWithFrame:displayContainer.bounds];
+        [displayContainer insertSubview:motionSurface aboveSubview:gpuSurface];
+        emuWindow->motion=motionSurface;
+        [motionSurface start];
+        [motionSurface setPlaying:[self sessionPresentation]==Cara::SessionPresentation::Running];
+        [motionSurface setNeedsLayout];
+    }
+#endif
     emuWindow->frame_presented = [weakSelf,user,session,gpu_timing,window=emuWindow.get()](unsigned frame) {
         auto& history=window->reportHistory;
         history.frame(frame,Cara::Reports::Clock::now());
@@ -3539,6 +3641,9 @@ static std::filesystem::path PedometerHistoryPath() {
             [controller trackCurrentGame];
             if (Cara::AcceptSessionFrame([controller sessionPresentation],session,controller->sessionGeneration))
                 [controller->performanceHUD updateGameFPS:gameFPS speed:fps*100.0/59.833997 guestClock:controller->guestClock.load() adaptive:controller->adaptiveCPU.load()];
+#ifdef CARA_PRIVATE_MOTION
+            [controller->performanceHUD setMotionCaption:[controller->motionSurface displayCaption]];
+#endif
             [controller updateSessionPresentation];
             if (timing.enabled) {
                 std::ofstream report(user + "runtime-status.json");
@@ -4153,6 +4258,9 @@ static std::filesystem::path PedometerHistoryPath() {
                     const double seconds=host_seconds(at);
                     frame_pacer.Reset(seconds);
                     emuWindow->presentation_guard.Reset();
+#ifdef CARA_PRIVATE_MOTION
+                    [emuWindow->motion resetHistory];
+#endif
                 };
 #ifdef CARA_IOS_GLES
                 emuWindow->reportHistory.start(benchmark_start);
@@ -4691,6 +4799,9 @@ static std::filesystem::path PedometerHistoryPath() {
                     emuWindow->presentation_paced=Cara::ShouldPaceFrames(target_frames!=0,
                         benchmark_paced,has_speed_override,playSpeed()!=0);
                     emuWindow->presentation_speed=has_speed_override?paced_speed:std::max(1u,playSpeed());
+#ifdef CARA_PRIVATE_MOTION
+                    if (adaptiveCPU.load() || fixedGuestClock.load()!=100) [emuWindow->motion fallback];
+#endif
                     Network::DrainRelayPackets(system);
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
                     if (emuWindow->native_metal_only) {
@@ -5412,6 +5523,9 @@ static std::filesystem::path PedometerHistoryPath() {
     if(relayClient) relayClient->Disconnect();
     stop = true;
     if (worker.joinable()) worker.join();
+#ifdef CARA_PRIVATE_MOTION
+    [motionSurface invalidate];
+#endif
     [presentationLink invalidate];
     [cloudFeedbackTimer invalidate];
     [[NSNotificationCenter defaultCenter] removeObserver:self];

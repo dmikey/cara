@@ -44,6 +44,9 @@
 
 @interface CaraStatsView : UIView
 - (void)updateGameFPS:(double)fps speed:(double)speed guestClock:(unsigned)clock adaptive:(BOOL)adaptive;
+#ifdef CARA_PRIVATE_MOTION
+- (void)setMotionCaption:(NSString*)caption;
+#endif
 - (void)showInactiveGuestClock:(unsigned)clock adaptive:(BOOL)adaptive;
 @end
 
