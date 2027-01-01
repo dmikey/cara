@@ -957,3 +957,30 @@ endpoints. When diagnostic builds include power-temp.txt the tool also
 checks every 60-refresh sample and rejects gaps, serious or critical
 states and mismatched coverage. Use --require-thermal-history to reject
 endpoint-only pairs. Sampling cannot rule out excursions between checks.
+
+### Corrected M1 deferred-cache replay
+
+We rebuilt all six translation units that depend on the cache layout,
+checked the header dependencies and verified the allocator size in ARM64
+assembly. A single executable ran Luigi with eager and deferred secondary
+cache initialization in both orders. All four cores retained 32,768 slots
+each. Only core 0 decoded blocks. Both pairs matched 3,002 guest records
+and all five dual-screen checkpoints at fixed 100% timing with no skips.
+
+| Run order | Peak footprint MiB, eager → deferred | Process CPU ms, eager → deferred | Wall p99 ms, eager → deferred |
+|---|---:|---:|---:|
+| Deferred first | 854.36 → 798.42 | 20.741 → 21.842 | 58.167 → 70.612 |
+| Eager first | 858.64 → 794.95 | 22.041 → 21.649 | 69.724 → 70.240 |
+
+Timing covers refreshes 301–3,000. Thermals stayed nominal but host load
+varied. Peak footprint fell by 55.94 and 63.69 MiB. Process CPU rose
+in both comparisons at 2,401–2,800, from 23.675 to 25.931 ms and from
+25.296 to 26.218 ms. The Mac default stays eager.
+
+A separate private M1 trial batched repeated vertex shader uniform writes.
+The shortcut activated and matched the same guest records and checkpoints.
+Process CPU moved from 21.395 to 21.415 ms overall and from 25.517 to
+23.991 ms at 2,401–2,800. This single pair gives no whole-route win.
+On SE3 the shortcut activated, but the phone reached fair thermal state
+by refresh 1,920 and the early cutoff stopped the trial. We have no
+accepted SE3 speed comparison for this shortcut.
