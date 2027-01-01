@@ -48,4 +48,40 @@ inline void RepairStereoSeam(bool stereo, unsigned screen, bool linear,
         blit(source_width / 2, x);
 }
 
+// The LCDs share an atlas. In a fractional enlargement, linear filtering
+// can reach across their common row or into the lower panel's side padding.
+// Source coordinates are absolute. Destination coordinates are panel-local.
+template <typename Blit>
+inline void RepairLCDEdges(bool stereo, unsigned screen, bool linear, int scale,
+                           int dw, int dh, Blit blit) {
+    if (!linear || dw <= 0 || dh <= 0 || scale <= 0 || screen >= LCDPresentationRects.size())
+        return;
+    const auto rect = LCDPresentationRects[screen];
+    const int x = rect.x * scale, y = rect.y * scale;
+    const int w = rect.width * scale, h = rect.height * scale;
+    // Pixel i counting inward samples (i + 0.5) * h / dh from the edge.
+    const auto rows = [&](auto draw) {
+        for (int i = 0; (2LL * i + 1) * h < dh; ++i)
+            draw(screen ? y + h - 1 : y, screen ? dh - 1 - i : i);
+    };
+    rows([&](int sy, int dy) {
+        blit(x, sy, x + w, sy + 1, 0, dy, dw, dy + 1);
+    });
+    const auto column = [&](int sx, int dx) {
+        blit(sx, y, sx + 1, y + h, dx, 0, dx + 1, dh);
+        // At intersections both filter axes must sample a texel center.
+        rows([&](int sy, int dy) {
+            blit(sx, sy, sx + 1, sy + 1, dx, dy, dx + 1, dy + 1);
+        });
+    };
+    if (screen == 0) {
+        RepairStereoSeam(stereo, screen, true, w, dw, column);
+    } else {
+        for (int i = 0; (2LL * i + 1) * w < dw; ++i) {
+            column(x, i);
+            column(x + w - 1, dw - 1 - i);
+        }
+    }
+}
+
 } // namespace Cara

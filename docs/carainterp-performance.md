@@ -591,3 +591,26 @@ A private follow-up deferred fragment compilation only when the live vertex and 
 For alternate upload candidates, a private NEON path checked the first and last 16 bytes together and compared only the uncovered interior. Short buffers retained the scalar check. Tests included 619,472 differential comparisons, 262,148 protected-page cases and 32,343 upload-search cases. A15 assembly contained vector XOR, OR and unsigned horizontal maximum instructions.
 
 The replay matched 22 fields on every refresh, 15 windows, both stacked captures and all 13 available search checkpoints. Mean reuse checks moved from 0.401 to 0.397 ms over the route and from 0.592 to 0.584 ms over 1015–1134. Overall p99 fell from 20.475 to 19.804 ms while the worst interval rose from 60.009 to 80.106 ms. The control reached fair and the candidate stayed nominal. The small local difference and inconsistent tails do not support a default change.
+
+### Fractional LCD borders and guest timing controls
+
+The iOS GLES presenter now clamps the shared LCD edge and lower screen padding
+during fractional linear enlargement, including intersections with the stereo
+seam. This affects the final drawable, including GLES fallback from Motion.
+The source atlas, texture samplers and guest execution are unchanged. Fit and
+integral nearest blits need no extra work. Fractional output can require extra
+narrow blits. Device cost and physical iPad parity remain unmeasured.
+
+On M1 OpenGL, disabling repairs failed the 3× upper 1501×901 case at the
+first pixel. With repairs, tests/cara_lcd_edges.cpp passed 180 synthetic cases
+(122,174,020 pixels) against a per-LCD bilinear reference within one channel
+level, including 3× to 4× nearest staging. No interior or outside-viewport
+changes were allowed. The prior stereo suite also passed 829,136 pixels.
+
+A separate M1 Luigi experiment changed fused ARM branch costs and Thumb
+decode costs together. The control reproduced 968/968 historical guest rows.
+The candidate diverged at refresh 1 and matched only 4/961 rows through
+refresh 960. At 22 checkpoints through that refresh, 10 upper images and
+3 lower images differed even though both matched at 950 and 960. Keep the
+existing execution costs. This comparison measures compatibility, not which
+timing model best represents hardware. No speedup is inferred.
