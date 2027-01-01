@@ -118,6 +118,28 @@ def sampled_phases(windows):
     return result
 
 
+def thermal_samples(data, n, end):
+    require((data/'thermal-start.txt').read_text().strip() == '0',
+            'thermal start must be nominal')
+    require(type(end) is int and end in (0, 1), 'invalid or elevated thermal end')
+    history = data/'power-temp.txt'
+    # The standard app records endpoints. Some diagnostic builds also
+    # export thermal samples every 60 refreshes.
+    if not history.exists():
+        return dict(samples=None, first_fair_refresh=None)
+    lines = history.read_text().splitlines()
+    require(len(lines) == n // 60, 'incomplete thermal samples')
+    first_fair = None
+    for frame, line in enumerate(lines, 1):
+        fields = line.split()
+        require(len(fields) == 2 and fields[0] == str(frame * 60),
+                'invalid thermal sample interval')
+        require(fields[1] in ('0', '1'), f'invalid or elevated thermal state at {frame * 60}')
+        if fields[1] == '1' and first_fair is None:
+            first_fair = frame * 60
+    return dict(samples=len(lines), first_fair_refresh=first_fair)
+
+
 def _load_run(root, width):
     plan = read(root/'PLAN.json')
     data = root/'data'
@@ -162,6 +184,8 @@ def _load_run(root, width):
                   refresh_only=light, thermal_end=s.get('thermal_end'),
                   submitted_hz=n/s['elapsed_seconds'],
                   tuning={k:plan.get(k) for k in sorted(TUNING)})
+    if plan.get('CARA_TEST_THERMAL_START') == '1':
+        report['thermal'] = thermal_samples(data, n, report['thermal_end'])
     report['host_cpu_timing'] = plan.get('CARA_HOST_CPU_TIMING') == '1'
     report['probes'] = {k: plan.get(k) for k in sorted(PROBES)}
     require(all(plan.get(k, '0') in ('0', '1') for k in PROBES | SWITCHES),
@@ -319,10 +343,14 @@ def draw_rows(root, times, ledger, report, verify_uploads=False):
         report['elapsed_ms_per_refresh'] = {k: costs[k] / len(times) / 1e6 for k in DRAW_COSTS[2:]}
 
 
-def compare(reference, candidate, width=120, verify_uploads=False):
+def compare(reference, candidate, width=120, verify_uploads=False, require_thermal_history=False):
     plan, key, ledger, before, baseline = _load_run(reference, width)
     other, other_key, other_ledger, after, trial = _load_run(candidate, width)
     require(plan==other and key==other_key, "plan, title, display or draw mismatch")
+    counts = [r.get('thermal', {}).get('samples') for r in (before, after)]
+    require(counts[0] == counts[1], 'thermal sample coverage mismatch')
+    if require_thermal_history:
+        require(all(counts), 'missing thermal history')
     if before['tuning'][PRIMER] != after['tuning'][PRIMER]:
         require(all(report['tuning'][k] == '1' for report in (before, after)
                     for k in ('CARA_IOS_PIPELINE_CACHE', 'CARA_IOS_PREDICTIVE_GLES')),
@@ -370,6 +398,8 @@ if __name__ == '__main__':
     parser.add_argument('candidate', type=Path)
     parser.add_argument('--verify-uploads', action='store_true',
                         help='check per-refresh pooled upload bytes and texture counts including reuse')
+    parser.add_argument('--require-thermal-history', action='store_true',
+                        help='require nominal start and samples every 60 refreshes on both sides')
     parser.add_argument('--width', type=int, default=120)
     try:
         print(json.dumps(compare(**vars(parser.parse_args())), indent=2))

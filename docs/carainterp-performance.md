@@ -942,3 +942,18 @@ Owner CPU rose from 13.312 to 13.547 ms per refresh and from 19.426 to
 Wall p99 moved from 23.84 to 23.73 ms while audio underrun callbacks
 rose from 312 to 358. Both runs started nominal and ended fair. This
 single pair offers no reason to enable the option by default.
+
+### SE3 thermal comparison guard
+
+The private narrowed NEON cache search matched all 3,000 draw rows,
+25 guest windows, pooled upload counts and both dual-screen checkpoints
+in Luigi. The phone reached serious thermal state at refresh 2,820.
+The run completed between host polls, so we discarded the timing and
+cancelled the following GPU trial. The NEON default remains unchanged.
+
+For runs with CARA_TEST_THERMAL_START=1 the comparison now checks for
+a nominal start and a nominal or fair finish. The standard app records
+endpoints. When diagnostic builds include power-temp.txt the tool also
+checks every 60-refresh sample and rejects gaps, serious or critical
+states and mismatched coverage. Use --require-thermal-history to reject
+endpoint-only pairs. Sampling cannot rule out excursions between checks.

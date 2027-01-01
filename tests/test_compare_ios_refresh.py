@@ -50,6 +50,30 @@ class RefreshTest(unittest.TestCase):
     def check(self):
         return compare(self.a,self.b,2)
 
+    def test_thermal_history(self):
+        from tools.compare_ios_refresh import thermal_samples
+        data = self.a/'data'
+        start = data/'thermal-start.txt'
+        history = data/'power-temp.txt'
+        start.write_text('0')
+        self.assertIsNone(thermal_samples(data, 185, 1)['samples'])
+        with self.assertRaisesRegex(ValueError, 'missing thermal history'):
+            compare(self.a, self.b, 2, require_thermal_history=True)
+        history.write_text('60 0\n120 1\n180 0\n')
+        self.assertEqual(thermal_samples(data, 185, 0),
+                         dict(samples=3, first_fair_refresh=120))
+        for end in [2, 3, None, False]:
+            with self.assertRaisesRegex(ValueError, 'thermal end'):
+                thermal_samples(data, 185, end)
+        start.write_text('1')
+        with self.assertRaisesRegex(ValueError, 'nominal'):
+            thermal_samples(data, 185, 0)
+        start.write_text('0')
+        for rows in ['60 0', '60 0\n60 0', '60 2\n120 0', '60 3\n120 0', '60 -1\n120 1']:
+            history.write_text(rows)
+            with self.assertRaisesRegex(ValueError, 'thermal'):
+                thermal_samples(data, 120, 0)
+
     def test_windows_and_modes(self):
         report = self.check()
         self.assertEqual(report['guest_windows_compared'],1)
