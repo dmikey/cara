@@ -662,3 +662,45 @@ These single runs were performed in table order. Shader compilation time
 at 531 fell from 29.984 to 21.145 to 11.151 ms, so differences in driver
 warmth may affect the results. Neither change reduced measured CPU time
 or the sustained interval. Both remain disabled by default.
+
+### SE3 driver threading and buffer flushes
+
+Two more private trials used the preceding control and the same fixed
+settings, with a cooldown and a nominal thermal probe before each run.
+All 1,800 refresh rows, 15 guest windows and both RGBA captures matched
+in each comparison. Each refresh submitted once and thermal samples
+stayed nominal. Single runs with a shared earlier control cannot separate
+small differences from drift or driver warmup.
+
+| Measurement | Control | Threaded EAGL | Implicit flush |
+|---|---:|---:|---:|
+| Emulation-thread CPU ms | 10.954 | 10.977 | 11.047 |
+| Process CPU ms | 12.087 | 12.219 | 12.190 |
+| Wall p99 ms | 21.913 | 26.774 | 19.651 |
+| Submitted refreshes/s | 58.739 | 58.824 | 58.710 |
+| Mean ms at 1015–1134 | 17.941 | 17.970 | 18.114 |
+| Audio underrun callbacks | 63 | 58 | 62 |
+
+With driver threading, draw submission fell from 1.617 to 0.013 ms
+and presentation from 3.589 to 0.100 ms per refresh. Stream mapping
+rose from 0.016 to 3.418 ms. These are elapsed scopes that can include
+waiting and overlap other scopes. Intervals above 25 ms increased from
+9 to 23. Neither change qualified for a default.
+
+The isolated timer carry prototype also passed 1,536 ARM and Thumb
+event checks and 280 timer-only restores. Direct tests covered 20,480
+event deliveries across eight clock settings. The 100% tests matched the
+integer calculation. At 75%, 133% and 150%, rounding could leave a one-tick
+difference even without a shift. No queued-event restore or whole-game
+compatibility claim follows from these synthetic tests.
+
+### M1 decoded block lookup prediction
+
+An allocation-time way hint selected a candidate in each eight-way set.
+Every access still checked the full PC tag and used the normal search on
+a miss. In a separate instrumented pass through refresh 966, 14,276,786
+of 20,512,142 probes hit the predicted way. Primary and secondary link
+hits bypassed this count. The uninstrumented Luigi replay matched 3,002
+guest rows and ten LCD images. Over 301–3000, process CPU rose from
+19.317 to 20.124 ms and wall p99 from 31.706 to 33.978 ms. The hint
+stays private.

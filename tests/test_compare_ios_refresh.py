@@ -243,8 +243,12 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual(self.check()['draw_rows_compared'], 4)
         plan = json.loads(p.read_text())
         del plan['CARA_GPU_RETAIN_INPUT_BINDINGS']
-        write(p, dict(plan, CARA_GLES_DEFER_UNUSED_LUTS='1'))
-        self.assertEqual(self.check()['draw_rows_compared'], 4)
+        for key in ('CARA_EAGL_THREADED', 'CARA_GL_IMPLICIT_FLUSH', 'CARA_GLES_DEFER_UNUSED_LUTS'):
+            write(p, {**plan, key: 'yes'})
+            with self.assertRaisesRegex(ValueError, 'pipeline switch'):
+                self.check()
+            write(p, {**plan, key: '1'})
+            self.assertEqual(self.check()['draw_rows_compared'], 4)
         for bad, error in [([*rows[:-1], rows[-1].replace('99','98')], 'draw totals'),
                            (rows + rows[:1], 'extra draw'), (rows[:-1], 'invalid draw'),
                            ([rows[0][:-1] + '1', *rows[1:]], 'draw ledger mismatch'),
