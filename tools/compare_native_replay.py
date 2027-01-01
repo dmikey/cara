@@ -182,7 +182,44 @@ def compare_clocks(reference, candidate):
     return dict(equal_rows=matched_rows, first=first, **counts)
 
 
-def diagnose_jit(reference, candidate, end, checkpoints, clock_traces=None):
+def compare_guest_pcm(reference, candidate):
+    """Compare completed, headerless DSP captures before host buffering.
+
+    Both inputs must use the same native sample rate and interleaved S16LE
+    stereo layout. Raw files cannot identify their run or detect identical
+    truncation. Frame indices are zero-based.
+    """
+    import struct
+
+    require(not reference.samefile(candidate), "expected distinct guest PCM files")
+    sizes = [p.stat().st_size for p in (reference, candidate)]
+    require(all(n and n % 4 == 0 for n in sizes), "empty or partial stereo frame in guest PCM")
+    common = min(sizes) // 4
+    first = channel = None
+    different = 0
+    with reference.open("rb") as left, candidate.open("rb") as right:
+        for start in range(0, common, 16384):
+            length = min(16384, common - start) * 4
+            a, b = left.read(length), right.read(length)
+            require(len(a) == len(b) == length, "short read in guest PCM")
+            if a == b:
+                continue
+            for index, (x, y) in enumerate(zip(struct.iter_unpack("<hh", a),
+                                                struct.iter_unpack("<hh", b)), start):
+                if x != y:
+                    different += 1
+                    if first is None:
+                        first = index
+                        channel = "left" if x[0] != y[0] else "right"
+    unmatched = abs(sizes[0] - sizes[1]) // 4
+    if unmatched and first is None:
+        first = common
+    return dict(reference_frames=sizes[0] // 4, candidate_frames=sizes[1] // 4,
+                differing_frames=different, unmatched_frames=unmatched,
+                first_frame=first, first_channel=channel)
+
+
+def diagnose_jit(reference, candidate, end, checkpoints, clock_traces=None, guest_pcm=None):
     """Compare work only. Never issue a timing result for different backends."""
     require(end > 0 and checkpoints and len(set(checkpoints)) == len(checkpoints)
             and all(0 <= i <= end+1 for i in checkpoints), "invalid replay window")
@@ -240,6 +277,9 @@ def diagnose_jit(reference, candidate, end, checkpoints, clock_traces=None):
     if clock_traces is not None:
         result["clock_reads"] = compare_clocks(*clock_traces)
         result["matched"] &= result["clock_reads"]["first"] is None
+    if guest_pcm is not None:
+        result["guest_pcm"] = compare_guest_pcm(*guest_pcm)
+        result["matched"] &= result["guest_pcm"]["first_frame"] is None
     return result
 
 
@@ -256,6 +296,8 @@ if __name__ == "__main__":
                         help="JIT reference vs CaraInterp, parity only. Exit 1 on mismatch.")
     parser.add_argument("--clock-traces", nargs=2, type=Path, metavar=("JIT_CSV", "STATIC_CSV"),
                         help="also require matching GetSystemTick traces in --diagnose-jit mode")
+    parser.add_argument("--guest-pcm", nargs=2, type=Path, metavar=("JIT_PCM", "STATIC_PCM"),
+                        help="require exact pre-buffer stereo S16LE audio in --diagnose-jit mode")
     try:
         args = vars(parser.parse_args())
         if args.pop("diagnose_jit"):
@@ -266,6 +308,7 @@ if __name__ == "__main__":
             if not result["matched"]:
                 raise SystemExit(1)
         else:
+            require(args.pop("guest_pcm") is None, "guest PCM requires --diagnose-jit")
             require(args.pop("clock_traces") is None, "clock traces require --diagnose-jit")
             print(json.dumps(compare(**args), indent=2))
     except (ValueError, OSError, KeyError, TypeError, csv.Error) as error:

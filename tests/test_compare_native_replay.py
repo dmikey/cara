@@ -49,6 +49,44 @@ class NativeReplayTest(unittest.TestCase):
             self.rows[0][6] = 0
             self.write(folder)
 
+    def test_guest_pcm_chunk_and_channel(self):
+        clocks = self.clock_fixture()
+        a, b = self.a / "guest.pcm", self.b / "guest.pcm"
+        a.write_bytes(bytes(65536) + bytes.fromhex("0080ff7f 00000000"))
+        b.write_bytes(a.read_bytes())
+        self.assertTrue(diagnose_jit(self.a, self.b, 3, [3], clocks, [a, b])["matched"])
+        b.write_bytes(bytes(65536) + bytes.fromhex("00800080 ff7fff7f"))
+        result = diagnose_jit(self.a, self.b, 3, [3], clocks, [a, b])
+        self.assertFalse(result["matched"])
+        self.assertEqual(result["guest_pcm"], dict(reference_frames=16386, candidate_frames=16386,
+                         differing_frames=2, unmatched_frames=0, first_frame=16384, first_channel="right"))
+        b.write_bytes(a.read_bytes())
+        clocks[1].write_text(clocks[1].read_text().replace("2,13,", "2,12,"))
+        self.assertFalse(diagnose_jit(self.a, self.b, 3, [3], clocks, [a, b])["matched"])
+
+    def test_guest_pcm_trailing_frames(self):
+        self.parity_fixture()
+        a, b = self.a / "guest.pcm", self.b / "guest.pcm"
+        a.write_bytes(bytes(8))
+        b.write_bytes(bytes(4))
+        for paths in ([a, b], [b, a]):
+            result = diagnose_jit(self.a, self.b, 3, [3], guest_pcm=paths)
+            self.assertFalse(result["matched"])
+            self.assertEqual(result["guest_pcm"]["unmatched_frames"], 1)
+            self.assertEqual(result["guest_pcm"]["first_frame"], 1)
+            self.assertIsNone(result["guest_pcm"]["first_channel"])
+
+    def test_guest_pcm_invalid(self):
+        self.parity_fixture()
+        a, b = self.a / "guest.pcm", self.b / "guest.pcm"
+        a.write_bytes(bytes(4))
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            diagnose_jit(self.a, self.b, 3, [3], guest_pcm=[a, a])
+        for n in (0, 1, 5, 6, 7):
+            b.write_bytes(bytes(n))
+            with self.assertRaisesRegex(ValueError, "stereo"):
+                diagnose_jit(self.a, self.b, 3, [3], guest_pcm=[a, b])
+
     def clock_fixture(self):
         self.parity_fixture()
         paths = [p / "clock.csv" for p in (self.a, self.b)]
