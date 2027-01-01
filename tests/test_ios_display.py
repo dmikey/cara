@@ -27,6 +27,14 @@ class DisplayTests(unittest.TestCase):
             route = SHELL.split('selectedCategory isEqual:@"' + name + '"]', 1)[1].split(';', 1)[0]
             self.assertIn('@"Cara Motion"', route)
 
+    def test_motion_preserves_settings(self):
+        self.assertNotIn('CaraMotionSession ? 1', MAIN)
+        self.assertNotIn('presentationScale==1 &&', MAIN)
+        self.assertIn('scale:presentation_scale upscale:upscale', MAIN)
+        self.assertIn('CaraResolution(CaraGameOverrides,', MAIN)
+        for key in ('gameTextureFilter', 'gameTextureAnisotropy', 'losslessScreenScale'):
+            self.assertIn('CaraEmulationValue(@"' + key + '")', MAIN)
+
     @unittest.skipUnless(sys.platform == 'darwin', 'requires Apple Foundation')
     def test_picker_callbacks_after_construction(self):
         helpers = MAIN[MAIN.index('static NSInteger CaraGLESAnisotropyPreset('):]

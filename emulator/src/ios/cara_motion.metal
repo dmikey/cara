@@ -5,7 +5,9 @@ using namespace metal;
 // always local to the top LCD. No sample can reach the touch screen.
 using Image = texture2d<float, access::read>;
 float3 color(Image t, int2 p) {
-    return t.read(uint2(clamp(p,int2(0),int2(399,239)))+uint2(0,t.get_height()-240)).rgb;
+    int h=int(t.get_width()/400)*240;
+    int2 q=clamp(p,int2(0),int2(int(t.get_width())-1,h-1));
+    return t.read(uint2(q)+uint2(0,t.get_height()-h)).rgb;
 }
 float diff(float3 x,float3 y) { return dot(abs(x-y),float3(.28,.51,.21)); }
 float cost(Image a, Image b, int2 p, int2 v) {
@@ -13,7 +15,9 @@ float cost(Image a, Image b, int2 p, int2 v) {
     for (int i=-3;i<=3;i+=2)
         for (int j=-3;j<=3;j+=2) {
             int2 q=p+int2(i,j);
-            error+=diff(color(a,q),color(b,q+v));
+            // Search in guest pixels and sample the full-resolution inputs.
+            int scale=int(a.get_width()/400);
+            error+=diff(color(a,q*scale+scale/2),color(b,(q+v)*scale+scale/2));
         }
     return error/16;
 }
@@ -55,6 +59,8 @@ kernel void midpoint(Image a [[texture(0)]], Image b [[texture(1)]],
                      texture2d<float,access::write> out [[texture(4)]],
                      uint2 id [[thread_position_in_grid]]) {
     int2 p=int2(id);
+    int scale=int(a.get_width()/400);
+    float2 limit=float2(400*scale-1,240*scale-1);
     float3 old=color(a,p), now=color(b,p);
     float3 result=now;
     if (diff(old,now)>.003f || diff(color(a,p+int2(1,0)),color(b,p+int2(1,0)))>.012f || diff(color(a,p-int2(1,0)),color(b,p-int2(1,0)))>.012f) {
@@ -64,15 +70,16 @@ kernel void midpoint(Image a [[texture(0)]], Image b [[texture(1)]],
         // Consider nearby displacement only when the center is uncertain.
         for(int k=0;k<5 && best>.012f;k++) {
             for(int i=0;i<2;i++) {
-                float4 proposal=i==0?flow(forward,p+offsets[k]):flow(backward,p+offsets[k]);
+                float4 proposal=i==0?flow(forward,p/scale+offsets[k]):flow(backward,p/scale+offsets[k]);
                 if(proposal.z<.4f)continue;
-                float2 d=i==0?proposal.xy:-proposal.xy;
+                float2 guest=i==0?proposal.xy:-proposal.xy;
+                float2 d=guest*float(scale);
                 float2 l=float2(p)-.5f*d, r=float2(p)+.5f*d;
-                if(all(l>=0)&&all(r>=0)&&all(l<=float2(399,239))&&all(r<=float2(399,239))) {
-                    float4 f=flow(forward,int2(round(l))), g=flow(backward,int2(round(r)));
+                if(all(l>=0)&&all(r>=0)&&all(l<=limit)&&all(r<=limit)) {
+                    float4 f=flow(forward,int2(round(l))/scale), g=flow(backward,int2(round(r))/scale);
                     float4 counterpart=i==0?g:f;
                     if (diff(old,now)<.003f && (k>0 || min(f.z,g.z)<.65f))continue;
-                    if(counterpart.z<.35f || length(counterpart.xy+(i==0?d:-d))>1.1f)continue;
+                    if(counterpart.z<.35f || length(counterpart.xy+(i==0?guest:-guest))>1.1f)continue;
                     float3 x=sampleAt(a,l),y=sampleAt(b,r);
                     float local=diff(x,y);
                     for(int j=1;j<=4;j++){
@@ -92,8 +99,27 @@ vertex Vertex triangle(uint id [[vertex_id]]) {
     float2 q=float2((id<<1)&2,id&2);
     return {float4(q*2-1,0,1),q};
 }
+// Emulate the nearest-neighbor GLES staging blit without allocating an atlas.
+// Clamp each tap to its LCD before mapping staged pixel centers to render pixels.
+float3 panelTap(Image atlas, uint4 rect, uint2 scales, int2 pixel) {
+    uint2 p=uint2(clamp(pixel,int2(0),int2(rect.zw)-1));
+    uint2 src=scales.x==scales.y ? p : ((2*p+1)*scales.x)/(2*scales.y);
+    return atlas.read(rect.xy+src).rgb;
+}
 fragment float4 lcd(Vertex in [[stage_in]], Image atlas [[texture(0)]],
-                    constant uint4& rect [[buffer(0)]]) {
-    uint2 p=min(uint2(saturate(in.uv)*float2(rect.zw)),rect.zw-1);
-    return float4(atlas.read(rect.xy+p).rgb,1);
+                    constant uint4* panel [[buffer(0)]]) {
+    uint4 rect=panel[0], mode=panel[1], viewport=panel[2];
+    uint2 p=uint2(int2(in.pos.xy)-as_type<int2>(viewport.xy));
+    p.y=viewport.w-1-p.y;
+    uint2 numer=(2*p+1)*rect.zw, denom=2*viewport.zw;
+    if (!mode.z)
+        return float4(panelTap(atlas,rect,mode.xy,int2(numer/denom)),1);
+    float2 pos=float2(numer)/float2(denom)-0.5f;
+    int2 i=int2(floor(pos));
+    float2 f=pos-float2(i);
+    float3 a=mix(panelTap(atlas,rect,mode.xy,i),
+                 panelTap(atlas,rect,mode.xy,i+int2(1,0)),f.x);
+    float3 b=mix(panelTap(atlas,rect,mode.xy,i+int2(0,1)),
+                 panelTap(atlas,rect,mode.xy,i+int2(1,1)),f.x);
+    return float4(mix(a,b,f.y),1);
 }

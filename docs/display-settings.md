@@ -19,8 +19,9 @@ increase the guest render resolution.
 On iPhone and iPad, open **Settings → Display** for defaults or **Game settings → Display**
 for one game. Tap the current value to choose **3D resolution** or **Screen scaling**.
 In private [Cara Motion](cara-motion.md) builds, **Smooth motion** also appears at
-the top of the library Display menu. An active Motion session temporarily uses
-1× and Fit. Switch Motion off and reopen the game to use the saved choices.
+the top of the library Display menu. Motion honors the same resolution, scaling
+and texture settings as ordinary play. Reopen the game to apply changes.
+If the display misses extra frames, try reducing the 3D resolution.
 
 Under **Texture filtering**, **Original** keeps each game's sampler.
 **Sharp** and **Smooth** override ordinary color-texture minification and

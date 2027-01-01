@@ -635,8 +635,16 @@ public:
     void SetDisplayLayout(CGRect upper, CGRect lower, CGSize size, CGFloat pixelScale, unsigned upscale) {
         if (size.width<=0 || size.height<=0) return;
         std::lock_guard<std::mutex> lock(display_mutex);
+#ifdef CARA_PRIVATE_MOTION
+        const auto previousTop=display_rects[0], previousBottom=display_rects[1];
+#endif
         CGRect rects[]={upper,lower};
         for (unsigned i=0;i<2;++i) display_rects[i]=CGRectMake(rects[i].origin.x/size.width,rects[i].origin.y/size.height,rects[i].size.width/size.width,rects[i].size.height/size.height);
+#ifdef CARA_PRIVATE_MOTION
+        if (motion && (output_scale!=upscale || !CGRectEqualToRect(previousTop,display_rects[0]) ||
+                       !CGRectEqualToRect(previousBottom,display_rects[1])))
+            [motion resetHistory];
+#endif
         output_scale = upscale;
         display_width=int(std::lround(size.width*pixelScale)); display_height=int(std::lround(size.height*pixelScale));
 #ifdef CARA_PRIVATE_IOS_METAL_LCD
@@ -801,18 +809,24 @@ public:
         if (drawable_framebuffer) {
             if (presentation_guard.Admit(displayLinkSequence.load(std::memory_order_relaxed), adaptiveFrameSkip.load())) {
             CGRect destinations[2]; int desired_width,desired_height; unsigned upscale;
+#ifdef CARA_PRIVATE_MOTION
+            uint64_t layoutEpoch=0;
+#endif
             {
                 std::lock_guard<std::mutex> lock(display_mutex);
                 destinations[0]=display_rects[0]; destinations[1]=display_rects[1];
+#ifdef CARA_PRIVATE_MOTION
+                if (motion) layoutEpoch=[motion historyEpoch];
+#endif
                 desired_width=display_width; desired_height=display_height; upscale=output_scale;
             }
             {
 #ifdef CARA_PRIVATE_MOTION
-                const bool eligible = presentation_scale==1 && upscale==1 &&
+                const bool eligible = presentation_scale>=1 && presentation_scale<=4 &&
                     presentation_paced && presentation_speed==100 && !adaptiveFrameSkip.load() &&
                     !Cara::Movie::Recording();
                 if (motion && !eligible) [motion fallback];
-                if (motion && eligible && [motion submit:framebuffer top:destinations[0] bottom:destinations[1]]) {
+                if (motion && eligible && [motion submit:framebuffer epoch:layoutEpoch scale:presentation_scale upscale:upscale top:destinations[0] bottom:destinations[1]]) {
                     Cara::Movie::DrainReadback();
                 } else {
 #endif
@@ -1012,7 +1026,7 @@ static bool CaraMotionRequested() {
 static NSString* CaraDisplayFooter() {
 #ifdef CARA_PRIVATE_MOTION
     if (CaraMotionRequested())
-        return @"Motion uses 1× and Fit. Your resolution and scaling choices are saved. Turn off Smooth motion in Settings → Display and reopen the game to use them.";
+        return @"Motion keeps your resolution, filtering and scaling. Reopen the game after changes. Higher resolutions can reduce the number of extra frames.";
 #endif
     return @"Reopen the game to apply resolution and texture changes. Higher resolutions can slow play.";
 }
@@ -1760,9 +1774,6 @@ static NSString* SkinPreferenceKey(NSString* orientation,BOOL physicalController
 #ifdef CARA_IOS_GLES
     [self layoutMovieButton];
     const auto upscale =
-#ifdef CARA_PRIVATE_MOTION
-        CaraMotionSession ? 1 :
-#endif
         Cara::LCDUpscaleFactor(
         [CaraEmulationValue(@"losslessScreenScale") integerValue]);
     if (external) {
@@ -2437,7 +2448,7 @@ static std::filesystem::path PedometerHistoryPath() {
               @"value":@(CaraMotionRequested()),@"change":^(BOOL on) {
                   [NSUserDefaults.standardUserDefaults setBool:on forKey:@"caraMotionEnabled"];
               }}],
-            @"footer":@"Reopen the game after changing this setting. The switch saves your preference. On the performance bar, Motion with a Hz reading confirms extra frames were displayed. Native means originals only. Enable the bar in Controls for your current orientation. Motion uses 1× resolution, 100% speed and guest clock, and no frame skipping."}];
+            @"footer":@"Reopen the game after changing this setting. The switch saves your preference. On the performance bar, Motion with a Hz reading confirms extra frames were displayed. Native means originals only. Enable the bar in Controls for your current orientation. Motion keeps 100% speed and guest clock with no frame skipping."}];
     }
 #endif
     [sections addObject:@{@"title":@"Display", @"rows":display,
@@ -3539,9 +3550,6 @@ static std::filesystem::path PedometerHistoryPath() {
     if (!CaraMetalRendererRequested())
 #endif
         presentationScale =
-#ifdef CARA_PRIVATE_MOTION
-            CaraMotionSession ? 1 :
-#endif
             CaraResolution(CaraGameOverrides,NSUserDefaults.standardUserDefaults);
 #endif
     emuWindow = std::make_unique<IOSWindow>(presentationScale);
@@ -3584,7 +3592,7 @@ static std::filesystem::path PedometerHistoryPath() {
     emuWindow->drawable_layer = (CAEAGLLayer*)gpuSurface.layer;
 #ifdef CARA_PRIVATE_MOTION
     if (CaraMotionSession &&
-        presentationScale==1 && !emuWindow->adaptiveFrameSkip.load() &&
+        !emuWindow->adaptiveFrameSkip.load() &&
         !adaptiveCPU.load() && fixedGuestClock.load()==100 &&
         gpuSurface.window.screen.maximumFramesPerSecond>=120 &&
         !NSProcessInfo.processInfo.lowPowerModeEnabled
@@ -3595,7 +3603,7 @@ static std::filesystem::path PedometerHistoryPath() {
         motionSurface=[[CaraMotionView alloc] initWithFrame:displayContainer.bounds];
         [displayContainer insertSubview:motionSurface aboveSubview:gpuSurface];
         emuWindow->motion=motionSurface;
-        [motionSurface start];
+        [motionSurface startWithScale:presentationScale];
         [motionSurface setPlaying:[self sessionPresentation]==Cara::SessionPresentation::Running];
         [motionSurface setNeedsLayout];
     }

@@ -7,6 +7,7 @@
 #import <QuartzCore/CAMetalLayer.h>
 #include "cara_motion_clock.h"
 #include "cara_motion_compute.h"
+#include "cara/display_scaling.h"
 #include <array>
 #include <atomic>
 #include <deque>
@@ -22,6 +23,7 @@ struct Surface {
     GLuint fbo = 0;
     GLsync fence = nullptr;
     CGRect rects[2]{};
+    unsigned upscale = 1;
     double time = 0;
     uint64_t epoch = 0;
     ~Surface() {
@@ -30,16 +32,17 @@ struct Surface {
         if (pixels) CFRelease(pixels);
     }
     id<MTLTexture> texture() const {return CVMetalTextureGetTexture(metal);}
-    bool init(CVOpenGLESTextureCacheRef gc, CVMetalTextureCacheRef mc) {
+    bool init(CVOpenGLESTextureCacheRef gc, CVMetalTextureCacheRef mc, unsigned scale) {
+        const unsigned width=400*scale, height=480*scale;
         NSDictionary* attrs=@{(id)kCVPixelBufferIOSurfacePropertiesKey:@{},
             (id)kCVPixelBufferMetalCompatibilityKey:@YES,
             (id)kCVPixelBufferOpenGLESCompatibilityKey:@YES};
-        if (CVPixelBufferCreate(nullptr,400,480,kCVPixelFormatType_32BGRA,
+        if (CVPixelBufferCreate(nullptr,width,height,kCVPixelFormatType_32BGRA,
             (__bridge CFDictionaryRef)attrs,&pixels)) return false;
         if (CVMetalTextureCacheCreateTextureFromImage(nullptr,mc,pixels,nullptr,
-            MTLPixelFormatBGRA8Unorm,400,480,0,&metal) || !texture()) return false;
+            MTLPixelFormatBGRA8Unorm,width,height,0,&metal) || !texture()) return false;
         if (CVOpenGLESTextureCacheCreateTextureFromImage(nullptr,gc,pixels,nullptr,
-            GL_TEXTURE_2D,GL_RGBA,400,480,GL_BGRA,GL_UNSIGNED_BYTE,0,&gl)) return false;
+            GL_TEXTURE_2D,GL_RGBA,width,height,GL_BGRA,GL_UNSIGNED_BYTE,0,&gl)) return false;
         glGenFramebuffers(1,&fbo);
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER,fbo);
         glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,
@@ -50,6 +53,7 @@ struct Surface {
 using Frame=std::shared_ptr<Surface>;
 }
 @implementation CaraMotionView {
+    unsigned _renderScale;
     CADisplayLink* _link;
     CAMetalLayer* _surface;
     id<MTLCommandQueue> _queue;
@@ -65,7 +69,7 @@ using Frame=std::shared_ptr<Surface>;
     double _lastDisplay, _sampleTime;
     uint64_t _sampleFrames, _sampleMidpoints, _displayedMidpoints;
     uint64_t _displayEpoch, _fastIntervals, _slowIntervals;
-    std::atomic<bool> _ready, _failed, _playing, _busy;
+    std::atomic<bool> _ready, _failed, _playing, _busy, _closed;
     std::atomic<uint64_t> _epoch, _originals, _generated, _submitted, _shown;
     Cara::Motion::Clock _clock;
     Frame _current;
@@ -87,7 +91,9 @@ using Frame=std::shared_ptr<Surface>;
     _sampleMidpoints=_displayedMidpoints;
     return text;
 }
-- (void)start {
+- (void)startWithScale:(unsigned)scale {
+    if (scale<1 || scale>4) { [self fallback]; return; }
+    _renderScale=scale;
     self.hidden=YES;
     self.userInteractionEnabled=NO;
     _surface=(CAMetalLayer*)self.layer;
@@ -108,7 +114,7 @@ using Frame=std::shared_ptr<Surface>;
         NSString* path=[NSBundle.mainBundle pathForResource:@"cara_motion" ofType:@"txt"];
         NSString* code=path?[NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:&err]:nil;
         auto lib=code?[self->_surface.device newLibraryWithSource:code options:nil error:&err]:nil;
-        if (!lib || !self->_compute.init(self->_surface.device,lib,&err)) {
+        if (!lib || !self->_compute.init(self->_surface.device,lib,&err,scale)) {
             NSLog(@"Cara Motion unavailable: %@",err); [self fallback]; return;
         }
         auto d=[MTLRenderPipelineDescriptor new];
@@ -117,7 +123,8 @@ using Frame=std::shared_ptr<Surface>;
         d.colorAttachments[0].pixelFormat=self->_surface.pixelFormat;
         self->_pipeline=[self->_surface.device newRenderPipelineStateWithDescriptor:d error:&err];
         if (!self->_pipeline) { [self fallback]; return; }
-        self->_ready=true;
+        std::lock_guard guard(self->_lock);
+        if (!self->_closed && !self->_failed) self->_ready=true;
     }});
 }
 - (void)layoutSubviews {
@@ -129,6 +136,7 @@ using Frame=std::shared_ptr<Surface>;
         [self resetHistory];
     }
 }
+- (uint64_t)historyEpoch { return _epoch.load(); }
 - (void)resetHistory { ++_epoch; }
 - (void)setPlaying:(BOOL)playing {
     if (_playing.exchange(playing)==bool(playing)) return;
@@ -144,6 +152,7 @@ using Frame=std::shared_ptr<Surface>;
 }
 - (void)fallback {
     if (_failed.exchange(true)) return;
+    [self resetHistory];
     dispatch_async(dispatch_get_main_queue(), ^{
         self.hidden=YES; self->_link.paused=YES;
         NSLog(@"Cara Motion fallback to GLES");
@@ -151,9 +160,20 @@ using Frame=std::shared_ptr<Surface>;
 }
 // The worker returns false while warming or after failure. The caller then
 // presents the original with its ordinary GLES path. No CPU pixel copy.
-- (BOOL)submit:(unsigned)framebuffer top:(CGRect)top bottom:(CGRect)bottom {
+- (BOOL)submit:(unsigned)framebuffer epoch:(uint64_t)epoch scale:(unsigned)scale upscale:(unsigned)upscale top:(CGRect)top bottom:(CGRect)bottom {
+    if (scale!=_renderScale) { [self fallback]; return NO; }
+    const unsigned width=400*scale, height=480*scale;
     if (_failed || !_ready || !_playing) return NO;
     std::lock_guard guard(_lock);
+    if (_closed || epoch!=_epoch || !_playing || _failed) return NO;
+    // All stale writes and later reuses use the same producer GL context.
+    // Only unconsumed surfaces are queued. In-flight GPU leases stay intact.
+    while (!_waiting.empty() && _waiting.front()->epoch!=epoch) {
+        auto& stale=_waiting.front();
+        if (stale->fence) glDeleteSync(stale->fence);
+        stale->fence=nullptr;
+        _waiting.pop_front();
+    }
     GLint read=0,draw=0;
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING,&read);
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,&draw);
@@ -169,7 +189,7 @@ using Frame=std::shared_ptr<Surface>;
         glGetIntegerv(GL_TEXTURE_BINDING_2D,&texture);
         for (auto& slot:_pool) {
             slot=std::make_shared<Surface>();
-            if (!slot->init(_gc,_mc)) { [self fallback]; break; }
+            if (!slot->init(_gc,_mc,scale)) { [self fallback]; break; }
         }
         glActiveTexture(active); glBindTexture(GL_TEXTURE_2D,texture);
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER,draw); glBindFramebuffer(GL_READ_FRAMEBUFFER,read);
@@ -182,22 +202,29 @@ using Frame=std::shared_ptr<Surface>;
     if(scissor)glDisable(GL_SCISSOR_TEST);
     glBindFramebuffer(GL_READ_FRAMEBUFFER,framebuffer);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER,next->fbo);
-    glBlitFramebuffer(0,0,400,480,0,0,400,480,GL_COLOR_BUFFER_BIT,GL_NEAREST);
+    glBlitFramebuffer(0,0,width,height,0,0,width,height,GL_COLOR_BUFFER_BIT,GL_NEAREST);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER,draw); glBindFramebuffer(GL_READ_FRAMEBUFFER,read);
     if(scissor)glEnable(GL_SCISSOR_TEST);
     next->fence=glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE,0);
     glFlush();
     if(!next->fence || glGetError()!=GL_NO_ERROR) { [self fallback]; return NO; }
-    next->rects[0]=top; next->rects[1]=bottom;
-    next->time=CACurrentMediaTime(); next->epoch=_epoch.load();
+    if (epoch!=_epoch || !_playing || _failed) {
+        glDeleteSync(next->fence);
+        next->fence=nullptr;
+        return NO;
+    }
+    next->upscale=upscale; next->rects[0]=top; next->rects[1]=bottom;
+    next->time=CACurrentMediaTime(); next->epoch=epoch;
     _waiting.push_back(next);
     ++_submitted;
     return YES;
 }
 - (void)closeProducer {
     std::lock_guard guard(_lock);
-    if (!_gc && !_mc) return;
+    if (_closed.exchange(true)) return;
     _ready=false;
+    [self resetHistory];
+    if (!_gc && !_mc) return;
     _waiting.clear();
     for(auto& slot:_pool) if(slot) {
         if(slot->fence)glDeleteSync(slot->fence);
@@ -216,7 +243,7 @@ using Frame=std::shared_ptr<Surface>;
 // Main thread. Poll the producer fence in its sharegroup. Never wait for it
 // or a Metal drawable on the UIKit thread. A queued real image takes priority.
 - (void)tick:(CADisplayLink*)sender {
-    if (_failed || !_ready || !_playing || _busy) return;
+    if (_failed || _closed || !_ready || !_playing || _busy) return;
     if (NSProcessInfo.processInfo.lowPowerModeEnabled ||
         NSProcessInfo.processInfo.thermalState>=NSProcessInfoThermalStateSerious ||
         self.window.screen.maximumFramesPerSecond<120) { [self fallback]; return; }
@@ -240,7 +267,7 @@ using Frame=std::shared_ptr<Surface>;
         if(next->fence) return;
         _waiting.pop_front();
         if(next->epoch!=epoch) return;
-        generate=_clock.interpolate(next->time-_lastReal,prior &&
+        generate=_clock.interpolate(next->time-_lastReal,prior && prior->upscale==next->upscale &&
             CGRectEqualToRect(prior->rects[0],next->rects[0]) &&
             CGRectEqualToRect(prior->rects[1],next->rects[1]),!_waiting.empty());
         _current=next;
@@ -268,18 +295,29 @@ using Frame=std::shared_ptr<Surface>;
         [encoder setRenderPipelineState:self->_pipeline];
         double w=drawable.texture.width,h=drawable.texture.height;
         bool drewMidpoint=false;
+        // Round in GLES bottom-left coordinates before converting to Metal.
+        MTLViewport panels[2]{};
+        bool needsStaging=false;
+        for (unsigned i=0;i<2;++i) {
+            const CGRect r=current->rects[i];
+            const double x=round(CGRectGetMinX(r)*w), right=round(CGRectGetMaxX(r)*w);
+            const double top=round((1-CGRectGetMinY(r))*h);
+            const double bottom=round((1-CGRectGetMaxY(r))*h);
+            panels[i]={x,h-top,right-x,top-bottom,0,1};
+            const auto& src=Cara::LCDPresentationRects[i];
+            needsStaging |= !Cara::FinalScaleIsIntegral(src.width*self->_renderScale,
+                src.height*self->_renderScale, int(right-x), int(top-bottom));
+        }
         for(int i=0;i<2;i++) {
-            CGRect r=current->rects[i];
-            double x=round(CGRectGetMinX(r)*w),y=round(CGRectGetMinY(r)*h);
-            double width=round(CGRectGetMaxX(r)*w)-x,height=round(CGRectGetMaxY(r)*h)-y;
+            const double width=panels[i].width, height=panels[i].height;
             if(width<=0 || height<=0)continue;
             const bool mid=generate && i==0;
             drewMidpoint |= mid;
             Cara::Motion::drawPanel(encoder,current->texture(),mid?self->_compute.middle:nil,
-                                    i,MTLViewport{x,y,width,height,0,1});
+                                    i,panels[i],current->upscale,needsStaging);
         }
         [encoder endEncoding];
-        if (epoch!=self->_epoch || !self->_playing) {self->_busy=false;return;}
+        if (epoch!=self->_epoch || !self->_playing || self->_failed || self->_closed) {self->_busy=false;return;}
         [drawable addPresentedHandler:^(id<MTLDrawable> item) {
             const double now=item.presentedTime;
             if (now<=0) return;

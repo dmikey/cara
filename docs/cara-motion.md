@@ -4,17 +4,25 @@ Keep the guest at full speed with frame skipping off. Test one generated upper-s
 
 ## Integration
 
-Configure the existing iOS GLES build with -DCARA_PRIVATE_MOTION=ON. Verify the bundle contains cara_motion.txt and CADisableMinimumFrameDurationOnPhone is true. On a supported iPad, enable Library → Settings → Display → Cara Motion → Smooth motion (also in Advanced) and reopen the game. The session uses native output, 1× rendering, a fixed 100% guest clock, 100% speed and no adaptive frame skipping. Existing preferences remain available when Motion is turned off and the game reopened. The regular build excludes the feature. The private test bundle can opt in by setting CaraMotionTestDefault to true in its Info.plist. A saved switch value overrides that default. CARA_MOTION=1 or 0 overrides both for diagnostics.
+Configure the existing iOS GLES build with -DCARA_PRIVATE_MOTION=ON. Verify the bundle contains cara_motion.txt and CADisableMinimumFrameDurationOnPhone is true. On a supported iPad, enable Library → Settings → Display → Cara Motion → Smooth motion (also in Advanced) and reopen the game. The session keeps the chosen resolution, filtering, supported anisotropy and scaling. It uses a fixed 100% guest clock, 100% speed and no adaptive frame skipping. The regular build excludes the feature. The private test bundle can opt in by setting CaraMotionTestDefault to true in its Info.plist. A saved switch value overrides that default. CARA_MOTION=1 or 0 overrides both for diagnostics.
 
 The performance bar still shows game FPS. The smaller caption reports the recent delivered presentation rate only when generated images were presented. Enable the performance bar in Settings → Controls for the current skin orientation. A label such as **Motion 118 Hz** confirms the display presented interpolated frames in the latest interval. The large number remains game FPS. **Wait** means insufficient samples, **Native** means originals only and **GLES** indicates fallback. The switch records a preference even while 120 Hz is unavailable. A game may present duplicate frames. Low Power Mode, serious thermal pressure, recording, fast-forward or incompatible renderer settings may disable the path. Restart the game after fallback.
 
 The producer blits to a six-slot Core Video pool. A separate display link polls GL fences without waiting. A serial queue acquires Metal drawables. Bidirectional tile search, local color checks and forward/backward consistency reject uncertain motion and newly revealed pixels. The latest real pixel is the fallback. Matching glyphs are protected heuristically. A backlog favors real frames. History is invalidated across discontinuities. No guest code reads the display clock.
+
+### Scaled presentation
+
+The shared atlas uses the GLES render dimensions at 1× through 4×. The search grid stays at 50 by 30 tiles. Each search displacement is measured in guest pixels and converted to full-resolution pixels before synthesizing the upper LCD. The lower LCD always comes from the current atlas. At 4× the six shared BGRA surfaces use about 70.3 MiB before row padding.
+
+The compositor emulates the GLES nearest staging step in the fragment shader. Each LCD uses its own clamped samples. A fractional viewport on either LCD can require staging both. New layouts, pause and restore invalidate old frame history. If setup or submission fails, the ordinary presentation path retains the same resolution.
 
 ## Reproduce from the repository root
 
 Use a current Apple SDK with MetalFX interpolation headers. Run the GPU test on a Mac with Metal available. Pass the absolute path to the extracted fixtures directory. The probe writes generated.bgra there. MetalFX requires runtime support. Missing MetalFX output means untested.
 
 ```sh
+xcrun clang++ -std=c++20 -O2 -fobjc-arc -framework Metal -framework Foundation tests/cara_motion_scaling.mm -o /tmp/cara-scaling
+/tmp/cara-scaling
 xcrun clang++ -std=c++20 -Iemulator/src tests/cara_motion_test.cpp -o /tmp/cara-clock
 /tmp/cara-clock
 xcrun clang++ -std=c++20 -O2 -fobjc-arc -mmacosx-version-min=15.0 -framework Foundation -framework Metal -framework MetalFX tools/cara_motion_probe.mm -o /tmp/cara-probe
@@ -23,7 +31,9 @@ xcrun clang++ -std=c++20 -O2 -fobjc-arc -mmacosx-version-min=15.0 -framework Fou
 
 ## What is verified
 
-The Apple M1 run in final.log measures native-resolution synthetic inputs. The full airship midpoint scores 1.424 mean absolute RGB levels versus 7.077 holding the newer input. The stationary HUD scored zero. The moving object's revealed edge scored 1.282. Other scene scores use the probe's regions. The compositor checks the expected panel mapping including the generated image and asymmetric lower panel. Its zero mismatches measure placement and fidelity to the supplied textures. They do not establish perfect interpolation. Compute timings exclude display and GLES capture.
+The Apple M1 probe measures native-resolution synthetic inputs. The full airship midpoint scores 1.424 mean absolute RGB levels versus 7.077 holding the newer input. The stationary HUD scored zero. The moving object's revealed edge scored 1.282. Other scene scores use the probe's regions. The compositor checks the expected panel mapping including the generated image and asymmetric lower panel. Its zero mismatches measure placement and fidelity to the supplied textures. They do not establish perfect interpolation. Compute timings exclude display and GLES capture.
+
+An M1 synthetic pan at 1×, 2×, 3× and 4× took 1.64, 4.87, 5.95 and 7.88 ms median compute time across seven measured samples per scale. The slowest 4× sample reached 10.07 ms. These exclude capture, compositing and presentation. Across the four scales the test checked 81,969,024 pixels, including mixed integral and fractional layouts. Nearest samples had to match exactly. Linear samples allowed one quantization level per channel against an independent CPU sampling calculation. Physical GLES and Metal capture parity remains to be tested.
 
 The 10-second clock test scheduled 600 originals and 598 midpoints at 120 Hz. At 60 and 90 Hz it scheduled only originals. This is a simulation. Edited iOS units compiled and linked unsigned ARM64 using existing dependency objects. An isolated CMake configure checked the resource rule and plist. A clean signed device build and actual game traces remain outstanding.
 
