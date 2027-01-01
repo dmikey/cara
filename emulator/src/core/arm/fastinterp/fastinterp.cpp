@@ -179,7 +179,8 @@ std::array<u64, 2> ARM_FastInterp::LdrPairRuntimeCounts() {
 ARM_FastInterp::ARM_FastInterp(Core::System& system, Memory::MemorySystem& memory, u32 id,
                                std::shared_ptr<Core::Timing::Timer> timer)
     : ARM_Interface(id, timer), system_(system), guest_pc_cpu_(GuestPCCPU::FromEnvironment()), memory_(memory),
-      cache_(BlockCache::CapacityFromEnvironment(), id), svc_context_(std::make_unique<Kernel::SVCContext>(system)) {
+      cache_(BlockCache::CapacityFromEnvironment(), id, BlockCache::EightWayFromEnvironment()),
+      svc_context_(std::make_unique<Kernel::SVCContext>(system)) {
 #if CARA_USE_RELATIVE_DISPATCH
     ExecuteBlockImpl<true>(nullptr);
 #endif
@@ -216,8 +217,6 @@ ARM_FastInterp::ARM_FastInterp(Core::System& system, Memory::MemorySystem& memor
     precise_block_end_ = !precise_end || std::strcmp(precise_end, "0") != 0;
     const char* chain_budget = std::getenv("CARA_FASTINTERP_CHAIN_BUDGET");
     chain_budget_ = chain_budget && std::strcmp(chain_budget, "1") == 0;
-    const char* cache_ways = std::getenv("CARA_FASTINTERP_CACHE_WAYS");
-    cache_.SetEightWay(cache_ways && std::strcmp(cache_ways, "8") == 0);
     const char* cache_profile = std::getenv("CARA_FASTINTERP_CACHE_PROFILE");
     cache_.SetProfiling(cache_profile && std::strcmp(cache_profile, "1") == 0);
     decode_cost_.SetEnabled(cache_.ProfilingEnabled());

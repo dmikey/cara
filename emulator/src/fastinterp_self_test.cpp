@@ -720,8 +720,11 @@ int main() {
         for (unsigned capacity : {DEFAULT_CACHE_SIZE,MAX_CACHE_SIZE})
         for (unsigned ways : {4u, 8u})
         for (bool enabled : {false, true}) {
-            auto cache = std::make_unique<BlockCache>(capacity);
-            cache->SetEightWay(ways == 8);
+            auto cache = std::make_unique<BlockCache>(capacity, 0, ways == 8);
+            if (cache->Ways() != ways || cache->Sets() != capacity / ways) {
+                std::cerr << "Initial cache mapping mismatch\n";
+                return 1;
+            }
             cache->SetProfiling(enabled);
             std::array<u32, 9> colliding{};
             unsigned found = 0;

@@ -899,3 +899,26 @@ thread CPU rose from 19.426 to 19.478 ms there. Whole-route submission
 rate moved from 55.38 to 55.49 Hz. Shader compilation at the peak alone
 fell from 29.67 to 11.11 ms, confounding the peak improvement. One pair
 does not establish a sustained gain. Staging reuse stays experimental.
+
+### Initialize the selected cache mapping once
+
+Eight-way CaraInterp sessions now select the mapping before the first
+cache clear. Previously startup initialized four ways and immediately
+cleared the same cache again for eight ways. A later change of mapping
+still clears the cache. Capacity, invalidation and execution are unchanged.
+
+On M1, two ABBA sequences used 24 warm allocations per condition per
+leg. Median batch CPU time from core 0 construction through the first
+Run fell from 109.09 to 75.17 microseconds for explicit 32K eight-way
+caches. Four-way measured 81.22 and 81.26 microseconds. This is a small
+one-time saving. Tests covered 24,576 capacity comparisons and 147,456
+secondary-core comparisons, plus mapping changes and cache profiling.
+The secondary-core harness performs the initial Step at 100% before
+testing fractional clocks. These tests do not measure cold app launch,
+gameplay speed or serialized game restore.
+
+A separate private M1 Luigi trial deferred writes to untouched secondary
+caches. Peak memory fell by 60.38 and 66.75 MiB in opposite replay orders.
+Both pairs matched 3,002 guest records and five dual-screen checkpoints.
+Cycles at 2,401–2,800 moved in opposite directions. The experiment has
+no established speed benefit and the Mac default remains unchanged.

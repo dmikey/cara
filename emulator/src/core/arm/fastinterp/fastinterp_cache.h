@@ -61,10 +61,15 @@ public:
         if (!value && ScopedLargeCache::Requested()) return MAX_CACHE_SIZE;
         return value && std::strcmp(value, "32768") == 0 ? MAX_CACHE_SIZE : DEFAULT_CACHE_SIZE;
     }
-    explicit BlockCache(unsigned entries = CapacityFromEnvironment(), unsigned core_id = 0)
+    static bool EightWayFromEnvironment() {
+        const char* value = std::getenv("CARA_FASTINTERP_CACHE_WAYS");
+        return value && std::strcmp(value, "8") == 0;
+    }
+    explicit BlockCache(unsigned entries = CapacityFromEnvironment(), unsigned core_id = 0,
+                        bool initial_eight_way = false)
         : capacity_(entries == MAX_CACHE_SIZE ? MAX_CACHE_SIZE : DEFAULT_CACHE_SIZE),
           four_way_mask_(capacity_ / 4 - 1), eight_way_mask_(capacity_ / 8 - 1),
-          blocks_(new BasicBlock[capacity_]) {
+          eight_way_(initial_eight_way), blocks_(new BasicBlock[capacity_]) {
         // Only the automatic large-cache session can defer secondary cores.
         // Keep explicit overrides and core 0 fully prepared.
         defer_first_touch_ = core_id >= 1 && core_id <= 3 && capacity_ == MAX_CACHE_SIZE &&
