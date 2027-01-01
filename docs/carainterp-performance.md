@@ -379,3 +379,22 @@ With caching enabled, a private M1 pair per game compared the same replay harnes
 | Link | 6.495 → 6.341 | 6.079 → 5.932 | 18.001 → 18.307 |
 
 Link p99 rose while average CPU fell. These samples do not establish sustained gains or isolate either change. Both experiments remain private.
+
+### Longer SE3 prepared-index check and memory pressure
+
+A fresh 1,800-refresh Luigi comparison ran prepared indices first, then the control after cooldown. Both used the same 64 MiB upload banks and uploaded 10,439,378,944 bytes. The prepared cache hit 792,291 of 797,344 lookups. All 15 guest-work windows and both full LCD captures at 960 and 1800 matched. The lower screen was uniform at 1800.
+
+| Measurement | Control | Prepared indices |
+|---|---:|---:|
+| Refreshes/s | 51.60 | 56.00 |
+| Emulation thread ms | 15.095 | 12.505 |
+| Vertex preparation ms | 2.697 | 0.374 |
+| Wall p99 ms | 25.608 | 22.161 |
+| Refreshes over 25 ms | 31 | 10 |
+| Worst ms at 531 | 76.637 | 64.718 |
+| End footprint MiB | 555.46 | 559.78 |
+| Audio underrun callbacks | 360 / 2,233 | 163 / 2,059 |
+
+The phone was charging. The control reached fair thermal state at the final two samples. The candidate stayed nominal. During refreshes 601–1200, both nominal, mean wall time fell from 23.474 to 19.708 ms. This is one short comparison on one title. Full speed, other games and battery savings remain unproven. The SE3 default is unchanged.
+
+Separately, 746cde57 releases CPU vertex snapshots and prepared indices on iOS memory warnings at an active or paused renderer boundary. It preserves GL storage and outstanding immutable leases and disables reuse until the renderer is recreated. A cross-thread test sent 10,000 warnings. Sanitizers and 32,343 upload-order checks passed. Device memory relief has not been measured.
