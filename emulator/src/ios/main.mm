@@ -212,6 +212,34 @@ static NSInteger CaraGLESAnisotropyPreset(NSInteger requested,NSInteger limit) {
         if (factor<=requested && factor<=limit) selected=factor;
     return selected;
 }
+
+// Use the same choices for the library defaults and per-game overrides.
+static void CaraDisplayPickers(NSMutableArray* rows, unsigned resolution,
+                               id (^read)(NSString*), void (^write)(NSString*, NSNumber*)) {
+    auto picker = [&](NSString* key, NSString* title, NSString* symbol, NSInteger current,
+                      NSArray<NSNumber*>* values, NSArray<NSString*>* labels) {
+        [rows addObject:@{@"title":title, @"symbol":symbol, @"options":labels,
+            @"choice":@([values indexOfObject:@(current)]),
+            @"choose":^(NSUInteger index) { write(key, values[index]); }}];
+    };
+    picker(@"internalResolution", @"3D resolution", @"square.resize", resolution,
+           @[@1,@2,@3,@4], @[@"1× Native",@"2×",@"3×",@"4×"]);
+    picker(@"gameTextureFilter", @"Texture filtering", @"square.on.square",
+           std::clamp<NSInteger>([read(@"gameTextureFilter") integerValue],0,2),
+           @[@0,@1,@2], @[@"Original",@"Sharp",@"Smooth"]);
+    const NSInteger limit = CaraGLESAnisotropyLimit();
+    if (limit >= 2) {
+        NSArray* factors = @[@1,@2,@4,@8];
+        NSArray* names = @[@"Off",@"2×",@"4×",@"8×"];
+        NSRange range = NSMakeRange(0, limit >= 8 ? 4 : limit >= 4 ? 3 : 2);
+        picker(@"gameTextureAnisotropy", @"Angled textures", @"square.stack.3d.up",
+               CaraGLESAnisotropyPreset([read(@"gameTextureAnisotropy") integerValue],limit),
+               [factors subarrayWithRange:range], [names subarrayWithRange:range]);
+    }
+    int scale = Cara::LCDUpscaleFactor([read(@"losslessScreenScale") integerValue]);
+    picker(@"losslessScreenScale", @"Screen scaling", @"display", scale == 1 ? 0 : scale,
+           @[@0,@2,@4], @[@"Fit",@"Lossless 2×",@"Lossless 4×"]);
+}
 #endif
 // A ZIP index can take seconds to build. Hold it only for a single launch
 // and drop it before boot if Files hands us a different revision.
@@ -978,6 +1006,15 @@ static bool CaraMotionRequested() {
     NSNumber* value=[NSUserDefaults.standardUserDefaults objectForKey:@"caraMotionEnabled"];
     return value ? value.boolValue :
         [[NSBundle.mainBundle objectForInfoDictionaryKey:@"CaraMotionTestDefault"] boolValue];
+}
+#endif
+#ifdef CARA_IOS_GLES
+static NSString* CaraDisplayFooter() {
+#ifdef CARA_PRIVATE_MOTION
+    if (CaraMotionRequested())
+        return @"Motion uses 1× and Fit. Your resolution and scaling choices are saved. Turn off Smooth motion in Settings → Display and reopen the game to use them.";
+#endif
+    return @"Reopen the game to apply resolution and texture changes. Higher resolutions can slow play.";
 }
 #endif
 static id CaraEmulationValue(NSString* key) { return CaraGameOverrides[key]?:[NSUserDefaults.standardUserDefaults objectForKey:key]; }
@@ -2358,37 +2395,13 @@ static std::filesystem::path PedometerHistoryPath() {
     [display addObject:@{@"title":@"Edit screen layout",@"symbol":@"rectangle.3.group",
         @"subtitle":@"Move and resize each screen for touch, a controller or a second display.",
         @"keepOpen":@YES,@"action":^{ [owner editScreenLayout:(UINavigationController*)owner.presentedViewController]; }}];
-    const unsigned resolution=CaraResolution(nil,displayDefaults);
-    for (unsigned factor=1;factor<=4;++factor) {
-        [display addObject:@{@"title":[NSString stringWithFormat:@"%u× Native Resolution",factor],
-            @"symbol":@"square.resize",@"selected":@(factor==resolution),@"keepOpen":@YES,
-            @"action":^{
-                [displayDefaults setInteger:factor forKey:@"internalResolution"];
-                [owner updateSyncFeedback];
-            }}];
-    }
-    const NSInteger textureFilter=std::clamp<NSInteger>([displayDefaults integerForKey:@"gameTextureFilter"],0,2);
-    for (NSInteger filter : {0,1,2}) {
-        NSString* label=filter==0?@"Game texture filtering":filter==1?@"Sharp game textures":@"Smooth game textures";
-        [display addObject:@{@"title":label,@"symbol":@"square.on.square",
-            @"subtitle":filter==0?@"Use each game's original filtering.":@"Reopen the game to apply.",
-            @"selected":@(filter==textureFilter),@"keepOpen":@YES,
-            @"action":^{ [displayDefaults setInteger:filter forKey:@"gameTextureFilter"]; [owner updateSyncFeedback]; }}];
-    }
-    const NSInteger anisotropyLimit=CaraGLESAnisotropyLimit();
-    if (anisotropyLimit>=2) {
-        const NSInteger anisotropy=CaraGLESAnisotropyPreset(
-            [displayDefaults integerForKey:@"gameTextureAnisotropy"],anisotropyLimit);
-        for (NSInteger factor : {1,2,4,8}) {
-            if (factor>anisotropyLimit) continue;
-            NSString* label=factor==1?@"Angled textures: Off":
-                [NSString stringWithFormat:@"Angled textures: %ld×",(long)factor];
-            [display addObject:@{@"title":label,@"symbol":@"square.stack.3d.up",
-                @"subtitle":factor==1?@"Use normal game filtering.":@"Reopen the game to apply.",
-                @"selected":@(factor==anisotropy),@"keepOpen":@YES,
-                @"action":^{ [displayDefaults setInteger:factor forKey:@"gameTextureAnisotropy"]; [owner updateSyncFeedback]; }}];
-        }
-    }
+    CaraDisplayPickers(display, CaraResolution(nil,displayDefaults),
+        ^id(NSString* key) { return [displayDefaults objectForKey:key]; },
+        ^(NSString* key, NSNumber* value) {
+            [displayDefaults setInteger:value.integerValue forKey:key];
+            if ([key isEqual:@"losslessScreenScale"]) [owner.view setNeedsLayout];
+            [owner updateSyncFeedback];
+        });
 #ifdef CARA_IOS
     const BOOL automatic=[displayDefaults objectForKey:@"predictiveGLES"]==nil;
     [display addObject:@{@"title":@"Automatic game tuning", @"symbol":@"wand.and.stars",
@@ -2408,20 +2421,27 @@ static std::filesystem::path PedometerHistoryPath() {
         @"value":@([displayDefaults boolForKey:@"smooth_edges"]),@"change":^(BOOL enabled) { [displayDefaults setBool:enabled forKey:@"smooth_edges"]; }}];
     [display addObject:@{@"title":@"Side-by-side 3D",@"symbol":@"display",@"subtitle":@"For displays that combine left and right views. Requires a game with 3D support. Reopen to apply.",
         @"value":@([displayDefaults boolForKey:@"stereo_sbs"]),@"change":^(BOOL enabled) { [displayDefaults setBool:enabled forKey:@"stereo_sbs"]; }}];
-    const NSInteger outputScale = [displayDefaults integerForKey:@"losslessScreenScale"];
-    for (NSInteger multiplier : {0, 2, 4}) {
-        NSString* name = multiplier ? [NSString stringWithFormat:@"Lossless %ld×", (long)multiplier]
-                                    : @"Native (Fit)";
-        [display addObject:@{@"title":name, @"symbol":@"display",
-            @"selected":@(Cara::LCDUpscaleFactor(outputScale) == Cara::LCDUpscaleFactor(multiplier)),
-            @"keepOpen":@YES, @"action":^{
-                [displayDefaults setInteger:multiplier forKey:@"losslessScreenScale"];
-                [owner.view setNeedsLayout];
-                [owner updateSyncFeedback];
-            }}];
+#ifdef CARA_PRIVATE_MOTION
+    {
+        // Keep the preference accessible even when the window has no 120 Hz screen.
+        NSString* hint=@"Add frames between top screen updates on ProMotion displays.";
+        if (NSProcessInfo.processInfo.lowPowerModeEnabled)
+            hint=@"Turn off Low Power Mode and reopen the game to use Motion.";
+        else if (NSProcessInfo.processInfo.thermalState>=NSProcessInfoThermalStateSerious)
+            hint=@"Let the device cool down, then reopen the game to use Motion.";
+        else if (self.view.window.screen.maximumFramesPerSecond<120)
+            hint=@"Motion needs a 120 Hz display. Check Limit Frame Rate in Accessibility → Motion.";
+        [sections addObject:@{@"title":@"Cara Motion",@"rows":@[
+            @{@"title":@"Smooth motion",@"symbol":@"waveform.path.ecg",
+              @"subtitle":hint,
+              @"value":@(CaraMotionRequested()),@"change":^(BOOL on) {
+                  [NSUserDefaults.standardUserDefaults setBool:on forKey:@"caraMotionEnabled"];
+              }}],
+            @"footer":@"Reopen the game after changing this setting. The switch saves your preference. On the performance bar, Motion with a Hz reading confirms extra frames were displayed. Native means originals only. Enable the bar in Controls for your current orientation. Motion uses 1× resolution, 100% speed and guest clock, and no frame skipping."}];
     }
+#endif
     [sections addObject:@{@"title":@"Display", @"rows":display,
-                          @"footer":@"Reopen the game to change 3D resolution. Higher resolutions need more memory and may slow play. Lossless scaling only changes the final image."}];
+                          @"footer":CaraDisplayFooter()}];
 #endif
     NSMutableArray* general=[NSMutableArray array];
     [general addObject:@{@"title":@"Sound",@"symbol":@"speaker.wave.2",@"value":@(!AudioCore::IsIOSAudioMuted()),@"change":^(BOOL on) { AudioCore::SetIOSAudioMuted(!on); [NSUserDefaults.standardUserDefaults setBool:!on forKey:@"audioMuted"]; }}];
@@ -2513,17 +2533,6 @@ static std::filesystem::path PedometerHistoryPath() {
     [sections addObject:@{@"title":@"Audio",@"rows":@[
         @{@"title":@"Audio stretching",@"subtitle":@"Adjust audio when emulation speed varies.",@"symbol":@"waveform",@"value":@(stretchAudio.load()),@"change":^(BOOL on) { EmulatorController* c=owner; if (!c) return; c->stretchAudio=on; c->stretchAudioDirty=true; [NSUserDefaults.standardUserDefaults setBool:on forKey:@"audioStretching"]; }},
     ]}];
-#ifdef CARA_PRIVATE_MOTION
-    if (self.view.window.screen.maximumFramesPerSecond>=120) {
-        [sections addObject:@{@"title":@"Cara Motion",@"rows":@[
-            @{@"title":@"Smooth motion",@"symbol":@"waveform.path.ecg",
-              @"subtitle":@"Add frames between top screen updates on ProMotion displays.",
-              @"value":@(CaraMotionRequested()),@"change":^(BOOL on) {
-                  [NSUserDefaults.standardUserDefaults setBool:on forKey:@"caraMotionEnabled"];
-              }}],
-            @"footer":@"Reopen the game after changing this setting. Motion uses native resolution, 100% speed and guest clock, and no frame skipping. Turn it off to restore your usual settings. Low Power Mode disables Motion."}];
-    }
-#endif
     [sections addObject:@{@"title":@"Play mode",@"rows":@[@{@"title":@"Accuracy mode",@"subtitle":@"Locks game speed and guest clock at 100%.",@"symbol":@"scope",@"value":@([[NSUserDefaults.standardUserDefaults stringForKey:@"playMode"] isEqual:@"accuracy"]),@"change":^(BOOL on) { [owner setPlayMode:on?@"accuracy":@"performance"]; [owner updateSyncFeedback]; }}]}];
     const BOOL accuracy=[[NSUserDefaults.standardUserDefaults stringForKey:@"playMode"] isEqual:@"accuracy"];
     const BOOL tuning=CaraCanTuneEmulation() && !accuracy;
@@ -2861,49 +2870,18 @@ static std::filesystem::path PedometerHistoryPath() {
     BOOL accuracy=[value(@"playMode") isEqual:@"accuracy"];
 #ifdef CARA_IOS_GLES
     NSMutableArray* display=[NSMutableArray new];
-    const unsigned resolution=CaraResolution(values,NSUserDefaults.standardUserDefaults);
-    for (unsigned factor=1;factor<=4;++factor) {
-        [display addObject:@{@"title":[NSString stringWithFormat:@"%u× Native Resolution",factor],
-            @"symbol":@"square.resize",@"selected":@(factor==resolution),@"keepOpen":@YES,
-            @"action":^{ save(@"internalResolution",@(factor)); [weakSettings refresh]; }}];
-    }
-    const NSInteger textureFilter=std::clamp<NSInteger>([value(@"gameTextureFilter") integerValue],0,2);
-    for (NSInteger filter : {0,1,2}) {
-        NSString* label=filter==0?@"Game texture filtering":filter==1?@"Sharp game textures":@"Smooth game textures";
-        [display addObject:@{@"title":label,@"symbol":@"square.on.square",
-            @"selected":@(filter==textureFilter),@"keepOpen":@YES,
-            @"action":^{ save(@"gameTextureFilter",@(filter)); [weakSettings refresh]; }}];
-    }
-    const NSInteger anisotropyLimit=CaraGLESAnisotropyLimit();
-    if (anisotropyLimit>=2) {
-        const NSInteger anisotropy=CaraGLESAnisotropyPreset(
-            [value(@"gameTextureAnisotropy") integerValue],anisotropyLimit);
-        for (NSInteger factor : {1,2,4,8}) {
-            if (factor>anisotropyLimit) continue;
-            NSString* label=factor==1?@"Angled textures: Off":
-                [NSString stringWithFormat:@"Angled textures: %ld×",(long)factor];
-            [display addObject:@{@"title":label,@"symbol":@"square.stack.3d.up",
-                @"selected":@(factor==anisotropy),@"keepOpen":@YES,
-                @"action":^{ save(@"gameTextureAnisotropy",@(factor)); [weakSettings refresh]; }}];
-        }
-    }
+    CaraDisplayPickers(display, CaraResolution(values,NSUserDefaults.standardUserDefaults), value,
+        ^(NSString* key, NSNumber* number) { save(key, number); [weakSettings refresh]; });
     [display addObject:@{@"title":@"Original LCD (approx.)",@"symbol":@"display",@"value":@([value(@"lcd_color") boolValue]),
         @"change":^(BOOL enabled) { save(@"lcd_color",@(enabled)); }}];
     [display addObject:@{@"title":@"Smooth edges",@"symbol":@"display",@"value":@([value(@"smooth_edges") boolValue]),
         @"change":^(BOOL enabled) { save(@"smooth_edges",@(enabled)); }}];
     [display addObject:@{@"title":@"Side-by-side 3D",@"symbol":@"display",@"value":@([value(@"stereo_sbs") boolValue]),
         @"change":^(BOOL enabled) { save(@"stereo_sbs",@(enabled)); }}];
-    const auto scale=Cara::LCDUpscaleFactor([value(@"losslessScreenScale") integerValue]);
-    for (NSInteger multiplier : {0,2,4}) {
-        NSString* name=multiplier ? [NSString stringWithFormat:@"Lossless %ld×",(long)multiplier] : @"Native (Fit)";
-        [display addObject:@{@"title":name,@"symbol":@"display",@"keepOpen":@YES,
-            @"selected":@(scale==Cara::LCDUpscaleFactor(multiplier)),
-            @"action":^{ save(@"losslessScreenScale",@(multiplier)); [weakSettings refresh]; }}];
-    }
 #endif
     return @[
 #ifdef CARA_IOS_GLES
-    @{@"title":@"Display",@"rows":display,@"footer":@"Reopen the game to change 3D resolution. Higher settings need more memory."},
+    @{@"title":@"Display",@"rows":display,@"footer":CaraDisplayFooter()},
 #endif
     @{@"title":@"Game content",@"rows":installed,@"footer":installed.count?@"Use Add Games to open an update or DLC package in Files. Install while the game is stopped.":@"Open the game once to check for installed updates and DLC."},
     @{@"title":@"Touch controls",@"rows":@[CaraActionLayoutSettingsRow(^{ EmulatorController* c=owner; if (c) [c editActionLayout:url navigation:weakSettings.navigationController]; })]},@{@"title":@"Emulation",@"rows":@[
@@ -3642,7 +3620,9 @@ static std::filesystem::path PedometerHistoryPath() {
             if (Cara::AcceptSessionFrame([controller sessionPresentation],session,controller->sessionGeneration))
                 [controller->performanceHUD updateGameFPS:gameFPS speed:fps*100.0/59.833997 guestClock:controller->guestClock.load() adaptive:controller->adaptiveCPU.load()];
 #ifdef CARA_PRIVATE_MOTION
-            [controller->performanceHUD setMotionCaption:[controller->motionSurface displayCaption]];
+            [controller->performanceHUD setMotionCaption:controller->motionSurface
+                ? [controller->motionSurface displayCaption]
+                : (CaraMotionRequested() ? @"FPS · Native" : nil)];
 #endif
             [controller updateSessionPresentation];
             if (timing.enabled) {

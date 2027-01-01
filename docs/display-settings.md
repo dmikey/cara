@@ -16,9 +16,15 @@ LCD renders at 640×480. The option increases the work done on each guest
 frame. Lossless presentation scales the completed screens and does not
 increase the guest render resolution.
 
-On iPhone and iPad, **Game texture filtering** keeps each game's original
-sampler. **Sharp game textures** and **Smooth game textures** override ordinary
-color-texture minification and magnification; shadow samplers remain untouched.
+On iPhone and iPad, open **Settings → Display** for defaults or **Game settings → Display**
+for one game. Tap the current value to choose **3D resolution** or **Screen scaling**.
+In private [Cara Motion](cara-motion.md) builds, **Smooth motion** also appears at
+the top of the library Display menu. An active Motion session temporarily uses
+1× and Fit. Switch Motion off and reopen the game to use the saved choices.
+
+Under **Texture filtering**, **Original** keeps each game's sampler.
+**Sharp** and **Smooth** override ordinary color-texture minification and
+magnification. Shadow samplers retain their original settings.
 The choice can be set for one game or globally and takes effect when reopening
 the game. On devices that support anisotropic filtering, **Angled textures**
 can independently be set to Off, 2×, 4×, or 8×, up to the device's limit.

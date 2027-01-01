@@ -1289,7 +1289,9 @@ static UIImage* CaraThemePreview(NSInteger style) {
         }];
         return;
     }
-    visibleSections=[self.sections filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSDictionary* section,NSDictionary* b) { NSString* title=section[@"title"]; if([self->selectedCategory isEqual:@"General"]) return [title isEqual:@"Current game"] || [title isEqual:@"General"] || [title isEqual:@"Recording"]; if([self->selectedCategory isEqual:@"Advanced"]) return [@[@"Cara Motion",@"Play mode",@"Emulation",@"Rendering",@"Shader options",@"Audio"] containsObject:title]; if([self->selectedCategory isEqual:@"Controls"]) {
+    visibleSections=[self.sections filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSDictionary* section,NSDictionary* b) { NSString* title=section[@"title"]; if([self->selectedCategory isEqual:@"General"]) return [title isEqual:@"Current game"] || [title isEqual:@"General"] || [title isEqual:@"Recording"]; if ([self->selectedCategory isEqual:@"Display"])
+        return [title isEqual:@"Display"] || [title isEqual:@"Cara Motion"];
+    if([self->selectedCategory isEqual:@"Advanced"]) return [@[@"Cara Motion",@"Play mode",@"Emulation",@"Rendering",@"Shader options",@"Audio"] containsObject:title]; if([self->selectedCategory isEqual:@"Controls"]) {
         return [title hasSuffix:@"skin"] || [title isEqual:@"Controllers"];
     } if([self->selectedCategory isEqual:@"Library & storage"]) return [title isEqual:@"Game library"] || [title isEqual:@"3DS activity"] || [title isEqual:@"iCloud & Files"]; return [title isEqual:self->selectedCategory]; }]];
     if(!visibleSections.count) visibleSections=@[@{@"title":selectedCategory,@"rows":@[@{@"title":@"Ready to play",@"subtitle":@"Use Emulation to choose a play mode, or Library & storage to add your games.",@"symbol":@"checkmark.circle"}]}];
@@ -1342,7 +1344,40 @@ static UIImage* CaraThemePreview(NSInteger style) {
     cell.textLabel.textColor=!enabled?UIColor.tertiaryLabelColor:([row[@"destructive"] boolValue]?UIColor.systemRedColor:UIColor.labelColor);
     cell.selectionStyle=row[@"action"] && enabled?UITableViewCellSelectionStyleDefault:UITableViewCellSelectionStyleNone;
     cell.userInteractionEnabled=enabled;
-    if (row[@"value"]) {
+    if (row[@"options"]) {
+        NSArray<NSString*>* labels = row[@"options"];
+        NSUInteger selected = [row[@"choice"] unsignedIntegerValue];
+        if (selected >= labels.count) selected = 0;
+        void (^choose)(NSUInteger) = row[@"choose"];
+        NSMutableArray* actions = [NSMutableArray array];
+        for (NSUInteger i = 0; i < labels.count; ++i) {
+            UIAction* option = [UIAction actionWithTitle:labels[i] image:nil identifier:nil
+                handler:^(UIAction* sender) {
+                    CaraMenuSound(@"select");
+                    choose(i);
+                }];
+            option.state = i == selected ? UIMenuElementStateOn : UIMenuElementStateOff;
+            [actions addObject:option];
+        }
+        UIButtonConfiguration* style = [UIButtonConfiguration plainButtonConfiguration];
+        style.title = labels[selected];
+        style.image = [UIImage systemImageNamed:@"chevron.up.chevron.down"];
+        style.imagePlacement = NSDirectionalRectEdgeTrailing;
+        style.imagePadding = 6;
+        style.contentInsets = NSDirectionalEdgeInsetsMake(0, 4, 0, 0);
+        UIButton* button = [UIButton buttonWithConfiguration:style primaryAction:nil];
+        button.menu = [UIMenu menuWithTitle:row[@"title"] children:actions];
+        button.showsMenuAsPrimaryAction = YES;
+        button.tintColor = cell.imageView.tintColor;
+        button.accessibilityLabel = row[@"title"];
+        button.accessibilityValue = labels[selected];
+        [button sizeToFit];
+        CGRect bounds = button.bounds;
+        bounds.size.height = MAX(44, bounds.size.height);
+        button.bounds = bounds;
+        cell.accessoryView = button;
+        cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+    } else if (row[@"value"]) {
         __weak CaraSettingsController* weakSettings=self;
         UISwitch* toggle=[UISwitch new]; toggle.onTintColor=(self.categorized || self.usesLibraryAppearance)?CaraAccent():CaraOrange(); toggle.on=[row[@"value"] boolValue]; toggle.enabled=enabled; toggle.accessibilityLabel=row[@"title"];
         __weak UISwitch* weakToggle=toggle;
@@ -1357,6 +1392,11 @@ static UIImage* CaraThemePreview(NSInteger style) {
 }
 - (void)tableView:(UITableView*)table didSelectRowAtIndexPath:(NSIndexPath*)path {
     [table deselectRowAtIndexPath:path animated:YES]; NSDictionary* row=visibleSections[path.section][@"rows"][path.row];
+    if (row[@"options"]) {
+        UIButton* button = (UIButton*)[table cellForRowAtIndexPath:path].accessoryView;
+        [button performPrimaryAction];
+        return;
+    }
     void(^action)(void)=row[@"action"]; if (!action || (row[@"enabled"] && ![row[@"enabled"] boolValue])) return;
     CaraMenuSound(row[@"sound"]?:@"select");
     if([row[@"keepOpen"] boolValue]) { action(); return; }

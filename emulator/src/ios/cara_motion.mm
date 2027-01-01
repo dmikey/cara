@@ -77,10 +77,10 @@ using Frame=std::shared_ptr<Surface>;
     std::lock_guard guard(_displayLock);
     const double dt=_lastDisplay-_sampleTime;
     const uint64_t count=_shown.load();
-    NSString* text=@"FPS · WAIT";
-    if (_sampleTime>0 && dt>0 && CACurrentMediaTime()-_lastDisplay<.5) {
+    NSString* text=@"FPS · Wait";
+    if (_displayEpoch==_epoch && _sampleTime>0 && dt>0 && CACurrentMediaTime()-_lastDisplay<.5) {
         text=_displayedMidpoints>_sampleMidpoints ?
-            [NSString stringWithFormat:@"FPS · %.0f Hz",(count-_sampleFrames)/dt] : @"FPS · NATIVE";
+            [NSString stringWithFormat:@"Motion %.0f Hz",(count-_sampleFrames)/dt] : @"FPS · Native";
     }
     _sampleTime=_lastDisplay;
     _sampleFrames=count;
@@ -134,7 +134,7 @@ using Frame=std::shared_ptr<Surface>;
     if (_playing.exchange(playing)==bool(playing)) return;
     [self resetHistory];
     _clock={}; _current.reset(); _lastReal=0;
-    _sampleTime=0;
+    { std::lock_guard guard(_displayLock); _sampleTime=0; }
     _link.paused=!playing||_failed;
 }
 - (void)invalidate {
@@ -267,12 +267,14 @@ using Frame=std::shared_ptr<Surface>;
         if(!encoder) { self->_busy=false; [self fallback]; return; }
         [encoder setRenderPipelineState:self->_pipeline];
         double w=drawable.texture.width,h=drawable.texture.height;
+        bool drewMidpoint=false;
         for(int i=0;i<2;i++) {
             CGRect r=current->rects[i];
             double x=round(CGRectGetMinX(r)*w),y=round(CGRectGetMinY(r)*h);
             double width=round(CGRectGetMaxX(r)*w)-x,height=round(CGRectGetMaxY(r)*h)-y;
             if(width<=0 || height<=0)continue;
             const bool mid=generate && i==0;
+            drewMidpoint |= mid;
             Cara::Motion::drawPanel(encoder,current->texture(),mid?self->_compute.middle:nil,
                                     i,MTLViewport{x,y,width,height,0,1});
         }
@@ -282,15 +284,16 @@ using Frame=std::shared_ptr<Surface>;
             const double now=item.presentedTime;
             if (now<=0) return;
             std::lock_guard displayGuard(self->_displayLock);
-            ++self->_shown;
-            if (generate) ++self->_displayedMidpoints;
             if (self->_epoch!=epoch) return;
+            if (self->_displayEpoch!=epoch) self->_sampleTime=0;
             if (self->_displayEpoch==epoch && self->_lastDisplay>0) {
                 const double dt=now-self->_lastDisplay;
                 if (dt<=0) return;
                 if (dt>=.007 && dt<=.010) ++self->_fastIntervals;
                 else ++self->_slowIntervals;
             }
+            ++self->_shown;
+            if (drewMidpoint) ++self->_displayedMidpoints;
             self->_displayEpoch=epoch;
             self->_lastDisplay=now;
         }];
