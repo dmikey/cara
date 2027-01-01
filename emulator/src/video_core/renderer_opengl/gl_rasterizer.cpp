@@ -1453,11 +1453,26 @@ bool RasterizerOpenGL::PrepareIOSPackedVertices(const IOSVertexInputLayout& layo
     return true;
 }
 
+#ifdef CARA_IOS
+void RasterizerOpenGL::TrimVertexCachesIfNeeded() {
+    // Only the renderer owner may consume a warning, between draws.
+    if (ios_vertex_pressure.TrimIfNeeded(ios_vertex_index_cache, ios_vertex_frame_uploads)) {
+        ios_cached_index_data = nullptr;
+        ios_packed_snapshot_lease.reset();
+        Common::FrameTiming::counters.vertex_index_cache_bytes = 0;
+    }
+}
+#endif
+
 bool RasterizerOpenGL::PrepareIOSVertices(bool is_indexed) {
     if(NativeNearestBorrowEnabled()){++native_borrow_input_epoch;native_borrow_prepared=false;}
     packed_staging_bytes = 0;
     ios_packed_snapshot_lease.reset();
     Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::VertexPrepare);
+    ios_cached_index_data = nullptr;
+#ifdef CARA_IOS
+    TrimVertexCachesIfNeeded();
+#endif
     constexpr u32 MAX_VERTICES = IOS_MAX_EXPANDED_VERTICES;
     const auto& regs = Pica::g_state.regs;
     const auto& pipeline = regs.pipeline;
@@ -1475,10 +1490,14 @@ bool RasterizerOpenGL::PrepareIOSVertices(bool is_indexed) {
         if (!memory || memory.GetSize()<source_size) return false;
         indices=memory.GetPtr();
     }
-    static const bool cache_enabled=[] {
+    static const bool cache_requested=[] {
         const char* value=std::getenv("CARA_VERTEX_INDEX_CACHE");
         return value && std::strcmp(value,"1")==0;
     }();
+    bool cache_enabled = cache_requested;
+#ifdef CARA_IOS
+    cache_enabled &= ios_vertex_pressure.AllowsReuse();
+#endif
     static const bool pair_probe_enabled = [] {
         const char* value = std::getenv("CARA_GPU_LIT_PAIR_PROBE");
         return value && std::strcmp(value, "1") == 0;
@@ -1491,7 +1510,6 @@ bool RasterizerOpenGL::PrepareIOSVertices(bool is_indexed) {
         const char* value = std::getenv("CARA_GPU_NATIVE_ELEMENTS");
         return value && std::strcmp(value, "1") == 0;
     }();
-    ios_cached_index_data=nullptr;
     const IOSVertexIndexCache::Key key{is_indexed?index_address:0,count,
         is_indexed?0:u32(pipeline.vertex_offset),static_cast<u32>(topology),
         is_indexed?(pipeline.index_array.format?2u:1u):0u};
@@ -1780,10 +1798,14 @@ bool RasterizerOpenGL::AccelerateDrawBatchInternal(bool is_indexed) {
         const char* value = std::getenv("CARA_VERTEX_UPLOAD_ORDER_REUSE");
         return value && std::strcmp(value, "1") == 0;
     }();
-    static const bool upload_reuse_enabled = [] {
+    static const bool upload_reuse_requested = [] {
         const char* value = std::getenv("CARA_VERTEX_UPLOAD_REUSE");
         return value && std::strcmp(value, "1") == 0;
     }();
+    bool upload_reuse_enabled = upload_reuse_requested;
+#ifdef CARA_IOS
+    upload_reuse_enabled &= ios_vertex_pressure.AllowsReuse();
+#endif
     const unsigned index_rows = static_cast<unsigned>(input_indices.size() /
         (IOS_VERTEX_INPUT_WIDTH * (ios_lit_pair_vertex_reuse ? 2 : 1)));
     const unsigned element_rows = static_cast<unsigned>((element_indices.size() + IOS_VERTEX_INPUT_WIDTH - 1) / IOS_VERTEX_INPUT_WIDTH);

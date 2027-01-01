@@ -206,6 +206,13 @@ public:
         for (auto& entry : entries) entry.second.data.identity = identities.Issue();
     }
 
+    void ReleaseEntries() {
+        entries.clear();
+        recent.clear();
+        used_bytes = 0;
+        identities.Reset();
+    }
+
     std::size_t Bytes() const { return used_bytes; }
     std::size_t Size() const { return entries.size(); }
 

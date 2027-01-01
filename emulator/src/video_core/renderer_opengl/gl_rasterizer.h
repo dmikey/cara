@@ -30,6 +30,9 @@
 #include "video_core/renderer_opengl/gl_state.h"
 #include "video_core/renderer_opengl/gl_vertex_source_map.h"
 #include "video_core/renderer_opengl/gl_vertex_index_cache.h"
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+#include "video_core/renderer_opengl/gl_vertex_memory_pressure.h"
+#endif
 #include "video_core/renderer_opengl/gl_vertex_upload_bank.h"
 #include "video_core/renderer_opengl/gl_packed_pool_observer.h"
 #include "video_core/renderer_opengl/gl_shared_vertex_shadow.h"
@@ -71,6 +74,9 @@ public:
     u64 NativeCopyTexSurfaceCopyCalls() const { return res_cache.NativeCopyTexSurfaceCopyCalls(); }
     u64 NativeShaderSurfaceCopyCalls() const { return res_cache.NativeShaderSurfaceCopyCalls(); }
 
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    void TrimVertexCachesIfNeeded();
+#endif
     void AddTriangle(const Pica::Shader::OutputVertex& v0, const Pica::Shader::OutputVertex& v1,
                      const Pica::Shader::OutputVertex& v2) override;
     void DrawTriangles() override;
@@ -334,6 +340,9 @@ private:
     /// Setup geometry shader for AccelerateDrawBatch
     bool SetupGeometryShader();
 #ifdef CARA_IOS_GLES
+#ifdef CARA_IOS
+    IOSVertexMemoryPressure ios_vertex_pressure;
+#endif
     bool PrepareIOSVertices(bool is_indexed);
     bool CaptureNativeNearestBorrow(bool indexed);
     bool NativeNearestBorrowDrawStateSafe() const;

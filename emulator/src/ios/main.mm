@@ -3062,6 +3062,9 @@ static std::filesystem::path PedometerHistoryPath() {
 }
 - (void)didReceiveMemoryWarning {
     [super didReceiveMemoryWarning];
+#ifdef CARA_IOS_GLES
+    OpenGL::IOSVertexMemoryPressure::Notify();
+#endif
     purgeRewind=true;
 }
 - (void)checkpointSuspendedGame {
@@ -4546,7 +4549,14 @@ static std::filesystem::path PedometerHistoryPath() {
                             nfc->RemoveAmiibo();
                         self->pendingFigure={};
                     }
-                    if (purgeRewind.exchange(false)) rewindHistory.Clear();
+                    if (purgeRewind.exchange(false)) {
+                        rewindHistory.Clear();
+#ifdef CARA_IOS_GLES
+                        // The owner loop still runs while a game is paused.
+                        if (auto* gl = dynamic_cast<OpenGL::RasterizerOpenGL*>(VideoCore::Rasterizer()))
+                            gl->TrimVertexCachesIfNeeded();
+#endif
+                    }
                     if (paused && rewindHistory.Count()) configureRewind();
                     if (const int command=stateCommand.exchange(0,std::memory_order_acq_rel)) {
                         std::string failure;
