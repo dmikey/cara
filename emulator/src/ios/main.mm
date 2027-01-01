@@ -903,6 +903,12 @@ public:
                     glBlitFramebuffer(src.x * source_scale, src.y * source_scale,
                         (src.x + src.width) * source_scale, (src.y + src.height) * source_scale,
                         left, bottom, right, top, GL_COLOR_BUFFER_BIT, filter);
+                    Cara::RepairStereoSeam(Cara::stereo_atlas, screen, filter == GL_LINEAR,
+                        src.width * source_scale, right - left, [&](int sx, int dx) {
+                            glBlitFramebuffer(sx, src.y * source_scale, sx + 1,
+                                (src.y + src.height) * source_scale, left + dx, bottom,
+                                left + dx + 1, top, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+                        });
                 }
                 if (scissor) glEnable(GL_SCISSOR_TEST);
                 if (recording) {

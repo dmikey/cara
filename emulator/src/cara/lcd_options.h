@@ -8,7 +8,7 @@ struct LCDOptions {
     bool stereo = false;
 };
 inline LCDOptions lcd_options;
-#ifdef CARA_PRIVATE_MOTION
+#if defined(CARA_PRIVATE_MOTION) || (defined(CARA_IOS) && defined(CARA_IOS_GLES))
 // The GLES producer calls SwapBuffers synchronously on this thread. This is
 // the validated layout of the current atlas, independent of slider preference.
 inline thread_local bool stereo_atlas = false;
