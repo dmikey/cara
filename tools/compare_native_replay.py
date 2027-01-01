@@ -55,8 +55,13 @@ def summarize(rows, warmup):
     worst = max(window, key=lambda r: r[1])
     result.update(peak_ms=times[-1], peak_refresh=worst[0],
                   over_20_ms=sum(t > 20 for t in times), hz=1000*len(times)/sum(times))
-    for pos, key in ((2, "owner_ms"), (3, "process_ms")):
-        result[key] = (window[-1][pos] - rows[warmup][pos]) / len(times) / 1e6
+    # The CPU counters are cumulative. Compare the same refresh as the wall
+    # peak so a busy emulation thread can be distinguished from a long wait.
+    for pos, name in ((2, "owner"), (3, "process")):
+        cpu = [(row[pos] - rows[row[0]-1][pos]) / 1e6 for row in window]
+        result[name + "_ms"] = (window[-1][pos] - rows[warmup][pos]) / len(times) / 1e6
+        result[name + "_p99_ms"] = sorted(cpu)[math.ceil(len(cpu)*.99)-1]
+        result[name + "_at_wall_peak_ms"] = cpu[worst[0] - warmup - 1]
     return result
 
 

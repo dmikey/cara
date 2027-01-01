@@ -48,6 +48,21 @@ class NativeReplayTest(unittest.TestCase):
         self.assertEqual(result["candidate"]["over_20_ms"], 1)
         self.assertEqual(result["reference"]["process_ms"], 2)
 
+    def test_cpu_at_wall_peak_excludes_warmup_and_final_boundary(self):
+        for i, (wall, owner, process) in enumerate(
+                [(0, 0, 0), (65, 40, 50), (31, 2, 9), (19, 15, 17), (80, 60, 70)]):
+            self.rows[i][1] = wall * 1000000
+            for j, delta in ((2, owner), (3, process)):
+                self.rows[i][j] = (self.rows[i-1][j] if i else 0) + delta * 1000000
+        self.write(self.b)
+        stats = self.check()["candidate"]
+        self.assertEqual(stats["peak_refresh"], 2)
+        self.assertEqual(stats["owner_at_wall_peak_ms"], 2)
+        self.assertEqual(stats["process_at_wall_peak_ms"], 9)
+        self.assertEqual(stats["owner_p99_ms"], 15)
+        self.assertEqual(stats["process_p99_ms"], 17)
+        self.assertEqual(stats["owner_ms"], 8.5)
+
     def test_all_guest_columns_and_last_boundary(self):
         for j in range(4, len(FIELDS)):
             self.rows[-1][j] += 1
