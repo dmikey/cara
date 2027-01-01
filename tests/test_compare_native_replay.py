@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from tools.compare_native_replay import compare, FIELDS
+from tools.compare_native_replay import compare, diagnose_jit, FIELDS
 
 
 class NativeReplayTest(unittest.TestCase):
@@ -38,6 +38,55 @@ class NativeReplayTest(unittest.TestCase):
 
     def check(self):
         return compare(self.a, self.b, 3, [3], warmup=1)
+
+    def parity_fixture(self):
+        for folder, jit in ((self.a, True), (self.b, False)):
+            cores = [dict(core=i, backend="non-FastInterp override") if jit
+                     else dict(core=i, cache_entries=32768) for i in range(4)]
+            settings = dict(self.settings, use_cpu_jit=jit, use_shader_jit=False, cores=cores,
+                            cpu_environment={"CARA_CPU_BACKEND": "jit" if jit else "fastinterp"})
+            (folder / "native-settings.json").write_text(json.dumps(settings))
+            self.rows[0][6] = 0
+            self.write(folder)
+
+    def test_jit_is_parity_only(self):
+        self.parity_fixture()
+        with self.assertRaisesRegex(ValueError, "CaraInterp"):
+            self.check()
+        result = diagnose_jit(self.a, self.b, 3, [3])
+        self.assertTrue(result["matched"])
+        self.assertNotIn("candidate", result)
+        for row in self.rows[2:]:
+            row[6] += 3
+        self.rows[1][4] += 1
+        self.rows[3][16] += 4
+        self.write(self.b)
+        result = diagnose_jit(self.a, self.b, 3, [3])
+        self.assertFalse(result["matched"])
+        self.assertEqual(result["graphics_per_refresh"], dict(count=1, first=2))
+        self.assertEqual(result["ledger"], dict(count=4, first=1))
+        self.assertEqual(result["ticks"], dict(count=1, first=1))
+        self.assertEqual(result["pcs"], dict(count=1, first=3))
+
+    def test_jit_rgba_and_counters(self):
+        self.parity_fixture()
+        (self.b / "native-frame-3.rgba").write_bytes(bytes(range(15)) + b"X")
+        result = diagnose_jit(self.a, self.b, 3, [3])
+        self.assertFalse(result["matched"])
+        self.assertEqual(result["lcd"], [dict(refresh=3, first_half_equal=True, second_half_equal=False)])
+        self.rows[3][6] = 0
+        self.write(self.b)
+        with self.assertRaisesRegex(ValueError, "decreased"):
+            diagnose_jit(self.a, self.b, 3, [3])
+
+    def test_jit_mixed_cores(self):
+        self.parity_fixture()
+        path = self.a / "native-settings.json"
+        settings = json.loads(path.read_text())
+        settings["cores"][3] = dict(core=3, cache_entries=32768)
+        path.write_text(json.dumps(settings))
+        with self.assertRaisesRegex(ValueError, "unexpected JIT core"):
+            diagnose_jit(self.a, self.b, 3, [3])
 
     def test_counter_windows(self):
         fields = ("refresh,pid,flavor,timebase_numer,timebase_denom,user_ticks,system_ticks,"

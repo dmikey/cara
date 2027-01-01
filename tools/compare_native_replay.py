@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two scripted native Mac CPU runs. Print aggregate timings only."""
+"""Compare matched Mac CaraInterp timings or diagnose JIT parity without reporting speed."""
 import argparse
 import csv
 import json
@@ -16,11 +16,11 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def read_run(folder, end):
+def read_run(folder, end, *, jit=False):
     settings = json.loads((folder / "native-settings.json").read_bytes())
-    require(settings["use_cpu_jit"] is False and settings["use_frame_limit"] is True and
+    require(settings["use_cpu_jit"] is jit and settings["use_frame_limit"] is True and
             settings["guest_cpu_percent"] == settings["maximum_speed_percent"] ==
-            settings["frame_limit"] == 100, "expected capped 100% CaraInterp")
+            settings["frame_limit"] == 100, "expected capped 100% JIT" if jit else "expected capped 100% CaraInterp")
     timers = settings["diagnostic_clock"]["timers"]
     require(sorted(t["core"] for t in timers) == list(range(4)) and
             all(t["effective_percent"] == 100 for t in timers), "guest timer mismatch")
@@ -131,6 +131,64 @@ def compare(reference, candidate, end, checkpoints, warmup=300, task_counters=Fa
     return result
 
 
+def diagnose_jit(reference, candidate, end, checkpoints):
+    """Compare work only. Never issue a timing result for different backends."""
+    require(end > 0 and checkpoints and len(set(checkpoints)) == len(checkpoints)
+            and all(0 <= i <= end+1 for i in checkpoints), "invalid replay window")
+    jit, left = read_run(reference, end, jit=True)
+    static, right = read_run(candidate, end)
+    for settings, backend in ((jit, "jit"), (static, "fastinterp")):
+        cores = settings["cores"]
+        require(settings["cpu_environment"]["CARA_CPU_BACKEND"] == backend
+                and settings["use_shader_jit"] is False
+                and sorted(c["core"] for c in cores) == list(range(4)), "backend mismatch")
+        if backend == "jit":
+            require(all(c.get("backend") == "non-FastInterp override" for c in cores),
+                    "unexpected JIT core")
+        else:
+            require(all(c.get("cache_entries", 0) > 0 for c in cores), "missing interpreter core")
+
+    def shared(settings):
+        return {k: v for k, v in settings.items() if k not in ("use_cpu_jit", "cpu_environment", "cores")}
+
+    require(shared(jit) == shared(static), "non-CPU settings mismatch")
+    inputs = (reference / "inputs.txt").read_bytes()
+    require(inputs.strip() and inputs == (candidate / "inputs.txt").read_bytes(), "script mismatch")
+
+    def differences(a, b):
+        mismatches = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+        return dict(count=len(mismatches), first=mismatches[0] if mismatches else None)
+
+    def graphics(rows):
+        # Compare each refresh's contribution separately from its running totals.
+        require(not any(rows[0][6:13]), "nonzero initial graphics counters")
+        yield rows[0][6:13]
+        for prev, row in zip(rows, rows[1:]):
+            delta = tuple(x-y for x, y in zip(row[6:13], prev[6:13]))
+            require(min(delta) >= 0, "graphics counter decreased")
+            yield delta
+
+    result = {"rows": len(left), "graphics_per_refresh": differences(graphics(left), graphics(right))}
+    for label, section in (("ticks", slice(4, 6)), ("pcs", slice(13, 17)), ("ledger", slice(4, 17))):
+        result[label] = differences((r[section] for r in left), (r[section] for r in right))
+    layout = jit["presentation"]
+    width, height = layout["drawable_width"], layout["drawable_height"]
+    require(width > 0 and height > 0 and height % 2 == 0 and
+            layout["top_screen_height"] == layout["bottom_screen_height"] == height//2 and
+            all(0 < layout[k+"_screen_width"] <= width for k in ("top", "bottom")), "expected stacked LCDs")
+    half = width * height * 2
+    result["lcd"] = []
+    for i in checkpoints:
+        name = f"native-frame-{i}.rgba"
+        a, b = [(folder / name).read_bytes() for folder in (reference, candidate)]
+        require(len(a) == len(b) == 2*half, f"invalid RGBA capture at {i}")
+        result["lcd"].append(dict(refresh=i, first_half_equal=a[:half] == b[:half],
+                                  second_half_equal=a[half:] == b[half:]))
+    result["matched"] = result["ledger"]["count"] == 0 and all(
+        c["first_half_equal"] and c["second_half_equal"] for c in result["lcd"])
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
@@ -140,7 +198,18 @@ if __name__ == "__main__":
                         help="compare all recorded task counter windows, independent of warmup")
     parser.add_argument("--warmup", default=300, type=int)
     parser.add_argument("--checkpoints", required=True, type=int, nargs="+")
+    parser.add_argument("--diagnose-jit", action="store_true",
+                        help="JIT reference vs CaraInterp, parity only. Exit 1 on mismatch.")
     try:
-        print(json.dumps(compare(**vars(parser.parse_args())), indent=2))
+        args = vars(parser.parse_args())
+        if args.pop("diagnose_jit"):
+            require(not args.pop("task_counters"), "timings unavailable in parity mode")
+            args.pop("warmup")
+            result = diagnose_jit(**args)
+            print(json.dumps(result, indent=2))
+            if not result["matched"]:
+                raise SystemExit(1)
+        else:
+            print(json.dumps(compare(**args), indent=2))
     except (ValueError, OSError, KeyError, TypeError, csv.Error) as error:
         parser.error(str(error))
