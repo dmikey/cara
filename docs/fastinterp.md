@@ -1,5 +1,7 @@
 # CaraInterp
 
+See [Apple Silicon measurements, replay checks and local hot-block profiles](carainterp-performance.md).
+
 CaraInterp is Cara’s CPU interpreter for running 3DS games without JIT.
 It builds on Azahar’s FastInterp from 2127.0-rc2. The [upstream record](fastinterp-upstream.json)
 identifies the bundled revision. The source includes the original copyright

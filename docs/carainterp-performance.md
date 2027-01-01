@@ -1,0 +1,318 @@
+# CaraInterp on Apple Silicon
+
+31 December 2026 · M1 Mac mini · macOS 27.3 (26C62) · AC power
+
+## What is in main
+
+The integration snapshot is **ddaad9b7**. The report tracks code integration separately from store releases, private diagnostic builds and hardware qualification.
+
+- The app calls the engine CaraInterp. Existing backend identifiers, configuration, attribution and save formats are preserved.
+- Same-address ARM/Thumb mode changes return to the decoder. A regression case that previously charged 68 ticks now stops at four. Inactive diagnostic checks leave the common block transition path. Registered observers continue to see changes in sampling and trace state.
+- Overlapping macOS ROM warmups request each learned page once. Sixteen consecutive two-page hints now request 17 pages in nine reads, down from 32 pages in 16 reads. This saves 960 KiB of requested reads in the fixture. An isolated one-hint workload sees no reduction. The worker retains the 2 MiB upper bound, file identity checks and ordinary demand reads. The file test and 20,000 randomized coverage cases passed.
+- The native replay comparison tool checks both scripts, settings, all four timer percentages, every guest ledger column, skipped draws, clean shutdown and exact stacked images before printing CPU and frame times.
+
+## Execution and ownership
+
+| Component | What runs there | Boundary |
+|---|---|---|
+| CaraInterp | Static C++ handlers, chaining and scheduler checks | Keep the live timer check, interrupt opportunities, mode and invalidation checks, single-step and fault behavior. No runtime native code generation. |
+| ARM64 and NEON | Dependent arithmetic, addresses, native condition flags and short pixel groups | Preserve flag, carry, shift-zero and memory order. Only vectorize independent lanes. |
+| Metal Render | Native PICA draw encoding and bounded render groups | Compare renderers at fixed resolution and input. Retain the GL and GLES references while testing native Metal. |
+| Metal Compute | Tiling, texture decode and depth import/export kernels | Batch when the output remains on the GPU. Guest reads require completed, visible data. |
+| Unified memory | Shared Metal upload pages and immutable inputs | Retain allocations until command completion. Compare the full source before reuse and account for both row pitches. |
+| Background workers | Learned local file reads and preparation of reusable assets | Keep file position, guest-visible reads and event timing independent of speculation. GL source linking in this test still runs at startup. |
+
+GPU peak arithmetic rates cannot predict the time to consume the next ARM result. A dependent shift needs a few native instructions. A compute dispatch adds encoding, scheduling and visibility costs. Measure the whole interval through first use, including any wait. Shared physical memory reduces opportunities for redundant copies but does not remove ordering requirements.
+
+### CPU defaults and evidence
+
+The indexed Mac trials used the four-core no-JIT backend, 20-byte decoded records, eight ways, 32,768 cache entries, normal unconditional dispatch, ALU operands, tick buckets, live chain budgets and RAM bursts. ALU pairing was off in these manifests. Apple's shared policy enables pairing on the iOS route and sets 32,768 entries at 6 GiB or more unless overridden. Existing relative dispatch remains optional.
+
+A block loop with one, 16 or 31 destinations improved from 6.60, 6.93 and 6.93 to 5.66, 6.01 and 5.98 ns per block with inactive observers bypassed. All 18 synthetic comparisons favored the change. An extra primary-successor shortcut in a separate prototype had Kirby p99 of 19.925 ms with 12 refreshes over 20 ms. It stayed out. Keep SVC, timer and poisoned-entry checks intact.
+
+Kirby refresh 1200 made 617,249 no-carry shifts versus 125 at 1201. Of 287.64 million no-carry shifts over the sampled route, 196.91 million served arithmetic and 90.73 million served memory addressing. LSL by zero or two accounted for 99.42% of the latter. Those counts explain the choice of experiment. They cannot establish elapsed time saved.
+
+The indexed ARM64 execution routine measured 51,804 bytes at aa2e729e and 51,772 at 37fc1a10. Both contained 434 static stack loads and 185 post-increment dispatch tails. Clang retained an outlined operand helper at 20 call sites. The common nonzero LSL path shortened from 16 instructions to nine, LSL zero grew from eight to nine and nonzero ASR/LSR went from 19 to 17. The helper computes both right shifts and selects one. Data-dependent register shifts, RRX and special encodings retain the reference path.
+
+Both indexed and relative suites passed 22,000 ARM/Thumb differential cases, 23,040 shifted ORR value, flags, PC and tick checks, 480 memory and writeback cases across ten handlers, 4,224 scalar double cases including MMIO, and cache, mode, budget and invalidation tests. Optional pair tests reporting zero selections provide no evidence for those fused paths. iOS stock and A15-tuned objects compiled. These object checks preceded integration of the private iPad test build.
+
+## Replay protocol
+
+The baseline c336bcaf includes learned reads. aa2e729e adds the mode guard and observer optimization. 42fb3744 adds shifted memory addressing and unsigned subtraction. 37fc1a10 also changes arithmetic shifts. These are source identifiers of the benchmark builds. The shared private native Release harness adds diagnostic recording, script controls and raw captures to the production interpreter. It uses guest-time limiting with bounded interactive pacing disabled. The runs below use the original 128-program Mac archive policy.
+
+OpenGL 4.1, 1× internal resolution, hardware shaders, speed limit and all four guest timers at 100%, adaptive skip off, no skipped draws, swap interval zero, fixed RTC, SDL2 audio, stretching off. Exclude the first 300 refreshes and final boundary from timing. Process and emulation-thread CPU are deltas divided by refresh count. Wall percentiles use nearest rank. Peak memory is process lifetime footprint. Thermal samples were nominal. Nonzero callback buffers indicate audio activity. They do not establish sample equality, underrun freedom or perceived sync.
+
+The Kirby script covers 1,652 rows and images 300, 835, 1493 and 1651. The Link walk and Mario Kart 7 A-button sequence cover 3,002 rows each and images 300, 950, 1500, 2200 and 3001. Each image compares all 3,072,000 RGBA bytes including both LCDs and borders. Same-game inputs and all recorded guest columns matched across the table, including ticks, graphics work, skips and four core PCs. Checkpoints sample screen output. The ledger cannot certify every register, event, intermediate frame or audio sample.
+
+To check two matching private Mac diagnostic folders, run the following from the source root. Use the same game, starting save, cache, settings and scripted inputs. Keep the files local. The tool expects the raw native RGBA diagnostics and their settings and shutdown files.
+
+```sh
+python3 tools/compare_native_replay.py "$REFERENCE" "$CANDIDATE" --end 1650 --checkpoints 300 835 1493 1651
+```
+
+## M1 replay results
+
+K is Kirby Planet Robobot, L is A Link Between Worlds and M is Mario Kart 7. First runs have no matching default Cara program archive. OS caches were uncontrolled. Warm runs share the same game-specific seed. Each row represents one run. Small differences need replication.
+
+| Game | Cache | Engine | CPU ms | Emulation thread ms | Wall p50 / p95 / p99 / p99.9 ms | Worst ms @ refresh | >20 ms / longest streak | Hz | Peak MiB | Active audio / callbacks |
+|---|---|---|---:|---:|---|---|---|---:|---:|---|
+| K | first | c336bcaf | 7.745 | 7.261 | 16.671 / 17.399 / 19.721 / 60.300 | 236.36 @ 398 | 13 / 2 | 59.37 | 613.6 | 1546/1814 |
+| K | first | 37fc1a10 | 6.976 | 6.549 | 16.668 / 17.356 / 17.854 / 65.031 | 235.52 @ 398 | 10 / 2 | 59.38 | 613.4 | 1547/1809 |
+| K | warm | c336bcaf | 6.869 | 6.419 | 16.666 / 17.365 / 17.654 / 41.021 | 45.95 @ 1004 | 7 / 1 | 59.97 | 604.1 | 1531/1820 |
+| K | warm | aa2e729e | 6.812 | 6.368 | 16.666 / 17.475 / 17.916 / 39.919 | 41.48 @ 1004 | 8 / 1 | 59.99 | 600.4 | 1531/1825 |
+| K | warm | 42fb3744 | 6.789 | 6.324 | 16.668 / 17.339 / 17.697 / 42.757 | 46.75 @ 1004 | 7 / 1 | 59.97 | 601.2 | 1532/1825 |
+| K | warm | 37fc1a10 | 6.782 | 6.328 | 16.668 / 17.380 / 17.672 / 38.193 | 44.77 @ 1004 | 7 / 1 | 59.99 | 600.1 | 1531/1825 |
+| L | first | c336bcaf | 6.803 | 6.317 | 16.668 / 16.735 / 17.280 / 18.547 | 32.36 @ 1565 | 2 / 1 | 59.99 | 1252.7 | 2258/3247 |
+| L | first | 37fc1a10 | 6.695 | 6.217 | 16.667 / 16.732 / 17.360 / 18.867 | 35.73 @ 1565 | 2 / 1 | 59.99 | 1256.7 | 2258/3259 |
+| L | warm | c336bcaf | 6.828 | 6.329 | 16.668 / 16.786 / 17.487 / 18.590 | 24.66 @ 789 | 2 / 1 | 59.99 | 1251.4 | 2258/3277 |
+| L | warm | aa2e729e | 6.803 | 6.306 | 16.667 / 17.015 / 17.543 / 17.674 | 21.21 @ 3000 | 1 / 1 | 59.99 | 1256.4 | 2264/3280 |
+| L | warm | 42fb3744 | 6.857 | 6.339 | 16.668 / 16.810 / 17.530 / 21.817 | 29.18 @ 315 | 5 / 1 | 59.99 | 1255.7 | 2257/3280 |
+| L | warm | 37fc1a10 | 6.670 | 6.189 | 16.667 / 16.900 / 17.446 / 17.675 | 21.30 @ 3000 | 1 / 1 | 59.99 | 1246.2 | 2258/3272 |
+| M | first | c336bcaf | 7.035 | 6.508 | 16.667 / 17.307 / 21.563 / 90.629 | 204.81 @ 2205 | 35 / 3 | 59.27 | 666.1 | 2349/3240 |
+| M | first | 37fc1a10 | 6.842 | 6.326 | 16.667 / 17.180 / 17.672 / 84.452 | 214.70 @ 2205 | 17 / 2 | 59.34 | 662.5 | 2347/3234 |
+| M | warm | c336bcaf | 6.858 | 6.342 | 16.667 / 17.324 / 17.664 / 26.729 | 92.47 @ 2205 | 13 / 3 | 59.86 | 655.7 | 2332/3246 |
+| M | warm | aa2e729e | 6.948 | 6.401 | 16.666 / 17.283 / 17.640 / 34.037 | 93.61 @ 2205 | 13 / 2 | 59.88 | 656.0 | 2329/3249 |
+| M | warm | 42fb3744 | 6.727 | 6.228 | 16.668 / 17.179 / 17.664 / 30.799 | 79.06 @ 2591 | 18 / 2 | 59.87 | 663.2 | 2331/3250 |
+| M | warm | 37fc1a10 | 6.845 | 6.321 | 16.668 / 17.068 / 17.452 / 26.925 | 86.07 @ 2591 | 9 / 3 | 59.86 | 653.6 | 2330/3246 |
+
+### Hardware counters
+
+Task deltas from refresh 2400 to 2800. Wakeups are totals across the window. Performance-core cycle share is a scheduling observation. Kirby ends before this sample.
+
+| Game | Cache | Engine | M instructions/refresh | M cycles/refresh | P-core cycles | Idle / interrupt wakeups |
+|---|---|---|---:|---:|---:|---:|
+| L | first | c336bcaf | 40.705 | 17.194 | 98.86% | 3 / 869 |
+| L | first | 37fc1a10 | 39.788 | 16.954 | 98.82% | 6 / 869 |
+| L | warm | c336bcaf | 40.566 | 17.320 | 98.54% | 8 / 870 |
+| L | warm | aa2e729e | 39.848 | 17.959 | 98.10% | 1 / 869 |
+| L | warm | 42fb3744 | 39.839 | 18.019 | 98.46% | 1 / 870 |
+| L | warm | 37fc1a10 | 39.731 | 16.890 | 98.69% | 10 / 871 |
+| M | first | c336bcaf | 61.016 | 22.403 | 95.52% | 6 / 851 |
+| M | first | 37fc1a10 | 59.576 | 21.678 | 98.95% | 5 / 876 |
+| M | warm | c336bcaf | 59.388 | 22.275 | 98.69% | 1 / 845 |
+| M | warm | aa2e729e | 58.164 | 22.042 | 99.01% | 7 / 858 |
+| M | warm | 42fb3744 | 58.122 | 22.446 | 98.81% | 9 / 849 |
+| M | warm | 37fc1a10 | 57.914 | 21.019 | 96.66% | 0 / 860 |
+
+## Reading the results
+
+Changing memory shifts in isolation reduced warm Mario CPU from 6.948 to 6.727 ms but raised Link from 6.803 to 6.857 ms. With both arithmetic and memory changes, Kirby, Link and Mario measured 6.782, 6.670 and 6.845 ms against 6.812, 6.803 and 6.948. The combined version had lower p99 on all three routes. The 0.44%, 1.95% and 1.49% CPU reductions are estimates from single pairs, sensitive to scheduling and run order. The previous engine already includes observer changes, which explains the small additional instruction reduction on Link. The shift commits on main are 2272be06 and e9daa30d.
+
+A different experimental relative-dispatch harness showed a 4.5% Link slowdown from combining the shifts. Its other optimizations and code layout differ. Mac ALU pairs on the same indexed binary changed Kirby CPU from 6.651 to 6.712 ms and Link from 6.885 to 6.553 ms. Link retired 39.722 versus 39.537 million instructions, with 19.329 versus 17.457 million cycles. The small instruction change and much larger cycle change call for repeated measurement. Keep pairing unchanged.
+
+### Where the hitches happen
+
+Holding learned ROM hints constant, Kirby refresh 398 took 231.187 ms without a matching program archive. Creating 31 stages and linking 27 programs accounted for 198.580 ms. The earlier refresh 209 spent 412.045 of 458.168 ms in that work, outside the timed interval. With 128 programs cached, 398 still took roughly 25 ms even with zero program misses.
+
+Later, refresh 1004 encountered eight misses, with 12.468 ms in stage creation and 17.133 ms in linking and binding. Expanding the archive from 128 to the 166 programs actually used brought that refresh from 45.412 to 16.357 ms. Refresh 925 fell from 41.408 to 16.657 ms. Prelink time rose from 896.607 to 1040.838 ms. The largest measured spike moved to 689 at 26.246 ms. No p99 benefit was established from that diagnostic pair.
+
+Mario restored 76 programs, below even the original cap. Warm refreshes 2205 and 2591 still took 84.345 and 86.066 ms with 590 and 593 new draws. Investigate draw submission, texture preparation and host waits separately. Link's 1288 read fell from 8,132 to 23 microseconds in one run. Another baseline already read in 17 microseconds. Storage state matters and first reads remain exposed.
+
+### Prior JIT and hardware context
+
+Earlier private M1 replays with different experimental settings measured Link at 6.676 ms versus 5.851 with JIT and Kirby JIT at 3.858 ms. Link JIT retired 28.87 million instructions in an earlier matched 400-refresh window. These numbers describe the scale of the remaining work. They cannot give a controlled JIT ratio for the latest main.
+
+The previous M1 Luigi native Metal experiment used JIT. Grouping up to 128 draws instead of the Mac policy of 64 reduced the mean interval from 30.958 and 29.902 to 26.136 ms, with identical Metal checkpoint bytes. Peak latency worsened to 1,437 ms and GL averaged 20.661 ms. Encoder starts fell from 21,107 to 14,720 for 817,957 draws in the instrumented runs. The pressure and visibility costs still need work. Leave Metal defaults alone.
+
+A previous physical A15 iPhone SE run averaged 59.771 Hz with 21.999 ms p99. Refreshes 835 and 1493 need fresh mobile traces. The earlier M4 iPad Luigi floating-point experiment measured 13.110 to 12.919 ms process CPU in the active segment. Neither test exercised these new changes. The wired SE had an existing session, the newer phone was locked and the M4 was in use. Fresh 15, 30 and 60 minute unplugged measurements, energy per refresh, audio sync and extended save/restore and gameplay checks remain open. No new Pokémon run was made.
+
+## Direct tests of host work
+
+### Program archive
+
+On Apple Silicon Macs with the atlas OpenGL renderer, the linked-program cap moves to 192 with the existing 32 MiB ceiling. Set `CARA_MAC_EXTENDED_PROGRAM_CACHE=0` to use the original 128-program file. The new archive has a separate suffix. An absent, malformed or stale expanded archive can seed from the validated original. The mobile limit and separable vertex archive stay unchanged. Both regular archive types are included in Mac storage accounting. Temporary files, unrelated files and symlinks remain excluded.
+
+The uninstrumented cache policy recovered from a truncated expanded file, loaded 128 programs and grew to 166. The original stayed byte-identical. The same executable then reloaded the expanded archive and exercised the smaller override.
+
+| Kirby | Original override | Expanded reload |
+|---|---:|---:|
+| Program links | 128 | 166 |
+| Startup link time, ms | 997.244 | 1100.761 |
+| Refresh 925, ms | 50.995 | 16.647 |
+| Refresh 1004, ms | 56.843 | 15.948 |
+| Worst measured refresh, ms | 56.843 | 27.773 |
+| Refreshes over 20 ms | 8 | 2 |
+| p99, ms | 17.980 | 17.448 |
+| Peak memory footprint, MiB | 604.28 | 605.30 |
+
+The initial growth run peaked at 616.13 MiB. The expanded archive occupied 3,925,220 bytes, versus 3,171,378 originally. Link loaded 32 entries twice and created no extra file. A separate project reported synthetic M1 GPU activity around this period. Its precise timing is unknown. Treat these samples as directional and rely on the matching shader-miss diagnosis for attribution.
+
+### Texture decode on the emulation thread
+
+The native GL host samples the calling thread's CPU after RunLoop. LoadGLBuffer synchronously decodes eligible ETC rectangles before upload. In the initial whole-route test, Kirby emulation-thread CPU increased from 6.239 to 6.390 ms per refresh and Link from 5.964 to 6.353. This includes the whole emulation loop. Across the ten eligible Kirby refreshes alone the owner total fell from 127.106 to 125.047 ms. Across nine eligible Link refreshes it rose from 59.573 to 61.661 ms. The checker verified 2,056,128 pixels. The whole-route differences are much larger than those eligible-window deltas. Direct thread timing is necessary before assigning the difference to decoding.
+
+The follow-up compared the actual thread ID for every eligible decode with the replay owner's ID. All 101 Kirby calls and 135 Link calls matched. Timing surrounded only decoding, with scalar and NEON alternating first on the same source. The scratch target and original buffer were compared after timing.
+
+| Run | Total pixels | Scalar thread ms | NEON thread ms | Scalar / NEON ms after warmup |
+|---|---:|---:|---:|---:|
+| Kirby | 956,608 | 8.173 | 0.533 | 4.895 / 0.318 |
+| Link | 1,099,520 | 9.387 | 0.577 | 0.345 / 0.028 |
+
+These are sums across all eligible calls. Kirby refresh 398 alone saved 2.418 ms of thread work. Faster decoding can help burst latency while barely moving the average. The earlier whole-route measurements alone were insufficient to reject the decoder.
+
+### NEON color conversion
+
+A diagnostic counted 626 actual YUV420 conversions, two on each of 313 active Kirby refreshes, with zero conversions on Link. The scalar color math used 212.309 of 263.464 ms. The candidate computes eight pixels across two rows at a time, reuses chroma, and leaves rotation, packing, memory access order and completion signaling intact. Other formats and incomplete blocks retain scalar conversion.
+
+The sanitizer oracle checked 30,000 strips covering 75,955,096 pixels, 61,652,304 eligible. The permanent 4,096-case test covers coefficient ranges, guarded tiles, odd heights and partial widths. A single binary replayed scalar, NEON, NEON, scalar with exact guest ledgers and raw checkpoints.
+
+| Mean over both orders | Scalar ms | NEON ms |
+|---|---:|---:|
+| Active emulation thread | 11.618 | 11.027 |
+| Active process | 12.124 | 11.558 |
+| Idle neighbor emulation thread | 1.295 | 1.380 |
+| Whole-route process | 6.714 | 6.687 |
+
+The active thread saved 0.576 and 0.606 ms in the two comparisons. Full-run p99 changed from 17.923 to 20.094 ms and 17.650 to 17.656 ms. The first vector run had a 54 ms active outlier and five late idle stalls. The other three runs had no such idle stalls. The gain is in CPU time on conversion-heavy refreshes. Frame pacing remains an open issue.
+
+### Other experiments
+
+- A separate immediate-operand return grew the indexed executor from 51,772 to 52,196 bytes. Link instructions fell from 39.731 to 39.486 million but cycles rose from 16.890 to 17.432 million. Kirby p99 reached 22.246 ms. Keep the shared helper.
+- Reordering lazy flags preserved 262,144 differential states, 4,194,304 condition checks and 82 context transitions. The compiler retained both stores and expanded the executor by 3.8%, with 338 dispatch-table page relocations versus 38. Dropped before gameplay.
+- Private relative dispatch fused an ASR by six, addition and byte load at 17.19 million observed sites. A synthetic mapping exposed an alias fault. Preserving the intermediate register write passed 200,000 alias, ordinary and fallback cases. Process CPU fell from 6.685 to 6.336 ms and 6.622 to 6.431 ms with reversed order. Counted executions include repeated visits to the same sites.
+- An immutable shared Metal upload replaced a second packed CPU snapshot. Both implementations passed 18 GPU readback, cancellation, eviction and shape cases each. A synthetic cache sweep reduced peak footprint from roughly 31 MB to 18 MB. Hits took slightly longer and no gameplay improvement has been verified. Keep the existing Metal cache.
+
+## Combined check
+
+The e59b7bb5 CPU, learned file warmup, expanded archive and YUV conversion ran together in the diagnostic Mac host. The following are individual warm runs. All guest rows and raw screen checkpoints passed. The clock target is 100% and skipping is off. Long refreshes remain visible.
+
+| Route | Process ms | Emulation thread ms | Wall p99 ms | Peak ms @ refresh | Over 20 ms | Peak MiB |
+|---|---:|---:|---:|---|---:|---:|
+| Kirby | 6.592 | 6.096 | 17.616 | 49.162 @ 398 | 6 | 602.55 |
+| Link | 6.652 | 6.162 | 17.342 | 24.795 @ 2450 | 2 | 1253.88 |
+| Mario Kart | 6.906 | 6.351 | 17.691 | 76.700 @ 2205 | 21 | 659.44 |
+
+The Kirby combined run restored 166 pairs. Refreshes 925 and 1004 stayed near cadence at 16.651 and 16.382 ms. Refresh 398 remained a spike at 49.162 ms, including 36.88 ms on the owner thread. Link used 32 cached programs and Mario Kart used 76.
+
+### Pairing repeatability
+
+Using one binary, round A ran off then on in Kirby and on then off in Link. B reversed each order and C repeated A. Each run restored the original archive. Values are times per refresh in ms. A negative change favors pairing.
+
+| Route | Round | CPU off | CPU on | Change | Emulation thread off | Emulation thread on | p99 off | p99 on |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| K | A | 6.651 | 6.712 | +0.92% | 6.207 | 6.250 | 17.734 | 17.680 |
+| K | B | 6.820 | 6.782 | -0.56% | 6.329 | 6.307 | 17.795 | 18.164 |
+| K | C | 6.739 | 6.895 | +2.31% | 6.288 | 6.428 | 17.978 | 17.635 |
+| K | Median | 6.739 | 6.782 | 0.918% | 6.288 | 6.307 | 17.795 | 17.680 |
+| L | A | 6.885 | 6.553 | -4.82% | 6.343 | 6.088 | 17.599 | 17.511 |
+| L | B | 6.748 | 6.816 | +1.00% | 6.225 | 6.326 | 17.559 | 17.561 |
+| L | C | 6.500 | 6.763 | +4.04% | 6.010 | 6.253 | 17.428 | 17.546 |
+| L | Median | 6.748 | 6.763 | 1.005% | 6.225 | 6.253 | 17.559 | 17.546 |
+
+The median of the three within-round changes differs from the change between median times. Link's initial 4.82% reduction reversed in both repeats. Keep the platform policies unchanged.
+
+## Isolated Apple Silicon work
+
+### Synchronous texture upload
+
+The Mac atlas path now uses the same aligned ETC1 and ETC1A4 NEON implementation as iOS. Partial blocks and unsupported layouts use the general decoder. An address and undefined-behavior sanitizer test matched 14,482,784 texels in 20,000 rectangles. The following matched warm runs compare the combined build with one replacement rasterizer object.
+
+| Route | Process ms before → after | Emulation thread ms | p99 ms | Peak ms |
+|---|---|---|---|---|
+| Kirby | 6.592 → 6.478 | 6.096 → 6.045 | 17.616 → 17.626 | 49.162 → 33.435 |
+| Link | 6.652 → 6.915 | 6.162 → 6.404 | 17.342 → 17.605 | 24.795 → 53.633 |
+
+The Link peak was at refresh 1565, outside the eligible uploads. Only 11.365 ms of the 53.633 ms was CPU time on the emulation thread. The reason for the wait is unknown. The direct measurements support a local reduction in synchronous work. This comparison supplies no general game speedup estimate.
+
+### Fusing a shifted ADD with a byte load
+
+One Kirby census selected the pair 14,602,137 times and found no slow-page accesses. Both iOS and macOS emitted a shifted AArch64 ADD with ASR #6 and a byte load in the same handler. The direct path keeps the temporary store before reading the byte because the test mapping can alias register storage. A missing page takes the original ADD entry, leaving the next handler responsible for MMIO or faults. No code is generated at runtime.
+
+The initial experiment ran an unchanged control, disabled, enabled, enabled, disabled and an unchanged control. Mean process CPU was 6.767, 6.820 and 6.714 ms for control, disabled and enabled respectively. Emulation-thread CPU was 6.335, 6.356 and 6.273 ms. The worst enabled refresh was 48.179 ms versus 44.432 in the controls. These results justify testing the final compiled layout independently.
+
+### How to verify Motion on iPad
+
+Private builds include a global Smooth motion preference in Display and Advanced. The regular build keeps Motion disabled. Both global and per-game Display menus offer resolution, texture filtering, supported anisotropy and screen scaling. Motion now follows the same resolution, scaling and filtering choices. Higher resolutions may leave less time for interpolation.
+
+The large number on the performance bar is game FPS. A Motion reading in Hz requires a presented intermediate frame in the measured interval. It reports the total presentation rate. It does not imply that the game produced that many unique originals. See [Cara Motion](cara-motion.md) for the synthetic test protocol and limits. No physical gameplay cadence or battery improvement is claimed.
+
+## Learning from repeated play
+
+The offline [profile tool](../tools/carainterp_profile.py) takes snapshots from the native diagnostic host. Run it on your own computer. Use the same private profile directory and the same revision values to evaluate a later snapshot.
+
+```sh
+python3 tools/carainterp_profile.py "$TRAIN" "$PRIVATE_DIR" \
+  --game-revision "$CONTENT_AND_UPDATE_ID" --engine-revision "$BUILD_ID" --hardware "$DEVICE_CLASS"
+python3 tools/carainterp_profile.py "$HOLDOUT" "$PRIVATE_DIR" \
+  --game-revision "$CONTENT_AND_UPDATE_ID" --engine-revision "$BUILD_ID" --hardware "$DEVICE_CLASS" --evaluate
+```
+
+Use a content revision including updates and modifications, an exact build identifier including compilation options, and a hardware identifier including SoC and OS. The caller supplies those identities. The key also includes the diagnostic source fingerprint, record size, cache size and enabled execution options. The block digest includes the core, mode, address, complete available guest instruction bytes and decoded opcode sequence. Partial source records are ignored. The file stores up to 256 block digests and decaying counts, with an integrity check and atomic replacement. Keep original snapshots private. They include guest bytes and addresses. The summary file is also intended for local use.
+
+The tool returns matched block counts and execution weights. It never loads executable code, guest addresses or dispatch pointers into the app. Cara does not yet consume the files at launch. A runtime consumer would need to check the live decode, guest mode, invalidation and handler constraints again before treating any match as a hint.
+
+Two fixed-script runs per game used the same game content, engine and device. Training used the leading and final snapshots of the warm run. Evaluation used the separate first-run final snapshot. Replay determinism makes these optimistic estimates for returning to the same scene.
+
+| Route | End blocks already seen in leading snapshot | End matches on replay | Matched executions / resident executions |
+|---|---:|---:|---:|
+| Kirby | 46 of 128 | 128 of 128 | 149,335,639 / 250,728,281 (59.56%) |
+| Link | 119 of 128 | 128 of 128 | 71,666,281 / 210,409,040 (34.06%) |
+
+Only resident blocks are counted. Evicted code, time spent inside a block, work outside the CPU core and guest instructions collapsed inside a loop all limit interpretation. The leading and final snapshots are cumulative, so their overlap is descriptive. A different route or save would provide a stronger prediction test.
+
+### Candidates for static specialization
+
+These are independent estimates in millions of block-weighted occurrences from sampled resident code. They overlap and cannot be added. A count does not establish that every site executed.
+
+| Candidate | Kirby | Link | Mario Kart |
+|---|---:|---:|---:|
+| ADD and SUB sharing both inputs | 24.13 | 0 | 2.39 |
+| Immediate AND and independent MOV with LSR | 21.68 | 0 | 3.54 |
+| Immediate load and independent immediate ADD | 11.09 | 0.82 | 4.97 |
+| Two independent immediate byte loads | 7.27 | 0 | 2.39 |
+| Register MOV pair | 3.08 | 2.45 | 0.72 |
+
+A shared-input sum and difference must read both operands before either destination can overwrite them. A memory pair must fall back before its first externally visible change when ordinary memory cannot be guaranteed. The 5–10%, 15–25% and 30% CPU reductions are separate engineering targets. No combination of these counts proves any of them.
+
+
+## Final static handler and block transitions
+
+In a separate test of the production handler with the diagnostic switch and counter removed, Kirby ran the control first. Link ran the candidate first. One pair per title offers limited precision.
+
+| Replay | Process CPU ms | Emulation thread ms | Wall p99 ms | Worst ms |
+|---|---:|---:|---:|---:|
+| Kirby control | 6.721 | 6.292 | 17.769 | 48.002 |
+| Kirby ASR pair | 6.665 | 6.226 | 17.692 | 43.710 |
+| Link control | 6.569 | 6.068 | 17.477 | 47.213 |
+| Link ASR pair | 6.525 | 6.034 | 17.348 | 21.091 |
+
+The indexed handler added 23 static instructions to the Mac executor. Its successful path used 25 instructions including operand access, one stack-relative page-table reload, no stack stores and one dispatch on both iOS and Mac. In Link the 2400–2800 window retired 39.773 versus 39.668 million instructions per refresh. A control spike inside that window complicates interpreting the cycle totals.
+
+The block cache can retain an incoming pointer to a block that was invalidated. Previously the interpreter incremented a counter and adopted that target before checking whether any instructions remained. This could overcount a block or leave a stale link after a replacement moved. The regression test reported six errors with secondary linking on and off. The fix checks validity before charging the edge. It passed all six cases, including a running self-loop invalidated by a memory-mapped read. There was no evidence that stale instructions executed.
+
+### Combined verification
+
+The combined CPU, block invalidation, texture, color conversion and shader archive changes matched the original scripts, all 4,654 guest ledger rows, and all nine raw dual-screen checkpoints with nominal thermal samples, nonzero audio and zero skipped draws. Both games used the same shader seeds as the preceding integrated comparison.
+
+| Game | Process CPU ms | Emulation thread ms | Wall p99 ms | Peak ms | Footprint MiB |
+|---|---:|---:|---:|---:|---:|
+| Kirby | 6.711 | 6.221 | 17.628 | 35.611 | 606.2 |
+| Link | 6.863 | 6.347 | 17.606 | 80.359 | 1253.5 |
+
+Kirby was slower than the preceding ETC run and Link was faster on average. Link refresh 531 used 39.353 ms on the emulation thread and 46.050 ms across the process. The earlier two runs took under 17 ms wall time at the same point. Investigate this outlier independently. The combined test establishes correctness for the sampled routes. It cannot establish a combined speedup.
+
+### Experiments held back
+
+- ALU pairs with both shift counts equal to zero removed five instructions from the specialized path. Median CPU rose from 6.674 to 6.684 ms and p99 from 17.631 to 18.455 ms compared with ordinary pairing.
+- CMP immediate with EQ and CMP register with HI used two existing dispatch slots. ARM64 emitted a direct test of Z and CSET HI while retaining full guest NZCV. All 9,072 checks per mode passed. Kirby CPU rose from 6.694 to 6.816 ms, Link fell from 6.624 to 6.545 ms and Link p99 worsened from 17.358 to 17.597 ms.
+- A separate adaptive experiment promoted only eligible pairs after 1,000 block exits. The test included a block that remained inside a chain, disabled optimization, a same-address ARM/Thumb mode change, invalidation and fresh decode. At the end of Kirby, 45 slots were promoted. Link had no resident eligible slots. Kirby CPU measured 6.932 ms and Link 6.692 ms, higher than 6.665 and 6.525 ms in the static trial. The adaptive build also contained accounting changes. Its Mac executor had 338 dispatch-table page references versus 38 in the static version. This is a code layout warning. The data do not isolate the cost of learning.
+
+### Further CPU checks
+
+Resetting heat on ARM/Thumb slot reuse preserved all sampled guest rows and LCD checkpoints. Kirby process CPU changed from 6.407 to 6.445 ms and Link from 6.871 to 6.863 ms. Link refresh 531 took 16.704 and 16.720 ms in these two runs. The earlier stall did not recur here.
+
+A private shared-input ADD/SUB pair reduced average process CPU by 2.44% in Kirby and 3.16% in Mario Kart in one comparison each. Mario Kart's worst refresh rose from 73.24 to 95.91 ms at 2205, including an increase in emulation-thread CPU from 72.53 to 91.66 ms. Its retired instruction count fell by only 0.067%. Repeat with interleaved controls before drawing conclusions.
+
+### A15 phone under load
+
+An iPhone SE (third generation) running a diagnostic build with the ab919ee5 engine presented all 3,000 Luigi refreshes at 41.01 Hz on average while charging. The emulation thread averaged 19.874 ms per refresh. Wall p99 was 33.661 ms and the worst refresh took 1,338.618 ms. All 25 timing, draw and swap windows matched the historical route. Both LCDs matched byte for byte at 2399 and 3000, though the lower screen was uniform. Audio underruns affected 1,586 of 4,684 callbacks. Thermal state reached serious by refresh 2520. A repeat followed a different save route and was stopped while hot. These results do not establish a speedup or sustained full speed.
+
+In the interval containing the worst stalls, draw submission averaged 19.05 ms. Later, at 2401–2760, uploads averaged 5.76 ms including 5.69 ms in texture subimage calls. Test exact vertex upload reuse separately from prepared index caching. The binary includes NEON instructions in ETC and Y2R. Per-game execution counts remain unknown.
+
+### iPad Display and Motion
+
+A delayed picker action used a reference to expired stack storage. AddressSanitizer reproduced the fault. The fixed action retains its writer. A host test exercised 2,304 combinations of resolution, texture filtering, anisotropy, output scaling, three LCD toggles and Motion. This checks saved values and callback lifetimes. It does not test physical taps or rendered appearance.
+
+The private presenter now keeps the full-resolution color atlas and estimates motion on a native-resolution grid. A change in actual stereo layout breaks interpolation history. Stereo tests independently checked the forward and backward motion fields, midpoint and final seam from 1× to 4×. Removing each safeguard separately caused its corresponding test to fail.
+
+The M1 synthetic scaling suite compared 81,969,024 pixels across 192 configurations against a CPU reference, requiring exact nearest samples and allowing one channel level for linear filtering. Median GPU times for the synthetic pan were 1.30, 4.87, 5.88 and 7.76 ms respectively. Earlier 4× samples exceeded the 8.33 ms display interval. These figures exclude physical iPad presentation, game load and thermal effects. Real geometry-derived vectors and sustained 120 Hz remain unverified.
