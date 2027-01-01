@@ -223,23 +223,34 @@ class RefreshTest(unittest.TestCase):
                 raw[pos] ^= 1
             p.write_bytes(raw)
 
-    def test_draw_switches(self):
-        from tools.compare_ios_refresh import DRAW_FIELDS
-        p = self.b/'PLAN.json'
-        write(p, dict(json.loads(p.read_text()), CARA_GPU_RETAIN_INPUT_BINDINGS='1'))
-        with self.assertRaisesRegex(ValueError, 'full per-refresh'):
-            self.check()
+    def draw_fixture(self, cpu=False):
+        from tools.compare_ios_refresh import DRAW_FIELDS, DRAW_COSTS
         for root in (self.a, self.b):
             plan = root/'PLAN.json'
-            write(plan, dict(json.loads(plan.read_text()), CARA_HITCH_BREAKDOWN='1',
-                             CARA_RENDER_BOOKKEEPING_PROFILE='1'))
+            opts = dict(json.loads(plan.read_text()), CARA_HITCH_BREAKDOWN='1',
+                        CARA_RENDER_BOOKKEEPING_PROFILE='1')
+            if cpu:
+                opts.update(CARA_HOST_CPU_TIMING='1', CARA_EAGL_THREADED='1' if root == self.b else '0')
+            write(plan, opts)
             header = ('refresh,elapsed_ns,refresh_step,host_submissions,host_coalesced,bookkeeping,'
                       + ','.join(DRAW_FIELDS))
             rows = [f'{i},{ns}000000,1,1,0,1' + ',0' * len(DRAW_FIELDS)
                     for i, ns in enumerate([10,20,30,20], 1)]
             rows[-1] = '4,20000000,1,1,0,1,99,0,0,0,99,2,4,2,4,0,12,0'
             csv = root/'data/hitch-breakdown.csv'
+            if cpu:
+                header += ',' + ','.join(k+'_ns' for k in DRAW_COSTS)
+                rows = [r + ',1000000,3000000' + ',2000000' * 6 for r in rows]
             csv.write_text('\n'.join([header, *rows]))
+        return csv, header, rows
+
+
+    def test_draw_switches(self):
+        p = self.b/'PLAN.json'
+        write(p, dict(json.loads(p.read_text()), CARA_GPU_RETAIN_INPUT_BINDINGS='1'))
+        with self.assertRaisesRegex(ValueError, 'full per-refresh'):
+            self.check()
+        csv, header, rows = self.draw_fixture()
         self.assertEqual(self.check()['draw_rows_compared'], 4)
         plan = json.loads(p.read_text())
         del plan['CARA_GPU_RETAIN_INPUT_BINDINGS']
@@ -256,3 +267,12 @@ class RefreshTest(unittest.TestCase):
             csv.write_text('\n'.join([header, *bad]))
             with self.assertRaisesRegex(ValueError, error):
                 self.check()
+
+    def test_draw_costs(self):
+        csv, _, _ = self.draw_fixture(cpu=True)
+        result = self.check()['candidate']
+        self.assertEqual(result['cpu_ms_per_refresh'], {'owner_cpu': 1, 'process_cpu': 3})
+        self.assertEqual(result['elapsed_ms_per_refresh']['stream_map'], 2)
+        csv.write_text(csv.read_text().replace(',3000000,', ',-1,'))
+        with self.assertRaisesRegex(ValueError, 'negative process_cpu'):
+            self.check()

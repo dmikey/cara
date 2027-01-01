@@ -704,3 +704,31 @@ hits bypassed this count. The uninstrumented Luigi replay matched 3,002
 guest rows and ten LCD images. Over 301–3000, process CPU rose from
 19.317 to 20.124 ms and wall p99 from 31.706 to 33.978 ms. The hint
 stays private.
+
+### Separating CPU consumption from renderer waits
+
+For paired graphics switches with host CPU timing, the comparison tool
+reports emulation-thread and process CPU separately from elapsed renderer
+scopes. Rechecking four SE3 comparisons matched all 1,800 rows and both
+captures in each. On threaded GLES, refresh 145 spent 13.080 ms mapping
+buffers while the owner consumed 4.214 ms of CPU across the entire refresh.
+Time spent waiting can occupy the emulation thread without consuming CPU.
+
+A separate private build tried staging uniforms in CPU memory and sending
+the used range with glBufferSubData under threaded GLES. The control
+completed 1,800 refreshes at 58.754 submissions/s with both captures and
+15 windows matching the earlier threaded run. The candidate passed the
+standalone byte and ring-wrap checks. Its live display rate fell to 2.34
+at the refresh 600 report while nominal. The test was terminated early.
+No complete parity or timing result exists for that candidate.
+
+On M1 a private fixed-mask return path for POP with r4 and PC, or r4–r6
+and PC, matched all 3,002 Luigi guest rows and ten LCD samples. Process
+CPU increased from 19.520 to 19.817 ms over refreshes 301–3000 and by
+3.46% over 2401–2800. Neither runtime experiment shipped.
+
+The timer carry prototype also matched scheduler traces across 24 restores
+with queued events, 11,520 slices and 864 callbacks. At 100% guest clock
+4,096 shift transitions matched the integer reference. A clock percentage
+change still resets any fractional remainder. These scheduler fixtures
+do not cover an entire game restore.

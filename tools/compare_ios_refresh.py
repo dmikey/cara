@@ -133,6 +133,7 @@ def _load_run(root, width):
                   refresh_only=light, thermal_end=s.get('thermal_end'),
                   submitted_hz=n/s['elapsed_seconds'],
                   tuning={k:plan.get(k) for k in sorted(TUNING)})
+    report['host_cpu_timing'] = plan.get('CARA_HOST_CPU_TIMING') == '1'
     report['probes'] = {k: plan.get(k) for k in sorted(PROBES)}
     require(all(plan.get(k, '0') in ('0', '1') for k in PROBES | SWITCHES),
             'invalid probe or pipeline switch or interpreter setting')
@@ -223,7 +224,14 @@ DRAW_FIELDS = (
 )
 
 
-def draw_rows(root, times, ledger):
+# The first two clocks measure CPU consumption. The remaining scopes are
+# elapsed intervals that may overlap or include waiting on the driver.
+DRAW_COSTS = ('owner_cpu', 'process_cpu', 'draw_submit', 'stream_map', 'stream_unmap',
+              'uniform_upload', 'draw_lut_upload', 'present')
+
+
+def draw_rows(root, times, ledger, report):
+    costs = dict.fromkeys(DRAW_COSTS, 0)
     windows = iter(ledger)
     window = next(windows)
     # The first eight fields are also reported independently for each guest window.
@@ -247,9 +255,18 @@ def draw_rows(root, times, ledger):
                         f"draw totals disagree with guest window at {i}")
                 sums = [0] * 8
                 window = next(windows, None)
+            if report['host_cpu_timing']:
+                for key in costs:
+                    ns = int(row[key + '_ns'])
+                    require(ns >= 0, f"negative {key} sample at {i}")
+                    costs[key] += ns
             yield values
         require(window is None, "incomplete draw windows")
         require(next(reader, None) is None, "extra draw interval")
+    if report['host_cpu_timing']:
+        require(costs['owner_cpu'] and costs['process_cpu'], 'missing host CPU samples')
+        report['cpu_ms_per_refresh'] = {k: costs[k] / len(times) / 1e6 for k in DRAW_COSTS[:2]}
+        report['elapsed_ms_per_refresh'] = {k: costs[k] / len(times) / 1e6 for k in DRAW_COSTS[2:]}
 
 
 def compare(reference, candidate, width=120):
@@ -267,8 +284,9 @@ def compare(reference, candidate, width=120):
                 for report in (before, after)
                 for k in ('CARA_HITCH_BREAKDOWN', 'CARA_RENDER_BOOKKEEPING_PROFILE')),
                 'draw comparison requires full per-refresh bookkeeping')
-        pairs = zip_longest(draw_rows(reference, baseline, ledger),
-                            draw_rows(candidate, trial, other_ledger))
+        require(before['host_cpu_timing'] == after['host_cpu_timing'], 'host CPU probe mismatch')
+        pairs = zip_longest(draw_rows(reference, baseline, ledger, before),
+                            draw_rows(candidate, trial, other_ledger, after))
         for compared, (a, b) in enumerate(pairs, 1):
             require(a == b, f"draw ledger mismatch at {compared}")
     n = before['refreshes']
