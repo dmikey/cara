@@ -1770,6 +1770,28 @@ void ARM_FastInterp::DecodeBlockInto(BasicBlock* block, u32 pc, CurrentDecodeABI
     term.SetOpcode(Opcode::EndBlock);
     term.cond = 0xE;
     for (u16 i = 0; i <= block->inst_count; ++i) FinalizeDispatch(block->instructions[i]);
+#if defined(__aarch64__) && !CARA_USE_RELATIVE_DISPATCH && !CARA_FASTINTERP_COMPACT_DECODED && !FASTINTERP_DISABLE_FUSION
+    // Require the original unconditional, non-S ADD and positive byte offset.
+    // PC folding and dead-flag elimination can otherwise hide disallowed forms.
+    // Only redirect the ADD entry, keeping both records for the slow path.
+    if (alu_operands && !is_thumb && !stepping_) {
+        for (unsigned i = 0; i + 1 < block->inst_count; ++i) {
+            auto& a = block->instructions[i];
+            const auto& b = block->instructions[i + 1];
+            if ((arm_words[i] & 0xfff00ff0u) != 0xe0800340u ||
+                (arm_words[i + 1] & 0xfff00ff0u) != 0xe7d00000u ||
+                a.GetOpcode() != Opcode::Add || b.GetOpcode() != Opcode::LdrB ||
+                a.cond != 14 || b.cond != 14 || a.inst_size != 4 || b.inst_size != 4 ||
+                a.rd >= 15 || a.dp.rn >= 15 || a.dp.rm >= 15 || a.dp.rs != 0xff ||
+                a.dp.shift_type != ShiftType::ASR || a.dp.shift_imm != 6 ||
+                b.ls.mode != AddrMode::Offset || !(b.ls.flags & 1) ||
+                b.ls.shift_type != ShiftType::LSL || b.ls.shift_imm ||
+                b.rd != a.rd || b.ls.rm != a.rd || b.ls.rn == a.rd || b.ls.rn >= 15)
+                continue;
+            a.dispatch_index = 2 * static_cast<u16>(Opcode::OpcodeCount);
+        }
+    }
+#endif
 }
 
 // ============================================================================

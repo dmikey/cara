@@ -23,6 +23,190 @@ static int VerifyFastInterpAlDispatch(Core::System& system) {
     std::array<std::unique_ptr<Fixture>,2> fixtures{
         std::make_unique<Fixture>(system,false),std::make_unique<Fixture>(system,true)};
     std::cout << "Relative dispatch active: " << DecodeRecordSelfTestAccess::RelativeActive() << '\n';
+#if defined(__aarch64__) && !CARA_USE_RELATIVE_DISPATCH && !CARA_FASTINTERP_COMPACT_DECODED
+    // Confirm the decoder selects the fast entry only for eligible operands.
+    const char* setting = std::getenv("CARA_FASTINTERP_ALU_OPERANDS");
+    const bool enabled = setting && std::strcmp(setting, "1") == 0;
+    constexpr u16 first = 2 * static_cast<u16>(Opcode::OpcodeCount);
+    constexpr u32 add = 0xe0812340u; // ADD r2, r1, r0, ASR #6
+    constexpr u32 load = 0xe7d32002u; // LDRB r2, [r3, r2]
+    unsigned asr_cases = 0;
+    const auto failed_asr = [](int line) {
+        std::cerr << "ADD ASR / LDRB mismatch at line " << line << '\n';
+        return 1;
+    };
+    for (auto& fixture : fixtures) {
+        auto& cpu = *fixture->cpu;
+        auto& words = fixture->words;
+        const auto decode = [&](u32 a, u32 b) {
+            words[0] = a;
+            words[1] = b;
+            words[2] = 0xeafffffeu;
+            cpu.SetCPSR(0x10);
+            cpu.SetPC(0x1000);
+            BasicBlock block{};
+            block.start_pc = 0x1000;
+            DecodeRecordSelfTestAccess::Decode(cpu, block, 0x1000);
+            return block;
+        };
+        for (auto [a, b] : {std::pair{add ^ 0x100000u, load}, // ADDS
+                            std::pair{add ^ 0x80u, load}, // ASR #7
+                            std::pair{add ^ 0x40u, load}, // LSL
+                            std::pair{add ^ 0xe0000000u, load}, // predicated
+                            std::pair{add, load ^ 0x400000u}, // word
+                            std::pair{add, load ^ 0x800000u}, // subtract
+                            std::pair{add, load ^ 0x200000u}, // writeback
+                            std::pair{add, load ^ 0x1000000u}, // post-index
+                            std::pair{add, load ^ 0xe0000000u}, // predicated
+                            std::pair{add, load ^ 0x80u}, // scaled
+                            std::pair{add, load ^ 0x10000u}, // base aliases r2
+                            std::pair{add, load ^ 0x1000u}, // different destination
+                            std::pair{add, load ^ 1u}, // different offset
+                            std::pair{add | 15u, load}, // PC source
+                            std::pair{add, load | 0xf0000u}}) {
+            const auto block = decode(a, b);
+            for (unsigned i = 0; i < block.inst_count; ++i)
+                if (block.instructions[i].dispatch_index >= first)
+                    return failed_asr(__LINE__);
+        }
+
+        fixture->table->attributes[5] = Memory::PageType::Memory;
+        fixture->table->pointers[5] = DecodeRecordSelfTestAccess::RegisterBacking(cpu);
+        for (u32 a : {add, 0xe0822340u, 0xe0812342u, 0xe0822342u}) {
+            const auto block = decode(a, load);
+            if (block.inst_count != 3 || block.instructions[0].GetOpcode() != Opcode::Add ||
+                block.instructions[1].GetOpcode() != Opcode::LdrB ||
+                (enabled ? block.instructions[0].dispatch_index != first :
+                           block.instructions[0].dispatch_index >= first))
+                return failed_asr(__LINE__);
+            const auto ticks = Core::TicksForInstruction(false, a) +
+                               Core::TicksForInstruction(false, load) +
+                               Core::TicksForInstruction(false, words[2]);
+            for (u32 input : {0u, 1u, 63u, 64u, 0x80000000u, 0xffffffffu, 0x7fffffffu}) {
+                for (u32 target : {0x1800u, 0x1fffu, 0x5008u}) {
+                    for (u32 flags : {0x90000010u, 0x60000010u}) {
+                        cpu.SetPC(0x1000);
+                        cpu.SetCPSR(flags);
+                        if (flags == 0x60000010u)
+                            DecodeRecordSelfTestAccess::PendingCompare(cpu, 0x123u, 0x123u);
+                        cpu.SetReg(0, input);
+                        cpu.SetReg(1, 0xfffffffcu);
+                        cpu.SetReg(2, input);
+                        const u32 lhs = cpu.GetReg((a >> 16) & 15);
+                        const u32 index = lhs + (input >> 6) + ((input >> 31) ? 0xfc000000u : 0u);
+                        cpu.SetReg(3, target - index);
+                        words[512] = 0xab;
+                        words[1023] = 0x63000000;
+                        const u32 expected = target == 0x5008 ? index & 255u :
+                                             target == 0x1800 ? 0xabu : 0x63u;
+                        auto run = block;
+                        if (DecodeRecordSelfTestAccess::ExecuteOnce(cpu, run) != ticks ||
+                            cpu.GetReg(2) != expected || cpu.GetReg(3) != target - index ||
+                            cpu.GetReg(0) != input || cpu.GetReg(1) != 0xfffffffcu ||
+                            cpu.GetCPSR() != flags || cpu.GetPC() != 0x1008)
+                            return failed_asr(__LINE__);
+                        ++asr_cases;
+                    }
+                }
+            }
+        }
+        fixture->table->pointers[5] = nullptr;
+        fixture->table->attributes[5] = Memory::PageType::Unmapped;
+        auto block = decode(add, load);
+        cpu.SetReg(0, 0xffffffffu);
+        cpu.SetReg(1, 0x11);
+        cpu.SetReg(3, 0x5ff0);
+        const auto before = fixture->timing.GetTimer(0)->GetDowncount();
+        cpu.Step();
+        if (cpu.GetPC() != 0x1004 || cpu.GetReg(2) != 0x10 ||
+            before - fixture->timing.GetTimer(0)->GetDowncount() != Core::TicksForInstruction(false, add))
+            return 1;
+        struct Device final : Memory::MMIORegion {
+            ARM_FastInterp& cpu;
+            bool fail = false;
+            unsigned reads = 0;
+            explicit Device(ARM_FastInterp& c) : cpu(c) {}
+            bool IsValidAddress(VAddr a) override { return a >= 0x6000 && a < 0x7000; }
+            u8 Read8(VAddr a) override {
+                if (a != 0x6000 || cpu.GetReg(2) != 0x10)
+                    throw std::logic_error("Wrong ADD temporary or address");
+                ++reads;
+                if (fail)
+                    throw std::runtime_error("MMIO read failed");
+                return 0x7e;
+            }
+            u16 Read16(VAddr) override { return 0; }
+            u32 Read32(VAddr) override { return 0; }
+            u64 Read64(VAddr) override { return 0; }
+            bool ReadBlock(VAddr,void*,std::size_t) override { return false; }
+            void Write8(VAddr,u8) override {}
+            void Write16(VAddr,u16) override {}
+            void Write32(VAddr,u32) override {}
+            void Write64(VAddr,u64) override {}
+            bool WriteBlock(VAddr,const void*,std::size_t) override { return false; }
+        };
+        auto device = std::make_shared<Device>(cpu);
+        fixture->memory.MapIoRegion(*fixture->table, 0x6000, 4096, device);
+        for (bool fail : {false, true}) {
+            cpu.SetPC(0x1000);
+            cpu.SetCPSR(0xb0000010u);
+            cpu.SetReg(2, 0x77);
+            device->fail = fail;
+            device->reads = 0;
+            bool caught = false;
+            u64 ticks = 0;
+            try {
+                ticks = DecodeRecordSelfTestAccess::ExecuteWithoutStep(cpu, block);
+            } catch (const std::runtime_error&) {
+                caught = true;
+            }
+            if (device->reads != 1 || caught != fail || cpu.GetReg(2) != (fail ? 0x10 : 0x7e) ||
+                cpu.GetCPSR() != 0xb0000010u || (!fail && (cpu.GetPC() != 0x1008 ||
+                ticks != Core::TicksForInstruction(false, add) + Core::TicksForInstruction(false, load) +
+                         Core::TicksForInstruction(false, words[2]))))
+                return failed_asr(__LINE__);
+        }
+        fixture->memory.UnmapRegion(*fixture->table, 0x6000, 4096);
+        u64 digest = 1469598103934665603ull;
+        const auto mix = [&](u64 n) { digest = (digest ^ n) * 1099511628211ull; };
+        for (u32 prefix : {0u, 1u, 15u, 29u, 30u, 31u}) {
+            words.fill(0xe1a05005u);
+            words[512] = 0x79;
+            words[prefix] = add;
+            words[prefix + 1] = load;
+            words[prefix + 2] = 0xe2844001u;
+            words[prefix + 3] = 0xea000000u | (u32(-s32(prefix + 5)) & 0xffffffu);
+            cpu.ClearInstructionCache();
+            cpu.SetCPSR(0x90000010);
+            cpu.SetPC(0x1000);
+            cpu.SetReg(0, 0xffffff80u);
+            cpu.SetReg(1, 18);
+            cpu.SetReg(2, 7);
+            cpu.SetReg(3, 0x17f0);
+            cpu.SetReg(4, 0);
+            for (unsigned slice = 0; slice < 64; ++slice) {
+                constexpr unsigned budgets[] = {1, 2, 3, 4, 5, 31, 32, 127};
+                auto timer = fixture->timing.GetTimer(0);
+                timer->Advance(budgets[slice % 8]);
+                const auto start = timer->GetDowncount();
+                cpu.Run();
+                mix(start - timer->GetDowncount());
+                for (unsigned r = 0; r < 16; ++r)
+                    mix(cpu.GetReg(r));
+                mix(cpu.GetCPSR());
+                if (slice == 32) {
+                    words[prefix + 1] = 0xe3a02042u;
+                    cpu.InvalidateCacheRange(0x1004 + prefix * 4, 4);
+                }
+            }
+        }
+        std::cout << "ASR_BUDGET " << digest << '\n';
+        cpu.ClearInstructionCache();
+        words.fill(0);
+    }
+    std::cout << asr_cases << " ASR byte cases plus decline, Step, MMIO, and alias checks passed\n";
+#endif
+
     // ORR r2,r3,r0,shift with r3=0 isolates operand 2. The oracle shifts
     // one bit at a time, including the special immediate zero encodings.
     unsigned shift_cases = 0;

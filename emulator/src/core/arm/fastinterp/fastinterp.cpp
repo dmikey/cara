@@ -1268,11 +1268,19 @@ u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
         &&handle_LdrPairImm_al,
         &&handle_LdrCmpImmBcc_al,
         &&handle_LdrCmpRegBcc_al,
+#if defined(__aarch64__) && !CARA_USE_RELATIVE_DISPATCH && !CARA_FASTINTERP_COMPACT_DECODED
+        &&handle_AddAsr6LdrB,
+#endif
     };
 #undef HANDLER
 
+#if defined(__aarch64__) && !CARA_USE_RELATIVE_DISPATCH && !CARA_FASTINTERP_COMPACT_DECODED
+    constexpr size_t extra_handlers = 1;
+#else
+    constexpr size_t extra_handlers = 0;
+#endif
     static_assert(sizeof(dispatch_table) / sizeof(dispatch_table[0]) ==
-                      2 * static_cast<size_t>(Opcode::OpcodeCount),
+                      2 * static_cast<size_t>(Opcode::OpcodeCount) + extra_handlers,
                   "Dispatch table size mismatch");
 
 #if CARA_USE_RELATIVE_DISPATCH
@@ -1629,6 +1637,27 @@ u64 ARM_FastInterp::ExecuteBlock(BasicBlock* block) {
     // `done` exit labels. Every handler adds its ticks to `executed` and leaves
     // via a DISPATCH macro or `goto chain`/`goto done`; no handler may read
     // regs[15] as a source (see PC-source elimination, fastinterp_decode.cpp).
+
+#if defined(__aarch64__) && !CARA_USE_RELATIVE_DISPATCH && !CARA_FASTINTERP_COMPACT_DECODED
+    // ADD Rd, Rn, Rm, ASR #6 followed by LDRB Rd, [Rb, Rd].
+handle_AddAsr6LdrB: {
+    const u32 part = static_cast<u32>(static_cast<s32>(state_.regs[inst->dp.rm]) >> 6);
+    const u32 index = state_.regs[inst->dp.rn] + part;
+    const u32 addr = state_.regs[inst[1].ls.rn] + index;
+    const u8* page = local_page_ptrs[addr >> FASTINTERP_PAGE_BITS];
+    // No speculative data access. MMIO must see the temporary in Rd.
+    if (__builtin_expect(!page, 0))
+        goto handle_Add_al;
+    // Preserve the guest's intervening register write even when the direct
+    // byte mapping aliases the interpreter's register storage.
+    state_.regs[inst->rd] = index;
+    state_.regs[inst->rd] = page[addr & FASTINTERP_PAGE_MASK];
+    executed += inst->ticks + inst[1].ticks;
+    SET_PC(GET_PC() + 8);
+    ++inst;
+    DISPATCH();
+}
+#endif
 
     // clang-format off: arm_alu.inc defines ALU_DISPATCH for arm_alu_s.inc,
     // so these are not sortable
