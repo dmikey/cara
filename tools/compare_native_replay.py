@@ -65,7 +65,38 @@ def summarize(rows, warmup):
     return result
 
 
-def compare(reference, candidate, end, checkpoints, warmup=300):
+def counter_windows(folder, end):
+    """Task-wide deltas. Interrupt wakeups and core mix help flag scheduling noise."""
+    with (folder / "native-replay-task-counters.csv").open(newline="") as stream:
+        reader = csv.DictReader(stream)
+        fields = reader.fieldnames or []
+        require(len(fields) == len(set(fields)), "duplicate counter field")
+        samples = []
+        for row in reader:
+            require(None not in row and None not in row.values(), "invalid counter row")
+            samples.append({k: int(v) for k, v in row.items()})
+    require(len(samples) >= 2 and samples[0]["refresh"] == 0, "missing counter baseline")
+    windows = []
+    for a, b in zip(samples, samples[1:]):
+        require(all(0 < a[k] == b[k] for k in ("pid", "flavor", "timebase_numer", "timebase_denom")),
+                "counter source changed")
+        require(all(0 <= a[k] <= b[k] for k in fields), "counter decreased")
+        delta = {k: b[k] - a[k] for k in fields}
+        n = delta["refresh"]
+        require(n > 0 and b["refresh"] <= end, "invalid counter interval")
+        ticks = delta["user_ticks"] + delta["system_ticks"]
+        p_ticks = delta["user_p_ticks"] + delta["system_p_ticks"]
+        require(0 <= p_ticks <= ticks and ticks > 0 and delta["cycles"] > 0
+                and delta["instructions"] > 0, "invalid CPU counters")
+        windows.append(dict(first=a["refresh"]+1, last=b["refresh"],
+                            cycles_per_refresh=delta["cycles"]/n,
+                            instructions_per_refresh=delta["instructions"]/n,
+                            performance_core_tick_percent=100*p_ticks/ticks,
+                            interrupt_wakeups=delta["interrupt_wakeups"]))
+    return tuple(samples[0][k] for k in ("flavor", "timebase_numer", "timebase_denom")), windows
+
+
+def compare(reference, candidate, end, checkpoints, warmup=300, task_counters=False):
     require(0 <= warmup < end and checkpoints and len(set(checkpoints)) == len(checkpoints)
             and all(0 <= i <= end+1 for i in checkpoints), "invalid replay window")
     settings, left = read_run(reference, end)
@@ -87,8 +118,17 @@ def compare(reference, candidate, end, checkpoints, warmup=300):
         a, b = [(folder / name).read_bytes() for folder in (reference, candidate)]
         require(len(a) == len(b) == width*height*4, f"invalid RGBA capture at {i}")
         require(a == b, f"LCD mismatch at {i}")
-    return dict(rows=len(left), checkpoints=checkpoints, reference=summarize(left, warmup),
-                candidate=summarize(right, warmup))
+    result = dict(rows=len(left), checkpoints=checkpoints, reference=summarize(left, warmup),
+                  candidate=summarize(right, warmup))
+    if task_counters:
+        source, before = counter_windows(reference, end)
+        other_source, after = counter_windows(candidate, end)
+        require(source == other_source, "counter sources differ")
+        require([w["last"] for w in before] == [w["last"] for w in after],
+                "counter intervals differ")
+        result["reference"]["task_counters"] = before
+        result["candidate"]["task_counters"] = after
+    return result
 
 
 if __name__ == "__main__":
@@ -96,6 +136,8 @@ if __name__ == "__main__":
     parser.add_argument("reference", type=Path)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--end", required=True, type=int)
+    parser.add_argument("--task-counters", action="store_true",
+                        help="compare all recorded task counter windows, independent of warmup")
     parser.add_argument("--warmup", default=300, type=int)
     parser.add_argument("--checkpoints", required=True, type=int, nargs="+")
     try:

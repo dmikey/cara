@@ -39,6 +39,31 @@ class NativeReplayTest(unittest.TestCase):
     def check(self):
         return compare(self.a, self.b, 3, [3], warmup=1)
 
+    def test_counter_windows(self):
+        fields = ("refresh,pid,flavor,timebase_numer,timebase_denom,user_ticks,system_ticks,"
+                  "user_p_ticks,system_p_ticks,cycles,instructions,interrupt_wakeups")
+        start = "0,5,6,125,3,10,20,7,17,300,600,5"
+        last = "3,5,6,125,3,20,30,15,25,600,1200,8"
+        for root in self.a, self.b:
+            path = root / "native-replay-task-counters.csv"
+            path.write_text("\n".join([fields, start, last]))
+
+        def check():
+            return compare(self.a, self.b, 3, [3], warmup=1, task_counters=True)
+
+        self.assertEqual(check()["candidate"]["task_counters"], [
+            dict(first=1, last=3, cycles_per_refresh=100, instructions_per_refresh=200,
+                 performance_core_tick_percent=80, interrupt_wakeups=3)])
+        path.write_text("\n".join([fields, start, last]).replace(",5,6,", ",5,7,"))
+        with self.assertRaisesRegex(ValueError, "counter sources differ"):
+            check()
+        for bad in [last.replace("3,5,", "2,5,"), last.replace("3,5,", "3,9,"),
+                    last.replace("600,1200", "200,1200"), last.replace("15,25", "20,30"),
+                    last.replace("3,5,", "0,5,")]:
+            path.write_text("\n".join([fields, start, bad]))
+            with self.assertRaises(ValueError):
+                check()
+
     def test_host_time_can_change(self):
         self.rows[2][1] = 21000000
         self.rows[-1][1] = 90000000

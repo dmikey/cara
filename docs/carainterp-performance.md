@@ -1042,3 +1042,28 @@ duplicate validated successor checks cut late-scene instructions by
 0.66%, but cycles rose 1.23% and overall process CPU rose from 19.538
 to 19.675 ms. Each comparison matched 3,002 guest rows and five pairs
 of LCD checkpoints. Neither experiment changed the Mac defaults.
+
+### Apple Silicon 12- and 16-word vertex uniform experiment
+
+A separate M1 packet census found that vertex uniforms accounted for
+15,264,000 of 29,397,701 declared command words at Luigi refreshes
+2,401–2,800. A static handler specialized the common 12- and 16-word
+Float32 packets. The test suite passed 1,417 cases and 7,137 serialized
+per-word comparisons. The shortcut remains private.
+
+On M1, process CPU over 301–3,000 moved from 19.856 to 19.696 ms per
+refresh in a single control-first comparison, but process CPU p99 rose
+from 27.073 to 27.812 ms. At 2,401–2,800 task instructions fell 2.03%
+while cycles rose 0.39%. All 3,002 ledger rows and five dual-LCD captures
+matched. For instrumented Mac pairs, tools/compare_native_replay.py
+--task-counters checks matching intervals and reports cycles, retired
+instructions, performance-core tick share and interrupt wakeups. These
+are whole-task measurements and include any warmup in each recorded
+counter interval.
+
+On SE3 the candidate ran first. All 1,560 rows, 13 guest windows and
+two dual-LCD checkpoints matched. Thermal samples stayed nominal. Mean
+emulation-thread CPU fell from 11.275 to 11.208 ms and wall p99 from
+22.971 to 21.338 ms. The peak rose from 72.011 to 80.138 ms. Submissions
+were 58.92 versus 58.90 Hz and both had 46 audio underrun callbacks.
+This short test excludes 2,401–2,800 and establishes no sustained gain.
