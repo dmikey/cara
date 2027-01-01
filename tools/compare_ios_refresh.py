@@ -20,7 +20,8 @@ PHASE_CPU = "CARA_PHASE_CPU_TIMING"
 PROBES = {PHASE_CPU, "CARA_CPU_CATEGORY_TIMING", "CARA_HITCH_BREAKDOWN", "CARA_RENDER_BOOKKEEPING_PROFILE"}
 IDENTITY = "CARA_VERTEX_INDEX_IDENTITY_REUSE"
 PRIMER = "CARA_IOS_FIRST_DRAW_PRIME"
-DRAW_SWITCHES = {"CARA_FASTINTERP_SIMD_TAGS", "CARA_PACKED_STAGING_REUSE",
+DRAW_SWITCHES = {"CARA_PICA_VS_UNIFORM_EXTRAS", "CARA_PICA_VS_UNIFORM_VECTORS",
+                 "CARA_FASTINTERP_SIMD_TAGS", "CARA_PACKED_STAGING_REUSE",
                  "CARA_GPU_RETAIN_INPUT_BINDINGS", "CARA_GLES_DEFER_UNUSED_LUTS",
                  "CARA_EAGL_THREADED", "CARA_GL_IMPLICIT_FLUSH"}
 SWITCHES = DRAW_SWITCHES | {PRIMER, IDENTITY, "CARA_FASTINTERP_SECONDARY_LINK",
@@ -290,7 +291,14 @@ UPLOAD_FIELDS = ('vertex_upload_bytes', 'vertex_upload_reused_bytes',
                  'vertex_gl_subimage_calls', 'vertex_upload_reused_textures')
 
 
-def draw_rows(root, times, ledger, report, verify_uploads=False):
+def interval_stats(times, first):
+    return dict(mean_ms=sum(times)/len(times),
+                p99_ms=sorted(times)[math.ceil(len(times)*.99)-1],
+                max_ms=max(times), peak_refresh=first+times.index(max(times)))
+
+
+def draw_rows(root, times, ledger, report, verify_uploads=False, interval=None):
+    cpu = {key: [] for key in DRAW_COSTS[:2]}
     uploads = dict.fromkeys(UPLOAD_FIELDS, 0)
     costs = dict.fromkeys(DRAW_COSTS, 0)
     windows = iter(ledger)
@@ -321,6 +329,8 @@ def draw_rows(root, times, ledger, report, verify_uploads=False):
                     ns = int(row[key + '_ns'])
                     require(ns >= 0, f"negative {key} sample at {i}")
                     costs[key] += ns
+                    if key in cpu:
+                        cpu[key].append(ns/1e6)
             if verify_uploads:
                 # The one-call-per-texture invariant is specific to this
                 # pooled subimage path. Reject fallback and orphan uploads.
@@ -339,11 +349,19 @@ def draw_rows(root, times, ledger, report, verify_uploads=False):
         report['uploads'] = uploads
     if report['host_cpu_timing']:
         require(costs['owner_cpu'] and costs['process_cpu'], 'missing host CPU samples')
+        report['cpu_timing'] = {key: interval_stats(samples, 1) for key, samples in cpu.items()}
+        if interval is not None:
+            first, last = interval
+            window = slice(first-1, last)
+            report['interval'] = dict(first=first, last=last,
+                elapsed=interval_stats(times[window], first),
+                **{key: interval_stats(samples[window], first) for key, samples in cpu.items()})
         report['cpu_ms_per_refresh'] = {k: costs[k] / len(times) / 1e6 for k in DRAW_COSTS[:2]}
         report['elapsed_ms_per_refresh'] = {k: costs[k] / len(times) / 1e6 for k in DRAW_COSTS[2:]}
 
 
-def compare(reference, candidate, width=120, verify_uploads=False, require_thermal_history=False):
+def compare(reference, candidate, width=120, verify_uploads=False,
+            require_thermal_history=False, interval=None):
     plan, key, ledger, before, baseline = _load_run(reference, width)
     other, other_key, other_ledger, after, trial = _load_run(candidate, width)
     require(plan==other and key==other_key, "plan, title, display or draw mismatch")
@@ -357,14 +375,18 @@ def compare(reference, candidate, width=120, verify_uploads=False, require_therm
                 'primer comparison requires predictive shader caching')
         require(primer_inputs(reference) == primer_inputs(candidate), 'primer inputs differ')
     compared = 0
-    if verify_uploads or any(before['tuning'][k] != after['tuning'][k] for k in DRAW_SWITCHES):
+    if interval is not None:
+        require(len(interval) == 2 and all(type(i) is int for i in interval)
+                and 1 <= interval[0] <= interval[1] <= len(baseline), 'invalid refresh interval')
+        require(before['host_cpu_timing'] and after['host_cpu_timing'], 'interval needs host CPU timing')
+    if interval is not None or verify_uploads or any(before['tuning'][k] != after['tuning'][k] for k in DRAW_SWITCHES):
         require(ledger and other_ledger and all(report['probes'][k] == '1'
                 for report in (before, after)
                 for k in ('CARA_HITCH_BREAKDOWN', 'CARA_RENDER_BOOKKEEPING_PROFILE')),
                 'draw comparison requires full per-refresh bookkeeping')
         require(before['host_cpu_timing'] == after['host_cpu_timing'], 'host CPU probe mismatch')
-        pairs = zip_longest(draw_rows(reference, baseline, ledger, before, verify_uploads),
-                            draw_rows(candidate, trial, other_ledger, after, verify_uploads))
+        pairs = zip_longest(draw_rows(reference, baseline, ledger, before, verify_uploads, interval),
+                            draw_rows(candidate, trial, other_ledger, after, verify_uploads, interval))
         for compared, (a, b) in enumerate(pairs, 1):
             require(a == b, f"draw ledger mismatch at {compared}")
     n = before['refreshes']
@@ -400,6 +422,8 @@ if __name__ == '__main__':
                         help='check per-refresh pooled upload bytes and texture counts including reuse')
     parser.add_argument('--require-thermal-history', action='store_true',
                         help='require nominal start and samples every 60 refreshes on both sides')
+    parser.add_argument('--interval', nargs=2, type=int, metavar=('FIRST', 'LAST'),
+                        help='compare wall and CPU time over an inclusive range, checking the full run')
     parser.add_argument('--width', type=int, default=120)
     try:
         print(json.dumps(compare(**vars(parser.parse_args())), indent=2))

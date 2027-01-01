@@ -278,7 +278,8 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual(self.check()['draw_rows_compared'], 4)
         plan = json.loads(p.read_text())
         del plan['CARA_GPU_RETAIN_INPUT_BINDINGS']
-        for key in ('CARA_FASTINTERP_SIMD_TAGS', 'CARA_PACKED_STAGING_REUSE',
+        for key in ('CARA_PICA_VS_UNIFORM_EXTRAS', 'CARA_PICA_VS_UNIFORM_VECTORS',
+                    'CARA_FASTINTERP_SIMD_TAGS', 'CARA_PACKED_STAGING_REUSE',
                      'CARA_EAGL_THREADED', 'CARA_GL_IMPLICIT_FLUSH', 'CARA_GLES_DEFER_UNUSED_LUTS'):
             write(p, {**plan, key: 'yes'})
             with self.assertRaisesRegex(ValueError, 'pipeline switch'):
@@ -292,6 +293,26 @@ class RefreshTest(unittest.TestCase):
             csv.write_text('\n'.join([header, *bad]))
             with self.assertRaisesRegex(ValueError, error):
                 self.check()
+
+    def test_interval(self):
+        with self.assertRaisesRegex(ValueError, 'needs host CPU'):
+            compare(self.a, self.b, 2, interval=(2, 3))
+        csv, header, rows = self.draw_fixture(cpu=True)
+        rows[3] = rows[3].replace(',1000000,3000000,', ',4000000,5000000,')
+        csv.write_text('\n'.join([header, *rows]))
+        result = compare(self.a, self.b, 2, interval=(2, 3))['candidate']
+        self.assertEqual(result['cpu_timing']['owner_cpu']['p99_ms'], 4)
+        self.assertEqual(result['cpu_timing']['process_cpu']['peak_refresh'], 4)
+        self.assertEqual(result['interval']['owner_cpu']['p99_ms'], 1)
+        self.assertEqual(result['interval']['elapsed'],
+                         dict(mean_ms=25, p99_ms=30, max_ms=30, peak_refresh=3))
+        for pair in [(0, 1), (2, 1), (1, 5), (1, True)]:
+            with self.assertRaisesRegex(ValueError, 'invalid refresh interval'):
+                compare(self.a, self.b, 2, interval=pair)
+        rows[3] = rows[3].replace('99', '98')
+        csv.write_text('\n'.join([header, *rows]))
+        with self.assertRaisesRegex(ValueError, 'draw totals'):
+            compare(self.a, self.b, 2, interval=(2, 3))
 
     def test_draw_costs(self):
         csv, _, _ = self.draw_fixture(cpu=True)

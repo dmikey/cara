@@ -999,3 +999,46 @@ five dual-screen checkpoints at 100%. During refreshes 2,401–2,800
 instructions fell from 183.578 to 182.786 million per refresh, but cycles
 rose from 67.109 to 67.341 million. Process CPU over 301–3,000 rose from
 19.582 to 19.642 ms per refresh. The original budget check stays in use.
+
+### Distinguishing CPU cost from frame pacing on A15
+
+For 1,560 SE3 Luigi refreshes the private vertex uniform shortcut ran
+second in the same binary. Both runs stayed nominal. The 1,560 guest
+and draw rows, 13 guest windows, upload accounting and full LCD bytes
+at 960 and 1,560 matched. This shorter route excludes the late scene
+at 2,401–2,800.
+
+| Metric | Control | Repeated uniform writes batched |
+|---|---:|---:|
+| Emulation-thread mean CPU ms | 11.357 | 11.235 |
+| Emulation-thread p99 CPU ms | 18.381 | 17.916 |
+| Process mean CPU ms | 12.503 | 12.384 |
+| Wall p99 ms | 21.601 | 25.449 |
+| Peak wall ms | 70.410 | 61.562 |
+| Submissions per second | 58.45 | 58.74 |
+| Audio underrun callbacks | 62 | 54 |
+
+At refreshes 1,015–1,134 emulation-thread CPU fell from 16.751 to
+16.502 ms. Across 350–499 the number of intervals at least 25 ms rose
+from zero to eight. At 398, wall time rose from 16.584 to 25.449 ms
+while emulation-thread CPU fell from 11.134 to 10.939 ms. Presentation
+and pacing waits can land on opposite sides of the refresh timestamp.
+The trace cannot establish missed display refreshes. One short pair with
+worse wall p99 does not justify enabling this shortcut.
+
+Use tools/compare_ios_refresh.py with --interval 1015 1134 to measure
+the same inclusive refresh range on both sides. It checks all guest and
+draw rows, including those outside the selected range. For pooled uploads
+and instrumented thermal runs add --verify-uploads --require-thermal-history.
+
+### M1 lookup and block-transition comparisons
+
+With matching cache layouts and a single binary, narrow NEON tag lookup
+changed mean emulation-thread CPU from 19.787 to 18.749 ms per refresh
+over 301–3,000. Reversing the order changed it from 18.456 to 18.890 ms.
+At 2,401–2,800 both pairs were about 0.5% slower. Scalar lookup stays
+enabled. Separately, forwarding the observed block pointer and removing
+duplicate validated successor checks cut late-scene instructions by
+0.66%, but cycles rose 1.23% and overall process CPU rose from 19.538
+to 19.675 ms. Each comparison matched 3,002 guest rows and five pairs
+of LCD checkpoints. Neither experiment changed the Mac defaults.
