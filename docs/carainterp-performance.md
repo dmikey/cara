@@ -426,3 +426,21 @@ Run `python3 tools/compare_ios_refresh.py BEFORE AFTER --width 120` on private r
 ### Four-lane VFP on M1
 
 One cold Luigi comparison ran CARA_FASTINTERP_VFP_SIMD=3 first and mode 0 second in the same M1 executable. At refreshes 301–3000, mode 0 versus 3 used 18.647 versus 18.714 ms of emulation-thread CPU per refresh. Wall p99 rose from 30.834 to 32.471 ms, and refreshes over 30 ms increased from 61 to 80. In the hardware-counter interval 2401–2800, retired instructions fell from 185.130 to 184.343 million per refresh but cycles rose from 67.208 to 68.288 million. All 3,002 guest rows and five dual-screen checkpoints matched at fixed 100% timing with no skipped draws. The experiment stays off by default.
+
+### SE3 decoded block capacity
+
+A private SE3 diagnostic using 9770c073, 1× GLES and both vertex caches compared 32,768 decoded blocks per core with the default 16,384. Both refresh-only runs stayed nominal while charging. The larger cache ran first, followed by the fresh control after cooldown. Both submitted all 1,800 presentations and matched the full dual-screen images at 960 and 1800.
+
+| Metric | 16,384 | 32,768 |
+|---|---:|---:|
+| Refreshes/s | 58.01 | 59.43 |
+| Refreshes 1015–1134 mean ms | 18.707 | 17.266 |
+| Slowest rolling 120-refresh mean ms | 18.722 | 17.559 |
+| Wall p99 ms | 20.108 | 21.388 |
+| Peak ms at 531 | 54.30 | 75.69 |
+| Audio underrun callbacks | 87 / 1,986 | 31 / 1,940 |
+| End footprint MiB | 584.86 | 626.02 |
+
+With full counters, the larger cache reached 58.76 refreshes/s and averaged 10.99 ms of emulation-thread CPU. It matched all 15 guest-work windows and both screen captures against the prior instrumented control. Thermal state reached fair at the final sample. The larger cache remains experimental pending tests with prepared indices alone, longer routes and repeat measurements of the opening hitch. To compare explicit overrides, the iOS comparison tool reports CARA_FASTINTERP_CACHE_ENTRIES. A missing override means the frontend selects the capacity.
+
+A separate M1 Luigi test compared scalar and NEON tag lookup with the same 32,768-entry cache. The only manifest difference was the lookup switch on all four cores. All 3,002 guest rows and five full screen captures matched. In refreshes 301–3000, emulation-thread CPU rose from 18.741 to 19.512 ms and wall p99 rose from 31.982 to 40.476 ms. This single pair provides no reason to enable NEON tag lookup.

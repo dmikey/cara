@@ -15,7 +15,7 @@ BUDGET = 1000 / RATE
 DIAGNOSTICS = {"CARA_REFRESH_ONLY", "CARA_REFRESH_TIMING", "CARA_FRAME_TIMING",
                "CARA_HOST_CPU_TIMING", "CARA_TIMING_WINDOW_FRAMES", "CARA_MORTON_RUN",
                "CARA_REFRESH_RUN"}
-TUNING = {"CARA_VERTEX_UPLOAD_ORDER_REUSE", "CARA_VERTEX_UPLOAD_REUSE",
+TUNING = {"CARA_FASTINTERP_CACHE_ENTRIES", "CARA_VERTEX_UPLOAD_ORDER_REUSE", "CARA_VERTEX_UPLOAD_REUSE",
           "CARA_VERTEX_INDEX_CACHE"}
 
 
@@ -64,6 +64,8 @@ def load_run(root, width):
             and s['frames']==s['host_presentation_submissions']==n and s['result_code']==0
             and s['paused_seconds']==s['host_presentation_coalesced']==0,
             "unexpected pacing, clock, backend or skipped presentation")
+    require(plan.get("CARA_FASTINTERP_CACHE_ENTRIES", "16384") in ("16384", "32768"),
+            "unexpected block cache capacity override")
     light = s.get('refresh_only', False)
     require(light is (plan.get('CARA_REFRESH_ONLY')=='1' and
                       'CARA_REFRESH_TIMING' not in plan and 'CARA_FRAME_TIMING' not in plan)

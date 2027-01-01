@@ -68,6 +68,18 @@ class RefreshTest(unittest.TestCase):
         (self.b/'data/frame-timing.json').unlink()
         self.assertEqual(self.check()['guest_windows_compared'],0)
 
+    def test_capacity_override(self):
+        p = self.b/'PLAN.json'
+        plan = json.loads(p.read_text())
+        for value in ('16384', '32768'):
+            write(p, dict(plan, CARA_FASTINTERP_CACHE_ENTRIES=value))
+            result = self.check()
+            self.assertEqual(result['candidate']['tuning']['CARA_FASTINTERP_CACHE_ENTRIES'], value)
+            self.assertIsNone(result['reference']['tuning']['CARA_FASTINTERP_CACHE_ENTRIES'])
+        write(p, dict(plan, CARA_FASTINTERP_CACHE_ENTRIES='32K'))
+        with self.assertRaisesRegex(ValueError, 'capacity'):
+            self.check()
+
     def test_reject_drift(self):
         for name, key, value in [('PLAN.json','CARA_TEST_PRESS_A_FRAMES','3'),
                                  ('data/benchmark-status.json','guest_cpu_percent',99),
