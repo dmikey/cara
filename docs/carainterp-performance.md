@@ -917,11 +917,16 @@ The secondary-core harness performs the initial Step at 100% before
 testing fractional clocks. These tests do not measure cold app launch,
 gameplay speed or serialized game restore.
 
-A separate private M1 Luigi trial deferred writes to untouched secondary
-caches. Peak memory fell by 60.38 and 66.75 MiB in opposite replay orders.
-Both pairs matched 3,002 guest records and five dual-screen checkpoints.
-Cycles at 2,401–2,800 moved in opposite directions. The experiment has
-no established speed benefit and the Mac default remains unchanged.
+**Correction to the separate M1 deferred-cache trial.** We withdraw
+both memory and timing results from the original pair and its reverse.
+The private replay linked an older core allocator with a newer interpreter
+whose cache layout was eight bytes larger. Matching guest rows and LCD
+checkpoints cannot validate such a build. The Mac default remains unchanged.
+
+The constructor test above allocates the interpreter directly in a freshly
+compiled test object. For the SE3 diagnostics we separately verified the
+dependency files and link maps for all four cache header consumers,
+including the core allocator, on both sides of the deferral change.
 
 ### SE3 eight-way cache tag search
 
