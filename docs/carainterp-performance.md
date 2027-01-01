@@ -732,3 +732,55 @@ with queued events, 11,520 slices and 864 callbacks. At 100% guest clock
 4,096 shift transitions matched the integer reference. A clock percentage
 change still resets any fractional remainder. These scheduler fixtures
 do not cover an entire game restore.
+
+### SE3 Luigi automatic 32K decoded cache
+
+Automatic game tuning now requests 32,768 decoded blocks per core alongside
+prepared indices on the existing Luigi profile (iPhone14,6, OS build 24B156,
+1×, fixed 100% guest clock and speed, no frame skipping or display effects).
+The request is local to the game worker. Explicit capacity overrides win.
+A memory warning prevents the automatic increase for replacement cores in
+that session. Live cache addresses and allocations remain stable. Other
+profiles retain their prior defaults.
+
+Each pair below used a single diagnostic binary, native GLES, no ordered
+vertex upload reuse and 3,000 paced refreshes. The explicit comparison
+ran 16K first. The independent automatic comparison ran 32K first and
+used a test-only benchmark allowance to exercise the normal title selector.
+All four cores reported the intended capacities in both automatic runs.
+The allowance and receipts are absent from the normal app. All four
+runs started nominal, ended fair and recorded 1,515,697 prepared-index hits.
+Each comparison matched 3,000 guest and graphics rows, 25 timing windows
+and full stacked RGBA at 960 and 3000. Every refresh submitted once.
+
+| Metric | Explicit 16K | Explicit 32K | Override 16K | Automatic 32K |
+|---|---:|---:|---:|---:|
+| Emulation-thread CPU ms | 15.652 | 15.034 | 15.719 | 14.929 |
+| Process CPU ms | 16.818 | 16.207 | 16.895 | 16.096 |
+| Submitted refreshes/s | 50.41 | 51.70 | 50.23 | 51.92 |
+| Wall p99 ms | 26.856 | 26.165 | 27.028 | 25.901 |
+| Peak ms | 72.232 | 53.351 | 72.573 | 77.090 |
+| Audio underrun callbacks | 691/3808 | 591/3713 | 710/3822 | 567/3698 |
+| End footprint MiB | 625.85 | 668.25 | 626.41 | 668.00 |
+
+The larger cache reduced emulation-thread CPU by 3.9% and 5.0%. The
+automatic run used 41.6 MiB more memory and its worst interval increased
+by 4.5 ms. Neither pair achieved sustained native speed. Host sanitizers
+covered worker isolation, pressure, reconstruction, explicit overrides and
+400,000 independent cache operations. The normal ARM64 iOS target linked.
+
+### Private SIMD and compiler trials
+
+An A15 NEON lighting and fog conversion used vector division and preserved
+resident signed zeros on equal pairs. Optimized and sanitized tests each
+matched 71,717,888 entries. On the 32K route the inclusive LUT scope fell
+from 0.0847 to 0.0732 ms. Process CPU was essentially flat at 16.207 and
+16.204 ms and peak time rose from 53.35 to 77.22 ms. All 3,000 rows,
+25 windows and both stacked images matched. Keep the scalar default.
+
+On M1, executor-only IR profiling trained on Luigi and Kirby reduced Link
+process CPU by 1.7% in one pair, but p99 rose from 17.356 to 18.209 ms,
+with a 239 ms outlier. The executor body grew 24.7%. Separately, omitting
+redundant Thumb arithmetic flags immediately before fused comparisons
+increased Luigi emulation-thread CPU by 4.1%. Both experiments preserved
+3,002 guest rows and five dual-screen checkpoints each. Neither shipped.

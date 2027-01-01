@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <thread>
 #include "core/arm/fastinterp/fastinterp_cache.h"
+#include "video_core/renderer_opengl/gl_vertex_memory_pressure.h"
 using namespace Core::FastInterp;
 static void Check(bool ok){if(!ok)throw std::runtime_error("cache capacity oracle mismatch");}
 namespace Core::FastInterp {
@@ -46,6 +48,32 @@ int main() {
         setenv("CARA_FASTINTERP_CACHE_ENTRIES",expected==16384?"32768":"16384",1);
         Check(c->Capacity()==expected); // Immutable after construction.
     }
+    unsetenv("CARA_FASTINTERP_CACHE_ENTRIES");
+    {
+        ScopedLargeCache session;
+        Check(BlockCache::CapacityFromEnvironment() == DEFAULT_CACHE_SIZE);
+        OpenGL::ScopedPreparedIndices indices;
+        indices.Request();
+        session.Request(&OpenGL::ScopedPreparedIndices::Requested);
+        auto initial = std::make_unique<BlockCache>();
+        Check(initial->Capacity() == MAX_CACHE_SIZE);
+        std::thread other([] { Check(BlockCache::CapacityFromEnvironment() == DEFAULT_CACHE_SIZE); });
+        other.join();
+        {
+            ScopedLargeCache unrelated;
+            Check(BlockCache::CapacityFromEnvironment() == DEFAULT_CACHE_SIZE);
+        }
+        Check(std::make_unique<BlockCache>()->Capacity() == MAX_CACHE_SIZE);
+        setenv("CARA_FASTINTERP_CACHE_ENTRIES", "16384", 1);
+        Check(BlockCache::CapacityFromEnvironment() == DEFAULT_CACHE_SIZE);
+        Check(initial->Capacity() == MAX_CACHE_SIZE);
+        unsetenv("CARA_FASTINTERP_CACHE_ENTRIES");
+        OpenGL::IOSVertexMemoryPressure::Notify();
+        Check(BlockCache::CapacityFromEnvironment() == DEFAULT_CACHE_SIZE);
+        Check(initial->Capacity() == MAX_CACHE_SIZE);
+
+    }
+    Check(BlockCache::CapacityFromEnvironment() == DEFAULT_CACHE_SIZE);
     if(present)setenv("CARA_FASTINTERP_CACHE_ENTRIES",saved.c_str(),1);else unsetenv("CARA_FASTINTERP_CACHE_ENTRIES");
     u64 operations=0;
     for(unsigned capacity:{DEFAULT_CACHE_SIZE,MAX_CACHE_SIZE})for(unsigned ways:{4u,8u}) {

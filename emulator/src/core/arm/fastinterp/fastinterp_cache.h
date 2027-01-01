@@ -33,12 +33,31 @@ static_assert(MAX_CACHE_SIZE < INVALID_BLOCK_SLOT);
 /// Invalid tag marker (a guest PC of 0xFFFFFFFF can never be a real block start)
 constexpr u32 INVALID_TAG = 0xFFFFFFFF;
 
+// Choose capacity only during construction on the session worker. Recreated
+// cores inherit the same selection until the session ends. Never change the
+// process environment or resize a live cache with outstanding block links.
+class ScopedLargeCache {
+public:
+    ScopedLargeCache() : previous(requested) { requested = nullptr; }
+    ~ScopedLargeCache() { requested = previous; }
+    ScopedLargeCache(const ScopedLargeCache&) = delete;
+    ScopedLargeCache& operator=(const ScopedLargeCache&) = delete;
+    void Request(bool (*eligible)()) { requested = eligible; }
+    static bool Requested() { return requested && requested(); }
+
+private:
+    using Check = bool (*)();
+    inline static thread_local Check requested = nullptr;
+    const Check previous;
+};
+
 /// Set-associative block cache with recently-used-bit replacement
 class BlockCache {
     friend struct SecondaryLinkCacheTestAccess;
 public:
     static unsigned CapacityFromEnvironment() {
         const char* value = std::getenv("CARA_FASTINTERP_CACHE_ENTRIES");
+        if (!value && ScopedLargeCache::Requested()) return MAX_CACHE_SIZE;
         return value && std::strcmp(value, "32768") == 0 ? MAX_CACHE_SIZE : DEFAULT_CACHE_SIZE;
     }
     explicit BlockCache(unsigned entries = CapacityFromEnvironment())

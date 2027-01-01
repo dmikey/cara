@@ -3967,6 +3967,7 @@ static std::filesystem::path PedometerHistoryPath() {
             // Outlive loadGame: save-state restore and rewind recreate the
             // rasterizer synchronously on this worker after the initial load.
             OpenGL::ScopedPreparedIndices preparedIndices;
+            Core::FastInterp::ScopedLargeCache decodedCache;
 #endif
             const auto loadGame = [&] {
 #ifdef CARA_PRIVATE_DLP
@@ -4014,8 +4015,12 @@ static std::filesystem::path PedometerHistoryPath() {
                     if (tuning==Cara::Tuning::Decision::PreparedIndices) {
                         const char* packed = std::getenv("CARA_GPU_PACKED_INPUTS");
                         if (packed && std::strcmp(packed, "1")==0 &&
-                            !std::getenv("CARA_VERTEX_INDEX_CACHE"))
+                            !std::getenv("CARA_VERTEX_INDEX_CACHE")) {
                             preparedIndices.Request();
+                            if (!std::getenv("CARA_VERTEX_UPLOAD_REUSE") &&
+                                !std::getenv("CARA_VERTEX_UPLOAD_ORDER_REUSE"))
+                                decodedCache.Request(&OpenGL::ScopedPreparedIndices::Requested);
+                        }
                     }
                     if (tuning==Cara::Tuning::Decision::Predict) {
                         OpenGL::ShaderProgramManager::SetPredictiveWarmup(true);
