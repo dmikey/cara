@@ -48,6 +48,17 @@ class DisplayTests(unittest.TestCase):
 static NSInteger limit;
 static NSInteger CaraGLESAnisotropyLimit() { return limit; }
 ''' + helpers + r'''
+// UIKit invokes the action long after the settings provider returns.
+__attribute__((noinline)) static void buildRows(NSMutableArray* rows, NSMutableDictionary* settings) {
+    NSDictionary* game = @{@"internalResolution":@"4"};
+    CaraDisplayPickers(rows, CaraResolution(game, nil),
+        ^id(NSString* key) { return settings[key]; },
+        ^(NSString* key, NSNumber* value) { settings[key] = value; });
+}
+__attribute__((noinline)) static void overwriteStack() {
+    volatile unsigned char bytes[16384];
+    for (unsigned i=0;i<sizeof(bytes);++i) bytes[i]=0;
+}
 int main() {
     @autoreleasepool {
         for (NSInteger cap : {1,2,4,8,16}) {
@@ -55,10 +66,8 @@ int main() {
             NSMutableArray* rows = [NSMutableArray array];
             NSMutableDictionary* settings = [@{@"gameTextureFilter":@1,
                 @"gameTextureAnisotropy":@8, @"losslessScreenScale":@2} mutableCopy];
-            NSDictionary* game = @{@"internalResolution":@"4"};
-            CaraDisplayPickers(rows, CaraResolution(game, nil),
-                ^id(NSString* key) { return settings[key]; },
-                ^(NSString* key, NSNumber* value) { settings[key] = value; });
+            @autoreleasepool { buildRows(rows, settings); }
+            overwriteStack();
             assert(rows.count == (cap == 1 ? 3 : 4));
             auto check = [&](NSUInteger row, NSString* key, NSUInteger chosen, NSArray* values) {
                 NSDictionary* item = rows[row];
@@ -84,7 +93,8 @@ int main() {
 '''
         with tempfile.TemporaryDirectory() as folder:
             binary = Path(folder) / 'display'
-            subprocess.run(['xcrun', 'clang++', '-std=c++20', '-fobjc-arc', '-O2',
+            subprocess.run(['xcrun', 'clang++', '-std=c++20', '-fobjc-arc', '-O2', '-fsanitize=address',
+                            '-fsanitize-address-use-after-return=always',
                             '-I', SRC, '-framework', 'Foundation', '-x', 'objective-c++',
                             '-', '-o', binary], input=program, text=True, check=True)
             subprocess.run([binary], check=True)

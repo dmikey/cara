@@ -216,12 +216,18 @@ static NSInteger CaraGLESAnisotropyPreset(NSInteger requested,NSInteger limit) {
 // Use the same choices for the library defaults and per-game overrides.
 static void CaraDisplayPickers(NSMutableArray* rows, unsigned resolution,
                                id (^read)(NSString*), void (^write)(NSString*, NSNumber*)) {
-    auto picker = [&](NSString* key, NSString* title, NSString* symbol, NSInteger current,
-                      NSArray<NSNumber*>* values, NSArray<NSString*>* labels) {
-        [rows addObject:@{@"title":title, @"symbol":symbol, @"options":labels,
-            @"choice":@([values indexOfObject:@(current)]),
-            @"choose":^(NSUInteger index) { write(key, values[index]); }}];
-    };
+    // The menu owns its action after this function returns. Capture the
+    // save block by value, never through a stack-local C++ lambda.
+    void (^picker)(NSString*, NSString*, NSString*, NSInteger, NSArray<NSNumber*>*,
+                   NSArray<NSString*>*) =
+        ^(NSString* key, NSString* title, NSString* symbol, NSInteger current,
+          NSArray<NSNumber*>* values, NSArray<NSString*>* labels) {
+            [rows addObject:@{@"title":title, @"symbol":symbol, @"options":labels,
+                @"choice":@([values indexOfObject:@(current)]),
+                @"choose":^(NSUInteger index) {
+                    if (index < values.count) write(key, values[index]);
+                }}];
+        };
     picker(@"internalResolution", @"3D resolution", @"square.resize", resolution,
            @[@1,@2,@3,@4], @[@"1× Native",@"2×",@"3×",@"4×"]);
     picker(@"gameTextureFilter", @"Texture filtering", @"square.on.square",
