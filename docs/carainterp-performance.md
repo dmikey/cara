@@ -464,3 +464,26 @@ A separate M1 allocation probe reserved four decoded caches, switched to eight w
 ### Dependent word loads on M1
 
 A single control-first Luigi replay of a static two-load handler reduced mean emulation-thread CPU over refreshes 301–3000 from 19.246 to 18.813 ms. Wall p99 moved from 34.177 to 33.867 ms. All 3,002 ledger rows and five dual-screen captures matched. The control was slower than earlier runs, and retired instructions rose slightly in the 2401–2800 window. Keep this experimental pending reverse-order checks.
+
+In reverse order the candidate took 18.636 ms of emulation-thread CPU versus 18.552 for control. Wall p99 was 31.704 versus 30.610 ms and the count above 30 ms was 80 versus 51. The candidate retired more instructions in both orders over refreshes 2401–2800. All 3,002 rows and five screen pairs matched again. The first speedup did not repeat, so the two-load handler stays out of the default interpreter.
+
+### SE3 first-touch costs
+
+On the same 32K Luigi replay with prepared indices and no ordered upload reuse, three builds changed when decoded block storage first received writes. Unused cores still reserved the same address range. Each run submitted 1,800 refreshes, with exact full dual-screen RGBA at 960 and 1800, 797,344 draws and 540,483,555 vertices. All thermal samples were nominal while charging. Each column represents one run.
+
+| Measurement | All cores prepared | Deferred until use | Core 0 prepared |
+|---|---:|---:|---:|
+| End footprint MiB | 601.53 | 537.77 | 539.27 |
+| Refreshes/s | 58.29 | 58.15 | 57.90 |
+| Overall p99 ms | 19.64 | 21.04 | 21.50 |
+| Refresh 531 ms | 67.74 | 74.65 | 68.47 |
+| Mean ms over 1015–1134 | 18.407 | 18.486 | 18.834 |
+| Audio underrun callbacks | 77 / 1,978 | 84 / 1,982 | 91 / 1,990 |
+
+Both deferred write strategies reduced physical footprint, but neither improved throughput or p99. Preparing core 0 brought the opening hitch close to baseline. The slower tail even with core 0 prepared makes it difficult to attribute the difference to page faults. Keep both variants experimental.
+
+With ordered vertex reuse enabled, preparing only core 0 reduced end footprint from 626.02 to 564.08 MiB, p99 from 21.39 to 20.07 ms and the opening hitch from 75.69 to 70.93 ms. Throughput fell from 59.43 to 59.18 refreshes/s. The heavy interval averaged 17.637 versus 17.266 ms and audio underruns increased from 31 to 42. Both captures and GPU work totals matched. These single runs do not establish a sustained speed gain.
+
+### A32 NOP on M1
+
+A private decode pass mapped only unconditional 0xe320f000 to the existing NOP handler after tick and flag analysis. It retained the original single-step decoder. The test suite covered 4,120 differential cases. The hot block containing this instruction accounted for 10,712,474 weighted entries. All 3,002 guest rows and five dual-screen pairs matched in a candidate-first Luigi replay. Over refreshes 301–3000, emulation-thread CPU barely changed at 18.650 versus 18.643 ms and wall p99 increased from 31.668 to 32.246 ms. Retired instructions fell from 184.966 to 184.456 million per refresh over 2401–2800. The isolated shortcut remains experimental.
