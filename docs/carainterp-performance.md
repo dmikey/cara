@@ -4,7 +4,7 @@
 
 ## What is in main
 
-The integration snapshot is **ddaad9b7**. The report tracks code integration separately from store releases, private diagnostic builds and hardware qualification.
+The integration snapshot is **0875a6b8**. The report tracks code integration separately from store releases, private diagnostic builds and hardware qualification.
 
 - The app calls the engine CaraInterp. Existing backend identifiers, configuration, attribution and save formats are preserved.
 - Same-address ARM/Thumb mode changes return to the decoder. A regression case that previously charged 68 ticks now stops at four. Inactive diagnostic checks leave the common block transition path. Registered observers continue to see changes in sampling and trace state.
@@ -316,3 +316,17 @@ A delayed picker action used a reference to expired stack storage. AddressSaniti
 The private presenter now keeps the full-resolution color atlas and estimates motion on a native-resolution grid. A change in actual stereo layout breaks interpolation history. Stereo tests independently checked the forward and backward motion fields, midpoint and final seam from 1× to 4×. Removing each safeguard separately caused its corresponding test to fail.
 
 The M1 synthetic scaling suite compared 81,969,024 pixels across 192 configurations against a CPU reference, requiring exact nearest samples and allowing one channel level for linear filtering. Median GPU times for the synthetic pan were 1.30, 4.87, 5.88 and 7.76 ms respectively. Earlier 4× samples exceeded the 8.33 ms display interval. These figures exclude physical iPad presentation, game load and thermal effects. Real geometry-derived vectors and sustained 120 Hz remain unverified.
+
+### Stereo fallback and experimental NEON conversion
+
+The iOS GLES fractional scaling fallback now repairs only linear samples spanning the top-screen stereo boundary. A host OpenGL check found 1,100 contaminated pixels corrected in 829,136 tested pixels. The repair did not run on mono, lower-screen or nearest output. Both iOS configurations compiled. Physical GLES cost remains unmeasured.
+
+A private RGBA8 conversion uses NEON to reorder 8×8 tiled pixels and reverse component bytes. The general path handles overlaps and unsupported layouts. AddressSanitizer and UndefinedBehaviorSanitizer passed 72,808 differential cases with simulated memory. A15 assembly showed unrolled vector bodies without spills. Two functions grew by 700 bytes combined.
+
+| Synthetic RGBA8 extent | Upload µs, scalar → NEON | Writeback µs, scalar → NEON |
+|---|---:|---:|
+| 400×240 | 96.49 → 11.98 | 79.89 → 10.38 |
+| 800×480 | 319.14 → 38.96 | 318.70 → 40.92 |
+| 1200×720 | 725.94 → 89.60 | 756.32 → 100.10 |
+
+These are M1 CPU medians over 20 interleaved batches per implementation, each averaging 32 repeated conversions of the same buffers after warmup. The test compared full buffers after both paths ran. It excludes GL driver uploads and GPU work. Game frequency, A15 throughput and battery impact require separate measurements.
