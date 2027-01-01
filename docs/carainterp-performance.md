@@ -551,3 +551,18 @@ On M1, refresh 132 had 3,201,100 dispatches and 645,565 block exits. The neighbo
 In two 3,000-refresh Luigi comparisons on M1, the secondary link reduced emulation-thread CPU over refreshes 301–3000 from 18.994 to 18.582 ms with control first and from 19.315 to 18.595 ms in reverse order. Wall p99 improved from 35.355 to 34.357 ms and from 36.836 to 34.355 ms. Both orders matched the guest ledger and LCD samples. Shorter windows were mixed. Startup p99 rose 10.93% in the first pair and p99 over 601–1200 rose 3.24% in the second. Keep the option experimental pending cross-title and SE3 testing.
 
 A separate SE3 pair with CPU category timing off enabled only index payload identity reuse over the same experimental caches. It avoided 1,199,182,592 bytes of comparisons over 757,879 identity hits. Mean reuse checks fell from 0.400 to 0.339 ms, but submitted refreshes/s stayed near 58.51 and p99 rose from 19.791 to 20.541 ms. Both runs reached fair at 1740. All 1,800 guest and GPU count rows and both checkpoints matched. No default change.
+
+### Secondary block links on M1 Macs
+
+The native Mac OpenGL frontend now enables the existing validated secondary successor slot on the M1 CPU family. Explicit settings win, including CARA_FASTINTERP_SECONDARY_LINK=0 for a control. The Metal and iOS defaults are unchanged. This option checks the current slot tag and preserves replacement accounting, mode checks and invalidation. A failed match takes the ordinary lookup path.
+
+| M1 replay | Emulation-thread CPU ms, off → on | Process CPU ms, off → on | Wall p99 ms, off → on |
+|---|---:|---:|---:|
+| Luigi, control first | 18.994 → 18.582 | 20.170 → 19.724 | 35.355 → 34.357 |
+| Luigi, candidate first | 19.315 → 18.595 | 20.545 → 19.742 | 36.836 → 34.355 |
+| Kirby, control first | 5.929 → 5.826 | 6.354 → 6.248 | 17.664 → 17.510 |
+| Link, candidate first | 5.878 → 5.738 | 6.322 → 6.193 | 17.181 → 17.263 |
+
+These are same-binary trials on one M1, after 300 warmup refreshes. Kirby ran through 1650 and Link and Luigi through 3000. Guest rows and both LCDs matched at every sampled checkpoint with 100% guest clock and no skipping. Link wall p99 increased by 0.082 ms. Kirby process CPU p99 increased from 13.128 to 13.246 ms. The short default-policy replay separately checked that all four cores honored both automatic selection and explicit disable.
+
+On SE3 the same Luigi option reached 58.45 refreshes/s between two controls at 58.51 and 58.42. Its wall p99 was 21.51 ms versus 19.79 and 20.48 ms. Mean emulation-thread CPU over 1015–1134 fell to 16.979 ms versus 17.043 and 17.087 ms. The 1,800 guest and graphics count rows and both checkpoints matched. All three runs reached fair at refresh 1740. The small scene-specific saving did not justify enabling this option on SE3.

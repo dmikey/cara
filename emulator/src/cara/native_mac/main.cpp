@@ -8,6 +8,7 @@
 #include <SDL.h>
 #include "common/save_events.h"
 #include "cara/native_mac/native_command_policy.h"
+#include "cara/native_mac/native_cpu_defaults.h"
 #include "cara/native_mac/native_replay_ledger.h"
 #include "cara/native_mac/game_menu.h"
 #include "cara/native_mac/resume_checkpoints.h"
@@ -96,6 +97,7 @@ static bool NativeAuditHookConnected() {
            OpenGL::CommandQueue::ForwardsGetError(NativeAuditedGetError);
 }
 static void NativeCPUDefaults() {
+    NativeMac::ApplySecondaryLinkDefault();
     for (const auto& item : {std::pair{"CARA_CPU_BACKEND", Cara::MacPreferences::DefaultBackend()},
                              {"CARA_FASTINTERP_ALU_OPERANDS", "1"},
                              {"CARA_FASTINTERP_TICK_BUCKETS", "1"},
@@ -108,6 +110,8 @@ static void NativeCPUDefaults() {
             setenv(item.first, item.second, 0);
     }
 }
+static std::string NativeOracleJSONQuote(const std::string& input);
+
 static void WriteNativeManifest(const std::string& directory, const EmuWindow_SDL2& window,
                                 bool diagnostics) {
     auto& system=Core::System::GetInstance();
@@ -177,9 +181,11 @@ static void WriteNativeManifest(const std::string& directory, const EmuWindow_SD
     for (const auto* name : {"CARA_CPU_BACKEND", "CARA_FASTINTERP_ALU_OPERANDS",
                              "CARA_FASTINTERP_TICK_BUCKETS", "CARA_FASTINTERP_CHAIN_BUDGET",
                              "CARA_FASTINTERP_CACHE_WAYS", "CARA_FASTINTERP_CACHE_ENTRIES",
-                             "CARA_FASTINTERP_RAM_BURST", "CARA_FASTINTERP_AL_DISPATCH"}) {
+                             "CARA_FASTINTERP_RAM_BURST", "CARA_FASTINTERP_AL_DISPATCH",
+                             "CARA_FASTINTERP_SECONDARY_LINK"}) {
         const char* value = std::getenv(name);
-        out << (comma ? "," : "") << "\"" << name << "\":\"" << (value ? value : "") << "\"";
+        out << (comma ? "," : "") << NativeOracleJSONQuote(name) << ":"
+               << NativeOracleJSONQuote(value ? value : "");
         comma = true;
     }
     out << "},\"cores\":[";
