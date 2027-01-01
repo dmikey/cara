@@ -1666,7 +1666,7 @@ chain:
         if (next_pc == block->start_pc) {
             // BX/BLX can switch instruction sets at the same address. Let Run
             // re-decode the block in that mode before executing another opcode.
-            if (block->IsThumb() != state_.thumb_mode)
+            if (!block->inst_count || block->IsThumb() != state_.thumb_mode)
                 goto done;
             chain_count++;
             block->exec_count++;
@@ -1683,6 +1683,12 @@ chain:
 
         // Fast path: use cached chain target if it matches
         BasicBlock* next = block->chain_target;
+        // Invalidation retains incoming links. Discard a poisoned matching target
+        // before charging the edge or replacing the executing block.
+        if (next && next->start_pc == next_pc && !next->inst_count) {
+            block->chain_target = nullptr;
+            next = nullptr;
+        }
         if (next && next->start_pc == next_pc && next->IsThumb() == state_.thumb_mode) {
             chain_count++;
             block->exec_count++;
@@ -1709,7 +1715,7 @@ chain:
         } else {
             next = cache_.Lookup(next_pc);
         }
-        if (next && next->IsThumb() == state_.thumb_mode) {
+        if (next && next->inst_count && next->IsThumb() == state_.thumb_mode) {
             if (!block->chain_target) {
                 block->chain_target = next; // Cache for next time
             } else if (secondary_link_) {

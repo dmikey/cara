@@ -48,6 +48,12 @@ struct DecodeRecordSelfTestAccess {
         cpu.stepping_ = false; cpu.halted_ = false;
         return cpu.ExecuteBlock(&block);
     }
+    static BasicBlock* Allocate(ARM_FastInterp& cpu, u32 pc) {
+        bool hit;
+        auto* block = cpu.cache_.LookupOrAllocate(pc, hit);
+        if (!hit) cpu.DecodeBlockInto(block, pc);
+        return block;
+    }
     static unsigned CacheCapacity(const ARM_FastInterp& cpu) {return cpu.cache_.Capacity();}
     static void ConfigureSecondary(ARM_FastInterp& cpu,bool enabled) {cpu.secondary_link_=enabled;cpu.cache_.SetProfiling(true);cpu.ClearInstructionCache();}
     static void ConfigureBLRunChain(ARM_FastInterp& cpu, bool enabled) {
@@ -184,6 +190,72 @@ int main() {
     table->pointers[1] = TestMemory(code);
     memory.SetCurrentPageTable(table);
     fast->SetPageTable(table);
+    if (std::getenv("CARA_FASTINTERP_POISON_TEST")) {
+        using namespace Core::FastInterp;
+        using Access = DecodeRecordSelfTestAccess;
+        struct Device final : Memory::MMIORegion {
+            ARM_FastInterp& cpu;
+            explicit Device(ARM_FastInterp& c) : cpu(c) {}
+            bool IsValidAddress(VAddr a) override { return a >= 0x6000 && a < 0x7000; }
+            u32 Read32(VAddr) override { cpu.InvalidateCacheRange(0x1000, 4); return 42; }
+            u8 Read8(VAddr) override { return 0; }
+            u16 Read16(VAddr) override { return 0; }
+            u64 Read64(VAddr) override { return 0; }
+            bool ReadBlock(VAddr, void*, std::size_t) override { return false; }
+            void Write8(VAddr,u8) override {}
+            void Write16(VAddr,u16) override {}
+            void Write32(VAddr,u32) override {}
+            void Write64(VAddr,u64) override {}
+            bool WriteBlock(VAddr,const void*,std::size_t) override { return false; }
+        };
+        memory.MapIoRegion(*table, 0x6000, 4096, std::make_shared<Device>(*fast));
+        unsigned errors = 0;
+        Access::ConfigureBLRunChain(*fast, false);
+        for (bool secondary : {false, true}) {
+            Access::ConfigureSecondary(*fast, secondary);
+            fast->SetCPSR(0x10);
+            fast->SetPC(0x1000);
+            fast->SetReg(0, 0);
+            code[0] = 0xea00003e; // B 0x1100
+            code[64] = 0xe2800001; // ADD r0, r0, #1
+            code[65] = 0xea00003d; // B 0x1200
+            auto* a = Access::Allocate(*fast, 0x1000);
+            auto* b = Access::Allocate(*fast, 0x1100);
+            Access::ExecuteWithoutStep(*fast, *a);
+            if (a->chain_target != b || a->exec_count != 1 || b->exec_count != 1 ||
+                fast->GetReg(0) != 1 || fast->GetPC() != 0x1200) return 71;
+            fast->InvalidateCacheRange(0x1100, 4);
+            if (b->inst_count || a->chain_target != b) return 72;
+            fast->SetPC(0x1000);
+            Access::ExecuteWithoutStep(*fast, *a);
+            if (a->exec_count != 2 || b->exec_count != 1 || fast->GetPC() != 0x1100 ||
+                fast->GetReg(0) != 1 || a->chain_target) {
+                std::cerr << "poisoned primary counted " << b->exec_count << '\n';
+                ++errors;
+            }
+            code[64] = 0xe2800007;
+            auto* replacement = Access::Allocate(*fast, 0x1100);
+            a->chain_target = b; // Restore stale incoming link even if address moved.
+            fast->SetPC(0x1000);
+            Access::ExecuteWithoutStep(*fast, *a);
+            if (a->chain_target != replacement || replacement->exec_count != 1 ||
+                fast->GetReg(0) != 8 || fast->GetPC() != 0x1200) ++errors;
+            fast->ClearInstructionCache();
+            code[0] = 0xe5910000; // LDR r0, [r1] invalidates this running block via MMIO
+            code[1] = 0xeafffffd; // B 0x1000
+            fast->SetReg(1, 0x6000);
+            fast->SetPC(0x1000);
+            auto* self = Access::Allocate(*fast, 0x1000);
+            Access::ExecuteWithoutStep(*fast, *self);
+            if (self->inst_count || self->exec_count != 1 || fast->GetReg(0) != 42 ||
+                fast->GetPC() != 0x1000) {
+                std::cerr << "invalidated self counted " << self->exec_count << '\n';
+                ++errors;
+            }
+        }
+        std::cout << "Poisoned primary, replacement and MMIO self errors " << errors << '\n';
+        return errors ? 73 : 0;
+    }
     if (std::getenv("CARA_GUEST_PC_CPU_EQUIVALENCE_TEST")) {
 #ifndef NDEBUG
         std::cerr << "PC CPU equivalence fixture requires Release unknown-SVC context\n";
