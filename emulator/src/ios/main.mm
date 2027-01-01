@@ -3602,6 +3602,11 @@ static std::filesystem::path PedometerHistoryPath() {
 #endif
     [self viewDidLayoutSubviews];
     [self runSkinInputCheck];
+    // Collect refresh intervals without a clock read at every draw or upload.
+    const char* refreshMode = std::getenv("CARA_REFRESH_ONLY");
+    const bool refreshOnly = refreshMode && std::strcmp(refreshMode, "1")==0 &&
+        std::getenv("CARA_BENCHMARK_FRAMES") && !std::getenv("CARA_REFRESH_TIMING") &&
+        !std::getenv("CARA_FRAME_TIMING");
 #ifdef CARA_IOS_GLES
     [self.view layoutIfNeeded];
     emuWindow->drawable_layer = (CAEAGLLayer*)gpuSurface.layer;
@@ -3623,7 +3628,7 @@ static std::filesystem::path PedometerHistoryPath() {
         [motionSurface setNeedsLayout];
     }
 #endif
-    emuWindow->frame_presented = [weakSelf,user,session,gpu_timing,window=emuWindow.get()](unsigned frame) {
+    emuWindow->frame_presented = [weakSelf,user,session,gpu_timing,refreshOnly,window=emuWindow.get()](unsigned frame) {
         auto& history=window->reportHistory;
         history.frame(frame,Cara::Reports::Clock::now());
         if (frame % 60 != 0) return;
@@ -3648,9 +3653,10 @@ static std::filesystem::path PedometerHistoryPath() {
                 : (CaraMotionRequested() ? @"FPS · Native" : nil)];
 #endif
             [controller updateSessionPresentation];
-            if (timing.enabled) {
+            if (timing.enabled || refreshOnly) {
                 std::ofstream report(user + "runtime-status.json");
                 report << "{\"title_id\":" << title << ",\"frame\":" << frame << ",\"display_fps\":" << fps
+                       << ",\"refresh_only\":" << (refreshOnly?"true":"false")
                        << ",\"factor_3d_percent\":" << unsigned(Settings::values.factor_3d.load())
                        << ",\"presentation_mode\":\"mono_left_top\""
                        << ",\"experimental_ppf_dependency\":" << (gpu_timing.transfer?"true":"false")
@@ -3663,7 +3669,7 @@ static std::filesystem::path PedometerHistoryPath() {
                        << ",\"engine_revision\":" << std::quoted(Common::g_scm_rev)
                        << ",\"engine_build_fingerprint\":" << std::quoted(Core::GetSaveStateBuildFingerprint())
                        << ",\"host_physical_memory_bytes\":" << NSProcessInfo.processInfo.physicalMemory
-                       << ",\"vertex_upload_bank_budget_bytes\":" << timing.vertex_upload_bank_budget_bytes
+                       << ",\"vertex_upload_bank_budget_bytes\":" << (refreshOnly ? "null" : std::to_string(timing.vertex_upload_bank_budget_bytes))
                        << ",\"thermal_state\":" << long(NSProcessInfo.processInfo.thermalState)
                        << ",\"low_power_mode\":" << int(NSProcessInfo.processInfo.lowPowerModeEnabled)
                        << ",\"battery_level\":" << UIDevice.currentDevice.batteryLevel
@@ -3726,7 +3732,7 @@ static std::filesystem::path PedometerHistoryPath() {
     if (@available(iOS 15.0,*)) presentationLink.preferredFrameRateRange=CAFrameRateRangeMake(rate,rate,rate);
     else presentationLink.preferredFramesPerSecond=rate;
 #endif
-    worker = std::thread([self,weakSelf,rom,user,session,url,requestedState,showOnlineRooms,gpu_timing,async_shaders,first_use_fallback,zip,powerProfile
+    worker = std::thread([self,weakSelf,rom,user,session,url,requestedState,showOnlineRooms,gpu_timing,async_shaders,first_use_fallback,zip,powerProfile,refreshOnly
 #ifdef CARA_PRIVATE_DLP
                           ,downloadGuest
 #endif
@@ -3798,9 +3804,13 @@ static std::filesystem::path PedometerHistoryPath() {
             s.resolution_factor = emuWindow->presentation_scale;
             s.force_texture_filter = static_cast<u8>(std::clamp<NSInteger>(
                 [CaraEmulationValue(@"gameTextureFilter") integerValue],0,2));
+#ifdef CARA_IOS_GLES
             const NSInteger anisotropyPreference=[CaraEmulationValue(@"gameTextureAnisotropy") integerValue];
             s.texture_anisotropy = static_cast<u8>(anisotropyPreference>1
                 ? CaraGLESAnisotropyPreset(anisotropyPreference,CaraGLESAnisotropyLimit()) : 1);
+#else
+            s.texture_anisotropy = 1;
+#endif
             s.use_frame_limit = false; // Frontend counts every presented vblank.
             s.frame_limit = u16(self->maximumSpeedLimit.load());
             const char* target_env = std::getenv("CARA_BENCHMARK_FRAMES");
@@ -3812,8 +3822,8 @@ static std::filesystem::path PedometerHistoryPath() {
             Cara::RepeatInstances::second_vertices = 0;
             Cara::RepeatInstances::proof = {};
 #endif
-            const bool capture_refresh_timing = target_frames && std::getenv("CARA_REFRESH_TIMING");
-            Common::FrameTiming::counters.enabled = capture_refresh_timing ||
+            const bool capture_refresh_timing = target_frames && (refreshOnly || std::getenv("CARA_REFRESH_TIMING"));
+            Common::FrameTiming::counters.enabled = (capture_refresh_timing && !refreshOnly) ||
                 std::getenv("CARA_FRAME_TIMING");
             s.init_clock = target_frames ? Settings::InitClock::FixedTime : Settings::InitClock::SystemTime;
             s.init_time = 946684801;
@@ -4312,7 +4322,7 @@ static std::filesystem::path PedometerHistoryPath() {
                     MetalCost::VertexUploadToDraw, MetalCost::VertexAnyUploadToDraw,
                     MetalCost::VertexUploadUnobserved,
                     MetalCost::VertexFallbackDraws};
-                const bool trace_shader_refresh = capture_refresh_timing && emuWindow->native_metal_only &&
+                const bool trace_shader_refresh = capture_refresh_timing && !refreshOnly && emuWindow->native_metal_only &&
                                                   MetalCost::Enabled();
                 struct MetalRefresh {
                     unsigned refresh;
@@ -4862,9 +4872,10 @@ static std::filesystem::path PedometerHistoryPath() {
                     }
                     if (!emuWindow->graphics_error.empty()) result = Core::System::ResultStatus::ErrorVideoCore;
                     if (result != Core::System::ResultStatus::Success) break;
-                    if (Common::FrameTiming::counters.enabled && emuWindow->frames != timed_frame) {
+                    if ((Common::FrameTiming::counters.enabled || refreshOnly) && emuWindow->frames != timed_frame) {
                         const auto now = std::chrono::steady_clock::now();
-                        frame_times.push_back(std::chrono::duration<double, std::milli>(now - last_frame_time).count());
+                        if (!refreshOnly)
+                            frame_times.push_back(std::chrono::duration<double, std::milli>(now - last_frame_time).count());
                         if (capture_refresh_timing)
                             refresh_timing.emplace_back(emuWindow->frames,
                                 std::chrono::duration_cast<std::chrono::nanoseconds>(now - last_frame_time).count());
@@ -4917,7 +4928,7 @@ static std::filesystem::path PedometerHistoryPath() {
 #endif
                         last_frame_time = now;
                         timed_frame = emuWindow->frames;
-                        if (frame_times.size() == window_frames || (target_frames && timed_frame == target_frames)) {
+                        if (!refreshOnly && (frame_times.size() == window_frames || (target_frames && timed_frame == target_frames))) {
                             double total_ms = 0;
                             unsigned late = 0;
                             for (double ms : frame_times) {
@@ -5360,6 +5371,8 @@ static std::filesystem::path PedometerHistoryPath() {
 #endif
                     std::ofstream report(user + "benchmark-status.json");
                     report << "{\"title_id\":" << system.GetTitleID() << ",\"rom_filename\":" << std::quoted(std::string(FileUtil::GetFilename(rom))) << ",\"frames\":" << emuWindow->frames << ",\"target_frames\":" << target_frames << ",\"result_code\":" << unsigned(result) << ",\"wall_seconds\":" << wall_elapsed << ",\"paused_seconds\":" << pause_elapsed << ",\"elapsed_seconds\":" << elapsed
+                           << ",\"refresh_only\":" << (refreshOnly?"true":"false")
+                           << ",\"thermal_end\":" << long(NSProcessInfo.processInfo.thermalState)
                            << ",\"fps\":" << emuWindow->frames / elapsed
                            << ",\"paced\":" << (pace_frames ? "true" : "false")
                            << ",\"maximum_speed_percent\":" << paced_speed
