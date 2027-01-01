@@ -16,10 +16,11 @@ BUDGET = 1000 / RATE
 DIAGNOSTICS = {"CARA_REFRESH_ONLY", "CARA_REFRESH_TIMING", "CARA_FRAME_TIMING",
                "CARA_HOST_CPU_TIMING", "CARA_TIMING_WINDOW_FRAMES", "CARA_MORTON_RUN",
                "CARA_REFRESH_RUN"}
-PROBES = {"CARA_CPU_CATEGORY_TIMING", "CARA_HITCH_BREAKDOWN", "CARA_RENDER_BOOKKEEPING_PROFILE"}
+PHASE_CPU = "CARA_PHASE_CPU_TIMING"
+PROBES = {PHASE_CPU, "CARA_CPU_CATEGORY_TIMING", "CARA_HITCH_BREAKDOWN", "CARA_RENDER_BOOKKEEPING_PROFILE"}
 IDENTITY = "CARA_VERTEX_INDEX_IDENTITY_REUSE"
 PRIMER = "CARA_IOS_FIRST_DRAW_PRIME"
-DRAW_SWITCHES = {"CARA_GPU_RETAIN_INPUT_BINDINGS", "CARA_GLES_DEFER_UNUSED_LUTS",
+DRAW_SWITCHES = {"CARA_PACKED_STAGING_REUSE", "CARA_GPU_RETAIN_INPUT_BINDINGS", "CARA_GLES_DEFER_UNUSED_LUTS",
                  "CARA_EAGL_THREADED", "CARA_GL_IMPLICIT_FLUSH"}
 SWITCHES = DRAW_SWITCHES | {PRIMER, IDENTITY, "CARA_FASTINTERP_SECONDARY_LINK",
                             "CARA_IOS_PIPELINE_CACHE", "CARA_IOS_PREDICTIVE_GLES"}
@@ -89,6 +90,33 @@ def check_categories(data, timing, times, report):
         k: sum(r[k] for r in rows[start-1:end])/(end-start+1)/1e6 for k in names}
 
 
+SAMPLED_PHASES = ('draw_submit', 'vertex_orphan', 'stream_map', 'stream_unmap',
+                  'uniform_upload', 'vertex_subimage', 'surface_download', 'surface_read_pixels')
+
+
+def sampled_phases(windows):
+    # These sparse, nested measurements are not additive. Report observations
+    # without extrapolating CPU share to all calls or attributing driver waits.
+    result = {}
+    for phase in SAMPLED_PHASES:
+        count, cpu, wall = 0, 0., 0.
+        for w in windows:
+            n = w[phase + '_samples']
+            c = w[phase + '_sample_cpu_ms']
+            t = w[phase + '_sample_wall_ms']
+            failures = w[phase + '_sample_clock_failures']
+            require(type(n) is int and n >= 0 and type(failures) is int and failures == 0
+                    and all(type(x) in (int, float) and math.isfinite(x) and x >= 0 for x in (c, t))
+                    and (n > 0 or c == t == 0), f'invalid {phase} samples')
+            count += n
+            cpu += c
+            wall += t
+        if count:
+            result[phase] = dict(samples=count, sampled_cpu_ms=cpu, sampled_wall_ms=wall)
+    require(result, 'missing phase CPU samples')
+    return result
+
+
 def _load_run(root, width):
     plan = read(root/'PLAN.json')
     data = root/'data'
@@ -143,6 +171,7 @@ def _load_run(root, width):
             report[k] = s[k]
     categories = plan.get('CARA_CPU_CATEGORY_TIMING') == '1'
     require(not (light and categories), 'CPU categories require full timing')
+    require(not (light and plan.get(PHASE_CPU) == '1'), 'phase CPU requires full timing')
     ledger = []
     if light:
         require(not (data/'frame-timing.json').exists(), "unexpected full timing report")
@@ -174,6 +203,8 @@ def _load_run(root, width):
                                                 'pica_command_lists','pica_draw_requests',
                                                 'top_buffer_swaps')))
         require(end==n, "incomplete guest ledger")
+        if plan.get(PHASE_CPU) == '1':
+            report['phase_samples'] = sampled_phases(timing['windows'])
         if categories:
             if plan.get('CARA_HITCH_BREAKDOWN') == '1':
                 check_categories(data, timing, times, report)

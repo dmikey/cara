@@ -869,3 +869,33 @@ normal ARM64 app linked without the test controls.
 A separate static code layout experiment on M1 matched all 3,002 Luigi
 guest rows and five pairs of screen images. Process CPU rose from 19.633
 to 19.680 ms, with 3.18% more cycles at 2401–2800. It stayed private.
+
+### SE3 Luigi after upload reuse
+
+The same binary ran the automatic profile with and without CPU category
+timing and sparse renderer probes. All 3,000 draw rows, 25 guest windows,
+pooled upload totals per refresh and dual-screen bytes at 960 and 3,000
+matched. This checks two images per screen, leaving intervening pixels
+unverified. The probes raised measured mean owner CPU from 13.312 to
+13.552 ms per refresh in this pair.
+
+During refreshes 2,401–2,800 the instrumented run averaged 20.978 ms
+elapsed and 19.842 ms on the emulation thread. Guest CPU execution
+including memory accounted for 10.713 ms and GPU command processing
+on that same thread accounted for 8.202 ms. Together these explain
+95% of owner CPU. Without the extra probes the same interval averaged
+20.566 ms elapsed and 19.426 ms on the owner thread. The guest target
+remains 16.713 ms per refresh.
+
+Across the route 23,780 sampled draw submissions accumulated 76.664 ms
+of thread CPU and 103.460 ms elapsed. The comparison tool rejects failed
+sample clocks and reports observed totals only. Sampling is periodic,
+phases can nest and the elapsed gap alone cannot identify a driver stall.
+
+A second comparison enabled packed staging reuse with the extra probes
+off. It passed the same row, window, upload and image checks. Vertex
+preparation fell from 0.862 to 0.685 ms at 2,401–2,800, yet emulation
+thread CPU rose from 19.426 to 19.478 ms there. Whole-route submission
+rate moved from 55.38 to 55.49 Hz. Shader compilation at the peak alone
+fell from 29.67 to 11.11 ms, confounding the peak improvement. One pair
+does not establish a sustained gain. Staging reuse stays experimental.

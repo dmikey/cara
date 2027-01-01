@@ -254,7 +254,7 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual(self.check()['draw_rows_compared'], 4)
         plan = json.loads(p.read_text())
         del plan['CARA_GPU_RETAIN_INPUT_BINDINGS']
-        for key in ('CARA_EAGL_THREADED', 'CARA_GL_IMPLICIT_FLUSH', 'CARA_GLES_DEFER_UNUSED_LUTS'):
+        for key in ('CARA_PACKED_STAGING_REUSE', 'CARA_EAGL_THREADED', 'CARA_GL_IMPLICIT_FLUSH', 'CARA_GLES_DEFER_UNUSED_LUTS'):
             write(p, {**plan, key: 'yes'})
             with self.assertRaisesRegex(ValueError, 'pipeline switch'):
                 self.check()
@@ -296,3 +296,27 @@ class RefreshTest(unittest.TestCase):
             path.write_text(original.replace(',0,32,96,1,1', bad, 1))
             with self.assertRaisesRegex(ValueError, error):
                 compare(self.a, self.b, 2, verify_uploads=True)
+
+    def test_phase_samples(self):
+        from tools.compare_ios_refresh import SAMPLED_PHASES
+        plan = self.b/'PLAN.json'
+        write(plan, dict(json.loads(plan.read_text()), CARA_PHASE_CPU_TIMING='1'))
+        path = self.b/'data/frame-timing.json'
+        data = json.loads(path.read_text())
+        window = data['windows'][0]
+        for phase in SAMPLED_PHASES:
+            for suffix in ('samples', 'sample_clock_failures', 'sample_cpu_ms', 'sample_wall_ms'):
+                window[phase + '_' + suffix] = 0
+        write(path, data)
+        with self.assertRaisesRegex(ValueError, 'missing phase'):
+            self.check()
+        window.update(draw_submit_samples=3, draw_submit_sample_cpu_ms=1.5,
+                      draw_submit_sample_wall_ms=2.0)
+        write(path, data)
+        self.assertEqual(self.check()['candidate']['phase_samples'],
+                         {'draw_submit': dict(samples=3, sampled_cpu_ms=1.5, sampled_wall_ms=2.0)})
+        for key, value in [('samples', 0), ('samples', -1), ('sample_clock_failures', 1),
+                           ('sample_cpu_ms', float('nan')), ('sample_wall_ms', -1)]:
+            write(path, dict(data, windows=[{**window, 'draw_submit_' + key: value}]))
+            with self.assertRaisesRegex(ValueError, 'invalid draw_submit'):
+                self.check()
