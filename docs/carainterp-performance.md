@@ -1067,3 +1067,31 @@ emulation-thread CPU fell from 11.275 to 11.208 ms and wall p99 from
 22.971 to 21.338 ms. The peak rose from 72.011 to 80.138 ms. Submissions
 were 58.92 versus 58.90 Hz and both had 46 audio underrun callbacks.
 This short test excludes 2,401–2,800 and establishes no sustained gain.
+
+### M1 vertex uniform rows and upload ownership
+
+[CitroGX's row comparison](https://github.com/EstebanPdN/CitroGX/blob/69a0e339/src/painter.cpp#L286-L304)
+suggested measuring the first and last changed row. Two diagnostic Luigi
+replays matched 3,002 guest rows and five dual-screen checkpoints. The
+following counts cover refreshes 2,401–2,800. They measure opportunities
+without establishing any gameplay speedup.
+
+All 277,455 draw attempts reached accelerated draws. Cara's existing
+consecutive reuse skipped 114,477 uploads. Three more identical blocks
+needed restoring on wrap. Of 162,975 draws with changes, 84,244 fit
+within four consecutive rows. Boolean values changed on 6,360 draws.
+Ignoring them would underestimate the span of a complete update.
+
+The 162,978 vertex uploads copied 288.47 MiB and advanced 318.32 MiB
+with alignment. A hypothetical first-to-last changed span including
+metadata and the three restores totals 76.83 MiB. That assumes writable
+storage containing the previous values. A fresh mapped range has no
+such guarantee, and earlier ranges can still be in use by the GPU.
+
+We checked earlier uploads for exact equality within the same buffer
+generation. There were zero additional matches in the heavy scene.
+A separate model that adjusted write positions for reuse still needed
+167,745 maps and 162,978 vertex range bindings with full-generation
+history. Over 1–3,000 it avoided only 10,011 of 847,804 maps. The
+baseline model reproduced the renderer's maps, bindings, advances and
+wraps on all 3,001 recorded frames. No renderer default changed.
