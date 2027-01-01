@@ -1,0 +1,86 @@
+"""Check private Motion routing and exercise the shared iOS picker blocks on macOS."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / 'emulator/src'
+MAIN = (SRC / 'ios/main.mm').read_text()
+SHELL = (SRC / 'ios/shell_controllers.mm').read_text()
+
+
+class DisplayTests(unittest.TestCase):
+    def test_global_and_game_settings_share_pickers(self):
+        self.assertIn('CaraDisplayPickers(display, CaraResolution(nil,', MAIN)
+        self.assertIn('CaraDisplayPickers(display, CaraResolution(values,', MAIN)
+        self.assertIn('button.showsMenuAsPrimaryAction = YES', SHELL)
+        self.assertIn('[button performPrimaryAction]', SHELL)
+
+    def test_motion_visibility_is_separate_from_session_eligibility(self):
+        preferences = MAIN[MAIN.index('- (NSArray*)settingsSections {'):MAIN.index('- (void)showFullSettings {')]
+        self.assertIn('@"title":@"Cara Motion"', preferences)
+        self.assertNotIn('maximumFramesPerSecond>=120', preferences)
+        self.assertIn('CaraMotionRequested() && self.view.window.screen.maximumFramesPerSecond>=120', MAIN)
+        for name in ['Display', 'Advanced']:
+            route = SHELL.split('selectedCategory isEqual:@"' + name + '"]', 1)[1].split(';', 1)[0]
+            self.assertIn('@"Cara Motion"', route)
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'requires Apple Foundation')
+    def test_picker_callbacks_after_construction(self):
+        helpers = MAIN[MAIN.index('static NSInteger CaraGLESAnisotropyPreset('):]
+        helpers = helpers[:helpers.index('#endif')]
+        program = r'''
+#import <Foundation/Foundation.h>
+#include <algorithm>
+#include <cassert>
+#include "cara/display_scaling.h"
+#include "ios/game_resolution.h"
+static NSInteger limit;
+static NSInteger CaraGLESAnisotropyLimit() { return limit; }
+''' + helpers + r'''
+int main() {
+    @autoreleasepool {
+        for (NSInteger cap : {1,2,4,8,16}) {
+            limit = cap;
+            NSMutableArray* rows = [NSMutableArray array];
+            NSMutableDictionary* settings = [@{@"gameTextureFilter":@1,
+                @"gameTextureAnisotropy":@8, @"losslessScreenScale":@2} mutableCopy];
+            NSDictionary* game = @{@"internalResolution":@"4"};
+            CaraDisplayPickers(rows, CaraResolution(game, nil),
+                ^id(NSString* key) { return settings[key]; },
+                ^(NSString* key, NSNumber* value) { settings[key] = value; });
+            assert(rows.count == (cap == 1 ? 3 : 4));
+            auto check = [&](NSUInteger row, NSString* key, NSUInteger chosen, NSArray* values) {
+                NSDictionary* item = rows[row];
+                assert([item[@"choice"] unsignedIntegerValue] == chosen);
+                assert([item[@"options"] count] == values.count);
+                void (^choose)(NSUInteger) = item[@"choose"];
+                for (NSUInteger i = 0; i < values.count; ++i) {
+                    choose(i);
+                    assert([settings[key] isEqual:values[i]]);
+                }
+            };
+            check(0, @"internalResolution", 3, @[@1,@2,@3,@4]);
+            check(1, @"gameTextureFilter", 1, @[@0,@1,@2]);
+            if (cap > 1) {
+                NSUInteger top = cap >= 8 ? 3 : cap >= 4 ? 2 : 1;
+                check(2, @"gameTextureAnisotropy", top,
+                      [@[@1,@2,@4,@8] subarrayWithRange:NSMakeRange(0,top+1)]);
+            }
+            check(rows.count - 1, @"losslessScreenScale", 1, @[@0,@2,@4]);
+        }
+    }
+}
+'''
+        with tempfile.TemporaryDirectory() as folder:
+            binary = Path(folder) / 'display'
+            subprocess.run(['xcrun', 'clang++', '-std=c++20', '-fobjc-arc', '-O2',
+                            '-I', SRC, '-framework', 'Foundation', '-x', 'objective-c++',
+                            '-', '-o', binary], input=program, text=True, check=True)
+            subprocess.run([binary], check=True)
+
+
+if __name__ == '__main__':
+    unittest.main()
