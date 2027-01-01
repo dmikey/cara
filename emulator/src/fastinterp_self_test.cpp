@@ -605,6 +605,56 @@ int main() {
                 hash(fast->GetCPSR()); hash(consumed);
                 ++cases;
             }
+        // Step must charge an SVC exactly once even when the budget is
+        // exhausted. Only a taken SVC updates the handler's flush counters.
+        struct StepCase {
+            u32 raw;
+            bool thumb;
+            bool taken;
+            bool invalid;
+        };
+        constexpr StepCase steps[] = {
+            {0x0f0000ff, false, false, false}, // SVCEQ fails with Z clear
+            {0xf0000000, false, false, true},
+            {0xde00, true, false, true},
+            {0x1f0000ff, false, true, false}, // SVCNE succeeds with Z clear
+            {0xef0000ff, false, true, false},
+            {0xdfff, true, true, false},
+        };
+        auto timer = timing.GetTimer(0);
+        unsigned step_cases = 0;
+        for (const auto& test : steps) {
+            const s64 expected = test.invalid ? 1 : Core::TicksForInstruction(test.thumb, test.raw);
+            for (unsigned budget : {0u, 1u, 7u, 8u, 9u, 32u}) {
+                code[0] = test.raw;
+                const u32 cpsr = test.thumb ? 0xa0000030 : 0xa0000010;
+                fast->SetPC(0x1000 | unsigned(test.thumb));
+                fast->SetCPSR(cpsr);
+                timer->Advance(budget);
+                const s64 before = timer->GetDowncount();
+                auto& counters = Common::FrameTiming::counters;
+                counters.guest_ticks = 0;
+                counters.guest_core_ticks.fill(0);
+                counters.last_guest_pc.fill(0);
+                counters.enabled = true;
+                fast->Step();
+                counters.enabled = false;
+                const s64 elapsed = before - timer->GetDowncount();
+                const u32 pc = test.invalid ? 0x1000 : test.thumb ? 0x1002 : 0x1004;
+                const u64 flushed = test.taken ? expected : 0;
+                if (elapsed != expected || fast->GetPC() != pc || fast->GetCPSR() != cpsr ||
+                    counters.guest_ticks != flushed || counters.guest_core_ticks[0] != flushed ||
+                    counters.last_guest_pc[0] != (test.taken ? pc : 0)) {
+                    std::cerr << "Step SVC boundary mismatch raw=" << test.raw
+                              << " budget=" << before << " consumed=" << elapsed
+                              << " expected=" << expected << " pc=" << fast->GetPC()
+                              << " flushed=" << counters.guest_ticks << '\n';
+                    return 1;
+                }
+                ++step_cases;
+            }
+        }
+        std::cout << "Step SVC and invalid boundaries cases=" << step_cases << '\n';
         std::cout << "ARM/Thumb real-SVC flush boundaries cases=" << cases
                   << " trace=" << trace << '\n';
         return 0;

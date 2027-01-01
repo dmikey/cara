@@ -556,8 +556,16 @@ void ARM_FastInterp::Step() {
     for (u16 i = 0; i <= block->inst_count; ++i) FinalizeDispatch(block->instructions[i]);
     stepping_ = true;
 
-    u64 executed = ExecuteBlock(block);
-    timer->AddTicks(executed > 0 ? executed : 1);
+    // Capture the opcode before an SVC can change context or invalidate the block.
+    const auto opcode = block->instructions[slot].GetOpcode();
+    const u64 executed = ExecuteBlock(block);
+    // Taken SVCs flush their ticks before entering the kernel and return zero.
+    // A failed ARM condition returns the ordinary charge. Keep the one-tick
+    // fallback for invalid instructions and other zero-tick exits.
+    if (executed != 0)
+        timer->AddTicks(executed);
+    else if (opcode != Opcode::Swi && opcode != Opcode::ThumbSwi)
+        timer->AddTicks(1);
     stepping_ = false;
     // A single-step block must not replace a full block on the next Run().
     cache_.InvalidateRange(pc, size);
