@@ -530,3 +530,24 @@ A second private build tried up to two programs per pacing interval, checking th
 ### M1 terminal compare, NOP and equal branch
 
 A static AArch64 handler for the exact terminal A32 compare against zero, unconditional NOP and BEQ sequence ran 12,553,996 times in a separate count replay. One block accounted for 10,712,474 of those executions. All 3,002 guest ledger rows and both screens at five checkpoints matched in the performance pair and the count replay. Over refreshes 2401–2800 the handler retired 184.404 million instructions per refresh versus 185.153 million in the control, but took 72.475 million cycles versus 69.981 million. Emulation-thread CPU over 301–3000 rose from 19.198 to 20.947 ms. Reversing the order reproduced the slowdown. Emulation-thread CPU went from 18.986 to 19.322 ms and wall p99 went from 34.842 to 35.310 ms. Heavy-scene instructions fell 0.48% while cycles rose 4.21%. Both orders matched all guest rows and captures. The handler remains out of main.
+
+### SE3 emulation-thread CPU attribution
+
+In a private full-counter Luigi run at 32K with both vertex caches and no shader archive, nested CPU timers charged each interval to its innermost category. Guest execution includes the interpreter, decoding and memory access. GPU commands measure CPU work on the issuing thread. The owner also runs code outside the timed scopes. These measurements include profiling overhead. All 1,800 intervals matched the reference guest and GPU counts. Both complete LCD checkpoints and all 15 guest windows matched. The SE3 was nominal through refresh 1680 and fair at the last two samples.
+
+| CPU ms per refresh | 132 | 531 | Mean 1015–1134 |
+|---|---:|---:|---:|
+| Emulation thread | 33.502 | 49.634 | 17.271 |
+| Guest execution including memory | 31.746 | 8.367 | 9.228 |
+| Graphics commands | 0.161 | 40.439 | 7.195 |
+| System calls | 0.949 | 0.569 | 0.559 |
+| DSP tick | 0.036 | 0.012 | 0.023 |
+| Other timed work | 0.418 | 0.181 | 0.190 |
+
+With category and hitch probes active, the iOS replay comparator verifies all per-refresh category times and entry counts against each window, rejects clock errors and counter overflows, and reports CPU attribution at each run's peak and slowest interval. The mean above uses the fixed scene 1015–1134 for consistency with earlier runs.
+
+On M1, refresh 132 had 3,201,100 dispatches and 645,565 block exits. The neighboring refreshes had 191,119 and 616,152 dispatches. All 27,283 exclusive stores at 132 succeeded in mapped RAM. The synchronization workload was frequent but showed no failed store retries. The optional secondary link found 65,053 of the 97,691 successors missed by the primary link, leaving 32,638 full lookups. These are diagnostic counts.
+
+In two 3,000-refresh Luigi comparisons on M1, the secondary link reduced emulation-thread CPU over refreshes 301–3000 from 18.994 to 18.582 ms with control first and from 19.315 to 18.595 ms in reverse order. Wall p99 improved from 35.355 to 34.357 ms and from 36.836 to 34.355 ms. Both orders matched the guest ledger and LCD samples. Shorter windows were mixed. Startup p99 rose 10.93% in the first pair and p99 over 601–1200 rose 3.24% in the second. Keep the option experimental pending cross-title and SE3 testing.
+
+A separate SE3 pair with CPU category timing off enabled only index payload identity reuse over the same experimental caches. It avoided 1,199,182,592 bytes of comparisons over 757,879 identity hits. Mean reuse checks fell from 0.400 to 0.339 ms, but submitted refreshes/s stayed near 58.51 and p99 rose from 19.791 to 20.541 ms. Both runs reached fair at 1740. All 1,800 guest and GPU count rows and both checkpoints matched. No default change.

@@ -15,9 +15,11 @@ BUDGET = 1000 / RATE
 DIAGNOSTICS = {"CARA_REFRESH_ONLY", "CARA_REFRESH_TIMING", "CARA_FRAME_TIMING",
                "CARA_HOST_CPU_TIMING", "CARA_TIMING_WINDOW_FRAMES", "CARA_MORTON_RUN",
                "CARA_REFRESH_RUN"}
-PROBES = {"CARA_HITCH_BREAKDOWN", "CARA_RENDER_BOOKKEEPING_PROFILE"}
-PIPELINE = {"CARA_IOS_PIPELINE_CACHE", "CARA_IOS_PREDICTIVE_GLES"}
-TUNING = PIPELINE | {"CARA_FASTINTERP_CACHE_ENTRIES", "CARA_VERTEX_UPLOAD_ORDER_REUSE",
+PROBES = {"CARA_CPU_CATEGORY_TIMING", "CARA_HITCH_BREAKDOWN", "CARA_RENDER_BOOKKEEPING_PROFILE"}
+IDENTITY = "CARA_VERTEX_INDEX_IDENTITY_REUSE"
+SWITCHES = {IDENTITY, "CARA_FASTINTERP_SECONDARY_LINK", "CARA_IOS_PIPELINE_CACHE",
+            "CARA_IOS_PREDICTIVE_GLES"}
+TUNING = SWITCHES | {"CARA_FASTINTERP_CACHE_ENTRIES", "CARA_VERTEX_UPLOAD_ORDER_REUSE",
                      "CARA_VERTEX_UPLOAD_REUSE", "CARA_VERTEX_INDEX_CACHE"}
 
 
@@ -45,6 +47,42 @@ def summarize(times, width):
                 slowest_window=[start, start+width-1],
                 slowest_mean_ms=peak/width,
                 slowest_excess_ms_per_refresh=max(0, peak/width-BUDGET))
+
+
+def check_categories(data, timing, times, report):
+    """Check private per-refresh CPU deltas against the original window totals."""
+    names = timing['cpu_category_names']
+    with (data/'hitch-breakdown.csv').open(newline='') as f:
+        reader = csv.DictReader(f)
+        fields = reader.fieldnames or []
+        require(len(set(fields)) == len(fields), "duplicate category column")
+        rows = []
+        for w in timing['windows']:
+            ns, entries = [0]*len(names), [0]*len(names)
+            for _ in range(w['frames']):
+                r = next(reader, None)
+                i = len(rows)
+                require(r is not None and None not in r and int(r['refresh']) == i+1
+                        and int(r['refresh_step']) == 1
+                        and int(r['elapsed_ns']) == round(times[i]*1e6)
+                        and int(r['clock_failures']) == int(r['counter_overflows']) == 0,
+                        "invalid CPU category interval")
+                values = {}
+                for j, name in enumerate(names):
+                    value, count = int(r[name+'_ns']), int(r[name+'_entries'])
+                    require(value >= 0 and count >= 0, "negative CPU delta")
+                    ns[j] += value
+                    entries[j] += count
+                    values[name] = value
+                rows.append(values)
+            require(ns == w['cpu_category_ns'] and entries == w['cpu_category_entries'],
+                    "CPU category totals mismatch")
+        require(next(reader, None) is None, "extra CPU category interval")
+    start, end = report['slowest_window']
+    report['peak_cpu_category_ms'] = {
+        k: v/1e6 for k, v in rows[report['peak_refresh']-1].items()}
+    report['slowest_window_cpu_category_ms_per_refresh'] = {
+        k: sum(r[k] for r in rows[start-1:end])/(end-start+1)/1e6 for k in names}
 
 
 def _load_run(root, width):
@@ -92,8 +130,14 @@ def _load_run(root, width):
                   submitted_hz=n/s['elapsed_seconds'],
                   tuning={k:plan.get(k) for k in sorted(TUNING)})
     report['probes'] = {k: plan.get(k) for k in sorted(PROBES)}
-    require(all(plan.get(k, '0') in ('0', '1') for k in PROBES | PIPELINE),
-            'invalid probe or pipeline switch')
+    require(all(plan.get(k, '0') in ('0', '1') for k in PROBES | SWITCHES),
+            'invalid probe or pipeline switch or interpreter setting')
+    for k in ('index_hits', 'index_bytes_avoided'):
+        if k in s or plan.get(IDENTITY) == '1':
+            require(type(s.get(k)) is int and s[k] >= 0, 'missing or invalid index counters')
+            report[k] = s[k]
+    categories = plan.get('CARA_CPU_CATEGORY_TIMING') == '1'
+    require(not (light and categories), 'CPU categories require full timing')
     ledger = []
     if light:
         require(not (data/'frame-timing.json').exists(), "unexpected full timing report")
@@ -101,15 +145,34 @@ def _load_run(root, width):
         timing = read(data/'frame-timing.json')
         require(timing['title_id']==s['title_id'] and timing['instrumented'] and
                 not timing['uncapped'], "wrong timing report")
+        require(timing.get('cpu_category_timing', False) is categories, 'CPU category mode mismatch')
+        if categories:
+            names = timing['cpu_category_names']
+            require(names == ['others', 'cpu_execution_including_memory', 'hle_svc',
+                              'gpu_command', 'dsp_hle_tick'], 'unknown CPU categories')
+            totals = dict.fromkeys(names, 0)
         end = 0
         for w in timing['windows']:
             end += w['frames']
             require(w['frames']>0 and end==w['end_frame'] and w['guest_cpu_percent']==100,
                     "invalid guest window")
+            if categories:
+                ns, entries = w['cpu_category_ns'], w['cpu_category_entries']
+                require(len(ns) == len(entries) == len(names)
+                        and all(type(x) is int and x >= 0 for x in ns + entries)
+                        and w['cpu_category_clock_failures'] == w['cpu_category_overflows'] == 0
+                        and w['cpu_category_clock_reads'] == 2 * sum(entries) > 0,
+                        'invalid CPU category sample')
+                for name, value in zip(names, ns):
+                    totals[name] += value
             ledger.append(tuple(w[k] for k in ('end_frame','guest_ticks','guest_core_ticks',
                                                 'pica_command_lists','pica_draw_requests',
                                                 'top_buffer_swaps')))
         require(end==n, "incomplete guest ledger")
+        if categories:
+            if plan.get('CARA_HITCH_BREAKDOWN') == '1':
+                check_categories(data, timing, times, report)
+            report['cpu_category_ms_per_refresh'] = {k: v / n / 1e6 for k, v in totals.items()}
     identity = tuple(s[k] for k in ('title_id','internal_resolution_scale','presentation_mode',
                                      'host_presentation_clock','factor_3d_percent','new_3ds',
                                      'gpu_vertex_draws','gpu_vertices','cpu_vertex_draws'))

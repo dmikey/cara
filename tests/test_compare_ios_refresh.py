@@ -89,6 +89,69 @@ class RefreshTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'pipeline switch'):
             self.check()
 
+    def test_category_validation(self):
+        plan = self.b/'PLAN.json'
+        write(plan, dict(json.loads(plan.read_text()), CARA_CPU_CATEGORY_TIMING='1'))
+        with self.assertRaisesRegex(ValueError, 'category mode'):
+            self.check()
+        path = self.b/'data/frame-timing.json'
+        data = dict(json.loads(path.read_text()), cpu_category_timing=True,
+                    cpu_category_names=['others', 'cpu_execution_including_memory', 'hle_svc',
+                                        'gpu_command', 'dsp_hle_tick'])
+        w = data['windows'][0]
+        w.update(cpu_category_ns=[0, 4000000, 0, 0, 0], cpu_category_entries=[1, 2, 0, 0, 0],
+                 cpu_category_clock_failures=0, cpu_category_overflows=0, cpu_category_clock_reads=6)
+        write(path, data)
+        totals = self.check()['candidate']['cpu_category_ms_per_refresh']
+        self.assertEqual(totals['cpu_execution_including_memory'], 1)
+        for key, val in [('clock_failures', 1), ('overflows', 1), ('clock_reads', 4),
+                         ('ns', [1]), ('entries', [1, -1, 0, 0, 0])]:
+            write(path, dict(data, windows=[{**w, 'cpu_category_'+key:val}]))
+            with self.assertRaisesRegex(ValueError, 'category sample'):
+                self.check()
+
+        write(path, data)
+        write(plan, dict(json.loads(plan.read_text()), CARA_HITCH_BREAKDOWN='1'))
+        csv = self.b/'data/hitch-breakdown.csv'
+        header = 'refresh,elapsed_ns,refresh_step,clock_failures,counter_overflows'
+        for name in data['cpu_category_names']:
+            header += ',' + name + '_ns,' + name + '_entries'
+        rows = [header]
+        for i, ms in enumerate([10, 20, 30, 20], 1):
+            counts = [int(i == 1), int(i <= 2), 0, 0, 0]
+            cells = [f'{int(i <= 2 and j == 1)*2000000},{count}' for j, count in enumerate(counts)]
+            rows.append(f'{i},{ms*1000000},1,0,0,' + ','.join(cells))
+        text = '\n'.join(rows) + '\n'
+        csv.write_text(text)
+        report = self.check()['candidate']
+        self.assertEqual(report['slowest_window_cpu_category_ms_per_refresh']
+                         ['cpu_execution_including_memory'], 1)
+        for bad in (text.replace('2000000,1,', '2000001,1,', 1), text + rows[-1],
+                    text.replace('2,20000000,', '2,20000001,'), '\n'.join(rows[:-1])):
+            csv.write_text(bad)
+            with self.assertRaises(ValueError):
+                self.check()
+
+    def test_secondary_override(self):
+        plan = self.b/'PLAN.json'
+        key = 'CARA_FASTINTERP_SECONDARY_LINK'
+        for value in ['0','1','2']:
+            write(plan, {**json.loads(plan.read_text()), key: value})
+            if value == '2':
+                with self.assertRaisesRegex(ValueError, 'interpreter setting'):
+                    self.check()
+            else:
+                self.assertEqual(self.check()['candidate']['tuning'][key], value)
+
+    def test_identity_counters(self):
+        plan = self.b/'PLAN.json'
+        write(plan, dict(json.loads(plan.read_text()), CARA_VERTEX_INDEX_IDENTITY_REUSE='1'))
+        with self.assertRaisesRegex(ValueError, 'index counters'):
+            self.check()
+        path = self.b/'data/benchmark-status.json'
+        write(path, dict(json.loads(path.read_text()), index_hits=8, index_bytes_avoided=512))
+        self.assertEqual(self.check()['candidate']['index_hits'], 8)
+
     def test_capacity_override(self):
         p = self.b/'PLAN.json'
         plan = json.loads(p.read_text())
