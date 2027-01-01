@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Compare paced iOS GLES run folders containing PLAN.json and data/.
+
+Diagnostic only. Refresh-only mode has no guest ledger. Report that limitation
+even when both screens and aggregate draw counts match.
+"""
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+
+RATE = 59.833997376556916
+BUDGET = 1000 / RATE
+DIAGNOSTICS = {"CARA_REFRESH_ONLY", "CARA_REFRESH_TIMING", "CARA_FRAME_TIMING",
+               "CARA_HOST_CPU_TIMING", "CARA_TIMING_WINDOW_FRAMES", "CARA_MORTON_RUN",
+               "CARA_REFRESH_RUN"}
+TUNING = {"CARA_VERTEX_UPLOAD_ORDER_REUSE", "CARA_VERTEX_UPLOAD_REUSE",
+          "CARA_VERTEX_INDEX_CACHE"}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def summarize(times, width):
+    require(0 < width <= len(times), "invalid sustained window")
+    elapsed = sum(times[:width])
+    peak, start = elapsed, 1
+    for i in range(width, len(times)):
+        elapsed += times[i] - times[i-width]
+        if elapsed > peak:
+            peak, start = elapsed, i - width + 2
+    return dict(refreshes=len(times), mean_ms=sum(times)/len(times),
+                p99_ms=sorted(times)[math.ceil(len(times)*.99)-1],
+                max_ms=max(times), peak_refresh=times.index(max(times))+1,
+                over_25_ms=sum(t > 25 for t in times),
+                slowest_window=[start, start+width-1],
+                slowest_mean_ms=peak/width,
+                slowest_excess_ms_per_refresh=max(0, peak/width-BUDGET))
+
+
+def load_run(root, width):
+    plan = read(root/'PLAN.json')
+    data = root/'data'
+    s = read(data/'benchmark-status.json')
+    n = s['target_frames']
+    require(type(n) is int and 0 < n <= 18000, "invalid target")
+    required = dict(CARA_BENCHMARK_FRAMES=str(n), CARA_CPU_BACKEND='fastinterp',
+                    CARA_PROFILE_GUEST_CPU_PERCENT='100', CARA_MAX_SPEED_PERCENT='100',
+                    CARA_ADAPTIVE_GUEST_CPU='0', CARA_PROFILE_NO_ADAPTIVE_PRESENTATION='1',
+                    CARA_BENCHMARK_CAPTURE='1', CARA_BENCHMARK_AUDIO='1',
+                    CARA_BENCHMARK_INPUT_LOCK='1', CARA_PACED_BENCHMARK='1')
+    require(required.items() <= plan.items(), "invalid fixed-speed plan")
+    require(s['cpu_backend']=='fastinterp' and s['gpu_backend']=='native_gles3'
+            and not s['jit'] and not s['software_renderer'] and s['paced']
+            and s['bounded_frame_pacing'] and s['host_presentation_paced']
+            and not s['adaptive_guest_cpu'] and s['guest_cpu_percent']==s['maximum_speed_percent']==100
+            and s['frames']==s['host_presentation_submissions']==n and s['result_code']==0
+            and s['paused_seconds']==s['host_presentation_coalesced']==0,
+            "unexpected pacing, clock, backend or skipped presentation")
+    light = s.get('refresh_only', False)
+    require(light is (plan.get('CARA_REFRESH_ONLY')=='1' and
+                      'CARA_REFRESH_TIMING' not in plan and 'CARA_FRAME_TIMING' not in plan)
+            and (light or plan.get('CARA_REFRESH_TIMING')=='1'), "timing mode mismatch")
+    with (data/'refresh-timing.csv').open(newline='') as f:
+        rows = csv.reader(f)
+        require(next(rows, None)==['refresh','elapsed_ns'], "invalid CSV")
+        times = []
+        for i, (frame, ns) in enumerate(rows, 1):
+            require(int(frame)==i and int(ns)>0, "missing, duplicate or invalid refresh")
+            times.append(int(ns)/1e6)
+    require(len(times)==n, "incomplete refresh CSV")
+    require(math.isfinite(s['elapsed_seconds']) and s['elapsed_seconds'] > 0,
+            "invalid elapsed time")
+    report = summarize(times, width)
+    a = read(data/'audio-status.json')
+    require(a['callbacks']>0 and a['nonzero_frames']>0 and a['queue_running'] and
+            not a['muted'] and not a['interrupted'] and a['last_error']==0,
+            "inactive or interrupted audio")
+    report.update(underruns=a['dsp_underrun_callbacks'], callbacks=a['callbacks'],
+                  refresh_only=light, thermal_end=s.get('thermal_end'),
+                  submitted_hz=n/s['elapsed_seconds'],
+                  tuning={k:plan.get(k) for k in sorted(TUNING)})
+    ledger = []
+    if light:
+        require(not (data/'frame-timing.json').exists(), "unexpected full timing report")
+    if not light:
+        timing = read(data/'frame-timing.json')
+        require(timing['title_id']==s['title_id'] and timing['instrumented'] and
+                not timing['uncapped'], "wrong timing report")
+        end = 0
+        for w in timing['windows']:
+            end += w['frames']
+            require(w['frames']>0 and end==w['end_frame'] and w['guest_cpu_percent']==100,
+                    "invalid guest window")
+            ledger.append(tuple(w[k] for k in ('end_frame','guest_ticks','guest_core_ticks',
+                                                'pica_command_lists','pica_draw_requests',
+                                                'top_buffer_swaps')))
+        require(end==n, "incomplete guest ledger")
+    identity = tuple(s[k] for k in ('title_id','internal_resolution_scale','presentation_mode',
+                                     'host_presentation_clock','factor_3d_percent','new_3ds',
+                                     'gpu_vertex_draws','gpu_vertices','cpu_vertex_draws'))
+    return ({k:v for k,v in plan.items() if k not in DIAGNOSTICS | TUNING},
+            identity, ledger, report)
+
+
+def capture(root, frame, final):
+    folder = root/'data' if frame==final else root/'data'/f'parity-{frame}'
+    meta = read(folder/'benchmark-frame.json')
+    require(meta['frame']==frame and meta['format']=='RGBA8' and meta['origin']=='bottom_left'
+            and meta['gl_error']==0 and (meta['width'],meta['height']) in
+            [(400*i,480*i) for i in range(1,5)], "invalid stacked capture")
+    raw = (folder/'benchmark-frame.rgba').read_bytes()
+    require(len(raw)==meta['width']*meta['height']*4, "truncated capture")
+    return meta, raw
+
+
+def compare(reference, candidate, width=120):
+    plan, key, ledger, before = load_run(reference, width)
+    other, other_key, other_ledger, after = load_run(candidate, width)
+    require(plan==other and key==other_key, "plan, title, display or draw mismatch")
+    n = before['refreshes']
+    start = int(plan['CARA_GLES_PARITY_START'])
+    count = int(plan['CARA_GLES_PARITY_COUNT'])
+    require(0 < start and 0 < count <= 120 and start+count <= n, "need intermediate checkpoint")
+    for frame in [*range(start,start+count), n]:
+        require(capture(reference, frame, n)==capture(candidate, frame, n),
+                f"dual-screen mismatch at {frame}")
+    if ledger and other_ledger:
+        require(ledger==other_ledger, "guest ledger mismatch")
+    return dict(guest_windows_compared=min(len(ledger),len(other_ledger)),
+                captures_compared=count+1, reference=before, candidate=after)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('reference', type=Path)
+    parser.add_argument('candidate', type=Path)
+    parser.add_argument('--width', type=int, default=120)
+    try:
+        print(json.dumps(compare(**vars(parser.parse_args())), indent=2))
+    except (KeyError, ValueError, TypeError, OSError, csv.Error, ZeroDivisionError) as error:
+        parser.error(str(error))

@@ -1,0 +1,108 @@
+"""Regression checks for the iOS refresh comparison tool."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from tools.compare_ios_refresh import compare, summarize
+
+
+def write(path, value):
+    path.write_text(json.dumps(value))
+
+
+class RefreshTest(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.a, self.b = [Path(temp.name)/side for side in ('a','b')]
+        for root in (self.a, self.b):
+            d = root/'data'
+            (d/'parity-2').mkdir(parents=True)
+            write(root/'PLAN.json', dict(CARA_BENCHMARK_FRAMES='4', CARA_CPU_BACKEND='fastinterp',
+                CARA_PROFILE_GUEST_CPU_PERCENT='100', CARA_MAX_SPEED_PERCENT='100',
+                CARA_ADAPTIVE_GUEST_CPU='0', CARA_PROFILE_NO_ADAPTIVE_PRESENTATION='1',
+                CARA_BENCHMARK_CAPTURE='1', CARA_BENCHMARK_AUDIO='1',
+                CARA_BENCHMARK_INPUT_LOCK='1', CARA_PACED_BENCHMARK='1',
+                CARA_GLES_PARITY_START='2', CARA_GLES_PARITY_COUNT='1', CARA_REFRESH_TIMING='1'))
+            write(d/'benchmark-status.json', dict(target_frames=4, frames=4, title_id=1,
+                cpu_backend='fastinterp', gpu_backend='native_gles3', jit=False,
+                software_renderer=False, paced=True, adaptive_guest_cpu=False,
+                bounded_frame_pacing=True, host_presentation_paced=True, new_3ds=False,
+                factor_3d_percent=0, host_presentation_clock='ios_display_link_60',
+                guest_cpu_percent=100, maximum_speed_percent=100, host_presentation_submissions=4,
+                result_code=0, paused_seconds=0, host_presentation_coalesced=0, elapsed_seconds=.08,
+                gpu_vertex_draws=4, gpu_vertices=12, cpu_vertex_draws=0, internal_resolution_scale=1,
+                presentation_mode='mono_left_top'))
+            write(d/'audio-status.json', dict(callbacks=4, nonzero_frames=42, queue_running=True,
+                muted=False, interrupted=False, last_error=0, dsp_underrun_callbacks=1))
+            write(d/'frame-timing.json', dict(title_id=1, instrumented=True, uncapped=False,
+                windows=[dict(frames=4, end_frame=4, guest_cpu_percent=100, guest_ticks=99,
+                    guest_core_ticks=[99,0,0,0], pica_command_lists=2, pica_draw_requests=4,
+                    top_buffer_swaps=2)]))
+            (d/'refresh-timing.csv').write_text('refresh,elapsed_ns\n1,10000000\n2,20000000\n'
+                                                '3,30000000\n4,20000000\n')
+            for folder, frame in [(d/'parity-2',2),(d,4)]:
+                write(folder/'benchmark-frame.json', dict(frame=frame, width=400, height=480,
+                    gl_error=0, origin='bottom_left', format='RGBA8'))
+                (folder/'benchmark-frame.rgba').write_bytes(bytes(400*480*4))
+
+    def check(self):
+        return compare(self.a,self.b,2)
+
+    def test_windows_and_modes(self):
+        report = self.check()
+        self.assertEqual(report['guest_windows_compared'],1)
+        self.assertEqual(report['reference']['slowest_window'],[2,3])
+        self.assertEqual(report['reference']['slowest_mean_ms'],25)
+        self.assertEqual(summarize([1,2,9],2)['slowest_window'],[2,3])
+        status = self.b/'data/benchmark-status.json'
+        write(status, dict(json.loads(status.read_text()), refresh_only=True))
+        with self.assertRaisesRegex(ValueError,'timing mode'):
+            self.check()
+        plan = json.loads((self.b/'PLAN.json').read_text())
+        del plan['CARA_REFRESH_TIMING']
+        write(self.b/'PLAN.json',dict(plan,CARA_REFRESH_ONLY='1'))
+        with self.assertRaisesRegex(ValueError, 'unexpected full timing'):
+            self.check()
+        (self.b/'data/frame-timing.json').unlink()
+        self.assertEqual(self.check()['guest_windows_compared'],0)
+
+    def test_reject_drift(self):
+        for name, key, value in [('PLAN.json','CARA_TEST_PRESS_A_FRAMES','3'),
+                                 ('data/benchmark-status.json','guest_cpu_percent',99),
+                                 ('data/benchmark-status.json','host_presentation_coalesced',1),
+                                 ('data/benchmark-status.json','gpu_vertices',13),
+                                 ('data/audio-status.json','muted',True)]:
+            p = self.b/name
+            old = p.read_bytes()
+            write(p,{**json.loads(old),key:value})
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.check()
+            p.write_bytes(old)
+        p = self.b/'data/frame-timing.json'
+        timing = json.loads(p.read_text())
+        timing['windows'][0]['guest_ticks'] += 1
+        write(p,timing)
+        with self.assertRaisesRegex(ValueError,'ledger'):
+            self.check()
+
+    def test_reject_bad_csv(self):
+        p = self.b/'data/refresh-timing.csv'
+        old = p.read_text()
+        for new in ['1,1','3,1','2,0','2,-1','2,1,1']:
+            p.write_text(old.replace('2,20000000',new))
+            with self.subTest(row=new), self.assertRaises(ValueError):
+                self.check()
+
+    def test_reject_panel_change(self):
+        for location in ('parity-2/',''):
+            p = self.b/'data'/location/'benchmark-frame.rgba'
+            raw = bytearray(p.read_bytes())
+            for pos in (40*4,240*400*4):
+                raw[pos] ^= 1
+                p.write_bytes(raw)
+                with self.assertRaisesRegex(ValueError,'dual-screen'):
+                    self.check()
+                raw[pos] ^= 1
+            p.write_bytes(raw)
