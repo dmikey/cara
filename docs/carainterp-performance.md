@@ -444,3 +444,23 @@ A private SE3 diagnostic using 9770c073, 1× GLES and both vertex caches compare
 With full counters, the larger cache reached 58.76 refreshes/s and averaged 10.99 ms of emulation-thread CPU. It matched all 15 guest-work windows and both screen captures against the prior instrumented control. Thermal state reached fair at the final sample. The larger cache remains experimental pending tests with prepared indices alone, longer routes and repeat measurements of the opening hitch. To compare explicit overrides, the iOS comparison tool reports CARA_FASTINTERP_CACHE_ENTRIES. A missing override means the frontend selects the capacity.
 
 A separate M1 Luigi test compared scalar and NEON tag lookup with the same 32,768-entry cache. The only manifest difference was the lookup switch on all four cores. All 3,002 guest rows and five full screen captures matched. In refreshes 301–3000, emulation-thread CPU rose from 18.741 to 19.512 ms and wall p99 rose from 31.982 to 40.476 ms. This single pair provides no reason to enable NEON tag lookup.
+
+### Isolating decoded capacity on the SE3
+
+With only the prepared index cache active, doubling decoded capacity improved the 1,800-refresh Luigi replay from 56.59 to 58.29 submitted refreshes/s. These are single observations on power at nominal thermal state, with zero volume and the audio callback running. Both full dual-screen captures at 960 and 1800 matched. All three runs submitted 797,344 draws and 540,483,555 vertices.
+
+| Measurement | 16K indices | 32K indices | 32K indices and ordered vertex reuse |
+|---|---:|---:|---:|
+| Mean ms over 1015–1134 | 19.992 | 18.407 | 17.266 |
+| Overall p99 ms | 21.899 | 19.638 | 21.388 |
+| Refresh 531 ms | 53.99 | 67.74 | 75.69 |
+| Audio underrun callbacks | 142 / 2,037 | 77 / 1,978 | 31 / 1,940 |
+| End footprint MiB | 558.38 | 601.53 | 626.02 |
+
+The 32K index-only configuration had the lowest overall p99. Adding ordered reuse gave the highest throughput but worsened the opening hitch further. No configuration established sustained native speed.
+
+A separate M1 allocation probe reserved four decoded caches, switched to eight ways, cleared and invalidated them, then filled one core. Deferring writes to untouched block storage reduced the footprint delta at 32K from 85.81 to 22.89 MiB with one core full. At 16K it went from 43.59 to 12.19 MiB. Three samples per setting agreed to two decimals. This measures cache storage in isolation. First use can move page faults into gameplay. The prototype passed 400,000 capacity operations and two 1.6-million-operation differential suites under AddressSanitizer and UndefinedBehaviorSanitizer. Device hitch and memory measurements are still needed.
+
+### Dependent word loads on M1
+
+A single control-first Luigi replay of a static two-load handler reduced mean emulation-thread CPU over refreshes 301–3000 from 19.246 to 18.813 ms. Wall p99 moved from 34.177 to 33.867 ms. All 3,002 ledger rows and five dual-screen captures matched. The control was slower than earlier runs, and retired instructions rose slightly in the 2401–2800 window. Keep this experimental pending reverse-order checks.
