@@ -49,6 +49,45 @@ class NativeReplayTest(unittest.TestCase):
             self.rows[0][6] = 0
             self.write(folder)
 
+    def clock_fixture(self):
+        self.parity_fixture()
+        paths = [p / "clock.csv" for p in (self.a, self.b)]
+        for path in paths:
+            path.write_text("seq,tick,core,thread,svc_pc,resume_pc,lr,thumb\n"
+                            "1,10,0,1,00000010,00000014,00000020,0\n"
+                            "2,13,1,2,00000018,0000001a,00000021,1\n#end,2\n")
+        return paths
+
+    def test_clock_reads_gate_matching_frames(self):
+        a, b = self.clock_fixture()
+        self.assertTrue(diagnose_jit(self.a, self.b, 3, [3], [a, b])["matched"])
+        b.write_text(b.read_text().replace("2,13,", "2,14,"))
+        result = diagnose_jit(self.a, self.b, 3, [3], [a, b])
+        self.assertFalse(result["matched"])
+        self.assertEqual(result["clock_reads"],
+                         dict(equal_rows=1, first=2, caller=0, tick=1, unmatched=0))
+
+    def test_clock_identity_and_length(self):
+        a, b = self.clock_fixture()
+        lines = a.read_text().splitlines()
+        b.write_text(lines[0] + "\n" + lines[1].replace("00000020", "00000024") + "\n#end,1\n")
+        result = diagnose_jit(self.a, self.b, 3, [3], [a, b])
+        self.assertFalse(result["matched"])
+        self.assertEqual(result["clock_reads"],
+                         dict(equal_rows=0, first=1, caller=1, tick=0, unmatched=1))
+
+    def test_clock_trace_validation(self):
+        a, b = self.clock_fixture()
+        text = a.read_text()
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            diagnose_jit(self.a, self.b, 3, [3], [a, a])
+        for bad in (text.replace("2,13", "1,13"), text.replace("#end,2", "#end,3"),
+                    text.split("#end")[0], text + "#end,2\n", text.replace("seq", "id"),
+                    text.replace("00000021", "000000zz"), text.splitlines()[0] + "\n#end,0\n"):
+            b.write_text(bad)
+            with self.assertRaises(ValueError):
+                diagnose_jit(self.a, self.b, 3, [3], [a, b])
+
     def test_jit_is_parity_only(self):
         self.parity_fixture()
         with self.assertRaisesRegex(ValueError, "CaraInterp"):

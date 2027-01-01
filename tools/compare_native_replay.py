@@ -131,7 +131,58 @@ def compare(reference, candidate, end, checkpoints, warmup=300, task_counters=Fa
     return result
 
 
-def diagnose_jit(reference, candidate, end, checkpoints):
+def clock_reads(path):
+    """Read an ordered GetSystemTick trace from an instrumented replay.
+
+    The header names the eight columns. Addresses are eight hex digits.
+    Sequence numbers start at one. A final #end,N counts all calls, even
+    those omitted if the recorder hit its cap. Supply traces from the same
+    runs as the ledgers, since this format has no embedded run identifier.
+    """
+    with path.open(encoding="ascii", newline="") as stream:
+        rows = csv.reader(stream, strict=True)
+        require(next(rows, None) == "seq tick core thread svc_pc resume_pc lr thumb".split(),
+                "invalid clock header")
+        count = 0
+        for row in rows:
+            if row[:1] == ["#end"]:
+                require(count > 0 and row == ["#end", str(count)] and next(rows, None) is None,
+                        "invalid clock footer")
+                return
+            count += 1
+            require(len(row) == 8 and row[0] == str(count) and row[2] in ("0", "1", "2", "3")
+                    and row[7] in ("0", "1") and row[1].isdecimal() and row[3].isdecimal()
+                    and all(len(v) == 8 and all(c in "0123456789abcdefABCDEF" for c in v)
+                            for v in row[4:7]), f"invalid clock row {count}")
+            tick, thread = int(row[1]), int(row[3])
+            require(tick < 2**63 and thread < 2**32, f"clock value out of range at {count}")
+            yield tick, (row[2], thread, *(int(x, 16) for x in row[4:7]), row[7])
+        raise ValueError("missing clock footer")
+
+
+def compare_clocks(reference, candidate):
+    """Report positional differences without exporting guest addresses."""
+    from itertools import zip_longest
+
+    require(not reference.samefile(candidate), "expected distinct clock traces")
+    counts = dict(caller=0, tick=0, unmatched=0)
+    first = None
+    matched_rows = 0
+    for seq, (a, b) in enumerate(zip_longest(clock_reads(reference), clock_reads(candidate)), 1):
+        if a == b:
+            matched_rows += 1
+            continue
+        if first is None:
+            first = seq
+        if a is None or b is None:
+            counts["unmatched"] += 1
+        else:
+            counts["caller"] += a[1] != b[1]
+            counts["tick"] += a[0] != b[0]
+    return dict(equal_rows=matched_rows, first=first, **counts)
+
+
+def diagnose_jit(reference, candidate, end, checkpoints, clock_traces=None):
     """Compare work only. Never issue a timing result for different backends."""
     require(end > 0 and checkpoints and len(set(checkpoints)) == len(checkpoints)
             and all(0 <= i <= end+1 for i in checkpoints), "invalid replay window")
@@ -186,6 +237,9 @@ def diagnose_jit(reference, candidate, end, checkpoints):
                                   second_half_equal=a[half:] == b[half:]))
     result["matched"] = result["ledger"]["count"] == 0 and all(
         c["first_half_equal"] and c["second_half_equal"] for c in result["lcd"])
+    if clock_traces is not None:
+        result["clock_reads"] = compare_clocks(*clock_traces)
+        result["matched"] &= result["clock_reads"]["first"] is None
     return result
 
 
@@ -200,6 +254,8 @@ if __name__ == "__main__":
     parser.add_argument("--checkpoints", required=True, type=int, nargs="+")
     parser.add_argument("--diagnose-jit", action="store_true",
                         help="JIT reference vs CaraInterp, parity only. Exit 1 on mismatch.")
+    parser.add_argument("--clock-traces", nargs=2, type=Path, metavar=("JIT_CSV", "STATIC_CSV"),
+                        help="also require matching GetSystemTick traces in --diagnose-jit mode")
     try:
         args = vars(parser.parse_args())
         if args.pop("diagnose_jit"):
@@ -210,6 +266,7 @@ if __name__ == "__main__":
             if not result["matched"]:
                 raise SystemExit(1)
         else:
+            require(args.pop("clock_traces") is None, "clock traces require --diagnose-jit")
             print(json.dumps(compare(**args), indent=2))
     except (ValueError, OSError, KeyError, TypeError, csv.Error) as error:
         parser.error(str(error))
