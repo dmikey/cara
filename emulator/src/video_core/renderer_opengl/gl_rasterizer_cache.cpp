@@ -6,7 +6,7 @@
 // Licensed under GPLv2 or any later version
 // Refer to the license.txt file included.
 
-#if defined(CARA_IOS) && defined(CARA_IOS_GLES) && defined(__aarch64__)
+#if defined(__aarch64__) && defined(CARA_IOS_GLES) && (defined(CARA_IOS) || defined(CARA_MAC_ATLAS_PIPELINE))
 #include <arm_neon.h>
 #endif
 #include <algorithm>
@@ -707,7 +707,7 @@ void RasterizerCacheOpenGL::CopySurface(const Surface& src_surface, const Surfac
     UNREACHABLE();
 }
 
-#if defined(CARA_IOS) && defined(CARA_IOS_GLES) && defined(__aarch64__)
+#if defined(__aarch64__) && defined(CARA_IOS_GLES) && (defined(CARA_IOS) || defined(CARA_MAC_ATLAS_PIPELINE))
 // ETC1 stores two base colors and two modifier tables per 4x4 block.
 // Read each block once and expand all sixteen selectors in parallel.
 // Only called for complete blocks inside an aligned PICA texture.
@@ -837,7 +837,7 @@ void CachedSurface::LoadGLBuffer(PAddr load_start, PAddr load_end) {
             const SurfaceInterval load_interval(load_start, load_end);
             const auto rect = GetSubRect(FromInterval(load_interval));
             ASSERT(FromInterval(load_interval).GetInterval() == load_interval);
-#if defined(CARA_IOS) && defined(CARA_IOS_GLES) && defined(__aarch64__)
+#if defined(__aarch64__) && defined(CARA_IOS_GLES) && (defined(CARA_IOS) || defined(CARA_MAC_ATLAS_PIPELINE))
             const bool alpha = pixel_format == PixelFormat::ETC1A4;
             if ((alpha || pixel_format == PixelFormat::ETC1) && width % 8 == 0 &&
                 height % 8 == 0 && rect.left <= rect.right && rect.right <= width &&
