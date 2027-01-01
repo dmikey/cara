@@ -8,6 +8,7 @@ import argparse
 import csv
 import json
 import math
+from itertools import zip_longest
 from pathlib import Path
 
 RATE = 59.833997376556916
@@ -18,8 +19,9 @@ DIAGNOSTICS = {"CARA_REFRESH_ONLY", "CARA_REFRESH_TIMING", "CARA_FRAME_TIMING",
 PROBES = {"CARA_CPU_CATEGORY_TIMING", "CARA_HITCH_BREAKDOWN", "CARA_RENDER_BOOKKEEPING_PROFILE"}
 IDENTITY = "CARA_VERTEX_INDEX_IDENTITY_REUSE"
 PRIMER = "CARA_IOS_FIRST_DRAW_PRIME"
-SWITCHES = {PRIMER, IDENTITY, "CARA_FASTINTERP_SECONDARY_LINK", "CARA_IOS_PIPELINE_CACHE",
-            "CARA_IOS_PREDICTIVE_GLES"}
+DRAW_SWITCHES = {"CARA_GPU_RETAIN_INPUT_BINDINGS", "CARA_GLES_DEFER_UNUSED_LUTS"}
+SWITCHES = DRAW_SWITCHES | {PRIMER, IDENTITY, "CARA_FASTINTERP_SECONDARY_LINK",
+                            "CARA_IOS_PIPELINE_CACHE", "CARA_IOS_PREDICTIVE_GLES"}
 TUNING = SWITCHES | {"CARA_FASTINTERP_CACHE_ENTRIES", "CARA_VERTEX_UPLOAD_ORDER_REUSE",
                      "CARA_VERTEX_UPLOAD_REUSE", "CARA_VERTEX_INDEX_CACHE"}
 
@@ -213,6 +215,42 @@ def primer_inputs(root):
     return archive.name, archive.read_bytes(), hints.read_bytes()
 
 
+DRAW_FIELDS = (
+    "core0_ticks", "core1_ticks", "core2_ticks", "core3_ticks", "guest_ticks",
+    "pica_command_lists", "pica_draw_requests", "top_buffer_swaps", "gpu_vertex_draws",
+    "cpu_vertex_draws", "gpu_vertices", "gpu_packed_input_draws",
+)
+
+
+def draw_rows(root, times, ledger):
+    windows = iter(ledger)
+    window = next(windows)
+    # The first eight fields are also reported independently for each guest window.
+    sums = [0] * 8
+    with (root/'data'/'hitch-breakdown.csv').open(newline='') as f:
+        reader = csv.DictReader(f)
+        fields = reader.fieldnames or []
+        require(len(set(fields)) == len(fields), "duplicate draw column")
+        for i, elapsed in enumerate(times, 1):
+            row = next(reader, None)
+            require(row and None not in row and int(row['refresh']) == i
+                    and int(row['elapsed_ns']) / 1e6 == elapsed and row['refresh_step'] == '1'
+                    and row['host_submissions'] == '1' and row['host_coalesced'] == '0'
+                    and row['bookkeeping'] == '1', f"invalid draw interval at {i}")
+            values = tuple(int(row[k]) for k in DRAW_FIELDS)
+            require(min(values) >= 0, f"negative draw counter at {i}")
+            sums = [a + b for a, b in zip(sums, values[:8])]
+            require(window is not None and i <= window[0], 'invalid guest window boundary')
+            if i == window[0]:
+                require(sums == [*window[2], window[1], *window[3:]],
+                        f"draw totals disagree with guest window at {i}")
+                sums = [0] * 8
+                window = next(windows, None)
+            yield values
+        require(window is None, "incomplete draw windows")
+        require(next(reader, None) is None, "extra draw interval")
+
+
 def compare(reference, candidate, width=120):
     plan, key, ledger, before, baseline = _load_run(reference, width)
     other, other_key, other_ledger, after, trial = _load_run(candidate, width)
@@ -222,6 +260,16 @@ def compare(reference, candidate, width=120):
                     for k in ('CARA_IOS_PIPELINE_CACHE', 'CARA_IOS_PREDICTIVE_GLES')),
                 'primer comparison requires predictive shader caching')
         require(primer_inputs(reference) == primer_inputs(candidate), 'primer inputs differ')
+    compared = 0
+    if any(before['tuning'][k] != after['tuning'][k] for k in DRAW_SWITCHES):
+        require(ledger and other_ledger and all(report['probes'][k] == '1'
+                for report in (before, after)
+                for k in ('CARA_HITCH_BREAKDOWN', 'CARA_RENDER_BOOKKEEPING_PROFILE')),
+                'draw comparison requires full per-refresh bookkeeping')
+        pairs = zip_longest(draw_rows(reference, baseline, ledger),
+                            draw_rows(candidate, trial, other_ledger))
+        for compared, (a, b) in enumerate(pairs, 1):
+            require(a == b, f"draw ledger mismatch at {compared}")
     n = before['refreshes']
     start = int(plan['CARA_GLES_PARITY_START'])
     count = int(plan['CARA_GLES_PARITY_COUNT'])
@@ -243,7 +291,7 @@ def compare(reference, candidate, width=120):
                 first=start, last=end, mean_ms=sum(window)/width,
                 p99_ms=sorted(window)[math.ceil(width*.99)-1],
                 above_native_budget=sum(t > BUDGET for t in window))
-    return dict(guest_windows_compared=min(len(ledger),len(other_ledger)),
+    return dict(draw_rows_compared=compared, guest_windows_compared=min(len(ledger),len(other_ledger)),
                 captures_compared=count+1, reference=before, candidate=after)
 
 

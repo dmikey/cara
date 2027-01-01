@@ -614,3 +614,51 @@ refresh 960. At 22 checkpoints through that refresh, 10 upper images and
 3 lower images differed even though both matched at 950 and 960. Keep the
 existing execution costs. This comparison measures compatibility, not which
 timing model best represents hardware. No speedup is inferred.
+
+### M1 branch and scheduler checks
+
+A private shortcut sent failed ordinary A32 B predicates directly to the block
+terminator after charging the original ticks. Luigi matched all 3,002 guest
+rows and ten LCD images. Over refreshes 301–3000 process CPU rose from
+19.539 to 19.721 ms and wall p99 from 30.790 to 33.694 ms. The improvement
+at refresh 132 did not carry through the route. No execution change shipped.
+
+A separate synthetic test checked timer progress when a compatibility setting
+divides the charge for each block by a power of two. With a shift of four,
+repeated five-tick blocks could leave a one-unit slice unconsumed after 64
+blocks on the existing decoder. The experimental timing migration extended
+this risk to more loops. For a 12-MOV prefix followed by SUBS and BNE,
+the existing cost consumed the slice in one iteration. The candidate ran
+all 37 iterations before reaching an exit pad.
+
+A private prototype carried the fractional charge into the next flush.
+It passed 256 bounded and finite-loop cases across both decoders, shifts
+0, 1, 2 and 4, eight prefix lengths and both secondary-link modes. Testing
+used 100% guest clock and cleared the remainder before each case. This
+checks progress only. It does not establish event timing across restored
+states, shift changes or compatibility with affected games. The Luigi
+comparison used zero shifts. No game freeze was observed.
+
+### SE3 input texture bindings and unused lookup tables
+
+Three paced 1,800-refresh Luigi trials used the same A15 diagnostic binary,
+32K block capacity, prepared indices and ordered vertex reuse. Each used a
+fresh directory, no shader archive and a nominal thermal start after cooldown.
+All thermal samples stayed nominal. The comparison tool now requires full
+per-refresh bookkeeping for changes to either switch. Both trials matched
+the control on 1,800 guest and graphics rows, 15 timing windows and complete
+stacked RGBA at 960 and 1800. Each refresh had exactly one submission.
+
+| Measurement | Control | Retain input bindings | Defer unused tables |
+|---|---:|---:|---:|
+| Emulation-thread CPU ms | 10.954 | 11.026 | 11.052 |
+| Process CPU ms | 12.087 | 12.168 | 12.191 |
+| Wall p99 ms | 21.913 | 20.847 | 19.461 |
+| Submitted refreshes/s | 58.739 | 58.661 | 58.681 |
+| Mean ms at 1015–1134 | 17.941 | 18.075 | 18.199 |
+| Audio underrun callbacks | 63 | 61 | 61 |
+
+These single runs were performed in table order. Shader compilation time
+at 531 fell from 29.984 to 21.145 to 11.151 ms, so differences in driver
+warmth may affect the results. Neither change reduced measured CPU time
+or the sustained interval. Both remain disabled by default.

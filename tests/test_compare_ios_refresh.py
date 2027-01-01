@@ -222,3 +222,33 @@ class RefreshTest(unittest.TestCase):
                     self.check()
                 raw[pos] ^= 1
             p.write_bytes(raw)
+
+    def test_draw_switches(self):
+        from tools.compare_ios_refresh import DRAW_FIELDS
+        p = self.b/'PLAN.json'
+        write(p, dict(json.loads(p.read_text()), CARA_GPU_RETAIN_INPUT_BINDINGS='1'))
+        with self.assertRaisesRegex(ValueError, 'full per-refresh'):
+            self.check()
+        for root in (self.a, self.b):
+            plan = root/'PLAN.json'
+            write(plan, dict(json.loads(plan.read_text()), CARA_HITCH_BREAKDOWN='1',
+                             CARA_RENDER_BOOKKEEPING_PROFILE='1'))
+            header = ('refresh,elapsed_ns,refresh_step,host_submissions,host_coalesced,bookkeeping,'
+                      + ','.join(DRAW_FIELDS))
+            rows = [f'{i},{ns}000000,1,1,0,1' + ',0' * len(DRAW_FIELDS)
+                    for i, ns in enumerate([10,20,30,20], 1)]
+            rows[-1] = '4,20000000,1,1,0,1,99,0,0,0,99,2,4,2,4,0,12,0'
+            csv = root/'data/hitch-breakdown.csv'
+            csv.write_text('\n'.join([header, *rows]))
+        self.assertEqual(self.check()['draw_rows_compared'], 4)
+        plan = json.loads(p.read_text())
+        del plan['CARA_GPU_RETAIN_INPUT_BINDINGS']
+        write(p, dict(plan, CARA_GLES_DEFER_UNUSED_LUTS='1'))
+        self.assertEqual(self.check()['draw_rows_compared'], 4)
+        for bad, error in [([*rows[:-1], rows[-1].replace('99','98')], 'draw totals'),
+                           (rows + rows[:1], 'extra draw'), (rows[:-1], 'invalid draw'),
+                           ([rows[0][:-1] + '1', *rows[1:]], 'draw ledger mismatch'),
+                           ([rows[0].replace('10000000','10000001'), *rows[1:]], 'invalid draw')]:
+            csv.write_text('\n'.join([header, *bad]))
+            with self.assertRaisesRegex(ValueError, error):
+                self.check()
