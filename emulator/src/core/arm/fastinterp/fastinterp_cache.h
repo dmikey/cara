@@ -204,7 +204,7 @@ public:
             // Logical scalar-equivalent prefix count, not physical probes.
             profile_.lookup_tag_comparisons += way + 1;
         }
-        if (eight_way_) UpdateLRU<8>(slot >> 3, way);
+        if (eight_way_) UpdateLRU<8, true>(slot >> 3, way);
         else UpdateLRU<4>(slot >> 2, way);
         return &blocks_[slot];
     }
@@ -361,11 +361,18 @@ private:
     }
 
     /// Update LRU state when way is accessed
-    template <unsigned Ways>
+    template <unsigned Ways, bool Secondary = false>
     void UpdateLRU(u32 set_idx, u32 accessed_way) {
         // Pseudo-LRU with four or eight recently-used bits per active set
         // Bit i is set if way i was recently used
         u8& lru = lru_state_[set_idx];
+#if defined(CARA_FASTINTERP_SKIP_UNCHANGED_NRU) && CARA_FASTINTERP_SKIP_UNCHANGED_NRU
+        if constexpr (Secondary && Ways == 8) {
+            // A full byte must still collapse to just the touched way.
+            const u8 bit = static_cast<u8>(1u << accessed_way);
+            if ((lru & bit) != 0 && lru != 0xff) return;
+        }
+#endif
         lru |= (1 << accessed_way);
         if (lru == ((1u << Ways) - 1)) {
             // All ways recently used, clear except accessed

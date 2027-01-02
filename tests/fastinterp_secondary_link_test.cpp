@@ -11,6 +11,27 @@ using namespace Core::FastInterp;
 static void Require(bool ok) {if(!ok)throw std::runtime_error("secondary token differential mismatch");}
 namespace Core::FastInterp {
 struct SecondaryLinkCacheTestAccess {
+    static void CheckSecondaryTouches() {
+        auto cache = std::make_unique<BlockCache>(DEFAULT_CACHE_SIZE);
+        constexpr u32 pc = 0x1000;
+        for (unsigned ways : {4u, 8u}) {
+            cache->SetEightWay(ways == 8);
+            const unsigned full = (1u << ways) - 1;
+            for (unsigned way = 0; way < ways; ++way) {
+                const u16 slot = static_cast<u16>(ways + way);
+                cache->tags_[slot] = pc;
+                for (unsigned initial = 0; initial <= 255; ++initial) {
+                    cache->lru_state_[1] = static_cast<u8>(initial);
+                    Require(!cache->LookupSecondary(pc + 4, slot));
+                    Require(cache->lru_state_[1] == initial);
+                    Require(cache->LookupSecondary(pc, slot) == &cache->blocks_[slot]);
+                    const unsigned bit = 1u << way;
+                    const unsigned combined = initial | bit;
+                    Require(cache->lru_state_[1] == (combined == full ? bit : combined));
+                }
+            }
+        }
+    }
     static unsigned Slot(const BlockCache& c,const BasicBlock* b){return b-c.blocks_.get();}
     static void Equal(const BlockCache& a,const BlockCache& b) {
         Require(a.capacity_==b.capacity_ &&
@@ -31,6 +52,7 @@ struct SecondaryLinkCacheTestAccess {
 };
 }
 int main() {
+    SecondaryLinkCacheTestAccess::CheckSecondaryTouches();
     u64 operations=0;
     for(unsigned capacity:{DEFAULT_CACHE_SIZE,MAX_CACHE_SIZE})for(unsigned ways:{4u,8u})for(bool profiling:{false,true})for(bool recency:{false,true}) {
         auto a=std::make_unique<BlockCache>(capacity),b=std::make_unique<BlockCache>(capacity);

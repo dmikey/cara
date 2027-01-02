@@ -4,6 +4,12 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     option(CARA_IOS_PRIVATE_DLP "Private Apple Nearby Download Play guest (development only)" OFF)
 endif()
 
+option(CARA_FASTINTERP_SKIP_UNCHANGED_NRU
+    "Skip redundant replacement writes on eight-way secondary hits" OFF)
+if(CARA_FASTINTERP_SKIP_UNCHANGED_NRU)
+    add_compile_definitions(CARA_FASTINTERP_SKIP_UNCHANGED_NRU=1)
+endif()
+
 # Enable modules to include each other's files
 include_directories(. "${CMAKE_CURRENT_BINARY_DIR}")
 if(CARA_FASTINTERP_COMPACT_DECODED)
