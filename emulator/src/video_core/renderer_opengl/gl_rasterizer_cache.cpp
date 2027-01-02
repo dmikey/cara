@@ -3659,6 +3659,70 @@ void RasterizerCacheOpenGL::DuplicateSurface(const Surface& src_surface,
     }
 }
 
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+// Reproduce the native-size download and upload blits without a round trip through RAM.
+// The caller has already checked source ownership for every byte in the destination rect.
+static bool RemapScaledBytes(SurfaceRemapper& remapper, const Surface& source,
+                             const Surface& destination, const SurfaceParams& copy_params) {
+    if (DriverTransactions::Pending()) return false;
+
+    SurfaceParams src = *source;
+    SurfaceParams dst = *destination;
+    src.res_scale = dst.res_scale = 1;
+    const auto rect = destination->GetSubRect(copy_params);
+    const auto allocate = [](OGLTexture& texture, PixelFormat format, u32 width, u32 height) {
+        texture.Create();
+        if (!texture.handle) return false;
+        AllocateSurfaceTexture(texture.handle, GetFormatTuple(format), width, height);
+        return glGetError() == GL_NO_ERROR;
+    };
+
+    OGLTexture downsampled, remapped, cropped;
+    GLuint input = source->texture.handle;
+    GLuint output = destination->texture.handle;
+    try {
+        if (source->res_scale != 1) {
+            if (!allocate(downsampled, src.pixel_format, src.width, src.height)) return false;
+            // Keep the source origin intact so byte offsets and tiled coordinates still agree.
+            BlitTextures(input, {0, source->GetScaledHeight(), source->GetScaledWidth(), 0},
+                         downsampled.handle, {0, src.height, src.width, 0}, src.type, true);
+            input = downsampled.handle;
+        }
+        if (destination->res_scale != 1) {
+            if (!allocate(remapped, dst.pixel_format, dst.width, dst.height)) return false;
+            output = remapped.handle;
+        }
+        if (!remapper.RemapBytes(input, src, output, dst, rect, false)) return false;
+        if (!remapped.handle) return true;
+
+        // GL_LINEAR must clamp at the update boundary, just like the CPU upload texture.
+        const Common::Rectangle<u32> local{0, rect.GetHeight(), rect.GetWidth(), 0};
+        if (SurfaceRemapLayout::NeedsCrop(rect.GetWidth(), rect.GetHeight(), dst.width, dst.height)) {
+            if (!allocate(cropped, dst.pixel_format, rect.GetWidth(), rect.GetHeight())) return false;
+            BlitTextures(output, rect, cropped.handle, local, dst.type, true);
+            output = cropped.handle;
+        }
+        BlitTextures(output, local, destination->texture.handle,
+                     destination->GetScaledSubRect(copy_params), dst.type, true);
+        return true;
+    } catch (const std::runtime_error&) {
+        // Checked framebuffer copies throw on a failed attachment or GL error.
+        // Leave ownership unchanged and let validation use its normal RAM path.
+        return false;
+    }
+}
+#endif
+
+static bool RemapSurfaceBytes(SurfaceRemapper& remapper, const Surface& source,
+                              const Surface& destination, const SurfaceParams& copy_params) {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+    if (source->res_scale != 1 || destination->res_scale != 1)
+        return RemapScaledBytes(remapper, source, destination, copy_params);
+#endif
+    return remapper.RemapBytes(source->texture.handle, *source, destination->texture.handle,
+                               *destination, destination->GetSubRect(copy_params), !GLES);
+}
+
 bool RasterizerCacheOpenGL::TryRemapSurface(const Surface& destination, const SurfaceParams& params,
                                                SurfaceInterval* remapped_interval,
                                                const SurfaceInterval* requested_interval) {
@@ -3715,8 +3779,14 @@ bool RasterizerCacheOpenGL::TryRemapSurface(const Surface& destination, const Su
         return false;
     }
     const auto eligible = [](const Surface& surface) {
+#if defined(CARA_IOS) && defined(CARA_IOS_GLES)
+        if (!SurfaceRemapLayout::SupportedScale(surface->res_scale, surface->width, surface->height))
+            return false;
+#else
+        if (surface->res_scale != 1) return false;
+#endif
         return (surface->pixel_format == PixelFormat::RGBA8 ||
-                surface->pixel_format == PixelFormat::RGB8) && surface->res_scale == 1 &&
+                surface->pixel_format == PixelFormat::RGB8) &&
                surface->width != 0 && surface->height != 0 && surface->width == surface->stride &&
                (!surface->is_tiled || ((surface->width | surface->height) & 7) == 0) &&
                surface->texture.handle != 0 && !surface->custom_tex_info;
@@ -3746,9 +3816,8 @@ bool RasterizerCacheOpenGL::TryRemapSurface(const Surface& destination, const Su
                 if (copy_params.GetInterval() != candidate || !source->IsRegionValid(candidate)) continue;
                 Common::FrameTiming::Scope timing(Common::FrameTiming::Phase::SurfaceRemap);
                 if (!surface_remapper) surface_remapper = std::make_unique<SurfaceRemapper>();
-                if (!surface_remapper->RemapBytes(source->texture.handle, *source,
-                                                  destination->texture.handle, *destination,
-                                                  destination->GetSubRect(copy_params), !GLES)) continue;
+                if (!RemapSurfaceBytes(*surface_remapper, source, destination, copy_params))
+                    continue;
 #if defined(__ANDROID__) && defined(CARA_GL_CONTEXT_DISPATCH)
                 if (RemapOriginProfile::Enabled())
                     RemapOriginProfile::Observe(*source, *destination, span.begin, span.end);

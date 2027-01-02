@@ -4,6 +4,17 @@
 #include <iostream>
 using namespace OpenGL::SurfaceRemapLayout;
 int main() {
+    static_assert(SupportedScale(1, 2048, 2048));
+    static_assert(!SupportedScale(0, 400, 240) && !SupportedScale(5, 400, 240));
+    for (unsigned scale : {2u, 3u, 4u}) {
+        assert(SupportedScale(scale, 1024, 1024));
+        assert(!SupportedScale(scale, 1025, 240));
+        assert(!SupportedScale(scale, 400, 1025));
+    }
+    static_assert(!NeedsCrop(400, 240, 400, 240));
+    static_assert(NeedsCrop(399, 240, 400, 240));
+    static_assert(NeedsCrop(400, 239, 400, 240));
+
     // Exhaust small spans, including partial pixels/tiles and two-row seams.
     for (unsigned unit : {3u, 4u, 192u, 256u}) {
         const unsigned row = unit * 5;

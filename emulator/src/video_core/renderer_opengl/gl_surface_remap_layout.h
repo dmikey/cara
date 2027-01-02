@@ -6,6 +6,16 @@
 #include <cstdint>
 
 namespace OpenGL::SurfaceRemapLayout {
+// Only scaled views need scratch storage. Bound each native RGBA8 texture to 4 MiB.
+constexpr bool SupportedScale(unsigned scale, unsigned width, unsigned height) {
+    return scale == 1 || (scale >= 2 && scale <= 4 && width <= 1024 && height <= 1024);
+}
+
+// The remapper has already validated a nonempty rectangle within the destination.
+constexpr bool NeedsCrop(unsigned width, unsigned height, unsigned dst_width, unsigned dst_height) {
+    return width != dst_width || height != dst_height;
+}
+
 struct Span {
     std::uint64_t begin = 0, end = 0;
     explicit operator bool() const { return begin < end; }
